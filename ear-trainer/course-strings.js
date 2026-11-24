@@ -10,9 +10,9 @@
 export const COURSE_STRINGS = {
   en: {
     modeAria: "Course or practice", modeCourse: "Course", modePractice: "Practice",
-    betaLabel: "Try the new course (Beta)", on: "On", off: "Off",
+    betaLabel: "The course (Beta)", on: "On", off: "Off",
     goalLabel: "Daily goal (lessons)", chimeLabel: "Sounds for right and wrong",
-    streakAria: "{n} days in a row", goalAria: "Today: {n} of {g} lessons", goalDone: "Done!",
+    streakShort: "Streak: {n}", goalShort: "{n}/{g} today", streakAria: "{n} days in a row", goalAria: "Today: {n} of {g} lessons", goalDone: "Done!",
     reviewN: "Review ({n})", sectionN: "Section {n}", checkpoint: "Checkpoint",
     type_meet: "Meet", type_practise: "Practise", type_mix: "Mix",
     nodeLocked: "{name}, locked", nodeStars: "{name}, {s} of 3 stars", stepN: "Step {n}",
@@ -85,9 +85,9 @@ export const COURSE_STRINGS = {
   },
   es: {
     modeAria: "Curso o práctica", modeCourse: "Curso", modePractice: "Práctica",
-    betaLabel: "Probar el nuevo curso (Beta)", on: "Sí", off: "No",
+    betaLabel: "El curso (Beta)", on: "Sí", off: "No",
     goalLabel: "Meta diaria (lecciones)", chimeLabel: "Sonidos de acierto y error",
-    streakAria: "{n} días seguidos", goalAria: "Hoy: {n} de {g} lecciones", goalDone: "¡Hecho!",
+    streakShort: "Racha: {n}", goalShort: "{n}/{g} hoy", streakAria: "{n} días seguidos", goalAria: "Hoy: {n} de {g} lecciones", goalDone: "¡Hecho!",
     reviewN: "Repasar ({n})", sectionN: "Sección {n}", checkpoint: "Prueba",
     type_meet: "Conocer", type_practise: "Practicar", type_mix: "Mezclar",
     nodeLocked: "{name}, bloqueada", nodeStars: "{name}, {s} de 3 estrellas", stepN: "Grado {n}",
@@ -160,9 +160,9 @@ export const COURSE_STRINGS = {
   },
   it: {
     modeAria: "Corso o pratica", modeCourse: "Corso", modePractice: "Pratica",
-    betaLabel: "Prova il nuovo corso (Beta)", on: "Sì", off: "No",
+    betaLabel: "Il corso (Beta)", on: "Sì", off: "No",
     goalLabel: "Obiettivo del giorno (lezioni)", chimeLabel: "Suoni per giusto e sbagliato",
-    streakAria: "{n} giorni di fila", goalAria: "Oggi: {n} di {g} lezioni", goalDone: "Fatto!",
+    streakShort: "Serie: {n}", goalShort: "{n}/{g} oggi", streakAria: "{n} giorni di fila", goalAria: "Oggi: {n} di {g} lezioni", goalDone: "Fatto!",
     reviewN: "Ripassa ({n})", sectionN: "Sezione {n}", checkpoint: "Verifica",
     type_meet: "Scopri", type_practise: "Esercitati", type_mix: "Mescola",
     nodeLocked: "{name}, bloccata", nodeStars: "{name}, {s} stelle su 3", stepN: "Grado {n}",

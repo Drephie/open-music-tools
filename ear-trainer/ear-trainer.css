@@ -202,10 +202,10 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 .course-bar {
   display: flex; align-items: center; gap: 18px; min-height: 52px; padding: 6px 0;
   border-bottom: 1px solid var(--staff-line);
-  font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 16px; color: var(--color-text);
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--color-text); flex-wrap: wrap; row-gap: 4px;
 }
 .course { --staff-line: color-mix(in srgb, var(--color-text) 30%, transparent); }
-.streak, .goal { display: inline-flex; align-items: center; gap: 6px; }
+.streak, .goal { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .streak .flame { width: 20px; height: 20px; color: var(--color-star); }
 .streak.cold .flame { color: var(--color-text-inactive); }
 .goal-ticks { display: inline-flex; gap: 3px; }
@@ -263,6 +263,7 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 .note.locked .note-head { background: transparent; border: 1.5px solid var(--staff-line); }
 .note:active:not(.locked) .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(0.88); }
 .lyric { position: absolute; left: 0; right: 0; top: 62px; font-size: 13px; line-height: 1.2; color: var(--color-text-inactive); text-align: center; }
+.note.locked .lyric { opacity: 0.6; }
 .note.done .lyric { color: var(--color-text); }
 .note.next .lyric { color: var(--color-primary); font-weight: 700; }
 .note-stars { position: absolute; left: 0; right: 0; top: 79px; display: flex; justify-content: center; gap: 1px; }

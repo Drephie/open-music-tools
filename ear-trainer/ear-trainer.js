@@ -61,7 +61,9 @@ function readCourse(c, obj, int) {
   const st = obj(c.stars), streak = obj(c.streak), goal = obj(c.goal);
   const validMix = (m) => m && EXERCISES.includes(m.ex) && ANSWERS[m.ex].includes(m.a) && ANSWERS[m.ex].includes(m.b) && m.a !== m.b;
   return {
-    on: c.on === true,
+    // On by default since 2026-11-24 (Drephie); only a player's own Off keeps the classic lessons.
+    on: c.chose === true ? c.on === true : true,
+    chose: c.chose === true,
     stars: c.stars && typeof c.stars === 'object' ? C.LESSONS.map((l) => int(st[l.id], 0, 3, 0)) : null,   // null: not moved over yet
     streak: { last: day(streak.last), count: int(streak.count, 0, 99999, 0), rest: day(streak.rest) },
     goal: { day: day(goal.day), done: int(goal.done, 0, 999, 0) },
@@ -634,10 +636,10 @@ let scrollToNext = true;
 function renderCourse() {
   const c = settings.course, d = today();
   const streak = C.streakNow(c.streak, d), done = C.goalToday(c.goal, d);
-  $('streak-num').textContent = streak;
+  $('streak-num').textContent = tf('streakShort', { n: streak });   // words, not a bare number: a beginner can't guess what 0 means
   $('streak').setAttribute('aria-label', tf('streakAria', { n: streak }));
   $('streak').classList.toggle('cold', !c.streak.last || c.streak.last !== d);
-  $('goal-text').textContent = done >= c.goalSize ? t('goalDone') : `${done} / ${c.goalSize}`;
+  $('goal-text').textContent = done >= c.goalSize ? t('goalDone') : tf('goalShort', { n: done, g: c.goalSize });
   $('goal-ticks').innerHTML = goalTicks(done, c.goalSize);
   $('goal').setAttribute('aria-label', tf('goalAria', { n: done, g: c.goalSize }));
   const reviewBtn = $('review-btn');
@@ -940,6 +942,7 @@ function renderCourseSettings() {
 }
 [...$('beta-seg').children].forEach((b) => b.addEventListener('click', () => {
   settings.course.on = b.dataset.on === '1';
+  settings.course.chose = true;
   if (settings.course.on) { settings.course.view = 'course'; scrollToNext = true; }
   save();
   renderCourseSettings();
