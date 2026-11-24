@@ -19,6 +19,7 @@
  *     source 'mic' (the microphone, with echo cancelling, noise cleaning and
  *     automatic volume off) or 'tab' (getDisplayMedia: the person picks a tab
  *     and ticks "Share tab audio"). Records until seconds or stop().
+ *     currentTab: true offers this same tab first (a video embedded in the page).
  *       listener.done: Promise<AudioBuffer>, rejects with Error(reason):
  *         'unsupported' (no way to listen in this browser), 'denied'
  *         (permission refused or picking cancelled), 'no-audio' (a tab shared
@@ -93,7 +94,7 @@ export async function analyse(samples, { onProgress } = {}) {
 export const canListenToTab = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
   && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
-export function listen(source, { seconds = 30, onLevel, onTime } = {}) {
+export function listen(source, { seconds = 30, onLevel, onTime, currentTab = false } = {}) {
   let stream = null, recorder = null, timer = null, ctx = null, cancelled = false, started = 0;
   const chunks = [];
   const stopTracks = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); if (ctx) ctx.close().catch(() => {}); clearInterval(timer); };
@@ -103,7 +104,7 @@ export function listen(source, { seconds = 30, onLevel, onTime } = {}) {
     try {
       stream = source === 'mic'
         ? await md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-        : await md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: false, selfBrowserSurface: 'exclude', systemAudio: 'include' });
+        : await md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: currentTab, selfBrowserSurface: currentTab ? 'include' : 'exclude', systemAudio: 'include' });
     } catch (e) {
       throw new Error(e && e.name === 'NotFoundError' ? 'unsupported' : 'denied');
     }

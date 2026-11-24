@@ -52,6 +52,18 @@
       </div>
     </header>
 
+    <!-- A YouTube video (computers): stays in view while it's being listened to -->
+    <div id="yt-view" class="bkf" hidden>
+      <section class="panel yt">
+        <div class="yt-frame"><iframe id="yt-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="yt-actions">
+          <button id="yt-find" class="btn btn-primary" data-i18n="ytFind">Find the BPM and key</button>
+          <button id="yt-close" class="btn" data-i18n="ytClose">Close the video</button>
+        </div>
+        <p class="hint" data-i18n="ytTip">When the browser asks, choose this tab and tick "Share tab audio". The video plays while it listens.</p>
+      </section>
+    </div>
+
     <!-- 1. Give it a song -->
     <main id="start-view" class="bkf">
       <section id="drop-zone" class="panel pick">
@@ -69,6 +81,13 @@
             <span data-i18n="listenTab">Listen to another tab</span>
           </button>
         </div>
+        <form id="yt-form" class="yt-form" hidden>
+          <label for="yt-input" class="setting-label" data-i18n="ytLabel">Or paste a YouTube link</label>
+          <div class="yt-row">
+            <input id="yt-input" class="yt-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…">
+            <button id="yt-load" class="btn" type="submit" data-i18n="ytLoad">Load</button>
+          </div>
+        </form>
         <p class="pick-privacy" data-i18n="privacyLine">Nothing is uploaded: the song stays on your device.</p>
         <p class="pick-tip" data-i18n="youtubeTip"></p>
         <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>

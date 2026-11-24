@@ -5,9 +5,9 @@
  * bpm-key-finder.js. The tempo words' meanings (t<Word>) are the Metronome's.
  */
 const CREDITS = {
-  en: 'Listening by <a href="https://essentia.upf.edu/" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), licensed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>.',
-  es: 'La escucha la hace <a href="https://essentia.upf.edu/" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), con licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>.',
-  it: 'L\'ascolto è di <a href="https://essentia.upf.edu/" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), con licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>.',
+  en: 'Listening by <a href="https://essentia.upf.edu/" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), licensed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>.<br>A pasted YouTube link plays in YouTube\'s own player (youtube-nocookie.com): YouTube sees that the video was watched. Nothing loads from YouTube before you paste a link.',
+  es: 'La escucha la hace <a href="https://essentia.upf.edu/" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), con licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>.<br>Un enlace de YouTube se reproduce en el propio reproductor de YouTube (youtube-nocookie.com): YouTube ve que se vio el vídeo. No se carga nada de YouTube antes de pegar un enlace.',
+  it: 'L\'ascolto è di <a href="https://essentia.upf.edu/" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), con licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>.<br>Un link di YouTube si riproduce nel player di YouTube (youtube-nocookie.com): YouTube vede che il video è stato guardato. Da YouTube non si carica niente prima di incollare un link.',
 };
 
 export const FINDER_STRINGS = {
@@ -23,7 +23,10 @@ export const FINDER_STRINGS = {
     listenMic: "Listen with the microphone", listenTab: "Listen to another tab",
     privacyLine: "Nothing is uploaded: the song stays on your device.",
     dropHint: "Or drop a song file here.",
-    youtubeTip: "A YouTube song? On a computer, use Listen to another tab. On a phone, record your screen while it plays, then choose the recording.",
+    youtubeTip: "A YouTube song on a phone? Record your screen while it plays, then choose the recording.",
+    ytLabel: "Or paste a YouTube link", ytLoad: "Load", ytBad: "That doesn't look like a YouTube link. Copy the address of the video and paste it here.",
+    ytFind: "Find the BPM and key", ytClose: "Close the video", ytTip: "When the browser asks, choose this tab and tick \"Share tab audio\". The video plays while it listens.",
+    ytBusyTip: "Let the video play. Skip a long intro first if it has one.", sourceYoutube: "What was heard (YouTube video)",
     listening: "Listening to the song…", reading: "Opening the song…", loadingEngine: "Getting ready to listen…",
     listeningFor: "Listening… {s} s of {total}", micTip: "Play the song near the phone or computer.", tabTip: "Play the song in the tab you shared.",
     stopEarly: "Done, use this", cancel: "Cancel",
@@ -65,7 +68,10 @@ export const FINDER_STRINGS = {
     listenMic: "Escuchar con el micrófono", listenTab: "Escuchar otra pestaña",
     privacyLine: "No se sube nada: la canción se queda en tu dispositivo.",
     dropHint: "O suelta aquí un archivo de audio.",
-    youtubeTip: "¿Una canción de YouTube? En el ordenador, usa Escuchar otra pestaña. En el móvil, graba la pantalla mientras suena y luego elige la grabación.",
+    youtubeTip: "¿Una canción de YouTube en el móvil? Graba la pantalla mientras suena y luego elige la grabación.",
+    ytLabel: "O pega un enlace de YouTube", ytLoad: "Cargar", ytBad: "Eso no parece un enlace de YouTube. Copia la dirección del vídeo y pégala aquí.",
+    ytFind: "Encontrar BPM y tonalidad", ytClose: "Cerrar el vídeo", ytTip: "Cuando el navegador pregunte, elige esta pestaña y marca \"Compartir audio de la pestaña\". El vídeo suena mientras escucha.",
+    ytBusyTip: "Deja que suene el vídeo. Si tiene una intro larga, sáltala antes.", sourceYoutube: "Lo que se escuchó (vídeo de YouTube)",
     listening: "Escuchando la canción…", reading: "Abriendo la canción…", loadingEngine: "Preparándose para escuchar…",
     listeningFor: "Escuchando… {s} s de {total}", micTip: "Pon la canción cerca del móvil o del ordenador.", tabTip: "Pon la canción en la pestaña que compartiste.",
     stopEarly: "Listo, usar esto", cancel: "Cancelar",
@@ -107,7 +113,10 @@ export const FINDER_STRINGS = {
     listenMic: "Ascolta con il microfono", listenTab: "Ascolta un'altra scheda",
     privacyLine: "Niente viene caricato: la canzone resta sul tuo dispositivo.",
     dropHint: "Oppure trascina qui un file audio.",
-    youtubeTip: "Una canzone da YouTube? Sul computer usa Ascolta un'altra scheda. Sul telefono registra lo schermo mentre suona, poi scegli la registrazione.",
+    youtubeTip: "Una canzone da YouTube sul telefono? Registra lo schermo mentre suona, poi scegli la registrazione.",
+    ytLabel: "Oppure incolla un link di YouTube", ytLoad: "Carica", ytBad: "Non sembra un link di YouTube. Copia l'indirizzo del video e incollalo qui.",
+    ytFind: "Trova BPM e tonalità", ytClose: "Chiudi il video", ytTip: "Quando il browser lo chiede, scegli questa scheda e spunta \"Condividi l'audio della scheda\". Il video suona mentre ascolta.",
+    ytBusyTip: "Lascia suonare il video. Se ha un'intro lunga, saltala prima.", sourceYoutube: "Quello che ho sentito (video di YouTube)",
     listening: "Ascolto la canzone…", reading: "Apro la canzone…", loadingEngine: "Mi preparo ad ascoltare…",
     listeningFor: "Ascolto… {s} s di {total}", micTip: "Fai suonare la canzone vicino al telefono o al computer.", tabTip: "Fai suonare la canzone nella scheda che hai condiviso.",
     stopEarly: "Fatto, usa questo", cancel: "Annulla",

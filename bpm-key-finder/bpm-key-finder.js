@@ -58,6 +58,8 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), suppor
 
 function show(view) {
   for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
+  $('yt-view').hidden = !ytId || view === 'result';
+  if (view === 'result') ytCommand('pauseVideo');
   if (view !== 'result') stopPlaying();
 }
 
@@ -121,15 +123,17 @@ async function openFile(file) {
   try { await useBuffer(buffer, file.name, my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
-async function startListening(source) {
+async function startListening(source, fromVideo = false) {
   const my = ++job;
   busy = true;
   $('start-error').hidden = true;
   show('busy');
   setBusy('listening', { progress: 0, tip: t(source === 'mic' ? 'micTip' : 'tabTip'), live: true });
   $('busy-title').textContent = tf('listeningFor', { s: 0, total: LISTEN_SECONDS });
+  if (fromVideo) $('busy-tip').textContent = t('ytBusyTip');
   listener = listen(source, {
     seconds: LISTEN_SECONDS,
+    currentTab: fromVideo,
     onLevel: (v) => { $('level-bar').style.width = `${Math.round(v * 100)}%`; },
     onTime: (s) => {
       if (my !== job) return;
@@ -146,14 +150,16 @@ async function startListening(source) {
     if (my !== job) return;
     busy = false;
     const reason = e && e.message;
+    if (fromVideo) ytCommand('pauseVideo');
     if (reason === 'cancelled') { show('start'); return; }
     startError({ denied: source === 'mic' ? 'micDenied' : 'tabDenied', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
     return;
   }
   listener = null;
+  if (fromVideo) ytCommand('pauseVideo');
   if (my !== job) return;
   $('level-row').hidden = true; $('stop-early-btn').hidden = true;
-  try { await useBuffer(buffer, tf('whatWasHeard', { source: t(source === 'mic' ? 'sourceMic' : 'sourceTab') }), my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
+  try { await useBuffer(buffer, (fromVideo ? t('sourceYoutube') : tf('whatWasHeard', { source: t(source === 'mic' ? 'sourceMic' : 'sourceTab') })), my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
 function cancelBusy() {
@@ -411,6 +417,43 @@ $('mic-btn').addEventListener('click', () => startListening('mic'));
 $('tab-btn').hidden = !canListenToTab();
 $('tab-btn').addEventListener('click', () => startListening('tab'));
 $('cancel-btn').addEventListener('click', cancelBusy);
+
+// A YouTube link (computers, where a tab can be listened to): the video plays
+// in the page from youtube-nocookie.com (nothing loads before a link is
+// pasted) and this tab is listened to, since a page can't read an embedded
+// video's sound directly. Commands go to the player by postMessage.
+let ytId = '';
+function youtubeId(text) {
+  let url;
+  try { url = new URL(text.trim().replace(/^(?!https?:\/\/)/i, 'https://')); } catch { return ''; }
+  const host = url.hostname.replace(/^(www\.|m\.|music\.)/, '');
+  let id = '';
+  if (host === 'youtu.be') id = url.pathname.split('/')[1] || '';
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/) || [])[1] || '';
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : '';
+}
+function ytCommand(func) {
+  const f = $('yt-frame');
+  if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), 'https://www.youtube-nocookie.com');
+}
+$('yt-form').hidden = !canListenToTab();
+$('yt-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = youtubeId($('yt-input').value);
+  if (!id) { startError('ytBad'); return; }
+  $('start-error').hidden = true;
+  ytId = id;
+  $('yt-frame').src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
+  $('yt-view').hidden = false;
+  $('yt-find').focus();
+});
+$('yt-find').addEventListener('click', () => { ytCommand('playVideo'); startListening('tab', true); });
+$('yt-close').addEventListener('click', () => {
+  ytId = ''; $('yt-frame').src = 'about:blank'; $('yt-view').hidden = true; $('yt-input').value = '';
+  if (listener) cancelBusy();
+});
 $('stop-early-btn').addEventListener('click', () => { if (listener) listener.stop(); });
 $('again-btn').addEventListener('click', () => {
   stopPlaying();

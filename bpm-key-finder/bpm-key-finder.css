@@ -119,3 +119,14 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
   .beat-dot.lit, #tap-btn.tapped { animation: none; }
   .progress.waiting .progress-bar { animation: none; width: 100%; opacity: 0.4; }
 }
+
+/* A YouTube video (computers) */
+.yt-form { display: flex; flex-direction: column; gap: var(--space-2); width: min(100%, 340px); margin-top: var(--space-2); text-align: left; }
+.yt-row { display: flex; gap: var(--space-2); }
+.yt-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: 15px; color: var(--color-text); background: var(--bg-select); border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: var(--radius-control, 12px); }
+.yt-input:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.yt { display: flex; flex-direction: column; gap: var(--space-3); align-items: center; text-align: center; }
+.yt-frame { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-control, 12px); overflow: hidden; background: #000; }
+.yt-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.yt-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+#yt-view { max-width: 560px; }
