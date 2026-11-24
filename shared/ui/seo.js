@@ -139,7 +139,7 @@ export const SEO = {
       "about": "Find the tempo in BPM and the key of a song you have, on your own device: choose a song or video file, or listen with the microphone or to another browser tab. Check the tempo with a click on every beat, halve or double it, or tap along."
     },
     "es": {
-      "title": "Detector de BPM y tonalidad – Tempo y tono de una canción | Open Music Tools",
+      "title": "Detector de BPM y tonalidad – Tempo y tonalidad de una canción | Open Music Tools",
       "desc": "Encuentra gratis los BPM y la tonalidad de cualquier canción en tu dispositivo. Elige un archivo, o escucha con el micrófono u otra pestaña; comprueba el tempo con clics sobre la canción. No se sube nada.",
       "about": "Encuentra el tempo en BPM y la tonalidad de una canción que tengas, en tu propio dispositivo: elige un archivo de audio o vídeo, o escucha con el micrófono u otra pestaña del navegador. Comprueba el tempo con un clic en cada pulso, divídelo o duplícalo, o márcalo tú."
     },
@@ -175,7 +175,7 @@ export const SEO = {
     "es": {
       "title": "Afinador de voz – Comprueba si cantas afinado, gratis | Open Music Tools",
       "desc": "Un afinador de voz online y gratis: canta una nota al micrófono y mira al momento si está baja, alta o afinada. Nada se graba ni se sube.",
-      "about": "Un afinador de voz online y gratis: canta al micrófono y mira la nota que cantas y si estás bajo, alto o afinado. Tu voz nunca sale de tu dispositivo."
+      "about": "Un afinador de voz online y gratis: canta al micrófono y mira la nota que cantas y si cantas bajo, alto o afinado. Tu voz nunca sale de tu dispositivo."
     },
     "it": {
       "title": "Accordatore per voce – Scopri se sei intonato, gratis | Open Music Tools",
@@ -224,7 +224,7 @@ export const SEO = {
       "about": "Free vocal warm-ups and singing exercises: listen to the piano, sing each exercise back, and see note by note where you were in tune, to train your pitch and sing better."
     },
     "es": {
-      "title": "Pitch Training – Ejercicios para cantar afinado | Open Music Tools",
+      "title": "Vocalizaciones – Ejercicios para cantar afinado | Open Music Tools",
       "desc": "Ejercicios de canto online y gratis: el piano toca un calentamiento vocal sobre un ritmo, tú lo cantas y ves qué notas cantaste afinadas. Nada se graba.",
       "about": "Calentamientos vocales y ejercicios de canto gratis: escucha el piano, canta cada ejercicio y mira nota a nota dónde estabas afinado, para entrenar la afinación y cantar mejor."
     },
