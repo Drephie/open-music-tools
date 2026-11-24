@@ -292,13 +292,6 @@
     #rotate-overlay p { margin: 0; max-width: 420px; line-height: 1.6; }
 
     /* On-canvas widget edit toolbar */
-    /* Guided tour: labelled arrows over the stage; clicks pass through except "Got it". */
-    #tour { position: fixed; inset: 0; z-index: 18; pointer-events: none; }
-    #tour[hidden] { display: none; }
-    #tour-arrows { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-right); }
-    #tour-arrows line { stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
-    .tour-label { position: absolute; transform: translate(-50%, -50%); max-width: 180px; padding: 6px 10px; background: var(--color-panel); border: 1px solid var(--border-panel); border-radius: 10px; color: var(--color-text); font-family: var(--font-main); font-size: 13px; line-height: 1.3; text-align: center; backdrop-filter: blur(12px); }
-    #tour-close { position: absolute; left: 50%; bottom: calc(24px + var(--frame-bottom)); transform: translateX(-50%); width: auto; padding: 10px 26px; pointer-events: auto; }
     #ui-edit-bar { position: absolute; top: calc(20px + var(--frame-top)); left: 50%; transform: translateX(-50%); z-index: 30; display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; width: max-content; max-width: min(92vw, 760px); padding: 10px 16px; background: var(--color-panel); border: 1px solid var(--border-panel); border-radius: 10px; backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,0.5); text-align: center; }
     body.ui-editing #ui-edit-bar { display: flex; }
     body.ui-editing #top-right-menu, body.ui-editing #choordination-watermark, body.ui-editing #patreon-link, body.ui-editing #designer-credit { opacity: 0.15; pointer-events: none; }
@@ -389,12 +382,6 @@
       <span class="circled-question" aria-hidden="true">?</span>
     </button>
     <button id="settings-toggle" class="menu-btn" data-i18n="menu">Menu</button>
-  </div>
-
-  <div id="tour" hidden>
-    <svg id="tour-arrows" aria-hidden="true"><defs><marker id="tour-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g id="tour-lines"></g></svg>
-    <div id="tour-labels"></div>
-    <button id="tour-close" class="settings-action-btn" data-i18n="tourClose">Got it</button>
   </div>
 
   <!-- MAIN MENU -->
@@ -663,7 +650,6 @@
         <!-- Injected via JS -->
     </div>
     <p id="boot-calib-note" class="modal-note" data-i18n="calibNote"></p>
-    <button id="tour-btn" class="settings-action-btn" data-i18n="tourBtn">Show me around</button>
   </div>
 
   <!-- About / Logo Modal -->
@@ -878,7 +864,6 @@
       handRight: "Right-handed", handLeft: "Left-handed",
       accNone: "Two-handed mode", accLeft: "Left hand + head tilt", accRight: "Right hand + head tilt",
       accKeyboard: "Keyboard only (camera optional)", accTouch: "Touch pads (no camera)", accHandsfree: "Hands-free mode (coming soon)",
-      tourBtn: "Show me around", tourRoots: "Chord roots: the chords of your key", tourMods: "Chord type: triad, 7th, sus…", tourSustain: "Sustain: keep chords ringing", tourRec: "Record what you play", tourHelp: "How to play", tourMenu: "Settings: key, sound, theme; move and resize the controls", tourHome: "All the tools", tourAbout: "About Choordination", tourClose: "Got it",
       rememberSettings: "Remember my settings", holdChord: "Hold chord briefly", browSustain: "Eyebrow sustain", onLabel: "On", offLabel: "Off",
       bootWelcome: "Welcome to Choordination",
       bootProject: 'More in the menu, under How to play. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; nothing leaves your device. No ads, no trackers.',
@@ -954,7 +939,6 @@
       handRight: "Diestro", handLeft: "Zurdo",
       accNone: "Modo a dos manos", accLeft: "Mano izquierda + inclinación de cabeza", accRight: "Mano derecha + inclinación de cabeza",
       accKeyboard: "Solo teclado (cámara opcional)", accTouch: "Pads táctiles (sin cámara)", accHandsfree: "Manos libres (próximamente)",
-      tourBtn: "Hazme un recorrido", tourRoots: "Raíces: los acordes de tu tonalidad", tourMods: "Tipo de acorde: tríada, 7ª, sus…", tourSustain: "Sustain: deja sonar los acordes", tourRec: "Graba lo que tocas", tourHelp: "Cómo tocar", tourMenu: "Ajustes: tonalidad, sonido, tema; mueve y cambia el tamaño de los controles", tourHome: "Todas las herramientas", tourAbout: "Sobre Choordination", tourClose: "Entendido",
       rememberSettings: "Recordar mis ajustes", holdChord: "Mantener el acorde un instante", browSustain: "Sustain con cejas", onLabel: "Activado", offLabel: "Desactivado",
       bootWelcome: "Bienvenido a Choordination",
       bootProject: 'Más en el menú, en Cómo tocar. <a href="{repo}" target="_blank" rel="noopener noreferrer">Código abierto</a>; nada sale de tu dispositivo. Sin anuncios ni rastreadores.',
@@ -1030,7 +1014,6 @@
       handRight: "Destrimano", handLeft: "Mancino",
       accNone: "Modalità a due mani", accLeft: "Mano sinistra + inclinazione della testa", accRight: "Mano destra + inclinazione della testa",
       accKeyboard: "Solo tastiera (fotocamera opzionale)", accTouch: "Pad touch (senza fotocamera)", accHandsfree: "Senza mani (prossimamente)",
-      tourBtn: "Fammi fare un giro", tourRoots: "Fondamentali: gli accordi della tua tonalità", tourMods: "Tipo di accordo: triade, 7ª, sus…", tourSustain: "Sustain: lascia suonare gli accordi", tourRec: "Registra ciò che suoni", tourHelp: "Come si suona", tourMenu: "Impostazioni: tonalità, suono, tema; sposta e ridimensiona i comandi", tourHome: "Tutti gli strumenti", tourAbout: "Informazioni su Choordination", tourClose: "Ho capito",
       rememberSettings: "Ricorda le mie impostazioni", holdChord: "Tieni l'accordo un istante", browSustain: "Sustain con sopracciglia", onLabel: "Attivo", offLabel: "Disattivato",
       bootWelcome: "Benvenuto in Choordination",
       bootProject: 'Trovi tutto nel menu, in “Come si suona”. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; tutto avviene sul tuo dispositivo. Niente pubblicità né tracker.',
@@ -2477,65 +2460,6 @@
     canvas.style.pointerEvents = 'none';
     saveSettings();
   }
-
-  // --- GUIDED TOUR ("Show me around" in How to play) ---
-  // Labelled arrows to every control, redrawn each frame from the widgets' live
-  // geometry, so they follow controls the player has moved or resized.
-  const tourEl = $("tour"), tourLines = $("tour-lines"), tourLabels = $("tour-labels");
-  let tourOn = false, tourHtml = '';
-  function tourTargets() {
-    if (touchOnly()) return [['touch-roots', 'tourRoots'], ['touch-mods', 'tourMods'], ['sustain-latch', 'tourSustain'],
-      ['touch-record-btn', 'tourRec'], ['touch-settings-btn', 'tourMenu']].map(([id, key]) => ({ el: $(id), key }));
-    const layout = computeLayout();
-    const zone = (side) => {
-      const g = zoneGeom(side, canvas.width, canvas.height), ex = unitExtents(g.shape);
-      const hand = accMode.value === 'none' ? ' · ' + t(side === 'left' ? 'leftHand' : 'rightHand') : '';
-      return { box: { x: g.x - g.r * ex.hw, y: g.y - g.r * ex.hh, w: 2 * g.r * ex.hw, h: 2 * g.r * ex.hh }, canvasBox: true,
-        text: t(layout[side] === 'note' ? 'tourRoots' : 'tourMods') + hand };
-    };
-    return [zone('left'), zone('right'),
-      { el: document.querySelector('#top-right-menu .home-link'), key: 'tourHome', row: 0 }, { el: recordBtn, key: 'tourRec', row: 1 },
-      { el: tutorialToggle, key: 'tourHelp', row: 2 }, { el: settingsToggle, key: 'tourMenu', row: 3 }, { el: logoTrigger, key: 'tourAbout' }];
-  }
-  function drawTour() {
-    const vw = innerWidth, vh = innerHeight, c = canvas.getBoundingClientRect(), menu = topRightMenu.getBoundingClientRect();
-    let lines = '', labels = '';
-    for (const tg of tourTargets()) {
-      let box = tg.box;
-      if (box) box = { ...box, x: box.x + c.left, y: box.y + c.top };
-      else {
-        if (!tg.el || !tg.el.getClientRects().length) continue;
-        const r = tg.el.getBoundingClientRect();
-        box = { x: r.left, y: r.top, w: r.width, h: r.height };
-      }
-      // Widgets: label just below (or above when no room). Top menu buttons: a
-      // column of labels left of the menu. Other buttons: label pushed toward the
-      // middle of the screen. Kept on screen; the arrow ends at the edge.
-      const tx = box.x + box.w / 2, ty = box.y + box.h / 2;
-      let lx, ly;
-      if (tg.row !== undefined) {
-        lx = menu.left - 110; ly = menu.top + 22 + tg.row * 42;
-      } else if (tg.box) {
-        lx = tx;
-        ly = box.y + box.h + 34 <= vh - 30 ? box.y + box.h + 34 : box.y - 34;
-      } else {
-        const dx = vw / 2 - tx, dy = vh / 2 - ty, len = Math.hypot(dx, dy) || 1, push = Math.max(box.w, box.h) / 2 + 60;
-        lx = tx + dx / len * push; ly = ty + dy / len * push;
-      }
-      lx = clampN(lx, 95, vw - 95); ly = clampN(ly, 30, vh - 30);
-      const ex = clampN(lx, box.x, box.x + box.w), ey = clampN(ly, box.y, box.y + box.h);
-      lines += `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" marker-end="url(#tour-head)"/>`;
-      labels += `<div class="tour-label" style="left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px">${escapeHtml(tg.text || t(tg.key))}</div>`;
-    }
-    // shortcut: labels can overlap on very small screens; place them smarter if Drephie finds it cramped.
-    if (lines + labels !== tourHtml) { tourHtml = lines + labels; tourLines.innerHTML = lines; tourLabels.innerHTML = labels; }
-  }
-  function tourFrame() { if (!tourOn) return; drawTour(); requestAnimationFrame(tourFrame); }
-  function openTour() { hideAllModals(false); tourOn = true; tourHtml = ''; tourEl.hidden = false; tourFrame(); $("tour-close").focus(); }
-  function closeTour() { tourOn = false; tourEl.hidden = true; }
-  $("tour-btn").addEventListener('click', openTour);
-  $("tour-close").addEventListener('click', closeTour);
-  document.addEventListener('keydown', (e) => { if (tourOn && e.key === 'Escape') closeTour(); });
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!uiEditMode) return;
