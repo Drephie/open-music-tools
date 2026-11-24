@@ -59,7 +59,8 @@ echo "== No trackers, no ads, https only"
 TRACKERS='google-analytics|googletagmanager|gtag\(|doubleclick|googlesyndication|adsbygoogle|adservice|facebook\.(net|com/tr)|fbq\(|hotjar|clarity\.ms|plausible\.io|matomo|piwik|mixpanel|amplitude\.com|segment\.(io|com)|sentry\.io|cloudflareinsights|sendBeacon|umami\.is|usefathom|analytics\.tiktok\.com|ttq\.(load|track|page)|analytics\.js'
 check "no tracker or ad code" "$(echo "$TEXT" | xargs grep -n -i -E "$TRACKERS" 2>/dev/null)"
 # Addresses the pages load from (anything else is a link people tap, never loaded by itself).
-LOADS='cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|tonejs.github.io'
+# www.youtube-nocookie.com: the BPM & Key Finder's player, only after a pasted link (Drephie, 2026-11-24).
+LOADS='cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|tonejs.github.io|www.youtube-nocookie.com'
 # Our own address and schema.org are names in the search tags (canonical, hreflang, share picture), never loaded.
 LINKS='patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org'
 HOSTS=$(echo "$TEXT" | xargs grep -h -o -E 'https?://[a-zA-Z0-9.-]+' 2>/dev/null | sed -E 's#https?://##' | sort -u)

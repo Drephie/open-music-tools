@@ -23,7 +23,7 @@ Coming later: Chord Finder and Practice Player.
 
 ## Privacy
 
-Everything runs on your device: nothing is uploaded, no ads, no trackers. The microphone and camera are only used while a tool is on, and what they hear and see is processed on your device and never uploaded. Settings (theme, language, lesson progress) stay in your browser.
+Everything runs on your device: nothing is uploaded, no ads, no trackers. The microphone and camera are only used while a tool is on, and what they hear and see is processed on your device and never uploaded. Settings (theme, language, lesson progress) stay in your browser. A YouTube link pasted in the BPM & Key Finder plays in YouTube's own player (youtube-nocookie.com); nothing loads from YouTube before a link is pasted.
 
 ## Running it yourself
 
