@@ -35,7 +35,6 @@ const SETTINGS_KEY = 'harmony-trainer.settings.v1';
 const MIN_FREQ = 50, MAX_FREQ = 2000;
 const AHEAD = 0.12, LEAD = 0.5, KEEP = 45;
 const SOUNDS = ['pad', 'organ', 'dreamy'];
-const SOUND_KEYS = { pad: 'instPad', organ: 'instOrgan', dreamy: 'instDreamy' };
 const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy', ended: 'errEnded' };
 const nowS = () => performance.now() / 1000;
 const pcOf = (m) => ((Math.round(m) % 12) + 12) % 12;
@@ -721,7 +720,7 @@ const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: (
 $('settings-btn').addEventListener('click', (e) => { modals.open(settingsModal, e.currentTarget); requestLevel(); });
 $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
 
-const themeSelect = $('theme-select'), langSelect = $('lang-select'), soundSelect = $('sound-select');
+const themeSelect = $('theme-select'), langSelect = $('lang-select');
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
 function setTheme(theme) { settings.theme = theme; applyTheme(theme); readLook(); measure(); requestDraw(); }
@@ -731,8 +730,8 @@ watchLook((look) => {
   if (look.theme !== settings.theme) { themeSelect.value = look.theme; setTheme(look.theme); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
-soundSelect.addEventListener('change', () => { settings.sound = soundSelect.value; save(); });
 const segChoice = (id, key, apply) => [...$(id).children].forEach((b) => b.addEventListener('click', () => { apply(b.dataset[key]); save(); showChoices(); render(); requestDraw(); }));
+segChoice('sound-seg', 'sound', (v) => { settings.sound = v; });
 segChoice('names-seg', 'names', (v) => { settings.solfege = v === 'solfege'; if (session && step().kind === 'sing') showKey(exOfStep()); });
 segChoice('hear-seg', 'hear', (v) => { settings.hearing = v; stopRound(); lastRound = null; });
 segChoice('chords-seg', 'on', (v) => { settings.chords = v === '1'; });
@@ -743,6 +742,7 @@ $('goal-seg').innerHTML = GOALS.map((g) => `<button type="button" data-goal="${g
 segChoice('goal-seg', 'goal', (v) => { settings.goalSize = Number(v); renderCourse(); });
 function showChoices() {
   const press = (id, key, value) => [...$(id).children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
+  press('sound-seg', 'sound', settings.sound);
   press('names-seg', 'names', solfege() ? 'solfege' : 'letters');
   press('hear-seg', 'hear', settings.hearing || '');
   press('chords-seg', 'on', settings.chords ? '1' : '0');
@@ -782,8 +782,6 @@ function requestLevel() {
 function fillLists() {
   voiceSelect.innerHTML = VOICE_ORDER.map((v) => `<option value="${v}">${t('voice_' + v)}</option>`).join('');
   voiceSelect.value = voice();
-  soundSelect.innerHTML = SOUNDS.map((s) => `<option value="${s}">${t(SOUND_KEYS[s])}</option>`).join('');
-  soundSelect.value = settings.sound;
 }
 function applyLanguage() {
   i18n.apply();

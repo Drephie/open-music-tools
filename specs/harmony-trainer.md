@@ -1,6 +1,6 @@
 # Harmony Trainer: spec
 
-**Status:** approved by Drephie, 2026-11-25, with Claude's picks as written. Not built yet.
+**Status:** approved by Drephie, 2026-11-25, with Claude's picks as written. Built 2026-11-25 (`harmony-trainer/`, Beta); Drephie's listening and phone test still to do. Changes made while building: a bass or baritone whose middle note doesn't fit a wide exercise gets the nearest place that does; "The scale in thirds" starts at 70 bpm; the unison lesson asks "Which one is the same note?" twice instead of above or below; Settings has the melody sound as three buttons and scrolls below Theme and Language.
 Drephie's choices (2026-11-25): a tool of its own, next to Pitch Training (not part of the Ear Trainer); the name **Harmony Trainer**; you always sing the harmony; patterns that grow in difficulty and agility, built on the chords of a key, with a part that fits both the melody and the chord; headphones to sing along, or take turns on a speaker; a Listen back button; all eight sections in the first version; its own stars and streak; Harmony Creator stays parked. *(Claude's pick)* marks what wasn't asked: say if you want it changed.
 
 ## What it is for

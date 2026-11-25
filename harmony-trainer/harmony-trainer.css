@@ -134,7 +134,8 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 .shake { animation: shake 0.35s ease-in-out; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
-/* Settings. */
+/* Settings: Theme and Language on top (their lists reach past the window), the rest scrolls inside it. */
+.settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: inherit; margin: 0 -6px; padding: 0 6px 2px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-left) transparent; }
 .group-label { font-size: 15px; font-weight: 600; }
 .seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button {

@@ -13,6 +13,7 @@ Made by Drephie ([Instagram](https://instagram.com/drephie), [TikTok](https://ww
 - **Instrument Tuner**: guitar, bass, ukulele, violin, viola and cello, string by string
 - **Pitch Detector**: the line your voice draws as you sing
 - **Pitch Training**: warm-ups to hear, sing back and see the notes you sang in tune
+- **Harmony Trainer** (Beta): a course in singing harmony: hear a melody and its chords, sing the second part and see your voice over it
 - **Choordination**: play chords with your hands in front of the camera
 - **Chordigits**: count chords on your fingers in front of the camera, palm or back of the hand for major or minor
 

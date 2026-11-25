@@ -198,6 +198,7 @@
       <div class="control-group"><label for="theme-select" data-i18n="theme">Theme</label><div class="custom-select"><select id="theme-select"></select></div></div>
       <div class="control-group"><label for="lang-select" data-i18n="lang">Language</label><div class="custom-select"><select id="lang-select"></select></div></div>
     </div>
+    <div class="settings-body">
     <div class="pair">
     <div class="control-group">
       <span id="names-label" class="group-label" data-i18n="names"></span>
@@ -206,7 +207,21 @@
         <button type="button" data-names="letters" data-i18n="namesLetters"></button>
       </div>
     </div>
-      <div class="control-group"><label for="sound-select" data-i18n="soundLabel">Melody sound</label><div class="custom-select"><select id="sound-select"></select></div></div>
+    <div class="control-group">
+      <span id="chords-label" class="group-label" data-i18n="chordsLabel"></span>
+      <div id="chords-seg" class="seg" role="group" aria-labelledby="chords-label">
+        <button type="button" data-on="1" data-i18n="on"></button>
+        <button type="button" data-on="0" data-i18n="off"></button>
+      </div>
+    </div>
+    </div>
+    <div class="control-group">
+      <span id="sound-label" class="group-label" data-i18n="soundLabel"></span>
+      <div id="sound-seg" class="seg" role="group" aria-labelledby="sound-label">
+        <button type="button" data-sound="pad" data-i18n="soundPad"></button>
+        <button type="button" data-sound="organ" data-i18n="soundOrgan"></button>
+        <button type="button" data-sound="dreamy" data-i18n="soundDreamy"></button>
+      </div>
     </div>
     <div class="control-group">
       <span id="hear-label" class="group-label" data-i18n="hearing"></span>
@@ -217,25 +232,12 @@
     </div>
     <div class="pair">
     <div class="control-group">
-      <span id="chords-label" class="group-label" data-i18n="chordsLabel"></span>
-      <div id="chords-seg" class="seg" role="group" aria-labelledby="chords-label">
-        <button type="button" data-on="1" data-i18n="on"></button>
-        <button type="button" data-on="0" data-i18n="off"></button>
-      </div>
-    </div>
-    <div class="control-group">
       <span id="tol-label" class="group-label" data-i18n="tol"></span>
       <div id="tol-seg" class="seg" role="group" aria-labelledby="tol-label">
         <button type="button" data-tol="normal" data-i18n="tolNormal"></button>
         <button type="button" data-tol="precise" data-i18n="tolPrecise"></button>
       </div>
     </div>
-    </div>
-    <div class="pair">
-      <div class="control-group">
-        <span id="goal-label" class="group-label" data-i18n="goalLabel">Daily goal (lessons)</span>
-        <div id="goal-seg" class="seg" role="group" aria-labelledby="goal-label"></div>
-      </div>
     <div class="control-group">
       <span id="chime-label" class="group-label" data-i18n="chimeLabel"></span>
       <div id="chime-seg" class="seg" role="group" aria-labelledby="chime-label">
@@ -244,6 +246,10 @@
       </div>
     </div>
     </div>
+      <div class="control-group">
+        <span id="goal-label" class="group-label" data-i18n="goalLabel">Daily goal (lessons)</span>
+        <div id="goal-seg" class="seg" role="group" aria-labelledby="goal-label"></div>
+      </div>
     <div class="control-group">
       <span id="sens-label" class="group-label" data-i18n="sens">Microphone sensitivity</span>
       <div id="sens-seg" class="seg" role="group" aria-labelledby="sens-label">
@@ -264,6 +270,7 @@
         </div>
       </div>
       <p id="reset-done" class="reset-done" role="status" hidden data-i18n="resetDone"></p>
+    </div>
     </div>
   </div>
 
