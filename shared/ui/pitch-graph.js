@@ -16,7 +16,7 @@
  *     lane: px per half step and pxPerSecond (at the last draw); seconds: the
  *     time that fits at 50 px a second; left, right: x of the lanes' ends (CSS px)
  *   view.draw({ trace, end, start, low, high, names, cName, keyPcs, refs, pressed, dot,
- *               targets, cursor, traceShift })
+ *               targets, cursor, traceShift, chords, glow })
  *     trace    shared/pitch-line.js createTrace
  *     end      the time at the right edge (the trace's clock)
  *     start    the time at the left edge; without it, end − layout.seconds (50 px a second)
@@ -39,6 +39,11 @@
  *     traceShift  the trace's time t is drawn at t − traceShift, and only from
  *              start + traceShift to end + traceShift (Pitch Training draws the
  *              singing over the pattern the piano played earlier); default 0
+ *     chords   [{ t0, t1, name }] chord names (the Harmony Trainer: I IV V I) in a
+ *              strip along the top, each at its chord's start, with a thin
+ *              line where a chord changes; the lanes start under the strip
+ *     glow     0..1: the graph glows in the accent (the Harmony Trainer's bloom,
+ *              when a note is held in tune); default 0
  *   view.midiAt(y)        the pitch at a height in the canvas (CSS px)
  *   view.onKeys(x)        true when x is on the piano keys
  */
@@ -64,7 +69,8 @@ export function createGraphView(canvas) {
   let w = 0, h = 0, dpr = 1;
   let text = [255, 255, 255], accent = [138, 212, 255], line = null, page = [15, 20, 25], font = 'sans-serif', keys = null;
   let low = 55, high = 69;
-  const layout = { keysWidth: 44, lane: 24, seconds: 6, pxPerSecond: 50, left: 48, right: 300 };
+  const layout = { keysWidth: 44, lane: 24, seconds: 6, pxPerSecond: 50, left: 48, right: 300, top: 0 };
+  const STRIP = 22;
 
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -86,7 +92,7 @@ export function createGraphView(canvas) {
     keys = look.keys && look.keys.white ? Object.fromEntries(Object.entries(look.keys).map(([k, v]) => [k, parseColor(v)])) : null;
   }
 
-  const yOf = (m) => (high - m) * layout.lane;
+  const yOf = (m) => layout.top + (high - m) * layout.lane;
 
   // A note to sing: a rounded bar, or a band along a slide.
   function targetPath(x1, x2, y1, y2, th) {
@@ -134,9 +140,10 @@ export function createGraphView(canvas) {
     }
   }
 
-  function draw({ trace, end, start, low: l, high: hh, names, cName = 'C', keyPcs = null, refs = [], pressed = null, dot = false, targets = null, cursor = null, traceShift = 0 }) {
+  function draw({ trace, end, start, low: l, high: hh, names, cName = 'C', keyPcs = null, refs = [], pressed = null, dot = false, targets = null, cursor = null, traceShift = 0, chords = null, glow = 0 }) {
     low = l; high = hh;
-    layout.lane = h / Math.max(1, high - low);
+    layout.top = chords ? STRIP : 0;
+    layout.lane = (h - layout.top) / Math.max(1, high - low);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const { keysWidth: kw, lane } = layout;
@@ -149,7 +156,11 @@ export function createGraphView(canvas) {
     const allNames = lane >= 14;
     const labelSize = Math.max(9, Math.min(12, lane * 0.45));
 
-    // Lanes, the line under every C, and the piano keys with their names.
+    // Lanes, the line under every C, and the piano keys with their names (under the chord strip).
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, layout.top, w, h - layout.top);
+    ctx.clip();
     for (let n = lo; n <= hi; n++) {
       const y = yOf(n), pc = ((n % 12) + 12) % 12;
       const inKey = keyPcs && keyPcs.includes(pc);
@@ -186,11 +197,34 @@ export function createGraphView(canvas) {
       ctx.fillStyle = rgba(text, 0.17);
       ctx.fillRect(x1, yOf(r.midi) - lane * 0.32, x2 - x1, lane * 0.64);
     }
+    ctx.restore();
 
     ctx.save();
     ctx.beginPath();
     ctx.rect(gx, 0, gr - gx, h);
     ctx.clip();
+    // The bloom: a soft glow from the bottom, in the accent.
+    if (glow > 0.01) {
+      const g = ctx.createLinearGradient(0, h, 0, layout.top);
+      g.addColorStop(0, rgba(accent, 0.34 * Math.min(1, glow)));
+      g.addColorStop(1, rgba(accent, 0.06 * Math.min(1, glow)));
+      ctx.fillStyle = g;
+      ctx.fillRect(gx, layout.top, gr - gx, h - layout.top);
+    }
+    // Chord names along the top, a faint line where each chord starts.
+    if (chords) {
+      ctx.font = `700 ${Math.min(14, STRIP - 7)}px ${font}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (const c of chords) {
+        const x = xOf(c.t0);
+        if (x > gr || xOf(c.t1) < gx) continue;
+        ctx.fillStyle = rgba(text, 0.16);
+        ctx.fillRect(x - 0.5, layout.top, 1, h - layout.top);
+        ctx.fillStyle = rgba(text, 0.8);
+        ctx.fillText(c.name, Math.max(gx, x) + 4, STRIP / 2 + 1);
+      }
+    }
     if (targets) drawTargets(targets, xOf, lane);
     if (cursor !== null && cursor >= start && cursor <= end) {
       ctx.fillStyle = rgba(text, 0.55);
@@ -225,7 +259,7 @@ export function createGraphView(canvas) {
   resize();
   return {
     resize, setLook, draw, layout,
-    midiAt: (y) => high - y / layout.lane,
+    midiAt: (y) => high - (y - layout.top) / layout.lane,
     onKeys: (x) => x <= layout.keysWidth + 2,
   };
 }

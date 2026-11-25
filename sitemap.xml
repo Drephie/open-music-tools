@@ -274,6 +274,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/pitch-training/"/>
   </url>
   <url>
+    <loc>https://openmusictools.org/harmony-trainer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/harmony-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/harmony-trainer/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/harmony-trainer/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/harmony-trainer/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/harmony-trainer/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/harmony-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/harmony-trainer/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/harmony-trainer/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/harmony-trainer/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/harmony-trainer/?lang=it</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/harmony-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/harmony-trainer/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/harmony-trainer/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/harmony-trainer/"/>
+  </url>
+  <url>
     <loc>https://openmusictools.org/privacy/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/privacy/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/privacy/?lang=es"/>

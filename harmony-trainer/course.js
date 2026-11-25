@@ -17,7 +17,8 @@
  *   LESSONS   every lesson in path order: { id, index, section, unit, type:
  *             'meet' | 'practise' | 'mix' | 'check' } (81 + 8 checkpoints)
  *   lessonPlan(i) -> { lesson, learn, ear, questions: [qspec], exercises: [{ spec, rounds }] }
- *     learn: the unit (its Learn card first) or null; ear: true for a
+ *     learn: the unit (its Learn card first) or null; exercises' unit: the id
+ *     of the unit it comes from (its name); ear: true for a
  *     questions-only lesson. rounds: help per round ('with' | 'shown' | 'ear',
  *     parts.js roundPlan). Meet: Learn card, 2 questions, one exercise sung 3
  *     times (with, shown, by ear); practise: 1 question, two exercises a
@@ -56,7 +57,7 @@ export const SECTIONS = [
     { id: 'interval', learn: ['uni', 'oct', '5th'] },
   ] },
   { id: 'hold', units: [
-    { id: 'unison', what: 'w_uni', ear: ['updown', 'pick'], meet: ex('I2', 'hold', by(0), 60, { on: 'root' }),
+    { id: 'unison', what: 'w_uni', ear: ['pick', 'pick'], meet: ex('I2', 'hold', by(0), 60, { on: 'root' }),
       practise: [ex('I-IV-V-I', 'hold', by(7), 63, { on: 'near' }), ex('I-V-I', 'hold', by(-7), 66, { on: 'near' })] },
     { id: 'fifth', what: 'w_5up', ear: ['updown', 'pick'], meet: ex('I2', 'hold', by(4), 60, { on: 'root' }),
       practise: [ex('I-IV-I', 'hold', by(4), 66, { on: 'root' }), ex('I-V-I', 'halves', by(4), 70, { on: 'root' })] },
@@ -168,18 +169,18 @@ export function lessonPlan(i) {
   }
   const q = (u, kind) => ({ kind, unit: u.id, spec: u.meet, what: u.what });
   if (lesson.type === 'meet') {
-    return { lesson, learn: unit, ear: false, questions: unit.ear.map((k) => q(unit, k)), exercises: [{ spec: unit.meet, rounds: ['with', 'shown', 'ear'] }] };
+    return { lesson, learn: unit, ear: false, questions: unit.ear.map((k) => q(unit, k)), exercises: [{ spec: unit.meet, unit: unit.id, rounds: ['with', 'shown', 'ear'] }] };
   }
   if (lesson.type === 'practise') {
     return { lesson, learn: null, ear: false, questions: [{ ...q(unit, unit.ear[unit.ear.length - 1]), spec: unit.practise[0] }],
-      exercises: unit.practise.map((spec) => ({ spec, rounds: ['shown', 'ear'] })) };
+      exercises: unit.practise.map((spec) => ({ spec, unit: unit.id, rounds: ['shown', 'ear'] })) };
   }
   if (lesson.type === 'mix') {
     const before = unitBefore(lesson.section, lesson.unit) || unit;
     return { lesson, learn: null, ear: false, questions: [],
-      exercises: [varied(unit.practise[1], 4), varied(before.practise[0], 4), varied(unit.meet, 12)].map((spec) => ({ spec, rounds: ['ear'] })) };
+      exercises: [[unit, varied(unit.practise[1], 4)], [before, varied(before.practise[0], 4)], [unit, varied(unit.meet, 12)]].map(([u, spec]) => ({ spec, unit: u.id, rounds: ['ear'] })) };
   }
-  return { lesson, learn: null, ear: false, questions: [], exercises: sec.units.map((u) => ({ spec: varied(u.practise[1]), rounds: ['ear'] })) };
+  return { lesson, learn: null, ear: false, questions: [], exercises: sec.units.map((u) => ({ spec: varied(u.practise[1]), unit: u.id, rounds: ['ear'] })) };
 }
 
 // --- QUESTIONS ---

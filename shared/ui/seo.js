@@ -217,6 +217,23 @@ export const SEO = {
       "about": "Un rilevatore di intonazione online e gratuito: canta o suona nel microfono e vedi la tua intonazione come una linea che si muove sulle note, per controllare il vibrato, i glissati e se tieni una nota intonata."
     }
   },
+  "harmony-trainer": {
+    "en": {
+      "title": "Harmony Trainer – Learn to Sing Harmony | Open Music Tools",
+      "desc": "Free online harmony singing course: the app plays a melody and its chords, you sing the second part, and you see your voice over your part. Nothing is recorded.",
+      "about": "A free course in singing harmony: hear a melody and its chords, sing the second part, a 3rd above, below, in 5ths or as backing vocals, and see your voice on a graph."
+    },
+    "es": {
+      "title": "Armonías vocales – Aprende a cantar armonías | Open Music Tools",
+      "desc": "Curso gratis para cantar armonías online: la app toca una melodía y sus acordes, tú cantas la segunda voz y ves tu voz sobre tu parte. Nada se graba.",
+      "about": "Un curso gratis para cantar armonías: oye una melodía y sus acordes, canta la segunda voz, una tercera encima, debajo, en quintas o como coro, y mira tu voz en un gráfico."
+    },
+    "it": {
+      "title": "Armonie vocali – Impara a cantare le armonie | Open Music Tools",
+      "desc": "Corso gratuito per cantare le armonie online: l'app suona una melodia e i suoi accordi, tu canti la seconda voce e vedi la tua voce sulla tua parte. Niente viene registrato.",
+      "about": "Un corso gratuito per cantare le armonie: senti una melodia e i suoi accordi, canta la seconda voce, una terza sopra, sotto, per quinte o come coro, e guarda la tua voce su un grafico."
+    }
+  },
   "pitch-training": {
     "en": {
       "title": "Pitch Training – Singing Exercises to Sing in Tune | Open Music Tools",

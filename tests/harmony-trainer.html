@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harmony Trainer tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    .stats { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Harmony Trainer tests (harmony-trainer/parts.js, course.js and score.js)</h1>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>Every exercise in every key and voice type (your part on a chord note on every strong beat, in the key, within Do2..La6); the rules by hand; rounds (sing along, take turns); the course and its questions; stars, path and streak; made-up singing (in tune, low, late, slid to the melody, an octave off, a step too far or close, silence); voice-like tones through the pitch engine; Listen back's memory. The same checks run from the terminal: <code>tools/run-harmony-trainer-test.js</code>.</p>
+
+<script type="module">
+  import * as P from '../harmony-trainer/parts.js';
+  import * as C from '../harmony-trainer/course.js';
+  import * as S from '../harmony-trainer/score.js';
+  import * as line from '../shared/pitch-line.js';
+  import * as core from '../shared/pitch-worklet.js';
+  import * as pitch from '../shared/pitch.js';
+  import * as streak from '../shared/streak.js';
+  import { checkHarmony } from './harmony-trainer-cases.js';
+
+  const rows = document.getElementById('rows');
+  const summary = document.getElementById('summary');
+  let failed = 0, total = 0;
+  try {
+    for (const row of checkHarmony({ P, C, S, line, core, pitch, streak })) {
+      total++;
+      if (row.failed) failed++;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td></td><td>${row.checked}</td><td class="${row.failed ? 'fail' : 'pass'}">${row.failed ? `FAIL (${row.failed})` : 'pass'}</td>`;
+      tr.children[0].textContent = row.section;
+      if (row.stats) {
+        const s = document.createElement('div');
+        s.className = 'stats';
+        s.textContent = row.stats;
+        tr.children[0].appendChild(s);
+      }
+      if (row.examples.length) {
+        const pre = document.createElement('pre');
+        pre.textContent = row.examples.join('\n');
+        tr.children[0].appendChild(pre);
+      }
+      rows.appendChild(tr);
+    }
+  } catch (err) {
+    failed++;
+    rows.innerHTML += `<tr><td colspan="3" class="fail"><pre></pre></td></tr>`;
+    rows.querySelector('tr:last-child pre').textContent = String(err && err.stack || err);
+  }
+  summary.className = failed ? 'fail' : 'pass';
+  summary.textContent = failed ? `FAIL: ${failed} of ${total} checks failed` : `PASS: all ${total} checks passed`;
+</script>
+</body>
+</html>

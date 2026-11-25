@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Harmony Trainer – Learn to Sing Harmony | Open Music Tools</title>
+  <meta name="description" content="Free online harmony singing course: the app plays a melody and its chords, you sing the second part, and you see your voice over your part. Nothing is recorded.">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/harmony-trainer/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/harmony-trainer/?lang=es">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/harmony-trainer/?lang=it">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/harmony-trainer/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Harmony Trainer – Learn to Sing Harmony | Open Music Tools">
+  <meta property="og:description" content="Free online harmony singing course: the app plays a melody and its chords, you sing the second part, and you see your voice over your part. Nothing is recorded.">
+  <meta property="og:url" content="https://openmusictools.org/harmony-trainer/">
+  <meta property="og:image" content="https://openmusictools.org/harmony-trainer/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Harmony Trainer", "url": "https://openmusictools.org/harmony-trainer/", "description": "A free course in singing harmony: hear a melody and its chords, sing the second part, a 3rd above, below, in 5ths or as backing vocals, and see your voice on a graph.", "image": "https://openmusictools.org/harmony-trainer/share.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../shared/ui/themes.css">
+  <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/page.css">
+  <link rel="stylesheet" href="../shared/ui/course-path.css">
+  <link rel="stylesheet" href="harmony-trainer.css">
+</head>
+<body data-theme="rouge">
+
+  <svg class="icons" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="currentColor"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.5-9.4-9.3C1.3 7.8 3.4 4.4 6.9 4.4c2.1 0 3.6 1.1 5.1 2.9 1.5-1.8 3-2.9 5.1-2.9 3.5 0 5.6 3.4 4.3 6.8-1.8 4.8-9.4 9.3-9.4 9.3z" fill="currentColor"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.2c.7 3.6 5.6 6 5.6 11.4a5.6 5.6 0 0 1-11.2 0c0-2.6 1.3-4.6 2.8-5.9 0 1.9.9 3.2 2.3 3.8-.6-3.3-.4-6.3.5-9.3z" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.6" fill="currentColor"/><circle cx="15" cy="17" r="2.6" fill="currentColor"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10v5.5a5 5 0 0 1-10 0zM7 5.5H4v1.8a3.6 3.6 0 0 0 3.4 3.6M17 5.5h3v1.8a3.6 3.6 0 0 1-3.4 3.6M12 14v3.5M8.5 20.5h7M9.5 17.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: all the tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+      </a>
+      <h1 class="tool-title" data-i18n="title">Harmony Trainer</h1>
+      <p id="seo-about" class="visually-hidden">A free course in singing harmony: hear a melody and its chords, sing the second part, a 3rd above, below, in 5ths or as backing vocals, and see your voice on a graph.</p>
+      <div class="header-actions">
+        <button id="about-btn" class="icon-btn" data-i18n-aria="about" aria-label="About">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="harmony">
+      <!-- The course: the streak and goal, the path drawn like a score, Continue -->
+      <section id="course" class="screen course">
+        <div class="course-bar">
+          <span id="streak" class="streak" role="img"><svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg><span id="streak-num" aria-hidden="true">0</span></span>
+          <span id="goal" class="goal" role="img"><span id="goal-ticks" class="goal-ticks" aria-hidden="true"></span><span id="goal-text" aria-hidden="true"></span></span>
+        </div>
+        <div id="course-path" class="course-path"></div>
+        <div class="course-next-bar"><button id="course-next" class="btn btn-primary course-next"></button></div>
+      </section>
+
+      <!-- Before the first lesson: voice type and headphones -->
+      <section id="setup" class="screen setup" hidden>
+        <div class="quiz-top"><button id="setup-back" class="icon-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg></button></div>
+        <div class="panel setup-panel">
+          <h2 class="learn-title" data-i18n="setupTitle">Before we start</h2>
+          <p class="setup-q" id="setup-voice-label" data-i18n="setupVoice">What's your voice?</p>
+          <div id="setup-voices" class="chips" role="group" aria-labelledby="setup-voice-label"></div>
+          <p class="setup-hint" data-i18n="setupVoiceHint">Your part will sit in the middle of your voice. You can move it with − and + later.</p>
+          <p class="setup-q" id="setup-hear-label" data-i18n="setupHear">Headphones on?</p>
+          <div id="setup-hear" class="setup-hear" role="group" aria-labelledby="setup-hear-label">
+            <button type="button" class="btn hear-choice" data-hear="along"><span data-i18n="yes">Yes</span><small data-i18n="hearAlongSub">Sing along with the melody</small></button>
+            <button type="button" class="btn hear-choice" data-hear="turns"><span data-i18n="no">No</span><small data-i18n="hearTurnsSub">Take turns: listen, then sing</small></button>
+          </div>
+          <p class="setup-hint" data-i18n="setupHearHint">The microphone hears one voice at a time, so on a speaker you sing with nothing beneath.</p>
+          <button id="setup-go" class="btn btn-primary learn-go" data-i18n="start" disabled>Start</button>
+        </div>
+      </section>
+
+      <!-- A Learn card: the start of a unit -->
+      <section id="learn" class="screen learn" hidden>
+        <div class="quiz-top">
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg></button>
+          <div id="learn-progress" class="progress" role="img"><div class="bar"><div id="learn-fill" class="bar-fill"></div></div><span id="learn-count" class="bar-text" aria-hidden="true"></span></div>
+        </div>
+        <div class="panel learn-panel">
+          <span id="learn-kicker" class="learn-kicker"></span>
+          <h2 id="learn-title" class="learn-title"></h2>
+          <p id="learn-text" class="learn-text"></p>
+          <div id="learn-demos" class="learn-demos"></div>
+          <p id="learn-loading" class="loading" hidden></p>
+          <button id="learn-go" class="btn btn-primary learn-go" data-i18n="gotIt">Got it</button>
+        </div>
+      </section>
+
+      <!-- An ear question: hear before you sing -->
+      <section id="quiz" class="screen quiz" hidden>
+        <div class="quiz-top">
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg></button>
+          <div id="quiz-progress" class="progress" role="img"><div class="bar"><div id="quiz-fill" class="bar-fill"></div></div><span id="quiz-count" class="bar-text" aria-hidden="true"></span></div>
+        </div>
+        <div class="panel quiz-panel">
+          <p id="prompt" class="prompt"></p>
+          <button id="hear-btn" class="btn hear-btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="hear">Hear again</span></button>
+          <p id="quiz-loading" class="loading" hidden></p>
+          <div id="answers" class="answers" role="group" aria-labelledby="prompt"></div>
+          <div id="feedback" class="feedback" aria-live="polite"><p id="fb-main" class="fb-main"></p><p id="fb-detail" class="fb-detail"></p></div>
+          <button id="quiz-next" class="btn btn-primary" data-i18n="next" hidden>Next</button>
+        </div>
+      </section>
+
+      <!-- Singing: the round, voice type and key, the chords over the graph, the step, Listen back and Next -->
+      <section id="sing" class="screen sing" hidden>
+        <div class="quiz-top">
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg></button>
+          <div id="sing-progress" class="progress" role="img"><div class="bar"><div id="sing-fill" class="bar-fill"></div></div><span id="sing-count" class="bar-text" aria-hidden="true"></span></div>
+        </div>
+        <p id="sing-title" class="sing-title"></p>
+        <div class="sing-row">
+          <div class="control-group voice-group">
+            <label for="voice-select" class="visually-hidden" data-i18n="voiceLabel">Voice type</label>
+            <div class="custom-select"><select id="voice-select"></select></div>
+          </div>
+          <span class="key-label" aria-hidden="true" data-i18n="keyLabel">Key</span>
+          <div id="key-group" class="stepper" role="group" aria-label="Key">
+            <button type="button" id="key-down" class="step-btn" data-i18n-aria="keyDown" aria-label="Half a step lower">−</button>
+            <span id="key-name" class="key-name"></span>
+            <button type="button" id="key-up" class="step-btn" data-i18n-aria="keyUp" aria-label="Half a step higher">+</button>
+          </div>
+        </div>
+        <div id="graph" class="graph">
+          <canvas id="graph-canvas" role="img" data-i18n-aria="graphAria" aria-label="The chords along the top, the melody as faint bars, your part as bars that fill, and the line of your voice"></canvas>
+        </div>
+        <p id="sing-status" class="status" aria-hidden="true"><span id="status-main" class="status-main"></span><span id="status-sub" class="status-sub"></span></p>
+        <p id="sr-status" class="visually-hidden" aria-live="polite"></p>
+        <div class="controls">
+          <button id="go-btn" class="btn btn-primary go-btn" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>
+            <span id="go-label" data-i18n="start">Start</span>
+          </button>
+          <div id="after-row" class="after-row" hidden>
+            <button id="back-listen" class="btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span><span data-i18n="listenBack">Listen back</span><small data-i18n="listenBackSub">your voice + the melody</small></span></button>
+            <button id="sing-again" class="btn" data-i18n="again">Again</button>
+            <button id="sing-next" class="btn btn-primary" data-i18n="next">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- The end of a lesson -->
+      <section id="done" class="screen done" hidden>
+        <div class="panel done-panel">
+          <div id="done-stars" class="done-stars" role="img"></div>
+          <h2 id="done-title" class="done-title"></h2>
+          <p id="done-text" class="done-text"></p>
+          <div id="done-stats" class="done-stats"><span id="done-streak" class="done-stat"></span><span id="done-goal" class="done-stat"></span></div>
+          <div class="done-actions">
+            <button id="done-main" class="btn btn-primary"></button>
+            <button id="done-again" class="btn" data-i18n="again">Again</button>
+            <button id="done-back" class="btn" data-i18n="backCourse">Back to the course</button>
+          </div>
+        </div>
+      </section>
+      <div id="burst" class="burst" aria-hidden="true"></div>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Terms</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Designed by</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Settings</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group"><label for="theme-select" data-i18n="theme">Theme</label><div class="custom-select"><select id="theme-select"></select></div></div>
+      <div class="control-group"><label for="lang-select" data-i18n="lang">Language</label><div class="custom-select"><select id="lang-select"></select></div></div>
+    </div>
+    <div class="pair">
+    <div class="control-group">
+      <span id="names-label" class="group-label" data-i18n="names"></span>
+      <div id="names-seg" class="seg" role="group" aria-labelledby="names-label">
+        <button type="button" data-names="solfege" data-i18n="namesSolfege"></button>
+        <button type="button" data-names="letters" data-i18n="namesLetters"></button>
+      </div>
+    </div>
+      <div class="control-group"><label for="sound-select" data-i18n="soundLabel">Melody sound</label><div class="custom-select"><select id="sound-select"></select></div></div>
+    </div>
+    <div class="control-group">
+      <span id="hear-label" class="group-label" data-i18n="hearing"></span>
+      <div id="hear-seg" class="seg" role="group" aria-labelledby="hear-label">
+        <button type="button" data-hear="along" data-i18n="hearAlong"></button>
+        <button type="button" data-hear="turns" data-i18n="hearTurns"></button>
+      </div>
+    </div>
+    <div class="pair">
+    <div class="control-group">
+      <span id="chords-label" class="group-label" data-i18n="chordsLabel"></span>
+      <div id="chords-seg" class="seg" role="group" aria-labelledby="chords-label">
+        <button type="button" data-on="1" data-i18n="on"></button>
+        <button type="button" data-on="0" data-i18n="off"></button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span id="tol-label" class="group-label" data-i18n="tol"></span>
+      <div id="tol-seg" class="seg" role="group" aria-labelledby="tol-label">
+        <button type="button" data-tol="normal" data-i18n="tolNormal"></button>
+        <button type="button" data-tol="precise" data-i18n="tolPrecise"></button>
+      </div>
+    </div>
+    </div>
+    <div class="pair">
+      <div class="control-group">
+        <span id="goal-label" class="group-label" data-i18n="goalLabel">Daily goal (lessons)</span>
+        <div id="goal-seg" class="seg" role="group" aria-labelledby="goal-label"></div>
+      </div>
+    <div class="control-group">
+      <span id="chime-label" class="group-label" data-i18n="chimeLabel"></span>
+      <div id="chime-seg" class="seg" role="group" aria-labelledby="chime-label">
+        <button type="button" data-on="1" data-i18n="on"></button>
+        <button type="button" data-on="0" data-i18n="off"></button>
+      </div>
+    </div>
+    </div>
+    <div class="control-group">
+      <span id="sens-label" class="group-label" data-i18n="sens">Microphone sensitivity</span>
+      <div id="sens-seg" class="seg" role="group" aria-labelledby="sens-label">
+        <button type="button" data-sens="low" data-i18n="sensLow">Low</button>
+        <button type="button" data-sens="normal" data-i18n="sensNormal">Normal</button>
+        <button type="button" data-sens="high" data-i18n="sensHigh">High</button>
+      </div>
+      <div id="level" class="level" aria-hidden="true"><span class="level-fill"></span><span class="level-mark"></span></div>
+      <p class="sens-hint" data-i18n="sensHint">Lower it in noisy places: sounds left of the mark are left out.</p>
+    </div>
+    <div class="control-group reset-group">
+      <button id="reset-btn" class="btn" data-i18n="reset">Start over</button>
+      <div id="reset-ask" class="reset-ask" hidden>
+        <p data-i18n="resetAsk"></p>
+        <div class="reset-actions">
+          <button id="reset-yes" class="btn btn-primary" data-i18n="resetYes">Yes, start over</button>
+          <button id="reset-no" class="btn" data-i18n="resetNo">Cancel</button>
+        </div>
+      </div>
+      <p id="reset-done" class="reset-done" role="status" hidden data-i18n="resetDone"></p>
+    </div>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">About the Harmony Trainer</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <p class="about-text" data-i18n="aboutBody"></p>
+    <p class="about-small" data-i18n="aboutCredits"></p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+    <p class="about-small computer-only" data-i18n="aboutKeys"></p>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Close" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Support the Harmony Trainer</h2>
+      <p id="support-body" data-i18n="supportBody"></p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="harmony-trainer.js"></script>
+</body>
+</html>
