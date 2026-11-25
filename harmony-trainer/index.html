@@ -85,6 +85,12 @@
           <p class="setup-q" id="setup-voice-label" data-i18n="setupVoice">What's your voice?</p>
           <div id="setup-voices" class="chips" role="group" aria-labelledby="setup-voice-label"></div>
           <p class="setup-hint" data-i18n="setupVoiceHint">Your part will sit in the middle of your voice. You can move it with − and + later.</p>
+          <button type="button" id="find-btn" class="btn find-btn" aria-expanded="false" aria-controls="find-box" data-i18n="findBtn">Don't know your voice type?</button>
+          <div id="find-box" class="find-box" hidden>
+            <p class="setup-hint" data-i18n="findHow">Tap Listen and talk for 5 seconds in your everyday voice, for example count from 1 to 10. Nothing is recorded or kept.</p>
+            <button type="button" id="find-go" class="btn btn-primary" data-i18n="findGo">Listen</button>
+            <p id="find-result" class="find-result" aria-live="polite"></p>
+          </div>
           <p class="setup-q" id="setup-hear-label" data-i18n="setupHear">Headphones on?</p>
           <div id="setup-hear" class="setup-hear" role="group" aria-labelledby="setup-hear-label">
             <button type="button" class="btn hear-choice" data-hear="along"><span data-i18n="yes">Yes</span><small data-i18n="hearAlongSub">Sing along with the melody</small></button>

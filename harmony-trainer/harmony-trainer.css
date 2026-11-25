@@ -34,6 +34,11 @@
   color: var(--color-btn-text); font: 700 15px var(--font-main); cursor: pointer;
 }
 .chip[aria-pressed="true"], .hear-choice[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
+.find-btn { align-self: flex-start; }
+.find-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); }
+.find-box .btn { align-self: flex-start; }
+.find-result { margin: 0; font-size: 15px; line-height: 1.4; }
+.find-result:empty { display: none; }
 .setup-hear { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hear-choice { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
 .hear-choice span { font-size: 17px; font-weight: 700; }

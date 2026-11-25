@@ -360,5 +360,18 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
     check(r, pitch.KEEP_MAX === 60, 'at most 60 s');
   }
 
+  {
+    // Talking pitch -> voice type: everyday talking voices whose type is known
+    // (MIDI of the talking pitch), and a higher voice never gets a lower type.
+    const r = row('Voice type from talking (parts.js voiceFromSpeech): known talking pitches, always a voice type, higher talking never a lower type');
+    const known = [[41, 'bass'], [45, 'baritone'], [48, 'tenor'], [55, 'alto'], [57, 'mezzo'], [60, 'soprano'], [30, 'bass'], [80, 'soprano']];
+    for (const [m, want] of known) { const got = P.voiceFromSpeech(m); check(r, got === want, `talking at MIDI ${m}: ${got}, want ${want}`); }
+    let last = -1;
+    for (let m = 30; m <= 80; m += 0.25) {
+      const v = P.voiceFromSpeech(m), k = P.VOICE_ORDER.indexOf(v);
+      check(r, k >= 0 && k >= last, `talking at MIDI ${m}: ${v} after ${P.VOICE_ORDER[last]}`);
+      last = k;
+    }
+  }
   return rows;
 }
