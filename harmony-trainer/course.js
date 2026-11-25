@@ -26,13 +26,15 @@
  *     unit and the one before, by ear; checkpoint: one exercise per unit, by
  *     ear. Section A: Learn card and 6 questions; checkpoint 8.
  *   FEEDBACK_LATE(type, help)  true: the bars fill only after the round (by ear, mix, check)
- *   makeQuestion(qspec, { random, voice }) -> { kind, prompt, what, choices, answer, events }
+ *   makeQuestion(qspec, { random, voice }) -> { kind, prompt, what, choices, answer, events, key }
  *     kinds: 'updown' (is the second voice above or below: 'above' | 'below'),
- *     'clash' (which of two clashes: 1 | 2; one has a note a half step off),
+ *     'clash' (which of two clashes: 1 | 2; one has your note a half step off,
+ *     above or below, while the chord beneath holds the right note, so they rub),
  *     'interval' (which interval: 'uni' | 'oct' | '5th' | '3rd' | '6th'),
  *     'pick' (which one is your part: 1 | 2; the other is a step off).
  *     events: [{ at, dur, kind: 'melody' | 'part' | 'other' | 'chord', midi | notes, opt }]
  *     in seconds; opt: 1 or 2 for the two versions of 'clash' and 'pick'.
+ *     key: the transpose (parts.js midiOf), for the key played first (keyIntro).
  *   learnDemos(unit, voice) -> [{ label, events }]  the Learn card's buttons
  *   STAR_3 = 0.9, STAR_2 = 0.7, CHECK_PASS = 0.85
  *   starsFor(share)  3 (90% in tune or right at the first try), 2 (70%), 1
@@ -204,34 +206,35 @@ export function makeQuestion(qs, { random = Math.random, voice = 'soprano' } = {
     const T = questionKey(voice, random);
     const m = pickOf([0, 2, 4], random), st = pickOf(qs.steps || [2, 4, 5, 7], random), up = random() < 0.5;
     const mel = midiOf(m, T), sec = midiOf(m + (up ? st : -st), T);
-    return { kind: 'updown', prompt: 'q_updown', choices: ['above', 'below'], answer: up ? 'above' : 'below',
+    return { kind: 'updown', prompt: 'q_updown', choices: ['above', 'below'], answer: up ? 'above' : 'below', key: T,
       events: [{ at: 0, dur: 1.1, kind: 'melody', midi: mel }, { at: 1.3, dur: 1.8, kind: 'melody', midi: mel }, { at: 1.3, dur: 1.8, kind: 'part', midi: sec }] };
   }
   if (qs.kind === 'clash') {
     const T = questionKey(voice, random);
     const len = qs.len || 1, bad = random() < 0.5 ? 1 : 2, which = Math.floor(random() * len) % len;
     const start = len === 1 ? pickOf([0, 2], random) : 0;
+    const off = random() < 0.5 ? -1 : 1;
     const dur = len === 1 ? 1.6 : 0.7, gap = 0.5, D = len * dur;
     const events = [];
     for (const opt of [1, 2]) {
       const at0 = (opt - 1) * (D + gap);
-      events.push({ at: at0, dur: D, kind: 'chord', notes: triad(T, 0), opt });
       for (let k = 0; k < len; k++) {
         const s = len === 1 ? start : [0, 2, 4][k];
+        // The chord holds both notes (Sol and Si: the V chord), so your note a
+        // half step off (never a chord note) rubs against the chord's own copy.
+        events.push({ at: at0 + k * dur, dur, kind: 'chord', notes: triad(T, s === 4 ? 4 : 0), opt });
         events.push({ at: at0 + k * dur, dur, kind: 'melody', midi: midiOf(s, T), opt });
-        // The note a half step off: a wide 3rd squeezed into a 4th, a narrow one into a 2nd (both rub).
-        const up = midiOf(s + 2, T), wide = up - midiOf(s, T) === 4;
-        events.push({ at: at0 + k * dur, dur, kind: 'part', midi: up + (opt === bad && k === which ? (wide ? 1 : -1) : 0), opt });
+        events.push({ at: at0 + k * dur, dur, kind: 'part', midi: midiOf(s + 2, T) + (opt === bad && k === which ? off : 0), opt });
       }
     }
-    return { kind: 'clash', prompt: 'q_clash', choices: [1, 2], answer: bad, events };
+    return { kind: 'clash', prompt: 'q_clash', choices: [1, 2], answer: bad, events, key: T };
   }
   if (qs.kind === 'interval') {
     const T = questionKey(voice, random);
     const iv = pickOf(qs.ivs, random);
     const base = pickOf(iv === '5th' ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6], random);
     const lo = midiOf(base, T), hi = midiOf(base + IV_STEPS[iv], T);
-    return { kind: 'interval', prompt: 'q_interval', choices: qs.ivs.slice(), answer: iv,
+    return { kind: 'interval', prompt: 'q_interval', choices: qs.ivs.slice(), answer: iv, key: T,
       events: [{ at: 0, dur: 0.9, kind: 'melody', midi: lo }, { at: 1.0, dur: 0.9, kind: 'part', midi: hi }, { at: 2.1, dur: 1.8, kind: 'melody', midi: lo }, { at: 2.1, dur: 1.8, kind: 'part', midi: hi }] };
   }
   if (qs.kind === 'pick') {
@@ -252,7 +255,7 @@ export function makeQuestion(qs, { random = Math.random, voice = 'soprano' } = {
         events.push({ ...seg(n), kind: 'part', midi });
       }
     }
-    return { kind: 'pick', prompt: 'q_pick', what: qs.what, choices: [1, 2], answer: right, events };
+    return { kind: 'pick', prompt: 'q_pick', what: qs.what, choices: [1, 2], answer: right, events, key: e.transpose };
   }
   throw new Error(`unknown question ${qs.kind}`);
 }

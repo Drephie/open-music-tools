@@ -183,7 +183,7 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
 
   // 6. Questions.
   {
-    const r = row('Hear before you sing: every lesson\'s questions in every voice type, 20 times each: the answer is one of the choices and fits the notes (above or below, the one with the half step off, the interval\'s size, the other version a step of the scale off)');
+    const r = row('Hear before you sing: every lesson\'s questions in every voice type, 20 times each: the answer is one of the choices and fits the notes (above or below, the one with the note off the chord, a half step from it, the interval\'s size, the other version a step of the scale off)');
     let made = 0;
     const rand = seeded(7);
     C.LESSONS.forEach((l, i) => {
@@ -198,7 +198,9 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
             check(r, (both.midi > mel.midi) === (q.answer === 'above') && both.midi !== mel.midi, `${l.id} updown: ${mel.midi} / ${both.midi} -> ${q.answer}`);
           } else if (q.kind === 'clash') {
             for (const opt of [1, 2]) {
-              const off = ev('part', opt).filter((p) => { const m = ev('melody', opt).find((x) => x.at === p.at); return ![3, 4].includes(p.midi - m.midi); });
+              const pc = (m) => ((m % 12) + 12) % 12;
+              // Off: your note isn't in the chord beneath it, but a half step from one of its notes (it rubs).
+              const off = ev('part', opt).filter((p) => { const ch = ev('chord', opt).find((x) => x.at === p.at).notes.map(pc); const m = ev('melody', opt).find((x) => x.at === p.at); check(r, ch.includes(pc(m.midi)), `${l.id} clash: the melody's note is in its chord`); if (ch.includes(pc(p.midi))) return false; check(r, ch.some((c) => [1, 11].includes(pc(p.midi - c))), `${l.id} clash: the off note ${p.midi} is a half step from the chord`); return true; });
               check(r, off.length === (opt === q.answer ? 1 : 0), `${l.id} clash: option ${opt} has ${off.length} notes off (answer ${q.answer})`);
             }
           } else if (q.kind === 'interval') {
@@ -371,6 +373,27 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
       const v = P.voiceFromSpeech(m), k = P.VOICE_ORDER.indexOf(v);
       check(r, k >= 0 && k >= last, `talking at MIDI ${m}: ${v} after ${P.VOICE_ORDER[last]}`);
       last = k;
+    }
+  }
+  {
+    // The key before the notes (parts.js keyIntro, roundPlan intro): the major
+    // scale Do to Do then its chord, or the chord alone; the round moves later.
+    const r = row('The key first (parts.js keyIntro, roundPlan intro): the major scale up then its chord, or the chord alone, in every key; the round moves later by its length');
+    for (let T = -14; T <= 10; T++) {
+      const a = P.keyIntro(T, { scale: true }), b = P.keyIntro(T, { scale: false });
+      const sc = a.sounds.slice(0, 8).map((x) => x.notes[0]);
+      check(r, a.sounds.length === 9 && sc.every((m, i) => m - sc[0] === [0, 2, 4, 5, 7, 9, 11, 12][i]) && ((sc[0] - 60 - T) % 12 + 12) % 12 === 0, `T ${T}: scale ${sc}`);
+      const ch = a.sounds[8].notes;
+      check(r, ch[0] === sc[0] - 12 && ch.slice(1).every((m, i) => m - sc[0] === [0, 4, 7][i]) && a.sounds[8].time > sc.length * 0.25, `T ${T}: chord ${ch}`);
+      check(r, b.sounds.length === 1 && b.sounds[0].time === 0 && b.length < a.length, `T ${T}: chord alone`);
+    }
+    const ex = P.buildExercise(C.LESSONS.map((l, i) => C.lessonPlan(i)).find((p) => p.exercises.length).exercises[0].spec, { voice: 'alto' });
+    for (const hearing of ['along', 'turns']) for (const intro of ['scale', 'chord']) {
+      const a = P.roundPlan(ex, { help: 'with', hearing }), b = P.roundPlan(ex, { help: 'with', hearing, intro });
+      const L = P.keyIntro(ex.transpose, { scale: intro === 'scale' }).length;
+      check(r, Math.abs(b.sing - a.sing - L) < 1e-9 && Math.abs(b.result - a.result - L) < 1e-9 && Math.abs(b.countIn - a.countIn - L) < 1e-9 && b.intro === L, `${hearing} ${intro}: times moved by ${b.sing - a.sing}, want ${L}`);
+      check(r, b.sounds.length === a.sounds.length + (intro === 'scale' ? 9 : 1) && b.sounds.filter((x) => x.kind !== 'key').every((x) => x.time >= L - 1e-9), `${hearing} ${intro}: sounds after the key`);
+      check(r, JSON.stringify(a.parts) === JSON.stringify(b.parts), `${hearing} ${intro}: parts unchanged`);
     }
   }
   return rows;

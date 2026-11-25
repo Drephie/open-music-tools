@@ -71,7 +71,7 @@
  *     or null when midi is not in the key
  *   inKey(midi, key)
  *
- *   roundPlan(ex, { help, hearing }) -> one round's timeline, in seconds from its start
+ *   roundPlan(ex, { help, hearing, intro }) -> one round's timeline, in seconds from its start
  *     help: 'with' (round 1: your part plays softly with you, shown), 'shown'
  *     (shown only), 'ear' (by ear: shown after the round).
  *     hearing: 'along' (headphones: count-in with your first note, then the
@@ -85,6 +85,12 @@
  *               'melody', 'other' (a third voice), 'part' (yours, soft),
  *               'chord' (notes), 'bass', 'click' (level 'strong' | 'normal'),
  *               'cue' (your first note in the count-in)
+ *     intro: null | 'scale' | 'chord' first plays the key (keyIntro) and moves
+ *     everything else later by its length
+ *   keyIntro(T, { scale }) -> { sounds, length }  the key before the notes:
+ *     scale true: its major scale up, Do to Do (0.3 s a note), then its chord
+ *     with the root below; false: the chord alone. Sounds kind 'key' (melody,
+ *     notes) from 0; length in seconds, a short gap included.
  *   backingPlan(ex) -> sounds for Listen back: the melody, others and chords from 0
  *   COUNT_IN = 4
  */
@@ -454,7 +460,27 @@ function backingSounds(ex, at, beat, out) {
 }
 const partSounds = (ex, at, beat, out) => { for (const n of ex.part) out.push({ time: at + n.b0 * beat, kind: 'part', midi: n.midi, dur: (n.b1 - n.b0) * beat }); };
 
-export function roundPlan(ex, { help = 'shown', hearing = 'along' } = {}) {
+export const SCALE_NOTE = 0.3, KEY_CHORD = 1.3, KEY_GAP = 0.35;
+export function keyIntro(T, { scale = true } = {}) {
+  const sounds = [];
+  let at = 0;
+  if (scale) {
+    for (let s = 0; s <= 7; s++) sounds.push({ time: s * SCALE_NOTE, kind: 'key', notes: [midiOf(s, T)], dur: s === 7 ? SCALE_NOTE * 1.5 : SCALE_NOTE * 0.95 });
+    at = 8 * SCALE_NOTE + 0.25;
+  }
+  sounds.push({ time: at, kind: 'key', notes: [midiOf(0, T) - 12, midiOf(0, T), midiOf(2, T), midiOf(4, T)], dur: KEY_CHORD });
+  return { sounds, length: at + KEY_CHORD + KEY_GAP };
+}
+
+export function roundPlan(ex, opts = {}) {
+  const plan = roundPlanCore(ex, opts);
+  if (!opts.intro) return plan;
+  const { sounds, length: L } = keyIntro(ex.transpose, { scale: opts.intro === 'scale' });
+  const at = (x) => (x === null ? null : x + L);
+  return { ...plan, demo: at(plan.demo), partDemo: at(plan.partDemo), countIn: at(plan.countIn), sing: at(plan.sing), result: at(plan.result),
+    intro: L, sounds: [...sounds, ...plan.sounds.map((x) => ({ ...x, time: x.time + L }))] };
+}
+function roundPlanCore(ex, { help = 'shown', hearing = 'along' } = {}) {
   const beat = 60 / ex.bpm, D = ex.beats * beat, sounds = [];
   let demo = null, partDemo = null, countIn;
   if (hearing === 'turns') {
@@ -472,7 +498,7 @@ export function roundPlan(ex, { help = 'shown', hearing = 'along' } = {}) {
   }
   sounds.sort((a, b) => a.time - b.time);
   const parts = ex.part.map((n, i) => ({ ...n, i, t0: n.b0 * beat, t1: n.b1 * beat }));
-  return { beat, demo, partDemo, countIn, sing, result: sing + D, parts, sounds };
+  return { beat, demo, partDemo, countIn, sing, result: sing + D, parts, sounds, intro: 0 };
 }
 
 export function backingPlan(ex) {

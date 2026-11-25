@@ -25,7 +25,7 @@ import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb, laneNam
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { dayKey, recordDay, streakNow, addToGoal, goalToday, readDays, GOALS } from '../shared/streak.js';
 import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
-import { buildExercise, roundPlan, backingPlan, VOICES, VOICE_ORDER, shiftRange, voiceFromSpeech } from './parts.js';
+import { buildExercise, roundPlan, backingPlan, keyIntro, VOICES, VOICE_ORDER, shiftRange, voiceFromSpeech } from './parts.js';
 import * as C from './course.js';
 import { TOLERANCE, LATE, judgeRound, judgePart, smooth, fillOf } from './score.js';
 import { HARMONY_STRINGS } from './strings.js';
@@ -105,6 +105,7 @@ function playSound(s, lat) {
   const dur = Math.max(0.2, s.dur * 0.97);
   const freqs = (s.notes || [s.midi]).map(midiToFreq);
   if (s.kind === 'click') clicks.play('click', at, s.level);
+  else if (s.kind === 'key') melodyInst().triggerAttackRelease(freqs, dur, at, 0.55);
   else if (s.kind === 'melody') melodyInst().triggerAttackRelease(freqs, dur, at, 0.8);
   else if (s.kind === 'other') (s.voice ? otherInst() : melodyInst()).triggerAttackRelease(freqs, dur, at, 0.7);
   else if (s.kind === 'part') otherInst().triggerAttackRelease(freqs, dur, at, s.loud ? 0.75 : 0.42);
@@ -152,7 +153,13 @@ function chime(ok) {
   else rack.instruments.epiano.triggerAttackRelease(midiToFreq(45), 0.25, now, 0.22);
 }
 // Question and Learn card events -> queue sounds (seconds from 0).
-const eventSounds = (events) => events.map((e) => ({ time: e.at, kind: e.kind === 'part' ? 'part' : e.kind, midi: e.midi, notes: e.notes, dur: e.dur, loud: true, always: true, vel: 0.3, opt: e.opt }));
+const eventSounds = (events) => events.map((e) => ({ time: e.at, kind: e.kind === 'part' ? 'part' : e.kind, midi: e.midi, notes: e.notes, dur: e.dur, loud: true, always: true, vel: 0.4, opt: e.opt }));
+// The key before the notes: its scale and chord when it's new in this lesson, else its chord.
+function keyFirst(T) {
+  const k = ((T % 12) + 12) % 12, isNew = session.heardKey !== k;
+  session.heardKey = k;
+  return isNew ? 'scale' : 'chord';
+}
 
 // --- THE MICROPHONE AND THE LINE ---
 const trace = createTrace({ seconds: 120 });
@@ -382,7 +389,10 @@ function playQuestion(opt = null) {
   withSound(() => {
     silence();
     let ev = q.events;
-    if (opt !== null) { const mine = ev.filter((e) => e.opt === opt), at0 = Math.min(...mine.map((e) => e.at)); ev = mine.map((e) => ({ ...e, at: e.at - at0 })); }
+    if (opt === null) {
+      const intro = keyIntro(q.key, { scale: keyFirst(q.key) === 'scale' });
+      ev = [...intro.sounds.map((x) => ({ ...x, at: x.time })), ...ev.map((e) => ({ ...e, at: e.at + intro.length }))];
+    } else { const mine = ev.filter((e) => e.opt === opt), at0 = Math.min(...mine.map((e) => e.at)); ev = mine.map((e) => ({ ...e, at: e.at - at0 })); }
     startQueue(eventSounds(ev), nowS() + 0.1);
   });
 }
@@ -407,11 +417,11 @@ let run = null, lastRound = null;
 const exOfStep = () => session.exs[step().ex];
 function makeRound(t0) {
   const s = step(), ex = exOfStep();
-  const plan = roundPlan(ex, { help: s.help, hearing: settings.hearing });
+  const plan = roundPlan(ex, { help: s.help, hearing: settings.hearing, intro: keyFirst(ex.transpose) });
   return { plan, t0, ex, help: s.help, live: [], fill: null, result: null, liveAt: 0, bloom: 0, swelled: -1 };
 }
 async function startRound() {
-  if (run) return;
+  if (run || !session || step().kind !== 'sing') return;
   unlockAudio();
   const mic = ensureMic();   // inside the tap
   run = { round: null, starting: true };
@@ -509,6 +519,7 @@ function phaseAt(now) {
   if (!run || !run.round) return null;
   const r = run.round, p = r.plan, k = now - r.t0;
   if (k < 0) return { r, k, phase: 'wait' };
+  if (k < p.intro) return { r, k, phase: 'key' };
   if (p.demo !== null && k < (p.partDemo ?? p.countIn)) return { r, k, phase: 'listen' };
   if (p.partDemo !== null && k < p.countIn) return { r, k, phase: 'part' };
   if (k < p.sing) return { r, k, phase: 'count' };
@@ -567,6 +578,7 @@ function render() {
     const beat = ph.r.plan.beat;
     if (ph.phase === 'wait' || ph.phase === 'listen') { main = t('listen'); sub = t(ph.r.plan.partDemo !== null ? 'listenFirst' : 'listenSub'); }
     else if (ph.phase === 'part') { main = t('yourPart'); sub = t('yourPartSub'); }
+    else if (ph.phase === 'key') { main = t('keyMain'); sub = t('keySub'); }
     else if (ph.phase === 'count') {
       const n = Math.max(0, Math.min(3, Math.floor((ph.k - ph.r.plan.countIn) / beat)));
       main = t('yourTurn');
