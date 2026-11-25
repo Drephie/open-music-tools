@@ -1,0 +1,80 @@
+# Harmony Trainer: spec
+
+**Status:** approved by Drephie, 2026-11-25, with Claude's picks as written. Not built yet.
+Drephie's choices (2026-11-25): a tool of its own, next to Pitch Training (not part of the Ear Trainer); the name **Harmony Trainer**; you always sing the harmony; patterns that grow in difficulty and agility, built on the chords of a key, with a part that fits both the melody and the chord; headphones to sing along, or take turns on a speaker; a Listen back button; all eight sections in the first version; its own stars and streak; Harmony Creator stays parked. *(Claude's pick)* marks what wasn't asked: say if you want it changed.
+
+## What it is for
+
+A short course that teaches singers to sing a second part: the app plays a melody and its chords, you sing the harmony, and the screen shows your voice over your part. From "is it above or below?" to three-part chords and backing vocals. For anyone who sings, no music reading needed.
+
+## What it does
+
+- **One course: 8 sections, 27 units, 81 lessons**, each unit with 3 lessons in the Ear Trainer course's pattern *(Claude's pick)*:
+  1. **Meet:** a Learn card (one sentence and three buttons: ▶ Melody, ▶ Your part, ▶ Both), 2 ear questions, then one exercise sung 3 times while the help fades.
+  2. **Practise:** 1 ear question, then two new exercises, a little faster, sung twice each.
+  3. **Mix:** three exercises mixing this unit with the earlier ones, by ear, with a summary at the end.
+  Each section ends with a **Checkpoint**; 85% in tune at the first try counts the whole section as done, so trained singers can skip ahead *(Claude's pick)*.
+- **Hear before you sing:** each lesson starts with ear questions about what you'll sing ("Which one is a 3rd above?", "Is the second voice above or below?").
+- **The help fades** over the rounds of an exercise: round 1, your part plays softly with you and is shown as bars; round 2, shown only; round 3, by ear (the bars appear after you sing). **The feedback fades too:** the bars fill as you sing in rounds 1 and 2; in round 3 and in Mix lessons, only after the round.
+- **The music:** a key, a chord progression (I–IV–V–I, I–V–vi–IV and others from the Jam Machine's lists), and a melody made **by rule** from the chords: a held note, steps (1 2 3), arpeggios (the chord's notes one after another, 1 3 5), runs, leaps. **Your part is worked out by rule** from the melody and the chord: a 3rd above in the key, moved to the chord's nearest note when that one would clash with the chord (Drephie). Nothing is composed by Claude or by an AI.
+- **Agility grows:** within each section, held notes, then slow steps, then faster runs and leaps; speed 60 to 100 beats a minute *(Claude's pick)*.
+- **The sound:** the melody on a held sound (Pad, Organ or Dreamy, Settings; **Pad** at first *(Claude's pick)*), the chords softly underneath on the same sound with a low note, and clicks for the count-in. Not the piano: it fades.
+- **Two ways of hearing** (asked at the first lesson, changeable in Settings):
+  - **Sing along (headphones):** a count-in with your first note, then the melody and the chords play while you sing.
+  - **Take turns (speaker):** you hear the melody and chords (round 1: then your part alone), the count-in, then you sing with nothing beneath, so the microphone hears only you (Drephie). Pitch Training's "Listen, then sing".
+- **Listen back:** after each round, a button plays your voice with the melody and chords. Only the last round is kept, in the phone's memory; it is gone at the next round or when you leave. Never saved or uploaded.
+- **The bloom:** hold a note in tune for about 2 seconds and the chord blooms (it swells and the graph glows). On a speaker, the glow only *(Claude's pick)*.
+- **Voice type:** Bass, Baritone, Tenor, Alto, Mezzo, Soprano (as in Pitch Training) moves every exercise so **your part** sits in the middle of your range; the melody goes where the harmony puts it. − / + moves everything a half step. Middle notes *(Claude's pick, please correct)*: Soprano Sol4, Mezzo Mi4, Alto Re4, Tenor Sol3, Baritone Mi3, Bass Do3. No range test (dropped).
+- **Scoring: only the pitch**, not the timing (Bluetooth headphones play late): a note counts when most of it (60%) is within **25 cents**, or **10 in Precise** (Settings); up to 0.4 s late still counts *(Claude's pick)*. Close (within 50 cents): an outline. Nothing is ever red or called wrong.
+- **Tips name the exact mistake**, one per round, kindly: "On Mi you slid to the melody's note: hold your own"; "Right note, an octave lower"; "On Sol a step too far from the melody (a 4th, not a 3rd)"; "…a step too close"; "Most notes were a little low"; "All in tune!"; "Nothing heard: sing a little louder, or closer to the phone".
+- **Stars:** from the by-ear rounds: 3 for 90% in tune, 2 for 70%, 1 below; Section A from first tries, as in the Ear Trainer. No fail; any lesson can be redone *(Claude's pick)*.
+- **Streak and goal, its own** (not the Ear Trainer's): a flame for days in a row with one rest day a week, a daily goal of 1, 2, 3 or 5 lessons (2 at first), a celebration at the end of each lesson, as in the Ear Trainer course.
+- Microphone sensitivity, microphone messages, screen kept awake, Patreon window, keyboard on computers (Space starts and stops, Enter continues): as in Pitch Training *(Claude's pick)*.
+
+## The course
+
+**A Hearing harmony** (ear only): above or below · which one clashes? (one of two has a note a half step off) · which interval? (unison, octave, 5th, 3rd, 6th).
+**B Holding against a note** (a held note over the I chord): unison and octave · the 5th · a 3rd above · a 3rd below.
+**C Thirds above:** moving together in steps · the scale in thirds (major and minor 3rds as the key gives them) · arpeggios and runs.
+**D Below:** a 3rd below · a 6th below (a 3rd above, an octave lower) · faster, mixed.
+**E Open sounds:** the 5th · the 4th · moving in 5ths and 4ths.
+**F Follow the chords:** hold your note while the melody moves · switch from a 3rd to a 5th when the chord changes · your own line of chord notes (the nearest one each bar) · the pop pattern I–V–vi–IV.
+**G Three voices** (the app plays two parts on two held sounds, you sing the third): the bottom · the middle · the top · switch parts.
+**H Backing vocals:** oohs (long chord notes under a moving melody) · echoes (sing the melody's end back a 3rd below, in the gap) · call and response (the melody calls, you answer in harmony).
+
+## Not in this version
+
+Songs and public-domain tunes (Drephie: patterns); your own or teacher-made lines; free practice outside the course; choosing the speed; minor keys; words or vowels scored; scoring the timing; saving your voice; a range test (dropped); notation; offline and install (Phase 6).
+
+## Layout
+
+**Phone, upright, 375 × 667 and 390 × 664**, every theme and language.
+- **Course:** header (⌂ Harmony Trainer (i) (⚙)), the streak and goal bar, then the path drawn like the Ear Trainer course's (rehearsal letters A–H, a staff per unit, three notes for its lessons, stars under them), Continue at the bottom *(Claude's pick)*.
+- **Lesson:** × and the lesson's progress; the exercise name and the round ("3rd above · Round 2: shown"); voice type and − Key +; the chord names (I IV V I) over the graph; the graph (Pitch Training's: piano keys down the side, the melody as faint bars, your part as bars that fill, your voice's line, a sweeping line); the step (Listen, 1 2 3 4, Your turn); Listen back and Next.
+- **Computer:** the same in a centred column, the graph wider.
+- **Settings:** Theme and Language, Note names, Hearing (headphones / speaker), Melody sound, Chords underneath (on), In tune within (25 / 10 cents), Daily goal, Sounds for right and wrong, Microphone sensitivity with the level bar, Start over (asks first). **About:** the hub text, how a round goes, the privacy line, credits, Patreon.
+
+## Wording (English)
+
+Harmony Trainer (Spanish "Armonías vocales", Italian "Armonie vocali": drafts, Drephie checks); Melody, Your part, Both, Headphones on?, Sing along (headphones), Take turns (speaker), Listen, Your turn, Listen back, Next, Continue, Checkpoint, Round {n}: with you / shown / by ear, {n} of {total} in tune, the tips above, section names as above. Claude writes the Learn cards in en/es/it (about 60 short texts); Drephie checks them.
+
+## Remembered
+
+In this browser only: voice type and its − / +, hearing, melody sound, chords on or off, Precise, microphone sensitivity, stars, streak days, today's goal, the daily goal, right/wrong sounds, note names, theme and language. Nothing you sing is kept: Listen back lives in memory for one round.
+
+## Built on
+
+- `shared/pitch.js` (gains keeping the last round's microphone sound in memory for Listen back; header updated), `shared/pitch-line.js`, `shared/ui/pitch-graph.js` (gains chord names over the graph and the bloom's glow; header updated).
+- `shared/sound.js` (pad, organ, Dreamy; unchanged), `shared/transport.js` (clicks), `shared/theory.js` (keys, chords, spelling), `shared/ui/`.
+- The Ear Trainer course's streak, goal and path, moved to `shared/` so both tools use them; the Ear Trainer keeps working as it is.
+- New, pure and tested with made-up singing: `harmony-trainer/parts.js` (progressions, the melody patterns, the rules that make your part, voice types), `course.js` (sections, lessons, stars), `score.js` (scoring, mistakes, tips). `tests/harmony-trainer.html`, also from the terminal.
+- **Home page:** a new card next to Pitch Training; `/sw.js` and `sitemap.xml`.
+
+## Privacy and credits
+
+"The microphone's sound is analysed on your device and thrown away; Listen back keeps one round in memory until the next one. Nothing is recorded to a file or uploaded." No new sounds, fonts or outside addresses (Tone.js as today).
+
+## How we check it
+
+**Claude:** every exercise in every key and voice type: your part is a chord note on every strong beat, stays in the key and within Do2–La6; made-up singing: in tune, 30 cents low, slid to the melody, an octave off, a step too far or close, late by 0.4 s, vibrato, silence; Listen back lines up with the melody; 7 themes, 3 languages, 375 × 667, 390 × 664, computer; keyboard only.
+**Drephie, by ear on the phone:** does your part sound right against the melody and chords, in every section? Pad, Organ or Dreamy for the melody, and are the chords soft enough? Sing along with headphones (wired and Bluetooth) and take turns on the speaker; does Listen back line up? Do the tips match what you sang? The voice types' middle notes; the speed steps; the Learn cards in all three languages.

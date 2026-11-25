@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Harmony Trainer (mock-up)</title>
+  <link rel="stylesheet" href="../../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../../shared/ui/themes.css">
+  <link rel="stylesheet" href="../../shared/ui/page.css">
+  <style>
+    /* Mock-up only (specs/harmony-trainer.md): four phone screens and a computer one, no sound. */
+    body { padding: 16px; }
+    .phones { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+    .phone { width: 375px; max-width: 100%; height: 667px; border: 2px solid var(--border-panel); border-radius: 28px; overflow: hidden; background: var(--bg-page); display: flex; flex-direction: column; }
+    .desk { width: 900px; max-width: 100%; height: 560px; border: 2px solid var(--border-panel); border-radius: 12px; overflow: hidden; background: var(--bg-page); display: flex; flex-direction: column; }
+    .desk .col { width: 560px; max-width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+    .cap { text-align: center; font: 700 13px var(--font-main); color: var(--color-text-inactive); margin: 6px 0 0; }
+    .hdr { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; }
+    .hdr h1 { margin: 0; font: var(--title-weight) 22px/1 var(--font-display); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); }
+    .hdr span { color: var(--color-text-inactive); font-size: 18px; }
+    .top { display: flex; align-items: center; gap: 12px; padding: 14px 16px 0; color: var(--color-text); font-weight: 700; }
+    .prog { flex: 1; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-text) 15%, transparent); overflow: hidden; }
+    .prog i { display: block; height: 100%; background: var(--color-good); }
+    .body { flex: 1; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+    h2 { margin: 4px 0 0; font: var(--title-weight) 24px/1.15 var(--font-display); color: var(--color-title); text-align: center; }
+    p.t { margin: 0; text-align: center; color: var(--color-text); font-size: 16px; line-height: 1.4; }
+    p.s { margin: 0; text-align: center; color: var(--color-text-inactive); font-size: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .chip { padding: 9px 14px; border-radius: 20px; border: var(--border-width) solid var(--border-panel); background: var(--color-panel); color: var(--color-text); font: 700 15px var(--font-main); }
+    .chip.on { background: var(--color-primary); color: var(--color-primary-text); border-color: var(--color-primary); }
+    .snd { display: flex; gap: 10px; justify-content: center; }
+    .btn2 { flex: 1; min-height: 58px; border-radius: var(--radius-control); border: var(--border-width) solid var(--border-panel); background: var(--color-panel); color: var(--color-text); font: 700 16px var(--font-main); display: grid; place-items: center; text-align: center; padding: 6px; }
+    .btn2 small { display: block; font-weight: 600; font-size: 12px; color: var(--color-text-inactive); }
+    .big { min-height: 54px; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-primary-text); font: 700 17px var(--font-main); display: grid; place-items: center; }
+    .push { margin-top: auto; }
+    .ctl { display: flex; align-items: center; gap: 8px; color: var(--color-text); font: 700 15px var(--font-main); }
+    .sel { padding: 8px 12px; border-radius: var(--radius-control); border: var(--border-width) solid var(--border-panel); background: var(--color-panel); }
+    .pm { width: 40px; height: 40px; border-radius: var(--radius-control); border: var(--border-width) solid var(--border-panel); display: grid; place-items: center; background: var(--color-panel); }
+    .ctl .key { margin-left: auto; }
+    .step { display: flex; justify-content: center; gap: 14px; font: 700 14px var(--font-main); color: var(--color-text-inactive); }
+    .step b { color: var(--color-tune); }
+    .tip { text-align: center; color: var(--color-text); font-weight: 700; font-size: 15px; line-height: 1.35; padding: 10px 12px; border-radius: var(--radius-control); border: var(--border-width) solid var(--border-panel); background: var(--color-panel); }
+    .score { text-align: center; color: var(--color-good); font: 700 18px var(--font-main); }
+    svg.g { width: 100%; height: auto; display: block; }
+    .themes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 16px; }
+    .themes button { min-height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid var(--border-panel); background: transparent; color: var(--color-text); font: 600 12px var(--font-main); cursor: pointer; }
+    .row2 { margin-top: 24px; display: flex; justify-content: center; }
+  </style>
+</head>
+<body data-theme="rouge">
+  <div class="themes" id="themes"></div>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="hdr"><span>⌂</span><h1>Harmony Trainer</h1><span>ⓘ ⚙</span></div>
+        <div class="body">
+          <h2>Before we start</h2>
+          <p class="t">What's your voice?</p>
+          <div class="chips"><span class="chip">Bass</span><span class="chip">Baritone</span><span class="chip on">Tenor</span><span class="chip">Alto</span><span class="chip">Mezzo</span><span class="chip">Soprano</span></div>
+          <p class="s">Your part will sit in the middle of your voice. You can move it with − and + later.</p>
+          <p class="t" style="margin-top:10px">Headphones on?</p>
+          <div class="snd"><div class="btn2">Yes<small>Sing along with the melody</small></div><div class="btn2">No<small>Take turns: listen, then sing</small></div></div>
+          <p class="s">The microphone hears one voice at a time, so on a speaker you sing with nothing beneath.</p>
+        </div>
+      </div>
+      <p class="cap">First lesson only (changeable in Settings)</p>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="top"><span>✕</span><div class="prog"><i style="width:0"></i></div></div>
+        <div class="body">
+          <h2>New: a 3rd above</h2>
+          <p class="t">Sing three notes of the scale above the melody: Do with Mi, Re with Fa. It is the sound of two voices singing together.</p>
+          <div class="snd"><div class="btn2">▶ Melody</div><div class="btn2">▶ Your part</div><div class="btn2">▶ Both</div></div>
+          <p class="s">Some 3rds are wide (4 half steps), some narrow (3): the key decides, so you don't have to.</p>
+          <div class="big push">Got it</div>
+        </div>
+      </div>
+      <p class="cap">Learn card (start of a unit)</p>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="top"><span>✕</span><div class="prog"><i style="width:40%"></i></div><span>2 / 5</span></div>
+        <div class="body">
+          <p class="t" style="font-weight:700">Moving together · Round 1: with you</p>
+          <div class="ctl"><span class="sel">Tenor ▾</span><span class="key">Key</span><span class="pm">−</span><span>Do</span><span class="pm">+</span></div>
+          <svg class="g" id="g1" viewBox="0 0 343 262"></svg>
+          <div class="step"><span>Listen</span><span>1 2 3 4</span><b>● Your turn</b></div>
+          <p class="s">Your part plays softly with you this round.</p>
+          <div class="big push" style="background:transparent;color:var(--color-text);border:var(--border-width) solid var(--border-panel)">■ Stop</div>
+        </div>
+      </div>
+      <p class="cap">Singing (round 1: your part shown and played softly)</p>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="top"><span>✕</span><div class="prog"><i style="width:60%"></i></div><span>3 / 5</span></div>
+        <div class="body">
+          <p class="t" style="font-weight:700">Moving together · Round 3: by ear</p>
+          <svg class="g" id="g2" viewBox="0 0 343 262"></svg>
+          <p class="score">6 of 7 in tune</p>
+          <p class="tip">On Sol you slid to the melody's note (Mi): hold your own.</p>
+          <div class="snd push"><div class="btn2">▶ Listen back<small>your voice + the melody</small></div><div class="btn2" style="background:var(--color-primary);color:var(--color-primary-text);border-color:var(--color-primary)">Next</div></div>
+        </div>
+      </div>
+      <p class="cap">After a round (the bars appear after you sing)</p>
+    </div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="desk">
+        <div class="hdr"><span>⌂</span><h1>Harmony Trainer</h1><span>ⓘ ⚙</span></div>
+        <div class="col">
+          <div class="top" style="padding-top:6px"><span>✕</span><div class="prog"><i style="width:40%"></i></div><span>2 / 5</span></div>
+          <div class="body">
+            <div class="ctl"><span>Moving together · Round 2: shown</span><span class="sel key">Tenor ▾</span><span class="pm">−</span><span>Do</span><span class="pm">+</span></div>
+            <svg class="g" id="g3" viewBox="0 0 528 262"></svg>
+            <div class="step"><span>Listen</span><b>1 2 3 4</b><span>Your turn</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Computer: the same in a centred column (Space starts and stops, Enter continues)</p>
+    </div>
+  </div>
+  <script>
+    const list = ['glass', 'rouge', 'pink', 'retro', 'bw', 'snap', 'y2k'];
+    const box = document.getElementById('themes');
+    for (const id of list) { const b = document.createElement('button'); b.textContent = id; b.onclick = () => (document.body.dataset.theme = id); box.append(b); }
+
+    // The example: Do major, a tenor. Melody Do Re Mi Fa Mi Re Do; your part a 3rd above, Mi Fa Sol La Sol Fa Mi.
+    const MEL = [48, 50, 52, 53, 52, 50, 48], PART = [52, 53, 55, 57, 55, 53, 52];
+    const CHORDS = [[0, 'I'], [3, 'IV'], [4, 'I'], [5, 'V'], [6, 'I']];
+    const NAMES = ['Do', '', 'Re', '', 'Mi', 'Fa', '', 'Sol', '', 'La', '', 'Si'];
+    const HI = 59, LO = 46, LANE = 16, TOP = 22, KEYS = 34;
+    const NS = 'http://www.w3.org/2000/svg';
+    function el(tag, a, parent) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent.append(e); return e; }
+
+    function graph(svg, { width, shown, filled, cursor, line }) {
+      const beat = (width - KEYS - 10) / 8, x = b => KEYS + 6 + b * beat, y = m => TOP + (HI - m) * LANE;
+      for (let m = HI; m >= LO; m--) {
+        const pc = m % 12, black = !NAMES[pc];
+        el('rect', { x: KEYS, y: y(m), width: width - KEYS, height: LANE, style: `fill:var(--color-text);opacity:${black ? 0.05 : 0}` }, svg);
+        el('rect', { x: 0, y: y(m) + 0.5, width: KEYS - 2, height: LANE - 1, rx: 2, style: `fill:var(${black ? '--key-black' : '--key-white'})` }, svg);
+        if (!black) el('text', { x: 4, y: y(m) + 12, style: 'font:600 10px var(--font-main);fill:var(--key-white-text)' }, svg).textContent = NAMES[pc];
+        if (pc === 0) el('line', { x1: KEYS, x2: width, y1: y(m) + LANE, y2: y(m) + LANE, style: 'stroke:var(--color-text);opacity:.25' }, svg);
+      }
+      for (const [b, n] of CHORDS) el('text', { x: x(b), y: 14, style: 'font:700 13px var(--font-main);fill:var(--color-text-inactive)' }, svg).textContent = n;
+      MEL.forEach((m, i) => el('rect', { x: x(i) + 2, y: y(m) + 4, width: beat * (i === 6 ? 2 : 1) - 4, height: LANE - 8, rx: 3, style: 'fill:var(--color-text);opacity:.22' }, svg));
+      if (shown) PART.forEach((m, i) => {
+        const st = filled[i] || 'turn';
+        el('rect', { x: x(i) + 2, y: y(m) + 2, width: beat * (i === 6 ? 2 : 1) - 4, height: LANE - 4, rx: 4,
+          style: st === 'in' ? 'fill:var(--color-tune)' : `fill:none;stroke:var(--color-tune);stroke-width:${st === 'close' ? 2.5 : 1.5};opacity:${st === 'close' ? 1 : 0.7}` }, svg);
+      });
+      if (line) {
+        const pts = line.map(([b, m]) => `${x(b).toFixed(1)},${(y(m) + LANE / 2).toFixed(1)}`).join(' ');
+        el('polyline', { points: pts, style: 'fill:none;stroke:var(--color-tune-line);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round' }, svg);
+      }
+      if (cursor != null) el('line', { x1: x(cursor), x2: x(cursor), y1: TOP, y2: y(LO) + LANE, style: 'stroke:var(--color-text);stroke-width:1.5;opacity:.6' }, svg);
+    }
+    // A sung line that follows the part, with a little scoop and wobble; `slip` sends one note to the melody's note.
+    function sung(until, slip) {
+      const pts = [];
+      for (let i = 0; i < PART.length; i++) {
+        const len = i === 6 ? 2 : 1;
+        for (let k = 0; k <= 8; k++) {
+          const b = i + 0.12 + (k / 8) * (len - 0.2); if (b > until) return pts;
+          let m = PART[i] + (k === 0 ? -0.4 : Math.sin((i * 9 + k) * 1.3) * 0.12);
+          if (i === slip && k >= 2) m = MEL[i] + Math.sin(k) * 0.1;
+          pts.push([b, m]);
+        }
+      }
+      return pts;
+    }
+    graph(document.getElementById('g1'), { width: 343, shown: true, filled: ['in', 'in'], cursor: 2.7, line: sung(2.7) });
+    graph(document.getElementById('g2'), { width: 343, shown: true, filled: ['in', 'in', 'miss', 'in', 'in', 'in', 'in'], line: sung(9, 2) });
+    graph(document.getElementById('g3'), { width: 528, shown: true, filled: [], cursor: null, line: null });
+  </script>
+</body>
+</html>
