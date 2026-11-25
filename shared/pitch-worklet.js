@@ -294,11 +294,25 @@ if (typeof registerProcessor === 'function' && typeof AudioWorkletProcessor === 
     // A new stream for the current range (a new range starts afresh: room level, note, window).
     makeStream() {
       // `sampleRate` and `currentTime` are globals of the worklet scope.
+      const { keep, ...opts } = this.opts;
       this.stream = createPitchStream({
-        ...this.opts,
+        ...opts,
         sampleRate,
         onFrame: (f) => this.port.postMessage({ time: this.base + f.time, freq: f.freq, clarity: f.clarity, rms: f.rms }),
       });
+    }
+
+    // Listen back (shared/pitch.js `keep`): the sound itself, sent to the page in
+    // blocks of 2048 samples with the context time of their first sample.
+    keepSound(samples) {
+      if (!this.kept) { this.kept = new Float32Array(2048); this.keptN = 0; }
+      if (this.keptN === 0) this.keptTime = currentTime;
+      this.kept.set(samples.subarray(0, Math.min(samples.length, 2048 - this.keptN)), this.keptN);
+      this.keptN += samples.length;
+      if (this.keptN >= 2048) {
+        this.port.postMessage({ samples: this.kept, time: this.keptTime }, [this.kept.buffer]);
+        this.kept = null;
+      }
     }
 
     process(inputs) {
@@ -316,6 +330,7 @@ if (typeof registerProcessor === 'function' && typeof AudioWorkletProcessor === 
         }
         // Context time of the stream's start, so frame times are context times.
         this.base = currentTime - this.stream.samplesIn / sampleRate;
+        if (this.opts.keep) this.keepSound(samples);
         this.stream.push(samples);
       }
       return this.alive;

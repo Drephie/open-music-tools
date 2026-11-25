@@ -2,7 +2,7 @@
  * (shared/pitch-worklet.js) on the audio thread; nothing is recorded, kept or
  * uploaded: the sound is analysed as it comes and thrown away.
  *
- *   const listener = await startPitch({ onFrame, onEnd, minFreq, maxFreq, hopMs, waveform, context, source })
+ *   const listener = await startPitch({ onFrame, onEnd, minFreq, maxFreq, hopMs, waveform, keep, context, source })
  *     Call it from a tap or click (it creates and resumes the AudioContext
  *     before its first await, as iPhones require). Asks for the microphone with
  *     echo cancellation, noise suppression and automatic gain off (they bend
@@ -17,6 +17,14 @@
  *       window, and so the delay before a note shows, is 2.5 periods of minFreq)
  *     waveform  true: also keep the latest WAVEFORM_SIZE samples of the sound,
  *       for drawing it (listener.readWaveform)
+ *     keep      seconds (up to KEEP_MAX): also keep that much of the latest
+ *       microphone sound in memory, for Listen back (the Harmony Trainer).
+ *       Only in this page's memory: never saved or sent; it is overwritten as
+ *       new sound comes and gone with listener.stop() or listener.forget().
+ *       listener.recall(t0, t1) -> { samples, sampleRate, start } or null: the
+ *       sound from t0 to t1 (the context's seconds, as frame times), a copy;
+ *       start is the time of its first sample (later than t0 when the memory
+ *       begins later)
  *     context  an AudioContext to use instead of a new one (it is not closed by stop)
  *     source   an AudioNode in that context to listen to instead of the
  *              microphone (tests and test signals)
@@ -47,6 +55,12 @@
  *     (shows vibrato). A jump of more than half a semitone (a new note) is
  *     shown at once. holdMs defaults to 250 (calm) or 150 (quick). .reset()
  *
+ *   createSoundMemory({ seconds, sampleRate })  the memory behind `keep`: the
+ *     latest `seconds` of sound. .push(samples, time) (time: the context time
+ *     of samples[0]; a later push that doesn't follow on starts afresh),
+ *     .recall(t0, t1) as above, .clear(). Pure (tested by tests/harmony-trainer.html).
+ *   KEEP_MAX = 60
+ *
  *   freqToMidi(freq, a4 = 440)  MIDI number with a fraction (A4 = 69)
  *   midiToFreq(midi, a4 = 440)
  *   nearestNote(freq, a4 = 440, prevMidi = null, stickCents = 8)
@@ -63,6 +77,32 @@ import { createPitchStream } from './pitch-worklet.js';
 
 export const PITCH_ERRORS = ['insecure', 'unsupported', 'denied', 'no-mic', 'busy', 'failed'];
 export const WAVEFORM_SIZE = 2048;
+export const KEEP_MAX = 60;
+
+// --- LISTEN BACK: the latest sound, in memory only ---
+export function createSoundMemory({ seconds, sampleRate }) {
+  const size = Math.max(1, Math.round(Math.min(KEEP_MAX, seconds) * sampleRate));
+  const buf = new Float32Array(size);
+  let written = 0, first = NaN;   // samples written since `first` (the time of sample 0)
+  function push(samples, time) {
+    const expected = first + written / sampleRate;
+    if (Number.isNaN(first) || Math.abs(time - expected) > 0.05) { first = time; written = 0; }
+    for (let i = 0; i < samples.length; i++) buf[(written + i) % size] = samples[i];
+    written += samples.length;
+  }
+  function recall(t0, t1) {
+    if (!written) return null;
+    const oldest = Math.max(0, written - size);
+    let a = Math.round((t0 - first) * sampleRate), b = Math.round((t1 - first) * sampleRate);
+    a = Math.max(a, oldest); b = Math.min(b, written);
+    if (b <= a) return null;
+    const out = new Float32Array(b - a);
+    for (let i = a; i < b; i++) out[i - a] = buf[i % size];
+    return { samples: out, sampleRate, start: first + a / sampleRate };
+  }
+  function clear() { buf.fill(0); written = 0; first = NaN; }
+  return { push, recall, clear };
+}
 
 const loadedContexts = new WeakSet();
 
@@ -82,7 +122,7 @@ function micErrorReason(err) {
   }
 }
 
-export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000, hopMs = 20, waveform = false, context, source, forceFallback = false } = {}) {
+export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000, hopMs = 20, waveform = false, keep = 0, context, source, forceFallback = false } = {}) {
   if (!source) {
     if (typeof window !== 'undefined' && window.isSecureContext === false) throw pitchError('insecure');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw pitchError('unsupported');
@@ -114,6 +154,7 @@ export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000,
   let node = null, worklet = false, input = null, mute = null, analyser = null, resetDetector = () => {};
   let ended = false;
   const deliver = (frame) => { if (!ended && onFrame) onFrame(frame); };
+  const memory = keep > 0 ? createSoundMemory({ seconds: keep, sampleRate: ctx.sampleRate }) : null;
   let options = { minFreq, maxFreq, hopMs };
   let setRange = () => {};
   try {
@@ -125,9 +166,12 @@ export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000,
           loadedContexts.add(ctx);
         }
         node = new AudioWorkletNode(ctx, 'pitch-detector', {
-          numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: options,
+          numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { ...options, keep: !!memory },
         });
-        node.port.onmessage = (e) => deliver(e.data);
+        node.port.onmessage = (e) => {
+          if (e.data && e.data.samples) { if (memory && !ended) memory.push(e.data.samples, e.data.time); }
+          else deliver(e.data);
+        };
         resetDetector = () => node.port.postMessage('reset');
         setRange = () => node.port.postMessage({ range: { minFreq: options.minFreq, maxFreq: options.maxFreq } });
         worklet = true;
@@ -148,7 +192,9 @@ export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000,
       const delay = 2048 / ctx.sampleRate;
       node.onaudioprocess = (e) => {
         base = e.playbackTime - delay - ps.samplesIn / ctx.sampleRate;
-        ps.push(e.inputBuffer.getChannelData(0));
+        const data = e.inputBuffer.getChannelData(0);
+        if (memory) memory.push(data, e.playbackTime - delay);
+        ps.push(data);
       };
       resetDetector = () => ps.reset();
     }
@@ -189,11 +235,14 @@ export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000,
       if (analyser) { input.disconnect(analyser); analyser.disconnect(); }
       mute.disconnect();
     } catch { /* already disconnected */ }
+    if (memory) memory.clear();
     cleanup();
   }
 
   return {
     stop,
+    recall: (t0, t1) => (memory && !ended ? memory.recall(t0, t1) : null),
+    forget: () => { if (memory) memory.clear(); },
     reset: () => resetDetector(),
     setRange(min, max) {
       if (ended) return;
