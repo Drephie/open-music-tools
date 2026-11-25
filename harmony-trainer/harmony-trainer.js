@@ -12,7 +12,7 @@
  */
 import { startPitch, freqToMidi as toMidi } from '../shared/pitch.js';
 import { midiToFreq, keyRootName } from '../shared/theory.js';
-import { startAudio, createRack } from '../shared/sound.js';
+import { startAudio, createRack, INSTRUMENTS } from '../shared/sound.js';
 import { createClicks } from '../shared/transport.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
@@ -34,7 +34,6 @@ const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'harmony-trainer.settings.v1';
 const MIN_FREQ = 50, MAX_FREQ = 2000;
 const AHEAD = 0.12, LEAD = 0.5, KEEP = 45;
-const SOUNDS = ['pad', 'organ', 'dreamy'];
 const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy', ended: 'errEnded' };
 const nowS = () => performance.now() / 1000;
 const pcOf = (m) => ((Math.round(m) % 12) + 12) % 12;
@@ -49,7 +48,7 @@ function readSettings() {
     voice: Object.hasOwn(VOICES, s.voice) ? s.voice : null,   // null: asked at the first lesson
     shift: Object.fromEntries(VOICE_ORDER.map((v) => [v, Number.isInteger(sh[v]) && Math.abs(sh[v]) <= 12 ? sh[v] : 0])),
     hearing: s.hearing === 'along' || s.hearing === 'turns' ? s.hearing : null,
-    sound: SOUNDS.includes(s.sound) ? s.sound : 'pad',
+    melodySound: INSTRUMENTS.includes(s.melodySound) ? s.melodySound : 'piano',   // Choordination's sounds
     chords: s.chords !== false,
     precise: s.precise === true,
     chime: s.chime !== false,
@@ -95,8 +94,8 @@ function outLatency() {
   return Math.min(0.3, Math.max(0, (c && (c.outputLatency || c.baseLatency)) || 0));
 }
 // The melody's sound, and a second one for your part and a third voice.
-const melodyInst = () => rack.instruments[settings.sound];
-const otherInst = () => rack.instruments[settings.sound === 'pad' ? 'organ' : 'pad'];
+const melodyInst = () => rack.instruments[settings.melodySound];
+const otherInst = () => rack.instruments[settings.melodySound === 'organ' ? 'piano' : 'organ'];
 
 // A queue of sounds at page times; tick() hands the next ones to the audio clock.
 let queue = [], queueNext = 0, queueTimer = 0;
@@ -137,7 +136,7 @@ function silence() {
   queue = []; queueNext = 0; queueEnd = 0;
   if (!rack) return;
   const now = Tone.immediate();
-  for (const k of ['pad', 'organ', 'dreamy']) rack.instruments[k].releaseAll(now);
+  for (const k of INSTRUMENTS) rack.instruments[k].releaseAll(now);
   if (voiceBus) { try { voiceBus.stop(); } catch { /* ended */ } voiceBus = null; }
 }
 async function withSound(fn) {
@@ -731,7 +730,7 @@ watchLook((look) => {
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 const segChoice = (id, key, apply) => [...$(id).children].forEach((b) => b.addEventListener('click', () => { apply(b.dataset[key]); save(); showChoices(); render(); requestDraw(); }));
-segChoice('sound-seg', 'sound', (v) => { settings.sound = v; });
+$('sound-select').addEventListener('change', (e) => { settings.melodySound = e.target.value; save(); });
 segChoice('names-seg', 'names', (v) => { settings.solfege = v === 'solfege'; if (session && step().kind === 'sing') showKey(exOfStep()); });
 segChoice('hear-seg', 'hear', (v) => { settings.hearing = v; stopRound(); lastRound = null; });
 segChoice('chords-seg', 'on', (v) => { settings.chords = v === '1'; });
@@ -742,7 +741,7 @@ $('goal-seg').innerHTML = GOALS.map((g) => `<button type="button" data-goal="${g
 segChoice('goal-seg', 'goal', (v) => { settings.goalSize = Number(v); renderCourse(); });
 function showChoices() {
   const press = (id, key, value) => [...$(id).children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
-  press('sound-seg', 'sound', settings.sound);
+  $('sound-select').value = settings.melodySound;
   press('names-seg', 'names', solfege() ? 'solfege' : 'letters');
   press('hear-seg', 'hear', settings.hearing || '');
   press('chords-seg', 'on', settings.chords ? '1' : '0');

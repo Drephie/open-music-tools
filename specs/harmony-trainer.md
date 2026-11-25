@@ -1,6 +1,6 @@
 # Harmony Trainer: spec
 
-**Status:** approved by Drephie, 2026-11-25, with Claude's picks as written. Built 2026-11-25 (`harmony-trainer/`, Beta); Drephie's listening and phone test still to do. Changes made while building: a bass or baritone whose middle note doesn't fit a wide exercise gets the nearest place that does; "The scale in thirds" starts at 70 bpm; the unison lesson asks "Which one is the same note?" twice instead of above or below; Settings has the melody sound as three buttons and scrolls below Theme and Language.
+**Status:** approved by Drephie, 2026-11-25, with Claude's picks as written. Built 2026-11-25 (`harmony-trainer/`, Beta); Drephie's listening and phone test still to do. Changes made while building: a bass or baritone whose middle note doesn't fit a wide exercise gets the nearest place that does; "The scale in thirds" starts at 70 bpm; the unison lesson asks "Which one is the same note?" twice instead of above or below; Settings scrolls below Theme and Language; the melody sound is a list of Choordination's seven sounds with the **Grand Piano** first (Drephie, 2026-11-25: the pad sounded bad), and your part's sound is the organ (the piano when the melody is the organ).
 Drephie's choices (2026-11-25): a tool of its own, next to Pitch Training (not part of the Ear Trainer); the name **Harmony Trainer**; you always sing the harmony; patterns that grow in difficulty and agility, built on the chords of a key, with a part that fits both the melody and the chord; headphones to sing along, or take turns on a speaker; a Listen back button; all eight sections in the first version; its own stars and streak; Harmony Creator stays parked. *(Claude's pick)* marks what wasn't asked: say if you want it changed.
 
 ## What it is for
@@ -65,7 +65,7 @@ In this browser only: voice type and its − / +, hearing, melody sound, chords 
 ## Built on
 
 - `shared/pitch.js` (gains keeping the last round's microphone sound in memory for Listen back; header updated), `shared/pitch-line.js`, `shared/ui/pitch-graph.js` (gains chord names over the graph and the bloom's glow; header updated).
-- `shared/sound.js` (pad, organ, Dreamy; unchanged), `shared/transport.js` (clicks), `shared/theory.js` (keys, chords, spelling), `shared/ui/`.
+- `shared/sound.js` (Choordination's seven sounds; unchanged), `shared/transport.js` (clicks), `shared/theory.js` (keys, chords, spelling), `shared/ui/`.
 - The Ear Trainer course's streak, goal and path, moved to `shared/` so both tools use them; the Ear Trainer keeps working as it is.
 - New, pure and tested with made-up singing: `harmony-trainer/parts.js` (progressions, the melody patterns, the rules that make your part, voice types), `course.js` (sections, lessons, stars), `score.js` (scoring, mistakes, tips). `tests/harmony-trainer.html`, also from the terminal.
 - **Home page:** a new card next to Pitch Training; `/sw.js` and `sitemap.xml`.
@@ -77,4 +77,4 @@ In this browser only: voice type and its − / +, hearing, melody sound, chords 
 ## How we check it
 
 **Claude:** every exercise in every key and voice type: your part is a chord note on every strong beat, stays in the key and within Do2–La6; made-up singing: in tune, 30 cents low, slid to the melody, an octave off, a step too far or close, late by 0.4 s, vibrato, silence; Listen back lines up with the melody; 7 themes, 3 languages, 375 × 667, 390 × 664, computer; keyboard only.
-**Drephie, by ear on the phone:** does your part sound right against the melody and chords, in every section? Pad, Organ or Dreamy for the melody, and are the chords soft enough? Sing along with headphones (wired and Bluetooth) and take turns on the speaker; does Listen back line up? Do the tips match what you sang? The voice types' middle notes; the speed steps; the Learn cards in all three languages.
+**Drephie, by ear on the phone:** does your part sound right against the melody and chords, in every section? the melody's sound (Grand Piano first, Choordination's list), and are the chords soft enough? Sing along with headphones (wired and Bluetooth) and take turns on the speaker; does Listen back line up? Do the tips match what you sang? The voice types' middle notes; the speed steps; the Learn cards in all three languages.

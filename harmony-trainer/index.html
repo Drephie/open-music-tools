@@ -216,12 +216,16 @@
     </div>
     </div>
     <div class="control-group">
-      <span id="sound-label" class="group-label" data-i18n="soundLabel"></span>
-      <div id="sound-seg" class="seg" role="group" aria-labelledby="sound-label">
-        <button type="button" data-sound="pad" data-i18n="soundPad"></button>
-        <button type="button" data-sound="organ" data-i18n="soundOrgan"></button>
-        <button type="button" data-sound="dreamy" data-i18n="soundDreamy"></button>
-      </div>
+      <label for="sound-select" data-i18n="soundLabel"></label>
+      <div class="custom-select"><select id="sound-select">
+        <option value="piano" data-i18n="instPiano"></option>
+        <option value="epiano" data-i18n="instEpiano"></option>
+        <option value="esynth" data-i18n="instEsynth"></option>
+        <option value="pad" data-i18n="instPad"></option>
+        <option value="organ" data-i18n="instOrgan"></option>
+        <option value="harp" data-i18n="instHarp"></option>
+        <option value="dreamy" data-i18n="instDreamy"></option>
+      </select></div>
     </div>
     <div class="control-group">
       <span id="hear-label" class="group-label" data-i18n="hearing"></span>
