@@ -1,0 +1,84 @@
+/* shared/ui/course-path.css: a course's streak and goal bar and its path,
+ * drawn like a score (shared/ui/course-path.js; moved from the Ear Trainer
+ * for the Harmony Trainer). Put the bar and the path inside an element with
+ * class "course" (it sets --staff-line). Stars use --color-star, the goal's
+ * marks --color-good (shared/ui/themes.css).
+ */
+.course-bar {
+  display: flex; align-items: center; gap: 18px; min-height: 52px; padding: 6px 0;
+  border-bottom: 1px solid var(--staff-line);
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--color-text); flex-wrap: wrap; row-gap: 4px;
+}
+.course { --staff-line: color-mix(in srgb, var(--color-text) 30%, transparent); }
+.streak, .goal { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.streak .flame { width: 20px; height: 20px; color: var(--color-star); }
+.streak.cold .flame { color: var(--color-text-inactive); }
+.goal-ticks { display: inline-flex; gap: 3px; }
+.goal-ticks .tick { width: 12px; height: 6px; border-radius: 2px; background: color-mix(in srgb, var(--color-text) 22%, transparent); }
+.goal-ticks .tick.on { background: var(--color-good); }
+
+/* The path, drawn like a score: a rehearsal letter for each section, a staff
+   for each unit, its three lessons as three rising notes with their names
+   under them like lyrics, the checkpoint a whole note before the final bar line. */
+.course-path { padding: 0 2px 8px; }
+.sec { margin-top: 30px; }
+.sec-head { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; color: var(--color-title); }
+.sec-mark {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid currentColor; border-radius: 3px;
+  font: 700 17px/1 var(--font-num);
+}
+.sec-name { font-family: var(--font-display); font-size: 22px; line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); }
+.unit { padding-top: 14px; }
+.unit-name { margin: 0 0 12px; font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--color-text); }
+.unit.check .unit-name { font-style: italic; color: var(--color-text-inactive); }
+.staff {
+  position: relative; height: 41px; margin-bottom: 44px;
+  background: repeating-linear-gradient(to bottom, var(--staff-line) 0 1px, transparent 1px 10px);
+  border-left: 1px solid var(--staff-line); border-right: 1px solid var(--staff-line);
+}
+.staff.end { border-right: 4px solid var(--staff-line); }
+.staff.end::after { content: ""; position: absolute; top: 0; bottom: 0; right: 4px; width: 1px; background: var(--staff-line); }
+.note {
+  position: absolute; top: -10px; left: calc(var(--h) * 33.333%); width: 33.333%; height: 96px; padding: 0; border: 0; background: none;
+  cursor: pointer; touch-action: manipulation; color: var(--color-text); font-family: var(--font-main);
+}
+.note.whole { left: 30%; width: 40%; }
+.note::before {   /* the stem */
+  content: ""; position: absolute; left: calc(50% + 7px); top: calc(45px - var(--h) * 10px - 31px); width: 1.5px; height: 30px; background: var(--color-text);
+}
+.note.whole::before { display: none; }
+.note.next::before { left: calc(50% + 8px); background: var(--color-primary); }
+.note.locked::before { background: var(--staff-line); }
+.note[style*="--h:2"]::before { left: calc(50% - 8.5px); top: calc(45px - var(--h) * 10px + 1px); }   /* above the middle line: stem down */
+.note.next[style*="--h:2"]::before { left: calc(50% - 9.5px); }
+.note-head {
+  position: absolute; left: 50%; top: calc(45px - var(--h) * 10px); width: 17px; height: 12px; border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-22deg); background: var(--color-text); transition: transform 0.15s;
+}
+.note.whole .note-head { top: 30px; width: 20px; height: 13px; transform: translate(-50%, -50%); background: transparent; border: 3.5px solid var(--color-text); border-left-width: 2px; border-right-width: 2px; }
+.note.next .note-head { background: transparent; border: 2.5px solid var(--color-primary); width: 19px; height: 14px; }
+.note.next.whole .note-head { border-width: 3.5px 2px; }
+.note.locked { cursor: default; }
+.note.locked .note-head { background: transparent; border: 1.5px solid var(--staff-line); }
+.note:active:not(.locked) .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(0.88); }
+.lyric { position: absolute; left: 0; right: 0; top: 62px; font-size: 13px; line-height: 1.2; color: var(--color-text-inactive); text-align: center; }
+.note.locked .lyric { opacity: 0.6; }
+.note.done .lyric { color: var(--color-text); }
+.note.next .lyric { color: var(--color-primary); font-weight: 700; }
+.note-stars { position: absolute; left: 0; right: 0; top: 79px; display: flex; justify-content: center; gap: 1px; }
+.note-stars .star { width: 11px; height: 11px; }
+.note.whole .note-stars { top: 62px; }
+.note:focus-visible { outline: none; }
+.note:focus-visible .note-head { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+.course-next-bar { position: sticky; bottom: 0; z-index: 5; padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); }
+.course-next-bar:has(.course-next[hidden]) { display: none; }
+.course-next { width: 100%; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 12px; }
+.next-go { display: inline-flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 700; }
+.next-go svg { width: 14px; height: 14px; }
+.next-what { font-size: 13px; font-weight: 500; opacity: 0.85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-stars .star { color: var(--color-text-inactive); }
+.note-stars .star.on { color: var(--color-star); }
+@media (hover: hover) and (pointer: fine) {
+  .note:not(.locked):hover .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(1.15); }
+  .note.whole:not(.locked):hover .note-head { transform: translate(-50%, -50%) scale(1.15); }
+}

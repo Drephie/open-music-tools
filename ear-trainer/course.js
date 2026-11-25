@@ -35,6 +35,7 @@
  *   migrateStars(old)        old: { intervals, chords, degrees } star lists of the
  *                            first version -> course stars (one per lesson)
  *   dayKey(date)             'YYYY-MM-DD' in local time; daysBetween(a, b)
+ *                            (the days are shared/streak.js's, re-exported)
  *   recordDay(streak, today) -> new streak { last, count, rest } after a lesson
  *                            today; one missed day is forgiven once a week
  *   streakNow(streak, today) the count to show (0 when it has broken)
@@ -50,12 +51,12 @@
  *   progChord(T, n)          the chord on step n (1, 4, 5, 6) of the key on T
  *   homeChord, cadence, scaleSteps, degreePlaces (from questions.js), for the screen
  */
+import { lessonOpenIn as pathOpen, nextLessonIn as pathNext, skipSection } from '../shared/ui/course-path.js';
 import {
   ANSWERS, makeQuestion, eventsLength, cadence, homeChord, scaleSteps, degreePlaces,
 } from './questions.js';
 
 export const LESSON_LENGTH = 8;
-export const GOALS = [1, 2, 3, 5];
 export const REVIEW_MIN = 3;
 const MAX_MISTAKES = 30;
 
@@ -402,19 +403,10 @@ export const starsForRun = (firstRight, total = LESSON_LENGTH) => {
 export const CHECK_PASS = 7;
 
 // --- THE PATH ---
-export const lessonOpenIn = (stars, i) => i === 0 || (stars[i - 1] || 0) > 0 || (stars[i] || 0) > 0 || LESSONS[i].type === 'check';
-export function nextLessonIn(stars) {
-  for (let i = 0; i < LESSONS.length; i++) if (!stars[i] && (i === 0 || stars[i - 1] > 0)) return i;
-  const i = stars.findIndex((s) => !s);
-  return i === -1 ? LESSONS.length - 1 : i;
-}
-export function checkpointSkip(stars, i, got) {
-  const out = stars.slice();
-  const sec = LESSONS[i].section;
-  LESSONS.forEach((l, j) => { if (l.section === sec && !out[j]) out[j] = got; });
-  out[i] = Math.max(out[i] || 0, got);
-  return out;
-}
+// The rules are shared/ui/course-path.js's (shared with the Harmony Trainer).
+export const lessonOpenIn = (stars, i) => pathOpen(LESSONS, stars, i);
+export const nextLessonIn = (stars) => pathNext(LESSONS, stars);
+export const checkpointSkip = (stars, i, got) => skipSection(LESSONS, stars, i, got);
 
 // --- FROM THE FIRST VERSION'S LESSONS ---
 // For each old lesson (by index): the course units it covers, as 'section/unit id'.
@@ -444,33 +436,8 @@ export function migrateStars(old) {
   return stars;
 }
 
-// --- DAYS: the streak and the daily goal ---
-const pad = (n) => String(n).padStart(2, '0');
-export const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const dayNum = (key) => { const [y, m, d] = key.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
-export const daysBetween = (a, b) => dayNum(b) - dayNum(a);
-const validDay = (k) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
-
-// streak: { last: day of the last lesson, count, rest: day a missed day was forgiven }
-export function recordDay(streak, today) {
-  const s = streak && validDay(streak.last) ? streak : { last: null, count: 0, rest: null };
-  if (!s.last) return { last: today, count: 1, rest: null };
-  const gap = daysBetween(s.last, today);
-  if (gap <= 0) return { ...s };
-  if (gap === 1) return { ...s, last: today, count: s.count + 1 };
-  if (gap === 2 && restFree(s, today)) return { last: today, count: s.count + 1, rest: today };
-  return { last: today, count: 1, rest: s.rest };
-}
-const restFree = (s, today) => !validDay(s.rest) || daysBetween(s.rest, today) >= 7;
-export function streakNow(streak, today) {
-  if (!streak || !validDay(streak.last)) return 0;
-  const gap = daysBetween(streak.last, today);
-  if (gap <= 1) return streak.count;
-  if (gap === 2 && restFree(streak, today)) return streak.count;
-  return 0;
-}
-export const goalToday = (goal, today) => (goal && goal.day === today ? goal.done : 0);
-export const addToGoal = (goal, today) => ({ day: today, done: goalToday(goal, today) + 1 });
+// --- DAYS: the streak and the daily goal (shared/streak.js, shared with the Harmony Trainer) ---
+export { dayKey, daysBetween, recordDay, streakNow, addToGoal, goalToday, GOALS } from '../shared/streak.js';
 
 // --- MIX-UPS, FOR THE REVIEW ---
 // One entry per mix-up: { ex, a: the right answer, b: the one heard, play, range, mode, ok }

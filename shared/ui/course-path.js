@@ -1,0 +1,82 @@
+/* shared/ui/course-path.js: a course's path, drawn like a score (moved from
+ * the Ear Trainer for the Harmony Trainer; styles in course-path.css): a
+ * rehearsal letter for each section, a short staff for each unit with its
+ * three lessons as three rising notes, their names under them like lyrics and
+ * stars under those; a checkpoint is a whole note before the final bar line.
+ * Also the streak and goal bar over it and the goal's small marks.
+ * Importing it touches no DOM (the rules are tested with JavaScriptCore).
+ *
+ * Lessons: [{ index, section, unit, type: 'meet' | 'practise' | 'mix' | 'check' }]
+ * in path order; stars: one number 0..3 per lesson.
+ *   lessonOpenIn(lessons, stars, i)  the first lesson, or the one before has
+ *                    stars, or it has stars itself, or it is a checkpoint (those
+ *                    can always be tried, to skip ahead)
+ *   nextLessonIn(lessons, stars)     the first open lesson without stars (or the
+ *                    first without stars, or the last)
+ *   skipSection(lessons, stars, i, got)  stars after passing checkpoint i: got
+ *                    for every lesson of its section that has none
+ *   pathHtml({ lessons, sectionCount, stars, next, starsHtml, names })
+ *     -> the path's HTML. names: { section(si), unit(si, ui), check, lyric(lesson),
+ *        label(lesson) } (label: the full name for screen readers; the
+ *        locked and stars wording is added from the hub strings via names.t / names.tf)
+ *     A note: <button class="note [done] [locked] [next] [whole]" data-i="…">.
+ *   goalTicks(done, size) -> HTML of the goal's marks (one per lesson of the goal)
+ *   showDays({ streak, num, goal, ticks, text }, { count, cold, done, size }, { t, tf })
+ *     fills the streak and goal bar (elements; strings streakShort,
+ *     streakAria, goalDone, goalShort, goalAria from shared/ui/strings.js)
+ */
+export const lessonOpenIn = (lessons, stars, i) => i === 0 || (stars[i - 1] || 0) > 0 || (stars[i] || 0) > 0 || lessons[i].type === 'check';
+
+export function nextLessonIn(lessons, stars) {
+  for (let i = 0; i < lessons.length; i++) if (!stars[i] && (i === 0 || stars[i - 1] > 0)) return i;
+  const i = stars.findIndex((s) => !s);
+  return i === -1 ? lessons.length - 1 : i;
+}
+
+export function skipSection(lessons, stars, i, got) {
+  const out = stars.slice();
+  const sec = lessons[i].section;
+  lessons.forEach((l, j) => { if (l.section === sec && !out[j]) out[j] = got; });
+  out[i] = Math.max(out[i] || 0, got);
+  return out;
+}
+
+export function pathHtml({ lessons, sectionCount, stars, next, starsHtml, names }) {
+  const { t, tf } = names;
+  const note = (l, h) => {
+    const i = l.index, open = lessonOpenIn(lessons, stars, i), isNext = i === next && !stars[i];
+    const cls = ['note', stars[i] ? 'done' : '', open ? '' : 'locked', isNext ? 'next' : '', l.type === 'check' ? 'whole' : ''].join(' ');
+    const full = names.label(l);
+    const label = !open ? tf('nodeLocked', { name: full }) : stars[i] ? tf('nodeStars', { name: full, s: stars[i] }) : full;
+    return `<button type="button" class="${cls}" data-i="${i}" style="--h:${h}" aria-label="${label}"${open ? '' : ' aria-disabled="true"'}>`
+      + `<span class="note-stars">${stars[i] ? starsHtml(stars[i]) : ''}</span><span class="note-head"></span>`
+      + `<span class="lyric">${l.type === 'check' ? '' : names.lyric(l)}</span></button>`;
+  };
+  const html = [];
+  for (let si = 0; si < sectionCount; si++) {
+    html.push(`<section class="sec"><h2 class="sec-head"><span class="sec-mark" aria-hidden="true">${String.fromCharCode(65 + si)}</span>`
+      + `<span class="sec-name"><span class="visually-hidden">${tf('sectionN', { n: si + 1 })}: </span>${names.section(si)}</span></h2>`);
+    const units = [...new Set(lessons.filter((l) => l.section === si && l.type !== 'check').map((l) => l.unit))];
+    for (const ui of units) {
+      const ls = lessons.filter((l) => l.section === si && l.unit === ui && l.type !== 'check');
+      html.push(`<div class="unit"><p class="unit-name">${names.unit(si, ui)}</p><div class="staff">${ls.map((l, k) => note(l, k)).join('')}</div></div>`);
+    }
+    const ck = lessons.find((l) => l.section === si && l.type === 'check');
+    if (ck) html.push(`<div class="unit check"><p class="unit-name">${t('checkpoint')}</p><div class="staff end">${note(ck, 1)}</div></div>`);
+    html.push('</section>');
+  }
+  return html.join('');
+}
+
+export function goalTicks(done, size) {
+  return Array.from({ length: size }, (_, i) => `<span class="tick${i < done ? ' on' : ''}"></span>`).join('');
+}
+
+export function showDays(el, { count, cold, done, size }, { t, tf }) {
+  el.num.textContent = tf('streakShort', { n: count });   // words, not a bare number: a beginner can't guess what 0 means
+  el.streak.setAttribute('aria-label', tf('streakAria', { n: count }));
+  el.streak.classList.toggle('cold', cold);
+  el.text.textContent = done >= size ? t('goalDone') : tf('goalShort', { n: done, g: size });
+  el.ticks.innerHTML = goalTicks(done, size);
+  el.goal.setAttribute('aria-label', tf('goalAria', { n: done, g: size }));
+}

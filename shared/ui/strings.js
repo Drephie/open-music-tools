@@ -30,6 +30,9 @@ export const HUB_STRINGS = {
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
     iv0: "octave", iv1: "minor 2nd", iv2: "major 2nd", iv3: "minor 3rd", iv4: "major 3rd", iv5: "perfect 4th", iv6: "tritone",
     iv7: "perfect 5th", iv8: "minor 6th", iv9: "major 6th", iv10: "minor 7th", iv11: "major 7th", iv12: "octave",
+    // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
+    goalLabel: "Daily goal (lessons)", streakShort: "Streak: {n}", goalShort: "{n}/{g} today", streakAria: "{n} days in a row", goalAria: "Today: {n} of {g} lessons", goalDone: "Done!", sectionN: "Section {n}",
+    checkpoint: "Checkpoint", type_meet: "Meet", type_practise: "Practise", type_mix: "Mix", nodeLocked: "{name}, locked", nodeStars: "{name}, {s} of 3 stars", dayN: "Day {n}!", goalReached: "Goal reached!", goalOf: "Today: {n} of {g}",
   },
   es: {
     // Hub footer and links
@@ -50,6 +53,9 @@ export const HUB_STRINGS = {
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
     iv0: "octava", iv1: "segunda menor", iv2: "segunda mayor", iv3: "tercera menor", iv4: "tercera mayor", iv5: "cuarta justa", iv6: "tritono",
     iv7: "quinta justa", iv8: "sexta menor", iv9: "sexta mayor", iv10: "séptima menor", iv11: "séptima mayor", iv12: "octava",
+    // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
+    goalLabel: "Meta diaria (lecciones)", streakShort: "Racha: {n}", goalShort: "{n}/{g} hoy", streakAria: "{n} días seguidos", goalAria: "Hoy: {n} de {g} lecciones", goalDone: "¡Hecho!", sectionN: "Sección {n}",
+    checkpoint: "Prueba", type_meet: "Conocer", type_practise: "Practicar", type_mix: "Mezclar", nodeLocked: "{name}, bloqueada", nodeStars: "{name}, {s} de 3 estrellas", dayN: "¡Día {n}!", goalReached: "¡Meta cumplida!", goalOf: "Hoy: {n} de {g}",
   },
   it: {
     // Hub footer and links
@@ -70,5 +76,8 @@ export const HUB_STRINGS = {
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
     iv0: "ottava", iv1: "seconda minore", iv2: "seconda maggiore", iv3: "terza minore", iv4: "terza maggiore", iv5: "quarta giusta", iv6: "tritono",
     iv7: "quinta giusta", iv8: "sesta minore", iv9: "sesta maggiore", iv10: "settima minore", iv11: "settima maggiore", iv12: "ottava",
+    // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
+    goalLabel: "Obiettivo del giorno (lezioni)", streakShort: "Serie: {n}", goalShort: "{n}/{g} oggi", streakAria: "{n} giorni di fila", goalAria: "Oggi: {n} di {g} lezioni", goalDone: "Fatto!", sectionN: "Sezione {n}",
+    checkpoint: "Verifica", type_meet: "Scopri", type_practise: "Esercitati", type_mix: "Mescola", nodeLocked: "{name}, bloccata", nodeStars: "{name}, {s} stelle su 3", dayN: "Giorno {n}!", goalReached: "Obiettivo raggiunto!", goalOf: "Oggi: {n} di {g}",
   },
 };

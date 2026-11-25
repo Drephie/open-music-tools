@@ -10,6 +10,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
 import { registerHubWorker } from '../shared/offline.js';
 import {
   EXERCISES, ANSWERS, LESSONS, PLAYS, DEGREE_RANGES, LESSON_GOAL, LIVES,
@@ -636,44 +637,24 @@ let scrollToNext = true;
 function renderCourse() {
   const c = settings.course, d = today();
   const streak = C.streakNow(c.streak, d), done = C.goalToday(c.goal, d);
-  $('streak-num').textContent = tf('streakShort', { n: streak });   // words, not a bare number: a beginner can't guess what 0 means
-  $('streak').setAttribute('aria-label', tf('streakAria', { n: streak }));
-  $('streak').classList.toggle('cold', !c.streak.last || c.streak.last !== d);
-  $('goal-text').textContent = done >= c.goalSize ? t('goalDone') : tf('goalShort', { n: done, g: c.goalSize });
-  $('goal-ticks').innerHTML = goalTicks(done, c.goalSize);
-  $('goal').setAttribute('aria-label', tf('goalAria', { n: done, g: c.goalSize }));
+  showDays({ streak: $('streak'), num: $('streak-num'), goal: $('goal'), ticks: $('goal-ticks'), text: $('goal-text') },
+    { count: streak, cold: !c.streak.last || c.streak.last !== d, done, size: c.goalSize }, { t, tf });
   const reviewBtn = $('review-btn');
   reviewBtn.hidden = c.mistakes.length < C.REVIEW_MIN;
   $('review-text').textContent = tf('reviewN', { n: c.mistakes.length });
 
   const stars = c.stars, next = C.nextLessonIn(stars);
-  // Drawn like a score: a rehearsal letter for each section, a short staff for
-  // each unit with its three lessons as three rising notes, the lesson names
-  // under them like lyrics; the checkpoint is a whole note before the final bar line.
-  const note = (l, i, h) => {
-    const sec = C.SECTIONS[l.section];
-    const open = C.lessonOpenIn(stars, i), isNext = i === next && !stars[i];
-    const cls = ['note', stars[i] ? 'done' : '', open ? '' : 'locked', isNext ? 'next' : '', l.type === 'check' ? 'whole' : ''].join(' ');
-    const name = l.type === 'check' ? t('checkpoint') : t('type_' + l.type);
-    const full = l.type === 'check' ? `${name}: ${t('s_' + sec.id)}` : `${t('u_' + sec.units[l.unit].id)}: ${name}`;
-    const label = !open ? tf('nodeLocked', { name: full }) : stars[i] ? tf('nodeStars', { name: full, s: stars[i] }) : full;
-    return `<button type="button" class="${cls}" data-i="${i}" style="--h:${h}" aria-label="${label}"${open ? '' : ' aria-disabled="true"'}>`
-      + `<span class="note-stars">${stars[i] ? starsHtml(stars[i]) : ''}</span><span class="note-head"></span>`
-      + `<span class="lyric">${l.type === 'check' ? '' : name}</span></button>`;
-  };
-  const html = [];
-  C.SECTIONS.forEach((sec, si) => {
-    html.push(`<section class="sec"><h2 class="sec-head"><span class="sec-mark" aria-hidden="true">${String.fromCharCode(65 + si)}</span>`
-      + `<span class="sec-name"><span class="visually-hidden">${tf('sectionN', { n: si + 1 })}: </span>${t('s_' + sec.id)}</span></h2>`);
-    sec.units.forEach((u, ui) => {
-      const ls = C.LESSONS.filter((l) => l.section === si && l.unit === ui && l.type !== 'check');
-      html.push(`<div class="unit"><p class="unit-name">${t('u_' + u.id)}</p><div class="staff">${ls.map((l, k) => note(l, l.index, k)).join('')}</div></div>`);
-    });
-    const ck = C.LESSONS.find((l) => l.section === si && l.type === 'check');
-    if (ck) html.push(`<div class="unit check"><p class="unit-name">${t('checkpoint')}</p><div class="staff end">${note(ck, ck.index, 1)}</div></div>`);
-    html.push('</section>');
+  // Drawn like a score (shared/ui/course-path.js).
+  pathEl2.innerHTML = pathHtml({
+    lessons: C.LESSONS, sectionCount: C.SECTIONS.length, stars, next, starsHtml,
+    names: {
+      t, tf,
+      section: (si) => t('s_' + C.SECTIONS[si].id),
+      unit: (si, ui) => t('u_' + C.SECTIONS[si].units[ui].id),
+      lyric: (l) => t('type_' + l.type),
+      label: (l) => (l.type === 'check' ? `${t('checkpoint')}: ${t('s_' + C.SECTIONS[l.section].id)}` : `${t('u_' + C.SECTIONS[l.section].units[l.unit].id)}: ${t('type_' + l.type)}`),
+    },
   });
-  pathEl2.innerHTML = html.join('');
   // The one main action: the next lesson, at the bottom of the screen.
   const nextBtn2 = $('course-next');
   nextBtn2.hidden = next === null || next === undefined || next >= C.LESSONS.length;
@@ -698,10 +679,6 @@ pathEl2.addEventListener('click', (e) => {
 });
 $('review-btn').addEventListener('click', startReview);
 $('course-next').addEventListener('click', () => openLesson(C.nextLessonIn(settings.course.stars)));
-// The daily goal as small marks, one for each lesson of the goal.
-function goalTicks(done, size) {
-  return Array.from({ length: size }, (_, i) => `<span class="tick${i < done ? ' on' : ''}"></span>`).join('');
-}
 
 // A unit's first lesson and a checkpoint start with their Learn card.
 function openLesson(i) {
