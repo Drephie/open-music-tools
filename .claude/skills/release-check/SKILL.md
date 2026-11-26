@@ -5,7 +5,7 @@ description: Check Open Music Tools before every release (each time Drephie publ
 
 # Release check
 
-The site is published from `main` with GitHub Pages at https://openmusictools.org; the code is public at https://github.com/Drephie/open-music-tools (AGPL-3.0). Nothing goes online until Drephie pushes. Read `CLAUDE.md` first. Every step below must pass, or Drephie decides in plain words what to do about what failed.
+The site is published from `main` with GitHub Pages at https://openmusictools.org (the real site is the commit in `LIVE`; every push also updates the test site at `/test/`); the code is public at https://github.com/Drephie/open-music-tools (AGPL-3.0). Nothing goes online until Drephie pushes. Read `CLAUDE.md` first. Every step below must pass, or Drephie decides in plain words what to do about what failed.
 
 ## 1. Terminal
 
@@ -45,5 +45,6 @@ Start the `hub` server (`hub-8001` when another session has port 8000). The pane
 
 1. Write the result in `ROADMAP.md` under "Releases": the date, `CACHE_NAME`, what was checked and what failed or was accepted. Commit.
 2. Tag the commit: `git tag release-YYYY-MM-DD` (the next release's cache-name check compares with it). The tag stays on this Mac: GitHub Desktop doesn't push tags, and the check only needs it here.
-3. Drephie publishes: in GitHub Desktop, **Push origin**. If GitHub Desktop offers **Pull origin** instead (the history was rewritten), never pull: use **Force Push** from its menu. GitHub Pages updates in about a minute.
-4. Check the live site: `curl -s https://openmusictools.org/sw.js | grep CACHE_NAME` shows the new name, and https://openmusictools.org opens in the built-in browser with no console errors. Phones pick up the new version on their next visit (the service worker fetches our files from the network first).
+3. Put that commit's full hash in `LIVE` (`git rev-parse HEAD > LIVE`) and commit it: the real site at `/` shows the commit `LIVE` names; every push only changes the test site at `/test/` (`.github/workflows/pages.yml`).
+4. Drephie publishes: in GitHub Desktop, **Push origin**. If GitHub Desktop offers **Pull origin** instead (the history was rewritten), never pull: use **Force Push** from its menu. The Action (the repository's Actions tab) updates the site in about a minute.
+5. Check the live site: `curl -s https://openmusictools.org/sw.js | grep CACHE_NAME` shows the new name, and https://openmusictools.org opens in the built-in browser with no console errors. Phones pick up the new version on their next visit (the service worker fetches our files from the network first).

@@ -26,7 +26,8 @@ Free, open-source music tools that build musical literacy and help people make t
 
 ## Tech
 
-- **Published** from `main` with GitHub Pages at https://openmusictools.org (`CNAME`); the code is public at https://github.com/Drephie/open-music-tools under AGPL-3.0 (`LICENSE`). Commits use Drephie's private GitHub address (repo-local `user.email`). Run the `release-check` skill before every release; Drephie publishes by pushing with GitHub Desktop.
+- **Published** from `main` by GitHub Pages (a GitHub Action, `.github/workflows/pages.yml`, copies the files; nothing is built) at https://openmusictools.org (`CNAME`); the code is public at https://github.com/Drephie/open-music-tools under AGPL-3.0 (`LICENSE`). Commits use Drephie's private GitHub address (repo-local `user.email`). Drephie pushes with GitHub Desktop.
+- **Test site first** (Drephie, 2026-11-26): every push goes to https://openmusictools.org/test/ (the whole site, e.g. `/test/harmony-trainer/`; noindex, its own offline caches; the Harmony Trainer opens every lesson there). The real site at `/` is the commit named in `LIVE`, and changes only when `LIVE` changes: Claude writes it after the `release-check` skill passes, when Drephie says to publish.
 - **No build step and no npm** (Node isn't installed). Plain HTML, CSS and JavaScript; ES modules for shared code.
 - Libraries come from CDNs with pinned versions: Tone.js 14.8.49 (cdnjs, with SRI) and MediaPipe tasks-vision 0.10.3 (jsDelivr). Essentia.js 0.1.3 is our own copy in `shared/vendor/essentia/` (Drephie: no outside site for it).
 - Run locally from the repo root with `python3 -m http.server 8000`, then open http://localhost:8000/ (the home page) or a tool, e.g. http://localhost:8000/choordination/. ES modules, camera, microphone and service workers don't work from `file://`.
