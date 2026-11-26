@@ -1,0 +1,47 @@
+# Publishes openmusictools.org on every push to main (Drephie, 2026-11-26):
+#   /       the real site: the files of the commit named in LIVE
+#   /test/  the test site: the files of this push, every page with noindex
+# So a push only changes /test/; the real site changes when LIVE changes
+# (Claude writes it after the release check; Drephie pushes). Nothing is
+# built: the files are copied as they are.
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Put the real site at / and this push at /test/
+        run: |
+          set -eu
+          live=$(tr -d '[:space:]' < LIVE)
+          mkdir -p _site/test
+          git archive "$live" | tar -x -C _site
+          git archive HEAD | tar -x -C _site/test
+          rm -rf _site/.github _site/test/.github _site/test/LIVE _site/test/CNAME _site/test/sitemap.xml _site/test/robots.txt
+          # Kept out of search engines.
+          find _site/test -name '*.html' -exec sed -i 's|<head>|<head>\n  <meta name="robots" content="noindex, nofollow">|' {} +
+          # Its own offline caches, so it never clears the real site's (and the real one never clears these).
+          sed -i "s/'open-music-tools-/'omt-test-/g; s/ || k.startsWith('choordination-')//" _site/test/sw.js
+          echo "real site: $live · test site: $(git rev-parse --short HEAD)"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
