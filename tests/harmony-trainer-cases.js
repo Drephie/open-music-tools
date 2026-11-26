@@ -48,18 +48,18 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
           keys.add(e.key);
           const label = `${where} ${voice} shift ${k} (key ${e.key})`;
           for (const n of e.part) {
-            check(r, P.inKey(n.midi, e.key), `${label}: part note ${n.midi} at beat ${n.b0} not in the key`);
+            check(r, P.inKey(n.midi, e.key, e.mode) && n.midi === P.pitchOf(n.s, e.transpose, e.mode), `${label}: part note ${n.midi} at beat ${n.b0} not in the key`);
             check(r, n.midi >= P.LOWEST && n.midi <= P.HIGHEST, `${label}: part note ${n.midi} outside Do2..La6`);
             for (const b of P.strongBeatsOf(n)) {
               const c = P.chordAt(e.chords, b);
-              check(r, P.isChordStep(P.stepOf(n.midi, e.key), c.deg), `${label}: part ${n.midi} on strong beat ${b} is not a note of ${c.roman}`);
+              check(r, P.isChordStep(n.s, c.deg), `${label}: part ${n.midi} on strong beat ${b} is not a note of ${c.roman}`);
             }
           }
           for (const n of [...e.melody, ...e.others.flat()]) {
-            check(r, P.inKey(n.midi, e.key), `${label}: played note ${n.midi} not in the key`);
+            check(r, P.inKey(n.midi, e.key, e.mode), `${label}: played note ${n.midi} not in the key`);
             check(r, n.midi >= P.VIEW_LOW && n.midi <= P.VIEW_HIGH, `${label}: played note ${n.midi} off the graph`);
           }
-          for (const c of e.chords) check(r, c.notes.length === 3 && c.bass < c.notes[0] && c.notes.every((m) => P.inKey(m, e.key)), `${label}: chord ${c.roman} notes ${c.notes} bass ${c.bass}`);
+          for (const c of e.chords) check(r, c.notes.length === 3 && c.bass < c.notes[0] && c.notes.every((m) => P.inKey(m, e.key, e.mode)), `${label}: chord ${c.roman} notes ${c.notes} bass ${c.bass}`);
           // Never in unison with the melody on a strong beat, unless unison is the rule.
           if (spec.rule.kind !== 'interval' || mod(spec.rule.by, 7) !== 0) {
             for (const n of e.part) for (const b of P.strongBeatsOf(n)) {
@@ -152,22 +152,23 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
 
   // 5. The course.
   {
-    const r = row('The course: 8 sections, 27 units, 81 lessons and 8 checkpoints; meet (Learn card, 2 questions, one exercise sung with, shown, by ear), practise (1 question, two exercises shown then by ear, faster), mix (three by ear), checkpoint; speeds 60 to 100');
+    const r = row('The course: 9 sections, 31 units, 93 lessons and 9 checkpoints (section I: minor, its first unit questions only); meet (Learn card, 2 questions, one exercise sung with, shown, by ear), practise (1 question, two exercises shown then by ear, faster), mix (three by ear), checkpoint; speeds 60 to 100');
     const units = C.SECTIONS.reduce((n, s) => n + s.units.length, 0);
-    check(r, C.SECTIONS.length === 8 && units === 27, `${C.SECTIONS.length} sections, ${units} units`);
-    check(r, C.LESSONS.filter((l) => l.type !== 'check').length === 81 && C.LESSONS.filter((l) => l.type === 'check').length === 8, `${C.LESSONS.length} lessons`);
-    check(r, C.SECTIONS.map((s) => s.id).join() === 'hear,hold,above,below,open,chords,three,backing', C.SECTIONS.map((s) => s.id).join());
+    check(r, C.SECTIONS.length === 9 && units === 31, `${C.SECTIONS.length} sections, ${units} units`);
+    check(r, C.LESSONS.filter((l) => l.type !== 'check').length === 93 && C.LESSONS.filter((l) => l.type === 'check').length === 9, `${C.LESSONS.length} lessons`);
+    check(r, C.SECTIONS.map((s) => s.id).join() === 'hear,hold,above,below,open,chords,three,backing,minor', C.SECTIONS.map((s) => s.id).join());
     let bpmMin = Infinity, bpmMax = 0;
     C.LESSONS.forEach((l, i) => {
       const plan = C.lessonPlan(i), sec = C.SECTIONS[l.section];
-      if (sec.ear) {
+      if (sec.ear || (l.unit !== null && sec.units[l.unit].earOnly)) {
         check(r, plan.ear && plan.exercises.length === 0 && plan.questions.length === (l.type === 'check' ? 8 : 6), `${l.id}: ${plan.questions.length} questions`);
+        check(r, (l.type === 'meet') === !!plan.learn, `${l.id}: Learn card ${!!plan.learn}`);
         return;
       }
       const rounds = plan.exercises.map((e) => e.rounds.join('/')).join(' ');
-      const wantRounds = { meet: 'with/shown/ear', practise: 'shown/ear shown/ear', mix: 'ear ear ear', check: sec.units.map(() => 'ear').join(' ') }[l.type];
+      const wantRounds = { meet: 'with/shown/ear', practise: 'shown/ear shown/ear', mix: 'ear ear ear', check: sec.units.filter((u) => !u.earOnly).map(() => 'ear').join(' ') }[l.type];
       check(r, rounds === wantRounds, `${l.id}: rounds ${rounds}`);
-      check(r, plan.questions.length === { meet: 2, practise: 1, mix: 0, check: 0 }[l.type], `${l.id}: ${plan.questions.length} questions`);
+      check(r, plan.questions.length === { meet: 2, practise: 1, mix: 0, check: 2 * sec.units.filter((u) => u.earOnly).length }[l.type], `${l.id}: ${plan.questions.length} questions`);
       check(r, (l.type === 'meet') === !!plan.learn, `${l.id}: Learn card ${!!plan.learn}`);
       for (const e of plan.exercises) { bpmMin = Math.min(bpmMin, e.spec.bpm); bpmMax = Math.max(bpmMax, e.spec.bpm); }
       if (l.type === 'practise') { const u = sec.units[l.unit]; check(r, u.practise.every((s) => s.bpm > u.meet.bpm), `${l.id}: practise not faster than meet`); }
@@ -175,7 +176,7 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
     check(r, bpmMin === 60 && bpmMax === 100, `speeds ${bpmMin}..${bpmMax}`);
     // Within each section the speed grows unit by unit.
     for (const s of C.SECTIONS.filter((x) => !x.ear)) {
-      const meets = s.units.map((u) => u.meet.bpm);
+      const meets = s.units.filter((u) => !u.earOnly).map((u) => u.meet.bpm);
       check(r, meets.every((b, i) => i === 0 || b >= meets[i - 1]), `${s.id}: meet speeds ${meets}`);
     }
     for (const s of C.SECTIONS) for (const u of s.units) check(r, Array.isArray(u.learn) && u.learn.length >= 2, `${u.id}: Learn card buttons`);
@@ -193,7 +194,19 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
           made++;
           check(r, q.choices.includes(q.answer), `${l.id} ${q.kind}: answer ${q.answer} not in ${q.choices}`);
           const ev = (kind, opt) => q.events.filter((e) => e.kind === kind && (opt === undefined || e.opt === opt));
-          if (q.kind === 'updown') {
+          if (q.kind === 'majmin') {
+            const chord = ev('chord').find((x) => x.notes.length === 4);
+            if (qs.what !== 'tune') {
+              const [, r0, third, fifth] = chord.notes;
+              check(r, third - r0 === (q.answer === 'minor' ? 3 : 4) && fifth - r0 === 7 && q.noKey, `${l.id} majmin: ${chord.notes} -> ${q.answer}`);
+            } else {
+              // The first chord is a minor triad for 'minor', a major one for 'major' (any inversion).
+              const first = ev('chord')[0].notes, pcs = first.map((m) => ((m % 12) + 12) % 12);
+              const triad = (third) => pcs.some((x) => pcs.includes((x + third) % 12) && pcs.includes((x + 7) % 12));
+              check(r, ev('melody').length >= 8 && triad(q.answer === 'minor' ? 3 : 4) && !triad(q.answer === 'minor' ? 4 : 3), `${l.id} majmin tune: first chord ${first} -> ${q.answer}`);
+            }
+          } else if (q.kind === 'updown') {
+            if (q.mode && q.mode !== 'major') check(r, ev('melody').concat(ev('part')).every((x) => P.inKey(x.midi, ((q.key % 12) + 12) % 12, q.mode)), `${l.id} updown in ${q.mode}: out of the key`);
             const both = ev('part')[0], mel = ev('melody').find((e) => e.at === both.at);
             check(r, (both.midi > mel.midi) === (q.answer === 'above') && both.midi !== mel.midi, `${l.id} updown: ${mel.midi} / ${both.midi} -> ${q.answer}`);
           } else if (q.kind === 'clash') {
@@ -209,7 +222,7 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
             check(r, want.includes(size), `${l.id} interval ${q.answer}: ${size} half steps`);
           } else if (q.kind === 'pick') {
             const a = ev('part', q.answer), b = ev('part', 3 - q.answer);
-            check(r, a.length && a.length === b.length && a.every((x, j) => x.midi !== b[j].midi && Math.abs(x.midi - b[j].midi) <= 2), `${l.id} pick: right ${a.map((x) => x.midi)} other ${b.map((x) => x.midi)}`);
+            check(r, a.length && a.length === b.length && a.every((x, j) => x.midi !== b[j].midi && Math.abs(x.midi - b[j].midi) <= (q.mode === 'harmonic' ? 3 : 2)), `${l.id} pick: right ${a.map((x) => x.midi)} other ${b.map((x) => x.midi)}`);
             check(r, ev('chord', 1).length > 0 && (ev('melody', 1).length > 0 || ev('other', 1).length > 0), `${l.id} pick: no backing`);
           }
           check(r, q.events.every((e) => (e.notes || [e.midi]).every((m) => m >= 28 && m <= 96)), `${l.id} ${q.kind}: a note out of range`);
@@ -394,6 +407,33 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
       check(r, Math.abs(b.sing - a.sing - L) < 1e-9 && Math.abs(b.result - a.result - L) < 1e-9 && Math.abs(b.countIn - a.countIn - L) < 1e-9 && b.intro === L, `${hearing} ${intro}: times moved by ${b.sing - a.sing}, want ${L}`);
       check(r, b.sounds.length === a.sounds.length + (intro === 'scale' ? 9 : 1) && b.sounds.filter((x) => x.kind !== 'key').every((x) => x.time >= L - 1e-9), `${hearing} ${intro}: sounds after the key`);
       check(r, JSON.stringify(a.parts) === JSON.stringify(b.parts), `${hearing} ${intro}: parts unchanged`);
+    }
+  }
+  {
+    // Minor keys (section I): the home note is La, the chords are named in minor,
+    // harmonic minor raises Sol (and has no Sol), natural minor keeps Sol; the key
+    // played first is the minor scale from La; every exercise ends on its home chord.
+    const r = row('Minor keys (section I): home on La, chords named i iv v VI III VII (V in harmonic), harmonic minor has Sol♯ and never Sol, natural minor never Sol♯; the key first is the minor scale from La, then its chord');
+    const sec = C.SECTIONS.find((x) => x.id === 'minor');
+    const all = [];
+    C.LESSONS.forEach((l, i) => { if (l.section === C.SECTIONS.indexOf(sec)) for (const e of C.lessonPlan(i).exercises) all.push([l.id, e.spec]); });
+    check(r, all.length > 0 && all.every(([, sp]) => sp.mode === 'minor' || sp.mode === 'harmonic'), `section I: ${all.length} exercises, all minor`);
+    check(r, all.some(([, sp]) => sp.mode === 'harmonic'), 'section I has harmonic minor');
+    for (const [where, spec] of all) for (const voice of P.VOICE_ORDER) {
+      const e = P.buildExercise(spec, { voice });
+      const pcs = [...e.melody, ...e.part].map((n) => (((n.midi - e.key) % 12) + 12) % 12).concat(e.chords.flatMap((c) => c.notes.map((m) => (((m - e.key) % 12) + 12) % 12)));
+      check(r, e.home === (e.key + 9) % 12, `${where} ${voice}: home ${e.home}, key ${e.key}`);
+      check(r, e.chords[0].roman === 'i' && e.chords[0].deg === 5, `${where}: starts on ${e.chords[0].roman}`);
+      if (e.mode === 'harmonic') check(r, pcs.includes(8) && !pcs.includes(7) && e.chords.some((c) => c.roman === 'V'), `${where} ${voice}: harmonic: Sol♯ ${pcs.includes(8)}, Sol ${pcs.includes(7)}`);
+      else check(r, !pcs.includes(8) && e.chords.every((c) => ['i', 'iv', 'v', 'VI', 'III', 'VII'].includes(c.roman)), `${where} ${voice}: natural minor: ${e.chords.map((c) => c.roman)}`);
+    }
+    for (const mode of ['minor', 'harmonic']) for (let T = -12; T <= 0; T++) {
+      const k = P.keyIntro(T, { scale: true, mode });
+      const sc = k.sounds.slice(0, 8).map((x) => x.notes[0]);
+      const want = mode === 'minor' ? [0, 2, 3, 5, 7, 8, 10, 12] : [0, 2, 3, 5, 7, 8, 11, 12];
+      check(r, sc.every((m, i) => m - sc[0] === want[i]) && (((sc[0] - 60 - T) % 12) + 12) % 12 === 9, `${mode} T ${T}: scale ${sc}`);
+      const ch = k.sounds[8].notes;
+      check(r, ch[2] - ch[1] === 3 && ch[3] - ch[1] === 7 && ch[0] === ch[1] - 12, `${mode} T ${T}: chord ${ch}`);
     }
   }
   return rows;

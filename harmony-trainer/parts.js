@@ -11,6 +11,17 @@
  * 1 = Re, 7 = the Do an octave up, -1 = the Si below), then moved to MIDI so
  * your part sits in the middle of your voice.
  *
+ * Minor keys (section I) use the same steps: natural minor is the major key's
+ * notes with La (step -2, or 5) as home; harmonic minor also raises Sol (step
+ * 4) a half step, so its V chord (Mi Sol♯ Si) pulls home. A spec's mode:
+ *   MODES  { major: { home: 0 }, minor: { home: -2 }, harmonic: { home: -2, raise: 4 } }
+ *   pitchOf(step, transpose, mode) -> MIDI (midiOf, with harmonic's raised Sol)
+ *   scaleOf(mode) -> the 7 pitch classes from the major key's Do
+ *   ROMAN_MINOR  by degree, as the chords are named in minor (i, iv, v, VI, III, VII;
+ *                V in harmonic minor)
+ *   Minor PROGS use the major key's degrees: i = 5, iv = 1, v / V = 2, VI = 3,
+ *   III = 0, VII = 4.
+ *
  *   PROGS        { name: [[degree, beats], …] } the chord progressions (degree 0 = I,
  *                3 = IV, 4 = V, 5 = vi, 1 = ii), from the Jam Machine's lists
  *   ROMAN        ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'] by degree
@@ -18,7 +29,8 @@
  *   isChordStep(step, degree)
  *   STRONG       [0, 2]: the strong beats of a 4/4 bar (beats 1 and 3)
  *
- *   An exercise spec: { id, prog, melody: { pat, on, end }, rule, bpm }
+ *   An exercise spec: { id, prog, melody: { pat, on, end }, rule, bpm, mode }
+ *     mode   'major' (left out), 'minor' or 'harmonic'
  *     prog   a PROGS name or a list of [degree, beats]
  *     melody.pat  'hold' (one note a chord), 'halves', 'neighbor', 'steps',
  *            'arp', 'arp8', 'run', 'leap', 'rootFifth', 'rootFifth4',
@@ -61,15 +73,16 @@
  *                range starts at the nearest shift that does; buildExercise
  *                holds a shift within it)
  *   buildExercise(spec, { voice, shift }) -> {
- *       spec, key (0..11, the major key's Do), transpose, beats, bpm,
+ *       spec, key (0..11, the major key's Do), transpose, mode, home (0..11, the
+ *       home note: Do, or La in minor), beats, bpm,
  *       chords: [{ deg, roman, b0, b1, notes: [MIDI…] (the pad, close), bass }],
  *       melody: [{ midi, b0, b1 }], others: [[{ midi, b0, b1 }]…],
- *       part:   [{ midi, b0, b1, mel: [MIDI under it], melMain, by }] }
+ *       part:   [{ midi, s, b0, b1, mel: [MIDI under it], melMain, by }] }   (s: its step)
  *     mel: the notes the app plays while it sounds (to find a slide to the
  *     melody); melMain: the melody note it starts with (or null).
  *   midiOf(step, transpose), stepOf(midi, key) -> the nearest scale step (fraction-free)
  *     or null when midi is not in the key
- *   inKey(midi, key)
+ *   inKey(midi, key, mode)   in the key's scale (harmonic: with Sol♯, without Sol)
  *
  *   roundPlan(ex, { help, hearing, intro }) -> one round's timeline, in seconds from its start
  *     help: 'with' (round 1: your part plays softly with you, shown), 'shown'
@@ -87,8 +100,9 @@
  *               'cue' (your first note in the count-in)
  *     intro: null | 'scale' | 'chord' first plays the key (keyIntro) and moves
  *     everything else later by its length
- *   keyIntro(T, { scale }) -> { sounds, length }  the key before the notes:
- *     scale true: its major scale up, Do to Do (0.3 s a note), then its chord
+ *   keyIntro(T, { scale, mode }) -> { sounds, length }  the key before the notes:
+ *     scale true: its scale up from home to home (Do, or La in minor; 0.3 s a
+ *     note), then its home chord
  *     with the root below; false: the chord alone. Sounds kind 'key' (melody,
  *     notes) from 0; length in seconds, a short gap included.
  *   backingPlan(ex) -> sounds for Listen back: the melody, others and chords from 0
@@ -97,6 +111,8 @@
 
 export const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 export const ROMAN = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+export const ROMAN_MINOR = ['III', 'iv', 'v', 'VI', 'VII', 'i', 'ii°'];
+export const MODES = { major: { home: 0 }, minor: { home: -2 }, harmonic: { home: -2, raise: 4 } };
 export const STRONG = [0, 2];
 export const COUNT_IN = 4;
 const mod = (n, m) => ((n % m) + m) % m;
@@ -121,6 +137,12 @@ export const PROGS = {
   'I-I-IV-IV': [[0, 4], [0, 4], [3, 4], [3, 4]],
   'I-I-V-V': [[0, 4], [0, 4], [4, 4], [4, 4]],
   'vi-vi-IV-IV': [[5, 4], [5, 4], [3, 4], [3, 4]],
+  // Minor (section I), in the major key's degrees: i = 5, iv = 1, v / V = 2, VI = 3, III = 0, VII = 4.
+  'i-iv-v-i': [[5, 4], [1, 4], [2, 4], [5, 4]],
+  'i-iv-V-i': [[5, 4], [1, 4], [2, 4], [5, 4]],
+  'i-VI-III-VII': [[5, 4], [3, 4], [0, 4], [4, 4]],
+  'i-VI-iv-V': [[5, 4], [3, 4], [1, 4], [2, 4]],
+  'i-VI-VII-i': [[5, 4], [3, 4], [4, 4], [5, 4]],
 };
 
 export const chordSteps = (deg) => [deg, deg + 2, deg + 4];
@@ -129,10 +151,9 @@ export const isChordStep = (s, deg) => [0, 2, 4].includes(mod(s - deg, 7));
 // --- THE MELODY ---
 // The chord note of a kind (root, third, fifth) nearest a step, in any octave,
 // pulled a little toward the melody's middle (Mi) so it never wanders off.
-const CENTER = 2;
-function member(deg, on, near) {
+function member(deg, on, near, center = 2) {
   const offs = on === 'root' ? [0] : on === 'third' ? [2] : on === 'fifth' ? [4] : on === 'rest' ? [0, 2] : [0, 2, 4];
-  const cost = (s) => Math.abs(s - near) + 0.5 * Math.abs(s - CENTER);
+  const cost = (s) => Math.abs(s - near) + 0.5 * Math.abs(s - center);
   let best = null;
   for (const o of offs) {
     for (let k = -2; k <= 2; k++) {
@@ -148,48 +169,48 @@ function member(deg, on, near) {
 function segment(pat, on, deg, beats, prev, center) {
   const q = (list, len = 1) => list.map((s, i) => ({ s, b0: i * len, b1: (i + 1) * len }));
   switch (pat) {
-    case 'hold': return [{ s: member(deg, on || 'near', prev), b0: 0, b1: beats }];
+    case 'hold': return [{ s: member(deg, on || 'near', prev, center), b0: 0, b1: beats }];
     case 'halves': {
-      const c = member(deg, on || 'near', prev);
+      const c = member(deg, on || 'near', prev, center);
       const up = c <= center;
       const tones = [-7, -5, -3, 0, 2, 4, 7, 9, 11].map((o) => deg + o).filter((s) => isChordStep(s, deg) && s !== c);
       const c2 = tones.filter((s) => (up ? s > c : s < c)).sort((a, b) => Math.abs(a - c) - Math.abs(b - c))[0];
       return [{ s: c, b0: 0, b1: beats / 2 }, { s: on === 'root' ? c : c2, b0: beats / 2, b1: beats }];
     }
     case 'neighbor': {
-      const c = member(deg, on || 'near', prev);
+      const c = member(deg, on || 'near', prev, center);
       return q([c, c + 1, c, c - 1]);
     }
     case 'steps': {
       // Up from the root or the 3rd, down from the 5th or the 3rd: the 3rd note is a chord note too.
-      const c = member(deg, 'near', prev);
+      const c = member(deg, 'near', prev, center);
       const role = mod(c - deg, 7);
       const up = role === 0 || (role === 2 && c <= center);
       const d = up ? 1 : -1;
       return q([c, c + d, c + 2 * d, c + d]);
     }
     case 'arp': {
-      const r = member(deg, 'root', prev), f = member(deg, 'fifth', prev);
+      const r = member(deg, 'root', prev, center), f = member(deg, 'fifth', prev, center);
       return Math.abs(r - prev) <= Math.abs(f - prev) && r <= center + 1 ? q([r, r + 2, r + 4, r + 2]) : q([f, f - 2, f - 4, f - 2]);
     }
     case 'arp8': {
-      const r = member(deg, 'root', prev - 1);
+      const r = member(deg, 'root', prev - 1, center);
       return q([r, r + 2, r + 4, r + 7, r + 4, r + 2, r, r + 2], 0.5);
     }
     case 'run': {
-      const r = member(deg, 'root', prev - 1);
+      const r = member(deg, 'root', prev - 1, center);
       return q([r, r + 1, r + 2, r + 3, r + 4, r + 3, r + 2, r + 1], 0.5);
     }
     case 'leap': {
-      const r = member(deg, 'root', prev - 2);
+      const r = member(deg, 'root', prev - 2, center);
       return q([r, r + 4, r + 2, r + 7]);
     }
     case 'rootFifth': {
-      const r = member(deg, 'root', prev);
+      const r = member(deg, 'root', prev, center);
       return [{ s: r, b0: 0, b1: beats / 2 }, { s: r + 4, b0: beats / 2, b1: beats }];
     }
     case 'rootFifth4': {
-      const r = member(deg, 'root', prev - 2);
+      const r = member(deg, 'root', prev - 2, center);
       return q([r, r + 4, r + 7, r + 4]);
     }
     default: throw new Error(`unknown pattern ${pat}`);
@@ -225,8 +246,8 @@ function makeMelody(spec, chords) {
     let b = 0;
     return SCALES[pat].notes.map(([s, n]) => { const x = { s, b0: b, b1: b + n }; b += n; return x; });
   }
-  const center = 2;
-  let prev = on === 'root' ? 0 : on === 'fifth' ? 4 : 2;
+  const home = MODES[spec.mode || 'major'].home, center = home + 2;
+  let prev = on === 'root' ? home : on === 'fifth' ? home + 4 : center;
   const out = [];
   chords.forEach((c, i) => {
     const last = end && i === chords.length - 1;
@@ -356,11 +377,11 @@ export function buildSteps(spec) {
       const rest = [0, 1, 2].filter((j) => j !== partOf(i));
       return { s: vs[i][rest[k]], b0: c.b0, b1: c.b1 };
     }));
-    return { beats, chords, melody: [], others, part };
+    return { beats, chords, melody: [], others, part, mode: spec.mode || 'major' };
   }
   if (r.kind === 'echo' || r.kind === 'answer') {
     const { melody, part } = backing(r.kind, chords);
-    return { beats, chords, melody, others: [], part };
+    return { beats, chords, melody, others: [], part, mode: spec.mode || 'major' };
   }
   const melody = makeMelody(spec, chords);
   let part;
@@ -369,7 +390,7 @@ export function buildSteps(spec) {
   else if (r.kind === 'open') part = partByInterval(melody, chords, (n) => (isChordStep(n.s + 4, chordAt(chords, n.b0).deg) ? 4 : 3));
   else if (r.kind === 'hold') part = partHold(melody, chords, r.dir, r.per);
   else throw new Error(`unknown rule ${r.kind}`);
-  return { beats, chords, melody, others: [], part };
+  return { beats, chords, melody, others: [], part, mode: spec.mode || 'major' };
 }
 
 // --- VOICE TYPES AND KEYS ---
@@ -385,20 +406,22 @@ export function voiceFromSpeech(midi) {
 export const LOWEST = 36, HIGHEST = 93, VIEW_LOW = 33, VIEW_HIGH = 95, SHIFT_MAX = 6;
 
 export const midiOf = (s, transpose) => 60 + MAJOR[mod(s, 7)] + 12 * Math.floor(s / 7) + transpose;
-export const inKey = (midi, key) => MAJOR.includes(mod(Math.round(midi) - key, 12));
+export const pitchOf = (s, transpose, mode = 'major') => midiOf(s, transpose) + (MODES[mode].raise === mod(s, 7) ? 1 : 0);
+export const scaleOf = (mode = 'major') => MAJOR.map((pc, i) => pc + (MODES[mode].raise === i ? 1 : 0));
+export const inKey = (midi, key, mode = 'major') => scaleOf(mode).includes(mod(Math.round(midi) - key, 12));
 export function stepOf(midi, key) {
   const m = Math.round(midi) - key - 60, i = MAJOR.indexOf(mod(m, 12));
   return i < 0 ? null : i + 7 * Math.floor(m / 12);
 }
 
 export function baseTranspose(steps, voice) {
-  const ms = steps.part.map((n) => midiOf(n.s, 0));
+  const ms = steps.part.map((n) => pitchOf(n.s, 0, steps.mode));
   return Math.round(VOICES[voice] - (Math.min(...ms) + Math.max(...ms)) / 2);
 }
 
 function extent(steps, T) {
-  const part = steps.part.map((n) => midiOf(n.s, T));
-  const all = [...steps.melody, ...steps.others.flat()].map((n) => midiOf(n.s, T));
+  const part = steps.part.map((n) => pitchOf(n.s, T, steps.mode));
+  const all = [...steps.melody, ...steps.others.flat()].map((n) => pitchOf(n.s, T, steps.mode));
   return { pLo: Math.min(...part), pHi: Math.max(...part), lo: Math.min(...part, ...all), hi: Math.max(...part, ...all) };
 }
 
@@ -418,8 +441,8 @@ export function shiftRange(spec, voice) {
 
 // The chords underneath: close, in the octave below the lowest note sung or
 // played (not lower than Mi2), and the root lower still.
-function padNotes(deg, T, floor) {
-  const pcs = chordSteps(deg).map((s) => mod(MAJOR[mod(s, 7)] + T, 12));
+function padNotes(deg, T, floor, mode) {
+  const pcs = chordSteps(deg).map((s) => mod(pitchOf(s, T, mode), 12));
   const top = Math.max(52, floor - 1);
   const notes = [];
   for (let m = top; notes.length < 3 && m > top - 12; m--) if (pcs.includes(mod(m, 12))) notes.unshift(m);
@@ -434,19 +457,20 @@ export function buildExercise(spec, { voice = 'soprano', shift = 0 } = {}) {
   const range = shiftRange(spec, voice);
   const k = Math.max(range.min, Math.min(range.max, Math.round(shift) || 0));
   const T = baseTranspose(steps, voice) + k;
-  const key = mod(T, 12);
-  const mm = (n) => ({ midi: midiOf(n.s, T), b0: n.b0, b1: n.b1 });
+  const key = mod(T, 12), mode = steps.mode, minor = mode !== 'major';
+  const mm = (n) => ({ midi: pitchOf(n.s, T, mode), b0: n.b0, b1: n.b1 });
   const melody = steps.melody.map(mm);
   const others = steps.others.map((line) => line.map(mm));
   const played = [...melody, ...others.flat()];
-  const floor = Math.min(...steps.part.map((n) => midiOf(n.s, T)), ...played.map((n) => n.midi));
-  const chords = steps.chords.map((c) => ({ deg: c.deg, roman: ROMAN[c.deg], b0: c.b0, b1: c.b1, ...padNotes(c.deg, T, floor) }));
+  const floor = Math.min(...steps.part.map((n) => pitchOf(n.s, T, mode)), ...played.map((n) => n.midi));
+  const roman = (deg) => (!minor ? ROMAN[deg] : mode === 'harmonic' && deg === 2 ? 'V' : ROMAN_MINOR[deg]);
+  const chords = steps.chords.map((c) => ({ deg: c.deg, roman: roman(c.deg), b0: c.b0, b1: c.b1, ...padNotes(c.deg, T, floor, mode) }));
   const part = steps.part.map((n) => {
     const under = played.filter((p) => p.b0 < n.b1 - 1e-9 && p.b1 > n.b0 + 1e-9);
     const main = melody.find((p) => p.b0 <= n.b0 + 1e-9 && p.b1 > n.b0 + 1e-9);
-    return { midi: midiOf(n.s, T), b0: n.b0, b1: n.b1, by: n.by, mel: [...new Set(under.map((p) => p.midi))], melMain: main ? main.midi : null };
+    return { midi: pitchOf(n.s, T, mode), s: n.s, b0: n.b0, b1: n.b1, by: n.by, mel: [...new Set(under.map((p) => p.midi))], melMain: main ? main.midi : null };
   });
-  return { spec, key, transpose: T, shift: k, beats: steps.beats, bpm: spec.bpm, chords, melody, others, part };
+  return { spec, key, transpose: T, mode, home: mod(pitchOf(MODES[mode].home, T, mode), 12), shift: k, beats: steps.beats, bpm: spec.bpm, chords, melody, others, part };
 }
 
 // --- A ROUND ---
@@ -461,21 +485,21 @@ function backingSounds(ex, at, beat, out) {
 const partSounds = (ex, at, beat, out) => { for (const n of ex.part) out.push({ time: at + n.b0 * beat, kind: 'part', midi: n.midi, dur: (n.b1 - n.b0) * beat }); };
 
 export const SCALE_NOTE = 0.3, KEY_CHORD = 1.3, KEY_GAP = 0.35;
-export function keyIntro(T, { scale = true } = {}) {
-  const sounds = [];
+export function keyIntro(T, { scale = true, mode = 'major' } = {}) {
+  const sounds = [], h = MODES[mode].home, p = (s) => pitchOf(s, T, mode);
   let at = 0;
   if (scale) {
-    for (let s = 0; s <= 7; s++) sounds.push({ time: s * SCALE_NOTE, kind: 'key', notes: [midiOf(s, T)], dur: s === 7 ? SCALE_NOTE * 1.5 : SCALE_NOTE * 0.95 });
+    for (let k = 0; k <= 7; k++) sounds.push({ time: k * SCALE_NOTE, kind: 'key', notes: [p(h + k)], dur: k === 7 ? SCALE_NOTE * 1.5 : SCALE_NOTE * 0.95 });
     at = 8 * SCALE_NOTE + 0.25;
   }
-  sounds.push({ time: at, kind: 'key', notes: [midiOf(0, T) - 12, midiOf(0, T), midiOf(2, T), midiOf(4, T)], dur: KEY_CHORD });
+  sounds.push({ time: at, kind: 'key', notes: [p(h) - 12, p(h), p(h + 2), p(h + 4)], dur: KEY_CHORD });
   return { sounds, length: at + KEY_CHORD + KEY_GAP };
 }
 
 export function roundPlan(ex, opts = {}) {
   const plan = roundPlanCore(ex, opts);
   if (!opts.intro) return plan;
-  const { sounds, length: L } = keyIntro(ex.transpose, { scale: opts.intro === 'scale' });
+  const { sounds, length: L } = keyIntro(ex.transpose, { scale: opts.intro === 'scale', mode: ex.mode });
   const at = (x) => (x === null ? null : x + L);
   return { ...plan, demo: at(plan.demo), partDemo: at(plan.partDemo), countIn: at(plan.countIn), sing: at(plan.sing), result: at(plan.result),
     intro: L, sounds: [...sounds, ...plan.sounds.map((x) => ({ ...x, time: x.time + L }))] };

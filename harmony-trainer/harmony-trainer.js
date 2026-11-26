@@ -155,8 +155,8 @@ function chime(ok) {
 // Question and Learn card events -> queue sounds (seconds from 0).
 const eventSounds = (events) => events.map((e) => ({ time: e.at, kind: e.kind === 'part' ? 'part' : e.kind, midi: e.midi, notes: e.notes, dur: e.dur, loud: true, always: true, vel: 0.4, opt: e.opt }));
 // The key before the notes: its scale and chord when it's new in this lesson, else its chord.
-function keyFirst(T) {
-  const k = ((T % 12) + 12) % 12, isNew = session.heardKey !== k;
+function keyFirst(T, mode = 'major') {
+  const k = `${((T % 12) + 12) % 12} ${mode}`, isNew = session.heardKey !== k;
   session.heardKey = k;
   return isNew ? 'scale' : 'chord';
 }
@@ -371,7 +371,7 @@ $('learn-go').addEventListener('click', () => { silence(); nextStep(); });
 function renderQuiz() {
   const s = step(), q = s.q;
   $('prompt').textContent = q.kind === 'pick' ? tf('q_pick', { what: t(q.what) }) : t(q.prompt);
-  const name = (c) => (q.kind === 'updown' ? t('ans_' + c) : q.kind === 'interval' ? t('ivn_' + c) : tf('ans_n', { n: c }));
+  const name = (c) => (q.kind === 'updown' || q.kind === 'majmin' ? t('ans_' + c) : q.kind === 'interval' ? t('ivn_' + c) : tf('ans_n', { n: c }));
   $('answers').style.setProperty('--cols', q.choices.length > 3 ? 3 : q.choices.length);
   $('answers').innerHTML = q.choices.map((c) => {
     let cls = 'answer';
@@ -389,10 +389,10 @@ function playQuestion(opt = null) {
   withSound(() => {
     silence();
     let ev = q.events;
-    if (opt === null) {
-      const intro = keyIntro(q.key, { scale: keyFirst(q.key) === 'scale' });
+    if (opt === null && !q.noKey) {
+      const intro = keyIntro(q.key, { scale: keyFirst(q.key, q.mode) === 'scale', mode: q.mode || 'major' });
       ev = [...intro.sounds.map((x) => ({ ...x, at: x.time })), ...ev.map((e) => ({ ...e, at: e.at + intro.length }))];
-    } else { const mine = ev.filter((e) => e.opt === opt), at0 = Math.min(...mine.map((e) => e.at)); ev = mine.map((e) => ({ ...e, at: e.at - at0 })); }
+    } else if (opt !== null) { const mine = ev.filter((e) => e.opt === opt), at0 = Math.min(...mine.map((e) => e.at)); ev = mine.map((e) => ({ ...e, at: e.at - at0 })); }
     startQueue(eventSounds(ev), nowS() + 0.1);
   });
 }
@@ -417,7 +417,7 @@ let run = null, lastRound = null;
 const exOfStep = () => session.exs[step().ex];
 function makeRound(t0) {
   const s = step(), ex = exOfStep();
-  const plan = roundPlan(ex, { help: s.help, hearing: settings.hearing, intro: keyFirst(ex.transpose) });
+  const plan = roundPlan(ex, { help: s.help, hearing: settings.hearing, intro: keyFirst(ex.transpose, ex.mode) });
   return { plan, t0, ex, help: s.help, live: [], fill: null, result: null, liveAt: 0, bloom: 0, swelled: -1 };
 }
 async function startRound() {
@@ -487,7 +487,9 @@ function listenBack() {
 }
 let listening = null;
 
-function noteName(r, m) { return prettyName(laneNames(`${r.ex.key}_maj`, solfege())[pcOf(m)] || ''); }
+// A minor exercise names its notes in its own key (La minor's Sol♯, never La♭).
+const theoryKey = (ex) => (ex.mode && ex.mode !== 'major' ? `${ex.home}_min` : `${ex.key}_maj`);
+function noteName(r, m) { return prettyName(laneNames(theoryKey(r.ex), solfege())[pcOf(m)] || ''); }
 const ord = (n) => t('ord_' + n);
 function tipText(r) {
   const tip = r.result.tip;
@@ -535,12 +537,18 @@ function renderSing() {
   showKey(ex);
   render();
 }
+function keyLabel(ex) {
+  if (!ex.mode || ex.mode === 'major') return keyRootName(ex.key, 'maj', solfege());
+  return tf('keyMinor', { key: keyRootName(ex.home, 'min', solfege()) });
+}
 function showKey(ex) {
-  $('key-name').innerHTML = accidentalHtml(keyRootName(ex.key, 'maj', solfege()));
+  // Minor: "minor" in small letters under the key's name, so the row keeps its width.
+  const minor = ex.mode && ex.mode !== 'major';
+  $('key-name').innerHTML = minor ? `<span>${accidentalHtml(keyRootName(ex.home, 'min', solfege()))}</span><small>${t('minorShort')}</small>` : accidentalHtml(keyLabel(ex));
   const range = shiftRange(ex.spec, voice());
   $('key-down').disabled = !!run || ex.shift <= range.min;
   $('key-up').disabled = !!run || ex.shift >= range.max;
-  $('key-group').setAttribute('aria-label', tf('keyAria', { key: prettyName(keyRootName(ex.key, 'maj', solfege())) }));
+  $('key-group').setAttribute('aria-label', tf('keyAria', { key: prettyName(keyLabel(ex)) }));
 }
 function moveKey(by) {
   if (run || !session) return;
@@ -680,7 +688,7 @@ function frame(nowMs) {
   const lineOn = !!(ph && ph.phase === 'sing') || !!r.result;
   view.draw({
     trace: lineOn ? trace : { forEach() {} }, start: -pad, end: D + pad, low, high,
-    names: laneNames(`${r.ex.key}_maj`, solfege()), cName: solfege() ? 'Do' : 'C', keyPcs: null,
+    names: laneNames(theoryKey(r.ex), solfege()), cName: solfege() ? 'Do' : 'C', keyPcs: null,
     refs, targets, cursor, traceShift: r.t0 + r.plan.sing, dot: !!(ph && ph.phase === 'sing'),
     chords: r.ex.chords.map((c) => ({ t0: c.b0 * beat, t1: c.b1 * beat, name: c.roman })), glow,
   });
