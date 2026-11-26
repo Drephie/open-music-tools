@@ -38,6 +38,8 @@ const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', den
 const nowS = () => performance.now() / 1000;
 const pcOf = (m) => ((Math.round(m) % 12) + 12) % 12;
 const BLOOM_HOLD = 1.8;
+// ?all in the address opens every lesson, for testing (Drephie's phone test); nothing is saved by it.
+const TRY_ALL = new URLSearchParams(location.search).has('all');
 
 // --- SETTINGS (this browser only; nothing sung is kept) ---
 function readSettings() {
@@ -244,7 +246,7 @@ $('course-path').addEventListener('click', (e) => {
   const b = e.target.closest('.note');
   if (!b) return;
   const i = Number(b.dataset.i);
-  if (!C.lessonOpen(settings.stars, i)) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+  if (!TRY_ALL && !C.lessonOpen(settings.stars, i)) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
   openLesson(i);
 });
 $('course-next').addEventListener('click', () => openLesson(C.nextLesson(settings.stars)));
