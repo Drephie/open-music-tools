@@ -17,7 +17,7 @@ check() { if [ -z "$2" ]; then pass "$1"; else fail "$1: $(echo "$2" | head -12 
 # The files that go online: everything in git except the tests, specs, notes and
 # files GitHub Pages only reads. choordination/sw.js only removes itself from old installs.
 # robots.txt, sitemap.xml and the share pictures are for search engines and link previews: not cached offline.
-SITE=$(git ls-files | grep -vE '^(tests|specs|\.claude)/|\.md$|^(LICENSE|CNAME|\.nojekyll|\.gitignore|robots\.txt|sitemap\.xml)$|/share\.jpg$|^shared/fonts/OFL-|^shared/vendor/[^/]+/LICENSE$|^choordination/sw\.js$')
+SITE=$(git ls-files | grep -vE '^(tests|specs|\.claude|\.github)/|\.md$|^(LICENSE|CNAME|\.nojekyll|\.gitignore|robots\.txt|sitemap\.xml|LIVE)$|/share\.jpg$|^shared/fonts/OFL-|^shared/vendor/[^/]+/LICENSE$|^choordination/sw\.js$')
 # Third-party code kept as it came (shared/vendor/, credited in README.md) is left out of the
 # address checks: its license comments name http addresses that are never loaded.
 TEXT=$(echo "$SITE" | grep -E '\.(html|js|css|json|svg)$' | grep -v '^shared/vendor/')
