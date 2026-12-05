@@ -69,7 +69,7 @@ Jam Machine (same name in Spanish and Italian); Style; Advanced; Key; Random; Ma
 
 ## Remembered
 
-In this browser: the chord sound, the parts' switches and volumes, count-in, the last style, Advanced open or closed. The chords themselves are **not** kept on the site (nothing you make is stored there): a new progression comes up each visit, and Save to a file keeps one.
+In this browser: the chord sound, the parts' switches and volumes, count-in, the last style, Advanced open or closed. The chords themselves are **not** kept on the site (nothing you make is stored there): a new progression comes up each visit, and Save to a file keeps one. Since 2026-12-05 (Drephie) an edited jam that isn't in a file yet is never lost by surprise: a dot on the File button, a one-time "save it" line, Home asks "You have an unsaved jam" (Save to a file / Leave without saving), and the browser asks before the page closes or reloads.
 
 ## Built on
 

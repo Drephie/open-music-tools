@@ -15,7 +15,19 @@ Assessment of 2026-12-05, for Drephie and for each tool's own chat later. The as
 | 8125abe | Legal date in the reader's language, headings on the title tokens, ~70-character lines; home About ~68 characters; tool names line up in a row on computers; arrow keys in the language menu | L1, L2 (part), H3, H4, H7 |
 | 77009bb | Choordination's "Rotate your device" says what to do if rotation is locked and has a way home; Intervle tabs and Jam's key buttons 44 px; Jam's lock hint not phone-only; placeholders in `--color-text-inactive`; Ear Trainer's Course/Practice tabs stay put | A2-11 (part), S7 (targets only), A2-10 (Jam), S8-adjacent |
 
-Still open: D1–D6 (Drephie's calls, which also hold S6, H1, H2), S2's string copies still in five strings files, S3 for Pitch Training and Harmony, S7's shared `.seg`/`.tabs`, S8, S10, S11, S13–S16, S18, S22, H5, H6, L2's "On this page" list, and the per-tool lists in section 4. The service worker can't be checked in the built-in browser (it refuses to register there), so check the update on a real phone.
+Drephie's decisions, done the same day:
+
+| Commit | Decision | What |
+|---|---|---|
+| b25bfaf | D4 | Liquid Glass is the theme new visitors start in ("for now"); all seven themes stay. A signature touch for Liquid Glass and Y2K is not done yet. |
+| 7f0b3bc | D6, D5 | Home page in visible groups, singing first (S6); camera tools a compact pair on phones; privacy line not repeated on their cards (H1). Descriptive tool names are translated, invented ones aren't: the Ear Trainer is Orecchio musicale in Italian. |
+| 63c5824 | D1 | Jam Machine: the don't-store rule stays; a dot on the File button, a one-time "save it" line, Home asks before leaving, the browser asks before closing. |
+| 2927235 | D2 | Chordigits asks for the camera only after "Start the camera" (or at once if already allowed); Chordigits and Choordination ask for the microphone only when a "Record my voice" recording starts. |
+| ef2ed1d | D3 | Choordination turns sideways on an upright phone, like Chordigits and the Piano; the rotate wall is gone. |
+
+**For CLAUDE.md (not written there by this session):** "Tool names: names that describe the tool are translated in Spanish and Italian (Ear Trainer: Oído musical, Orecchio musicale); invented names stay the same in every language (Choordination, Chordigits, Intervle, Jam Machine). Drephie, 2026-12-05."
+
+Still open: a signature touch for Liquid Glass and Y2K (D4), H2, S2's string copies still in five strings files, S3 for Pitch Training and Harmony, S7's shared `.seg`/`.tabs`, S8, S10, S11, S13–S16, S18, S22, H5, H6, L2's "On this page" list, and the per-tool lists in section 4. The service worker can't be checked in the built-in browser (it refuses to register there), so check the update on a real phone.
 
 Method: an Impeccable critique and audit in two isolated parts. **A** (design review) was split into three reviewers: (1) home page, legal pages and the shared design system, (2) the microphone and camera tools, (3) the play and practice tools. **B** ran the deterministic detector on the source and on every page at 390×844 and 1280×800 (plus three pages in Italian at 375×667). Everything was rendered in the built-in browser from a local server: all 7 themes at phone width, Spanish and Italian at 375 wide, desktop width, landscape phone (844×390) for the play tools. Microphone and camera refusals were simulated.
 
