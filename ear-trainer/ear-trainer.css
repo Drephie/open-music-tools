@@ -81,7 +81,7 @@
 .progress { display: flex; align-items: center; gap: 10px; }
 .progress[hidden], .lives[hidden], .score[hidden], .tally[hidden] { display: none; }
 .bar { flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 1px solid var(--border-panel); background: var(--color-panel); overflow: hidden; }
-.bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.3, 1.4, 0.6, 1); }
+.bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
 .bar-text { min-width: 4.5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; }
 .lives { display: flex; gap: 4px; }
 .heart { width: 26px; height: 26px; color: var(--color-bad); transition: color 0.3s, opacity 0.3s; }

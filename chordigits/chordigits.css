@@ -154,3 +154,8 @@ body.compact #how-modal .about-small { font-size: 12px; }
 body.compact #how-modal .modal-header h2 { font-size: 17px; }
 #how-ok { position: sticky; bottom: 0; flex: none; }
 body.narrow .cdg-numbers.chromatic { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+/* Reduce motion: the title button doesn't grow or shrink. */
+@media (prefers-reduced-motion: reduce) {
+  .title-btn, .title-btn:active, .title-btn:hover { transform: none; transition: none; }
+}

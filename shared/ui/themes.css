@@ -1,7 +1,8 @@
 /* shared/ui/themes.css: the seven hub themes as CSS variables.
  *
- * <body data-theme="liquid|y2k|pink|bw|retro|rouge|snap">; no attribute (or
- * "liquid") is Liquid Glass, the :root default. Tools use colors and fonts ONLY
+ * <body data-theme="liquid|y2k|pink|bw|retro|rouge|snap">. Every page starts on
+ * Rouge (body data-theme="rouge" in the HTML, and page.js); :root holds Liquid
+ * Glass, which shows only with no attribute or data-theme="liquid". Tools use colors and fonts ONLY
  * through these variables, so every theme works everywhere:
  *   Fonts: --font-main (reading text), --font-display (titles, big numbers and
  *     note names), --font-num (numbers that should line up; the display font
@@ -22,6 +23,8 @@
  *   --shadow-blur, --credit-shadow, --crt-scanline, --bg-select,
  *   --color-select-text, --color-select-hover,
  *   --frame-top / --frame-bottom / --frame-sides / --frame-radius (theme frame insets),
+ *   --scrim (what dims the page behind a window: black on the dark themes, a
+ *   tint of the theme's ink on the light ones),
  *   --bg-page (solid page color for tools with no camera behind them) and
  *   --bg-image (its glow, or none),
  *   --color-warn-start / --color-warn-end (a warning that grows, e.g. volume
@@ -73,6 +76,7 @@
   --color-patreon: #ff424d;
   --color-patreon-text: #ffffff;
   --bg-overlay: rgba(12, 19, 27, 0.7);
+  --scrim: rgba(0, 0, 0, 0.5);
   --color-left: #ffffff;
   --color-right: #8ad4ff;
   --color-text: #f1f5f9;
@@ -183,6 +187,7 @@ body[data-theme="pink"] {
   --color-warn-start: #e0a100;
   --color-warn-end: #c8102e;
   --bg-overlay: rgba(247, 215, 236, 0.92);
+  --scrim: rgba(70, 17, 50, 0.35);
   --color-left: #c42f97;
   --color-right: #8e1f6a;
   --color-text: #461132;
@@ -230,6 +235,8 @@ body[data-theme="bw"] {
   --key-edge: #000000;
   --key-black-edge: #ffffff;
   --bg-overlay: rgba(0, 0, 0, 0.92);
+  --color-warn-start: #9a9a9a;
+  --color-warn-end: #ffffff;
   --color-left: #ffffff;
   --color-right: #d9d9d9;
   --color-text: #ffffff;
@@ -367,6 +374,7 @@ body[data-theme="snap"] {
   --color-warn-start: #ff7700;
   --color-warn-end: #a30000;
   --bg-overlay: rgba(239, 210, 141, 0.92);
+  --scrim: rgba(0, 45, 78, 0.32);
   --color-left: #ff7700;
   --color-right: #a30000;
   --color-text: #003a62;

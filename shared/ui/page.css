@@ -141,7 +141,8 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 .btn:active, .icon-btn:active, .round-btn:active { transform: scale(0.96); }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover, .icon-btn:hover, .round-btn:hover { background: var(--color-hover); color: var(--color-hover-text); }
-  .btn-primary:hover { background: color-mix(in srgb, var(--color-primary) 86%, var(--color-text)); border-color: transparent; color: var(--color-primary-text); }
+  /* A little darker, never lighter: the text on it keeps its contrast in every theme. */
+  .btn-primary:hover { background: color-mix(in srgb, var(--color-primary) 86%, black); border-color: transparent; color: var(--color-primary-text); }
   .btn.patreon-btn:hover { background: var(--color-patreon); color: var(--color-patreon-text); transform: scale(1.03); }
   .btn:disabled:hover { background: var(--color-panel); color: var(--color-btn-text); }
 }
@@ -166,11 +167,11 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
   box-sizing: border-box; width: min(420px, calc(100vw - 32px)); max-height: 85vh; max-height: 85dvh; overflow-y: auto;
   flex-direction: column; gap: var(--space-4); padding: var(--space-5);
   background: var(--bg-select); color: var(--color-text); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel);
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55), 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55), 0 0 0 100vmax var(--scrim);
   scrollbar-width: thin; scrollbar-color: var(--color-left) transparent; overscroll-behavior: contain;
 }
 .centered-modal.has-dropdowns { overflow: visible; }
-.modal-overlay { position: fixed; inset: 0; z-index: 80; box-sizing: border-box; padding: var(--space-4); align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); }
+.modal-overlay { position: fixed; inset: 0; z-index: 80; box-sizing: border-box; padding: var(--space-4); align-items: center; justify-content: center; background: var(--scrim); }
 .modal-overlay > .centered-modal { position: relative; top: auto; left: auto; transform: none; display: flex; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55); }
 .support-card { text-align: center; gap: var(--space-4); padding-top: var(--space-6); }
 .support-card h2 { margin: 0; font-family: var(--font-display); color: var(--color-title); font-size: var(--text-2xl); line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
@@ -253,14 +254,18 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
    put .mic-msg on the element showing it (Pitch Training: .status.msg). */
 :is(.mic-msg, .status.msg .status-main) {
   position: relative; box-sizing: border-box; display: block; max-width: min(30em, 100%); margin-inline: auto;
-  padding: 10px 14px 10px 42px; border-radius: 12px; text-align: left; line-height: 1.4; color: var(--color-text);
+  padding: 10px 14px 10px 42px; border-radius: var(--radius-control); text-align: left; line-height: 1.4; color: var(--color-text);
   background: color-mix(in srgb, var(--color-bad) 14%, var(--bg-page)); border: 1px solid color-mix(in srgb, var(--color-bad) 55%, transparent);
 }
 :is(.mic-msg, .status.msg .status-main)::before {
   content: ''; position: absolute; left: 13px; top: 11px; width: 20px; height: 20px; background: var(--color-bad);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4l-.4 7h-1.6zM12 15.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4l-.4 7h-1.6zM12 15.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main) { border-radius: 0; }
+/* Pink's pill corners don't suit a box of several lines; Monochrome's grey "bad"
+   would look disabled, so its box is white-edged and its mark white. */
+body[data-theme="pink"] :is(.mic-msg, .status.msg .status-main) { border-radius: 18px; }
+body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main) { border: 2px solid var(--color-text); background: var(--bg-page); }
+body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main)::before { background: var(--color-text); }
 
 /* Windows open gently: a quick fade and a slight grow, from the middle of the
    screen (no closing animation: closing should feel instant). Browsers without
@@ -275,7 +280,7 @@ body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main) { border-radius: 0
 
 /* Reduce motion (a phone or computer setting): no pressing bounce. */
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .icon-btn:active, .round-btn:active { transform: none; }
+  .btn:active, .icon-btn:active, .round-btn:active, .btn.patreon-btn:hover, .seg button:active { transform: none; }
   /* Windows only fade in. */
   @starting-style {
     .centered-modal { transform: translate(-50%, -50%); }

@@ -11,7 +11,8 @@
  *     escapeAction(modal)  what Escape does: 'hide' (default), 'ignore', or a
  *                          function to call instead
  *   modals.open(modal, opener)   hides the others, shows this one, focuses its
- *                                first control (close buttons last); focus
+ *                                first control (not a link in a paragraph;
+ *                                close buttons last); focus
  *                                returns to `opener` when it is hidden
  *   modals.hideAll(returnFocus = true)
  *   modals.current()             the open modal, else fallback(), else null
@@ -34,7 +35,9 @@ export function createModalManager({ modals, fallback = () => null, onHidden = n
     openModalEl = modal;
     modalOpener = opener || null;
     const f = focusablesIn(modal);
-    (f.find(n => !n.classList.contains('close-btn')) || f[0] || modal).focus();
+    // The first control, but not a link inside running text (an About window:
+    // its first link sits mid-paragraph), then the close button.
+    (f.find(n => !n.classList.contains('close-btn') && !n.closest('p')) || f.find(n => n.classList.contains('close-btn')) || f[0] || modal).focus();
   }
   function hideAll(returnFocus = true) {
     const wasOpen = modals.filter(m => m.style.display === 'flex');
