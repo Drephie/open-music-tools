@@ -33,7 +33,9 @@
  *     for the thumb color.
  *
  * Layout (Apple's layout guidance, for the web): one spacing scale
- *   (--space-1 … --space-6: 4, 8, 12, 16, 24, 32 px), side margins of 16 px on
+ *   (--space-1 … --space-6: 4, 8, 12, 16, 24, 32 px), one type scale
+ *   (--text-xs … --text-4xl: 12, 14, 16, 19, 21, 24, 32, 40 px, in themes.css;
+ *   no font size in px elsewhere), side margins of 16 px on
  *   phones and 24 px on computers plus the safe areas, labels in sentence case,
  *   and nothing wider than the screen: rows wrap, long labels wrap.
  *
@@ -108,7 +110,7 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tool-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .tool-title {
-  margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.1; font-weight: var(--title-weight);
+  margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.1; font-weight: var(--title-weight);
   text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title);
   text-wrap: balance; overflow-wrap: break-word;
 }
@@ -128,10 +130,10 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: background 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out, transform 0.08s ease-out;
 }
-.btn { min-height: 48px; padding: 10px 20px; border-radius: var(--radius-control); font-size: 17px; line-height: 1.15; letter-spacing: 0; overflow-wrap: break-word; }
+.btn { min-height: 48px; padding: 10px 20px; border-radius: var(--radius-control); font-size: var(--text-md); line-height: 1.15; letter-spacing: 0; overflow-wrap: break-word; }
 .btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); }
 /* 19 px bold counts as large text, so white on the Patreon coral (3.4:1) passes. */
-.btn.patreon-btn { display: flex; align-items: center; justify-content: center; font-size: 19px; text-decoration: none; background: var(--color-patreon); border-color: var(--color-patreon); color: var(--color-patreon-text); box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-patreon) 60%, transparent); }
+.btn.patreon-btn { display: flex; align-items: center; justify-content: center; font-size: var(--text-lg); text-decoration: none; background: var(--color-patreon); border-color: var(--color-patreon); color: var(--color-patreon-text); box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-patreon) 60%, transparent); }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .icon-btn { width: 44px; height: 44px; padding: 0; border-radius: var(--radius-round); display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn svg { width: 22px; height: 22px; }
@@ -147,7 +149,7 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 
 .setting-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-height: 52px; }
 .setting-row + .setting-row { border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
-.setting-row > label, .setting-label { font-size: 15px; font-weight: 600; line-height: 1.25; min-width: 0; }
+.setting-row > label, .setting-label { font-size: var(--text-md); font-weight: 600; line-height: 1.25; min-width: 0; }
 .setting-row .custom-select { min-width: 160px; max-width: 100%; }
 
 .range {
@@ -171,11 +173,11 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 .modal-overlay { position: fixed; inset: 0; z-index: 80; box-sizing: border-box; padding: var(--space-4); align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); }
 .modal-overlay > .centered-modal { position: relative; top: auto; left: auto; transform: none; display: flex; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55); }
 .support-card { text-align: center; gap: var(--space-4); padding-top: var(--space-6); }
-.support-card h2 { margin: 0; font-family: var(--font-display); color: var(--color-title); font-size: 24px; line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
-.support-card p { margin: 0; font-size: 16px; line-height: 1.5; }
+.support-card h2 { margin: 0; font-family: var(--font-display); color: var(--color-title); font-size: var(--text-2xl); line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
+.support-card p { margin: 0; font-size: var(--text-md); line-height: 1.5; }
 .support-close { position: absolute; top: 6px; right: 6px; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); border-bottom: 1px solid color-mix(in srgb, var(--border-panel) 60%, transparent); padding-bottom: var(--space-3); }
-.modal-header h2 { margin: 0; min-width: 0; font-family: var(--font-display); color: var(--color-title); font-size: 21px; line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
+.modal-header h2 { margin: 0; min-width: 0; font-family: var(--font-display); color: var(--color-title); font-size: var(--text-xl); line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
 /* In a window that scrolls, the header (and its ×) stays in view. */
 .centered-modal:not(.has-dropdowns) > .modal-header { position: sticky; top: calc(-1 * var(--space-5)); z-index: 2; margin-top: calc(-1 * var(--space-5)); padding-top: var(--space-5); background: var(--bg-select); }
 .close-btn { flex: none; background: transparent; border: none; border-radius: var(--radius-round); color: var(--color-text); font-size: 28px; font-weight: 400; line-height: 1; cursor: pointer; padding: 4px 8px; min-width: 44px; min-height: 44px; }
@@ -194,15 +196,15 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 .round-btn.plus::after { transform: rotate(90deg); }
 
 .centered-modal .control-group { display: flex; flex-direction: column; gap: var(--space-2); }
-.centered-modal .control-group > label { font-size: 15px; font-weight: 600; }
+.centered-modal .control-group > label { font-size: var(--text-md); font-weight: 600; }
 /* Two short choices side by side (Theme | Language), so Settings windows fit a phone. */
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); align-items: end; }
 .pair .control-group { min-width: 0; }
-.about-text { font-size: 16px; line-height: 1.55; margin: 0; }
+.about-text { font-size: var(--text-md); line-height: 1.55; margin: 0; }
 .about-text a, .about-small a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; }
-.about-small { font-size: 14px; line-height: 1.5; margin: 0; color: var(--color-text-inactive); }
+.about-small { font-size: var(--text-sm); line-height: 1.5; margin: 0; color: var(--color-text-inactive); }
 
-.tool-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--color-text-inactive); }
+.tool-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm); font-weight: 600; line-height: 1.3; color: var(--color-text-inactive); }
 /* The links' touch area is 44 px tall (an invisible layer), without making the footer taller. */
 .tool-footer a { position: relative; text-decoration: none; font-weight: 700; text-underline-offset: 3px; }
 .tool-footer a::after { content: ''; position: absolute; inset: -18px -4px -10px; }
@@ -228,11 +230,11 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
 /* Phones: everything on one screen. */
 @media (max-width: 600px) {
   .page { gap: var(--space-3); padding-top: calc(var(--fy-top) + var(--space-3) + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + var(--space-3) + env(safe-area-inset-bottom)); }
-  .tool-title { font-size: 21px; }
+  .tool-title { font-size: var(--text-xl); }
   .panel { padding: var(--space-4); }
   .setting-row { min-height: 44px; }
-  .btn { min-height: 46px; font-size: 16px; }
-  .tool-footer { font-size: 12px; }
+  .btn { min-height: 46px; }
+  .tool-footer { font-size: var(--text-xs); }
 }
 
 /* A problem the person must act on (the microphone is blocked, it stopped): a

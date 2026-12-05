@@ -94,6 +94,17 @@
   --frame-bottom: 0px;
   --frame-sides: 0px;
   --frame-radius: 0px;
+
+  /* The type scale: every font size comes from here (the same in every theme;
+     a theme changes the fonts, not the sizes). Each step has one job:
+     xs 12 small print (captions, badges, the footer on phones), sm 14 secondary
+     text and hints, md 16 reading text, labels and controls, lg 19 emphasis
+     (bold 19 px counts as large text for contrast), xl 21 window titles and
+     titles on phones, 2xl 24 page titles, 3xl 32 and 4xl 40 big display text.
+     A tool's own giant numbers and note names (a BPM, a tuner's note) may size
+     themselves with clamp(); everything else uses a step. */
+  --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 19px;
+  --text-xl: 21px; --text-2xl: 24px; --text-3xl: 32px; --text-4xl: 40px;
 }
 
 /* Worked out on body, so they follow the theme set there. */

@@ -7,7 +7,7 @@
 .course-bar {
   display: flex; align-items: center; gap: 18px; min-height: 52px; padding: 6px 0;
   border-bottom: 1px solid var(--staff-line);
-  font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--color-text); flex-wrap: wrap; row-gap: 4px;
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--text-sm); color: var(--color-text); flex-wrap: wrap; row-gap: 4px;
 }
 .course { --staff-line: color-mix(in srgb, var(--color-text) 30%, transparent); }
 .streak, .goal { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
@@ -33,11 +33,11 @@ svg.star.on { color: var(--color-star); }
 .sec-head { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; color: var(--color-title); }
 .sec-mark {
   flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid currentColor; border-radius: 3px;
-  font: 700 17px/1 var(--font-num);
+  font: 700 var(--text-md)/1 var(--font-num);
 }
-.sec-name { font-family: var(--font-display); font-size: 22px; line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); }
+.sec-name { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); }
 .unit { padding-top: 14px; }
-.unit-name { margin: 0 0 12px; font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--color-text); }
+.unit-name { margin: 0 0 12px; font-size: var(--text-md); font-weight: 700; line-height: 1.25; color: var(--color-text); }
 .unit.check .unit-name { font-style: italic; color: var(--color-text-inactive); }
 .staff {
   position: relative; height: 41px; margin-bottom: 44px;
@@ -69,7 +69,7 @@ svg.star.on { color: var(--color-star); }
 .note.locked { cursor: default; }
 .note.locked .note-head { background: transparent; border: 1.5px solid var(--staff-line); }
 .note:active:not(.locked) .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(0.88); }
-.lyric { position: absolute; left: 0; right: 0; top: 62px; font-size: 13px; line-height: 1.2; color: var(--color-text-inactive); text-align: center; }
+.lyric { position: absolute; left: 0; right: 0; top: 62px; font-size: var(--text-sm); line-height: 1.2; color: var(--color-text-inactive); text-align: center; }
 .note.locked .lyric { opacity: 0.6; }
 .note.done .lyric { color: var(--color-text); }
 .note.next .lyric { color: var(--color-primary); font-weight: 700; }
@@ -81,9 +81,9 @@ svg.star.on { color: var(--color-star); }
 .course-next-bar { position: sticky; bottom: 0; z-index: 5; padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); }
 .course-next-bar:has(.course-next[hidden]) { display: none; }
 .course-next { width: 100%; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 12px; }
-.next-go { display: inline-flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 700; }
+.next-go { display: inline-flex; align-items: center; gap: 7px; font-size: var(--text-md); font-weight: 700; }
 .next-go svg { width: 14px; height: 14px; }
-.next-what { font-size: 13px; font-weight: 500; opacity: 0.85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.next-what { font-size: var(--text-xs); font-weight: 500; opacity: 0.85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) {
   .note:not(.locked):hover .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(1.15); }
   .note.whole:not(.locked):hover .note-head { transform: translate(-50%, -50%) scale(1.15); }

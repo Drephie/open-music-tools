@@ -7,7 +7,7 @@
  * quick second tap never zooms); they show a press with :active and a hover
  * only where there is a mouse; a long list scrolls without moving the page.
  */
-.custom-select { position: relative; min-width: 0; font-family: var(--font-main); font-size: 15px; font-weight: 600; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.custom-select { position: relative; min-width: 0; font-family: var(--font-main); font-size: var(--text-md); font-weight: 600; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .custom-select select { display: none; }
 .select-selected {
   position: relative; box-sizing: border-box; display: flex; align-items: center; min-height: 44px; padding: 10px 36px 10px 14px; line-height: 1.25;
@@ -57,4 +57,4 @@
 
 /* Compact Grid specifically for Musical Key dropdown */
 .compact-grid .select-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 5px; }
-.compact-grid .select-items div { padding: 10px 2px; text-align: center; font-size: 13px; }
+.compact-grid .select-items div { padding: 10px 2px; text-align: center; font-size: var(--text-xs); }
