@@ -49,7 +49,10 @@ function setLanguage(lang) {
   look.lang = lang;
   langSelect.value = lang;
   i18n.apply();
-  $('updated').textContent = t('legalUpdated').replace('{updated}', LEGAL_DETAILS.updated);
+  // The date in the reader's language ("24 novembre 2026"), not the ISO form.
+  const day = new Date(`${LEGAL_DETAILS.updated}T12:00:00`);
+  const shown = isNaN(day) ? LEGAL_DETAILS.updated : day.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+  $('updated').textContent = t('legalUpdated').replace('{updated}', shown);
   $('todo-note').hidden = !anyTodo;
   setupCustomSelects();
 }

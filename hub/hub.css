@@ -51,7 +51,7 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 .hub-main { display: flex; flex-direction: column; gap: var(--space-6); }
 .hub-section-title { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: 600; line-height: 1.3; color: var(--color-text-inactive); }
 /* About and questions at the bottom: plain reading text (also what search engines read). */
-.hub-about { max-width: 44em; }
+.hub-about { max-width: 68ch; }
 .hub-about p { margin: 0 0 var(--space-3); font-size: var(--text-md); line-height: 1.55; color: color-mix(in srgb, var(--color-text) 88%, transparent); text-wrap: pretty; }
 .hub-about a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
 .hub-about h3 { margin-top: var(--space-5); }
@@ -104,7 +104,12 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
    fill exactly once the small cards may fill the gaps beside the flagships (dense). */
 .tool-grid { grid-auto-flow: dense; }
 /* Side by side, the flagships set their own height: room for the art above the name. */
-@media (min-width: 601px) { .featured .tool-card { min-height: 340px; } }
+@media (min-width: 601px) {
+  .featured .tool-card { min-height: 340px; }
+  /* Room for three lines of description in every card, so the names of a row
+     line up even when one description is longer. */
+  .tool-grid > li:not(.featured) .tool-desc { min-height: calc(3 * 1.45em); }
+}
 @media (min-width: 861px) { section:first-of-type .tool-grid > li:last-child:nth-child(odd) { grid-column: span 2; } }
 /* Planned tools: compact rows, lighter than the real ones. */
 .tool-card.soon { min-height: 0; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--space-3); row-gap: 2px; align-items: center; padding: 14px 16px; }

@@ -97,6 +97,14 @@ langMenu.addEventListener('click', (e) => {
   if (b.dataset.lang !== look.lang) { setLanguage(b.dataset.lang); saveLook({ lang: look.lang }); }
 });
 document.addEventListener('click', (e) => { if (!langMenu.hidden && !e.target.closest('.lang-pick')) openMenu(false); });
+// A menu moves with the arrow keys (and Home / End), as screen-reader users expect.
+langMenu.addEventListener('keydown', (e) => {
+  const items = [...langMenu.querySelectorAll('[data-lang]')], i = items.indexOf(document.activeElement);
+  const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  items[(to + items.length) % items.length].focus();
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !langMenu.hidden) { openMenu(false); langBtn.focus(); } });
 
 function setLanguage(lang) {
