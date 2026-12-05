@@ -237,6 +237,17 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
   .tool-footer { font-size: var(--text-xs); }
 }
 
+/* While a tool listens, its Start / Stop button (.listen-btn.on) shows how loud
+   the microphone hears you: a thin line along its foot that grows with the
+   sound (--level 0..1, shared/ui/hearing.js), so a muted microphone is seen at
+   once. In the text colour, so it shows in every theme. */
+.listen-btn { position: relative; }
+.listen-btn::after {
+  content: ''; position: absolute; left: 20%; right: 20%; bottom: 7px; height: 3px; border-radius: 2px;
+  background: currentColor; opacity: 0; transform: scaleX(var(--level, 0)); pointer-events: none;
+}
+.listen-btn.on::after { opacity: 0.75; }
+
 /* A problem the person must act on (the microphone is blocked, it stopped): a
    tinted box with a drawn warning mark, not plain text like a hint. The tools
    put .mic-msg on the element showing it (Pitch Training: .status.msg). */
