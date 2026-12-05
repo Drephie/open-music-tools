@@ -46,7 +46,14 @@
     #choordination-watermark:active { transform: scale(0.98); }
     .close-btn:active { color: var(--color-right); }
     input[type=range]:active { opacity: 1; }
-    #container { position: relative; width: 100vw; height: 100vh; height: 100dvh; }
+    /* Everything lives in #container, a size container: sizes and the short-screen
+       rules below measure it (cqw, cqh, @container stage), not the screen. On an
+       upright phone it is turned sideways (body.turned; body.flipped the other way
+       round, the way the phone was last held), as in Chordigits and the Piano
+       (Drephie, 2026-12-05), so it plays even with rotation locked. */
+    #container { position: relative; width: 100vw; height: 100vh; height: 100dvh; container: stage / size; }
+    body.turned #container { position: fixed; top: 0; left: 0; transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
+    body.turned.flipped #container { transform: rotate(-90deg) translateX(-100%); }
 
     #media-wrapper {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -95,7 +102,7 @@
     #choordination-watermark {
         position: absolute; top: calc(30px + var(--frame-top)); left: calc(30px + var(--frame-sides)); z-index: 5;
         /* Never wider than a narrow computer window (it used to stick out below ~430 px). */
-        font-family: var(--font-display); font-size: clamp(24px, 4.2vw, 54px); font-weight: var(--title-weight); line-height: 1;
+        font-family: var(--font-display); font-size: clamp(24px, 4.2cqw, 54px); font-weight: var(--title-weight); line-height: 1;
         color: var(--color-text); opacity: 0.95; letter-spacing: 0.14em; white-space: nowrap;
         text-shadow: var(--credit-shadow); transition: opacity 0.3s ease, transform 0.3s ease, text-shadow 0.3s ease;
         transform-origin: top left;
@@ -115,7 +122,7 @@
     .loading-text { box-sizing: border-box; max-width: 100%; padding: 0 20px; text-align: center; line-height: 1.5; margin-bottom: 20px; }
     .boot-logo { width: 190px; height: 190px; margin: 0 auto 6px; animation: logopulse 2.4s ease-in-out infinite; }
     @keyframes logopulse { 50% { transform: scale(1.06); opacity: 0.82; } }
-    .brand-title { font-family: var(--font-display); font-weight: var(--title-weight); letter-spacing: var(--title-spacing); font-size: clamp(1.5rem, 8.5vw, 3.5rem); line-height: 1.05; margin: 0; color: var(--color-title); white-space: nowrap; }
+    .brand-title { font-family: var(--font-display); font-weight: var(--title-weight); letter-spacing: var(--title-spacing); font-size: clamp(1.5rem, 8.5cqw, 3.5rem); line-height: 1.05; margin: 0; color: var(--color-title); white-space: nowrap; }
     .loading-sub { color: var(--color-text); margin: 0; }
     .boot-steps { list-style: none; margin: 14px auto 0; padding: 0; display: inline-block; text-align: left; font-size: 17px; font-weight: 600; color: var(--color-text); }
     .boot-steps li { margin: 6px 0; padding-left: 28px; position: relative; transition: opacity 0.3s ease; }
@@ -163,8 +170,8 @@
         position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 20;
         background: var(--color-panel); backdrop-filter: blur(25px); border: 1px solid var(--border-panel);
         border-radius: 12px; display: none; flex-direction: column; gap: 12px; padding: 25px;
-        box-shadow: 0 10px 50px rgba(0,0,0,0.8); box-sizing: border-box; width: min(390px, calc(100vw - 24px));
-        max-height: 85vh; max-height: 85dvh; overflow-y: auto; /* Fixes zoom overflow issue */
+        box-shadow: 0 10px 50px rgba(0,0,0,0.8); box-sizing: border-box; width: min(390px, calc(100cqw - 24px));
+        max-height: 85cqh; overflow-y: auto; /* Fixes zoom overflow issue */
     }
     body[data-theme="liquid"] .centered-modal { box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); }
     /* Windows open gently (a quick fade and a slight grow), as in the other tools; closing stays instant. */
@@ -286,18 +293,10 @@
     #touch-record-btn, #touch-settings-btn, #touch-home-btn { min-width: 56px; min-height: 52px; border-radius: 12px; border: 1px solid var(--border-panel); background: var(--color-panel); color: var(--color-text); font-size: 20px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     #touch-record-btn.recording { color: var(--color-warn-end); border-color: var(--color-warn-end); animation: recblink 1.2s infinite; }
 
-    #rotate-overlay { position: fixed; inset: 0; z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg-overlay); backdrop-filter: blur(12px); text-align: center; font-family: var(--font-main); padding: 30px; box-sizing: border-box; }
-    #rotate-overlay .rotate-emoji { width: 108px; height: 72px; color: var(--color-left); }
-    #rotate-overlay h2 { margin: 0; color: var(--color-left); }
-    #rotate-overlay p { margin: 0; max-width: 420px; line-height: 1.6; }
     /* A way out when the phone can't turn (rotation locked): the hint, and home. */
-    #rotate-overlay .rotate-locked { font-size: var(--text-sm); color: var(--color-text-inactive); }
-    #rotate-overlay .rotate-home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 0 18px; border: 1px solid var(--border-panel); border-radius: var(--radius-control); color: var(--color-text); font-weight: 700; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-    #rotate-overlay .rotate-home:active { background: var(--color-hover); }
-    #rotate-overlay .rotate-home svg { width: 20px; height: 20px; }
 
     /* On-canvas widget edit toolbar */
-    #ui-edit-bar { position: absolute; top: calc(20px + var(--frame-top)); left: 50%; transform: translateX(-50%); z-index: 30; display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; width: max-content; max-width: min(92vw, 760px); padding: 10px 16px; background: var(--color-panel); border: 1px solid var(--border-panel); border-radius: 10px; backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,0.5); text-align: center; }
+    #ui-edit-bar { position: absolute; top: calc(20px + var(--frame-top)); left: 50%; transform: translateX(-50%); z-index: 30; display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; width: max-content; max-width: min(92cqw, 760px); padding: 10px 16px; background: var(--color-panel); border: 1px solid var(--border-panel); border-radius: 10px; backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,0.5); text-align: center; }
     body.ui-editing #ui-edit-bar { display: flex; }
     body.ui-editing #top-right-menu, body.ui-editing #choordination-watermark, body.ui-editing #patreon-link, body.ui-editing #designer-credit { opacity: 0.15; pointer-events: none; }
     body.ui-editing #overlay { cursor: grab; }
@@ -318,16 +317,13 @@
     body.mobile-mode #choordination-watermark { font-size: 24px; transform: scale(1); letter-spacing: 3px; top: calc(var(--frame-top) + max(12px, env(safe-area-inset-top) + 6px)); left: calc(var(--frame-sides) + max(26px, env(safe-area-inset-left) + 10px)); }
     body.mobile-mode #top-right-menu { top: calc(var(--frame-top) + max(12px, env(safe-area-inset-top) + 6px)); right: calc(var(--frame-sides) + max(22px, env(safe-area-inset-right) + 8px)); }
     body.mobile-mode #touch-ui { padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); }
-    body.mobile-mode .centered-modal { width: min(480px, 86vw); max-height: 88vh; max-height: 88dvh; }
-    @media (orientation: portrait) {
-      body.mobile-mode #rotate-overlay { display: flex; }
-      body.mobile-mode #touch-ui { display: none !important; }
-    }
+    body.mobile-mode .centered-modal { width: min(480px, 86cqw); max-height: 88cqh; }
 
     /* --- AUTOMATIC SCALING for small screens (phone landscape ≈ ≤520px tall).
+       Measured on #container, so a turned phone counts too.
        Shrinks chrome, modals and toolbars so the interface fits the phone;
        canvas widget/text scaling is handled in JS via uiScale. --- */
-    @media (max-height: 520px) {
+    @container stage (max-height: 520px) {
       #choordination-watermark { font-size: 22px !important; transform: scale(1) !important; letter-spacing: 3px; top: calc(var(--frame-top) + max(12px, env(safe-area-inset-top) + 6px)); left: calc(var(--frame-sides) + max(26px, env(safe-area-inset-left) + 10px)); }
       #top-right-menu { top: calc(var(--frame-top) + max(12px, env(safe-area-inset-top) + 6px)); right: calc(var(--frame-sides) + max(22px, env(safe-area-inset-right) + 8px)); gap: 6px; }
       /* The welcome window fits a sideways phone: smaller text, Start always in view. */
@@ -338,7 +334,7 @@
       .boot-project { font-size: 11px; line-height: 1.35; }
       .menu-btn { padding: 6px 10px; font-size: 13px; }
       .icon-btn { width: 44px; height: 44px; }
-      .centered-modal { padding: 14px 16px; gap: 8px; max-height: 92vh; max-height: 92dvh; width: min(440px, 92vw); font-size: 13px; }
+      .centered-modal { padding: 14px 16px; gap: 8px; max-height: 92cqh; width: min(440px, 92cqw); font-size: 13px; }
       .modal-header h2, .modal-header h3 { font-size: 15px; }
       .modal-header { padding-bottom: 6px; }
       label { font-size: 12px; }
@@ -707,14 +703,6 @@
     </div>
   </div>
 
-  <div id="rotate-overlay">
-    <svg class="rotate-emoji" viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="9" width="18" height="30" rx="3"/><rect x="40" y="18" width="28" height="18" rx="3"/><path d="M24 7c7-4 15-3 20 3"/><path d="M45 4v6h-6"/></svg>
-    <h2 data-i18n="rotateTitle">Rotate your device</h2>
-    <p data-i18n="rotateBody">Choordination plays in landscape. Turn your device sideways to continue.</p>
-    <p class="rotate-locked" data-i18n="rotateLocked">Rotation locked? Unlock it in Control Center (iPhone) or Quick Settings (Android).</p>
-    <a class="rotate-home" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span data-i18n="rotateHome">All the tools</span></a>
-  </div>
-
   <!-- Recording chooser: audio only, or screen + audio -->
   <div id="rec-choice-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="rec-choice-title" tabindex="-1">
     <div class="modal-header">
@@ -746,7 +734,7 @@
   import { createI18n, mergeStrings } from '../shared/ui/i18n.js';
   import { HUB_STRINGS } from '../shared/ui/strings.js';
   import { cameraErrorKey } from '../shared/media-errors.js';
-  import { setupCustomSelects } from '../shared/ui/select.js';
+  import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
   import { createModalManager } from '../shared/ui/modal.js';
   import { registerHubWorker } from '../shared/offline.js';
   import { loadLook, saveLook, watchLook, themeFavicon } from '../shared/ui/page.js';
@@ -913,7 +901,6 @@
       aboutTitle: "About Choordination",
       aboutBody: 'Choordination is an open source website designed and curated by Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). The idea behind the project is to make music tools available to everyone — every line of code is public in the <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>It is <strong>100% private</strong>: all video is processed on your device, in your browser, and is never uploaded or stored. It is <strong>completely ad-free</strong> and user-supported.<br><br>To follow updates and other projects, or to <u><b>get rid of the watermark</b></u>, check out the <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> by Alexander Holm, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
-      rotateTitle: "Rotate your device", rotateBody: "Choordination plays in landscape. Turn your device sideways to continue.", rotateLocked: "Rotation locked? Unlock it in Control Center (iPhone) or Quick Settings (Android).", rotateHome: "All the tools",
       sustainLatch: "SUSTAIN",
       modTriadShort: "Triad", mod7Short: "7th",
       modName_Triad: "Triad (Auto)", modName_Maj: "Major", modName_Min: "Minor",
@@ -988,7 +975,6 @@
       aboutTitle: "Acerca de Choordination",
       aboutBody: 'Choordination es un sitio web de código abierto diseñado y cuidado por Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). La idea del proyecto es poner herramientas musicales al alcance de todo el mundo: cada línea de código es pública en el <a href="{repo}" target="_blank" rel="noopener noreferrer">repositorio</a>.<br><br>Es <strong>100% privado</strong>: todo el vídeo se procesa en tu dispositivo, dentro de tu navegador, y nunca se sube ni se almacena. Además es <strong>totalmente libre de anuncios</strong> y se financia gracias a la comunidad.<br><br>Para seguir las novedades y otros proyectos, o para <u><b>quitar la marca de agua</b></u>, ¡pásate por el <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
-      rotateTitle: "Gira tu dispositivo", rotateBody: "Choordination se toca en horizontal. Gira tu dispositivo para continuar.", rotateLocked: "¿Rotación bloqueada? Desbloquéala en el Centro de control (iPhone) o en Ajustes rápidos (Android).", rotateHome: "Todas las herramientas",
       sustainLatch: "SUSTAIN",
       modTriadShort: "Tríada", mod7Short: "7ª",
       modName_Triad: "Tríada (Auto)", modName_Maj: "Mayor", modName_Min: "Menor",
@@ -1063,7 +1049,6 @@
       aboutTitle: "Informazioni su Choordination",
       aboutBody: 'Choordination è un sito web open source progettato e curato da Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). L\'idea alla base del progetto è rendere gli strumenti musicali accessibili a tutti: ogni riga di codice è pubblica nel <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>È <strong>100% privato</strong>: tutto il video viene elaborato sul tuo dispositivo, nel tuo browser, e non viene mai caricato né salvato. È inoltre <strong>completamente senza pubblicità</strong> e sostenuto dagli utenti.<br><br>Per seguire aggiornamenti e altri progetti, o per <u><b>rimuovere la filigrana</b></u>, dai un\'occhiata al <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Suono di pianoforte: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
-      rotateTitle: "Ruota il dispositivo", rotateBody: "Choordination si suona in orizzontale. Ruota il dispositivo per continuare.", rotateLocked: "Rotazione bloccata? Sbloccala dal Centro di Controllo (iPhone) o dalle Impostazioni rapide (Android).", rotateHome: "Tutti gli strumenti",
       sustainLatch: "SUSTAIN",
       modTriadShort: "Triade", mod7Short: "7ª",
       modName_Triad: "Triade (Auto)", modName_Maj: "Maggiore", modName_Min: "Minore",
@@ -2463,7 +2448,8 @@
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!uiEditMode) return;
-    const hit = editHitTest(e.clientX, e.clientY);
+    const p = toLocal(e.clientX, e.clientY);
+    const hit = editHitTest(p.x, p.y);
     if (!hit) return;
     e.preventDefault();
     editDrag = hit;
@@ -2471,9 +2457,9 @@
   });
   window.addEventListener('pointermove', (e) => {
     if (!uiEditMode || !editDrag) return;
-    const W = canvas.width, H = canvas.height, side = editDrag.side;
+    const W = canvas.width, H = canvas.height, side = editDrag.side, p = toLocal(e.clientX, e.clientY);
     if (editDrag.kind === 'move') {
-      const nx = e.clientX - editDrag.grabX, ny = e.clientY - editDrag.grabY;
+      const nx = p.x - editDrag.grabX, ny = p.y - editDrag.grabY;
       const ox = clampN(Math.round((nx - W * BASE_X[side]) / W * 100), -40, 40);
       const oy = clampN(Math.round((ny - H * 0.5) / H * 100), -40, 40);
       if (side === 'left') { uiOffsets.lx = ox; uiOffsets.ly = oy; } else { uiOffsets.rx = ox; uiOffsets.ry = oy; }
@@ -2482,7 +2468,7 @@
       // Uniform scale: map the finger's distance from centre along the corner
       // diagonal back to a single radius, then to a size percentage.
       const unitDiag = Math.hypot(editDrag.uhw, editDrag.uhh) || 1;
-      const newR = Math.hypot(e.clientX - z.x, e.clientY - z.y) / unitDiag;
+      const newR = Math.hypot(p.x - z.x, p.y - z.y) / unitDiag;
       const sz = clampN(Math.round(newR / (H * 0.25) * 100), 50, 150);
       if (side === 'left') uiOffsets.ls = sz; else uiOffsets.rs = sz;
     }
@@ -2550,9 +2536,34 @@
   });
   touchSettingsBtn.addEventListener('click', () => openModal(controlsPanel, touchSettingsBtn));
   touchRecordBtn.addEventListener('click', () => toggleRecording(touchRecordBtn));
-  window.matchMedia('(orientation: portrait)').addEventListener('change', (e) => {
-    if (IS_MOBILE && e.matches) { heldRootPointers.clear(); releaseAudio(); }
+  // --- AN UPRIGHT PHONE: the page turns sideways instead of standing up ---
+  // The way the phone was last held sideways, so nothing jumps (as Chordigits).
+  const container = $("container");
+  let turnMatrix = null, lastAngle = 90, wasTurned = null;
+  function turnLayout() {
+    if (!IS_MOBILE) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    const angle = screen.orientation ? screen.orientation.angle : window.orientation;
+    if (w > h && typeof angle === 'number') lastAngle = angle;
+    const turned = h > w, b = document.body.classList;
+    b.toggle('turned', turned);
+    b.toggle('flipped', turned && (lastAngle === 270 || lastAngle === -90));
+    container.style.width = turned ? `${h}px` : '';
+    container.style.height = turned ? `${w}px` : '';
+    turnMatrix = turned ? new DOMMatrixReadOnly(getComputedStyle(container).transform) : null;
+    if (wasTurned !== null && wasTurned !== turned) { heldRootPointers.clear(); releaseAudio(); }   // the fingers on the pads moved
+    wasTurned = turned;
+    sizeCanvas();
+  }
+  // A point on the screen, on the (maybe turned) page.
+  function toLocal(x, y) { return turnMatrix ? turnMatrix.inverse().transformPoint(new DOMPoint(x, y)) : { x, y }; }
+  setSelectRoom((trigger) => {
+    const r = trigger.getBoundingClientRect(), a = toLocal(r.left, r.top), z = toLocal(r.right, r.bottom);
+    return { above: Math.min(a.y, z.y), below: container.clientHeight - Math.max(a.y, z.y) };
   });
+  window.addEventListener('resize', turnLayout);
+  window.addEventListener('orientationchange', () => setTimeout(turnLayout, 250));
+  turnLayout();
 
   // --- EVENT WIRING ---
   settingsToggle.addEventListener('click', () => {
