@@ -54,8 +54,28 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 .hub-section-title { margin: 0 0 var(--space-3); font-size: var(--text-md); font-weight: 700; line-height: 1.3; color: var(--color-text); }
 /* Coming soon and the About headings stay quiet: they're not tools. */
 :is(#soon-heading, .hub-about .hub-section-title) { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-inactive); }
-/* About and questions at the bottom: plain reading text (also what search engines read). */
-.hub-about { max-width: 68ch; }
+/* About and questions at the bottom, folded into one panel as wide as the cards
+   (Drephie, 2026-12-05: "hide it under an about section, margins justified").
+   Closed, the text is still in the page for screen readers' find and search engines. */
+.hub-about-box {
+  background: var(--color-panel); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.hub-about-box > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-height: 44px; padding: 10px 20px; cursor: pointer; list-style: none; border-radius: var(--radius-panel);
+  -webkit-tap-highlight-color: transparent;
+}
+.hub-about-box > summary::-webkit-details-marker { display: none; }
+.hub-about-box > summary::after {
+  content: ""; flex: none; width: 9px; height: 9px; margin-top: -4px;
+  border-right: 2px solid var(--color-text-inactive); border-bottom: 2px solid var(--color-text-inactive);
+  transform: rotate(45deg); transition: transform 0.15s ease-out;
+}
+.hub-about-box[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.hub-about-box > summary .hub-section-title { margin: 0; }
+.hub-about-body { padding: 0 20px 20px; }
+.hub-about-body :is(p, dd) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .hub-about p { margin: 0 0 var(--space-3); font-size: var(--text-md); line-height: 1.55; color: color-mix(in srgb, var(--color-text) 88%, transparent); text-wrap: pretty; }
 .hub-about a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
 .hub-about h3 { margin-top: var(--space-5); }
@@ -210,4 +230,5 @@ body[data-theme="rouge"] .tool-card:not(.soon) { box-shadow: inset 0 0 40px rgba
 /* Reduce motion: cards light up without lifting. */
 @media (prefers-reduced-motion: reduce) {
   a.tool-card:hover, a.tool-card:active { transform: none; }
+  .hub-about-box > summary::after { transition: none; }
 }
