@@ -1,6 +1,21 @@
 # Sitewide design assessment (Impeccable)
 
-Assessment of 2026-12-05. **Read-only: no code was changed.** For Drephie, and for each tool's own chat later.
+Assessment of 2026-12-05, for Drephie and for each tool's own chat later. The assessment itself changed no code; the fixes below came after, with Drephie's go-ahead.
+
+## 0. Fixed so far (2026-12-05, not pushed)
+
+| Commit | What | Findings |
+|---|---|---|
+| d384bf8 | Unearned stars are outlines, earned ones filled; one rule in `course-path.css` | S5 |
+| 8f5fd05 | One type scale (`--text-xs` … `--text-4xl`) in themes.css; all of shared/ui, the home page and legal pages use it | S4 (tools move to it as they're touched) |
+| 1d21f76 | `shared/media-errors.js`: denied / no device / busy / insecure read the same way everywhere; BPM, Chordigits and Choordination give the right fix | S1, A2-01 |
+| 5c860ac | BPM and Harmony's voice finder use `.mic-msg`; Harmony's errors name the real button (`{button}`) | S2 (part), A2-07 |
+| 835ddf8, 36909ee | "Is the mic hearing you?": a level line in the Stop button and a hint after 6 s of silence, in Vocal Tuner, Instrument Tuner, Pitch Detector | S3 (part), A2-03 |
+| 958aafc | `--scrim` per theme; main button hover keeps contrast; course-path lyric uses `--color-right`; warning box follows the theme's corners (Monochrome white-edged, grey-to-white ramp); progress bars don't overshoot; more reduced-motion cover; windows don't focus a link first; themes.css comment | S9, S12, S17 (part), S19 (part), S20, S21 |
+| 8125abe | Legal date in the reader's language, headings on the title tokens, ~70-character lines; home About ~68 characters; tool names line up in a row on computers; arrow keys in the language menu | L1, L2 (part), H3, H4, H7 |
+| 77009bb | Choordination's "Rotate your device" says what to do if rotation is locked and has a way home; Intervle tabs and Jam's key buttons 44 px; Jam's lock hint not phone-only; placeholders in `--color-text-inactive`; Ear Trainer's Course/Practice tabs stay put | A2-11 (part), S7 (targets only), A2-10 (Jam), S8-adjacent |
+
+Still open: D1–D6 (Drephie's calls, which also hold S6, H1, H2), S2's string copies still in five strings files, S3 for Pitch Training and Harmony, S7's shared `.seg`/`.tabs`, S8, S10, S11, S13–S16, S18, S22, H5, H6, L2's "On this page" list, and the per-tool lists in section 4. The service worker can't be checked in the built-in browser (it refuses to register there), so check the update on a real phone.
 
 Method: an Impeccable critique and audit in two isolated parts. **A** (design review) was split into three reviewers: (1) home page, legal pages and the shared design system, (2) the microphone and camera tools, (3) the play and practice tools. **B** ran the deterministic detector on the source and on every page at 390×844 and 1280×800 (plus three pages in Italian at 375×667). Everything was rendered in the built-in browser from a local server: all 7 themes at phone width, Spanish and Italian at 375 wide, desktop width, landscape phone (844×390) for the play tools. Microphone and camera refusals were simulated.
 
