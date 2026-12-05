@@ -28,9 +28,12 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal');
 // --- CARDS: every name fits its card, every card the same size ---
 // Names share one size: the largest at which no word sticks out of its card.
 // Then every card gets the height of the tallest, if any needs more than a square.
-// The flagship (li.featured) is sized by the grid, so it isn't measured.
+// The flagships (li.featured) are sized by the grid, so they aren't measured;
+// on phones, where they are a narrow pair, their two names shrink together
+// until both fit (--pair-name-size).
 function fitCards() {
-  const names = [...main.querySelectorAll('.tool-name')];
+  const names = [...main.querySelectorAll('li:not(.featured) .tool-name')];
+  const pair = [...main.querySelectorAll('li.featured .tool-name')];
   const cards = [...main.querySelectorAll('li:not(.featured) > .tool-card')];
   main.style.removeProperty('--name-size');
   main.style.setProperty('--card-h', '0px');
@@ -39,6 +42,14 @@ function fitCards() {
   while (size > 10 && !fits()) {
     size -= 0.5;
     main.style.setProperty('--name-size', `${size}px`);
+  }
+  main.style.removeProperty('--pair-name-size');
+  if (matchMedia('(max-width: 600px)').matches && pair.length) {
+    let pairSize = parseFloat(getComputedStyle(pair[0]).fontSize);
+    while (pairSize > 12 && !pair.every((n) => n.scrollWidth <= n.clientWidth + 0.5)) {
+      pairSize -= 0.5;
+      main.style.setProperty('--pair-name-size', `${pairSize}px`);
+    }
   }
   const needed = (c) => c.scrollHeight + c.offsetHeight - c.clientHeight;   // plus the borders
   main.style.setProperty('--card-h', `${Math.ceil(Math.max(...cards.map(needed)))}px`);

@@ -66,13 +66,42 @@
     </header>
 
     <main class="hub-main">
-      <!-- A finished tool is a link (<a class="tool-card">); a planned one is a greyed
-           <div class="tool-card soon">. When a tool is finished, move its card up here.
-           Choordination and Chordigits are the flagships: first, and bigger (<li class="featured">).
+      <!-- Tools in groups (Drephie, 2026-12-05: singing first). A finished tool is a
+           link (<a class="tool-card">); a planned one is a greyed <div class="tool-card soon">
+           under "Coming soon". Choordination and Chordigits are the flagships
+           (<li class="featured">): big on computers, a compact pair on phones.
            A tool still being tried out has a "Beta" tag (.beta-badge) in its corner. -->
-      <section aria-labelledby="tools-heading">
-        <h2 id="tools-heading" class="visually-hidden" data-i18n="toolsHeading">Tools</h2>
+      <section aria-labelledby="group-sing">
+        <h2 id="group-sing" class="hub-section-title" data-i18n="groupSing">Sing</h2>
         <ul class="tool-grid">
+          <li><a class="tool-card" href="vocal-tuner/">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12c1.4-1.3 2.8 1.3 4.2 0s2.8-1.3 4.3 0 2.8 1.3 4.3 0 2.8-1.3 4.2 0"/></svg>
+            <span class="tool-name" data-i18n="vocal">Vocal Tuner</span>
+            <span class="tool-desc" data-i18n="vocalDesc">Sing a note: see if it is too low, too high or in tune</span>
+          </a></li>
+          <li><a class="tool-card" href="pitch-detector/">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2 0 2-5 4.5-5s2 4 4.5 4 2-7 4.5-7S19 13 21 13"/><path d="M3 20h18"/></svg>
+            <span class="tool-name" data-i18n="pitchDet">Pitch Detector</span>
+            <span class="tool-desc" data-i18n="pitchDetDesc">See the note you sing, live, and how your pitch moves</span>
+          </a></li>
+          <li><a class="tool-card" href="pitch-training/">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
+            <span class="tool-name" data-i18n="pitchTrain">Pitch Training</span>
+            <span class="tool-desc" data-i18n="pitchTrainDesc">Warm-ups: hear them, sing them back, see the notes in tune</span>
+            <span class="beta-badge" data-i18n="beta">Beta</span>
+          </a></li>
+          <li><a class="tool-card" href="harmony-trainer/">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="14" width="7" height="3" rx="1.5"/><rect x="11" y="10" width="7" height="3" rx="1.5"/><rect x="5" y="7" width="7" height="3" rx="1.5"/><rect x="13" y="3" width="7" height="3" rx="1.5"/><path d="M3 21h18"/></svg>
+            <span class="tool-name" data-i18n="harmonyTrain">Harmony Trainer</span>
+            <span class="tool-desc" data-i18n="harmonyTrainDesc">A course in singing harmony: hear the melody, sing the second part</span>
+            <span class="beta-badge" data-i18n="beta">Beta</span>
+          </a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="group-camera">
+        <h2 id="group-camera" class="hub-section-title" data-i18n="groupCamera">Play with your hands</h2>
+        <ul class="tool-grid camera-grid">
           <li class="featured"><a class="tool-card" href="choordination/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/><path d="M12 9.5l2.5 2.5-2.5 2.5-2.5-2.5z" class="fill"/></svg>
             <svg class="featured-art" viewBox="0 0 220 110" aria-hidden="true">
@@ -92,11 +121,12 @@
             <span class="tool-desc" data-i18n="chordigitsDesc">Count chords on your fingers, I to VII, using your camera. Nothing leaves your device.</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
-          <li><a class="tool-card" href="piano/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 13v6M15 13v6"/><rect x="7.5" y="5" width="3" height="8" class="fill"/><rect x="13.5" y="5" width="3" height="8" class="fill"/></svg>
-            <span class="tool-name" data-i18n="piano">Piano</span>
-            <span class="tool-desc" data-i18n="pianoDesc">Play, and see the name of the chord</span>
-          </a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="group-ear">
+        <h2 id="group-ear" class="hub-section-title" data-i18n="groupEar">Train your ear</h2>
+        <ul class="tool-grid">
           <li><a class="tool-card" href="ear-trainer/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 3.5-3.5 4.5-3.5 8a2.5 2.5 0 0 1-5 0"/><path d="M9.5 10.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2.2-2.5 4"/></svg>
             <span class="tool-name" data-i18n="ear">Ear Trainer</span>
@@ -108,49 +138,44 @@
             <span class="tool-desc" data-i18n="intervleDesc">A daily ear puzzle: an interval, a note and a chord</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="group-play">
+        <h2 id="group-play" class="hub-section-title" data-i18n="groupPlay">Play and practise</h2>
+        <ul class="tool-grid">
+          <li><a class="tool-card" href="piano/">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 13v6M15 13v6"/><rect x="7.5" y="5" width="3" height="8" class="fill"/><rect x="13.5" y="5" width="3" height="8" class="fill"/></svg>
+            <span class="tool-name" data-i18n="piano">Piano</span>
+            <span class="tool-desc" data-i18n="pianoDesc">Play, and see the name of the chord</span>
+          </a></li>
           <li><a class="tool-card" href="jam-machine/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7.5" height="9" rx="2" class="fill"/><rect x="13.5" y="5" width="7.5" height="9" rx="2"/><path d="M3.5 18.5h3.5M10 18.5h3.5M17 18.5h3.5"/></svg>
             <span class="tool-name" data-i18n="jam">Jam Machine</span>
             <span class="tool-desc" data-i18n="jamDesc">Chord progressions in many styles to play and sing over</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
-          <li><a class="tool-card" href="bpm-key-finder/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg>
-            <span class="tool-name" data-i18n="bpm">BPM &amp; Key Finder</span>
-            <span class="tool-desc" data-i18n="bpmDesc">Find the speed (BPM) and the key of a song</span>
-            <span class="beta-badge" data-i18n="alpha">Alpha</span>
-          </a></li>
           <li><a class="tool-card" href="metronome/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5z"/><path d="M6 17h12"/><path d="M12 16l5-10"/></svg>
             <span class="tool-name" data-i18n="met">Metronome</span>
             <span class="tool-desc" data-i18n="metDesc">A steady click to practise with, and tap tempo</span>
           </a></li>
-          <li><a class="tool-card" href="vocal-tuner/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12c1.4-1.3 2.8 1.3 4.2 0s2.8-1.3 4.3 0 2.8 1.3 4.3 0 2.8-1.3 4.2 0"/></svg>
-            <span class="tool-name" data-i18n="vocal">Vocal Tuner</span>
-            <span class="tool-desc" data-i18n="vocalDesc">Sing a note: see if it is too low, too high or in tune</span>
-          </a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="group-tune">
+        <h2 id="group-tune" class="hub-section-title" data-i18n="groupTune">Tune and analyse</h2>
+        <ul class="tool-grid">
           <li><a class="tool-card" href="instrument-tuner/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M10 4v16M18 4v16"/><path d="M14 4c-1.6 1.5 1.6 2.5 0 4s1.6 2.5 0 4 1.6 2.5 0 4 1.6 2.5 0 4"/></svg>
             <span class="tool-name" data-i18n="instTuner">Instrument Tuner</span>
             <span class="tool-desc" data-i18n="instTunerDesc">Tune your guitar, bass, ukulele or violin, string by string</span>
           </a></li>
-          <li><a class="tool-card" href="pitch-detector/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2 0 2-5 4.5-5s2 4 4.5 4 2-7 4.5-7S19 13 21 13"/><path d="M3 20h18"/></svg>
-            <span class="tool-name" data-i18n="pitchDet">Pitch Detector</span>
-            <span class="tool-desc" data-i18n="pitchDetDesc">See the note you sing, live, and how your pitch moves</span>
-          </a></li>
-          <li><a class="tool-card" href="pitch-training/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
-            <span class="tool-name" data-i18n="pitchTrain">Pitch Training</span>
-            <span class="tool-desc" data-i18n="pitchTrainDesc">Warm-ups: hear them, sing them back, see the notes in tune</span>
-            <span class="beta-badge" data-i18n="beta">Beta</span>
-          </a></li>
-          <li><a class="tool-card" href="harmony-trainer/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="14" width="7" height="3" rx="1.5"/><rect x="11" y="10" width="7" height="3" rx="1.5"/><rect x="5" y="7" width="7" height="3" rx="1.5"/><rect x="13" y="3" width="7" height="3" rx="1.5"/><path d="M3 21h18"/></svg>
-            <span class="tool-name" data-i18n="harmonyTrain">Harmony Trainer</span>
-            <span class="tool-desc" data-i18n="harmonyTrainDesc">A course in singing harmony: hear the melody, sing the second part</span>
-            <span class="beta-badge" data-i18n="beta">Beta</span>
+          <li><a class="tool-card" href="bpm-key-finder/">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg>
+            <span class="tool-name" data-i18n="bpm">BPM &amp; Key Finder</span>
+            <span class="tool-desc" data-i18n="bpmDesc">Find the speed (BPM) and the key of a song</span>
+            <span class="beta-badge" data-i18n="alpha">Alpha</span>
           </a></li>
         </ul>
       </section>

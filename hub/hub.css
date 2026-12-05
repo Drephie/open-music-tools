@@ -2,10 +2,12 @@
  * Theme variables only. On computers every tool is a square card of the same
  * size; hub.js shrinks the names until every word fits (--name-size) and makes
  * all cards as tall as the tallest one when a description needs more than a
- * square (--card-h). The flagships (li.featured: Choordination, Chordigits) are
- * first and bigger: two columns by two rows each. On phones the flagship is a full-width card
- * and the other tools are one grouped list (rows split by thin lines), so names
- * and descriptions stay readable. .beta-badge: a "Beta" (or "Alpha") tag on a card.
+ * square (--card-h). The tools come in groups, singing first (Sing, Play with
+ * your hands, Train your ear, Play and practise, Tune and analyse; Drephie,
+ * 2026-12-05), each under a .hub-section-title. The flagships (li.featured:
+ * Choordination, Chordigits) are bigger: two columns by two rows each. On phones
+ * they are a compact pair side by side (.camera-grid) and every other group is
+ * one list (rows split by thin lines), so names and descriptions stay readable. .beta-badge: a "Beta" (or "Alpha") tag on a card.
  * The home page is a document that scrolls, so it keeps the phone's
  * pull-to-refresh and bounce (page.css turns them off for the tools).
  */
@@ -49,7 +51,9 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 .hub-privacy { margin: var(--space-2) 0 0; max-width: 44em; font-size: var(--text-sm); line-height: 1.45; color: var(--color-text-inactive); text-wrap: pretty; }
 
 .hub-main { display: flex; flex-direction: column; gap: var(--space-6); }
-.hub-section-title { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: 600; line-height: 1.3; color: var(--color-text-inactive); }
+.hub-section-title { margin: 0 0 var(--space-3); font-size: var(--text-md); font-weight: 700; line-height: 1.3; color: var(--color-text); }
+/* Coming soon and the About headings stay quiet: they're not tools. */
+:is(#soon-heading, .hub-about .hub-section-title) { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-inactive); }
 /* About and questions at the bottom: plain reading text (also what search engines read). */
 .hub-about { max-width: 68ch; }
 .hub-about p { margin: 0 0 var(--space-3); font-size: var(--text-md); line-height: 1.55; color: color-mix(in srgb, var(--color-text) 88%, transparent); text-wrap: pretty; }
@@ -99,10 +103,7 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 
 /* Name and description at the foot of each card, the drawing at the top. */
 .tool-grid > li:not(.featured) .tool-icon { margin-bottom: auto; }
-/* No hole after the last tool. Two flagships and seven tools: four columns put
-   the seven in a row of 4 and one of 3, so the last card is wider; three columns
-   fill exactly once the small cards may fill the gaps beside the flagships (dense). */
-.tool-grid { grid-auto-flow: dense; }
+
 /* Side by side, the flagships set their own height: room for the art above the name. */
 @media (min-width: 601px) {
   .featured .tool-card { min-height: 340px; }
@@ -110,7 +111,6 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
      line up even when one description is longer. */
   .tool-grid > li:not(.featured) .tool-desc { min-height: calc(3 * 1.45em); }
 }
-@media (min-width: 861px) { section:first-of-type .tool-grid > li:last-child:nth-child(odd) { grid-column: span 2; } }
 /* Planned tools: compact rows, lighter than the real ones. */
 .tool-card.soon { min-height: 0; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--space-3); row-gap: 2px; align-items: center; padding: 14px 16px; }
 .tool-card.soon .tool-icon { grid-row: span 2; width: 26px; height: 26px; margin: 0; }
@@ -151,7 +151,7 @@ body[data-theme="snap"] .featured .tool-card { border-color: transparent; }
 body[data-theme="rouge"] .tool-card:not(.soon) { box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.25); }
 
 @media (max-width: 860px) {
-  .tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Phones: the flagship card, then each section as one grouped list; the page scrolls. */
@@ -165,13 +165,15 @@ body[data-theme="rouge"] .tool-card:not(.soon) { box-shadow: inset 0 0 40px rgba
   .hub-section-title { margin-bottom: var(--space-2); }
 
   .tool-grid { display: flex; flex-direction: column; gap: 0; }
-  .tool-grid > li.featured { margin-bottom: var(--space-4); }
+  /* The two camera tools: a compact pair side by side, so the singing tools above
+     and the groups below stay in sight. */
+  .tool-grid.camera-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .camera-grid > li.featured { grid-column: auto; grid-row: auto; }
   .tool-grid > li:not(.featured) > .tool-card {
     aspect-ratio: auto; min-height: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--space-4); row-gap: 2px;
     align-items: center; padding: 14px var(--space-4); border-radius: 0; border-top-width: 0;
   }
-  .tool-grid > li:not(.featured):first-child > .tool-card,
-  .tool-grid > li.featured + li > .tool-card { border-top-width: var(--border-width); border-top-left-radius: var(--radius-panel); border-top-right-radius: var(--radius-panel); }
+  .tool-grid > li:not(.featured):first-child > .tool-card { border-top-width: var(--border-width); border-top-left-radius: var(--radius-panel); border-top-right-radius: var(--radius-panel); }
   .tool-grid > li:last-child > .tool-card { border-bottom-left-radius: var(--radius-panel); border-bottom-right-radius: var(--radius-panel); }
   .tool-grid > li:not(.featured) + li > .tool-card { border-top: 1px solid color-mix(in srgb, var(--border-panel) 55%, transparent); }
   .tool-grid > li:not(.featured) .tool-icon { grid-row: span 2; width: 30px; height: 30px; margin: 0; }
@@ -189,18 +191,17 @@ body[data-theme="rouge"] .tool-card:not(.soon) { box-shadow: inset 0 0 40px rgba
   .tool-grid > li:not(.featured) + li > .tool-card.soon { border-top-style: dashed; }
   a.tool-card:active { transform: none; background: color-mix(in srgb, var(--color-right) 12%, var(--color-panel)); }
 
-  .featured .tool-card { justify-content: flex-start; gap: var(--space-2); padding: 20px; }
-  .featured .tool-icon { width: 44px; height: 44px; margin-bottom: var(--space-1); }
-  .featured .tool-name { font-size: var(--text-3xl); }
-  .featured .tool-desc { font-size: var(--text-md); }
+  .featured .tool-card { justify-content: flex-start; gap: var(--space-1); padding: 14px; }
+  .featured .tool-icon { width: 34px; height: 34px; margin-bottom: var(--space-2); }
+  .featured .tool-name { font-size: var(--pair-name-size, var(--text-lg)); line-height: 1.1; }
+  .featured .tool-desc { font-size: var(--text-sm); line-height: 1.35; }
   .beta-badge { top: 12px; right: 12px; padding: 2px 9px; }
 
   /* Paper and shadows look odd stacked in one list: one sheet instead. */
   body[data-theme="snap"] .tool-grid > li:not(.featured) > .tool-card:not(.soon) { box-shadow: none; }
   body[data-theme="pink"] .tool-grid > li:not(.featured) > .tool-card:not(.soon) { box-shadow: none; }
   /* Rouge's corners are two sizes (4px 22px): give each corner its own. */
-  body[data-theme="rouge"] .tool-grid > li:not(.featured):first-child > .tool-card,
-  body[data-theme="rouge"] .tool-grid > li.featured + li > .tool-card { border-top-left-radius: 4px; border-top-right-radius: 22px; }
+  body[data-theme="rouge"] .tool-grid > li:not(.featured):first-child > .tool-card { border-top-left-radius: 4px; border-top-right-radius: 22px; }
   body[data-theme="rouge"] .tool-grid > li:last-child > .tool-card { border-bottom-left-radius: 22px; border-bottom-right-radius: 4px; }
   /* The page scrolls here, so the footer may wrap. */
   .tool-footer { padding-top: var(--space-2); }

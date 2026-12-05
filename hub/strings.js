@@ -1,5 +1,8 @@
 /* hub/strings.js: the home page's own strings (en, es, it). Tool names and
- * descriptions are here too: when a tool is finished, its card moves up in
+ * descriptions are here too. Names that describe the tool are translated
+ * (Ear Trainer: Oído musical, Orecchio musicale); invented names stay as they
+ * are in every language (Choordination, Chordigits, Intervle, Jam Machine;
+ * Drephie, 2026-12-05). When a tool is finished, its card moves up in
  * index.html and its description can change here.
  * Merged over shared/ui/strings.js with mergeStrings().
  */
@@ -9,7 +12,8 @@ export const HUB_PAGE_STRINGS = {
     title: "Open Music Tools",
     tagline: "Free music tools to learn, practise and make your own music.",
     privacy: "Everything runs on your device: nothing is uploaded, no ads, no trackers.",
-    toolsHeading: "Tools", soon: "Coming soon", beta: "Beta", alpha: "Alpha",
+    toolsHeading: "Tools", soon: "Coming soon",
+    groupSing: "Sing", groupCamera: "Play with your hands", groupEar: "Train your ear", groupPlay: "Play and practise", groupTune: "Tune and analyse", beta: "Beta", alpha: "Alpha",
     lookNote: "The theme and language are used by every tool.",
     aboutTitle: "About Open Music Tools",
     aboutBody: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). They help you learn music and make your own: no music is made for you by AI. No ads, no trackers, nothing uploaded: everything runs in your browser.',
@@ -18,8 +22,8 @@ export const HUB_PAGE_STRINGS = {
     ear: "Ear Trainer", earDesc: "Lessons and a game to train your ear",
     intervle: "Intervle", intervleDesc: "A daily ear puzzle: an interval, a note and a chord",
     met: "Metronome", metDesc: "A steady click to practise with, and tap tempo",
-    cho: "Choordination", choDesc: "Play chords with your hands, using your camera. Nothing leaves your device.",
-    chordigits: "Chordigits", chordigitsDesc: "Count chords on your fingers, I to VII, using your camera. Nothing leaves your device.",
+    cho: "Choordination", choDesc: "Play chords with your hands, using your camera",
+    chordigits: "Chordigits", chordigitsDesc: "Count chords on your fingers, I to VII, using your camera",
     vocal: "Vocal Tuner", vocalDesc: "Sing a note: see if it is too low, too high or in tune",
     instTuner: "Instrument Tuner", instTunerDesc: "Tune your guitar, bass, ukulele or violin, string by string",
     pitchDet: "Pitch Detector", pitchDetDesc: "See the note you sing, live, and how your pitch moves",
@@ -47,7 +51,8 @@ export const HUB_PAGE_STRINGS = {
     title: "Open Music Tools",
     tagline: "Herramientas musicales gratuitas para aprender, practicar y crear tu propia música.",
     privacy: "Todo funciona en tu dispositivo: no se sube nada, sin anuncios ni rastreadores.",
-    toolsHeading: "Herramientas", soon: "Próximamente", beta: "Beta", alpha: "Alfa",
+    toolsHeading: "Herramientas", soon: "Próximamente",
+    groupSing: "Canta", groupCamera: "Toca con las manos", groupEar: "Entrena el oído", groupPlay: "Toca y practica", groupTune: "Afina y analiza", beta: "Beta", alpha: "Alfa",
     lookNote: "El tema y el idioma valen para todas las herramientas.",
     aboutTitle: "Sobre Open Music Tools",
     aboutBody: 'Herramientas musicales gratuitas y <a href="{repo}" target="_blank" rel="noopener noreferrer">de código abierto</a> de Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). Te ayudan a aprender música y a crear la tuya: ninguna música la hace una IA por ti. Sin anuncios, sin rastreadores y sin subir nada: todo funciona en tu navegador.',
@@ -56,8 +61,8 @@ export const HUB_PAGE_STRINGS = {
     ear: "Oído musical", earDesc: "Lecciones y un juego para entrenar el oído",
     intervle: "Intervle", intervleDesc: "Un reto de oído diario: un intervalo, una nota y un acorde",
     met: "Metrónomo", metDesc: "Un clic constante para practicar, y toca al ritmo para encontrar el tempo",
-    cho: "Choordination", choDesc: "Toca acordes con las manos, usando tu cámara. Nada sale de tu dispositivo.",
-    chordigits: "Chordigits", chordigitsDesc: "Cuenta los acordes con los dedos, de I a VII, usando tu cámara. Nada sale de tu dispositivo.",
+    cho: "Choordination", choDesc: "Toca acordes con las manos, usando tu cámara",
+    chordigits: "Chordigits", chordigitsDesc: "Cuenta los acordes con los dedos, de I a VII, usando tu cámara",
     vocal: "Afinador vocal", vocalDesc: "Canta una nota: mira si está baja, alta o afinada",
     instTuner: "Afinador de instrumentos", instTunerDesc: "Afina tu guitarra, bajo, ukelele o violín, cuerda por cuerda",
     pitchDet: "Detector de tono", pitchDetDesc: "Mira la nota que cantas, en vivo, y cómo se mueve tu afinación",
@@ -85,17 +90,18 @@ export const HUB_PAGE_STRINGS = {
     title: "Open Music Tools",
     tagline: "Strumenti gratuiti per la musica: impara, esercitati e crea la tua.",
     privacy: "Tutto funziona sul tuo dispositivo: niente viene caricato online, niente pubblicità né tracker.",
-    toolsHeading: "Strumenti", soon: "In arrivo", beta: "Beta", alpha: "Alpha",
+    toolsHeading: "Strumenti", soon: "In arrivo",
+    groupSing: "Canta", groupCamera: "Suona con le mani", groupEar: "Allena l'orecchio", groupPlay: "Suona ed esercitati", groupTune: "Accorda e analizza", beta: "Beta", alpha: "Alpha",
     lookNote: "Il tema e la lingua valgono per tutti gli strumenti.",
     aboutTitle: "Informazioni su Open Music Tools",
     aboutBody: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). Ti aiutano a imparare la musica e a creare la tua: nessuna musica creata dall\'IA al posto tuo. Niente pubblicità, niente tracker, nulla viene caricato online: tutto funziona nel tuo browser.',
     aboutPrivacy: '<strong>Privacy.</strong> Il microfono e la fotocamera si usano solo mentre uno strumento è acceso, e tutto avviene sul tuo dispositivo. Le tue impostazioni e i tuoi progressi restano nel tuo browser. Per funzionare, il browser scarica alcune parti da altri siti: il motore audio (Cloudflare), i suoni del pianoforte (GitHub) e il riconoscimento delle mani di Choordination e Chordigits (jsDelivr e Google), e un link di YouTube incollato in Trova BPM e tonalità si riproduce nel player di YouTube (Google). Come qualsiasi sito, loro e il nostro hosting (GitHub Pages) possono vedere il tuo indirizzo internet (IP).',
     piano: "Piano", pianoDesc: "Suona e scopri il nome dell'accordo",
-    ear: "Ear Training", earDesc: "Lezioni e un gioco per allenare l'orecchio",
+    ear: "Orecchio musicale", earDesc: "Lezioni e un gioco per allenare l'orecchio",
     intervle: "Intervle", intervleDesc: "Un gioco d'orecchio quotidiano: un intervallo, una nota e un accordo",
     met: "Metronomo", metDesc: "Un clic regolare per esercitarti; tocca a ritmo per trovare la velocità",
-    cho: "Choordination", choDesc: "Suona accordi con le mani, usando la fotocamera. Tutto avviene sul tuo dispositivo.",
-    chordigits: "Chordigits", chordigitsDesc: "Conta gli accordi sulle dita, da I a VII, usando la fotocamera. Tutto avviene sul tuo dispositivo.",
+    cho: "Choordination", choDesc: "Suona accordi con le mani, usando la fotocamera",
+    chordigits: "Chordigits", chordigitsDesc: "Conta gli accordi sulle dita, da I a VII, usando la fotocamera",
     vocal: "Accordatore vocale", vocalDesc: "Canta una nota: vedi se è calante, crescente o intonata",
     instTuner: "Accordatore per strumenti", instTunerDesc: "Accorda chitarra, basso, ukulele o violino, corda per corda",
     pitchDet: "Rilevatore di intonazione", pitchDetDesc: "Vedi la nota che canti, dal vivo, e come si muove la tua intonazione",
@@ -107,7 +113,7 @@ export const HUB_PAGE_STRINGS = {
     jam: "Jam Machine", jamDesc: "Giri di accordi in tanti stili su cui suonare e cantare",
     // The About section at the bottom of the home page (also what search engines read).
     aboutHeading: "Su Open Music Tools",
-    aboutWhat: "Strumenti musicali gratuiti che funzionano nel browser, su telefono e computer: un pianoforte che ti dice gli accordi, un ear trainer, una sfida quotidiana per l’orecchio (Intervle), un metronomo, un accordatore per voce, un accordatore per chitarra, basso, ukulele e violino, un rilevatore di intonazione, esercizi di canto, una band di accompagnamento (Jam Machine), un trova BPM e tonalità per le canzoni e due strumenti che suoni con le mani davanti alla fotocamera: Choordination e Chordigits.",
+    aboutWhat: "Strumenti musicali gratuiti che funzionano nel browser, su telefono e computer: un pianoforte che ti dice gli accordi, un allenamento per l’orecchio (Orecchio musicale), una sfida quotidiana per l’orecchio (Intervle), un metronomo, un accordatore per voce, un accordatore per chitarra, basso, ukulele e violino, un rilevatore di intonazione, esercizi di canto, una band di accompagnamento (Jam Machine), un trova BPM e tonalità per le canzoni e due strumenti che suoni con le mani davanti alla fotocamera: Choordination e Chordigits.",
     aboutWho: "Creati da Drephie, cantante e vocal coach (<a href=\"{tiktok}\" target=\"_blank\" rel=\"noopener noreferrer\">TikTok</a>, <a href=\"{instagram}\" target=\"_blank\" rel=\"noopener noreferrer\">Instagram</a>). Ti aiutano a imparare la musica e a fare la tua: nessuna IA fa musica al posto tuo. Il codice è <a href=\"{repo}\" target=\"_blank\" rel=\"noopener noreferrer\">open source</a>.",
     faqHeading: "Domande",
     faqFreeQ: "È gratis?",
