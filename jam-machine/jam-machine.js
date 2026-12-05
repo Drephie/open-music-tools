@@ -156,6 +156,7 @@ function renderStyles() {
 styleSelect.addEventListener('change', () => setStyle(styleSelect.value));
 
 function renderHead() {
+  checkUnsaved();
   $('key-title').innerHTML = tf('keyTitle', { key: accidentalHtml(keyName(jam.key, solfege())), mode: t(jam.key.mode === 'maj' ? 'modeMaj' : 'modeMin') });
   $('key-meta').textContent = tf('keyMeta', { bpm: jam.bpm });
   fitNames();
@@ -216,6 +217,7 @@ function renderBars() {
   const lastBar = barsEl.lastElementChild;
   if (missing && lastBar) { lastBar.classList.add('short-bar'); lastBar.style.setProperty('--missing', missing); }
   $('bars-num').textContent = chords().length;
+  checkUnsaved();
   lightBars(isPlaying() ? lastBeat : -1);
   fitNames();
   liveUpdate();
@@ -235,6 +237,7 @@ function playingAt() {
   return null;
 }
 function renderSections() {
+  checkUnsaved();
   sectionsEl.hidden = jam.sections.length < 2;
   if (sectionsEl.hidden) return;
   const at = isPlaying() ? playingAt() : null;
@@ -411,6 +414,9 @@ function setSongKey(key) {
   jam.key = key;
 }
 function newChords(length = chords().length) {
+  freshJam(() => newChordsNow(length));
+}
+function newChordsNow(length) {
   const anyLock = chords().some((c, i) => i < length && c.lock);
   const opts = { key: { tonic: jam.newKey.tonic ?? jam.key.tonic, mode: jam.newKey.mode ?? jam.key.mode }, keyFixed: jam.newKey.tonic !== null, modeFixed: jam.newKey.mode !== null };
   if (jam.sections.length === 1 && !anyLock) jam.key = randomKey(jam.style, Math.random, opts);
@@ -420,6 +426,9 @@ function newChords(length = chords().length) {
 }
 function setStyle(id) {
   if (id === jam.style) return;
+  freshJam(() => setStyleNow(id));
+}
+function setStyleNow(id) {
   const was = jam.style;
   jam.style = id;
   jam.bpm = STYLES[id].bpm;
@@ -430,7 +439,7 @@ function setStyle(id) {
   if (STYLES[id].bars === 12) length = 12;
   else if (STYLES[was].bars === 12 && length === 12) length = Math.max(4, ...chords().map((c, i) => (c.lock ? i + 1 : 0)));
   renderSpeed();
-  newChords(length);
+  newChordsNow(length);
 }
 $('new-btn').addEventListener('click', () => newChords());
 function addBar() {
@@ -718,13 +727,48 @@ barsEl.addEventListener('keydown', (e) => {
   if (now) now.focus();
 });
 
+// --- AN UNSAVED JAM (Drephie, 2026-12-05) ---
+// The jam is never stored on the site (it's people's own work), so it's gone
+// when the page closes. Once it differs from what was last saved, opened or
+// freshly dealt by New chords, the File button gets a dot, a one-time line
+// says to save it, the Home button asks first, and the browser asks before
+// the page closes or reloads. New chords and a new style on a jam with no
+// changes of its own are a fresh jam, not unsaved work.
+const jamPrint = () => JSON.stringify([jam.style, jam.key, jam.bpm, jam.meter, jam.sections]);
+let savedPrint = null, holdCheck = false, reminded = false, leaving = false;
+const unsaved = () => savedPrint !== null && jamPrint() !== savedPrint;
+function checkUnsaved() {
+  if (holdCheck) return;
+  if (savedPrint === null) savedPrint = jamPrint();
+  const on = unsaved(), fileBtn = $('file-btn');
+  fileBtn.classList.toggle('unsaved', on);
+  fileBtn.setAttribute('aria-label', on ? t('fileTitleUnsaved') : t('fileTitle'));
+  if (on && !reminded) { reminded = true; toast(t('saveReminder'), 6000); }
+}
+function markSaved() { savedPrint = jamPrint(); checkUnsaved(); }
+function freshJam(change) {
+  const clean = !unsaved();
+  holdCheck = true;
+  try { change(); } finally { holdCheck = false; }
+  if (clean) markSaved(); else checkUnsaved();
+}
+window.addEventListener('beforeunload', (e) => { if (unsaved() && !leaving) { e.preventDefault(); e.returnValue = ''; } });
+const leaveModal = $('leave-modal');
+document.querySelector('.home-btn').addEventListener('click', (e) => {
+  if (!unsaved()) return;
+  e.preventDefault();
+  modals.open(leaveModal, e.currentTarget);
+});
+$('leave-save').addEventListener('click', () => { modals.hideAll(); saveJam(); });
+$('leave-anyway').addEventListener('click', () => { leaving = true; location.href = document.querySelector('.home-btn').href; });
+
 // --- COPY, SAVE, OPEN ---
 const toastEl = $('toast');
 let toastTimer = null;
-function toast(text) {
+function toast(text, ms = 2500) {
   toastEl.textContent = text;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
+  toastTimer = setTimeout(() => { toastEl.textContent = ''; }, ms);
 }
 $('copy-btn').addEventListener('click', async () => {
   const bar = (list) => list.map((c) => plainName(c) + (c.beats && c.beats !== chordBeats({}, jam.meter) ? ` (${c.beats})` : '')).join(' ');
@@ -743,7 +787,8 @@ $('copy-btn').addEventListener('click', async () => {
   }
   toast(t(ok ? 'copied' : 'copyFailed'));
 });
-$('save-btn').addEventListener('click', () => {
+$('save-btn').addEventListener('click', () => saveJam());
+function saveJam() {
   const text = toFile({ ...jam, sound: { instrument: settings.instrument, kit: settings.kit, ...settings.parts } });
   const keyPart = keyName(jam.key, false).replace('#', 'sharp') + '-' + (jam.key.mode === 'maj' ? 'major' : 'minor');
   const a = document.createElement('a');
@@ -752,7 +797,8 @@ $('save-btn').addEventListener('click', () => {
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-});
+  markSaved();
+}
 const fileInput = $('file-input');
 $('open-btn').addEventListener('click', () => fileInput.click());
 $('file-btn').addEventListener('click', (e) => modals.open(fileModal, e.currentTarget));
@@ -772,13 +818,14 @@ fileInput.addEventListener('change', async () => {
   if (band) band.setVolumes(settings.parts);
   modals.hideAll();
   render();
+  markSaved();
   toast(t('opened'));
 });
 
 // --- SETTINGS, ABOUT, SOUNDS AND PATREON WINDOWS ---
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), soundsModal = $('sounds-modal'), supportModal = $('support-modal'), fileModal = $('file-modal');
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, soundsModal, chordModal, sectionModal, fileModal, supportModal],
+  modals: [settingsModal, aboutModal, soundsModal, chordModal, sectionModal, fileModal, leaveModal, supportModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);

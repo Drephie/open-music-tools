@@ -59,9 +59,14 @@
 .key-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
 #file-btn { flex: none; }
 #file-btn svg { width: 20px; height: 20px; }
+/* A jam with changes that aren't in a file yet: a dot on the File button. */
+#file-btn { position: relative; }
+#file-btn.unsaved::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-right); box-shadow: 0 0 0 2px var(--bg-page); }
+#leave-modal p { margin: 0 0 var(--space-4); line-height: 1.5; }
 .file-actions { display: grid; gap: var(--space-2); }
 .file-actions .btn, .section-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; }
 .file-actions svg { width: 20px; height: 20px; flex: none; color: var(--color-right); }
+.file-actions .btn-primary svg { color: currentColor; }
 .section-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
 .choice-grid.types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .toast { position: absolute; right: 0; top: 100%; z-index: 3; padding: 4px 10px; border-radius: var(--radius-control); background: var(--color-right); color: var(--bg-page); font-size: 13px; font-weight: 700; max-width: 100%; }
