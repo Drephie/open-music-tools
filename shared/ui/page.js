@@ -1,7 +1,7 @@
 /* shared/ui/page.js: helpers for the page of a hub tool (see page.css).
  *
  *   THEMES          [[value, HUB_STRINGS key], …] for the seven themes in themes.css,
- *                   in menu order: Rouge (the default), Liquid Glass, then A to Z
+ *                   in menu order: Liquid Glass (the default), Rouge, then A to Z
  *   LANGUAGE_NAMES  { en: 'English', es: 'Español', it: 'Italiano' } (always
  *                   shown in their own language)
  *   PATREON_URL, DESIGNER_URL   for {patreon} in strings and the footer links
@@ -22,7 +22,8 @@
  *   loadLook(saved)   { theme, lang } for this page. A value the hub has not
  *                     saved yet comes from `saved` (the tool's own settings
  *                     from before the hub shared them: { theme, lang }), and
- *                     is then passed on to the hub; else 'rouge' and
+ *                     is then passed on to the hub; else 'liquid' (Liquid
+ *                     Glass, the default since 2026-12-05; Rouge before) and
  *                     the browser's own language when it is one of ours,
  *                     else English (browserLang; Drephie, 2026-11-19).
  *                     An address with ?lang=es or ?lang=it (urlLang in
@@ -59,7 +60,7 @@
 import { urlLang } from './i18n.js';
 
 export const THEMES = [
-  ['rouge', 'themeRouge'], ['liquid', 'themeLiquid'], ['bw', 'themeBw'], ['retro', 'themeRetro'], ['snap', 'themeSnap'],
+  ['liquid', 'themeLiquid'], ['rouge', 'themeRouge'], ['bw', 'themeBw'], ['retro', 'themeRetro'], ['snap', 'themeSnap'],
   ['pink', 'themePink'], ['y2k', 'themeY2k'],
 ];
 export const LANGUAGE_NAMES = { en: 'English', es: 'Español', it: 'Italiano' };
@@ -108,7 +109,7 @@ export function loadLook(saved = {}) {
   if (!validLang(hub.lang) && validLang(saved.lang)) passOn.lang = saved.lang;
   if (Object.keys(passOn).length) saveLook(passOn);
   return {
-    theme: validTheme(hub.theme) ? hub.theme : passOn.theme || 'rouge',
+    theme: validTheme(hub.theme) ? hub.theme : passOn.theme || 'liquid',
     lang: urlLang() || (validLang(hub.lang) ? hub.lang : passOn.lang || browserLang()),
   };
 }

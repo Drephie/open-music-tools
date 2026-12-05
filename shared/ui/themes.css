@@ -1,8 +1,8 @@
 /* shared/ui/themes.css: the seven hub themes as CSS variables.
  *
  * <body data-theme="liquid|y2k|pink|bw|retro|rouge|snap">. Every page starts on
- * Rouge (body data-theme="rouge" in the HTML, and page.js); :root holds Liquid
- * Glass, which shows only with no attribute or data-theme="liquid". Tools use colors and fonts ONLY
+ * Liquid Glass (body data-theme="liquid" in the HTML, and page.js; Drephie,
+ * 2026-12-05), which :root holds, so it also shows with no attribute. Tools use colors and fonts ONLY
  * through these variables, so every theme works everywhere:
  *   Fonts: --font-main (reading text), --font-display (titles, big numbers and
  *     note names), --font-num (numbers that should line up; the display font

@@ -362,8 +362,8 @@
     }
   </style>
 </head>
-<body data-theme="rouge">
-<script>/* The saved theme before the first paint, so pages never flash Liquid Glass (page.js checks it afterwards). */try{var l=JSON.parse(localStorage.getItem('open-music-tools.look.v1'));if(l&&/^[a-z0-9]+$/.test(l.theme))document.body.dataset.theme=l.theme}catch(e){}</script>
+<body data-theme="liquid">
+<script>/* The saved theme before the first paint, so pages never flash the default theme (page.js checks it afterwards). */try{var l=JSON.parse(localStorage.getItem('open-music-tools.look.v1'));if(l&&/^[a-z0-9]+$/.test(l.theme))document.body.dataset.theme=l.theme}catch(e){}</script>
 
 <div id="container" role="main">
   <h1 class="visually-hidden">Choordination</h1>
@@ -574,8 +574,8 @@
       <label data-i18n="theme">Theme</label>
       <div class="custom-select">
         <select id="theme-selector">
-          <option value="rouge" selected data-i18n="themeRouge">Rouge</option>
-          <option value="liquid" data-i18n="themeLiquid">Liquid Glass</option>
+          <option value="liquid" selected data-i18n="themeLiquid">Liquid Glass</option>
+          <option value="rouge" data-i18n="themeRouge">Rouge</option>
           <option value="bw" data-i18n="themeBw">Monochrome</option>
           <option value="retro" data-i18n="themeRetro">Retro CRT</option>
           <option value="snap" data-i18n="themeSnap">Retrosnap</option>
