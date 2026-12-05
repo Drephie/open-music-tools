@@ -12,8 +12,6 @@
 .screen { display: flex; flex-direction: column; gap: 12px; }
 .screen[hidden] { display: none; }
 .flame { color: color-mix(in srgb, var(--color-warn-end) 40%, var(--color-warn-start)); }
-.star { color: var(--color-text-inactive); }
-.star.on { color: var(--color-star); }
 :is(.tab, .step, .answer, .chip, .card-btn, .seg button):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 
 /* --- Tabs --- */

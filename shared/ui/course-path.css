@@ -17,6 +17,14 @@
 .goal-ticks .tick { width: 12px; height: 6px; border-radius: 2px; background: color-mix(in srgb, var(--color-text) 22%, transparent); }
 .goal-ticks .tick.on { background: var(--color-good); }
 
+/* Stars (the #i-star symbol has no fill of its own, so these reach it): an
+   earned star is filled in --color-star; one still to earn is only an outline,
+   so the shape tells them apart, not only the colour. The star in a feedback
+   line (.fb-icon) is always filled. */
+svg.star, svg.fb-icon { fill: currentColor; stroke: currentColor; stroke-width: 0; }
+svg.star:not(.on) { fill: none; stroke-width: 2.4px; color: var(--color-text-inactive); }
+svg.star.on { color: var(--color-star); }
+
 /* The path, drawn like a score: a rehearsal letter for each section, a staff
    for each unit, its three lessons as three rising notes with their names
    under them like lyrics, the checkpoint a whole note before the final bar line. */
@@ -76,8 +84,6 @@
 .next-go { display: inline-flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 700; }
 .next-go svg { width: 14px; height: 14px; }
 .next-what { font-size: 13px; font-weight: 500; opacity: 0.85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.note-stars .star { color: var(--color-text-inactive); }
-.note-stars .star.on { color: var(--color-star); }
 @media (hover: hover) and (pointer: fine) {
   .note:not(.locked):hover .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(1.15); }
   .note.whole:not(.locked):hover .note-head { transform: translate(-50%, -50%) scale(1.15); }
