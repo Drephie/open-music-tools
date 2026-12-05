@@ -20,7 +20,7 @@ import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettin
 import { registerHubWorker } from '../shared/offline.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
-import { EXERCISES, exerciseById, digits, VOICES, SPEEDS, FAR_CHOICES, clampStart, startRange, roundStarts, roundPlan, keyNames, startName } from './exercises.js';
+import { EXERCISES, LEVELS, exerciseById, digits, VOICES, SPEEDS, FAR_CHOICES, clampStart, startRange, roundStarts, roundPlan, keyNames, startName } from './exercises.js';
 import { TOLERANCE, LATE, judgeRound, judgePart, prepare, fillOf } from './score.js';
 import { TRAINING_STRINGS } from './strings.js';
 
@@ -583,7 +583,7 @@ function changed() {
 }
 
 function fillExercises() {
-  exSelect.innerHTML = EXERCISES.map((e) => `<option value="${e.id}">${t(`ex_${e.id}`)} · ${digits(e)}</option>`).join('');
+  exSelect.innerHTML = LEVELS.map((lv) => `<optgroup label="${t(`lvl_${lv}`)}">${EXERCISES.filter((e) => e.level === lv).map((e) => `<option value="${e.id}">${t(`ex_${e.id}`)} · ${digits(e)}</option>`).join('')}</optgroup>`).join('');
   exSelect.value = settings.ex;
   voiceSelect.innerHTML = Object.keys(VOICES).map((v) => `<option value="${v}">${t(`voice_${v}`)}</option>`).join('');
   voiceSelect.value = settings.voice;

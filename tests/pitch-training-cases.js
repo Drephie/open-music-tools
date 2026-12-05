@@ -26,14 +26,15 @@ export function checkTraining(E, S, line = null, core = null) {
 
   // 1. The exercises.
   {
-    const r = row('The exercises: sixteen patterns in list order, their numbers for the list (1 2 3 4 5 4 3 2 1, 1 ↗ 5 ↘ 1), their span, and their notes and times at a speed');
+    const r = row('The exercises: nineteen patterns, each with a level, their numbers for the list (1 2 3 4 5 4 3 2 1, 1 ↗ 5 ↘ 1), their span, and their notes and times at a speed');
     const want = {
+      repeat: ['1 1 1 1 1 1 1 1', 0, 9], steps12: ['1 2 1 2 1 2 1 2 1 2 1 2 1', 2, 14], groups3: ['1 2 3 - 1 2 3 - 1 2 3 2 1 0 1', 5, 16],
       five: ['1 2 3 4 5 4 3 2 1', 7, 10], scale: ['1 2 3 4 5 6 7 8 7 6 5 4 3 2 1', 12, 16], arp: ['1 3 5 3 1', 7, 6], arp8: ['1 3 5 8 5 3 1', 12, 8],
       thirds: ['1 3 2 4 3 5 4 2 1', 7, 10], arp888: ['1 3 5 8 8 8 5 3 1', 12, 10], thirds10: ['1 3 2 4 3 5 4 6 5 7 6 8 7 9 8 8 10 8 9 7 8 6 7 5 6 4 5 3 4 2 1', 16, 32], fours: ['5 4 3 2 5 4 3 2 5 4 3 2 1 0 1 2 1', 8, 18],
       chrom3: ['1 ⋯ 3 ⋯ 1', 4, 10], chrom5: ['1 ⋯ 5 ⋯ 1', 7, 16], chrom8: ['1 ⋯ 8 ⋯ 1', 12, 26],
       third: ['1 3 1', 4, 6], fifth: ['1 5 1', 7, 6], octave: ['1 8 1', 12, 6], slide5: ['1 ↗ 5 ↘ 1', 7, 7], slide8: ['1 ↗ 8 ↘ 1', 12, 7],
     };
-    check(r, E.EXERCISES.map((e) => e.id).join() === Object.keys(want).join(), `order: ${E.EXERCISES.map((e) => e.id).join()}`);
+    check(r, E.EXERCISES.length === Object.keys(want).length && E.EXERCISES.every((e) => want[e.id] && E.LEVELS.includes(e.level)), `every exercise, each with a level: ${E.EXERCISES.map((e) => e.id).join()}`);
     for (const [id, [dg, sp, beats]] of Object.entries(want)) {
       const ex = E.exerciseById(id);
       check(r, E.digits(ex) === dg, `${id}: digits ${E.digits(ex)}, expected ${dg}`);
