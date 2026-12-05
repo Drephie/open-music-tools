@@ -321,7 +321,9 @@ const FIND_SECONDS = 5, FIND_ENOUGH = 0.8;   // seconds of voice needed
 let finding = null, found = null;   // found: the last answer, redrawn in a new language
 function showFound() {
   if (finding) return;
-  $('find-result').textContent = !found ? '' : found.voice ? tf('findResult', { voice: t('voice_' + found.voice) }) : t(found.key);
+  const res = $('find-result');
+  res.textContent = !found ? '' : found.voice ? tf('findResult', { voice: t('voice_' + found.voice) }) : tf(found.key, { button: t('findAgain') });
+  res.classList.toggle('mic-msg', !!found && !found.voice && found.key.startsWith('err'));   // a microphone problem: the shared warning box
   $('find-go').textContent = t(found ? 'findAgain' : 'findGo');
 }
 $('find-btn').addEventListener('click', () => {
@@ -596,9 +598,9 @@ function render() {
       sub = `<span class="count">${[1, 2, 3, 4].map((i) => `<i class="${i === n + 1 ? 'on' : ''}">${i}</i>`).join('')}</span>`;
     } else { main = t('sing'); sub = t('help_sub_' + ph.r.help); }
   } else if (r) {
-    if (r.result.unscored) { main = t('noMicRound'); sub = micErr ? t(micErr) : ''; msg = !!micErr; }
+    if (r.result.unscored) { main = t('noMicRound'); sub = micErr ? tf(micErr, { button: t('again') }) : ''; msg = !!micErr; }
     else { main = tf('inTune', { n: r.result.good, total: r.result.total }); sub = tipText(r); }
-  } else if (micErr) { main = t(micErr); msg = true; }
+  } else if (micErr) { main = tf(micErr, { button: t('again') }); msg = true; }
   else { main = t('ready'); sub = t(settings.hearing === 'turns' ? 'readyTurns' : 'readyAlong'); }
   setText('status-main', main);
   setText('status-sub', sub);

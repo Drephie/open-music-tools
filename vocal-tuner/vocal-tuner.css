@@ -72,7 +72,6 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
 .listen-btn svg { width: 20px; height: 20px; flex: none; }
 .listen-btn .stop-icon, .listen-btn.on .mic-icon { display: none; }
 .listen-btn.on .stop-icon { display: block; }
-.mic-msg { max-width: 30em; text-align: center; }
 
 /* Settings: segmented choices. */
 .group-label { font-size: 15px; font-weight: 600; }

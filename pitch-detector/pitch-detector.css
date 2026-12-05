@@ -27,7 +27,7 @@
 .cents:not(:empty)::before { content: '·'; margin-right: 0.5em; opacity: 0.6; }
 .prompt { font-size: 17px; line-height: 1.25; text-align: center; white-space: normal; }
 .readout [hidden] { display: none; }
-.mic-msg { font-size: 15px; max-width: 30em; }
+.mic-msg { font-size: var(--text-md); }
 /* A microphone message may take a few lines: the top grows, the graph gives way. */
 .readout.msg { height: auto; min-height: clamp(46px, 8dvh, 64px); padding: 4px 8px; }
 
