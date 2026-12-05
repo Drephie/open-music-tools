@@ -4,11 +4,14 @@
  *
  *   EXERCISES  [{ id, kind, parts: [[from, to, beats], …] }] in list order. from
  *     and to are steps of the major scale (1 = the starting note, 8 the octave
- *     above); a part with from ≠ to is a slide. kind: 'scale' | 'arpeggio' |
+ *     above, up to 10; 0 is the 7th just below the starting note); a part with
+ *     from ≠ to is a slide. An exercise with half: true counts its parts in half
+ *     steps from the starting note (the chromatic scales; top: the step reached). kind: 'scale' | 'arpeggio' |
  *     'interval' | 'slide'.
  *   exerciseById(id)  the exercise, or the first one for an unknown id
  *   digits(ex)        '1 2 3 4 5 4 3 2 1', or '1 ↗ 5 ↘ 1' for a slide: for the list
  *   span(ex)          half steps from its lowest to its highest note
+ *   below(ex)         half steps its lowest note lies under the starting note (0 or 1)
  *
  *   VOICES  { soprano: 60, mezzo: 57, alto: 55, tenor: 48, baritone: 45, bass: 41 }
  *           a comfortable starting note (MIDI) for each voice type
@@ -52,14 +55,28 @@
 import { laneNames } from '../shared/pitch-line.js';
 import { keyRootName } from '../shared/theory.js';
 
-const MAJOR = [0, 2, 4, 5, 7, 9, 11, 12];
-const semis = (step) => MAJOR[step - 1];
+const MAJOR = [-1, 0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
+const semis = (step) => MAJOR[step];
+// A chromatic exercise ({ half: true }) counts its parts in half steps from the
+// starting note instead of steps of the scale; `top` is the step it reaches.
+const offs = (ex, v) => (ex.half ? v : semis(v));
+const chrom = (id, n, top) => {
+  const up = Array.from({ length: n + 1 }, (_, i) => i);
+  return { id, kind: 'scale', half: true, top, parts: up.concat(up.slice(0, -1).reverse()).map((v, i, a) => [v, v, i === a.length - 1 ? 2 : 1]) };
+};
 
 export const EXERCISES = [
   { id: 'five', kind: 'scale', parts: [[1, 1, 1], [2, 2, 1], [3, 3, 1], [4, 4, 1], [5, 5, 1], [4, 4, 1], [3, 3, 1], [2, 2, 1], [1, 1, 2]] },
   { id: 'scale', kind: 'scale', parts: [1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2].map((s) => [s, s, 1]).concat([[1, 1, 2]]) },
   { id: 'arp', kind: 'arpeggio', parts: [[1, 1, 1], [3, 3, 1], [5, 5, 1], [3, 3, 1], [1, 1, 2]] },
   { id: 'arp8', kind: 'arpeggio', parts: [[1, 1, 1], [3, 3, 1], [5, 5, 1], [8, 8, 1], [5, 5, 1], [3, 3, 1], [1, 1, 2]] },
+  { id: 'thirds', kind: 'scale', parts: [1, 3, 2, 4, 3, 5, 4, 2].map((s) => [s, s, 1]).concat([[1, 1, 2]]) },
+  { id: 'arp888', kind: 'arpeggio', parts: [1, 3, 5, 8, 8, 8, 5, 3].map((s) => [s, s, 1]).concat([[1, 1, 2]]) },
+  { id: 'thirds10', kind: 'scale', parts: [1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 8, 10, 8, 9, 7, 8, 6, 7, 5, 6, 4, 5, 3, 4, 2].map((s) => [s, s, 1]).concat([[1, 1, 2]]) },
+  { id: 'fours', kind: 'scale', parts: [5, 4, 3, 2, 5, 4, 3, 2, 5, 4, 3, 2, 1, 0, 1, 2].map((s) => [s, s, 1]).concat([[1, 1, 2]]) },
+  chrom('chrom3', 4, 3),
+  chrom('chrom5', 7, 5),
+  chrom('chrom8', 12, 8),
   { id: 'third', kind: 'interval', parts: [[1, 1, 2], [3, 3, 2], [1, 1, 2]] },
   { id: 'fifth', kind: 'interval', parts: [[1, 1, 2], [5, 5, 2], [1, 1, 2]] },
   { id: 'octave', kind: 'interval', parts: [[1, 1, 2], [8, 8, 2], [1, 1, 2]] },
@@ -70,6 +87,7 @@ export const EXERCISES = [
 export const exerciseById = (id) => EXERCISES.find((e) => e.id === id) || EXERCISES[0];
 
 export function digits(ex) {
+  if (ex.half) return `1 ⋯ ${ex.top} ⋯ 1`;
   if (ex.kind !== 'slide') return ex.parts.map((p) => p[0]).join(' ');
   const out = [String(ex.parts[0][0])];
   for (const [a, b] of ex.parts) if (a !== b) out.push(b > a ? '↗' : '↘', String(b));
@@ -77,8 +95,12 @@ export function digits(ex) {
 }
 
 export function span(ex) {
-  const all = ex.parts.flatMap(([a, b]) => [semis(a), semis(b)]);
+  const all = ex.parts.flatMap(([a, b]) => [offs(ex, a), offs(ex, b)]);
   return Math.max(...all) - Math.min(...all);
+}
+
+export function below(ex) {
+  return Math.max(0, -Math.min(...ex.parts.flatMap(([a, b]) => [offs(ex, a), offs(ex, b)])));
 }
 
 export const VOICES = { soprano: 60, mezzo: 57, alto: 55, tenor: 48, baritone: 45, bass: 41 };
@@ -87,7 +109,7 @@ export const FAR_CHOICES = [3, 5, 7, 12];
 export const LOWEST = 36, HIGHEST = 93;
 export const COUNT_IN = 4, RESULT_BEATS = 4;
 
-export const startRange = (ex, far) => ({ min: LOWEST, max: HIGHEST - span(ex) - far });
+export const startRange = (ex, far) => ({ min: LOWEST + below(ex), max: HIGHEST - span(ex) + below(ex) - far });
 export function clampStart(midi, ex, far) {
   const { min, max } = startRange(ex, far);
   return Math.max(min, Math.min(max, Math.round(midi)));
@@ -102,7 +124,7 @@ export function buildRound(ex, start, bpm) {
   const beat = 60 / bpm;
   let b = 0;
   const parts = ex.parts.map(([from, to, n], i) => {
-    const p = { m0: start + semis(from), m1: start + semis(to), t0: b * beat, t1: (b + n) * beat, i };
+    const p = { m0: start + offs(ex, from), m1: start + offs(ex, to), t0: b * beat, t1: (b + n) * beat, i };
     b += n;
     return p;
   });
