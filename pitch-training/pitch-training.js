@@ -82,7 +82,7 @@ function loadRack() {
       .then((r) => {
         rack = r;
         clicks = createClicks();
-        clicks.setVolume(0.8);
+        clicks.setVolume(0.6);
         // A piano can't glide: slides are played by a soft tone that can.
         glide = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.06, decay: 0.1, sustain: 0.9, release: 0.25 } }).connect(r.master);
         glide.volume.value = -6;
@@ -113,7 +113,7 @@ function outLatency() {
 
 function playSound(s, lat) {
   const at = Tone.immediate() + Math.max(0, s.at - lat - nowS());
-  if (s.kind === 'click') clicks.play('click', at, s.level);
+  if (s.kind === 'click') clicks.play('wood', at, s.level);
   else if (s.kind === 'note') rack.instruments.piano.triggerAttackRelease(midiToFreq(s.midi), Math.max(0.3, s.dur * 0.92), at);
   else if (s.kind === 'glide') {
     const [first, ...rest] = s.points;
