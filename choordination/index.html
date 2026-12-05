@@ -738,6 +738,7 @@
   import { startAudio, createRack } from '../shared/sound.js';
   import { createI18n, mergeStrings } from '../shared/ui/i18n.js';
   import { HUB_STRINGS } from '../shared/ui/strings.js';
+  import { cameraErrorKey } from '../shared/media-errors.js';
   import { setupCustomSelects } from '../shared/ui/select.js';
   import { createModalManager } from '../shared/ui/modal.js';
   import { registerHubWorker } from '../shared/offline.js';
@@ -894,7 +895,7 @@
       errAudioBody: "Your browser blocked or failed to start the audio engine. Check that this tab is allowed to play sound, then try again.",
       errModelsTitle: "Tracking models failed to load",
       errModelsBody: "The hand & face tracking models could not be downloaded. Check your internet connection and try again.",
-      errCameraTitle: "Camera access needed",
+      errCameraTitle: "The camera didn't start",
       errCameraBody: "Choordination couldn't use your camera. Tap the icon next to the web address (on an iPhone: aA, then Website Settings), set the camera to Allow, then press Retry. All video stays on your device.",
       useKeyboard: "Continue with keyboard mode", useTouch: "Continue with touch pads",
       calibrating: "Calibrating… keep a neutral face",
@@ -969,7 +970,7 @@
       errAudioBody: "Tu navegador bloqueó o no pudo iniciar el motor de audio. Comprueba que esta pestaña puede reproducir sonido y vuelve a intentarlo.",
       errModelsTitle: "No se pudieron cargar los modelos de seguimiento",
       errModelsBody: "No se pudieron descargar los modelos de seguimiento de manos y rostro. Comprueba tu conexión a internet y vuelve a intentarlo.",
-      errCameraTitle: "Se necesita acceso a la cámara",
+      errCameraTitle: "La cámara no pudo empezar",
       errCameraBody: "Choordination no pudo usar tu cámara. Toca el icono junto a la dirección web (en un iPhone: aA y luego Ajustes del sitio web), pon la cámara en Permitir y pulsa Reintentar. Todo el vídeo se queda en tu dispositivo.",
       useKeyboard: "Continuar en modo teclado", useTouch: "Continuar con pads táctiles",
       calibrating: "Calibrando… mantén el rostro neutro",
@@ -1044,7 +1045,7 @@
       errAudioBody: "Il browser ha bloccato o non è riuscito ad avviare il motore audio. Controlla che questa scheda possa riprodurre suoni e riprova.",
       errModelsTitle: "Impossibile caricare i modelli di tracciamento",
       errModelsBody: "Non è stato possibile scaricare i modelli di tracciamento di mani e volto. Controlla la connessione a internet e riprova.",
-      errCameraTitle: "Serve l'accesso alla fotocamera",
+      errCameraTitle: "La fotocamera non è partita",
       errCameraBody: "Choordination non è riuscito a usare la fotocamera. Tocca l'icona accanto all'indirizzo web (su iPhone: aA, poi Impostazioni sito web), imposta la fotocamera su Consenti e premi Riprova. Tutto il video resta sul tuo dispositivo.",
       useKeyboard: "Continua in modalità tastiera", useTouch: "Continua con i pad touch",
       calibrating: "Calibrazione… mantieni il viso neutro",
@@ -1725,7 +1726,7 @@
     const visErr = await visionP;
     if (visErr) { console.error('Model load failed', visErr); showError('errModelsTitle', 'errModelsBody', visErr, startVision, true); return; }
     const camErr = await camP;
-    if (camErr) { console.error('Camera failed', camErr); showError('errCameraTitle', 'errCameraBody', camErr, startVision, true); return; }
+    if (camErr) { console.error('Camera failed', camErr); showError('errCameraTitle', cameraErrorKey(camErr, 'errCameraBody'), camErr, startVision, true); return; }
     finishStartup();
   }
 
@@ -1831,7 +1832,7 @@
     if (!cameraReady) {
       showLoading('loadingCamera');
       try { await initCamera(); }
-      catch (err) { console.error('Camera failed', err); showError('errCameraTitle', 'errCameraBody', err, startVision, true); return; }
+      catch (err) { console.error('Camera failed', err); showError('errCameraTitle', cameraErrorKey(err, 'errCameraBody'), err, startVision, true); return; }
     }
     finishStartup();
   }

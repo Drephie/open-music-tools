@@ -152,7 +152,7 @@ async function startListening(source, fromVideo = false) {
     const reason = e && e.message;
     if (fromVideo) ytCommand('pauseVideo');
     if (reason === 'cancelled') { show('start'); return; }
-    startError({ denied: source === 'mic' ? 'micDenied' : 'tabDenied', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
+    startError({ denied: source === 'mic' ? 'micDenied' : 'tabDenied', 'no-mic': 'micNone', busy: 'micBusy', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
     return;
   }
   listener = null;

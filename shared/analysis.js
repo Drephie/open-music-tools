@@ -22,7 +22,8 @@
  *     currentTab: true offers this same tab first (a video embedded in the page).
  *       listener.done: Promise<AudioBuffer>, rejects with Error(reason):
  *         'unsupported' (no way to listen in this browser), 'denied'
- *         (permission refused or picking cancelled), 'no-audio' (a tab shared
+ *         (permission refused or picking cancelled), 'no-mic' (no microphone
+ *         found), 'busy' (another app is using the microphone), 'no-audio' (a tab shared
  *         without its sound), 'too-short' (stopped before 3 s)
  *       listener.stop()  stop now and keep what was heard
  *       listener.cancel()  stop and keep nothing (done rejects 'cancelled')
@@ -31,6 +32,7 @@
  *     Edge on computers): getDisplayMedia exists and the screen isn't a touch one
  */
 import { SAMPLE_RATE, MIN_SECONDS, soundLevel, isSilent, parseKey, halfDouble, tempoRange, readBeat, readKey, keyChanges, keyAgreement } from './analysis-rules.js';
+import { mediaErrorReason } from './media-errors.js';
 
 let worker = null, nextId = 1;
 const pending = new Map();
@@ -106,7 +108,11 @@ export function listen(source, { seconds = 30, onLevel, onTime, currentTab = fal
         ? await md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
         : await md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: currentTab, selfBrowserSurface: currentTab ? 'include' : 'exclude', systemAudio: 'include' });
     } catch (e) {
-      throw new Error(e && e.name === 'NotFoundError' ? 'unsupported' : 'denied');
+      // The right fix for each: a missing or busy microphone is not a blocked one (shared/media-errors.js).
+      const reason = mediaErrorReason(e);
+      if (reason === 'insecure') throw new Error('unsupported');
+      if (reason === 'no-device') throw new Error(source === 'mic' ? 'no-mic' : 'unsupported');
+      throw new Error(source === 'mic' && reason === 'busy' ? 'busy' : 'denied');
     }
     if (cancelled) { stopTracks(); throw new Error('cancelled'); }
     const audio = stream.getAudioTracks();

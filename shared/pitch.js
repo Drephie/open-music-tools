@@ -74,6 +74,7 @@
  */
 
 import { createPitchStream } from './pitch-worklet.js';
+import { mediaErrorReason } from './media-errors.js';
 
 export const PITCH_ERRORS = ['insecure', 'unsupported', 'denied', 'no-mic', 'busy', 'failed'];
 export const WAVEFORM_SIZE = 2048;
@@ -114,12 +115,8 @@ function pitchError(reason, cause) {
 }
 
 function micErrorReason(err) {
-  switch (err && err.name) {
-    case 'NotAllowedError': case 'SecurityError': case 'PermissionDeniedError': return 'denied';
-    case 'NotFoundError': case 'DevicesNotFoundError': case 'OverconstrainedError': return 'no-mic';
-    case 'NotReadableError': case 'TrackStartError': case 'AbortError': return 'busy';
-    default: return 'failed';
-  }
+  const reason = mediaErrorReason(err);   // shared/media-errors.js, the same reading as the camera tools
+  return reason === 'no-device' ? 'no-mic' : reason;
 }
 
 export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000, hopMs = 20, waveform = false, keep = 0, context, source, forceFallback = false } = {}) {

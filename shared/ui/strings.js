@@ -27,6 +27,11 @@ export const HUB_STRINGS = {
     metClick: "Click", metBeep: "Beep", metWood: "Wood", metHat: "Hi-hat",
     // Camera picture (shared/camera-look.js, the camera tools)
     camLook: "Camera picture", camBrightness: "Brightness", camContrast: "Contrast", camSaturation: "Saturation", camHue: "Hue", camNoise: "Noise", camReset: "Reset the picture",
+    // A camera that didn't start, other than refused (shared/media-errors.js cameraErrorKey; refused is the tool's own errCamera)
+    camNone: "No camera was found. Connect one, then press Retry, or play without the camera.",
+    camBusy: "Another app is using the camera (a video call, perhaps). Close it, then press Retry.",
+    camInsecure: "The camera only works on a secure page. Open this page from its https address.",
+    camFailed: "The camera couldn't start. Press Retry to try again, or play without the camera.",
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
     iv0: "octave", iv1: "minor 2nd", iv2: "major 2nd", iv3: "minor 3rd", iv4: "major 3rd", iv5: "perfect 4th", iv6: "tritone",
     iv7: "perfect 5th", iv8: "minor 6th", iv9: "major 6th", iv10: "minor 7th", iv11: "major 7th", iv12: "octave",
@@ -50,6 +55,10 @@ export const HUB_STRINGS = {
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
     metClick: "Clic", metBeep: "Bip", metWood: "Madera", metHat: "Hi-hat",
     camLook: "Imagen de la cámara", camBrightness: "Brillo", camContrast: "Contraste", camSaturation: "Saturación", camHue: "Matiz", camNoise: "Ruido", camReset: "Restablecer la imagen",
+    camNone: "No se encontró ninguna cámara. Conecta una y pulsa Reintentar, o toca sin la cámara.",
+    camBusy: "Otra app está usando la cámara (quizá una videollamada). Ciérrala y pulsa Reintentar.",
+    camInsecure: "La cámara solo funciona en una página segura. Abre esta página desde su dirección https.",
+    camFailed: "La cámara no pudo empezar. Pulsa Reintentar para volver a intentarlo, o toca sin la cámara.",
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
     iv0: "octava", iv1: "segunda menor", iv2: "segunda mayor", iv3: "tercera menor", iv4: "tercera mayor", iv5: "cuarta justa", iv6: "tritono",
     iv7: "quinta justa", iv8: "sexta menor", iv9: "sexta mayor", iv10: "séptima menor", iv11: "séptima mayor", iv12: "octava",
@@ -73,6 +82,10 @@ export const HUB_STRINGS = {
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
     metClick: "Clic", metBeep: "Bip", metWood: "Legno", metHat: "Hi-hat",
     camLook: "Immagine della fotocamera", camBrightness: "Luminosità", camContrast: "Contrasto", camSaturation: "Saturazione", camHue: "Tinta", camNoise: "Rumore", camReset: "Ripristina l'immagine",
+    camNone: "Nessuna fotocamera trovata. Collegane una e premi Riprova, oppure suona senza fotocamera.",
+    camBusy: "Un'altra app sta usando la fotocamera (forse una videochiamata). Chiudila, poi premi Riprova.",
+    camInsecure: "La fotocamera funziona solo su una pagina sicura. Apri questa pagina dal suo indirizzo https.",
+    camFailed: "La fotocamera non è partita. Premi Riprova per riprovare, oppure suona senza fotocamera.",
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
     iv0: "ottava", iv1: "seconda minore", iv2: "seconda maggiore", iv3: "terza minore", iv4: "terza maggiore", iv5: "quarta giusta", iv6: "tritono",
     iv7: "quinta giusta", iv8: "sesta minore", iv9: "sesta maggiore", iv10: "settima minore", iv11: "settima maggiore", iv12: "ottava",

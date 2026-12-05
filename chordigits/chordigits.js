@@ -9,6 +9,7 @@ import { readFingers, countFingers, chordNumber, palmFacing, heightBand, createS
 import { startAudio, createRack, INSTRUMENTS } from '../shared/sound.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
+import { cameraErrorKey } from '../shared/media-errors.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
@@ -246,7 +247,7 @@ async function startCamera() {
   cam.catch(() => {}); // handled below, after the models load
   try { await loadTracking(); } catch (err) { console.warn('Chordigits: tracking', err); starting = false; status(null); showMsg('errModels'); return; }
   status('askCamera');
-  try { stream = await cam; } catch (err) { console.warn('Chordigits: camera', err); starting = false; status(null); showMsg('errCamera'); return; }
+  try { stream = await cam; } catch (err) { console.warn('Chordigits: camera', err); starting = false; status(null); showMsg(cameraErrorKey(err, 'errCamera')); return; }
   // Came without the microphone? Ask for it now, so "Record my voice" works.
   if (!stream.getAudioTracks().length) {
     try { (await navigator.mediaDevices.getUserMedia({ audio: MIC })).getAudioTracks().forEach((tr) => stream.addTrack(tr)); }
