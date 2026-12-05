@@ -11,7 +11,7 @@
  *                       quietMs (default 6 s) since listening started or since
  *                       the last sound: show the micQuiet hint (shared/ui/strings.js)
  *   hearing.reset()     when listening starts or stops
- *   showLevel(button, hearing)  sets --level on the tool's .listen-btn (page.css
+ *   showHearing(button, hearing)  sets --level on the tool's .listen-btn (page.css
  *                       draws the line while the button is .on)
  *
  * Only the loudness number is looked at, in memory; nothing is recorded.
@@ -36,6 +36,6 @@ export function createHearing({ quietMs = 6000 } = {}) {
   };
 }
 
-export function showLevel(button, hearing) {
+export function showHearing(button, hearing) {
   if (button) button.style.setProperty('--level', hearing.level.toFixed(3));
 }

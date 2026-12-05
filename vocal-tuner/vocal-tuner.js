@@ -13,6 +13,7 @@ import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettin
 import { registerHubWorker } from '../shared/offline.js';
 import { waveShape } from '../shared/wave.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
+import { createHearing, showHearing } from '../shared/ui/hearing.js';
 import { createWaveBall, RING_POINTS } from './ball.js';
 import { TUNER_STRINGS } from './strings.js';
 
@@ -58,8 +59,10 @@ let smoother = createPitchSmoother({ speed: settings.speed });
 let shown = null;          // { freq } from the smoother, or null
 let rms = 0;
 
+const hearing = createHearing();   // a muted microphone shows: the line in the button, then a hint
 function onFrame(frame) {
   rms = frame.rms;
+  hearing.frame(frame.rms);
   shown = smoother.push(frame);
 }
 
@@ -91,6 +94,7 @@ async function startListening() {
   if (!wanted || id !== startId) { l.stop(); return; }   // Stop (or Stop and Start) was tapped while the browser was asking
   listener = l;
   smoother.reset();
+  hearing.reset();
   shown = null;
   keepScreenAwake(true);
   render(true);
@@ -103,6 +107,8 @@ function stopListening() {
   shown = null;
   rms = 0;
   smoother.reset();
+  hearing.reset();
+  showHearing(listenBtn, hearing);
   keepScreenAwake(false);
   showButton();
   render(true);
@@ -171,7 +177,7 @@ function render(force = false) {
   if (errorKey) say = t(errorKey);
   else if (!wanted) prompt = t('idle');
   else if (!listener) prompt = t('waiting');
-  else if (!hasNote) prompt = t('sing');
+  else if (!hasNote) { prompt = t('sing'); if (hearing.quiet) say = t('micQuiet'); }
   else {
     const n = commonNoteName(midi, solfege());
     name = n.name;
@@ -264,6 +270,7 @@ function tick(now) {
   const dt = Math.min(0.1, (now - lastTime) / 1000);
   lastTime = now;
   const { hasNote, inTune } = render();
+  showHearing(listenBtn, hearing);
 
   // Size from loudness: -60 dBFS is the resting ball, -20 dBFS the full ball. Grows fast, shrinks slowly.
   const target = listener && rms > 0 ? Math.max(0, Math.min(1, (20 * Math.log10(rms) + 60) / 40)) : 0;

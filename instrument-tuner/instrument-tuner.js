@@ -18,6 +18,7 @@ import { registerHubWorker } from '../shared/offline.js';
 import { TUNINGS, tuningById, stringsOf, stringName, rangeOf, matchString, createTunedMarks } from './tunings.js';
 import { createStringsView } from './strings-view.js';
 import { TUNER_STRINGS } from './strings.js';
+import { createHearing, showHearing } from '../shared/ui/hearing.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'instrument-tuner.settings.v1';
@@ -67,8 +68,10 @@ const smoother = createPitchSmoother({ speed: 'calm', holdMs: 1000 });
 let shown = null;          // { freq } from the smoother, or null
 let rms = 0, marksChanged = false;
 
+const hearing = createHearing();   // a muted microphone shows: the line in the button, then a hint
 function onFrame(frame) {
   rms = frame.rms;
+  hearing.frame(frame.rms);
   shown = smoother.push(frame);
   match = shown ? matchString(shown.freq, tuning, { prev: match ? match.index : null, lock }) : null;
   // Only a string that is sounding counts for its mark (not the held reading).
@@ -103,6 +106,7 @@ async function startListening() {
   if (!wanted || id !== startId) { l.stop(); return; }   // Stop (or Stop and Start) was tapped while the browser was asking
   listener = l;
   smoother.reset();
+  hearing.reset();
   shown = match = null;
   keepScreenAwake(true);
   render(true);
@@ -115,6 +119,8 @@ function stopListening() {
   shown = match = null;
   rms = 0;
   smoother.reset();
+  hearing.reset();
+  showHearing(listenBtn, hearing);
   keepScreenAwake(false);
   showButton();
   render(true);
@@ -248,6 +254,7 @@ function render(force = false) {
     else if (chromatic) prompt = t('playNote');
     else if (lock !== null) prompt = t('playString').replace('{note}', prettyName(stringName(strings[lock], solfege())));
     else prompt = t('play');
+    if (!allTuned && hearing.quiet) say = t('micQuiet');
   } else {
     if (chromatic) {
       const n = commonNoteName(midi, solfege());
@@ -361,6 +368,7 @@ function tick(now) {
   const dt = Math.min(0.1, (now - lastTime) / 1000);
   lastTime = now;
   const { hasNote, inTune, active } = render();
+  showHearing(listenBtn, hearing);
 
   // Loudness: -60 dBFS is still, -20 dBFS a full swing. Grows fast, settles slowly.
   const target = listener && rms > 0 ? Math.max(0, Math.min(1, (20 * Math.log10(rms) + 60) / 40)) : 0;

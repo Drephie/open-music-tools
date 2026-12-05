@@ -18,6 +18,7 @@ import { registerHubWorker } from '../shared/offline.js';
 import { createTrace, laneNames, fitView, KEY_CHOICES, keyLabel, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { DETECTOR_STRINGS } from './strings.js';
+import { createHearing, showHearing } from '../shared/ui/hearing.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'pitch-detector.settings.v1';
@@ -75,10 +76,12 @@ let shown = null;            // { freq } for the note at the top, or null
 const loudness = createLoudnessGate();
 let rms = 0;
 
+const hearing = createHearing();   // a muted microphone shows: the line in the button, then a hint
 function onFrame(frame) {
   offset = Math.min(offset, nowS() - frame.time);
   const time = frame.time + offset;
   rms = frame.rms;
+  hearing.frame(frame.rms);
   const freq = loudness.next(frame.freq, frame.rms, SENSITIVITY[settings.sens]);
   if (freq !== frame.freq) frame = { ...frame, freq };
   if (paused) return;
@@ -126,6 +129,7 @@ async function startListening() {
   offset = Infinity;
   smoother.reset();
   loudness.reset();
+  hearing.reset();
   shown = null;
   trace.break(nowS());
   keepScreenAwake(true);
@@ -143,6 +147,8 @@ function stopListening() {
   shown = null;
   smoother.reset();
   loudness.reset();
+  hearing.reset();
+  showHearing(listenBtn, hearing);
   keepScreenAwake(false);
   showButtons();
   render(true);
@@ -257,7 +263,7 @@ function render(force = false) {
   else if (paused) prompt = t('paused');
   else if (!wanted) prompt = trace.size > 1 ? t('stopped') : t('idle');
   else if (!listener) prompt = t('waiting');
-  else if (!shown) prompt = t('sing');
+  else if (!shown) prompt = t(hearing.quiet ? 'micQuiet' : 'sing');
   else {
     // The note at the top keeps the line's octave (the line corrects octave slips).
     let f = shown.freq;
@@ -349,6 +355,7 @@ function tick(nowMs) {
   const dt = Math.min(0.1, (nowMs - lastTime) / 1000);
   lastTime = nowMs;
   render();
+  showHearing(listenBtn, hearing);
   if (pressed !== null && pending === null && nowS() > pressedUntil) pressed = null;
   const live = listener && !paused;
   const end = graphEnd();

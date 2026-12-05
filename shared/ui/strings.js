@@ -26,6 +26,8 @@ export const HUB_STRINGS = {
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
     metClick: "Click", metBeep: "Beep", metWood: "Wood", metHat: "Hi-hat",
     // Camera picture (shared/camera-look.js, the camera tools)
+    // While listening: nothing has come in for a while (shared/ui/hearing.js)
+    micQuiet: "Can't hear anything yet. Is the microphone on and not muted?",
     camLook: "Camera picture", camBrightness: "Brightness", camContrast: "Contrast", camSaturation: "Saturation", camHue: "Hue", camNoise: "Noise", camReset: "Reset the picture",
     // A camera that didn't start, other than refused (shared/media-errors.js cameraErrorKey; refused is the tool's own errCamera)
     camNone: "No camera was found. Connect one, then press Retry, or play without the camera.",
@@ -54,6 +56,7 @@ export const HUB_STRINGS = {
     inst: "Instrumento", instPiano: "Piano de cola", instEpiano: "Piano eléctrico clásico", instEsynth: "Sintetizador eléctrico", instPad: "Pad analógico suave", instOrgan: "Órgano cálido", instHarp: "Arpa de ensueño", instDreamy: "Sintetizador soñador",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
     metClick: "Clic", metBeep: "Bip", metWood: "Madera", metHat: "Hi-hat",
+    micQuiet: "Todavía no se oye nada. ¿El micrófono está encendido y sin silenciar?",
     camLook: "Imagen de la cámara", camBrightness: "Brillo", camContrast: "Contraste", camSaturation: "Saturación", camHue: "Matiz", camNoise: "Ruido", camReset: "Restablecer la imagen",
     camNone: "No se encontró ninguna cámara. Conecta una y pulsa Reintentar, o toca sin la cámara.",
     camBusy: "Otra app está usando la cámara (quizá una videollamada). Ciérrala y pulsa Reintentar.",
@@ -81,6 +84,7 @@ export const HUB_STRINGS = {
     inst: "Strumento", instPiano: "Pianoforte a coda", instEpiano: "Piano elettrico classico", instEsynth: "Synth elettrico", instPad: "Pad analogico morbido", instOrgan: "Organo caldo", instHarp: "Arpa da sogno", instDreamy: "Synth sognante",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
     metClick: "Clic", metBeep: "Bip", metWood: "Legno", metHat: "Hi-hat",
+    micQuiet: "Non si sente ancora niente. Il microfono è acceso e non silenziato?",
     camLook: "Immagine della fotocamera", camBrightness: "Luminosità", camContrast: "Contrasto", camSaturation: "Saturazione", camHue: "Tinta", camNoise: "Rumore", camReset: "Ripristina l'immagine",
     camNone: "Nessuna fotocamera trovata. Collegane una e premi Riprova, oppure suona senza fotocamera.",
     camBusy: "Un'altra app sta usando la fotocamera (forse una videochiamata). Chiudila, poi premi Riprova.",
