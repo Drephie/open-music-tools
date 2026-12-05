@@ -64,6 +64,8 @@ html, body { overscroll-behavior: none; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 button, [role="button"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 :where(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea) { font-size: max(16px, 1em); }
+/* Hints in typing boxes in the theme's hint colour (the browser's grey was 3.7:1 on dark pages). */
+:where(input, textarea)::placeholder { color: var(--color-text-inactive); opacity: 1; }
 
 body {
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;

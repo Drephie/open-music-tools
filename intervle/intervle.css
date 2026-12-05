@@ -33,7 +33,7 @@ html { -webkit-text-size-adjust: 100%; }
 /* --- Modes --- */
 .tabs { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-control); background: var(--color-panel); }
 .tab {
-  flex: 1 1 0; min-width: 0; min-height: 40px; padding: 4px 6px; border: 0; border-radius: var(--radius-control); background: transparent; cursor: pointer;
+  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 6px; border: 0; border-radius: var(--radius-control); background: transparent; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   font: 700 15px/1.1 var(--font-main); color: var(--color-text-inactive); transition: background 0.2s, color 0.2s, transform 0.1s ease-out;
 }

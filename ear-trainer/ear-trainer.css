@@ -9,6 +9,9 @@
 
 .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ear { position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
+/* With the Course and Practice tabs showing, they stay at the top: centred, the
+   short practice screen moved them about 250 px down from where the course had them. */
+.ear:has(> #mode-tabs:not([hidden])) { justify-content: flex-start; }
 .screen { display: flex; flex-direction: column; gap: 12px; }
 .screen[hidden] { display: none; }
 .flame { color: color-mix(in srgb, var(--color-warn-end) 40%, var(--color-warn-start)); }

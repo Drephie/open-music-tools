@@ -290,6 +290,11 @@
     #rotate-overlay .rotate-emoji { width: 108px; height: 72px; color: var(--color-left); }
     #rotate-overlay h2 { margin: 0; color: var(--color-left); }
     #rotate-overlay p { margin: 0; max-width: 420px; line-height: 1.6; }
+    /* A way out when the phone can't turn (rotation locked): the hint, and home. */
+    #rotate-overlay .rotate-locked { font-size: var(--text-sm); color: var(--color-text-inactive); }
+    #rotate-overlay .rotate-home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 0 18px; border: 1px solid var(--border-panel); border-radius: var(--radius-control); color: var(--color-text); font-weight: 700; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    #rotate-overlay .rotate-home:active { background: var(--color-hover); }
+    #rotate-overlay .rotate-home svg { width: 20px; height: 20px; }
 
     /* On-canvas widget edit toolbar */
     #ui-edit-bar { position: absolute; top: calc(20px + var(--frame-top)); left: 50%; transform: translateX(-50%); z-index: 30; display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; width: max-content; max-width: min(92vw, 760px); padding: 10px 16px; background: var(--color-panel); border: 1px solid var(--border-panel); border-radius: 10px; backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,0.5); text-align: center; }
@@ -706,6 +711,8 @@
     <svg class="rotate-emoji" viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="9" width="18" height="30" rx="3"/><rect x="40" y="18" width="28" height="18" rx="3"/><path d="M24 7c7-4 15-3 20 3"/><path d="M45 4v6h-6"/></svg>
     <h2 data-i18n="rotateTitle">Rotate your device</h2>
     <p data-i18n="rotateBody">Choordination plays in landscape. Turn your device sideways to continue.</p>
+    <p class="rotate-locked" data-i18n="rotateLocked">Rotation locked? Unlock it in Control Center (iPhone) or Quick Settings (Android).</p>
+    <a class="rotate-home" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span data-i18n="rotateHome">All the tools</span></a>
   </div>
 
   <!-- Recording chooser: audio only, or screen + audio -->
@@ -906,7 +913,7 @@
       aboutTitle: "About Choordination",
       aboutBody: 'Choordination is an open source website designed and curated by Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). The idea behind the project is to make music tools available to everyone — every line of code is public in the <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>It is <strong>100% private</strong>: all video is processed on your device, in your browser, and is never uploaded or stored. It is <strong>completely ad-free</strong> and user-supported.<br><br>To follow updates and other projects, or to <u><b>get rid of the watermark</b></u>, check out the <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> by Alexander Holm, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
-      rotateTitle: "Rotate your device", rotateBody: "Choordination plays in landscape. Turn your device sideways to continue.",
+      rotateTitle: "Rotate your device", rotateBody: "Choordination plays in landscape. Turn your device sideways to continue.", rotateLocked: "Rotation locked? Unlock it in Control Center (iPhone) or Quick Settings (Android).", rotateHome: "All the tools",
       sustainLatch: "SUSTAIN",
       modTriadShort: "Triad", mod7Short: "7th",
       modName_Triad: "Triad (Auto)", modName_Maj: "Major", modName_Min: "Minor",
@@ -981,7 +988,7 @@
       aboutTitle: "Acerca de Choordination",
       aboutBody: 'Choordination es un sitio web de código abierto diseñado y cuidado por Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). La idea del proyecto es poner herramientas musicales al alcance de todo el mundo: cada línea de código es pública en el <a href="{repo}" target="_blank" rel="noopener noreferrer">repositorio</a>.<br><br>Es <strong>100% privado</strong>: todo el vídeo se procesa en tu dispositivo, dentro de tu navegador, y nunca se sube ni se almacena. Además es <strong>totalmente libre de anuncios</strong> y se financia gracias a la comunidad.<br><br>Para seguir las novedades y otros proyectos, o para <u><b>quitar la marca de agua</b></u>, ¡pásate por el <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
-      rotateTitle: "Gira tu dispositivo", rotateBody: "Choordination se toca en horizontal. Gira tu dispositivo para continuar.",
+      rotateTitle: "Gira tu dispositivo", rotateBody: "Choordination se toca en horizontal. Gira tu dispositivo para continuar.", rotateLocked: "¿Rotación bloqueada? Desbloquéala en el Centro de control (iPhone) o en Ajustes rápidos (Android).", rotateHome: "Todas las herramientas",
       sustainLatch: "SUSTAIN",
       modTriadShort: "Tríada", mod7Short: "7ª",
       modName_Triad: "Tríada (Auto)", modName_Maj: "Mayor", modName_Min: "Menor",
@@ -1056,7 +1063,7 @@
       aboutTitle: "Informazioni su Choordination",
       aboutBody: 'Choordination è un sito web open source progettato e curato da Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). L\'idea alla base del progetto è rendere gli strumenti musicali accessibili a tutti: ogni riga di codice è pubblica nel <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>È <strong>100% privato</strong>: tutto il video viene elaborato sul tuo dispositivo, nel tuo browser, e non viene mai caricato né salvato. È inoltre <strong>completamente senza pubblicità</strong> e sostenuto dagli utenti.<br><br>Per seguire aggiornamenti e altri progetti, o per <u><b>rimuovere la filigrana</b></u>, dai un\'occhiata al <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Suono di pianoforte: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
-      rotateTitle: "Ruota il dispositivo", rotateBody: "Choordination si suona in orizzontale. Ruota il dispositivo per continuare.",
+      rotateTitle: "Ruota il dispositivo", rotateBody: "Choordination si suona in orizzontale. Ruota il dispositivo per continuare.", rotateLocked: "Rotazione bloccata? Sbloccala dal Centro di Controllo (iPhone) o dalle Impostazioni rapide (Android).", rotateHome: "Tutti gli strumenti",
       sustainLatch: "SUSTAIN",
       modTriadShort: "Triade", mod7Short: "7ª",
       modName_Triad: "Triade (Auto)", modName_Maj: "Maggiore", modName_Min: "Minore",
