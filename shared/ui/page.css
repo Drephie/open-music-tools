@@ -265,6 +265,7 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
 }
 /* Pink's pill corners don't suit a box of several lines; Monochrome's grey "bad"
    would look disabled, so its box is white-edged and its mark white. */
+:is(.mic-msg, .status.msg .status-main):is([hidden], :empty) { display: none; }
 body[data-theme="pink"] :is(.mic-msg, .status.msg .status-main) { border-radius: 18px; }
 body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main) { border: 2px solid var(--color-text); background: var(--bg-page); }
 body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main)::before { background: var(--color-text); }

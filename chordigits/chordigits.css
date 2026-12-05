@@ -96,6 +96,9 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .cdg-how strong { color: var(--color-right); }
 .cdg-start-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .cdg-start-btns .btn { flex: 1 1 200px; }
+/* Before the camera is asked for: a plain line, and Start the camera first. */
+.cdg-intro { margin: 0; font-size: var(--text-md); line-height: 1.5; text-wrap: pretty; }
+.cdg-start.intro #start-camera { order: -1; }
 
 .cdg-status { margin: 0; min-height: 1.3em; font-size: 15px; font-weight: 700; color: var(--color-right); text-align: center; padding: 2px 12px; border-radius: var(--radius-control); }
 

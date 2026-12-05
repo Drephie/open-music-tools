@@ -164,8 +164,21 @@ function howToPlay() {
   howList.innerHTML = lines.map((l) => `<li>${l}</li>`).join('');
 }
 let msgKey = null;
-// The no-camera card shows only when the camera or hand tracking fails.
-function showMsg(k) { msgKey = k; startCard.hidden = !k; startMsg.textContent = k ? t(k) : ''; }
+// The start card: 'intro' before the camera is asked for (a tap on Start the
+// camera asks; Drephie, 2026-12-05), else why the camera or hand tracking failed.
+function showMsg(k) {
+  msgKey = k;
+  const intro = k === 'intro';
+  startCard.hidden = !k;
+  startCard.classList.toggle('intro', intro);
+  $('start-intro').hidden = !intro;
+  startMsg.hidden = intro;
+  startMsg.textContent = k && !intro ? t(k) : '';
+  const startBtn = $('start-camera');
+  startBtn.textContent = t(intro ? 'startCamera' : 'retry');
+  startBtn.classList.toggle('btn-primary', intro);
+  $('no-camera').classList.toggle('btn-primary', !intro);
+}
 
 // --- PLAYING WITHOUT THE CAMERA: hold a number; tap major/minor and colour ---
 const held = new Map(); // pointerId -> degree
@@ -239,20 +252,13 @@ async function startCamera() {
   loadRack();
   showMsg(null);
   status('loadingTracking');
-  // Ask for the camera (and the microphone, for "Record my voice") at once, while the models load.
-  // The voice is recorded as it is: the browser's echo cancelling and noise
-  // cleaning muted it under the chords, even with headphones (Drephie's test).
-  const cam = navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: MIC })
-    .catch(() => navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } }));
+  // Ask for the camera only, while the models load: the microphone is asked
+  // for when a recording with "Record my voice" starts (connectVoice).
+  const cam = navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
   cam.catch(() => {}); // handled below, after the models load
   try { await loadTracking(); } catch (err) { console.warn('Chordigits: tracking', err); starting = false; status(null); showMsg('errModels'); return; }
   status('askCamera');
   try { stream = await cam; } catch (err) { console.warn('Chordigits: camera', err); starting = false; status(null); showMsg(cameraErrorKey(err, 'errCamera')); return; }
-  // Came without the microphone? Ask for it now, so "Record my voice" works.
-  if (!stream.getAudioTracks().length) {
-    try { (await navigator.mediaDevices.getUserMedia({ audio: MIC })).getAudioTracks().forEach((tr) => stream.addTrack(tr)); }
-    catch (err) { console.warn('Chordigits: microphone', err); } // recordings then keep the instruments only
-  }
   video.srcObject = stream;
   await new Promise((res) => (video.readyState >= 2 ? res() : video.addEventListener('loadeddata', res, { once: true })));
   starting = false;
@@ -638,7 +644,11 @@ octaveSelect.value = String(settings.octave);
 volumeSlider.style.setProperty('--fill', '80%');
 applyLanguage();
 loadRack();
-startCamera(); // the camera is the way to play: it starts at once (no-camera only if it fails)
+// The camera is the way to play, but it's asked for only after a tap on Start
+// the camera (Drephie, 2026-12-05). If this browser already allows it, it
+// starts at once: no question is shown then.
+showMsg('intro');
+navigator.permissions?.query({ name: 'camera' }).then((p) => { if (p.state === 'granted' && msgKey === 'intro') startCamera(); }).catch(() => {});
 if (!saved.seenHow) { openHow(); save(); } // How to play, on the first visit only
 layout();
 requestAnimationFrame(tick);

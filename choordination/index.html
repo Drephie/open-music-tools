@@ -1754,18 +1754,9 @@
     visionReady = true;
   }
   async function initCamera() {
-    // Ask for camera AND microphone together (one prompt). The mic is mixed
-    // into recordings only — it is never monitored, so there is no feedback.
-    try {
-      currentStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 1280, height: 720 },
-        // As it is: echo cancelling and noise cleaning muted the voice under the chords, even with headphones.
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-      });
-    } catch (err) {
-      // Mic may be missing/denied separately — fall back to camera-only.
-      currentStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
-    }
+    // The camera only: the microphone is asked for when a recording with
+    // "Record my voice" starts (connectVoice; Drephie, 2026-12-05).
+    currentStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
     video.srcObject = currentStream;
     await new Promise(res => {
       if (video.readyState >= 2) res();
@@ -1778,8 +1769,9 @@
   // --- VOICE IN RECORDINGS ("Record my voice" switch in the recording window) ---
   // While a recording with the switch on runs, the mic is routed into BOTH
   // recording paths (Tone.Recorder for audio takes and streamDest for screen
-  // recordings). Camera modes reuse the camera's mic; keyboard and touch modes
-  // ask for the mic when such a recording starts and close it when it ends.
+  // recordings). The mic is asked for when such a recording starts (echo
+  // cancelling and noise cleaning off: they muted the voice under the chords,
+  // even with headphones) and closed when it ends.
   // The mic is never monitored, so there is no feedback.
   let micTapSrc = null, micTapGain = null, micTapStream = null, micOnlyStream = null;
   function closeMicTap() {
