@@ -118,6 +118,9 @@ const rhythmSound = (syms, at0 = 0) => {
 };
 const countIn = (n = 4) => Array.from({ length: n }, (_, i) => ({ notes: [84], at: i * BEAT_SECONDS, dur: 0.1, click: true }));
 
+// A lesson's own notes: o.range = [low, high] in diatonic numbers (C4 = 28); o.easyRange for Meet.
+const rangeOf = (o) => { const sp = o.easy && o.easyRange ? o.easyRange : o.range; return sp ? range(sp[0], sp[1]) : null; };
+
 // --- the kinds of question ---
 const MAKERS = {
   // Two notes: was the second higher or lower?
@@ -164,6 +167,20 @@ const MAKERS = {
     return { prompt: { key: 'askFindKey', vars: { note: n } }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [] }, sound: null, auto: false,
       input: 'keys', choices: null, answer: { pc: pcOf(n) }, after: null };
   },
+  // Two notes on the staff: which sounds higher? (the higher one sits higher)
+  staffHigher(o, r) {
+    let a, b;
+    do { a = pick(TREBLE_IN, r); b = pick(TREBLE_IN, r); } while (a === b || Math.abs(dia(a) - dia(b)) < (o.easy ? 3 : 1));
+    return { prompt: { key: 'askStaffHigher' }, view: staffView('treble', [a, b].map(whole)), sound: null, auto: false, input: 'choice',
+      choices: [{ id: 'first', label: { t: 'firstNote' } }, { id: 'second', label: { t: 'secondNote' } }], answer: dia(a) > dia(b) ? 'first' : 'second',
+      after: [one(midiOf(a), 0, 0.6), one(midiOf(b), 0.7)] };
+  },
+  // A note on the staff: is it G (on the line the treble clef curls round)?
+  isG(o, r) {
+    const g = N(4, 4), n = r() < 0.5 ? g : pick(range(o.easy ? 29 : 30, o.easy ? 35 : 36).filter((x) => !same(x, g)), r);
+    return { prompt: { key: 'askIsG', vars: { note: g } }, view: staffView('treble', [whole(n)]), sound: null, auto: false, input: 'choice',
+      choices: [{ id: 'yes', label: { t: 'ansYes' } }, { id: 'no', label: { t: 'ansNo' } }], answer: same(n, g) ? 'yes' : 'no', after: [one(midiOf(n))] };
+  },
   // A note on the staff: on a line or in a space?
   lineSpace(o, r) {
     const clef = o.clef || 'treble', n = pick(clef === 'bass' ? BASS_IN : TREBLE_IN, r);
@@ -174,16 +191,17 @@ const MAKERS = {
   // A note on the staff: what is it?
   staffName(o, r) {
     const clef = o.clef || 'treble';
-    const pool = clef === 'grand' ? GRAND_ALL : clef === 'bass' ? (o.easy ? BASS_IN : BASS_ALL) : (o.easy ? TREBLE_IN : TREBLE_ALL);
+    const span = rangeOf(o);
+    const pool = span || (clef === 'grand' ? GRAND_ALL : clef === 'bass' ? (o.easy ? BASS_IN : BASS_ALL) : (o.easy ? TREBLE_IN : TREBLE_ALL));
     const n = pick(pool, r);
-    const { choices, answer } = choicesOf(n, range(28, 34), 4, r);
+    const { choices, answer } = choicesOf(n, span || range(28, 34), 4, r);
     return { prompt: { key: 'askStaffName' }, view: staffView(clef, [whole(n)]), sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n))] };
   },
   // Which of three staves shows this note?
   staffPick(o, r) {
     const clef = o.clef || 'treble', pool = clef === 'bass' ? BASS_ALL : (o.easy ? TREBLE_IN : TREBLE_ALL);
-    const n = pick(pool, r);
-    const { choices, answer } = choicesOf(n, pool, 3, r, (x) => ({ staff: { clef, notes: [whole(x)] } }));
+    const n = pick(rangeOf(o) || pool, r);
+    const { choices, answer } = choicesOf(n, o.range ? TREBLE_IN : pool, 3, r, (x) => ({ staff: { clef, notes: [whole(x)] } }));
     return { prompt: { key: 'askStaffPick', vars: { note: n } }, view: null, sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n))] };
   },
   // A note on the staff: play it on the keyboard (any octave counts).
@@ -352,7 +370,10 @@ export const SECTIONS = [
     U('whiteKeys', [['keyName', {}], ['findKey', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 62, 64], labels: true }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { note: N(1, 4) }, sound: [one(62)] }, { label: { note: N(2, 4) }, sound: [one(64)] }] }),
   ]),
   S('treble', [
-    U('linesSpaces', [['lineSpace', {}], ['staffName', { clef: 'treble' }], ['staffPick', { clef: 'treble' }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [whole(N(2, 4)), whole(N(4, 4)), whole(N(6, 4)), whole(N(1, 5)), whole(N(3, 5))] } }, demos: [{ label: { t: 'demoLines' }, sound: play(64, 67, 71, 74, 77) }, { label: { t: 'demoSpaces' }, sound: play(65, 69, 72, 76) }] }),
+    U('staff', [['lineSpace', {}], ['staffHigher', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(3, 4), N(4, 4), N(5, 4), N(6, 4), N(0, 5)].map(whole) } }, demos: [{ label: { t: 'demoUp' }, sound: play(64, 65, 67, 69, 71, 72) }, { label: { t: 'demoDown' }, sound: play(72, 71, 69, 67, 65, 64) }] }),
+    U('gLine', [['isG', {}], ['staffPick', { range: [32, 32] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [{ ...whole(N(4, 4)), cls: 'hl', named: true }] } }, demos: [{ label: { note: N(4, 4) }, sound: [one(67)] }] }),
+    U('nearG', [['staffName', { range: [30, 35], easyRange: [31, 33] }], ['staffPick', { range: [30, 35], easyRange: [31, 33] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(3, 4), N(4, 4), N(5, 4), N(6, 4), N(0, 5)].map((n) => ({ ...whole(n), named: true, cls: n.l === 4 ? 'hl' : '' })) } }, demos: [{ label: { t: 'demoFromGUp' }, sound: play(67, 69, 71, 72) }, { label: { t: 'demoFromGDown' }, sound: play(67, 65, 64) }] }),
+    U('linesSpaces', [['lineSpace', {}], ['staffName', { clef: 'treble' }], ['staffPick', { clef: 'treble' }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(4, 4), N(6, 4), N(1, 5), N(3, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoLines' }, sound: play(64, 67, 71, 74, 77) }, { label: { t: 'demoSpaces' }, sound: play(65, 69, 72, 76) }] }),
     U('middleC', [['staffName', { clef: 'treble' }], ['staffPlay', { clef: 'treble' }], ['stepSkip', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [whole(N(0, 4)), whole(N(1, 4)), whole(N(2, 4))] } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { t: 'demoStep' }, sound: play(60, 62) }, { label: { t: 'demoSkip' }, sound: play(60, 64) }] }),
   ]),
   S('rhythm', [

@@ -228,7 +228,8 @@ function keyboardEl(view, { onPress = null, labels = false } = {}) {
 function staffBox(staff, label = '') {
   const d = document.createElement('div');
   d.className = `staff-box clef-${staff.clef}`;
-  d.innerHTML = staffSvg({ ...staff, label });
+  const notes = staff.notes.map((n) => (n.named ? { ...n, name: noteText({ l: n.letter, o: n.octave, a: n.acc || '' }) } : n));
+  d.innerHTML = staffSvg({ ...staff, notes, label });
   return d;
 }
 // A view: what a question or a Learn card shows above its answers.

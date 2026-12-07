@@ -19,9 +19,9 @@ A long, fun course in the style of Duolingo that takes anyone from "what is a no
 
 ## What Level 1 does
 
-- **5 sections, 10 units, 35 lessons** *(Claude's pick of the order)*:
+- **5 sections, 13 units, 44 lessons** *(Claude's pick of the order)*:
   - **A Notes and the keyboard:** higher or lower · the white keys (letters and Do Re Mi), found from the groups of black keys.
-  - **B The treble staff:** lines and spaces · from Middle C (a small line of its own) up to Sol5, steps and skips.
+  - **B The treble staff:** the staff (lines, spaces, higher sits higher) · the G line the clef curls round · up and down from G (Mi to Do) · every line and space · from Middle C (a small line of its own) up to Sol5, steps and skips.
   - **C Rhythm:** the beat, whole, half, quarter and eighth notes, and rests · 2/4, 3/4 (a waltz), 4/4, and dotted notes.
   - **D Sharps and flats:** the black keys, ♯ ♭ ♮ · half and whole steps, the same key with two names (Do♯ = Re♭).
   - **E The bass staff:** lines and spaces · both staves together (the grand staff).
@@ -74,6 +74,7 @@ Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salam
 - Keyboard questions accept the right key in any octave (the on-screen keyboard shows one octave, Do4–Si4).
 - High and low (Drephie, after trying it): "tap the marked key that sounds higher" is gone, since it was always the key on the right. In its place, by ear: "which marked key did you hear?" (2 keys far apart, then 3) and "which way did the tune go?" (up, down, up then down, down then up).
 - A right answer's reward note is built on the note that sounds with it (the key pressed, or the note played after the answer), so it never clashes.
+- The treble staff starts from the beginning (Drephie, after trying it: it didn't teach how to read a note). Three new units come first: the staff (which note sounds higher, line or space), the G line (is this note G?, where does G go?), up and down from G (only Mi to Do). Learn cards show the note names under the notes.
 - For checking only: `music-theory/#try=<kind>` starts a practice run of one kind of question that saves nothing.
 
 ## How we check it

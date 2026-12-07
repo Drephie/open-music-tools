@@ -20,6 +20,8 @@
  *            cls }] drawn left to right; dur defaults to 'q' (a filled head
  *            with a stem), 'w' is a whole note; on 'rhythm' letter and octave
  *            are ignored. cls (e.g. 'hl') goes on the note's <g> for CSS.
+ *            name: a short text (a note's name) written under the staff,
+ *            below the note; all names share one row (.st-name).
  *     time   [top, bottom] e.g. [3, 4], drawn after the clef, or null
  *     bar    true: a final bar line (default false)
  *     label  the aria-label (the SVG is role="img"); without one aria-hidden
@@ -156,6 +158,20 @@ export function staffSvg({ clef = 'treble', notes = [], time = null, bar = false
       maxY = Math.max(maxY, y + (n.dur === 'w' ? 1 : 4) * g);
     }
   });
+  // Note names: one row under the staff (or under the lowest note).
+  const named = notes.map((n, i) => [n, i]).filter(([n]) => n.name && !rhythm);
+  if (named.length) {
+    let base = 0;
+    named.forEach(([n]) => {
+      const st = grand ? (n.staff || grandStaffOf(n.letter, n.octave)) : clef;
+      const bottom = (grand ? staves[st === 'bass' ? 1 : 0] : staves[0]).top + 4 * g;
+      const y = bottom - staffStep(n.letter, n.octave, st) * g / 2;
+      base = Math.max(base, bottom + 2.4 * g, y + 2.3 * g);
+    });
+    out.push(`<g class="st-name" font-size="${f(1.45 * g)}" font-weight="700" text-anchor="middle" fill="currentColor">`
+      + named.map(([n, i]) => `<text x="${f(noteXs[i])}" y="${f(base)}">${String(n.name).replace(/[<&]/g, (c) => (c === '<' ? '&lt;' : '&amp;'))}</text>`).join('') + '</g>');
+    maxY = Math.max(maxY, base + 0.5 * g);
+  }
   if (bar) {
     const y1 = rhythm ? g : 0, y2 = rhythm ? 3 * g : grand ? 11 * g : 4 * g;
     out.push(`<line class="st-line" stroke="currentColor" stroke-width="${f(0.1 * g)}" x1="${f(width - 0.9 * g)}" x2="${f(width - 0.9 * g)}" y1="${f(y1)}" y2="${f(y2)}"/>`

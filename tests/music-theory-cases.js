@@ -23,8 +23,9 @@ export function checkCourse(C, staff, theory) {
   const rightChoice = (q) => q.choices.find((c) => String(c.id) === String(q.answer));
 
   // --- The course's shape ---
-  check('35 lessons: each unit Meet, Practise, Mix; each section ends with a Checkpoint; ids unique', [C.LESSONS], (L) => {
-    if (L.length !== 35) return `${L.length} lessons`;
+  const unitCount = C.SECTIONS.reduce((n, sec) => n + sec.units.length, 0);
+  check(`${unitCount * 3 + C.SECTIONS.length} lessons: each unit Meet, Practise, Mix; each section ends with a Checkpoint; ids unique`, [C.LESSONS], (L) => {
+    if (L.length !== unitCount * 3 + C.SECTIONS.length) return `${L.length} lessons`;
     if (new Set(L.map((l) => l.id)).size !== L.length) return 'ids repeat';
     for (const [si, sec] of C.SECTIONS.entries()) {
       const mine = L.filter((l) => l.section === si);
@@ -120,6 +121,21 @@ export function checkCourse(C, staff, theory) {
     if (shape !== q.answer) return `${a} ${b} ${c}: ${q.answer}`;
   });
   check('No question can be answered by place alone: no "tap the higher key"', [C.KINDS], (k) => (k.includes('keysHL') ? 'keysHL is back' : null));
+  check('Which note sounds higher on the staff: the one that sits higher', ofKind('staffHigher'), (q) => {
+    const [a, b] = q.view.staff.notes.map((n) => C.midiOf(noteOf(n)));
+    return a !== b && (a > b ? 'first' : 'second') === q.answer ? null : `${a} ${b} ${q.answer}`;
+  });
+  check('Is this note G: yes only for G4, the line the treble clef curls round', ofKind('isG'), (q) => {
+    const n = q.view.staff.notes[0], isG = n.letter === 4 && n.octave === 4;
+    if (staff.staffStep(4, 4, 'treble') !== 2) return 'G4 is not the second line';
+    return (isG ? 'yes' : 'no') === q.answer ? null : `${JSON.stringify(n)}: ${q.answer}`;
+  });
+  check('The first treble lessons keep to their own notes: only G in "The G line", E to C in "Up and down from G"', asked.filter((a) => /^(gLine|nearG)-(meet|practise)$/.test(a.lesson) && ['staffName', 'staffPick'].includes(a.q.kind)), ({ q, lesson }) => {
+    const n = q.kind === 'staffName' ? noteOf(q.view.staff.notes[0]) : q.prompt.vars.note;
+    const d = n.o * 7 + n.l, [lo, hi] = lesson.startsWith('gLine') ? [32, 32] : lesson.endsWith('meet') ? [31, 33] : [30, 35];
+    if (d < lo || d > hi) return `${lesson}: ${JSON.stringify(n)}`;
+    if (q.kind === 'staffName' && q.choices.some((c) => { const x = c.label.note.o * 7 + c.label.note.l; return x < 30 || x > 35; })) return `${lesson}: a name outside E to C`;
+  });
   check('Line or space: the note\'s place on the staff (staff.staffStep)', ofKind('lineSpace'), (q) => {
     const n = q.view.staff.notes[0], step = staff.staffStep(n.letter, n.octave, q.view.staff.clef);
     if (step < 0 || step > 8) return `off the staff: ${step}`;
@@ -163,6 +179,8 @@ export function checkCourse(C, staff, theory) {
     const ledgers = (svg) => (svg.match(/class="st-line"/g) || []).length;
     if (ledgers(staff.staffSvg({ notes: [{ letter: 0, octave: 4 }] })) !== 6) return 'C4: 5 lines + 1 ledger';
     if (ledgers(staff.staffSvg({ notes: [{ letter: 5, octave: 5 }] })) !== 6) return 'A5: 5 lines + 1 ledger';
+    const named = staff.staffSvg({ notes: [{ letter: 4, octave: 4, dur: 'w', name: 'G' }, { letter: 0, octave: 4, dur: 'w', name: 'C<' }] });
+    if ((named.match(/<text/g) || []).length !== 2 || !named.includes('>G<') || !named.includes('C&lt;')) return 'note names under the staff';
     if (staff.grandStaffOf(0, 4) !== 'treble' || staff.grandStaffOf(6, 3) !== 'bass') return 'grand staff split';
   });
 
