@@ -306,11 +306,11 @@ $('cards-btn').addEventListener('click', showCards);
 
 // The band: one musician for each finished section.
 const ART = {
-  piano: '<rect x="6" y="16" width="36" height="16" rx="3"/><path d="M12 32v10M36 32v10M11 22v10M16 22v10M21 22v10M27 22v10M32 22v10M37 22v10" class="thin"/><rect x="13.5" y="22" width="3" height="5" class="solid"/><rect x="18.5" y="22" width="3" height="5" class="solid"/><rect x="29.5" y="22" width="3" height="5" class="solid"/><rect x="34.5" y="22" width="3" height="5" class="solid"/>',
+  piano: '<rect x="5" y="13" width="38" height="22" rx="3"/><path d="M10.4 13v22M15.9 13v22M21.3 13v22M26.7 13v22M32.1 13v22M37.6 13v22" class="thin"/><rect x="8.5" y="13" width="3.8" height="13" rx="1" class="solid"/><rect x="14.0" y="13" width="3.8" height="13" rx="1" class="solid"/><rect x="24.8" y="13" width="3.8" height="13" rx="1" class="solid"/><rect x="30.2" y="13" width="3.8" height="13" rx="1" class="solid"/><rect x="35.7" y="13" width="3.8" height="13" rx="1" class="solid"/>',
   voice: '<rect x="18" y="5" width="12" height="20" rx="6"/><path d="M13 20a11 11 0 0 0 22 0M24 31v11M17 42h14"/><path d="M18 12h12M18 17h12" class="thin"/>',
   drums: '<ellipse cx="24" cy="24" rx="15" ry="5"/><path d="M9 24v12c0 2.8 6.7 5 15 5s15-2.2 15-5V24"/><path d="M9 30l30 8M39 30L9 38" class="thin"/><path d="M14 6l9 15M36 8l-9 13"/>',
-  bass: '<path d="M29 4l5 5-9 11"/><path d="M25 20c-4-3-10-2-12 3-1.5 3.4 1 5.6-1.3 8.6-2.4 3.2-.6 8.6 4.3 9.4 4.3.7 6.7-2.6 8.7-5.1 2.4-3 5.4-1.2 7.4-4.6 2.6-4.6-1.5-9.6-7.1-11.3z"/><path d="M18 31l4 4M30 6l3 3" class="thin"/>',
-  guitar: '<path d="M33 4l6 6-11 11"/><path d="M27 21c-3-3-8-3-10.5.6-1.6 2.3-.4 4.4-2.5 6.3-3 2.7-3.4 7.4-.3 10.5 3.1 3.1 7.8 2.7 10.5-.3 1.9-2.1 4-.9 6.3-2.5 3.6-2.5 3.6-7.5.6-10.5z"/><circle cx="21.5" cy="29" r="3" class="thin"/><path d="M14 36l5-5" class="thin"/>',
+  bass: '<g transform="translate(24 24) scale(1.1) rotate(32) translate(-24 -24)"><path d="M24 29c-2-2-3.6-6.6-6.2-6.2-2 .4-1.6 4-.8 6.2-2.6 2-3 5.6-2 8.8 1.4 4.4 5 6.2 9 6.2s7.6-1.8 9-6.2c1-3.2.4-6.6-2.2-8.4.4-2.6 1.8-7.8-.8-8.2-2.4-.4-3.6 5.6-6 7.8z"/><rect x="22.6" y="5.5" width="2.8" height="23" rx="1" class="thin"/><rect x="21" y="1" width="6" height="5.5" rx="1.5"/><rect x="20.2" y="33.5" width="7.6" height="2.6" rx="1" class="solid"/><path d="M24 6.5V39" class="thin"/></g>',
+  guitar: '<g transform="translate(24 24) scale(1.08) rotate(32) translate(-24 -22)"><path d="M24 17c4.4 0 6.8 2.8 6.4 6.6-.2 2.2-1.4 3.2-.8 4.6 4 1.6 4.6 5.2 3.8 8.4C32.2 41 28.4 43.5 24 43.5s-8.2-2.5-9.4-6.9c-.8-3.2-.2-6.8 3.8-8.4.6-1.4-.6-2.4-.8-4.6-.4-3.8 2-6.6 6.4-6.6z"/><circle cx="24" cy="30.5" r="3" class="thin"/><rect x="22.5" y="6" width="3" height="11" rx="1" class="thin"/><rect x="21.2" y="1.5" width="5.6" height="5" rx="1.5"/><path d="M21 38.5h6M24 6v32.5" class="thin"/></g>',
 };
 const artSvg = (id) => `<svg viewBox="0 0 48 48" class="art art-${id}" aria-hidden="true">${ART[id] || ''}</svg>`;
 let bandPlaying = false;
@@ -591,10 +591,10 @@ function renderDone() {
   if (r.newBand.length) words.push(`<strong>${t('newMusician')}</strong>`);
   if (r.newCards.length) words.push(`<strong>${r.newCards.length > 1 ? tf('newCardsN', { n: r.newCards.length }) : t('newCard')}</strong>`);
   const gifts = [
-    ...r.newBand.map((m) => `<div class="gift gift-musician"><div class="musician joined hit">${artSvg(m)}<span class="m-name">${t('m_' + m)}</span></div></div>`),
     ...r.newCards.map((id) => `<button class="gift gift-card" data-card="${id}" aria-label="${tf('cardAria', { name: cardName(C.CARDS.find((c) => c.id === id)), text: cardText(C.CARDS.find((c) => c.id === id)) })}">${cardHtml(C.CARDS.find((c) => c.id === id), true, true)}</button>`),
   ];
-  $('done-gifts').innerHTML = gifts.length ? `<p class="gift-words">${words.join(' · ')}</p><div class="gift-row">${gifts.join('')}</div>` : '';
+  // A section's card is its musician, so the musician isn't shown twice.
+  $('done-gifts').innerHTML = gifts.length ? `<p class="gift-words">${words.join(' · ')}</p><div class="gift-row">${gifts.join('')}</div><p class="gift-hint">${t('tapCard')}</p>` : '';
   $('done-gifts').querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => openCard(b.dataset.card, b)));
   const main = $('done-main');
   const more = s.kind === 'review' ? settings.mistakes.length >= C.REVIEW_MIN : r.next !== null && !(C.levelDone(settings.stars) && settings.stars[r.next]);
@@ -644,7 +644,7 @@ function pop(el, cls) {
 
 // --- THE CARDS ---
 const CARD_ART = {
-  note: '<path d="M30 8v22.5a6 6 0 1 1-3-5.2V8l12 4v6l-9-3"/>',
+  note: '<ellipse cx="18" cy="35" rx="6.8" ry="5" transform="rotate(-22 18 35)" class="solid"/><path d="M24.2 33V7c1 5 4.2 7.4 7.6 9.8 3.6 2.6 4.6 6.4 2.6 10.6" fill="none"/>',
   flame: '<path d="M24 6c1.4 7.2 11.2 12 11.2 22.8a11.2 11.2 0 0 1-22.4 0c0-5.2 2.6-9.2 5.6-11.8 0 3.8 1.8 6.4 4.6 7.6-1.2-6.6-.8-12.6 1-18.6z"/>',
   flame2: '<path d="M18 10c1 5.4 8.4 9 8.4 17.1a8.4 8.4 0 0 1-16.8 0c0-3.9 2-6.9 4.2-8.9 0 2.9 1.4 4.8 3.5 5.7-.9-4.9-.6-9.4.7-13.9z"/><path d="M32 14c1 5.4 8.4 9 8.4 17.1a8.4 8.4 0 0 1-16.8 0c0-3.9 2-6.9 4.2-8.9 0 2.9 1.4 4.8 3.5 5.7-.9-4.9-.6-9.4.7-13.9z"/>',
   star: '<path d="M24 5.2l5.8 12 13.2 1.8-9.6 9.2 2.4 13L24 35l-11.8 6.2 2.4-13L5 19l13.2-1.8z"/>',
@@ -663,7 +663,7 @@ function cardText(card) {
 function cardHtml(card, won, small = false) {
   return `<div class="holo${won ? '' : ' locked'}${small ? ' small' : ''}" data-art="${card.art}">`
     + `<div class="holo-in"><svg viewBox="0 0 48 48" class="card-art" aria-hidden="true">${CARD_ART[card.art] || ''}</svg>`
-    + `<span class="card-name">${won ? cardName(card) : '?'}</span><span class="card-text">${cardText(card)}</span></div></div>`;
+    + `<span class="card-label"><span class="card-name">${won ? cardName(card) : '?'}</span><span class="card-text">${cardText(card)}</span></span></div></div>`;
 }
 function showCards() {
   stopSound();
@@ -689,10 +689,11 @@ $('card-grid').addEventListener('click', (e) => {
 });
 $('cards-back').addEventListener('click', goHome);
 // One card, big. Drag (or move the mouse over it) to tilt it: the shine follows.
-const cardModal = $('card-modal'), cardBig = $('card-big');
+const cardModal = $('card-modal');
 function openCard(id, opener) {
   const card = C.CARDS.find((c) => c.id === id);
-  cardBig.outerHTML = cardHtml(card, true).replace('class="holo', 'id="card-big" class="holo big');
+  // Look the big card up each time: the one from last time was replaced.
+  $('card-big').outerHTML = cardHtml(card, true).replace('class="holo', 'id="card-big" class="holo big');
   const el = $('card-big');
   el.querySelector('.card-name').id = 'card-big-name';
   tiltable(el);
