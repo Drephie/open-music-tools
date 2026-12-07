@@ -956,7 +956,7 @@
       tutTouch2: "<strong>Right pads:</strong> choose the chord modifier — hold one with a second finger while tapping chords.",
       tutTouch3: "<strong>SUSTAIN:</strong> latch the sustain button to let chords ring.",
       loadingAudio: "Loading audio engine...", loadingSamples: "Loading instruments...",
-      loadingModels: "Loading hand & face tracking...", loadingCamera: "Please allow webcam access.",
+      loadingModels: "Loading hand & face tracking...", loadingCamera: "Please allow webcam access.", cameraPaused: "Camera paused", cameraResume: "Turn camera on",
       finalizingVideo: "Finalizing your recording…",
       errAudioTitle: "Audio engine failed to start",
       errAudioBody: "Your browser blocked or failed to start the audio engine. Check that this tab is allowed to play sound, then try again.",
@@ -1031,7 +1031,7 @@
       tutTouch2: "<strong>Pads derechos:</strong> elige el modificador; puedes mantener uno con un segundo dedo mientras tocas acordes.",
       tutTouch3: "<strong>SUSTAIN:</strong> fija el botón de sustain para que los acordes sigan sonando.",
       loadingAudio: "Cargando el motor de audio...", loadingSamples: "Cargando instrumentos...",
-      loadingModels: "Cargando el seguimiento de manos y rostro...", loadingCamera: "Permite el acceso a la cámara, por favor.",
+      loadingModels: "Cargando el seguimiento de manos y rostro...", loadingCamera: "Permite el acceso a la cámara, por favor.", cameraPaused: "Cámara en pausa", cameraResume: "Encender la cámara",
       finalizingVideo: "Finalizando tu grabación…",
       errAudioTitle: "El motor de audio no pudo iniciarse",
       errAudioBody: "Tu navegador bloqueó o no pudo iniciar el motor de audio. Comprueba que esta pestaña puede reproducir sonido y vuelve a intentarlo.",
@@ -1106,7 +1106,7 @@
       tutTouch2: "<strong>Pad a destra:</strong> scegli il modificatore; puoi tenerne premuto uno con un secondo dito mentre suoni gli accordi.",
       tutTouch3: "<strong>SUSTAIN:</strong> blocca il pulsante sustain per far durare gli accordi.",
       loadingAudio: "Caricamento del motore audio...", loadingSamples: "Caricamento degli strumenti...",
-      loadingModels: "Caricamento del tracciamento di mani e volto...", loadingCamera: "Consenti l'accesso alla fotocamera.",
+      loadingModels: "Caricamento del tracciamento di mani e volto...", loadingCamera: "Consenti l'accesso alla fotocamera.", cameraPaused: "Fotocamera in pausa", cameraResume: "Accendi la fotocamera",
       finalizingVideo: "Finalizzazione della registrazione…",
       errAudioTitle: "Impossibile avviare il motore audio",
       errAudioBody: "Il browser ha bloccato o non è riuscito ad avviare il motore audio. Controlla che questa scheda possa riprodurre suoni e riprova.",
@@ -1823,6 +1823,7 @@
       else video.addEventListener('loadeddata', res, { once: true });
     });
     cameraReady = true;
+    lastSeenMs = performance.now();
     lastVideoTime = -1;
     resetCalibration();
   }
@@ -1881,6 +1882,46 @@
     video.srcObject = null;
     cameraReady = false;
   }
+  // --- CAMERA PAUSE (Drephie, 2026-12-07): off after 15 s in a hidden tab (back by
+  // itself on return) or 2 min with no hand or face in view (back on a tap).
+  // Never while recording.
+  const HIDDEN_PAUSE_MS = 15000, AWAY_PAUSE_MS = 120000;
+  let lastSeenMs = 0, hiddenSinceMs = 0, cameraPause = null;
+  function pauseCamera(why) {
+    cameraPause = why;
+    stopCamera();
+    visionState.hands = [];
+    faceState.present = false; faceState.eyes = null;
+    sustainBrow = false; wasTriggering = false;
+    if (!sustainLatchOn) releaseAudio();
+    if (why !== 'away') return;
+    uiLayer.style.display = 'flex';
+    uiLayer.innerHTML = `<div class="loading-text"><h1 class="brand-title">CHOORDINATION</h1><h2 class="loading-sub">${t('cameraPaused')}</h2><div class="error-actions"><button class="settings-action-btn">${t('cameraResume')}</button></div></div>`;
+    const b = uiLayer.querySelector('button');
+    b.addEventListener('click', resumeCamera);
+    b.focus();
+  }
+  async function resumeCamera() {
+    cameraPause = null;
+    uiLayer.style.display = 'none';
+    uiLayer.innerHTML = '';
+    try { await initCamera(); }
+    catch (err) { console.error('Camera failed', err); showError('errCameraTitle', cameraErrorKey(err, 'errCameraBody'), err, startVision, true); }
+  }
+  function checkCameraPause() {
+    if (!engineStarted || !visionOn() || isRecording) { lastSeenMs = performance.now(); return; }
+    const now = performance.now();
+    if (document.hidden) {
+      if (now - hiddenSinceMs >= HIDDEN_PAUSE_MS) pauseCamera('hidden');
+    } else if (now - lastSeenMs >= AWAY_PAUSE_MS) pauseCamera('away');
+  }
+  setInterval(checkCameraPause, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenSinceMs = performance.now(); return; }
+    lastSeenMs = performance.now();
+    if (cameraPause === 'hidden') resumeCamera();
+  });
+
   // Sequential fallback used for retries and accessibility-mode switches.
   async function startVision() {
     if (!visionReady) {
@@ -1975,7 +2016,7 @@
       else userHand = (1 - lm[0].x) < 0.5 ? 'Left' : 'Right';
       visionState.hands.push({ lm, userHand, pinched: computePinch(lm, userHand) });
     }
-    if (visionState.hands.length > 0) lastActivityTime = Date.now();
+    if (visionState.hands.length > 0) { lastActivityTime = Date.now(); lastSeenMs = nowMs; }
 
     // FaceLandmarker runs every 2nd frame; values are held in between.
     if (faceLandmarker && frameCount % 2 === 0) {
@@ -1987,6 +2028,7 @@
       } else {
         faceState.present = false;
       }
+      if (faceState.present) lastSeenMs = nowMs;
       const face = fr.faceLandmarks?.[0];
       if (face) {
         const le = face[33], re = face[263];
