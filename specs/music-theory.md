@@ -1,0 +1,74 @@
+# Music Theory: spec
+
+**Status:** approved by Drephie, 2026-12-07. Level 1 is built first.
+Drephie's choices (2026-12-07): for total beginners, with Checkpoints to skip ahead; from zero to conservatory level; the Harmony Trainer becomes part of the course, sung or played on an on-screen keyboard; 15-question lessons of about 5 minutes; your band grows, plus holographic achievement cards; answers make music, in every theme; the name **Music Theory** (Teoría musical, Teoria musicale); **Level 1 ships first**. Links to other tools (Intervle first) come later. *(Claude's pick)* marks what wasn't asked: say if you want it changed.
+
+## What it is for
+
+A long, fun course in the style of Duolingo that takes anyone from "what is a note?" to conservatory-level theory, a few minutes a day. It's built for someone with ADHD: small steps, visible wins every day, and nothing lost for missing a day.
+
+## The whole course (5 levels; only Level 1 in this version)
+
+1. **Foundations:** notes and the keyboard, the treble staff, rhythm, sharps and flats, the bass staff.
+2. **Building blocks:** intervals, the major scale, keys and key signatures, triads (three-note chords).
+3. **Harmony in a key:** the chords of a key, degree names (tonic, dominant…), cadences (how phrases end), progressions, minor keys (natural, harmonic, melodic), 7th chords, inversions.
+4. **Beyond the key:** modes, pentatonic and blues scales, secondary dominants, borrowed chords, changing key.
+5. **Conservatory:** Neapolitan and augmented-sixth chords, whole-tone and octatonic scales, form and analysis, figured bass. Voice leading gets one section of its own, not a thread through everything.
+
+**The Harmony Trainer moves in** at Levels 2–3: its sections become **sung lessons** where the theory is taught (learn 3rds, then sing a 3rd above). In each sung lesson you choose **Sing** (microphone, as today) or **Play** (tap your part's notes in order on an on-screen keyboard, right notes only, not timing). These lessons are part of the path, not optional *(Claude's pick)*. Its stars carry over, and its home-page card then opens the course showing only the sung lessons. Until then the Harmony Trainer stays exactly as it is.
+
+## What Level 1 does
+
+- **5 sections, 10 units, 35 lessons** *(Claude's pick of the order)*:
+  - **A Notes and the keyboard:** higher or lower · the white keys (letters and Do Re Mi), found from the groups of black keys.
+  - **B The treble staff:** lines and spaces · from Middle C (a small line of its own) up to Sol5, steps and skips.
+  - **C Rhythm:** the beat, whole, half, quarter and eighth notes, and rests · 2/4, 3/4 (a waltz), 4/4, and dotted notes.
+  - **D Sharps and flats:** the black keys, ♯ ♭ ♮ · half and whole steps, the same key with two names (Do♯ = Re♭).
+  - **E The bass staff:** lines and spaces · both staves together (the grand staff).
+- **Each unit has 3 lessons**, as in the Ear Trainer course: **Meet** (a Learn card first), **Practise** (the new thing against what it is mixed up with), **Mix** (everything so far, earlier mistakes first). Each section ends with a **Checkpoint**: 14 of 15 at the first try counts the whole section as done, so musicians skip ahead.
+- **A lesson is 15 questions, about 5 minutes.** Never two of the same kind in a row. No fail: a wrong answer shows the right one, then comes back at the end. **Stars from first tries:** 3 for 14–15, 2 for 10–13, 1 below *(Claude's pick)*.
+- **Kinds of question:** name the note on the staff · tap where it goes on the staff · play it on the keyboard · higher or lower? · which is longer? · count the beats in the bar · tap the rhythm (generous timing) · half or whole step? · which is the other name?
+- **Answers make music:** each right answer plays the next note of a scale, so a run of right answers plays a rising melody; 8 in a row ends on a chord. A wrong answer is a soft low tap, and the right answer glows. Notes bounce onto the staff; confetti in the theme's colours at the end.
+- **Streak:** a flame for days in a row, **one rest day a week** forgiven. A broken streak shows "Welcome back", never a zero in red; **total days practised** never goes down *(Claude's pick)*.
+- **Daily goal:** 1 lesson by default (1, 2, 3 or 5). Review counts as a lesson.
+- **Review my mistakes:** a lesson of the questions you got wrong, once there are 5.
+- **Your band grows:** a small stage above the path. Each finished section adds a musician *(Claude's pick: A piano, B singer, C drummer, D bass, E guitar)*. **▶ Play what I know**: the band plays a short pattern made by rule from the notes and rhythms you've learned (never composed by Claude or an AI). A missed day never takes anyone away.
+- **Holographic cards:** now and then a card appears with a shimmer: first lesson, 3-day and 7-day streak, 15 in a row, first rest day used, each section done, Level 1 done (about 10 cards). Drag a card to tilt it and the rainbow shines in the theme's accent. A **Cards** page shows them all, with the ones still to win shown as outlines.
+- **Level done:** a big celebration and a **certificate** to download (a picture), with a name you type that isn't saved *(Claude's pick)*.
+
+## Not in this version
+
+Levels 2–5; moving the Harmony Trainer in; links to other tools ("Go try it", today's Intervle on the course page, Intervle cards); points (XP) and leaderboards; hearts or failing; reminders or notifications; accounts or moving progress between devices; tilting cards with the phone's motion sensor (it needs permission on iPhone).
+
+## Layout
+
+**Phone, upright, 375 × 667:**
+- **Header** as in every tool (home, name, Settings).
+- **Top bar:** the flame and streak, the goal marks ("0 / 1"), **Review** when there is something, a **Cards** button.
+- **The stage:** a short strip with the band (empty places shown faintly) and ▶. It shrinks as you scroll.
+- **The path**, drawn like a score (`shared/ui/course-path`): rehearsal letters for sections, three rising notes per unit, the Checkpoint as a whole note. **Continue** with the next lesson's name stays at the bottom.
+- **Lesson:** × back, the bar "6 / 15", the question, the staff and/or keyboard, the answers, then a big **Next**. A Learn card is its own screen: title, one or two sentences, sound buttons, **Got it**.
+- **End of lesson:** stars, "13 of 15 at first try", the flame, the goal ring, a new card or musician if won, **Continue**.
+- **Computer:** the same in a centred column. Keys: 1–4 for answers, Enter = Next / Got it / Continue, the computer keyboard plays the on-screen keys (as in the Piano).
+- **Settings:** Theme, Language, Note names (letters or Do Re Mi), Daily goal, Sounds (on/off), Start over (asks first).
+
+## Wording (English, main labels)
+
+Music Theory, Level {n}, Continue, Got it, Next, Review my mistakes, Checkpoint, Skip ahead?, Day {n}!, Welcome back!, Goal reached!, {n} in a row!, Play what I know, Cards, New card!, A new musician joined your band!, Level {n} done!, Download certificate. Claude writes the Learn cards and section, unit and card names in en/es/it; Drephie checks them.
+
+## Remembered
+
+In this browser only: lesson stars, streak (last day, count, rest day), total days, today's goal, the daily goal, the mistake list, cards won, note names, sounds on/off, theme and language. Nothing you make is stored.
+
+## Built on
+
+`shared/streak.js` and `shared/ui/course-path.js` + `.css` (unchanged), `shared/sound.js` (piano), and for the band the Jam Machine's drum files and bass sound (no new files), `shared/theory.js` (note names and spelling). **New:** `shared/ui/staff.js`, a small staff drawing (treble and bass clefs, notes, rests, sharps and flats), and an on-screen keyboard shared with the Piano where possible. The tool's own `music-theory/` folder with `course.js` (the lesson list and question makers). Home card, search texts, `sitemap.xml`, `/sw.js` (cache bumped).
+
+## Privacy and credits
+
+Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salamander Grand Piano, CC BY 3.0. Drums: Virtuosity Drums, CC0 (as in the Jam Machine). No new outside sounds or fonts.
+
+## How we check it
+
+**Claude:** `tests/music-theory.html` and a `jsc` runner check every lesson's questions and answers (note names against `theory.js`, staff positions, beat counts), stars, repeats, Checkpoint skip, streak and rest day, goal, mistakes, cards won and the band; 7 themes, 3 languages, 375 × 667 and 390 × 664, computer, keyboard only.
+**Drephie, on the phone, by ear:** do the answer notes sound like music or get tiring after 15 questions? Is the wrong-answer tap soft enough? Does the band's ▶ sound good at each stage (1 to 5 musicians)? Is tapping the rhythm fair? Does a 5-minute lesson feel right? Are the cards and confetti fun or too much? Learn-card wording in all three languages.
