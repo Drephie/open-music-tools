@@ -44,6 +44,8 @@ function readSettings() {
     days: { count: int(days.count, 0, 99999, 0), last: day(days.last) },
     restUsed: s.restUsed === true,
     perfect: s.perfect === true,
+    reviews: int(s.reviews, 0, 999999, 0),
+    flawlessRun: int(s.flawlessRun, 0, 999999, 0),
     lessons: int(s.lessons, 0, 999999, 0),
     cards: (Array.isArray(s.cards) ? s.cards : []).filter((c) => cardIds.includes(c)),
     mistakes: (Array.isArray(s.mistakes) ? s.mistakes : []).filter(C.validQuestion).slice(0, 30),
@@ -379,7 +381,7 @@ $('learn-back').addEventListener('click', goHome);
 function startLesson(i) {
   stopSound();
   const l = C.LESSONS[i];
-  session = { kind: 'lesson', lesson: i, run: C.createRun(l.pools), combo: 0, right: 0, before: snapshot() };
+  session = { kind: 'lesson', lesson: i, run: C.createRun(l.pools), combo: 0, bestRow: 0, right: 0, started: Date.now(), before: snapshot() };
   showScreen('quiz');
   nextQuestion();
 }
@@ -387,7 +389,7 @@ function startReview() {
   const run = C.reviewRun(settings.mistakes);
   if (!run) return;
   stopSound();
-  session = { kind: 'review', run, combo: 0, right: 0, before: snapshot() };
+  session = { kind: 'review', run, combo: 0, bestRow: 0, right: 0, started: Date.now(), before: snapshot() };
   showScreen('quiz');
   nextQuestion();
 }
@@ -502,7 +504,7 @@ function settle(ok) {
   const s = session, q = s.q;
   s.answered = true;
   s.run.answer(q, ok);
-  if (ok) { s.right++; s.combo++; } else s.combo = 0;
+  if (ok) { s.right++; s.combo++; s.bestRow = Math.max(s.bestRow || 0, s.combo); } else s.combo = 0;
   if (s.kind === 'try') { /* saves nothing */ } else if (!ok && q.first && s.kind === 'lesson') settings.mistakes = C.noteMistake(settings.mistakes, q);
   if (ok && q.first && s.kind === 'review') settings.mistakes = C.forgetMistake(settings.mistakes, q);
   if (!ok || s.kind === 'review') save();
@@ -552,22 +554,29 @@ function finishLesson() {
     if (l.type === 'check' && !C.sectionDone(settings.stars, l.section)) {
       if (firstRight >= C.CHECK_PASS) { settings.stars = C.checkpointSkip(settings.stars, i, got); skipped = true; } else saved = false;
     } else settings.stars[i] = Math.max(settings.stars[i], got);
-    if (firstRight === total && total === C.LESSON_LENGTH) settings.perfect = true;
   }
+  if (s.kind === 'review') settings.reviews++;
   if (saved) countDay();
-  const won = C.cardsWon({ stars: settings.stars, streak: C.streakNow(settings.streak, d), restUsed: settings.restUsed, perfect: settings.perfect, lessons: settings.lessons });
+  // This lesson's awards (earned again each time), then every card won so far.
+  const flawless = total === C.LESSON_LENGTH && firstRight === total;
+  settings.flawlessRun = flawless ? settings.flawlessRun + 1 : 0;
+  const awards = C.lessonAwards({ firstRight, total, bestRow: s.bestRow, seconds: (Date.now() - s.started) / 1000, flawlessRun: settings.flawlessRun });
+  const state = { stars: settings.stars, streak: C.streakNow(settings.streak, d), restUsed: settings.restUsed, perfect: settings.perfect, lessons: settings.lessons, reviews: settings.reviews };
+  const won = C.cardsWon({ ...state, awards: [...settings.cards, ...awards] });
   const newCards = won.filter((c) => !s.before.cards.includes(c));
+  const again = awards.filter((c) => s.before.cards.includes(c));
   settings.cards = [...new Set([...settings.cards, ...won])];
+  const next = C.nextCard({ ...state, firstRight, total, bestRow: s.bestRow, flawlessRun: settings.flawlessRun }, settings.cards);
   const newBand = C.bandOf(settings.stars).filter((m) => !s.before.band.includes(m));
   save();
   scrollToNext = true;
   const level = s.kind === 'lesson' && C.levelDone(settings.stars) && newCards.includes('level1');
-  s.result = { stars: got, firstRight, total, saved, skipped, type, newCards, newBand, level,
+  s.result = { stars: got, firstRight, total, saved, skipped, type, newCards, again, nextCard: next, newBand, level,
     next: s.kind === 'lesson' ? C.nextLessonIn(settings.stars) : null, streak: C.streakNow(settings.streak, d), goal: C.goalToday(settings.goal, d) };
   stopSound();
   showScreen('done');
   renderDone();
-  const big = level || newBand.length || type === 'mix' || type === 'check';
+  const big = level || newBand.length || awards.length || type === 'mix' || type === 'check';
   burst(big ? 44 : 24);
   if (settings.sound && saved && rack) {
     const now = Tone.now() + 0.1;
@@ -586,16 +595,22 @@ function renderDone() {
   $('done-streak').innerHTML = `${icon('flame', 'flame')}<span>${tf('dayN', { n: r.streak })}</span>`;
   $('done-goal').innerHTML = `<span class="goal-ticks" aria-hidden="true">${goalTicks(r.goal, settings.goalSize)}</span><span>${r.goal >= settings.goalSize ? t('goalReached') : tf('goalOf', { n: r.goal, g: settings.goalSize })}</span>`;
   $('done-stats').hidden = !r.saved;
-  // What was won: a musician, new cards, in one row with one line of words above it.
+  // What was won: a musician, new cards, this lesson's awards again ("Already yours"), and
+  // the closest card not won yet. A section's card is its musician, so it isn't shown twice.
   const words = [];
   if (r.newBand.length) words.push(`<strong>${t('newMusician')}</strong>`);
   if (r.newCards.length) words.push(`<strong>${r.newCards.length > 1 ? tf('newCardsN', { n: r.newCards.length }) : t('newCard')}</strong>`);
-  const gifts = [
-    ...r.newCards.map((id) => `<button class="gift gift-card" data-card="${id}" aria-label="${tf('cardAria', { name: cardName(C.CARDS.find((c) => c.id === id)), text: cardText(C.CARDS.find((c) => c.id === id)) })}">${cardHtml(C.CARDS.find((c) => c.id === id), true, true)}</button>`),
-  ];
-  // A section's card is its musician, so the musician isn't shown twice.
-  $('done-gifts').innerHTML = gifts.length ? `<p class="gift-words">${words.join(' · ')}</p><div class="gift-row">${gifts.join('')}</div><p class="gift-hint">${t('tapCard')}</p>` : '';
-  $('done-gifts').querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => openCard(b.dataset.card, b)));
+  else if (r.again.length) words.push(`<strong>${t('wonAgain')}</strong>`);
+  const byId = (id) => C.CARDS.find((c) => c.id === id);
+  const gift = (id, tag, cls, won = true) => `<button class="gift gift-card ${cls}" data-card="${id}" aria-label="${tf('cardAria', { name: won ? cardName(byId(id)) : t('cardLocked'), text: cardText(byId(id)) })}, ${t(tag)}">`
+    + `${cardHtml(byId(id), won, true)}<span class="gift-tag">${t(tag)}</span></button>`;
+  const gifts = [...r.newCards.map((id) => gift(id, 'tagNew', 'is-new')), ...r.again.map((id) => gift(id, 'tagAgain', 'is-again'))];
+  const hint = r.nextCard ? `<div class="gift-next">${gift(r.nextCard, 'tagNext', 'is-next', false)}<p class="gift-next-text"><strong>${t('couldBeNext')}</strong> ${cardText(byId(r.nextCard))}</p></div>` : '';
+  $('done-gifts').innerHTML = (words.length ? `<p class="gift-words">${words.join(' · ')}</p>` : '')
+    + (gifts.length ? `<div class="gift-row">${gifts.join('')}</div><p class="gift-hint">${t('tapCard')}</p>` : '') + hint;
+  $('done-gifts').querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => {
+    if (settings.cards.includes(b.dataset.card)) openCard(b.dataset.card, b); else pop(b, 'shake');
+  }));
   const main = $('done-main');
   const more = s.kind === 'review' ? settings.mistakes.length >= C.REVIEW_MIN : r.next !== null && !(C.levelDone(settings.stars) && settings.stars[r.next]);
   main.hidden = !more;
@@ -649,6 +664,14 @@ const CARD_ART = {
   flame2: '<path d="M18 10c1 5.4 8.4 9 8.4 17.1a8.4 8.4 0 0 1-16.8 0c0-3.9 2-6.9 4.2-8.9 0 2.9 1.4 4.8 3.5 5.7-.9-4.9-.6-9.4.7-13.9z"/><path d="M32 14c1 5.4 8.4 9 8.4 17.1a8.4 8.4 0 0 1-16.8 0c0-3.9 2-6.9 4.2-8.9 0 2.9 1.4 4.8 3.5 5.7-.9-4.9-.6-9.4.7-13.9z"/>',
   star: '<path d="M24 5.2l5.8 12 13.2 1.8-9.6 9.2 2.4 13L24 35l-11.8 6.2 2.4-13L5 19l13.2-1.8z"/>',
   moon: '<path d="M30 7a17 17 0 1 0 11 29.5A14 14 0 0 1 30 7z"/><path d="M33 15h6l-6 7h6" class="thin"/>',
+  bolt: '<path d="M28 4L11 27h11l-3 17 18-25H26z"/>',
+  clock: '<circle cx="24" cy="27" r="15"/><path d="M24 18v9l6 4" class="thin"/><path d="M19 5h10M24 5v7M36 13l3-3"/>',
+  stars3: '<g transform="translate(-1.2 13) scale(.55)"><path d="M24 5.2l5.8 12 13.2 1.8-9.6 9.2 2.4 13L24 35l-11.8 6.2 2.4-13L5 19l13.2-1.8z"/></g><g transform="translate(10.8 2) scale(.55)"><path d="M24 5.2l5.8 12 13.2 1.8-9.6 9.2 2.4 13L24 35l-11.8 6.2 2.4-13L5 19l13.2-1.8z"/></g><g transform="translate(22.8 13) scale(.55)"><path d="M24 5.2l5.8 12 13.2 1.8-9.6 9.2 2.4 13L24 35l-11.8 6.2 2.4-13L5 19l13.2-1.8z"/></g>',
+  flame3: '<g transform="translate(-4 10) scale(.66)"><path d="M24 6c1.4 7.2 11.2 12 11.2 22.8a11.2 11.2 0 0 1-22.4 0c0-5.2 2.6-9.2 5.6-11.8 0 3.8 1.8 6.4 4.6 7.6-1.2-6.6-.8-12.6 1-18.6z"/></g><g transform="translate(20 10) scale(.66)"><path d="M24 6c1.4 7.2 11.2 12 11.2 22.8a11.2 11.2 0 0 1-22.4 0c0-5.2 2.6-9.2 5.6-11.8 0 3.8 1.8 6.4 4.6 7.6-1.2-6.6-.8-12.6 1-18.6z"/></g><g transform="translate(6 0) scale(.75)"><path d="M24 6c1.4 7.2 11.2 12 11.2 22.8a11.2 11.2 0 0 1-22.4 0c0-5.2 2.6-9.2 5.6-11.8 0 3.8 1.8 6.4 4.6 7.6-1.2-6.6-.8-12.6 1-18.6z"/></g>',
+  book: '<path d="M24 13c-5-3.4-12-3.4-17-1.2v25c5-2.2 12-2.2 17 1.2 5-3.4 12-3.4 17-1.2v-25c-5-2.2-12-2.2-17 1.2z"/><path d="M24 13v25M11 17c3-.8 6-.6 9 .6M11 23c3-.8 6-.6 9 .6M28 17.6c3-1.2 6-1.4 9-.6M28 23.6c3-1.2 6-1.4 9-.6" class="thin"/>',
+  books: '<rect x="7" y="33" width="34" height="8" rx="2"/><rect x="11" y="24" width="29" height="8" rx="2"/><rect x="8" y="15" width="30" height="8" rx="2"/><rect x="13" y="6" width="24" height="8" rx="2"/><path d="M13 33v8M35 24v8M13 15v8M31 6v8" class="thin"/>',
+  loop: '<path d="M38.5 21A15 15 0 0 0 11 15M9.5 27A15 15 0 0 0 37 33"/><path d="M10 7v8.5h8.5M38 41v-8.5h-8.5"/>',
+  medal: '<path d="M15 4l9 15 9-15" class="thin"/><circle cx="24" cy="31" r="12"/><g transform="translate(15.6 22.6) scale(.35)"><path d="M24 5.2l5.8 12 13.2 1.8-9.6 9.2 2.4 13L24 35l-11.8 6.2 2.4-13L5 19l13.2-1.8z" class="solid"/></g>',
   trophy: '<path d="M14 7h20v11a10 10 0 0 1-20 0zM14 11H8v3.6a7.2 7.2 0 0 0 6.8 7.2M34 11h6v3.6a7.2 7.2 0 0 1-6.8 7.2M24 28v7M17 41h14M19 35h10"/>',
   ...ART,
 };
@@ -821,7 +844,7 @@ $('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $(
 $('reset-yes').addEventListener('click', () => {
   Object.assign(settings, {
     stars: C.LESSONS.map(() => 0), streak: { last: null, count: 0, rest: null }, goal: { day: null, done: 0 }, days: { count: 0, last: null },
-    restUsed: false, perfect: false, lessons: 0, cards: [], mistakes: [],
+    restUsed: false, perfect: false, lessons: 0, reviews: 0, flawlessRun: 0, cards: [], mistakes: [],
   });
   save();
   $('reset-ask').hidden = true;

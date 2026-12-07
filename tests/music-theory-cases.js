@@ -267,10 +267,30 @@ export function checkCourse(C, staff, theory) {
   check('Cards are won by what they say', [0], () => {
     const none = C.cardsWon({ stars: C.LESSONS.map(() => 0) });
     if (none.length) return `won at start: ${none}`;
-    const all = C.cardsWon({ stars: C.LESSONS.map(() => 2), streak: 7, restUsed: true, perfect: true, lessons: 40 });
+    const all = C.cardsWon({ stars: C.LESSONS.map(() => 3), streak: 30, restUsed: true, lessons: 50, reviews: 1, awards: C.AWARDS });
     if (all.length !== C.CARDS.length) return `all: ${all.length} of ${C.CARDS.length}`;
     const three = C.cardsWon({ stars: C.LESSONS.map(() => 0), streak: 3, lessons: 1 });
     if (three.join() !== 'first,streak3') return three.join();
+    if (!C.cardsWon({ perfect: true }).includes('perfect')) return 'the old Flawless flag is lost';
+    if (new Set(C.CARDS.map((c) => c.id)).size !== C.CARDS.length) return 'two cards with one id';
+  });
+  check('Lesson awards: no mistakes, 10 in a row, quick, 3 lessons with no mistakes', [0], () => {
+    const n = C.LESSON_LENGTH;
+    const a = (o) => C.lessonAwards(o).join();
+    if (a({ firstRight: n, total: n, bestRow: n, seconds: 300, flawlessRun: 1 }) !== 'perfect,combo10') return 'flawless lesson: ' + a({ firstRight: n, total: n, bestRow: n, seconds: 300, flawlessRun: 1 });
+    if (a({ firstRight: n - 1, total: n, bestRow: 9, seconds: 300 }) !== '') return 'a mistake, 9 in a row';
+    if (a({ firstRight: n - 1, total: n, bestRow: 9, seconds: 100 }) !== 'fast') return 'quick with 3 stars';
+    if (a({ firstRight: n - 3, total: n, bestRow: 5, seconds: 100 }) !== '') return 'quick without 3 stars';
+    if (!a({ firstRight: n, total: n, bestRow: n, seconds: 300, flawlessRun: 3 }).includes('hattrick')) return 'third flawless lesson';
+    if (a({ firstRight: n, total: n, bestRow: n, seconds: 300, flawlessRun: 4 }).includes('hattrick')) return 'fourth is not a new hat trick';
+    if (a({ firstRight: 6, total: 6, bestRow: 6, seconds: 30 }) !== '') return 'a short Review';
+    if (C.AWARDS.some((id) => !C.CARDS.find((c) => c.id === id))) return 'an award without a card';
+  });
+  check('"Could be next" is a card not won yet, the closest', [0], () => {
+    const stars = C.LESSONS.map(() => 0);
+    if (C.nextCard({ stars, streak: 2, lessons: 1 }, ['first']) !== 'streak3') return 'streak at 2 of 3: ' + C.nextCard({ stars, streak: 2, lessons: 1 }, ['first']);
+    if (C.nextCard({ stars, firstRight: 14, total: 15, lessons: 1 }, ['first']) !== 'perfect') return '14 of 15';
+    if (C.nextCard({}, C.CARDS.map((c) => c.id)) !== null) return 'all won';
   });
   check('Tapping a rhythm: steady taps pass at any speed, a wrong gap or a missing tap fails', [0], () => {
     const b = [1, 1, 2], at = (beat) => [0, beat, 2 * beat];

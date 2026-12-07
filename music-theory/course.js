@@ -46,7 +46,12 @@
  *                    (I–IV–V–I in C; each part from the chord's notes), never composed
  *   BAND_LENGTH      seconds the band plays
  *   CARDS            [{ id, art }] the holographic cards; cardsWon(state) -> the ids
- *                    won now. state: { stars, streak, restUsed, perfect, lessons }
+ *                    won now. state: { stars, streak, restUsed, perfect, lessons,
+ *                    reviews, awards }
+ *   AWARDS           the cards a lesson can earn again and again;
+ *                    lessonAwards({ firstRight, total, bestRow, seconds, flawlessRun })
+ *                    -> those this lesson earned; nextCard(state, owned) -> the
+ *                    closest card not won yet (or null)
  *   noteMistake(list, q) -> the list with q first (at most 30, no doubles);
  *   reviewRun(list, { random }) -> a run of the kept questions (null under REVIEW_MIN)
  *   REVIEW_MIN       5
@@ -498,21 +503,64 @@ export function bandEvents(band) {
 }
 
 // --- the holographic cards ---
+// Some are won once (a streak, a section); the lesson awards (AWARDS) can be earned
+// again in every lesson, and the end of a lesson shows them each time.
 export const CARDS = [
-  { id: 'first', art: 'note' }, { id: 'streak3', art: 'flame' }, { id: 'streak7', art: 'flame2' }, { id: 'perfect', art: 'star' },
-  { id: 'rest', art: 'moon' }, ...SECTIONS.map((s, si) => ({ id: `sec-${s.id}`, art: MUSICIANS[si], section: si })), { id: 'level1', art: 'trophy' },
+  { id: 'first', art: 'note' }, { id: 'perfect', art: 'star' }, { id: 'combo10', art: 'bolt' }, { id: 'fast', art: 'clock' },
+  { id: 'hattrick', art: 'stars3' }, { id: 'streak3', art: 'flame' }, { id: 'streak7', art: 'flame2' }, { id: 'streak30', art: 'flame3' },
+  { id: 'rest', art: 'moon' }, { id: 'lessons10', art: 'book' }, { id: 'lessons50', art: 'books' }, { id: 'review', art: 'loop' },
+  { id: 'gold', art: 'medal' },
+  ...SECTIONS.map((s, si) => ({ id: `sec-${s.id}`, art: MUSICIANS[si], section: si })), { id: 'level1', art: 'trophy' },
 ];
+export const AWARDS = ['perfect', 'combo10', 'fast', 'hattrick'];
+export const FAST_SECONDS = 120;
+export const HATTRICK = 3;
+// What one finished lesson earned: no mistakes (all 15 right at the first try), 10 right
+// in a row, all 15 in under 2 minutes with 3 stars, the 3rd lesson in a row with no mistakes.
+export function lessonAwards({ firstRight = 0, total = 0, bestRow = 0, seconds = Infinity, flawlessRun = 0 }) {
+  const full = total === LESSON_LENGTH;
+  const out = [];
+  if (full && firstRight === total) out.push('perfect');
+  if (bestRow >= 10) out.push('combo10');
+  if (full && seconds < FAST_SECONDS && starsForRun(firstRight, total) === 3) out.push('fast');
+  if (flawlessRun > 0 && flawlessRun % HATTRICK === 0) out.push('hattrick');
+  return out;
+}
+const goldCount = (stars) => stars.filter((s) => s === 3).length;
 export function cardsWon(state) {
-  const { stars = [], streak = 0, restUsed = false, perfect = false, lessons = 0 } = state;
-  const won = [];
-  if (lessons > 0 || stars.some((s) => s > 0)) won.push('first');
-  if (streak >= 3) won.push('streak3');
-  if (streak >= 7) won.push('streak7');
-  if (perfect) won.push('perfect');
-  if (restUsed) won.push('rest');
-  SECTIONS.forEach((s, si) => { if (sectionDone(stars, si)) won.push(`sec-${s.id}`); });
-  if (levelDone(stars)) won.push('level1');
-  return won;
+  const { stars = [], streak = 0, restUsed = false, perfect = false, lessons = 0, reviews = 0, awards = [] } = state;
+  const won = new Set(awards.filter((a) => AWARDS.includes(a)));
+  if (perfect) won.add('perfect');
+  if (lessons > 0 || stars.some((s) => s > 0)) won.add('first');
+  if (streak >= 3) won.add('streak3');
+  if (streak >= 7) won.add('streak7');
+  if (streak >= 30) won.add('streak30');
+  if (restUsed) won.add('rest');
+  if (lessons >= 10) won.add('lessons10');
+  if (lessons >= 50) won.add('lessons50');
+  if (reviews > 0) won.add('review');
+  if (goldCount(stars) >= 10) won.add('gold');
+  SECTIONS.forEach((s, si) => { if (sectionDone(stars, si)) won.add(`sec-${s.id}`); });
+  if (levelDone(stars)) won.add('level1');
+  return CARDS.map((c) => c.id).filter((id) => won.has(id));
+}
+// The card not won yet that is closest, to show as "Could be next". state as cardsWon,
+// plus the last lesson's firstRight, total, bestRow and flawlessRun; owned: ids already won.
+export function nextCard(state, owned) {
+  const { stars = [], streak = 0, lessons = 0, firstRight = 0, total = 0, bestRow = 0, flawlessRun = 0 } = state;
+  const near = {
+    perfect: total ? firstRight / total : 0, combo10: bestRow / 10, hattrick: flawlessRun / HATTRICK, fast: 0.3,
+    streak3: streak / 3, streak7: streak / 7, streak30: streak / 30, rest: 0.1,
+    lessons10: lessons / 10, lessons50: lessons / 50, review: 0.2, gold: goldCount(stars) / 10,
+    level1: stars.filter((s) => s > 0).length / stars.length,
+  };
+  SECTIONS.forEach((s, si) => {
+    const ls = LESSONS.map((l, i) => [l, i]).filter(([l]) => l.section === si);
+    near[`sec-${s.id}`] = ls.filter(([, i]) => stars[i] > 0).length / ls.length;
+  });
+  let best = null;
+  CARDS.forEach((c) => { if (!owned.includes(c.id) && (near[c.id] ?? 0) < 1 && (!best || (near[c.id] ?? 0) > near[best])) best = c.id; });
+  return best;
 }
 
 // --- Review: the questions missed, kept as they were asked ---
