@@ -7,26 +7,31 @@
   <link rel="stylesheet" href="../../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../../shared/ui/themes.css">
   <style>
-    /* Mock-up only: five ways to hang Choordination's Christmas lights, on the
-       real Christmas theme. Pick one; nothing here ships. */
+    /* Mock-up only (round 2): ways to hang Choordination's Christmas lights, on
+       the real Christmas theme. Like a real string: the loops are uneven, the
+       bulbs are not; every bulb is the same distance from the next along the
+       wire, the same size, colours in a fixed order, and no bulb ever sits on
+       another bulb or on the title. Pick one; nothing here ships. */
     body { margin: 0; background-color: var(--bg-page); background-image: var(--bg-image); color: var(--color-text); font-family: var(--font-main); padding: 24px 16px 48px; }
     .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 40px; }
     header h1 { font: var(--title-weight) var(--text-2xl)/1.2 var(--font-display); color: var(--color-title); margin: 0 0 6px; }
-    header p { margin: 0 0 14px; color: var(--color-text-inactive); max-width: 60ch; line-height: 1.5; }
+    header p { margin: 0 0 14px; color: var(--color-text-inactive); max-width: 62ch; line-height: 1.5; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
     .seg { display: inline-flex; border: 1px solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
-    .seg button { min-height: 44px; padding: 0 18px; border: 0; background: transparent; color: var(--color-text); font: 700 15px var(--font-main); cursor: pointer; }
+    .seg button, .again { min-height: 44px; padding: 0 18px; border: 0; background: transparent; color: var(--color-text); font: 700 15px var(--font-main); cursor: pointer; }
+    .again { border: 1px solid var(--border-panel); border-radius: var(--radius-control); }
     .seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
-    .seg button:focus-visible { outline: 2px solid var(--color-right); outline-offset: -4px; }
+    :is(.seg button, .again):focus-visible { outline: 2px solid var(--color-right); outline-offset: -4px; }
     section h2 { font: 700 var(--text-xl)/1.2 var(--font-display); color: var(--color-title); margin: 0 0 4px; }
     section p { margin: 0 0 12px; color: var(--color-text-inactive); line-height: 1.5; max-width: 70ch; }
-    .screen { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-panel);
-      background: radial-gradient(120% 90% at 50% 50%, #3a2619 0%, #1d120b 100%); box-shadow: inset 0 0 140px 30px rgba(29, 18, 11, 0.85); }
+    .screen { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-panel); background: #24160e; }
     body.phone .screen { aspect-ratio: 812 / 375; max-width: 812px; }
+    /* Where Choordination puts its title: 30 px in on a computer, 12 px on a phone. */
     .screen .title { position: absolute; top: 4.2%; left: 2.4%; font: 700 clamp(14px, 3.4vw, 43px)/1 var(--font-display); letter-spacing: 0.14em; color: var(--color-text); opacity: 0.92; z-index: 1; }
     body.phone .screen .title { top: 3.2%; font-size: clamp(11px, 2.8vw, 24px); letter-spacing: 0.12em; }
-    .screen .pads { position: absolute; inset: 22% 3% 6% 3%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2%; opacity: 0.55; }
-    .screen .pads i { border: 1px solid var(--border-panel); border-radius: 10px; background: var(--color-panel); }
-    .screen svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+    .screen .pads { position: absolute; inset: 22% 3% 6% 3%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2%; }
+    .screen .pads i { border: 1px solid #3d281a; border-radius: 10px; background: #2c1c12; }
+    .screen svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
     .tw { animation: tw var(--d, 2.4s) ease-in-out var(--o, 0s) infinite alternate; }
     @keyframes tw { from { opacity: 1; } to { opacity: var(--lo, 0.45); } }
     @media (prefers-reduced-motion: reduce) { .tw { animation: none; } }
@@ -35,132 +40,123 @@
 <body data-theme="christmas">
   <div class="wrap">
     <header>
-      <h1>Christmas lights: five ways to hang them</h1>
-      <p>Each one is drawn fresh, a little different every time, like lights hung by hand. Try both sizes: on a phone Choordination is turned sideways.</p>
-      <div class="seg" role="group" aria-label="Screen size">
-        <button type="button" data-size="computer" aria-pressed="true">Computer</button>
-        <button type="button" data-size="phone" aria-pressed="false">Phone</button>
+      <h1>Christmas lights, round 2</h1>
+      <p>Uneven loops, even bulbs: every bulb is the same distance from the next along the wire, all the same size, the colours in a fixed order, and no bulb sits on another one or on the title. Each loop is a little different every time you press Hang them again.</p>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Screen size">
+          <button type="button" data-size="computer" aria-pressed="true">Computer</button>
+          <button type="button" data-size="phone" aria-pressed="false">Phone</button>
+        </div>
+        <button type="button" class="again" id="again">Hang them again</button>
       </div>
-      <button type="button" id="again" class="seg" style="margin-left:8px;min-height:44px;padding:0 18px;background:transparent;color:var(--color-text);font:700 15px var(--font-main);cursor:pointer">Hang them again</button>
     </header>
 
-    <section><h2>A · Hung by hand</h2><p>One string, pinned at uneven points: some loops deep, some shallow, bulbs unevenly spaced and tilted every which way. The closest to now, but alive.</p><div class="screen" data-opt="hand"></div></section>
-    <section><h2>B · Swags</h2><p>The string runs tight along the top above the title, then falls into two or three big, deep loops across the rest of the screen, like a garland over a fireplace.</p><div class="screen" data-opt="swag"></div></section>
-    <section><h2>C · Two strings</h2><p>A small, dim string further back and a bigger, brighter one in front, crossing each other. Depth instead of one flat row.</p><div class="screen" data-opt="two"></div></section>
-    <section><h2>D · Warm fairy lights</h2><p>Many tiny warm-white and amber points on a thin wire, twinkling at random. Calmer and more elegant; no coloured bulbs.</p><div class="screen" data-opt="fairy"></div></section>
-    <section><h2>E · Corner curtain</h2><p>Strings hanging down from the top-right corner at different lengths, plus one loose string along the top. The middle stays clear for your hands.</p><div class="screen" data-opt="curtain"></div></section>
+    <section><h2>A · Hung by hand</h2><p>Tight along the top over the title, then pinned at uneven points: some loops deeper, some shallower. One string, coloured bulbs.</p><div class="screen" data-opt="hand"></div></section>
+    <section><h2>B · Hung lower</h2><p>The same, with fewer pins and deeper loops, so the string drops further into the picture.</p><div class="screen" data-opt="low"></div></section>
+    <section><h2>C · Swags</h2><p>Two or three big, deep, even-ish loops after the title, like a garland over a fireplace.</p><div class="screen" data-opt="swag"></div></section>
+    <section><h2>D · Warm fairy lights</h2><p>Small warm-white bulbs close together on a thin wire, uneven loops, gentle twinkle. No colours.</p><div class="screen" data-opt="fairy"></div></section>
+    <section><h2>E · Lower loops, warm and coloured</h2><p>Hung lower like B, with a softer palette: warm white, amber and red only.</p><div class="screen" data-opt="cosy"></div></section>
   </div>
 
 <script>
   const NS = 'http://www.w3.org/2000/svg';
   const COLOURS = ['#ff4a3d', '#ffb52e', '#4fdc6a', '#fff1c9', '#59b6ff'];
-  const WARM = ['#fff1c9', '#ffd98a', '#ffe7b8', '#ffc56b'];
+  const COSY = ['#ff4a3d', '#fff1c9', '#ffb52e', '#fff1c9'];
+  const WARM = ['#fff1c9', '#ffd98a'];
   let seed = Date.now() % 100000;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const between = (a, b) => a + rnd() * (b - a);
-  const pick = (list) => list[Math.floor(rnd() * list.length)];
   const el = (name, attrs, parent) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.appendChild(e); return e; };
 
-  // A wire through pinned points, sagging between them (sag in px below the straight line).
-  function wire(svg, pins, sags, { width = 2, colour = '#3f6544', opacity = 1 } = {}) {
+  // Everything one screen has drawn, to prove nothing overlaps.
+  let placed, titleBox;
+  const circlesOf = (x, y, deg, k) => {
+    const r = deg * Math.PI / 180, s = Math.sin(r), c = Math.cos(r);
+    // The bulb points along +y before turning; two circles cover its glass.
+    return [9, 16].map((d) => ({ x: x - s * d * k, y: y + c * d * k, r: 5 * k }));
+  };
+  const hits = (a, b) => a.some((p) => b.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < p.r + q.r + 1));
+  const onTitle = (cs) => cs.some((p) => p.x + p.r > titleBox.x0 && p.x - p.r < titleBox.x1 && p.y + p.r > titleBox.y0);
+
+  // A wire through pins, sagging between them (sag: px below the straight line at the middle).
+  function wire(svg, pins, sags, { width = 2, colour = '#3f6544' } = {}) {
     let d = `M ${pins[0][0]} ${pins[0][1]}`;
     for (let i = 1; i < pins.length; i++) {
       const [x0, y0] = pins[i - 1], [x1, y1] = pins[i];
       d += ` Q ${(x0 + x1) / 2} ${(y0 + y1) / 2 + 2 * sags[i - 1]} ${x1} ${y1}`;
     }
-    return el('path', { d, fill: 'none', stroke: colour, 'stroke-width': width, 'stroke-linecap': 'round', opacity }, svg);
+    return el('path', { d, fill: 'none', stroke: colour, 'stroke-width': width, 'stroke-linecap': 'round' }, svg);
   }
-  // Bulbs along a wire: spacing jitter, tilt, size, colours, glow.
-  function bulbs(svg, path, { every = 46, jitter = 0.3, tilt = 20, size = [0.85, 1.15], colours = COLOURS, kind = 'bulb', opacity = 1, blur = 0, lo = 0.45, start = 10 }) {
-    const g = el('g', { opacity }, svg);
-    if (blur) g.setAttribute('filter', `blur(${blur}px)`);
-    const L = path.getTotalLength();
-    for (let s = start + rnd() * every * 0.5; s < L; s += every * between(1 - jitter, 1 + jitter)) {
-      const p = path.getPointAtLength(s), q = path.getPointAtLength(Math.min(L, s + 1));
-      const slope = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
-      const c = pick(colours), k = between(size[0], size[1]);
-      const b = el('g', { transform: `translate(${p.x} ${p.y}) rotate(${slope * 0.35 + between(-tilt, tilt)}) scale(${k})`, class: 'tw',
-        style: `--d:${between(1.6, 3.4).toFixed(2)}s;--o:${(-between(0, 3)).toFixed(2)}s;--lo:${lo}` }, g);
+  // Bulbs every `every` px along the wire, exactly. Each stands out from the
+  // wire (at right angles, plus a small tilt), so neighbours fan apart.
+  function bulbs(svg, path, { every, k, colours = COLOURS, kind = 'bulb', lo = 0.45, tilt = 8 }) {
+    const L = path.getTotalLength(), g = el('g', {}, svg);
+    let n = 0;
+    for (let s = every / 2; s < L; s += every, n++) {
+      const p = path.getPointAtLength(s), a = path.getPointAtLength(Math.max(0, s - 1)), b = path.getPointAtLength(Math.min(L, s + 1));
+      const slope = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      const deg = slope + between(-tilt, tilt);
+      const c = colours[n % colours.length];
+      const cs = circlesOf(p.x, p.y, deg, k);
+      if (placed.some((o) => hits(o, cs)) || onTitle(cs)) window.__overlaps++;
+      placed.push(cs);
+      const bulb = el('g', { transform: `translate(${p.x} ${p.y}) rotate(${deg}) scale(${k})`, class: 'tw',
+        style: `--d:${between(1.8, 3.4).toFixed(2)}s;--o:${(-between(0, 3)).toFixed(2)}s;--lo:${lo}` }, g);
       if (kind === 'dot') {
-        el('circle', { cx: 0, cy: 1, r: 9, fill: `url(#glow-${c.slice(1)})` }, b);
-        el('circle', { cx: 0, cy: 1, r: 2.1, fill: c }, b);
+        el('circle', { cx: 0, cy: 7, r: 12, fill: `url(#glow-${c.slice(1)})` }, bulb);
+        el('rect', { x: -2, y: 0, width: 4, height: 3, rx: 1, fill: '#3a3226' }, bulb);
+        el('ellipse', { cx: 0, cy: 7, rx: 3, ry: 4.2, fill: c }, bulb);
       } else {
-        el('circle', { cx: 0, cy: 15, r: 20, fill: `url(#glow-${c.slice(1)})` }, b);
-        el('rect', { x: -3.5, y: -1, width: 7, height: 6, rx: 1.5, fill: '#2c4a30' }, b);
-        el('path', { d: 'M -4.5 5 C -7 11, -4.5 20, 0 22 C 4.5 20, 7 11, 4.5 5 Z', fill: c }, b);
-        el('path', { d: 'M -2 8 C -3 12, -2 16, -0.5 18', fill: 'none', stroke: '#fff', 'stroke-opacity': 0.45, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, b);
+        el('circle', { cx: 0, cy: 15, r: 20, fill: `url(#glow-${c.slice(1)})` }, bulb);
+        el('rect', { x: -3.5, y: -1, width: 7, height: 6, rx: 1.5, fill: '#2c4a30' }, bulb);
+        el('path', { d: 'M -4.5 5 C -7 11, -4.5 20, 0 22 C 4.5 20, 7 11, 4.5 5 Z', fill: c }, bulb);
+        el('path', { d: 'M -2 8 C -3 12, -2 16, -0.5 18', fill: 'none', stroke: '#fff', 'stroke-opacity': 0.45, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, bulb);
       }
     }
   }
   function defs(svg) {
     const d = el('defs', {}, svg);
-    for (const c of [...COLOURS, ...WARM]) {
+    for (const c of new Set([...COLOURS, ...COSY, ...WARM])) {
       const g = el('radialGradient', { id: `glow-${c.slice(1)}` }, d);
       el('stop', { offset: '0%', 'stop-color': c, 'stop-opacity': 0.75 }, g);
       el('stop', { offset: '35%', 'stop-color': c, 'stop-opacity': 0.25 }, g);
       el('stop', { offset: '100%', 'stop-color': c, 'stop-opacity': 0 }, g);
     }
   }
-  // Pins across the width at uneven gaps.
-  function pinsAcross(W, x0, x1, n, y = [-2, 6]) {
-    const pins = [[x0, between(...y)]];
-    for (let i = 1; i < n; i++) pins.push([x0 + (x1 - x0) * (i / n) + between(-0.3, 0.3) * (x1 - x0) / n, between(...y)]);
-    pins.push([x1, between(...y)]);
-    return pins;
+  // One string: tight along the top edge over the title, then `n` uneven loops
+  // to the far side (pins at uneven gaps, sags from `sag`).
+  function string(svg, W, k, { n, sag, every, colours, kind, wireW, wireC, lo }) {
+    const tEnd = titleBox.x1 + 16 * k;
+    const pins = [[-30, -4], [tEnd * 0.5, -4], [tEnd, -3]];
+    const sags = [1 * k, 1 * k];
+    const span = (W + 30 - tEnd) / n;
+    for (let i = 1; i <= n; i++) {
+      pins.push([i === n ? W + 30 : tEnd + span * i + between(-0.28, 0.28) * span, between(-4, 2)]);
+      sags.push(between(...sag) * k);
+    }
+    bulbs(svg, wire(svg, pins, sags, { width: wireW || 2 * k, colour: wireC }), { every: every * k, k, colours, kind, lo });
   }
 
   const OPTIONS = {
-    hand(svg, W, k) {
-      const pins = pinsAcross(W, -20, W + 20, Math.round(W / 190));
-      const path = wire(svg, pins, pins.slice(1).map(() => between(10, 30) * k));
-      bulbs(svg, path, { every: 46 * k, jitter: 0.35, tilt: 24, size: [0.75 * k, 1.15 * k] });
-    },
-    swag(svg, W, k) {
-      const tx = W * 0.48; // past the title
-      const top = wire(svg, [[-20, 3], [tx * 0.5, 6], [tx, 4]], [3, 3]);
-      bulbs(svg, top, { every: 60 * k, jitter: 0.25, tilt: 14, size: [0.7 * k, 0.9 * k] });
-      const n = W > 1000 ? 3 : 2;
-      const pins = pinsAcross(W, tx, W + 20, n, [0, 6]);
-      const path = wire(svg, pins, pins.slice(1).map(() => between(70, 95) * k));
-      bulbs(svg, path, { every: 40 * k, jitter: 0.25, tilt: 18, size: [0.85 * k, 1.1 * k] });
-    },
-    two(svg, W, k) {
-      const back = pinsAcross(W, -20, W + 20, Math.round(W / 150), [-2, 4]);
-      const bp = wire(svg, back, back.slice(1).map(() => between(8, 18) * k), { width: 1.4, opacity: 0.55 });
-      bulbs(svg, bp, { every: 34 * k, tilt: 18, size: [0.5 * k, 0.65 * k], opacity: 0.6, blur: 0.8, lo: 0.6 });
-      const front = pinsAcross(W, -20, W + 20, Math.round(W / 300), [-4, 2]);
-      const fp = wire(svg, front, front.slice(1).map(() => between(22, 34) * k));
-      bulbs(svg, fp, { every: 58 * k, jitter: 0.3, tilt: 22, size: [0.95 * k, 1.2 * k] });
-    },
-    fairy(svg, W, k) {
-      for (const [n, sag, y] of [[Math.round(W / 220), [10, 24], [-2, 4]], [Math.round(W / 300), [16, 34], [-4, 2]]]) {
-        const pins = pinsAcross(W, -20, W + 20, n, y);
-        const path = wire(svg, pins, pins.slice(1).map(() => between(...sag) * k), { width: 1, colour: '#4a3a2a', opacity: 0.9 });
-        bulbs(svg, path, { every: 20 * k, jitter: 0.45, tilt: 0, size: [0.8 * k, 1.25 * k], colours: WARM, kind: 'dot', lo: 0.25, start: 4 });
-      }
-    },
-    curtain(svg, W, k) {
-      const H = svg.viewBox.baseVal.height;
-      const top = pinsAcross(W, -20, W + 20, Math.round(W / 260), [-2, 4]);
-      const tp = wire(svg, top, top.slice(1).map(() => between(8, 20) * k));
-      bulbs(svg, tp, { every: 56 * k, jitter: 0.3, tilt: 20, size: [0.7 * k, 0.95 * k] });
-      const x0 = W * 0.66;
-      for (let x = W - 14 * k; x > x0; x -= between(26, 40) * k) {
-        const t = (x - x0) / (W - x0); // longer toward the corner
-        const len = H * (0.12 + 0.42 * t * t) * between(0.75, 1.15);
-        const path = wire(svg, [[x, -2], [x + between(-6, 6), len]], [between(-3, 3)], { width: 1.4 });
-        bulbs(svg, path, { every: 34 * k, jitter: 0.2, tilt: 12, size: [0.7 * k, 0.95 * k], start: 18 * k });
-      }
-    },
+    hand: (svg, W, k) => string(svg, W, k, { n: Math.round(W / 220), sag: [12, 30], every: 40 }),
+    low: (svg, W, k) => string(svg, W, k, { n: Math.max(2, Math.round(W / 340)), sag: [34, 58], every: 40 }),
+    swag: (svg, W, k) => string(svg, W, k, { n: W > 1000 ? 3 : 2, sag: [70, 88], every: 38 }),
+    fairy: (svg, W, k) => string(svg, W, k, { n: Math.round(W / 200), sag: [14, 36], every: 22, colours: WARM, kind: 'dot', wireW: 1, wireC: '#4a3a2a', lo: 0.3 }),
+    cosy: (svg, W, k) => string(svg, W, k, { n: Math.max(2, Math.round(W / 300)), sag: [30, 52], every: 40, colours: COSY }),
   };
 
   function draw() {
     const phone = document.body.classList.contains('phone');
-    const W = phone ? 812 : 1280, H = phone ? 375 : 720, k = phone ? 0.72 : 1;
+    const W = phone ? 812 : 1280, H = phone ? 375 : 720, k = phone ? 0.6 : 1;
+    window.__overlaps = 0;
     document.querySelectorAll('.screen').forEach((screen) => {
       screen.innerHTML = '<div class="title">CHOORDINATION</div><div class="pads">' + '<i></i>'.repeat(8) + '</div>';
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMin meet', 'aria-hidden': 'true' }, screen);
       defs(svg);
+      // The title's box in the drawing's own units.
+      const sr = screen.getBoundingClientRect(), tr = screen.querySelector('.title').getBoundingClientRect(), f = W / sr.width;
+      titleBox = { x0: (tr.left - sr.left) * f - 4, x1: (tr.right - sr.left) * f + 4, y0: (tr.top - sr.top) * f - 2 };
+      placed = [];
       OPTIONS[screen.dataset.opt](svg, W, k);
     });
   }
@@ -170,7 +166,7 @@
     draw();
   }));
   document.getElementById('again').addEventListener('click', draw);
-  draw();
+  document.fonts.ready.then(draw);
 </script>
 </body>
 </html>
