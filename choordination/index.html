@@ -101,8 +101,19 @@
     body.mobile-mode #xmas-lights i::before { top: -6px; height: 7px; }
     body.mobile-mode #xmas-lights i::after { top: 0; width: 7px; height: 11px; background: linear-gradient(#2c4a30 0 3px, var(--bulb) 3px);
       box-shadow: 0 2px 5px 1px var(--bulb), 0 3px 12px 3px color-mix(in srgb, var(--bulb) 55%, transparent); }
+    /* Readable on the walnut: red text is lifted toward cream, and the gold
+       chord-kind pad takes dark text. The pads start under the string. */
+    body[data-theme="christmas"] #sustain-latch:not(.latched) { color: color-mix(in srgb, var(--color-left) 45%, var(--color-text)); border-color: color-mix(in srgb, var(--color-left) 70%, var(--color-text)); }
+    body[data-theme="christmas"] .pad-mod.selected { color: var(--bg-page); }
+    body[data-theme="christmas"] #touch-ui { padding-top: calc(30px + var(--frame-top)); }
+    body[data-theme="christmas"].mobile-mode #touch-ui { padding-top: calc(16px + var(--frame-top)); }
+    /* Each chord sends a flare along the string from the middle out: the bulbs
+       swell from their sockets and settle back into the twinkle. */
+    #xmas-lights.flare i::after { animation: xmas-flare 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--fd, 0s) both; }
+    @keyframes xmas-flare { 0% { opacity: 1; transform: scale(1); } 25% { opacity: 1; transform: scale(1.4); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes xmas-twinkle { from { opacity: 1; } to { opacity: 0.5; } }
-    @media (prefers-reduced-motion: reduce) { #xmas-lights i::after { animation: none; } }
+    #xmas-lights i::after { transform-origin: 50% 0; }
+    @media (prefers-reduced-motion: reduce) { #xmas-lights i::after, #xmas-lights.flare i::after { animation: none; } }
     .season-note { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--color-right); }
 
     #scanlines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--crt-scanline); pointer-events: none; z-index: 5; }
@@ -836,6 +847,21 @@
     const lights = $("xmas-lights");
     for (let i = 0; i < 48; i++) lights.append(document.createElement('i'));
   }
+  // Christmas: each chord flares the string of lights, from the middle of the
+  // screen out (none with reduced motion: the CSS keeps them still).
+  const xmasLights = $("xmas-lights");
+  let xmasFlareTimer = 0;
+  function flareLights() {
+    if (document.body.dataset.theme !== 'christmas') return;
+    const bulbs = xmasLights.children, w = bulbs[0]?.offsetWidth || 52;
+    const middle = xmasLights.clientWidth / w / 2;
+    for (let i = 0; i < bulbs.length; i++) bulbs[i].style.setProperty('--fd', `${Math.round(Math.abs(i + 0.5 - middle) * 28)}ms`);
+    xmasLights.classList.remove('flare');
+    void xmasLights.offsetWidth; // restart the flare when chords come quickly
+    xmasLights.classList.add('flare');
+    clearTimeout(xmasFlareTimer);
+    xmasFlareTimer = setTimeout(() => xmasLights.classList.remove('flare'), 700 + middle * 28 + 50);
+  }
   const instrumentSelector = $("instrument-selector");
   const modeSelector = $("mode-selector");
   const leftShape = $("left-shape");
@@ -1412,6 +1438,7 @@
     liveNotes = liveNotes.concat(info.freqs);
     currentlyPlayingKeys = info.freqs;
     setChordDisplay(info);
+    flareLights();
     lastActivityTime = Date.now();
   }
 
