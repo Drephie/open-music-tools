@@ -101,10 +101,11 @@
     body.mobile-mode #xmas-lights i::before { top: -6px; height: 7px; }
     body.mobile-mode #xmas-lights i::after { top: 0; width: 7px; height: 11px; background: linear-gradient(#2c4a30 0 3px, var(--bulb) 3px);
       box-shadow: 0 2px 5px 1px var(--bulb), 0 3px 12px 3px color-mix(in srgb, var(--bulb) 55%, transparent); }
-    /* Readable on the walnut: red text is lifted toward cream, and the gold
-       chord-kind pad takes dark text. The pads start under the string. */
-    body[data-theme="christmas"] #sustain-latch:not(.latched) { color: color-mix(in srgb, var(--color-left) 45%, var(--color-text)); border-color: color-mix(in srgb, var(--color-left) 70%, var(--color-text)); }
-    body[data-theme="christmas"] .pad-mod.selected { color: var(--bg-page); }
+    /* Dark themes with a deep red accent (Christmas, Rouge): red text is lifted
+       toward the text colour, and the pale chord-kind pad takes dark text.
+       Christmas's pads start under its string of lights. */
+    body:is([data-theme="christmas"], [data-theme="rouge"]) #sustain-latch:not(.latched) { color: color-mix(in srgb, var(--color-left) 45%, var(--color-text)); border-color: color-mix(in srgb, var(--color-left) 70%, var(--color-text)); }
+    body:is([data-theme="christmas"], [data-theme="rouge"]) .pad-mod.selected { color: var(--bg-page); }
     body[data-theme="christmas"] #touch-ui { padding-top: calc(30px + var(--frame-top)); }
     body[data-theme="christmas"].mobile-mode #touch-ui { padding-top: calc(16px + var(--frame-top)); }
     /* Each chord sends a flare along the string from the middle out: the bulbs
