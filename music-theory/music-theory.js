@@ -1,0 +1,893 @@
+/* music-theory/music-theory.js: the Music Theory course (spec: specs/music-theory.md).
+ * The lessons and questions come from ./course.js, the staff from
+ * shared/ui/staff.js and the piano from shared/sound.js; this file is the
+ * screen: the course path, the band's stage, Learn cards, questions (buttons,
+ * an on-screen keyboard, tapping a rhythm), the end of a lesson, the cards and
+ * the certificate, settings, windows and keyboard shortcuts.
+ * Checking aid: the address #try=<kind>&clef=<clef> opens a run of one kind of
+ * question (course.js KINDS) that saves nothing.
+ */
+import { startAudio, createRack } from '../shared/sound.js';
+import { midiToFreq, spellOnLetter } from '../shared/theory.js';
+import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
+import { HUB_STRINGS } from '../shared/ui/strings.js';
+import { setupCustomSelects } from '../shared/ui/select.js';
+import { createModalManager } from '../shared/ui/modal.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
+import { staffSvg } from '../shared/ui/staff.js';
+import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
+import { registerHubWorker } from '../shared/offline.js';
+import { THEORY_STRINGS } from './strings.js';
+import * as C from './course.js';
+
+const $ = (id) => document.getElementById(id);
+const SETTINGS_KEY = 'music-theory.settings.v1';
+const SECTION_LETTER = (si) => String.fromCharCode(65 + si);
+
+// On iPhone, play even when the silent switch is on (Safari 16.4+; ignored elsewhere).
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+
+// --- SETTINGS (in this browser only: progress and choices; never people's work) ---
+function readSettings() {
+  const s = loadSettings(SETTINGS_KEY);
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const int = (v, lo, hi, def) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : def; };
+  const day = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+  const st = obj(s.stars), streak = obj(s.streak), goal = obj(s.goal), days = obj(s.days);
+  const cardIds = C.CARDS.map((c) => c.id);
+  return {
+    stars: C.LESSONS.map((l) => int(st[l.id], 0, 3, 0)),
+    streak: { last: day(streak.last), count: int(streak.count, 0, 99999, 0), rest: day(streak.rest) },
+    goal: { day: day(goal.day), done: int(goal.done, 0, 999, 0) },
+    goalSize: C.GOALS.includes(s.goalSize) ? s.goalSize : 1,
+    days: { count: int(days.count, 0, 99999, 0), last: day(days.last) },
+    restUsed: s.restUsed === true,
+    perfect: s.perfect === true,
+    lessons: int(s.lessons, 0, 999999, 0),
+    cards: (Array.isArray(s.cards) ? s.cards : []).filter((c) => cardIds.includes(c)),
+    mistakes: (Array.isArray(s.mistakes) ? s.mistakes : []).filter(C.validQuestion).slice(0, 30),
+    sound: s.sound !== false,
+    solfege: typeof s.solfege === 'boolean' ? s.solfege : null,   // null: follows the language
+  };
+}
+const settings = readSettings();
+// Theme and language are one choice for the whole hub.
+Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
+const save = () => saveSettings(SETTINGS_KEY, {
+  ...settings, theme: undefined, lang: undefined,
+  stars: Object.fromEntries(C.LESSONS.map((l, i) => [l.id, settings.stars[i]]).filter(([, v]) => v)),
+});
+const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
+const today = () => C.dayKey(new Date());
+
+const i18n = createI18n({
+  strings: mergeStrings(HUB_STRINGS, THEORY_STRINGS),
+  getLang: () => settings.lang,
+  vars: { patreon: PATREON_URL, instagram: DESIGNER_URL, repo: REPO_URL },
+});
+const { t, tf } = i18n;
+const icon = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const starsHtml = (n) => [0, 1, 2].map((i) => icon('star', i < n ? 'star on' : 'star')).join('');
+
+// Note names in the chosen names (letters or Do Re Mi), spelled on their letter.
+const nameOf = (n) => spellOnLetter(n.l, ((C.midiOf(n) % 12) + 12) % 12, solfege());
+const noteHtml = (n) => `<span class="nn">${accidentalHtml(nameOf(n))}</span>`;
+const noteText = (n) => prettyName(nameOf(n));
+const varsHtml = (vars = {}) => Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, v && typeof v === 'object' && 'l' in v ? noteHtml(v) : v && v.t ? t(v.t) : v]));
+
+// --- SOUND ---
+let rack = null, rackLoading = null, extras = null, soundEnd = 0, endTimer = null, pending = null;
+const loadingEl = $('loading');
+function loadRack() {
+  if (!rackLoading) {
+    rackLoading = createRack()
+      .then((r) => { rack = r; loadingEl.hidden = true; })
+      .catch(() => { rackLoading = null; loadingEl.textContent = t('loadFailed'); loadingEl.hidden = false; });
+  }
+  return rackLoading;
+}
+// Browsers allow sound only after a tap (for a finger: its lift), a click or a key.
+const unlockAudio = () => { if (window.Tone && Tone.context.state !== 'running') startAudio(); };
+['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, true));
+
+// Sounds the rack hasn't got: the count-in click, and the band's drums and bass (Tone synths, no files).
+function getExtras() {
+  if (extras) return extras;
+  const out = new Tone.Volume(-8).toDestination();
+  const click = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.06, sustain: 0 } }).connect(out);
+  click.volume.value = -10;
+  const kick = new Tone.MembraneSynth({ pitchDecay: 0.05, octaves: 6, envelope: { attack: 0.001, decay: 0.35, sustain: 0 } }).connect(out);
+  const snareNoise = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.16, sustain: 0 } });
+  const snareFilter = new Tone.Filter(1800, 'highpass').connect(out);
+  snareNoise.connect(snareFilter);
+  snareNoise.volume.value = -10;
+  const hatFilter = new Tone.Filter(7000, 'highpass').connect(out);
+  const hat = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.035, sustain: 0 } }).connect(hatFilter);
+  hat.volume.value = -16;
+  const bass = new Tone.MonoSynth({
+    oscillator: { type: 'sawtooth' }, filter: { type: 'lowpass', rolloff: -24, Q: 1 },
+    envelope: { attack: 0.005, decay: 0.25, sustain: 0.55, release: 0.08 },
+    filterEnvelope: { attack: 0.004, decay: 0.18, sustain: 0.35, release: 0.1, baseFrequency: 110, octaves: 2.6 },
+  }).connect(out);
+  bass.volume.value = -6;
+  const safe = (fn) => (time, vel) => { try { fn(time, vel); } catch { /* two hits at once */ } };
+  extras = {
+    click: safe((time) => click.triggerAttackRelease('C5', 0.05, time, 0.8)),
+    kick: safe((time, v) => kick.triggerAttackRelease('C1', 0.3, time, v)),
+    snare: safe((time, v) => snareNoise.triggerAttackRelease(0.15, time, v)),
+    hat: safe((time, v) => hat.triggerAttackRelease(0.03, time, v)),
+    bass: (freqs, dur, time, v) => { try { bass.triggerAttackRelease(freqs[0], dur, time, v); } catch { /* overlap */ } },
+  };
+  return extras;
+}
+
+function stopSound() {
+  pending = null;
+  Tone.Transport.cancel(0);
+  Tone.Draw.cancel(0);
+  if (rack) Object.values(rack.instruments).forEach((i) => { try { i.releaseAll(Tone.now()); } catch { /* not playing */ } });
+  clearTimeout(endTimer);
+  soundEnd = 0;
+  hearBtn.classList.remove('playing');
+  bandPlaying = false;
+  renderBandButton();
+  document.querySelectorAll('.musician.hit').forEach((m) => m.classList.remove('hit'));
+}
+// events: [{ notes: [midi], at, dur, click?, part?, vel? }]; onEvent(e) is drawn in time with the sound.
+function playEvents(events, { onEvent = null, onEnd = null } = {}) {
+  unlockAudio();
+  if (!window.Tone) return;
+  if (!rack) {
+    pending = events;
+    loadingEl.textContent = t('loading');
+    loadingEl.hidden = false;
+    loadRack().then(() => { if (rack && pending === events) playEvents(events, { onEvent, onEnd }); });
+    return;
+  }
+  stopSound();
+  const x = getExtras(), ins = rack.instruments;
+  const PARTS = { piano: ins.piano, voice: ins.dreamy, guitar: ins.harp };
+  if (Tone.Transport.state !== 'started') Tone.Transport.start();
+  const start = Tone.Transport.seconds + 0.1;
+  let length = 0;
+  for (const e of events) {
+    length = Math.max(length, e.at + e.dur);
+    Tone.Transport.schedule((time) => {
+      if (e.click) x.click(time);
+      else if (e.part === 'drums') x[e.notes[0]](time, e.vel);
+      else if (e.part === 'bass') x.bass(e.notes.map(midiToFreq), e.dur, time, e.vel);
+      else (PARTS[e.part] || ins.piano).triggerAttackRelease(e.notes.map(midiToFreq), e.dur, time, e.vel ?? 0.8);
+      if (onEvent) Tone.Draw.schedule(() => onEvent(e), time);
+    }, start + e.at);
+  }
+  soundEnd = Tone.now() + 0.1 + length;
+  endTimer = setTimeout(() => { hearBtn.classList.remove('playing'); if (onEnd) onEnd(); }, (0.1 + length) * 1000);
+}
+const isPlaying = () => window.Tone && Tone.now() < soundEnd;
+// One note at once (keyboard taps): not through the Transport, so it never cuts a question short.
+function playNow(midi) {
+  unlockAudio();
+  if (!rack) { loadRack(); return; }
+  rack.instruments.piano.triggerAttackRelease(midiToFreq(midi), 0.8, Tone.immediate(), 0.8);
+}
+
+// Answers make music: each right answer plays the next note of the scale; eight in a row end on a chord.
+const SCALE = [72, 74, 76, 77, 79, 81, 83, 84];
+function answerMusic(ok, combo) {
+  if (!settings.sound || !rack) return;
+  const now = Tone.now() + 0.03, harp = rack.instruments.harp;
+  if (ok) {
+    harp.triggerAttackRelease(midiToFreq(SCALE[(combo - 1) % 8]), 0.5, now, 0.32);
+    if (combo % 8 === 0) harp.triggerAttackRelease([72, 76, 79, 84].map(midiToFreq), 1.2, now + 0.18, 0.22);
+  } else {
+    rack.instruments.epiano.triggerAttackRelease(midiToFreq(45), 0.25, now, 0.22);
+  }
+}
+
+// --- DRAWING: staves, the keyboard, a sign ---
+function keyboardEl(view, { onPress = null, labels = false } = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'keys';
+  const whites = [], blacks = [];
+  for (let m = view.lo; m <= view.hi; m++) ([1, 3, 6, 8, 10].includes(m % 12) ? blacks : whites).push(m);
+  const W = whites.length;
+  const btn = (m, black) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = black ? 'key black' : 'key white';
+    b.dataset.midi = m;
+    const pc = m % 12, letter = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][pc];
+    const name = spellOnLetter(letter, pc, solfege());
+    b.setAttribute('aria-label', prettyName(name));
+    if (labels && !black) b.innerHTML = `<span class="key-name">${accidentalHtml(name)}</span>`;
+    if ((view.marks || []).includes(m)) b.classList.add('mark');
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (onPress) onPress(m, b); else playNow(m); });
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (onPress) onPress(m, b); else playNow(m); } });
+    return b;
+  };
+  whites.forEach((m) => wrap.appendChild(btn(m, false)));
+  blacks.forEach((m) => {
+    const b = btn(m, true);
+    const left = whites.filter((w) => w < m).length;
+    b.style.left = `${(left / W) * 100 - (0.3 / W) * 100}%`;
+    b.style.width = `${(0.6 / W) * 100}%`;
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+function staffBox(staff, label = '') {
+  const d = document.createElement('div');
+  d.className = `staff-box clef-${staff.clef}`;
+  d.innerHTML = staffSvg({ ...staff, label });
+  return d;
+}
+// A view: what a question or a Learn card shows above its answers.
+function renderView(el, view, opts = {}) {
+  el.innerHTML = '';
+  el.hidden = !view;
+  el.className = `view${view ? ' view-' + view.type : ''}`;
+  if (!view) return null;
+  let keys = null;
+  if (view.type === 'staff') el.appendChild(staffBox(view.staff));
+  if (view.type === 'sign') el.appendChild(staffBox({ clef: 'treble', notes: [{ letter: 6, octave: 4, acc: view.acc, dur: 'w', cls: 'hl' }] }));
+  if (view.type === 'both') el.appendChild(staffBox(view.staff));
+  if (view.type === 'keys' || view.type === 'both') {
+    keys = keyboardEl(view.type === 'both' ? view.keys : view, opts);
+    el.appendChild(keys);
+  }
+  return keys;
+}
+function labelHtml(label) {
+  if (label.t) return `<span class="ans-word">${t(label.t)}</span>`;
+  if (label.note) return `<span class="ans-note">${noteHtml(label.note)}</span>`;
+  if (label.num) return `<span class="ans-num">${label.num}</span>`;
+  if (label.staff) return `<span class="ans-staff">${staffSvg(label.staff)}</span>`;
+  return '';
+}
+const labelText = (label) => (label.t ? t(label.t) : label.note ? noteText(label.note) : label.num || '');
+
+// --- SCREENS ---
+const screens = { course: $('course'), learn: $('learn'), quiz: $('quiz'), done: $('done'), cards: $('cards') };
+function showScreen(name) {
+  Object.entries(screens).forEach(([k, el]) => { el.hidden = k !== name; });
+  document.body.dataset.screen = name;
+  window.scrollTo(0, 0);
+}
+let session = null;
+function goHome() {
+  stopSound();
+  session = null;
+  showScreen('course');
+  renderCourse();
+}
+
+// --- THE COURSE: the bar, the stage and the path ---
+const pathEl = $('course-path'), hearBtn = $('hear-btn');
+let scrollToNext = true;
+function renderCourse() {
+  const d = today(), streak = C.streakNow(settings.streak, d), done = C.goalToday(settings.goal, d);
+  showDays({ streak: $('streak'), num: $('streak-num'), goal: $('goal'), ticks: $('goal-ticks'), text: $('goal-text') },
+    { count: streak, cold: settings.streak.last !== d, done, size: settings.goalSize }, { t, tf });
+  // A streak that broke: a welcome, never a zero.
+  if (!streak && settings.streak.last) $('streak-num').textContent = t('welcomeBack');
+  $('review-btn').hidden = settings.mistakes.length < C.REVIEW_MIN;
+  $('review-text').textContent = tf('reviewN', { n: settings.mistakes.length });
+  $('level-head').textContent = `${tf('levelN', { n: 1 })} · ${t('lvl_l1')}`;
+  renderStage();
+
+  const stars = settings.stars, next = C.nextLessonIn(stars);
+  pathEl.innerHTML = pathHtml({
+    lessons: C.LESSONS, sectionCount: C.SECTIONS.length, stars, next, starsHtml,
+    names: {
+      t, tf,
+      section: (si) => t('s_' + C.SECTIONS[si].id),
+      unit: (si, ui) => t('u_' + C.SECTIONS[si].units[ui].id),
+      lyric: (l) => t('type_' + l.type),
+      label: (l) => lessonName(l),
+    },
+  });
+  const nextBtn = $('course-next');
+  nextBtn.hidden = C.levelDone(stars) && next === C.LESSONS.length - 1 && stars[next] > 0;
+  if (!nextBtn.hidden) {
+    nextBtn.innerHTML = `<span class="next-go">${icon('play')}${t(stars.some((s) => s) ? 'continue' : 'start')}</span><span class="next-what">${lessonName(C.LESSONS[next], ' · ')}</span>`;
+  }
+  if (scrollToNext && !screens.course.hidden && stars.some((s) => s)) {
+    scrollToNext = false;
+    const el = pathEl.querySelector('.note.next');
+    requestAnimationFrame(() => requestAnimationFrame(() => el?.scrollIntoView({ block: 'center' })));
+  }
+}
+function lessonName(l, sep = ': ') {
+  const sec = C.SECTIONS[l.section];
+  return l.type === 'check' ? `${t('checkpoint')}${sep}${t('s_' + sec.id)}` : `${t('u_' + sec.units[l.unit].id)}${sep}${t('type_' + l.type)}`;
+}
+pathEl.addEventListener('click', (e) => {
+  const b = e.target.closest('.note');
+  if (!b) return;
+  const i = Number(b.dataset.i);
+  if (!C.lessonOpenIn(settings.stars, i)) { pop(b, 'shake'); return; }
+  openLesson(i);
+});
+$('course-next').addEventListener('click', () => openLesson(C.nextLessonIn(settings.stars)));
+$('review-btn').addEventListener('click', startReview);
+$('cards-btn').addEventListener('click', showCards);
+
+// The band: one musician for each finished section.
+const ART = {
+  piano: '<rect x="6" y="16" width="36" height="16" rx="3"/><path d="M12 32v10M36 32v10M11 22v10M16 22v10M21 22v10M27 22v10M32 22v10M37 22v10" class="thin"/><rect x="13.5" y="22" width="3" height="5" class="solid"/><rect x="18.5" y="22" width="3" height="5" class="solid"/><rect x="29.5" y="22" width="3" height="5" class="solid"/><rect x="34.5" y="22" width="3" height="5" class="solid"/>',
+  voice: '<rect x="18" y="5" width="12" height="20" rx="6"/><path d="M13 20a11 11 0 0 0 22 0M24 31v11M17 42h14"/><path d="M18 12h12M18 17h12" class="thin"/>',
+  drums: '<ellipse cx="24" cy="24" rx="15" ry="5"/><path d="M9 24v12c0 2.8 6.7 5 15 5s15-2.2 15-5V24"/><path d="M9 30l30 8M39 30L9 38" class="thin"/><path d="M14 6l9 15M36 8l-9 13"/>',
+  bass: '<path d="M29 4l5 5-9 11"/><path d="M25 20c-4-3-10-2-12 3-1.5 3.4 1 5.6-1.3 8.6-2.4 3.2-.6 8.6 4.3 9.4 4.3.7 6.7-2.6 8.7-5.1 2.4-3 5.4-1.2 7.4-4.6 2.6-4.6-1.5-9.6-7.1-11.3z"/><path d="M18 31l4 4M30 6l3 3" class="thin"/>',
+  guitar: '<path d="M33 4l6 6-11 11"/><path d="M27 21c-3-3-8-3-10.5.6-1.6 2.3-.4 4.4-2.5 6.3-3 2.7-3.4 7.4-.3 10.5 3.1 3.1 7.8 2.7 10.5-.3 1.9-2.1 4-.9 6.3-2.5 3.6-2.5 3.6-7.5.6-10.5z"/><circle cx="21.5" cy="29" r="3" class="thin"/><path d="M14 36l5-5" class="thin"/>',
+};
+const artSvg = (id) => `<svg viewBox="0 0 48 48" class="art art-${id}" aria-hidden="true">${ART[id] || ''}</svg>`;
+let bandPlaying = false;
+function renderStage() {
+  const band = C.bandOf(settings.stars);
+  $('stage').setAttribute('aria-label', tf('bandAria', { n: band.length }));
+  $('band').innerHTML = C.MUSICIANS.map((m) => `<div class="musician${band.includes(m) ? ' joined' : ''}" data-m="${m}">${artSvg(m)}<span class="m-name">${band.includes(m) ? t('m_' + m) : ''}</span></div>`).join('');
+  const missing = C.SECTIONS.findIndex((_, si) => !C.sectionDone(settings.stars, si));
+  $('band-note').textContent = !band.length ? t('bandEmpty') : missing < 0 ? t('bandFull') : tf('bandNext', { s: SECTION_LETTER(missing) });
+  $('band-play').hidden = !band.length;
+  renderBandButton();
+}
+function renderBandButton() {
+  const b = $('band-play');
+  b.querySelector('use').setAttribute('href', bandPlaying ? '#i-stop' : '#i-play');
+  $('band-play-text').textContent = t(bandPlaying ? 'stopBand' : 'playBand');
+}
+$('band-play').addEventListener('click', () => {
+  if (bandPlaying) { stopSound(); return; }
+  const band = C.bandOf(settings.stars);
+  if (!band.length) return;
+  const hit = (e) => {
+    const m = document.querySelector(`.musician[data-m="${e.part}"]`);
+    if (!m) return;
+    m.classList.remove('hit');
+    void m.offsetWidth;
+    m.classList.add('hit');
+  };
+  playEvents(C.bandEvents(band), { onEvent: hit, onEnd: () => { bandPlaying = false; renderBandButton(); } });
+  bandPlaying = !!rack;
+  renderBandButton();
+});
+
+// --- LEARN CARDS ---
+function openLesson(i) {
+  if (i === null || i === undefined || i >= C.LESSONS.length) return goHome();
+  const l = C.LESSONS[i];
+  if (l.type === 'meet') {
+    stopSound();
+    session = { kind: 'learn', lesson: i };
+    showScreen('learn');
+    renderLearn();
+    return;
+  }
+  startLesson(i);
+}
+function renderLearn() {
+  const l = C.LESSONS[session.lesson], sec = C.SECTIONS[l.section], unit = sec.units[l.unit];
+  $('learn-kicker').innerHTML = `<span class="sec-mark" aria-hidden="true">${SECTION_LETTER(l.section)}</span>${t('s_' + sec.id)}`;
+  $('learn-title').textContent = t('u_' + unit.id);
+  $('learn-text').textContent = t('u_' + unit.id + '_t');
+  renderView($('learn-view'), unit.learn.view, { labels: !!unit.learn.view?.labels });
+  $('learn-demos').innerHTML = '';
+  unit.learn.demos.forEach((d) => {
+    const b = document.createElement('button');
+    b.className = 'btn demo-btn';
+    b.innerHTML = `${icon('play')}<span>${labelHtml(d.label)}</span>`;
+    b.addEventListener('click', () => playEvents(d.sound));
+    $('learn-demos').appendChild(b);
+  });
+}
+$('learn-go').addEventListener('click', () => startLesson(session.lesson));
+$('learn-back').addEventListener('click', goHome);
+
+// --- A LESSON ---
+function startLesson(i) {
+  stopSound();
+  const l = C.LESSONS[i];
+  session = { kind: 'lesson', lesson: i, run: C.createRun(l.pools), combo: 0, right: 0, before: snapshot() };
+  showScreen('quiz');
+  nextQuestion();
+}
+function startReview() {
+  const run = C.reviewRun(settings.mistakes);
+  if (!run) return;
+  stopSound();
+  session = { kind: 'review', run, combo: 0, right: 0, before: snapshot() };
+  showScreen('quiz');
+  nextQuestion();
+}
+// What the band and the cards were before the lesson, to show what is new after it.
+const snapshot = () => ({ band: C.bandOf(settings.stars), cards: settings.cards.slice() });
+
+function nextQuestion() {
+  const q = session.run.next();
+  if (!q) { finishLesson(); return; }
+  Object.assign(session, { q, answered: false, taps: [], keys: null });
+  renderQuiz();
+  if (q.auto && q.sound) setTimeout(() => { if (session && session.q === q) playQuestion(); }, 350);
+}
+function playQuestion() {
+  const q = session.q;
+  if (!q.sound) return;
+  hearBtn.classList.add('playing');
+  playEvents(q.sound);
+}
+const answersEl = $('answers'), viewEl = $('view'), fbMain = $('fb-main'), fbDetail = $('fb-detail'), nextBtn = $('next-btn');
+function renderQuiz() {
+  const s = session, q = s.q, run = s.run;
+  const n = Math.min(run.asked, run.total);
+  $('bar-fill').style.width = `${(s.right / run.total) * 100}%`;
+  $('bar-text').textContent = `${n} / ${run.total}`;
+  $('progress').setAttribute('aria-label', tf('progressAria', { n, g: run.total }));
+  $('prompt').innerHTML = `<span>${tf(q.prompt.key, varsHtml(q.prompt.vars))}</span>`;
+  hearBtn.hidden = !q.sound;
+  const keysInput = q.input === 'keys';
+  s.keys = renderView(viewEl, q.view, keysInput ? { onPress: pressKey } : {});
+  answersEl.innerHTML = '';
+  answersEl.className = `answers input-${q.input}`;
+  if (q.input === 'choice') {
+    const staffAnswers = q.choices.some((c) => c.label.staff);
+    answersEl.style.setProperty('--cols', staffAnswers ? Math.min(q.choices.length, 4) : q.choices.length === 3 ? 3 : 2);
+    q.choices.forEach((c, k) => {
+      const b = document.createElement('button');
+      b.className = 'answer' + (c.label.staff ? ' with-staff' : '');
+      b.dataset.id = c.id;
+      b.innerHTML = `<span class="answer-key computer-only" aria-hidden="true">${k + 1}</span>${labelHtml(c.label)}`;
+      if (c.label.staff) b.setAttribute('aria-label', String(k + 1));
+      b.addEventListener('click', () => answer(c.id));
+      answersEl.appendChild(b);
+    });
+  } else if (q.input === 'tap') {
+    answersEl.innerHTML = `<button class="tap-pad" id="tap-pad"><span class="tap-word">${t('tapPad')}</span><span class="tap-dots" id="tap-dots">${q.answer.map(() => '<i></i>').join('')}</span></button>`
+      + `<p class="tap-hint"><span id="tap-count">${t('tapHint')}</span> <button class="link-btn" id="tap-restart">${t('tapRestart')}</button></p>`;
+    $('tap-pad').addEventListener('pointerdown', (e) => { e.preventDefault(); tap(); });
+    $('tap-pad').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tap(); } });
+    $('tap-restart').addEventListener('click', () => { session.taps = []; renderTaps(); });
+  }
+  fbMain.textContent = '';
+  fbMain.className = 'fb-main';
+  fbDetail.textContent = '';
+  nextBtn.hidden = true;
+}
+function pressKey(m, el) {
+  const s = session;
+  playNow(m);
+  if (!s || s.answered) return;
+  const ok = C.isRight(s.q, m);
+  el.classList.add(ok ? 'good' : 'bad');
+  if (!ok) {
+    const right = s.q.answer.midi !== undefined ? s.q.answer.midi : null;
+    s.keys.querySelectorAll('.key').forEach((k) => {
+      const km = Number(k.dataset.midi);
+      if (right !== null ? km === right : km % 12 === s.q.answer.pc) k.classList.add('right');
+    });
+  }
+  settle(ok);
+}
+function tap() {
+  const s = session;
+  if (!s || s.answered || s.q.input !== 'tap') return;
+  s.taps.push(performance.now() / 1000);
+  const pad = $('tap-pad');
+  pad.classList.remove('pulse');
+  void pad.offsetWidth;
+  pad.classList.add('pulse');
+  if (window.Tone && Tone.context.state === 'running') getExtras().click(Tone.immediate());
+  renderTaps();
+  if (s.taps.length >= s.q.answer.length) settle(C.isRight(s.q, s.taps));
+}
+function renderTaps() {
+  const s = session;
+  [...$('tap-dots').children].forEach((d, i) => d.classList.toggle('on', i < s.taps.length));
+  $('tap-count').textContent = s.taps.length ? tf('tapsN', { n: s.taps.length, g: s.q.answer.length }) : t('tapHint');
+}
+function answer(id) {
+  const s = session;
+  if (!s || s.answered) return;
+  const ok = C.isRight(s.q, id);
+  [...answersEl.children].forEach((b) => {
+    b.classList.add('after');
+    if (String(b.dataset.id) === String(s.q.answer)) b.classList.add('good');
+    else if (String(b.dataset.id) === String(id)) b.classList.add('bad');
+  });
+  settle(ok);
+}
+// After any answer: the run, the mistakes, the music, the words.
+function settle(ok) {
+  const s = session, q = s.q;
+  s.answered = true;
+  s.run.answer(q, ok);
+  if (ok) { s.right++; s.combo++; } else s.combo = 0;
+  if (s.kind === 'try') { /* saves nothing */ } else if (!ok && q.first && s.kind === 'lesson') settings.mistakes = C.noteMistake(settings.mistakes, q);
+  if (ok && q.first && s.kind === 'review') settings.mistakes = C.forgetMistake(settings.mistakes, q);
+  if (!ok || s.kind === 'review') save();
+  answerMusic(ok, s.combo);
+  if (q.after) setTimeout(() => { if (session === s && s.q === q) playEvents(q.after); }, ok ? 280 : 450);
+  $('bar-fill').style.width = `${(s.right / s.run.total) * 100}%`;
+  fbMain.className = 'fb-main ' + (ok ? 'good' : 'bad');
+  const combo = ok && [3, 5, 8, 10, 15].includes(s.combo) ? ` <span class="combo">${tf('combo', { n: s.combo })}</span>` : '';
+  fbMain.innerHTML = `${icon(ok ? 'check' : 'cross', 'fb-icon')}<span>${t(ok ? 'right' : 'wrong')}</span>${combo}`;
+  fbDetail.innerHTML = ok ? '' : wrongDetail(q);
+  if (ok) pop(fbMain, 'pop');
+  viewEl.querySelectorAll('.st-note').forEach((n) => n.classList.add(ok ? 'is-good' : 'is-bad'));
+  nextBtn.hidden = false;
+  nextBtn.focus({ preventScroll: true });
+}
+function wrongDetail(q) {
+  if (q.input === 'tap') return t('tapWrong');
+  if (q.input === 'keys') {
+    const n = q.prompt.vars?.note || (q.view?.staff?.notes?.[0] && { l: q.view.staff.notes[0].letter, o: q.view.staff.notes[0].octave, a: q.view.staff.notes[0].acc });
+    return n ? tf('theAnswer', { x: noteHtml(n) }) : '';
+  }
+  const c = q.choices.find((x) => String(x.id) === String(q.answer));
+  if (!c || c.label.staff) return '';
+  return tf('theAnswer', { x: `<strong>${c.label.note ? noteHtml(c.label.note) : labelText(c.label)}</strong>` });
+}
+nextBtn.addEventListener('click', () => nextQuestion());
+hearBtn.addEventListener('click', playQuestion);
+$('back-btn').addEventListener('click', goHome);
+
+// --- THE END OF A LESSON ---
+function countDay() {
+  const d = today(), old = settings.streak;
+  settings.streak = C.recordDay(old, d);
+  if (settings.streak.rest === d && old.rest !== d) settings.restUsed = true;
+  if (settings.days.last !== d) settings.days = { count: settings.days.count + 1, last: d };
+  settings.goal = C.addToGoal(settings.goal, d);
+  settings.lessons++;
+}
+function finishLesson() {
+  const s = session, d = today();
+  if (s.kind === 'try') { goHome(); return; }
+  const firstRight = s.run.firstRight, total = s.run.total, got = C.starsForRun(firstRight, total);
+  let saved = true, skipped = false, type = 'review';
+  if (s.kind === 'lesson') {
+    const i = s.lesson, l = C.LESSONS[i];
+    type = l.type;
+    if (l.type === 'check' && !C.sectionDone(settings.stars, l.section)) {
+      if (firstRight >= C.CHECK_PASS) { settings.stars = C.checkpointSkip(settings.stars, i, got); skipped = true; } else saved = false;
+    } else settings.stars[i] = Math.max(settings.stars[i], got);
+    if (firstRight === total && total === C.LESSON_LENGTH) settings.perfect = true;
+  }
+  if (saved) countDay();
+  const won = C.cardsWon({ stars: settings.stars, streak: C.streakNow(settings.streak, d), restUsed: settings.restUsed, perfect: settings.perfect, lessons: settings.lessons });
+  const newCards = won.filter((c) => !s.before.cards.includes(c));
+  settings.cards = [...new Set([...settings.cards, ...won])];
+  const newBand = C.bandOf(settings.stars).filter((m) => !s.before.band.includes(m));
+  save();
+  scrollToNext = true;
+  const level = s.kind === 'lesson' && C.levelDone(settings.stars) && newCards.includes('level1');
+  s.result = { stars: got, firstRight, total, saved, skipped, type, newCards, newBand, level,
+    next: s.kind === 'lesson' ? C.nextLessonIn(settings.stars) : null, streak: C.streakNow(settings.streak, d), goal: C.goalToday(settings.goal, d) };
+  stopSound();
+  showScreen('done');
+  renderDone();
+  const big = level || newBand.length || type === 'mix' || type === 'check';
+  burst(big ? 44 : 24);
+  if (settings.sound && saved && rack) {
+    const now = Tone.now() + 0.1;
+    [72, 76, 79, 84].forEach((m, k) => rack.instruments.harp.triggerAttackRelease(midiToFreq(m), 0.9, now + k * 0.09, 0.25));
+  }
+}
+function renderDone() {
+  const s = session, r = s.result;
+  const starsEl = $('done-stars');
+  starsEl.hidden = !r.saved;
+  starsEl.innerHTML = starsHtml(r.stars);
+  starsEl.setAttribute('aria-label', tf('nodeStars', { name: t('lessonDone'), s: r.stars }));
+  $('done-title').textContent = r.level ? tf('levelDone', { n: 1 }) : s.kind === 'review' ? t('reviewDone') : !r.saved ? t('checkNotYet') : r.skipped ? t('skipDone')
+    : r.type === 'check' ? t('sectionDone') : r.type === 'mix' ? t('unitDone') : t('lessonDone');
+  $('done-text').textContent = !r.saved ? tf('checkNeed', { r: r.firstRight, n: r.total }) : tf('firstTry', { r: r.firstRight, n: r.total });
+  $('done-streak').innerHTML = `${icon('flame', 'flame')}<span>${tf('dayN', { n: r.streak })}</span>`;
+  $('done-goal').innerHTML = `<span class="goal-ticks" aria-hidden="true">${goalTicks(r.goal, settings.goalSize)}</span><span>${r.goal >= settings.goalSize ? t('goalReached') : tf('goalOf', { n: r.goal, g: settings.goalSize })}</span>`;
+  $('done-stats').hidden = !r.saved;
+  // What was won: a musician, new cards, in one row with one line of words above it.
+  const words = [];
+  if (r.newBand.length) words.push(`<strong>${t('newMusician')}</strong>`);
+  if (r.newCards.length) words.push(`<strong>${r.newCards.length > 1 ? tf('newCardsN', { n: r.newCards.length }) : t('newCard')}</strong>`);
+  const gifts = [
+    ...r.newBand.map((m) => `<div class="gift gift-musician"><div class="musician joined hit">${artSvg(m)}<span class="m-name">${t('m_' + m)}</span></div></div>`),
+    ...r.newCards.map((id) => `<button class="gift gift-card" data-card="${id}" aria-label="${tf('cardAria', { name: cardName(C.CARDS.find((c) => c.id === id)), text: cardText(C.CARDS.find((c) => c.id === id)) })}">${cardHtml(C.CARDS.find((c) => c.id === id), true, true)}</button>`),
+  ];
+  $('done-gifts').innerHTML = gifts.length ? `<p class="gift-words">${words.join(' · ')}</p><div class="gift-row">${gifts.join('')}</div>` : '';
+  $('done-gifts').querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => openCard(b.dataset.card, b)));
+  const main = $('done-main');
+  const more = s.kind === 'review' ? settings.mistakes.length >= C.REVIEW_MIN : r.next !== null && !(C.levelDone(settings.stars) && settings.stars[r.next]);
+  main.hidden = !more;
+  main.textContent = t(s.kind === 'review' ? 'reviewMore' : 'continue');
+  $('done-again').hidden = s.kind === 'review';
+}
+$('done-main').addEventListener('click', () => {
+  if (session.kind === 'review') startReview(); else openLesson(session.result.next);
+});
+$('done-again').addEventListener('click', () => startLesson(session.lesson));
+$('done-back').addEventListener('click', goHome);
+
+// Sparkles in the theme's colours.
+function burst(count = 22) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = $('burst');
+  box.innerHTML = '';
+  const colors = ['var(--color-star)', 'var(--color-left)', 'var(--color-right)'];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + Math.random() * 0.3, d = 70 + Math.random() * (count > 30 ? 170 : 100);
+    const sp = document.createElement('span');
+    sp.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+    sp.style.setProperty('--dy', `${Math.sin(a) * d}px`);
+    sp.style.setProperty('--c', colors[i % 3]);
+    sp.style.setProperty('--r', `${Math.round(Math.random() * 360)}deg`);
+    sp.className = i % 2 ? 'bit' : '';
+    sp.style.animationDelay = `${Math.random() * 0.15}s`;
+    box.appendChild(sp);
+  }
+  setTimeout(() => { box.innerHTML = ''; }, 1600);
+}
+function pop(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+// --- THE CARDS ---
+const CARD_ART = {
+  note: '<path d="M30 8v22.5a6 6 0 1 1-3-5.2V8l12 4v6l-9-3"/>',
+  flame: '<path d="M24 6c1.4 7.2 11.2 12 11.2 22.8a11.2 11.2 0 0 1-22.4 0c0-5.2 2.6-9.2 5.6-11.8 0 3.8 1.8 6.4 4.6 7.6-1.2-6.6-.8-12.6 1-18.6z"/>',
+  flame2: '<path d="M18 10c1 5.4 8.4 9 8.4 17.1a8.4 8.4 0 0 1-16.8 0c0-3.9 2-6.9 4.2-8.9 0 2.9 1.4 4.8 3.5 5.7-.9-4.9-.6-9.4.7-13.9z"/><path d="M32 14c1 5.4 8.4 9 8.4 17.1a8.4 8.4 0 0 1-16.8 0c0-3.9 2-6.9 4.2-8.9 0 2.9 1.4 4.8 3.5 5.7-.9-4.9-.6-9.4.7-13.9z"/>',
+  star: '<path d="M24 5.2l5.8 12 13.2 1.8-9.6 9.2 2.4 13L24 35l-11.8 6.2 2.4-13L5 19l13.2-1.8z"/>',
+  moon: '<path d="M30 7a17 17 0 1 0 11 29.5A14 14 0 0 1 30 7z"/><path d="M33 15h6l-6 7h6" class="thin"/>',
+  trophy: '<path d="M14 7h20v11a10 10 0 0 1-20 0zM14 11H8v3.6a7.2 7.2 0 0 0 6.8 7.2M34 11h6v3.6a7.2 7.2 0 0 1-6.8 7.2M24 28v7M17 41h14M19 35h10"/>',
+  ...ART,
+};
+function cardName(card) {
+  if (card.section !== undefined) return t('m_' + C.MUSICIANS[card.section]);
+  return t('card_' + card.id);
+}
+function cardText(card) {
+  if (card.section !== undefined) return tf('card_sec', { s: SECTION_LETTER(card.section) });
+  return t('card_' + card.id + '_t');
+}
+function cardHtml(card, won, small = false) {
+  return `<div class="holo${won ? '' : ' locked'}${small ? ' small' : ''}" data-art="${card.art}">`
+    + `<div class="holo-in"><svg viewBox="0 0 48 48" class="card-art" aria-hidden="true">${CARD_ART[card.art] || ''}</svg>`
+    + `<span class="card-name">${won ? cardName(card) : '?'}</span><span class="card-text">${cardText(card)}</span></div></div>`;
+}
+function showCards() {
+  stopSound();
+  session = { kind: 'cards' };
+  showScreen('cards');
+  renderCards();
+}
+function renderCards() {
+  const won = settings.cards;
+  $('cards-count').innerHTML = `${tf('cardsCount', { n: won.length, g: C.CARDS.length })} · ${settings.days.count === 1 ? t('daysTotal1') : tf('daysTotal', { n: settings.days.count })}`;
+  $('card-grid').innerHTML = C.CARDS.map((c) => {
+    const w = won.includes(c.id);
+    return `<button class="card-btn" data-card="${c.id}" aria-label="${w ? tf('cardAria', { name: cardName(c), text: cardText(c) }) : tf('cardAria', { name: t('cardLocked'), text: cardText(c) })}"${w ? '' : ' aria-disabled="true"'}>${cardHtml(c, w)}</button>`;
+  }).join('');
+  $('cert').hidden = !C.levelDone(settings.stars);
+  $('cert-head').textContent = tf('certHead', { n: 1 });
+}
+$('card-grid').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-card]');
+  if (!b) return;
+  if (!settings.cards.includes(b.dataset.card)) { pop(b, 'shake'); return; }
+  openCard(b.dataset.card, b);
+});
+$('cards-back').addEventListener('click', goHome);
+// One card, big. Drag (or move the mouse over it) to tilt it: the shine follows.
+const cardModal = $('card-modal'), cardBig = $('card-big');
+function openCard(id, opener) {
+  const card = C.CARDS.find((c) => c.id === id);
+  cardBig.outerHTML = cardHtml(card, true).replace('class="holo', 'id="card-big" class="holo big');
+  const el = $('card-big');
+  el.querySelector('.card-name').id = 'card-big-name';
+  tiltable(el);
+  modals.open(cardModal, opener);
+}
+function tiltable(el) {
+  const move = (e) => {
+    const r = el.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    el.style.setProperty('--mx', `${x * 100}%`);
+    el.style.setProperty('--my', `${y * 100}%`);
+    el.style.setProperty('--rx', `${(0.5 - y) * 22}deg`);
+    el.style.setProperty('--ry', `${(x - 0.5) * 26}deg`);
+  };
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); move(e); });
+  el.addEventListener('pointerleave', () => { ['--rx', '--ry'].forEach((p) => el.style.setProperty(p, '0deg')); });
+}
+cardModal.querySelector('.card-close').addEventListener('click', () => modals.hideAll());
+
+// The certificate: a picture made on the device, with a name that is never saved.
+async function makeCertificate() {
+  const cs = getComputedStyle(document.body);
+  const v = (name, def) => cs.getPropertyValue(name).trim() || def;
+  const bg = v('--bg-page', '#111'), text = v('--color-text', '#fff'), title = v('--color-title', text), left = v('--color-left', '#fff'), right = v('--color-right', '#8ad4ff'), star = v('--color-star', '#ffd60a');
+  const font = cs.fontFamily, display = v('--font-display', font);
+  const W = 1600, H = 1130;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const grad = g.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, left); grad.addColorStop(1, right);
+  g.strokeStyle = grad; g.lineWidth = 14;
+  g.beginPath(); g.roundRect(40, 40, W - 80, H - 80, 36); g.stroke();
+  g.lineWidth = 3; g.beginPath(); g.roundRect(68, 68, W - 136, H - 136, 24); g.stroke();
+  g.textAlign = 'center';
+  g.fillStyle = title;
+  g.font = `800 64px ${display}`;
+  g.fillText(tf('certHead', { n: 1 }), W / 2, 210);
+  // A staff with the notes of the scale, coloured for the picture.
+  const svg = staffSvg({ clef: 'treble', notes: [0, 1, 2, 3, 4, 5, 6].map((l) => ({ letter: l, octave: 4 })).concat([{ letter: 0, octave: 5, dur: 'w' }]), bar: true, gap: 10 })
+    .replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" color="${text}" `).replace(/currentColor/g, text);
+  const img = new Image();
+  await new Promise((res) => { img.onload = res; img.onerror = res; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+  if (img.width) { const w = 760, h = w * img.height / img.width; g.drawImage(img, (W - w) / 2, 250, w, h); }
+  const name = $('cert-name').value.trim().slice(0, 40);
+  g.fillStyle = text;
+  g.font = `700 96px ${display}`;
+  g.fillText(name || '♪', W / 2, 610);
+  g.fillStyle = grad; g.fillRect(W / 2 - 300, 640, 600, 4);
+  g.fillStyle = text;
+  g.font = `500 44px ${font}`;
+  g.fillText(tf('certFinished', { n: 1, level: t('lvl_l1') }), W / 2, 730);
+  g.font = `500 32px ${font}`;
+  g.fillText(new Date().toLocaleDateString(settings.lang, { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 790);
+  g.fillStyle = star;
+  g.font = `700 34px ${font}`;
+  g.fillText(t('certCourse'), W / 2, 950);
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+  if (!blob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'music-theory-level-1.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('cert-btn').addEventListener('click', makeCertificate);
+
+// --- SETTINGS, ABOUT AND PATREON WINDOWS ---
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
+const modals = createModalManager({
+  modals: [settingsModal, aboutModal, supportModal, cardModal],
+  escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
+  onHidden: () => { $('reset-ask').hidden = true; },
+});
+closeOnBackdrop(modals);
+document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => isPlaying() || ['quiz', 'learn'].includes(document.body.dataset.screen) });
+$('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
+$('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+
+const themeSelect = $('theme-select'), langSelect = $('lang-select');
+themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
+langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
+themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); save(); saveLook({ theme: settings.theme }); });
+langSelect.addEventListener('change', () => { settings.lang = langSelect.value; save(); saveLook({ lang: settings.lang }); applyLanguage(); });
+watchLook((look) => {
+  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); setupCustomSelects(); }
+  if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
+});
+
+function renderSettings() {
+  [...$('names-seg').children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.names === 'solfege') === solfege())));
+  const goalSeg = $('goal-seg');
+  if (!goalSeg.children.length) {
+    C.GOALS.forEach((g) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = g;
+      b.dataset.goal = g;
+      b.addEventListener('click', () => { settings.goalSize = g; save(); renderSettings(); renderCourse(); });
+      goalSeg.appendChild(b);
+    });
+  }
+  [...goalSeg.children].forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.goal) === settings.goalSize)));
+  [...$('sound-seg').children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.on === '1') === settings.sound)));
+}
+[...$('names-seg').children].forEach((b) => b.addEventListener('click', () => {
+  settings.solfege = b.dataset.names === 'solfege';
+  save();
+  renderSettings();
+  refreshScreen();
+}));
+[...$('sound-seg').children].forEach((b) => b.addEventListener('click', () => {
+  settings.sound = b.dataset.on === '1';
+  save();
+  renderSettings();
+  if (settings.sound) { unlockAudio(); loadRack().then(() => answerMusic(true, 1)); }
+}));
+$('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-done').hidden = true; $('reset-no').focus(); });
+$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').focus(); });
+$('reset-yes').addEventListener('click', () => {
+  Object.assign(settings, {
+    stars: C.LESSONS.map(() => 0), streak: { last: null, count: 0, rest: null }, goal: { day: null, done: 0 }, days: { count: 0, last: null },
+    restUsed: false, perfect: false, lessons: 0, cards: [], mistakes: [],
+  });
+  save();
+  $('reset-ask').hidden = true;
+  $('reset-done').hidden = false;
+  $('reset-btn').focus();
+  if (document.body.dataset.screen === 'course' || document.body.dataset.screen === 'cards') goHome();
+});
+
+// What is on screen, drawn again in the new language or note names.
+function refreshScreen() {
+  const screen = document.body.dataset.screen;
+  if (screen === 'course') renderCourse();
+  if (screen === 'learn' && session) renderLearn();
+  if (screen === 'quiz' && session && !session.answered) renderQuiz();
+  if (screen === 'done' && session) renderDone();
+  if (screen === 'cards') renderCards();
+}
+function applyLanguage() {
+  i18n.apply();
+  renderSettings();
+  renderBandButton();
+  refreshScreen();
+  if (!loadingEl.hidden) loadingEl.textContent = t(rackLoading ? 'loading' : 'loadFailed');
+  setupCustomSelects();
+}
+
+// --- KEYBOARD: 1–4 answer, Enter next, Space hear (or tap), letters play the keyboard, Escape back ---
+const KEY_NOTES = { a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66, g: 67, y: 68, h: 69, u: 70, j: 71 };
+let spaceHandled = false;
+document.addEventListener('keydown', (e) => {
+  if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  const el = document.activeElement;
+  if (el && el.closest && (el.closest('.custom-select') || el.tagName === 'INPUT')) return;
+  const screen = document.body.dataset.screen;
+  if (e.key === 'Escape' && screen !== 'course') { e.preventDefault(); goHome(); return; }
+  if (screen === 'learn' && e.key === 'Enter' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); $('learn-go').click(); return; }
+  if (screen === 'done' && e.key === 'Enter' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); ($('done-main').hidden ? $('done-back') : $('done-main')).click(); return; }
+  if (screen !== 'quiz' || !session || !session.q) return;
+  const q = session.q;
+  if (e.key === ' ') {
+    e.preventDefault();
+    spaceHandled = true;
+    if (e.repeat) return;
+    if (q.input === 'tap' && !session.answered) tap(); else playQuestion();
+    return;
+  }
+  if (e.key === 'Enter') {
+    const onButton = el && el.tagName === 'BUTTON' && !(el.classList.contains('answer') && session.answered) && el.id !== 'tap-pad';
+    if (!onButton && session.answered) { e.preventDefault(); nextQuestion(); }
+    return;
+  }
+  if (e.repeat) return;
+  const n = Number(e.key);
+  if (q.input === 'choice' && n >= 1 && n <= q.choices.length) { e.preventDefault(); answer(q.choices[n - 1].id); return; }
+  const midi = KEY_NOTES[e.key.toLowerCase()];
+  if (midi !== undefined && session.keys) {
+    const k = session.keys.querySelector(`.key[data-midi="${midi}"]`);
+    if (k) { e.preventDefault(); pop(k, 'pressed'); if (q.input === 'keys') pressKey(midi, k); else playNow(midi); }
+  }
+});
+document.addEventListener('keyup', (e) => {
+  if (e.key === ' ' && spaceHandled) { e.preventDefault(); spaceHandled = false; }
+});
+
+// --- START ---
+applyTheme(settings.theme);
+themeSelect.value = settings.theme;
+langSelect.value = settings.lang;
+applyLanguage();
+showScreen('course');
+renderCourse();
+const tryIt = new URLSearchParams(location.hash.slice(1));
+if (C.KINDS.includes(tryIt.get('try'))) {
+  session = { kind: 'try', run: C.createRun([{ w: 1, kind: tryIt.get('try'), opts: { clef: tryIt.get('clef') || undefined, easy: tryIt.has('easy') } }]), combo: 0, right: 0 };
+  showScreen('quiz');
+  nextQuestion();
+}
+// The piano starts loading once Tone.js is there, so the first sound is ready.
+window.addEventListener('load', () => { if (window.Tone) loadRack(); });
+registerHubWorker('../');

@@ -1,0 +1,499 @@
+/* music-theory/course.js: the Music Theory course (spec: specs/music-theory.md).
+ * Pure functions: no DOM, no Tone, no storage (tested by tests/music-theory.html
+ * and tests/tools/run-music-theory-test.js with JavaScriptCore).
+ *
+ * Notes are { l: letter 0..6 (C D E F G A B), o: octave (C4 = middle C), a:
+ * '' | '#' | 'b' }. midiOf(note) -> MIDI (C4 = 60).
+ *
+ *   LEVELS           [{ id, sections }]: Level 1 only so far
+ *   SECTIONS         [{ id, units: [{ id, kinds, learn }] }]: 5 sections, 2
+ *                    units each. kinds: [[kind, options]] the unit's questions;
+ *                    learn: the Learn card { view?, demos: [{ label, sound }] }
+ *                    (its title and text are strings 'u_<id>' and 'u_<id>_t')
+ *   LESSONS          every lesson in path order: { id, index, section, unit,
+ *                    type: 'meet' | 'practise' | 'mix' | 'check', pools }
+ *                    pools: [{ w, kind, opts }] (what its questions are made of)
+ *   LESSON_LENGTH    15 questions; CHECK_PASS 14 first tries skip a section
+ *   KINDS            the kinds of question (makers below)
+ *   makeQuestion(kind, opts, random) -> a question (plain data, JSON-safe, so a
+ *     missed one can be kept for Review):
+ *     { kind, prompt: { key, vars }, view, sound, auto, input, choices, answer, after }
+ *     prompt   a string key and its values (a value { l, a } is a note name,
+ *              { t: key } a word)
+ *     view     what is shown: { type: 'staff', staff: staffSvg options } |
+ *              { type: 'keys', lo, hi, marks: [midi] } | { type: 'sign', acc } |
+ *              { type: 'both', staff, keys } (a staff over a keyboard)
+ *     sound    [{ notes: [midi], at, dur }] (Hear); auto: played at the start
+ *     input    'choice' (buttons: choices [{ id, label }], label { t } | { note }
+ *              | { num } | { staff }), 'keys' (tap the keyboard: answer
+ *              { pc } any octave, or { midi }), 'tap' (tap a rhythm: answer
+ *              the lengths in beats)
+ *     after    sound played once answered (the note that was shown)
+ *   isRight(q, entered)   entered: a choice id, a MIDI number (keys) or the tap
+ *                         times in seconds (tap)
+ *   rhythmOk(beats, taps) true when the taps' gaps follow the lengths (generous:
+ *                         35% or a quarter of a beat)
+ *   createRun(pools, { random, length })  one lesson being played: run.next()
+ *     -> the next question or null when done; run.answer(q, ok); run.firstRight,
+ *     run.asked (first tries), run.total; a wrong question comes back at the end
+ *     until it is right; never two of the same kind in a row when avoidable
+ *   starsForRun(firstRight, total)  3 (14–15 of 15), 2 (10–13), 1 (less)
+ *   lessonOpenIn, nextLessonIn, checkpointSkip   the path (shared/ui/course-path.js)
+ *   sectionDone(stars, si), levelDone(stars)
+ *   MUSICIANS        ['piano', 'voice', 'drums', 'bass', 'guitar']: one joins the
+ *                    band when each section is done; bandOf(stars) -> those joined
+ *   bandEvents(band) -> [{ part, notes, at, dur, vel }] four bars made by rule
+ *                    (I–IV–V–I in C; each part from the chord's notes), never composed
+ *   BAND_LENGTH      seconds the band plays
+ *   CARDS            [{ id, art }] the holographic cards; cardsWon(state) -> the ids
+ *                    won now. state: { stars, streak, restUsed, perfect, lessons }
+ *   noteMistake(list, q) -> the list with q first (at most 30, no doubles);
+ *   reviewRun(list, { random }) -> a run of the kept questions (null under REVIEW_MIN)
+ *   REVIEW_MIN       5
+ *   GOALS, dayKey, recordDay, streakNow, addToGoal, goalToday (shared/streak.js)
+ */
+import { lessonOpenIn as pathOpen, nextLessonIn as pathNext, skipSection } from '../shared/ui/course-path.js';
+
+export const LESSON_LENGTH = 15;
+export const CHECK_PASS = 14;
+export const REVIEW_MIN = 5;
+
+const WHITE_PC = [0, 2, 4, 5, 7, 9, 11];
+const ACC = { '': 0, '#': 1, b: -1 };
+export const midiOf = (n) => 12 * (n.o + 1) + WHITE_PC[n.l] + (ACC[n.a || ''] || 0);
+export const pcOf = (n) => ((midiOf(n) % 12) + 12) % 12;
+const N = (l, o, a = '') => ({ l, o, a });
+const range = (lo, hi) => { const out = []; for (let d = lo; d <= hi; d++) out.push(N(d % 7, Math.floor(d / 7))); return out; };
+const dia = (n) => n.o * 7 + n.l;
+const same = (a, b) => a.l === b.l && a.o === b.o && (a.a || '') === (b.a || '');
+
+// Notes by staff (diatonic numbers: C4 = 28).
+const TREBLE_IN = range(30, 38);   // E4 (bottom line) .. F5 (top line)
+const TREBLE_ALL = range(28, 39);  // middle C .. G5
+const BASS_IN = range(18, 26);     // G2 .. A3
+const BASS_ALL = range(17, 28);    // F2 .. middle C
+const GRAND_ALL = range(17, 39);
+const BLACK = [N(0, 4, '#'), N(1, 4, '#'), N(3, 4, '#'), N(4, 4, '#'), N(5, 4, '#')];
+const flatOf = (n) => N((n.l + 1) % 7, n.l === 6 ? n.o + 1 : n.o, 'b');   // C# -> Db
+const KEYS_LO = 60, KEYS_HI = 71;   // the keyboard: one octave from middle C
+
+// --- small helpers (random is a function like Math.random) ---
+const pick = (list, random) => list[Math.floor(random() * list.length)];
+function shuffle(list, random) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const one = (m, at = 0, dur = 0.9) => ({ notes: [m], at, dur });
+const noteName = (n) => `${'CDEFGAB'[n.l]}${n.a || ''}`;
+// A right answer and wrong ones, with no two the same name, in random order.
+function choicesOf(right, wrong, count, random, label = (x) => ({ note: x })) {
+  const seen = new Set([noteName(right)]);
+  const others = [];
+  for (const w of shuffle(wrong, random)) {
+    if (others.length >= count - 1) break;
+    if (seen.has(noteName(w))) continue;
+    seen.add(noteName(w));
+    others.push(w);
+  }
+  const all = shuffle([right, ...others], random);
+  return { choices: all.map((x, i) => ({ id: i, label: label(x) })), answer: all.findIndex((x) => x === right) };
+}
+const staffView = (clef, notes, extra = {}) => ({ type: 'staff', staff: { clef, notes, ...extra } });
+const whole = (n) => ({ letter: n.l, octave: n.o, acc: n.a || '', dur: 'w' });
+
+// --- rhythm ---
+const DUR = { w: 4, h: 2, q: 1, e: 0.5 };
+const beatsOf = (s) => DUR[s.dur] * (s.dot ? 1.5 : 1);
+const SYMS = { w: { dur: 'w' }, h: { dur: 'h' }, q: { dur: 'q' }, e: { dur: 'e' }, hd: { dur: 'h', dot: true }, qd: { dur: 'q', dot: true } };
+const BEAT_LABEL = { 4: '4', 3: '3', 2: '2', 1.5: '1½', 1: '1', 0.5: '½' };
+const RHYTHMS = {
+  easy: [['q', 'q', 'h'], ['h', 'q', 'q'], ['q', 'q', 'q', 'q'], ['h', 'h'], ['q', 'h', 'q']],
+  more: [['e', 'e', 'q', 'h'], ['q', 'e', 'e', 'h'], ['hd', 'q'], ['q', 'q', 'e', 'e', 'q'], ['qd', 'e', 'h'], ['e', 'e', 'e', 'e', 'h']],
+};
+export const BEAT_SECONDS = 0.75;   // 80 beats a minute
+const rhythmSound = (syms, at0 = 0) => {
+  let at = at0;
+  return syms.map((s) => { const e = { notes: [72], at, dur: Math.max(0.15, beatsOf(SYMS[s]) * BEAT_SECONDS * 0.85) }; at += beatsOf(SYMS[s]) * BEAT_SECONDS; return e; });
+};
+const countIn = (n = 4) => Array.from({ length: n }, (_, i) => ({ notes: [84], at: i * BEAT_SECONDS, dur: 0.1, click: true }));
+
+// --- the kinds of question ---
+const MAKERS = {
+  // Two notes: was the second higher or lower?
+  hearHL(o, r) {
+    const pool = range(28, 35);
+    let a, b;
+    do { a = pick(pool, r); b = pick(pool, r); } while (a === b || (o.easy && Math.abs(dia(a) - dia(b)) < 3));
+    const hi = dia(b) > dia(a);
+    return { prompt: { key: 'askHL' }, view: null, sound: [one(midiOf(a), 0, 0.7), one(midiOf(b), 0.8)], auto: true, input: 'choice',
+      choices: [{ id: 'higher', label: { t: 'higher' } }, { id: 'lower', label: { t: 'lower' } }], answer: hi ? 'higher' : 'lower', after: null };
+  },
+  // Two keys marked: tap the one that sounds higher.
+  keysHL(o, r) {
+    const pool = range(28, 34);
+    let a, b;
+    do { a = pick(pool, r); b = pick(pool, r); } while (a === b || (o.easy && Math.abs(dia(a) - dia(b)) < 3));
+    const hi = dia(a) > dia(b) ? a : b;
+    return { prompt: { key: 'askKeysHL' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [midiOf(a), midiOf(b)] }, sound: null, auto: false,
+      input: 'keys', choices: null, answer: { midi: midiOf(hi) }, after: null };
+  },
+  // A white key marked: what is it called?
+  keyName(o, r) {
+    const letters = o.easy ? [0, 1, 2] : [0, 1, 2, 3, 4, 5, 6];
+    const n = N(pick(letters, r), 4);
+    const { choices, answer } = choicesOf(n, range(28, 34), 4, r);
+    return { prompt: { key: 'askKeyName' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [midiOf(n)] }, sound: null, auto: false,
+      input: 'choice', choices, answer, after: [one(midiOf(n))] };
+  },
+  // Tap a named white key.
+  findKey(o, r) {
+    const n = N(pick(o.easy ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6], r), 4);
+    return { prompt: { key: 'askFindKey', vars: { note: n } }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [] }, sound: null, auto: false,
+      input: 'keys', choices: null, answer: { pc: pcOf(n) }, after: null };
+  },
+  // A note on the staff: on a line or in a space?
+  lineSpace(o, r) {
+    const clef = o.clef || 'treble', n = pick(clef === 'bass' ? BASS_IN : TREBLE_IN, r);
+    const step = dia(n) - (clef === 'bass' ? 18 : 30);
+    return { prompt: { key: 'askLineSpace' }, view: staffView(clef, [whole(n)]), sound: null, auto: false, input: 'choice',
+      choices: [{ id: 'line', label: { t: 'onLine' } }, { id: 'space', label: { t: 'inSpace' } }], answer: step % 2 === 0 ? 'line' : 'space', after: [one(midiOf(n))] };
+  },
+  // A note on the staff: what is it?
+  staffName(o, r) {
+    const clef = o.clef || 'treble';
+    const pool = clef === 'grand' ? GRAND_ALL : clef === 'bass' ? (o.easy ? BASS_IN : BASS_ALL) : (o.easy ? TREBLE_IN : TREBLE_ALL);
+    const n = pick(pool, r);
+    const { choices, answer } = choicesOf(n, range(28, 34), 4, r);
+    return { prompt: { key: 'askStaffName' }, view: staffView(clef, [whole(n)]), sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n))] };
+  },
+  // Which of three staves shows this note?
+  staffPick(o, r) {
+    const clef = o.clef || 'treble', pool = clef === 'bass' ? BASS_ALL : (o.easy ? TREBLE_IN : TREBLE_ALL);
+    const n = pick(pool, r);
+    const { choices, answer } = choicesOf(n, pool, 3, r, (x) => ({ staff: { clef, notes: [whole(x)] } }));
+    return { prompt: { key: 'askStaffPick', vars: { note: n } }, view: null, sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n))] };
+  },
+  // A note on the staff: play it on the keyboard (any octave counts).
+  staffPlay(o, r) {
+    const clef = o.clef || 'treble';
+    const n = pick(clef === 'grand' ? GRAND_ALL : clef === 'bass' ? BASS_ALL : TREBLE_ALL, r);
+    return { prompt: { key: 'askStaffPlay' }, view: { type: 'both', staff: { clef, notes: [whole(n)] }, keys: { lo: KEYS_LO, hi: KEYS_HI, marks: [] } },
+      sound: null, auto: false, input: 'keys', choices: null, answer: { pc: pcOf(n) }, after: [one(midiOf(n))] };
+  },
+  // Two notes: next door (a step), one between (a skip), or the same?
+  stepSkip(o, r) {
+    const pool = TREBLE_ALL;
+    const gaps = o.easy ? [1, 2] : [0, 1, 2];
+    const gap = pick(gaps, r), up = r() < 0.5;
+    let a, b;
+    do { a = pick(pool, r); b = pool.find((x) => dia(x) === dia(a) + (up ? gap : -gap)); } while (!b);
+    const notes = [a, b].map((n) => ({ letter: n.l, octave: n.o, dur: 'h' }));
+    return { prompt: { key: 'askStepSkip' }, view: staffView('treble', notes), sound: null, auto: false, input: 'choice',
+      choices: [{ id: 'step', label: { t: 'step' } }, { id: 'skip', label: { t: 'skip' } }, ...(o.easy ? [] : [{ id: 'same', label: { t: 'sameNote' } }])],
+      answer: gap === 0 ? 'same' : gap === 1 ? 'step' : 'skip', after: [one(midiOf(a), 0, 0.6), one(midiOf(b), 0.7)] };
+  },
+  // A note or a rest: how many beats does it last?
+  noteBeats(o, r) {
+    const id = pick(o.easy ? ['w', 'h', 'q'] : ['w', 'h', 'q', 'e'], r), rest = !o.easy && r() < 0.4;
+    const s = { ...SYMS[id], rest };
+    return { prompt: { key: rest ? 'askRestBeats' : 'askNoteBeats' }, view: staffView('rhythm', [s]), sound: null, auto: false, input: 'choice',
+      choices: [4, 2, 1, 0.5].filter((b) => !o.easy || b >= 1).map((b) => ({ id: String(b), label: { num: BEAT_LABEL[b] } })), answer: String(beatsOf(s)),
+      after: rest ? null : rhythmSound([id]) };
+  },
+  // Two lengths: which lasts longer?
+  longer(o, r) {
+    const ids = shuffle(o.easy ? ['w', 'h', 'q'] : ['w', 'h', 'q', 'e'], r).slice(0, 2);
+    const syms = ids.map((id) => ({ ...SYMS[id], rest: !o.easy && r() < 0.3 }));
+    return { prompt: { key: 'askLonger' }, view: null, sound: null, auto: false, input: 'choice',
+      choices: syms.map((s, i) => ({ id: i, label: { staff: { clef: 'rhythm', notes: [s] } } })),
+      answer: beatsOf(syms[0]) > beatsOf(syms[1]) ? 0 : 1, after: null };
+  },
+  // A note or a rest (a silence)?
+  noteOrRest(o, r) {
+    const s = { ...SYMS[pick(['w', 'h', 'q', 'e'], r)], rest: r() < 0.5 };
+    return { prompt: { key: 'askNoteRest' }, view: staffView('rhythm', [s]), sound: null, auto: false, input: 'choice',
+      choices: [{ id: 'note', label: { t: 'aNote' } }, { id: 'rest', label: { t: 'aRest' } }], answer: s.rest ? 'rest' : 'note', after: null };
+  },
+  // A time signature: how many beats in each bar?
+  timeSig(o, r) {
+    const top = pick([2, 3, 4], r);
+    const fill = { 2: [['q', 'q'], ['h']], 3: [['q', 'q', 'q'], ['h', 'q'], ['hd']], 4: [['q', 'q', 'q', 'q'], ['h', 'h'], ['w']] }[top];
+    const notes = pick(fill, r).map((id) => SYMS[id]);
+    return { prompt: { key: 'askTimeSig' }, view: staffView('rhythm', notes, { time: [top, 4], bar: true }), sound: null, auto: false, input: 'choice',
+      choices: [2, 3, 4].map((b) => ({ id: String(b), label: { num: String(b) } })), answer: String(top), after: null };
+  },
+  // A bar with a note missing at its end: which one fits?
+  barFill(o, r) {
+    const top = pick([3, 4], r);
+    const missing = pick(top === 4 ? [1, 2, 3] : [1, 2], r);
+    const before = { 4: { 1: [['q', 'q', 'q'], ['h', 'q'], ['hd']], 2: [['q', 'q'], ['h']], 3: [['q']] }, 3: { 1: [['q', 'q'], ['h']], 2: [['q']] } }[top][missing];
+    const notes = pick(before, r).map((id) => SYMS[id]);
+    const opts = [['q', 1], ['h', 2], ['hd', 3], ['w', 4]];
+    return { prompt: { key: 'askBarFill' }, view: staffView('rhythm', notes, { time: [top, 4], bar: true }),
+      sound: null, auto: false, input: 'choice',
+      choices: opts.map(([id]) => ({ id, label: { staff: { clef: 'rhythm', notes: [SYMS[id]] } } })), answer: opts.find(([, b]) => b === missing)[0], after: null };
+  },
+  // A dotted note (half as long again): how many beats?
+  dotted(o, r) {
+    const id = pick(o.easy ? ['hd', 'qd'] : ['hd', 'qd', 'h', 'q'], r);
+    return { prompt: { key: 'askNoteBeats' }, view: staffView('rhythm', [SYMS[id]]), sound: null, auto: false, input: 'choice',
+      choices: [3, 2, 1.5, 1].map((b) => ({ id: String(b), label: { num: BEAT_LABEL[b] } })), answer: String(beatsOf(SYMS[id])), after: rhythmSound([id]) };
+  },
+  // Tap the rhythm (after hearing it once, with four clicks first).
+  tapRhythm(o, r) {
+    const syms = pick(o.easy ? RHYTHMS.easy : [...RHYTHMS.easy, ...RHYTHMS.more], r);
+    return { prompt: { key: 'askTap' }, view: staffView('rhythm', syms.map((id) => SYMS[id]), { time: [4, 4], bar: true }),
+      sound: [...countIn(), ...rhythmSound(syms, 4 * BEAT_SECONDS)], auto: false, input: 'tap', choices: null,
+      answer: syms.map((id) => beatsOf(SYMS[id])), after: null };
+  },
+  // A black key marked: which name fits?
+  blackName(o, r) {
+    const sharp = pick(BLACK, r), n = o.easy || r() < 0.5 ? sharp : flatOf(sharp);
+    const wrong = [...BLACK, ...BLACK.map(flatOf), ...range(28, 34)].filter((x) => pcOf(x) !== pcOf(n));
+    const { choices, answer } = choicesOf(n, wrong, 4, r);
+    return { prompt: { key: 'askBlackName' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [midiOf(n)] }, sound: null, auto: false,
+      input: 'choice', choices, answer, after: [one(midiOf(n))] };
+  },
+  // Tap a named black key (any octave).
+  findSharp(o, r) {
+    const sharp = pick(BLACK, r), n = o.easy || r() < 0.5 ? sharp : flatOf(sharp);
+    return { prompt: { key: 'askFindKey', vars: { note: n } }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [] }, sound: null, auto: false,
+      input: 'keys', choices: null, answer: { pc: pcOf(n) }, after: null };
+  },
+  // What does this sign do?
+  signMeaning(o, r) {
+    const acc = pick(['#', 'b', 'n'], r);
+    return { prompt: { key: 'askSign' }, view: { type: 'sign', acc }, sound: null, auto: false, input: 'choice',
+      choices: [{ id: '#', label: { t: 'signUp' } }, { id: 'b', label: { t: 'signDown' } }, { id: 'n', label: { t: 'signWhite' } }], answer: acc, after: null };
+  },
+  // Two keys marked: a half step or a whole step?
+  halfWhole(o, r) {
+    let a, gap;
+    do { a = KEYS_LO + Math.floor(r() * 10); gap = r() < 0.5 ? 1 : 2; } while (a + gap > KEYS_HI);
+    return { prompt: { key: 'askHalfWhole' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [a, a + gap] }, sound: null, auto: false, input: 'choice',
+      choices: [{ id: 'half', label: { t: 'halfStep' } }, { id: 'whole', label: { t: 'wholeStep' } }], answer: gap === 1 ? 'half' : 'whole',
+      after: [one(a, 0, 0.6), one(a + gap, 0.7)] };
+  },
+  // A black key has two names: Do# is also…
+  otherName(o, r) {
+    const sharp = pick(BLACK, r), flip = r() < 0.5;
+    const n = flip ? flatOf(sharp) : sharp, other = flip ? sharp : flatOf(sharp);
+    const wrong = [...BLACK, ...BLACK.map(flatOf), ...range(28, 34)].filter((x) => pcOf(x) !== pcOf(n));
+    const { choices, answer } = choicesOf(other, wrong, 4, r);
+    return { prompt: { key: 'askOtherName', vars: { note: n } }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [midiOf(n)] }, sound: null, auto: false,
+      input: 'choice', choices, answer, after: [one(midiOf(n))] };
+  },
+  // A half or whole step up or down from a white key: which note?
+  stepFrom(o, r) {
+    const n = N(pick([0, 1, 2, 3, 4, 5, 6], r), 4), up = r() < 0.5, whole = r() < 0.5;
+    const target = midiOf(n) + (up ? 1 : -1) * (whole ? 2 : 1);
+    const next = up ? N((n.l + 1) % 7, n.l === 6 ? 5 : 4) : N((n.l + 6) % 7, n.l === 0 ? 3 : 4);
+    // Spelled on the next letter when that fits (E up a half step is F), else as a sharp going up, a flat going down.
+    const diff = target - midiOf(next);
+    const right = Math.abs(diff) <= 1 && (diff === 0 || whole) ? { ...next, a: diff === 1 ? '#' : diff === -1 ? 'b' : '' }
+      : { ...n, a: up ? '#' : 'b' };
+    const wrong = [...range(28, 34), ...BLACK, ...BLACK.map(flatOf)].filter((x) => pcOf(x) !== ((target % 12) + 12) % 12);
+    const { choices, answer } = choicesOf(right, wrong, 4, r);
+    return { prompt: { key: `ask${whole ? 'Whole' : 'Half'}${up ? 'Up' : 'Down'}`, vars: { note: n } }, view: null, sound: null, auto: false,
+      input: 'choice', choices, answer, after: [one(midiOf(n), 0, 0.6), one(target, 0.7)] };
+  },
+  // The grand staff: above or below middle C?
+  aboveBelow(o, r) {
+    const n = pick(GRAND_ALL.filter((x) => dia(x) !== 28), r);
+    return { prompt: { key: 'askAboveBelow' }, view: staffView('grand', [whole(n)]), sound: null, auto: false, input: 'choice',
+      choices: [{ id: 'above', label: { t: 'aboveC' } }, { id: 'below', label: { t: 'belowC' } }], answer: dia(n) > 28 ? 'above' : 'below', after: [one(60, 0, 0.6), one(midiOf(n), 0.7)] };
+  },
+};
+export const KINDS = Object.keys(MAKERS);
+
+export function makeQuestion(kind, opts = {}, random = Math.random) {
+  return { kind, ...MAKERS[kind](opts, random) };
+}
+
+export function rhythmOk(beats, taps) {
+  if (!Array.isArray(taps) || taps.length !== beats.length) return false;
+  if (beats.length < 2) return true;
+  const gaps = taps.slice(1).map((t, i) => t - taps[i]);
+  const want = beats.slice(0, -1);
+  const beat = gaps.reduce((a, b) => a + b, 0) / want.reduce((a, b) => a + b, 0);
+  if (!(beat > 0.2 && beat < 2)) return false;
+  return gaps.every((g, i) => Math.abs(g / beat - want[i]) <= Math.max(0.25, want[i] * 0.35));
+}
+
+export function isRight(q, entered) {
+  if (q.input === 'keys') {
+    const m = Number(entered);
+    return q.answer.midi !== undefined ? m === q.answer.midi : ((m % 12) + 12) % 12 === q.answer.pc;
+  }
+  if (q.input === 'tap') return rhythmOk(q.answer, entered);
+  return String(entered) === String(q.answer);
+}
+
+// --- the course ---
+const U = (id, kinds, learn) => ({ id, kinds, learn });
+const S = (id, units) => ({ id, units });
+const play = (...ms) => ms.map((m, i) => one(m, i * 0.6, 0.55));
+export const SECTIONS = [
+  S('keyboard', [
+    U('highLow', [['hearHL', {}], ['keysHL', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 71] }, demos: [{ label: { t: 'demoLow' }, sound: [one(60)] }, { label: { t: 'demoHigh' }, sound: [one(71)] }, { label: { t: 'demoUp' }, sound: play(60, 62, 64, 65, 67, 69, 71, 72) }] }),
+    U('whiteKeys', [['keyName', {}], ['findKey', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 62, 64], labels: true }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { note: N(1, 4) }, sound: [one(62)] }, { label: { note: N(2, 4) }, sound: [one(64)] }] }),
+  ]),
+  S('treble', [
+    U('linesSpaces', [['lineSpace', {}], ['staffName', { clef: 'treble' }], ['staffPick', { clef: 'treble' }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [whole(N(2, 4)), whole(N(4, 4)), whole(N(6, 4)), whole(N(1, 5)), whole(N(3, 5))] } }, demos: [{ label: { t: 'demoLines' }, sound: play(64, 67, 71, 74, 77) }, { label: { t: 'demoSpaces' }, sound: play(65, 69, 72, 76) }] }),
+    U('middleC', [['staffName', { clef: 'treble' }], ['staffPlay', { clef: 'treble' }], ['stepSkip', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [whole(N(0, 4)), whole(N(1, 4)), whole(N(2, 4))] } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { t: 'demoStep' }, sound: play(60, 62) }, { label: { t: 'demoSkip' }, sound: play(60, 64) }] }),
+  ]),
+  S('rhythm', [
+    U('lengths', [['noteBeats', {}], ['longer', {}], ['noteOrRest', {}]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: [SYMS.w, SYMS.h, SYMS.q, SYMS.e] } }, demos: [{ label: { t: 'demoWhole' }, sound: rhythmSound(['w']) }, { label: { t: 'demoHalf' }, sound: rhythmSound(['h', 'h']) }, { label: { t: 'demoQuarter' }, sound: rhythmSound(['q', 'q', 'q', 'q']) }] }),
+    U('bars', [['timeSig', {}], ['barFill', {}], ['dotted', {}], ['tapRhythm', {}]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: [SYMS.h, SYMS.q, SYMS.q], time: [4, 4], bar: true } }, demos: [{ label: { t: 'demoWaltz' }, sound: [...rhythmSound(['q', 'q', 'q', 'q', 'q', 'q'])].map((e, i) => ({ ...e, notes: [i % 3 ? 72 : 60] })) }, { label: { t: 'demoFour' }, sound: [...rhythmSound(['q', 'q', 'q', 'q', 'q', 'q', 'q', 'q'])].map((e, i) => ({ ...e, notes: [i % 4 ? 72 : 60] })) }] }),
+  ]),
+  S('sharps', [
+    U('blackKeys', [['blackName', {}], ['findSharp', {}], ['signMeaning', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [65, 66] }, demos: [{ label: { note: N(3, 4) }, sound: [one(65)] }, { label: { note: N(3, 4, '#') }, sound: [one(66)] }, { label: { note: N(6, 4, 'b') }, sound: [one(70)] }] }),
+    U('steps', [['halfWhole', {}], ['otherName', {}], ['stepFrom', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [64, 65] }, demos: [{ label: { t: 'halfStep' }, sound: play(64, 65) }, { label: { t: 'wholeStep' }, sound: play(64, 66) }] }),
+  ]),
+  S('bass', [
+    U('bassClef', [['lineSpace', { clef: 'bass' }], ['staffName', { clef: 'bass' }], ['staffPick', { clef: 'bass' }]], { view: { type: 'staff', staff: { clef: 'bass', notes: [whole(N(4, 2)), whole(N(6, 2)), whole(N(1, 3)), whole(N(3, 3)), whole(N(5, 3))] } }, demos: [{ label: { t: 'demoLines' }, sound: play(43, 47, 50, 53, 57) }, { label: { note: N(3, 3) }, sound: [one(53)] }] }),
+    U('grandStaff', [['staffName', { clef: 'grand' }], ['aboveBelow', {}], ['staffPlay', { clef: 'grand' }]], { view: { type: 'staff', staff: { clef: 'grand', notes: [whole(N(0, 4)), { ...whole(N(0, 4)), staff: 'bass' }] } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { t: 'demoBoth' }, sound: play(48, 55, 60, 64, 67, 72) }] }),
+  ]),
+];
+export const LEVELS = [{ id: 'l1', sections: SECTIONS.map((s, i) => i) }];
+
+export const LESSONS = [];
+SECTIONS.forEach((sec, si) => {
+  sec.units.forEach((unit, ui) => {
+    const own = (easy) => unit.kinds.map(([kind, opts]) => ({ w: 1, kind, opts: { ...opts, easy } }));
+    const earlier = [];
+    SECTIONS.forEach((s2, sj) => s2.units.forEach((u2, uj) => { if (sj < si || (sj === si && uj < ui)) earlier.push(...u2.kinds); }));
+    const mix = earlier.length
+      ? [...own(false), ...earlier.map(([kind, opts]) => ({ w: unit.kinds.length / earlier.length, kind, opts }))]
+      : own(false);
+    [['meet', own(true)], ['practise', own(false)], ['mix', mix]].forEach(([type, pools]) => {
+      LESSONS.push({ id: `${unit.id}-${type}`, index: LESSONS.length, section: si, unit: ui, type, pools });
+    });
+  });
+  const pools = sec.units.flatMap((u) => u.kinds.map(([kind, opts]) => ({ w: 1, kind, opts })));
+  LESSONS.push({ id: `${sec.id}-check`, index: LESSONS.length, section: si, unit: -1, type: 'check', pools });
+});
+
+// One lesson being played.
+export function createRun(pools, { random = Math.random, length = LESSON_LENGTH, fixed = null } = {}) {
+  const redo = [];
+  let asked = 0, firstRight = 0, prevKind = null;
+  const fresh = () => {
+    if (fixed) return fixed[asked];
+    const choices = pools.filter((p) => p.kind !== prevKind);
+    const list = choices.length ? choices : pools;
+    let x = random() * list.reduce((a, p) => a + p.w, 0);
+    const p = list.find((pp) => (x -= pp.w) < 0) || list[list.length - 1];
+    return makeQuestion(p.kind, p.opts, random);
+  };
+  const run = {
+    total: fixed ? fixed.length : length,
+    get asked() { return asked; },
+    get firstRight() { return firstRight; },
+    get redoCount() { return redo.length; },
+    next() {
+      let q = null;
+      if (asked < run.total) { q = fresh(); q.first = true; asked++; } else if (redo.length) { q = redo.shift(); q.first = false; }
+      if (q) prevKind = q.kind;
+      return q;
+    },
+    answer(q, ok) {
+      if (ok && q.first) firstRight++;
+      if (!ok) redo.push({ ...q });
+    },
+    done: () => asked >= run.total && !redo.length,
+  };
+  return run;
+}
+export const starsForRun = (firstRight, total = LESSON_LENGTH) => {
+  const share = firstRight / total;
+  return share >= 14 / 15 - 1e-9 ? 3 : share >= 10 / 15 - 1e-9 ? 2 : 1;
+};
+
+export const lessonOpenIn = (stars, i) => pathOpen(LESSONS, stars, i);
+export const nextLessonIn = (stars) => pathNext(LESSONS, stars);
+export const checkpointSkip = (stars, i, got) => skipSection(LESSONS, stars, i, got);
+export const sectionDone = (stars, si) => LESSONS.every((l) => l.section !== si || stars[l.index] > 0);
+export const levelDone = (stars) => SECTIONS.every((_, si) => sectionDone(stars, si));
+
+// --- the band ---
+export const MUSICIANS = ['piano', 'voice', 'drums', 'bass', 'guitar'];
+export const bandOf = (stars) => MUSICIANS.filter((_, si) => sectionDone(stars, si));
+const BAND_BEAT = 0.6;   // 100 beats a minute
+export const BAND_LENGTH = 16 * BAND_BEAT + 1.2;
+// I–IV–V–I in C: each bar's chord (close, near middle C), its root and its notes low to high.
+const BAND_CHORDS = [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]];
+const ROOTS = [36, 41, 43, 36];
+export function bandEvents(band) {
+  const on = new Set(band);
+  const ev = [];
+  BAND_CHORDS.forEach((ch, bar) => {
+    const t0 = bar * 4 * BAND_BEAT, last = bar === 3;
+    if (on.has('piano')) {
+      ev.push({ part: 'piano', notes: ch, at: t0, dur: 2 * BAND_BEAT * 0.95, vel: 0.5 });
+      ev.push({ part: 'piano', notes: ch, at: t0 + 2 * BAND_BEAT, dur: (last ? 3 : 2) * BAND_BEAT * 0.95, vel: 0.45 });
+    }
+    if (on.has('bass')) {
+      // Root, root, fifth, root (the last bar holds the root).
+      const fifth = ROOTS[bar] + 7;
+      (last ? [[ROOTS[bar], 0, 3]] : [[ROOTS[bar], 0, 1], [ROOTS[bar], 1, 1], [fifth, 2, 1], [ROOTS[bar], 3, 1]])
+        .forEach(([m, b, d]) => ev.push({ part: 'bass', notes: [m], at: t0 + b * BAND_BEAT, dur: d * BAND_BEAT * 0.9, vel: 0.7 }));
+    }
+    if (on.has('drums')) {
+      for (let b = 0; b < 4; b++) {
+        if (last && b > 0) break;
+        ev.push({ part: 'drums', notes: [b % 2 ? 'snare' : 'kick'], at: t0 + b * BAND_BEAT, dur: 0.1, vel: 0.8 });
+        ev.push({ part: 'drums', notes: ['hat'], at: t0 + b * BAND_BEAT, dur: 0.05, vel: 0.4 });
+        if (!last) ev.push({ part: 'drums', notes: ['hat'], at: t0 + (b + 0.5) * BAND_BEAT, dur: 0.05, vel: 0.25 });
+      }
+    }
+    if (on.has('voice')) {
+      // The chord's notes going up, then back to the middle one; the last bar comes home.
+      const line = last ? [[72, 0, 1], [67, 1, 1], [64, 2, 1], [60, 3, 2]] : [[ch[1], 0, 1], [ch[2], 1, 1], [ch[0] + 12, 2, 1], [ch[2], 3, 1]];
+      line.forEach(([m, b, d]) => ev.push({ part: 'voice', notes: [m], at: t0 + b * BAND_BEAT, dur: d * BAND_BEAT * 0.9, vel: 0.5 }));
+    }
+    if (on.has('guitar')) {
+      // The chord's notes picked one after another, in eighths, an octave lower.
+      const arp = [ch[0], ch[1], ch[2], ch[1], ch[0] + 12, ch[2], ch[1], ch[2]].map((m) => m - 12);
+      (last ? arp.slice(0, 1) : arp).forEach((m, k) => ev.push({ part: 'guitar', notes: [m], at: t0 + k * BAND_BEAT / 2, dur: last ? 2 : BAND_BEAT, vel: 0.35 }));
+    }
+  });
+  return ev.sort((a, b) => a.at - b.at);
+}
+
+// --- the holographic cards ---
+export const CARDS = [
+  { id: 'first', art: 'note' }, { id: 'streak3', art: 'flame' }, { id: 'streak7', art: 'flame2' }, { id: 'perfect', art: 'star' },
+  { id: 'rest', art: 'moon' }, ...SECTIONS.map((s, si) => ({ id: `sec-${s.id}`, art: MUSICIANS[si], section: si })), { id: 'level1', art: 'trophy' },
+];
+export function cardsWon(state) {
+  const { stars = [], streak = 0, restUsed = false, perfect = false, lessons = 0 } = state;
+  const won = [];
+  if (lessons > 0 || stars.some((s) => s > 0)) won.push('first');
+  if (streak >= 3) won.push('streak3');
+  if (streak >= 7) won.push('streak7');
+  if (perfect) won.push('perfect');
+  if (restUsed) won.push('rest');
+  SECTIONS.forEach((s, si) => { if (sectionDone(stars, si)) won.push(`sec-${s.id}`); });
+  if (levelDone(stars)) won.push('level1');
+  return won;
+}
+
+// --- Review: the questions missed, kept as they were asked ---
+const sameQuestion = (a, b) => JSON.stringify({ ...a, first: 0 }) === JSON.stringify({ ...b, first: 0 });
+export function noteMistake(list, q) {
+  const clean = { ...q };
+  delete clean.first;
+  return [clean, ...list.filter((x) => !sameQuestion(x, clean))].slice(0, 30);
+}
+export const forgetMistake = (list, q) => list.filter((x) => !sameQuestion(x, q));
+export const validQuestion = (q) => !!q && typeof q === 'object' && KINDS.includes(q.kind) && ['choice', 'keys', 'tap'].includes(q.input)
+  && q.prompt && typeof q.prompt.key === 'string' && q.answer !== undefined && (q.input !== 'choice' || Array.isArray(q.choices));
+export function reviewRun(list, { random = Math.random } = {}) {
+  if (list.length < REVIEW_MIN) return null;
+  return createRun([], { fixed: shuffle(list, random).slice(0, LESSON_LENGTH).map((q) => ({ ...q })) });
+}
+
+export { dayKey, daysBetween, recordDay, streakNow, addToGoal, goalToday, GOALS } from '../shared/streak.js';
+export { SYMS, beatsOf };
