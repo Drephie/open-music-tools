@@ -133,11 +133,12 @@ export function checkCourse(C, staff, theory) {
     if (staff.staffStep(4, 4, 'treble') !== 2) return 'G4 is not the second line';
     return (isG ? 'yes' : 'no') === q.answer ? null : `${JSON.stringify(n)}: ${q.answer}`;
   });
-  check('The first treble lessons keep to their own notes: only G in "The G line", E to C in "Up and down from G"', asked.filter((a) => /^(gLine|nearG)-(meet|practise)$/.test(a.lesson) && ['staffName', 'staffPick'].includes(a.q.kind)), ({ q, lesson }) => {
+  check('"G and its neighbours" keeps to its own notes: Meet names Fa to La and places only G; Practise stays within Mi to Do', asked.filter((a) => /^gLine-(meet|practise)$/.test(a.lesson) && ['staffName', 'staffPick'].includes(a.q.kind)), ({ q, lesson }) => {
     const n = q.kind === 'staffName' ? noteOf(q.view.staff.notes[0]) : q.prompt.vars.note;
-    const d = n.o * 7 + n.l, [lo, hi] = lesson.startsWith('gLine') ? [32, 32] : lesson.endsWith('meet') ? [31, 33] : [30, 35];
-    if (d < lo || d > hi) return `${lesson}: ${JSON.stringify(n)}`;
-    if (q.kind === 'staffName' && q.choices.some((c) => { const x = c.label.note.o * 7 + c.label.note.l; return x < 30 || x > 35; })) return `${lesson}: a name outside E to C`;
+    const d = n.o * 7 + n.l, meet = lesson.endsWith('meet');
+    const [lo, hi] = !meet ? [30, 35] : q.kind === 'staffPick' ? [32, 32] : [31, 33];
+    if (d < lo || d > hi) return `${lesson} ${q.kind}: ${JSON.stringify(n)}`;
+    if (q.kind === 'staffName' && q.choices.some((c) => { const x = c.label.note.o * 7 + c.label.note.l; return x < 30 || x > 35; })) return `${lesson}: a name outside Mi to Do`;
   });
   check('Line or space: the note\'s place on the staff (staff.staffStep)', ofKind('lineSpace'), (q) => {
     const n = q.view.staff.notes[0], step = staff.staffStep(n.letter, n.octave, q.view.staff.clef);

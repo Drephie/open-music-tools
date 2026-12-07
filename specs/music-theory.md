@@ -19,9 +19,9 @@ A long, fun course in the style of Duolingo that takes anyone from "what is a no
 
 ## What Level 1 does
 
-- **5 sections, 13 units, 44 lessons** *(Claude's pick of the order)*:
+- **5 sections, 12 units, 41 lessons** *(Claude's pick of the order)*:
   - **A Notes and the keyboard:** higher or lower · the white keys (letters and Do Re Mi), found from the groups of black keys.
-  - **B The treble staff:** the staff (lines, spaces, higher sits higher) · the G line the clef curls round · up and down from G (Mi to Do) · every line and space · from Middle C (a small line of its own) up to Sol5, steps and skips.
+  - **B The treble staff:** the staff (lines, spaces, higher sits higher) · G and its neighbours (the G line the clef curls round, then Mi to Do) · every line and space · from Middle C (a small line of its own) up to Sol5, steps and skips.
   - **C Rhythm:** the beat, whole, half, quarter and eighth notes, and rests · 2/4, 3/4 (a waltz), 4/4, and dotted notes.
   - **D Sharps and flats:** the black keys, ♯ ♭ ♮ · half and whole steps, the same key with two names (Do♯ = Re♭).
   - **E The bass staff:** lines and spaces · both staves together (the grand staff).
@@ -76,7 +76,7 @@ Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salam
 - Answers make no sound of their own any more (see "Answers light up").
 - "Which marked key did you hear?" plays every marked key first, left to right, each lighting up, then one again: you match it by ear, no perfect pitch needed (Drephie).
 - New clefs: the treble clef is "GClef.svg" by っ (Wikimedia Commons, public domain, no credit needed); the bass clef is our own filled drawing (FClef.svg is CC BY-SA, so not used).
-- The treble staff starts from the beginning (Drephie, after trying it: it didn't teach how to read a note). Three new units come first: the staff (which note sounds higher, line or space), the G line (is this note G?, where does G go?), up and down from G (only Mi to Do). Learn cards show the note names under the notes.
+- The treble staff starts from the beginning (Drephie, after trying it: it didn't teach how to read a note). Two new units come first: the staff (which note sounds higher, line or space) and G and its neighbours (is this note G?, then only Mi to Do; first two units, merged when Drephie found two too slow). Learn cards show the note names under the notes.
 - For checking only: `music-theory/#try=<kind>` starts a practice run of one kind of question that saves nothing.
 
 ## How we check it
