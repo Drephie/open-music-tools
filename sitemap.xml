@@ -295,6 +295,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/harmony-trainer/"/>
   </url>
   <url>
+    <loc>https://openmusictools.org/music-theory/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/music-theory/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/music-theory/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/music-theory/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/music-theory/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/music-theory/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/music-theory/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/music-theory/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/music-theory/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/music-theory/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/music-theory/?lang=it</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/music-theory/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/music-theory/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/music-theory/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/music-theory/"/>
+  </url>
+  <url>
     <loc>https://openmusictools.org/privacy/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/privacy/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/privacy/?lang=es"/>

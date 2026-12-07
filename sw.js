@@ -16,7 +16,7 @@
  * Bump CACHE_NAME whenever a cached file changes. Add each new tool's files
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes.
  */
-const CACHE_NAME = 'open-music-tools-v95';
+const CACHE_NAME = 'open-music-tools-v96';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const APP_SHELL = [
   './',
@@ -170,6 +170,14 @@ const APP_SHELL = [
   'shared/streak.js',
   'shared/ui/course-path.js',
   'shared/ui/course-path.css',
+  'music-theory/',
+  'music-theory/index.html',
+  'music-theory/music-theory.css',
+  'music-theory/music-theory.js',
+  'music-theory/course.js',
+  'music-theory/strings.js',
+  'music-theory/favicon.svg',
+  'shared/ui/staff.js',
   'privacy/',
   'privacy/index.html',
   'terms/',
