@@ -28,7 +28,7 @@ A long, fun course in the style of Duolingo that takes anyone from "what is a no
 - **Each unit has 3 lessons**, as in the Ear Trainer course: **Meet** (a Learn card first), **Practise** (the new thing against what it is mixed up with), **Mix** (everything so far, earlier mistakes first). Each section ends with a **Checkpoint**: 14 of 15 at the first try counts the whole section as done, so musicians skip ahead.
 - **A lesson is 15 questions, about 5 minutes.** Never two of the same kind in a row. No fail: a wrong answer shows the right one, then comes back at the end. **Stars from first tries:** 3 for 14–15, 2 for 10–13, 1 below *(Claude's pick)*.
 - **Kinds of question:** name the note on the staff · tap where it goes on the staff · play it on the keyboard · higher or lower? · which is longer? · count the beats in the bar · tap the rhythm (generous timing) · half or whole step? · which is the other name?
-- **Answers make music:** each right answer plays the next note of a scale, so a run of right answers plays a rising melody; 8 in a row ends on a chord. A wrong answer is a soft low tap, and the right answer glows. Notes bounce onto the staff; confetti in the theme's colours at the end.
+- **Answers light up** (Drephie, 2026-12-07; first planned as "answers make music", which clashed with the notes): no sound of their own, only the question's own notes play. A right answer's note or key glows and bounces; sparks behind "Right!" at 3, 5, 8, 10 and 15 in a row (a calm glow with reduced motion). A wrong answer shakes silently and the right one glows. Notes bounce onto the staff; confetti in the theme's colours at the end.
 - **Streak:** a flame for days in a row, **one rest day a week** forgiven. A broken streak shows "Welcome back", never a zero in red; **total days practised** never goes down *(Claude's pick)*.
 - **Daily goal:** 1 lesson by default (1, 2, 3 or 5). Review counts as a lesson.
 - **Review my mistakes:** a lesson of the questions you got wrong, once there are 5.
@@ -73,11 +73,13 @@ Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salam
 - The band's drums and bass are Tone.js synths, not the Jam Machine's drum files: nothing extra to download.
 - Keyboard questions accept the right key in any octave (the on-screen keyboard shows one octave, Do4–Si4).
 - High and low (Drephie, after trying it): "tap the marked key that sounds higher" is gone, since it was always the key on the right. In its place, by ear: "which marked key did you hear?" (2 keys far apart, then 3) and "which way did the tune go?" (up, down, up then down, down then up).
-- A right answer's reward note is built on the note that sounds with it (the key pressed, or the note played after the answer), so it never clashes.
+- Answers make no sound of their own any more (see "Answers light up").
+- "Which marked key did you hear?" plays every marked key first, left to right, each lighting up, then one again: you match it by ear, no perfect pitch needed (Drephie).
+- New clefs: the treble clef is "GClef.svg" by っ (Wikimedia Commons, public domain, no credit needed); the bass clef is our own filled drawing (FClef.svg is CC BY-SA, so not used).
 - The treble staff starts from the beginning (Drephie, after trying it: it didn't teach how to read a note). Three new units come first: the staff (which note sounds higher, line or space), the G line (is this note G?, where does G go?), up and down from G (only Mi to Do). Learn cards show the note names under the notes.
 - For checking only: `music-theory/#try=<kind>` starts a practice run of one kind of question that saves nothing.
 
 ## How we check it
 
 **Claude:** `tests/music-theory.html` and a `jsc` runner check every lesson's questions and answers (note names against `theory.js`, staff positions, beat counts), stars, repeats, Checkpoint skip, streak and rest day, goal, mistakes, cards won and the band; 7 themes, 3 languages, 375 × 667 and 390 × 664, computer, keyboard only.
-**Drephie, on the phone, by ear:** do the answer notes sound like music or get tiring after 15 questions? Is the wrong-answer tap soft enough? Does the band's ▶ sound good at each stage (1 to 5 musicians)? Is tapping the rhythm fair? Does a 5-minute lesson feel right? Are the cards and confetti fun or too much? Learn-card wording in all three languages.
+**Drephie, on the phone, by ear:** do the answer lights and sparks feel rewarding without sound? Does "Which marked key did you hear?" work without perfect pitch? Does the band's ▶ sound good at each stage (1 to 5 musicians)? Is tapping the rhythm fair? Does a 5-minute lesson feel right? Are the cards and confetti fun or too much? Learn-card wording in all three languages.

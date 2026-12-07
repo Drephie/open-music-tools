@@ -109,11 +109,14 @@ export function checkCourse(C, staff, theory) {
     const [a, b] = q.sound.map((e) => e.notes[0]);
     if (a === b || (b > a) !== (q.answer === 'higher')) return `${a} ${b} ${q.answer}`;
   });
-  check('Which key did you hear: the note played is one of the marked keys, and the keys are apart (no telling by place)', ofKind('hearKey'), (q) => {
-    const m = q.view.marks, heard = q.sound[0].notes[0];
+  check('Which key did you hear: the marked keys play first, left to right, then one of them again; the keys are apart', ofKind('hearKey'), (q) => {
+    const m = q.view.marks, heard = q.sound[q.sound.length - 1].notes[0];
     if (q.answer.midi !== heard || !m.includes(heard)) return `${m} heard ${heard}`;
     if (m.length < 2 || new Set(m).size !== m.length) return `marks ${m}`;
     if (m.some((x, i) => i && x - m[i - 1] < 3)) return `keys too close: ${m}`;
+    const refs = q.sound.slice(0, -1);
+    if (refs.map((e) => e.notes[0]).join() !== m.join() || refs.some((e) => e.show !== e.notes[0])) return `the marked keys are not played first, in order: ${JSON.stringify(q.sound)}`;
+    if (q.sound[q.sound.length - 1].at <= refs[refs.length - 1].at + refs[refs.length - 1].dur) return 'no pause before the mystery note';
   });
   check('Which way did the tune go: the shape matches the three notes', ofKind('hearContour'), (q) => {
     const [a, b, c] = q.sound.map((e) => e.notes[0]);

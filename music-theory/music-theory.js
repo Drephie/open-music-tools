@@ -172,27 +172,8 @@ function playNow(midi) {
   rack.instruments.piano.triggerAttackRelease(midiToFreq(midi), 0.8, Tone.immediate(), 0.8);
 }
 
-// Answers make music: each right answer plays the next note of the scale; eight in a row end on a chord.
-// When the answer has a note of its own (the key pressed, or the note played after), the reward climbs
-// that note's own major chord instead and starts with it, so the two never clash.
-const SCALE = [72, 74, 76, 77, 79, 81, 83, 84];
-const ARP = [0, 4, 7, 12, 16, 19, 24, 24];
-function answerMusic(ok, combo, base = null) {
-  if (!settings.sound || !rack) return;
-  const now = Tone.now() + 0.03, harp = rack.instruments.harp;
-  const root = base === null ? null : 72 + (((base % 12) + 12) % 12);   // an octave above the keyboard
-  const fold = (m) => (m > 96 ? m - 12 : m);
-  if (ok) {
-    const step = (combo - 1) % 8;
-    harp.triggerAttackRelease(midiToFreq(root === null ? SCALE[step] : fold(root + ARP[step])), 0.5, now, 0.32);
-    const chord = root === null ? [72, 76, 79, 84] : [0, 4, 7, 12].map((d) => root + d);
-    if (combo % 8 === 0) harp.triggerAttackRelease(chord.map(midiToFreq), 1.2, now + 0.18, 0.22);
-  } else {
-    rack.instruments.epiano.triggerAttackRelease(midiToFreq(root === null ? 45 : root - 36), 0.25, now, 0.22);
-  }
-}
-// The note an answer sounds on its own: the first pitched note played after it.
-const afterNote = (q) => (q.after && q.after.length && !q.after[0].click ? q.after[0].notes[0] : null);
+// Answers make no sound of their own (Drephie, 2026-12-07: it clashed with the notes): only the
+// question's own notes play, and a right answer lights up instead (settle, sparks).
 
 // --- DRAWING: staves, the keyboard, a sign ---
 function keyboardEl(view, { onPress = null, labels = false } = {}) {
@@ -424,7 +405,8 @@ function playQuestion() {
   const q = session.q;
   if (!q.sound) return;
   hearBtn.classList.add('playing');
-  playEvents(q.sound);
+  // Reference notes light their key while they sound (Which marked key did you hear?).
+  playEvents(q.sound, { onEvent: (e) => { if (e.show !== undefined) { const k = viewEl.querySelector(`.key[data-midi="${e.show}"]`); if (k) pop(k, 'sounding'); } } });
 }
 const answersEl = $('answers'), viewEl = $('view'), fbMain = $('fb-main'), fbDetail = $('fb-detail'), nextBtn = $('next-btn');
 function renderQuiz() {
@@ -476,7 +458,8 @@ function pressKey(m, el) {
       if (right !== null ? km === right : km % 12 === s.q.answer.pc) k.classList.add('right');
     });
   }
-  settle(ok, m);
+  if (!ok) pop(el, 'shake');
+  settle(ok);
 }
 function tap() {
   const s = session;
@@ -507,7 +490,9 @@ function answer(id) {
   settle(ok);
 }
 // After any answer: the run, the mistakes, the music, the words.
-function settle(ok, pressed = null) {
+// Sparks behind "Right!" at these runs of right answers, more each time.
+const STREAK_SPARKS = { 3: 10, 5: 14, 8: 20, 10: 26, 15: 36 };
+function settle(ok) {
   const s = session, q = s.q;
   s.answered = true;
   s.run.answer(q, ok);
@@ -515,19 +500,14 @@ function settle(ok, pressed = null) {
   if (s.kind === 'try') { /* saves nothing */ } else if (!ok && q.first && s.kind === 'lesson') settings.mistakes = C.noteMistake(settings.mistakes, q);
   if (ok && q.first && s.kind === 'review') settings.mistakes = C.forgetMistake(settings.mistakes, q);
   if (!ok || s.kind === 'review') save();
-  const inARow = s.combo, base = afterNote(q);
-  if (pressed !== null || base === null) answerMusic(ok, inARow, pressed);
-  if (q.after) setTimeout(() => {
-    if (session !== s || s.q !== q) return;
-    playEvents(q.after);
-    if (pressed === null && base !== null) answerMusic(ok, inARow, base);
-  }, ok ? 280 : 450);
+  if (q.after) setTimeout(() => { if (session === s && s.q === q) playEvents(q.after); }, ok ? 280 : 450);
   $('bar-fill').style.width = `${(s.right / s.run.total) * 100}%`;
   fbMain.className = 'fb-main ' + (ok ? 'good' : 'bad');
   const combo = ok && [3, 5, 8, 10, 15].includes(s.combo) ? ` <span class="combo">${tf('combo', { n: s.combo })}</span>` : '';
   fbMain.innerHTML = `${icon(ok ? 'check' : 'cross', 'fb-icon')}<span>${t(ok ? 'right' : 'wrong')}</span>${combo}`;
   fbDetail.innerHTML = ok ? '' : wrongDetail(q);
   if (ok) pop(fbMain, 'pop');
+  if (ok && STREAK_SPARKS[s.combo]) sparks(fbMain, STREAK_SPARKS[s.combo]);
   viewEl.querySelectorAll('.st-note').forEach((n) => n.classList.add(ok ? 'is-good' : 'is-bad'));
   nextBtn.hidden = false;
   nextBtn.focus({ preventScroll: true });
@@ -623,9 +603,18 @@ $('done-again').addEventListener('click', () => startLesson(session.lesson));
 $('done-back').addEventListener('click', goHome);
 
 // Sparkles in the theme's colours.
-function burst(count = 22) {
+// Sparks behind an element (a run of right answers); with reduced motion a calm glow instead.
+function sparks(el, count) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pop(el, 'glow'); return; }
+  el.querySelector(':scope > .burst')?.remove();
+  const box = document.createElement('div');
+  box.className = 'burst';
+  box.setAttribute('aria-hidden', 'true');
+  el.prepend(box);
+  burst(count, box);
+}
+function burst(count = 22, box = $('burst')) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const box = $('burst');
   box.innerHTML = '';
   const colors = ['var(--color-star)', 'var(--color-left)', 'var(--color-right)'];
   for (let i = 0; i < count; i++) {
@@ -818,7 +807,7 @@ function renderSettings() {
   settings.sound = b.dataset.on === '1';
   save();
   renderSettings();
-  if (settings.sound) { unlockAudio(); loadRack().then(() => answerMusic(true, 1)); }
+  if (settings.sound) { unlockAudio(); loadRack().then(() => playNow(72)); }
 }));
 $('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-done').hidden = true; $('reset-no').focus(); });
 $('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').focus(); });

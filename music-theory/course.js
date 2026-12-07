@@ -132,14 +132,16 @@ const MAKERS = {
     return { prompt: { key: 'askHL' }, view: null, sound: [one(midiOf(a), 0, 0.7), one(midiOf(b), 0.8)], auto: true, input: 'choice',
       choices: [{ id: 'higher', label: { t: 'higher' } }, { id: 'lower', label: { t: 'lower' } }], answer: hi ? 'higher' : 'lower', after: null };
   },
-  // A note plays and two or three keys are marked: tap the one you heard (by ear, not by place).
+  // Two or three keys are marked and played, then one of them again: tap the one you heard (by ear, not by place).
   hearKey(o, r) {
     const count = o.easy ? 2 : 3, gap = o.easy ? 4 : 2;
     let keys;
     do { keys = shuffle(range(28, 34), r).slice(0, count).sort((x, y) => dia(x) - dia(y)); }
     while (keys.some((k, i) => i && dia(k) - dia(keys[i - 1]) < gap));
     const n = pick(keys, r);
-    return { prompt: { key: 'askHearKey' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: keys.map(midiOf) }, sound: [one(midiOf(n))], auto: true,
+    // First each marked key, left to right (each lights up), then the mystery note: a match by ear, no perfect pitch needed.
+    const refs = keys.map((k, i) => ({ ...one(midiOf(k), i * 0.75, 0.6), show: midiOf(k) }));
+    return { prompt: { key: 'askHearKey' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: keys.map(midiOf) }, sound: [...refs, one(midiOf(n), keys.length * 0.75 + 0.6)], auto: true,
       input: 'keys', choices: null, answer: { midi: midiOf(n) }, after: null };
   },
   // Three notes: which way did the tune go?
