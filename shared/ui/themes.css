@@ -1,6 +1,7 @@
-/* shared/ui/themes.css: the seven hub themes as CSS variables.
+/* shared/ui/themes.css: the seven hub themes as CSS variables, plus the
+ * seasonal ones (christmas: SEASONAL_THEMES in page.js).
  *
- * <body data-theme="liquid|y2k|pink|bw|retro|rouge|snap">. Every page starts on
+ * <body data-theme="liquid|y2k|pink|bw|retro|rouge|snap|christmas">. Every page starts on
  * Liquid Glass (body data-theme="liquid" in the HTML, and page.js; Drephie,
  * 2026-12-05), which :root holds, so it also shows with no attribute. Tools use colors and fonts ONLY
  * through these variables, so every theme works everywhere:
@@ -390,4 +391,51 @@ body[data-theme="snap"] {
   --bg-select: #fffcf2;
   --color-select-text: #003a62;
   --color-select-hover: rgba(255, 119, 0, 0.16);
+}
+
+/* Christmas (seasonal: 1 Dec – 6 Jan, SEASONAL_THEMES in page.js; for now
+   only Choordination offers it, Drephie 2026-12-07): warm and cosy, a dark
+   walnut room in firelight, cranberry red fills, candle gold, cream text, a
+   bookish serif for titles. Its string of lights is the tool's own. */
+body[data-theme="christmas"] {
+  --font-main: 'Nunito', system-ui, sans-serif;
+  --font-display: 'Literata', Georgia, serif;
+  --color-title: #f2c14e;
+  --title-spacing: -0.01em; --title-weight: 700;
+  --radius-panel: 16px; --radius-control: 10px;
+
+  --color-tune-line: #f2d9b8;
+  --color-tune: #f2c14e;
+  --bg-page: #2b1a11;
+  --bg-image: radial-gradient(110% 60% at 50% 115%, rgba(196, 92, 30, 0.35) 0%, transparent 65%), radial-gradient(90% 60% at 0% 0%, #3f2617 0%, transparent 60%);
+  --color-good: #6cc07a;
+  --color-good-text: #0e2a14;
+  --color-bad: #ff8a73;
+  --color-bad-text: #3a0a05;
+  --color-star: #f5c451;
+  --key-white: #f6e9d6;
+  --key-white-text: #6b3418;
+  --key-black: #1d120b;
+  --key-black-text: #f2c6a0;
+  --key-edge: rgba(60, 30, 14, 0.45);
+  --key-black-edge: rgba(242, 198, 160, 0.3);
+  --color-warn-start: #f5c451;
+  --color-warn-end: #ff5a4a;
+  --bg-overlay: rgba(29, 18, 11, 0.88);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --color-left: #b3261e;
+  --color-right: #f2c14e;
+  --color-text: #f6e9d6;
+  --color-text-pinched: #fff4e6;
+  --color-primary: #b3261e;
+  --color-primary-text: #fff4e6;
+  --color-btn-text: #f6e9d6;
+  --color-text-inactive: #c9ab8e;
+  --color-panel: rgba(58, 36, 23, 0.82);
+  --border-panel: #7a4a2a;
+  --shadow-blur: 16px;
+  --credit-shadow: 0 1px 3px rgba(0,0,0,0.9);
+  --bg-select: #3a2417;
+  --color-select-text: #f6e9d6;
+  --color-select-hover: rgba(179, 38, 30, 0.35);
 }

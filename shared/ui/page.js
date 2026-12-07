@@ -19,7 +19,15 @@
  *
  * The theme and language are one choice for the whole hub (the home page and
  * every tool), saved in localStorage under LOOK_KEY:
- *   loadLook(saved)   { theme, lang } for this page. A value the hub has not
+ *   SEASONAL_THEMES, seasonalThemes(date)   themes offered only in their
+ *                     season (Christmas, 1 Dec – 6 Jan): [[value, key], …] in
+ *                     season on that date
+ *   loadLook(saved, { seasonal })   { theme, lang } for this page; with
+ *                     seasonal: true it also accepts a seasonal theme in its
+ *                     season (a page that lists it). Once a season is over,
+ *                     its theme is put back to Liquid Glass for every page.
+ *                     Without seasonal, a page shows Liquid Glass in its place
+ *                     and leaves the saved choice alone. A value the hub has not
  *                     saved yet comes from `saved` (the tool's own settings
  *                     from before the hub shared them: { theme, lang }), and
  *                     is then passed on to the hub; else 'liquid' (Liquid
@@ -33,7 +41,7 @@
  *                     (navigator.languages), read on the device: nothing is
  *                     sent anywhere and nothing is saved.
  *   saveLook(changes) saves { theme } and/or { lang } for every tool
- *   watchLook(apply)  calls apply({ theme, lang }) when another tab changes
+ *   watchLook(apply, options)  (options as loadLook's) calls apply({ theme, lang }) when another tab changes
  *                     them, and when the browser's Back or Forward button
  *                     brings this page back from its memory (it may show an
  *                     older choice). apply must do nothing if nothing changed.
@@ -63,6 +71,18 @@ export const THEMES = [
   ['liquid', 'themeLiquid'], ['rouge', 'themeRouge'], ['bw', 'themeBw'], ['retro', 'themeRetro'], ['snap', 'themeSnap'],
   ['pink', 'themePink'], ['y2k', 'themeY2k'],
 ];
+// Seasonal themes: [value, HUB_STRINGS key, [from month, day], [to month, day]],
+// offered only in their season (the device's date, both days included) and
+// only by pages that ask for them (loadLook's { seasonal: true }). Christmas:
+// 1 Dec – 6 Jan, Choordination only for now (Drephie, 2026-12-07).
+export const SEASONAL_THEMES = [['christmas', 'themeChristmas', [12, 1], [1, 6]]];
+export function seasonalThemes(date = new Date()) {
+  const day = (date.getMonth() + 1) * 100 + date.getDate();
+  return SEASONAL_THEMES.filter(([, , [fm, fd], [tm, td]]) => {
+    const from = fm * 100 + fd, to = tm * 100 + td;
+    return from <= to ? day >= from && day <= to : day >= from || day <= to;
+  }).map(([value, key]) => [value, key]);
+}
 export const LANGUAGE_NAMES = { en: 'English', es: 'Español', it: 'Italiano' };
 export const PATREON_URL = 'https://patreon.com/drephie';
 export const DESIGNER_URL = 'https://instagram.com/drephie';
@@ -102,14 +122,18 @@ export const LOOK_KEY = 'open-music-tools.look.v1';
 const validTheme = (v) => THEMES.some(([value]) => value === v);
 const validLang = (v) => Object.keys(LANGUAGE_NAMES).includes(v);
 
-export function loadLook(saved = {}) {
+export function loadLook(saved = {}, { seasonal = false } = {}) {
   const hub = loadSettings(LOOK_KEY);
   const passOn = {};
-  if (!validTheme(hub.theme) && validTheme(saved.theme)) passOn.theme = saved.theme;
+  // A seasonal theme whose season is over goes back to the default, everywhere.
+  const now = seasonalThemes();
+  if (SEASONAL_THEMES.some(([v]) => v === hub.theme) && !now.some(([v]) => v === hub.theme)) passOn.theme = 'liquid';
+  else if (!validTheme(hub.theme) && validTheme(saved.theme)) passOn.theme = saved.theme;
   if (!validLang(hub.lang) && validLang(saved.lang)) passOn.lang = saved.lang;
   if (Object.keys(passOn).length) saveLook(passOn);
+  const offered = (v) => validTheme(v) || (seasonal && now.some(([value]) => value === v));
   return {
-    theme: validTheme(hub.theme) ? hub.theme : passOn.theme || 'liquid',
+    theme: passOn.theme || (offered(hub.theme) ? hub.theme : 'liquid'),
     lang: urlLang() || (validLang(hub.lang) ? hub.lang : passOn.lang || browserLang()),
   };
 }
@@ -135,9 +159,9 @@ export function saveLook(changes) {
     } catch { /* no history: the address keeps it */ }
   }
 }
-export function watchLook(apply) {
-  window.addEventListener('storage', (e) => { if (e.key === LOOK_KEY || e.key === null) apply(loadLook()); });
-  window.addEventListener('pageshow', (e) => { if (e.persisted) apply(loadLook()); });
+export function watchLook(apply, options) {
+  window.addEventListener('storage', (e) => { if (e.key === LOOK_KEY || e.key === null) apply(loadLook({}, options)); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) apply(loadLook({}, options)); });
 }
 
 export function createSupportPrompt({
