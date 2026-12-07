@@ -405,8 +405,13 @@ function playQuestion() {
   const q = session.q;
   if (!q.sound) return;
   hearBtn.classList.add('playing');
-  // Reference notes light their key while they sound (Which marked key did you hear?).
-  playEvents(q.sound, { onEvent: (e) => { if (e.show !== undefined) { const k = viewEl.querySelector(`.key[data-midi="${e.show}"]`); if (k) pop(k, 'sounding'); } } });
+  // Reference notes light their key while they sound; the mystery note lights the "?" (Which marked key did you hear?).
+  const mark = viewEl.querySelector('.mystery');
+  mark?.classList.remove('on');
+  playEvents(q.sound, { onEvent: (e) => {
+    if (e.show !== undefined) { const k = viewEl.querySelector(`.key[data-midi="${e.show}"]`); if (k) pop(k, 'sounding'); }
+    if (e.mystery && mark) pop(mark, 'on');
+  } });
 }
 const answersEl = $('answers'), viewEl = $('view'), fbMain = $('fb-main'), fbDetail = $('fb-detail'), nextBtn = $('next-btn');
 function renderQuiz() {
@@ -419,6 +424,7 @@ function renderQuiz() {
   hearBtn.hidden = !q.sound;
   const keysInput = q.input === 'keys';
   s.keys = renderView(viewEl, q.view, keysInput ? { onPress: pressKey } : {});
+  if (q.sound && q.sound.some((e) => e.mystery)) viewEl.insertAdjacentHTML('afterbegin', '<div class="mystery" aria-hidden="true">?</div>');
   answersEl.innerHTML = '';
   answersEl.className = `answers input-${q.input}`;
   if (q.input === 'choice') {

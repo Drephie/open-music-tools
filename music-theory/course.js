@@ -146,7 +146,7 @@ const MAKERS = {
     const n = pick(keys, r);
     // First each marked key, left to right (each lights up), then the mystery note: a match by ear, no perfect pitch needed.
     const refs = keys.map((k, i) => ({ ...one(midiOf(k), i * 0.75, 0.6), show: midiOf(k) }));
-    return { prompt: { key: 'askHearKey' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: keys.map(midiOf) }, sound: [...refs, one(midiOf(n), keys.length * 0.75 + 0.6)], auto: true,
+    return { prompt: { key: 'askHearKey' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: keys.map(midiOf) }, sound: [...refs, { ...one(midiOf(n), keys.length * 0.75 + 0.6), mystery: true }], auto: true,
       input: 'keys', choices: null, answer: { midi: midiOf(n) }, after: null };
   },
   // Three notes: which way did the tune go?

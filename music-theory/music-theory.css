@@ -104,6 +104,13 @@
 .key.black.mark::after { bottom: 12%; }
 .key.good { background: var(--color-good) !important; animation: pop 0.3s ease-out; }
 .key.bad.shake { animation: shake 0.35s ease-in-out; }
+/* The mystery note's "?" (Which marked key did you hear?): faint, then lit while and after it plays. */
+.mystery {
+  width: 40px; height: 40px; margin: 0 auto 8px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 22px; font-weight: 800; line-height: 1; color: var(--color-text); opacity: 0.4;
+  border: 2px dashed currentColor; transition: opacity 0.2s, background-color 0.2s, color 0.2s;
+}
+.mystery.on { opacity: 1; color: var(--color-right); border-style: solid; background: color-mix(in srgb, var(--color-right) 18%, transparent); animation: pop 0.35s ease-out; }
 .key.sounding { animation: sounding 0.6s ease-out; }
 @keyframes sounding { 15%, 60% { background: color-mix(in srgb, var(--color-right) 45%, #f7f7f4); } }
 .key.black.sounding { animation-name: sounding-black; }

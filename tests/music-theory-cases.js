@@ -117,6 +117,7 @@ export function checkCourse(C, staff, theory) {
     const refs = q.sound.slice(0, -1);
     if (refs.map((e) => e.notes[0]).join() !== m.join() || refs.some((e) => e.show !== e.notes[0])) return `the marked keys are not played first, in order: ${JSON.stringify(q.sound)}`;
     if (q.sound[q.sound.length - 1].at <= refs[refs.length - 1].at + refs[refs.length - 1].dur) return 'no pause before the mystery note';
+    if (!q.sound[q.sound.length - 1].mystery || refs.some((e) => e.mystery)) return 'only the last note is marked as the mystery note (it lights the ?)';
   });
   check('Which way did the tune go: the shape matches the three notes', ofKind('hearContour'), (q) => {
     const [a, b, c] = q.sound.map((e) => e.notes[0]);
