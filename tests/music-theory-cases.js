@@ -123,7 +123,7 @@ export function checkCourse(C, staff, theory) {
     const shape = b > a ? (c > b ? 'up' : c < b ? 'upDown' : '') : b < a ? (c < b ? 'down' : c > b ? 'downUp' : '') : '';
     if (shape !== q.answer) return `${a} ${b} ${c}: ${q.answer}`;
   });
-  check('No question can be answered by place alone: no "tap the higher key"', [C.KINDS], (k) => (k.includes('keysHL') ? 'keysHL is back' : null));
+  check('No pointless questions: no "tap the higher key", no "line or space?"', [C.KINDS], (k) => (k.includes('keysHL') || k.includes('lineSpace') ? `${k.filter((x) => x === 'keysHL' || x === 'lineSpace')} is back` : null));
   check('Which note sounds higher on the staff: the one that sits higher', ofKind('staffHigher'), (q) => {
     const [a, b] = q.view.staff.notes.map((n) => C.midiOf(noteOf(n)));
     return a !== b && (a > b ? 'first' : 'second') === q.answer ? null : `${a} ${b} ${q.answer}`;
@@ -157,12 +157,8 @@ export function checkCourse(C, staff, theory) {
     const missing = span(28, 39).filter((d) => !met.has(d));
     return missing.length ? `never taught: ${missing}` : null;
   });
-  check('Line or space: the note\'s place on the staff (staff.staffStep)', ofKind('lineSpace'), (q) => {
-    const n = q.view.staff.notes[0], step = staff.staffStep(n.letter, n.octave, q.view.staff.clef);
-    if (step < 0 || step > 8) return `off the staff: ${step}`;
-    if (staff.onLine(step) !== (q.answer === 'line')) return `step ${step}: ${q.answer}`;
-  });
-  check('Step or skip: the distance between the two notes on the staff', ofKind('stepSkip'), (q) => {
+  check('Step or skip: the distance between the two notes on the staff, both inside the staff', ofKind('stepSkip'), (q) => {
+    if (q.view.staff.notes.some((n) => { const st = staff.staffStep(n.letter, n.octave, 'treble'); return st < 0 || st > 8; })) return 'a note outside the staff';
     const [a, b] = q.view.staff.notes, d = Math.abs((a.octave * 7 + a.letter) - (b.octave * 7 + b.letter));
     if ({ 0: 'same', 1: 'step', 2: 'skip' }[d] !== q.answer) return `${d}: ${q.answer}`;
   });

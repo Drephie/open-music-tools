@@ -188,13 +188,6 @@ const MAKERS = {
     return { prompt: { key: 'askIsG', vars: { note: g } }, view: staffView('treble', [whole(n)]), sound: null, auto: false, input: 'choice',
       choices: [{ id: 'yes', label: { t: 'ansYes' } }, { id: 'no', label: { t: 'ansNo' } }], answer: same(n, g) ? 'yes' : 'no', after: [one(midiOf(n))] };
   },
-  // A note on the staff: on a line or in a space?
-  lineSpace(o, r) {
-    const clef = o.clef || 'treble', n = pick(clef === 'bass' ? BASS_IN : TREBLE_IN, r);
-    const step = dia(n) - (clef === 'bass' ? 18 : 30);
-    return { prompt: { key: 'askLineSpace' }, view: staffView(clef, [whole(n)]), sound: null, auto: false, input: 'choice',
-      choices: [{ id: 'line', label: { t: 'onLine' } }, { id: 'space', label: { t: 'inSpace' } }], answer: step % 2 === 0 ? 'line' : 'space', after: [one(midiOf(n))] };
-  },
   // A note on the staff: what is it?
   staffName(o, r) {
     const clef = o.clef || 'treble';
@@ -220,7 +213,7 @@ const MAKERS = {
   },
   // Two notes: next door (a step), one between (a skip), or the same?
   stepSkip(o, r) {
-    const pool = TREBLE_ALL;
+    const pool = TREBLE_IN;   // inside the staff: no short lines yet
     const gaps = o.easy ? [1, 2] : [0, 1, 2];
     const gap = pick(gaps, r), up = r() < 0.5;
     let a, b;
@@ -377,13 +370,13 @@ export const SECTIONS = [
     U('whiteKeys', [['keyName', {}], ['findKey', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 62, 64], labels: true }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { note: N(1, 4) }, sound: [one(62)] }, { label: { note: N(2, 4) }, sound: [one(64)] }] }),
   ]),
   S('treble', [
-    U('staff', [['lineSpace', {}], ['staffHigher', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(3, 4), N(4, 4), N(5, 4), N(6, 4), N(0, 5)].map(whole) } }, demos: [{ label: { t: 'demoUp' }, sound: play(64, 65, 67, 69, 71, 72) }, { label: { t: 'demoDown' }, sound: play(72, 71, 69, 67, 65, 64) }] }),
+    U('staff', [['staffHigher', {}], ['stepSkip', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(3, 4), N(4, 4), N(5, 4), N(6, 4), N(0, 5)].map(whole) } }, demos: [{ label: { t: 'demoUp' }, sound: play(64, 65, 67, 69, 71, 72) }, { label: { t: 'demoStep' }, sound: play(64, 65) }, { label: { t: 'demoSkip' }, sound: play(64, 67) }] }),
     // Every note, three at a time, from the bottom line up (Drephie: teach every note, not just G and C).
     // Meet asks only the unit's three notes; Practise adds every note learned before.
     U('lowNotes', [['isG', {}], ['staffName', { range: [30, 32] }], ['staffPick', { range: [30, 32] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(3, 4), N(4, 4)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(64, 65, 67) }] }),
-    U('midNotes', [['staffName', { range: [30, 35], easyRange: [33, 35] }], ['staffPick', { range: [30, 35], easyRange: [33, 35] }], ['lineSpace', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(5, 4), N(6, 4), N(0, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(69, 71, 72) }] }),
+    U('midNotes', [['staffName', { range: [30, 35], easyRange: [33, 35] }], ['staffPick', { range: [30, 35], easyRange: [33, 35] }], ['staffPlay', { range: [30, 35], easyRange: [33, 35] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(5, 4), N(6, 4), N(0, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(69, 71, 72) }] }),
     U('topNotes', [['staffName', { range: [30, 38], easyRange: [36, 38] }], ['staffPick', { range: [30, 38], easyRange: [36, 38] }], ['staffPlay', { range: [30, 38], easyRange: [36, 38] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(1, 5), N(2, 5), N(3, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(74, 76, 77) }, { label: { t: 'demoLines' }, sound: play(64, 67, 71, 74, 77) }, { label: { t: 'demoSpaces' }, sound: play(65, 69, 72, 76) }] }),
-    U('middleC', [['staffName', { range: [28, 39], easyNotes: [28, 29, 39] }], ['staffPlay', { range: [28, 39], easyNotes: [28, 29, 39] }], ['stepSkip', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(0, 4), N(1, 4), N(4, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { t: 'demoStep' }, sound: play(60, 62) }, { label: { t: 'demoSkip' }, sound: play(60, 64) }] }),
+    U('middleC', [['staffName', { range: [28, 39], easyNotes: [28, 29, 39] }], ['staffPlay', { range: [28, 39], easyNotes: [28, 29, 39] }], ['staffPick', { range: [28, 39], easyNotes: [28, 29, 39] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(0, 4), N(1, 4), N(4, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { note: N(1, 4) }, sound: [one(62)] }, { label: { note: N(4, 5) }, sound: [one(79)] }] }),
   ]),
   S('rhythm', [
     U('lengths', [['noteBeats', {}], ['longer', {}], ['noteOrRest', {}]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: [SYMS.w, SYMS.h, SYMS.q, SYMS.e] } }, demos: [{ label: { t: 'demoWhole' }, sound: rhythmSound(['w']) }, { label: { t: 'demoHalf' }, sound: rhythmSound(['h', 'h']) }, { label: { t: 'demoQuarter' }, sound: rhythmSound(['q', 'q', 'q', 'q']) }] }),
@@ -394,7 +387,7 @@ export const SECTIONS = [
     U('steps', [['halfWhole', {}], ['otherName', {}], ['stepFrom', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [64, 65] }, demos: [{ label: { t: 'halfStep' }, sound: play(64, 65) }, { label: { t: 'wholeStep' }, sound: play(64, 66) }] }),
   ]),
   S('bass', [
-    U('bassClef', [['lineSpace', { clef: 'bass' }], ['staffName', { clef: 'bass' }], ['staffPick', { clef: 'bass' }]], { view: { type: 'staff', staff: { clef: 'bass', notes: [whole(N(4, 2)), whole(N(6, 2)), whole(N(1, 3)), whole(N(3, 3)), whole(N(5, 3))] } }, demos: [{ label: { t: 'demoLines' }, sound: play(43, 47, 50, 53, 57) }, { label: { note: N(3, 3) }, sound: [one(53)] }] }),
+    U('bassClef', [['staffName', { clef: 'bass' }], ['staffPick', { clef: 'bass' }]], { view: { type: 'staff', staff: { clef: 'bass', notes: [whole(N(4, 2)), whole(N(6, 2)), whole(N(1, 3)), whole(N(3, 3)), whole(N(5, 3))] } }, demos: [{ label: { t: 'demoLines' }, sound: play(43, 47, 50, 53, 57) }, { label: { note: N(3, 3) }, sound: [one(53)] }] }),
     U('grandStaff', [['staffName', { clef: 'grand' }], ['aboveBelow', {}], ['staffPlay', { clef: 'grand' }]], { view: { type: 'staff', staff: { clef: 'grand', notes: [whole(N(0, 4)), { ...whole(N(0, 4)), staff: 'bass' }] } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { t: 'demoBoth' }, sound: play(48, 55, 60, 64, 67, 72) }] }),
   ]),
 ];
