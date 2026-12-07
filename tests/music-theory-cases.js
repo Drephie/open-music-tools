@@ -133,12 +133,29 @@ export function checkCourse(C, staff, theory) {
     if (staff.staffStep(4, 4, 'treble') !== 2) return 'G4 is not the second line';
     return (isG ? 'yes' : 'no') === q.answer ? null : `${JSON.stringify(n)}: ${q.answer}`;
   });
-  check('"G and its neighbours" keeps to its own notes: Meet names Fa to La and places only G; Practise stays within Mi to Do', asked.filter((a) => /^gLine-(meet|practise)$/.test(a.lesson) && ['staffName', 'staffPick'].includes(a.q.kind)), ({ q, lesson }) => {
-    const n = q.kind === 'staffName' ? noteOf(q.view.staff.notes[0]) : q.prompt.vars.note;
-    const d = n.o * 7 + n.l, meet = lesson.endsWith('meet');
-    const [lo, hi] = !meet ? [30, 35] : q.kind === 'staffPick' ? [32, 32] : [31, 33];
-    if (d < lo || d > hi) return `${lesson} ${q.kind}: ${JSON.stringify(n)}`;
-    if (q.kind === 'staffName' && q.choices.some((c) => { const x = c.label.note.o * 7 + c.label.note.l; return x < 30 || x > 35; })) return `${lesson}: a name outside Mi to Do`;
+  // The treble staff, three notes at a time: Meet asks only the unit's own notes (names on the buttons too), Practise only notes already taught.
+  const span = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
+  const TREBLE_UNITS = { lowNotes: [span(30, 32), span(30, 32)], midNotes: [span(33, 35), span(30, 35)], topNotes: [span(36, 38), span(30, 38)], middleC: [[28, 29, 39], span(28, 39)] };
+  check('Treble staff, 3 notes at a time: Meet asks only its own notes, Practise only notes already taught', asked.filter((a) => /^(lowNotes|midNotes|topNotes|middleC)-(meet|practise)$/.test(a.lesson) && ['staffName', 'staffPick', 'staffPlay'].includes(a.q.kind)), ({ q, lesson }) => {
+    const [unit, type] = lesson.split('-'), allowed = TREBLE_UNITS[unit][type === 'meet' ? 0 : 1];
+    const n = q.kind === 'staffPick' ? q.prompt.vars.note : noteOf(q.view.staff.notes[0]);
+    if (!allowed.includes(n.o * 7 + n.l)) return `${lesson} ${q.kind}: ${JSON.stringify(n)}`;
+    if (q.kind === 'staffName' && q.choices.some((c) => !allowed.includes(c.label.note.o * 7 + c.label.note.l)) && type === 'meet') return `${lesson}: a name not taught yet`;
+  });
+  check('No lesson asks a treble note before its Meet lesson has shown it (Mix and Checkpoint too)', asked.filter((a) => ['staffName', 'staffPick', 'staffPlay', 'isG'].includes(a.q.kind) && (a.q.view?.staff?.clef || 'treble') === 'treble'), ({ q, lesson }) => {
+    const L = C.LESSONS.find((l) => l.id === lesson), sec = C.SECTIONS[L.section];
+    if (sec.id !== 'treble') return null;
+    const shown = new Set(), units = sec.units.map((u) => u.id);
+    const upto = L.unit === -1 ? units.length - 1 : L.unit - (L.type === 'meet' ? 1 : 0);
+    units.slice(0, upto + 1).forEach((u) => (TREBLE_UNITS[u]?.[0] || []).forEach((d) => shown.add(d)));
+    if (L.type === 'meet' && TREBLE_UNITS[units[L.unit]]) TREBLE_UNITS[units[L.unit]][0].forEach((d) => shown.add(d));
+    const n = q.kind === 'staffPick' ? q.prompt.vars.note : noteOf(q.view.staff.notes[0]);
+    return shown.has(n.o * 7 + n.l) || (q.kind === 'isG' && n.l !== 4) ? null : `${lesson} ${q.kind}: ${JSON.stringify(n)} not shown yet`;
+  });
+  check('Every treble note from middle C to G5 is taught in a Meet lesson', [0], () => {
+    const met = new Set(Object.values(TREBLE_UNITS).flatMap(([m]) => m));
+    const missing = span(28, 39).filter((d) => !met.has(d));
+    return missing.length ? `never taught: ${missing}` : null;
   });
   check('Line or space: the note\'s place on the staff (staff.staffStep)', ofKind('lineSpace'), (q) => {
     const n = q.view.staff.notes[0], step = staff.staffStep(n.letter, n.octave, q.view.staff.clef);

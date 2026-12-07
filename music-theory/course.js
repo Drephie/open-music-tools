@@ -118,8 +118,13 @@ const rhythmSound = (syms, at0 = 0) => {
 };
 const countIn = (n = 4) => Array.from({ length: n }, (_, i) => ({ notes: [84], at: i * BEAT_SECONDS, dur: 0.1, click: true }));
 
-// A lesson's own notes: o.range = [low, high] in diatonic numbers (C4 = 28); o.easyRange for Meet.
-const rangeOf = (o) => { const sp = o.easy && o.easyRange ? o.easyRange : o.range; return sp ? range(sp[0], sp[1]) : null; };
+// A lesson's own notes: o.range = [low, high] in diatonic numbers (C4 = 28); o.easyRange for Meet;
+// o.easyNotes = a list of diatonic numbers for Meet when they aren't next to each other (C4, D4, G5).
+const rangeOf = (o) => {
+  if (o.easy && o.easyNotes) return o.easyNotes.map((d) => N(d % 7, Math.floor(d / 7)));
+  const sp = o.easy && o.easyRange ? o.easyRange : o.range;
+  return sp ? range(sp[0], sp[1]) : null;
+};
 
 // --- the kinds of question ---
 const MAKERS = {
@@ -209,7 +214,7 @@ const MAKERS = {
   // A note on the staff: play it on the keyboard (any octave counts).
   staffPlay(o, r) {
     const clef = o.clef || 'treble';
-    const n = pick(clef === 'grand' ? GRAND_ALL : clef === 'bass' ? BASS_ALL : TREBLE_ALL, r);
+    const n = pick(rangeOf(o) || (clef === 'grand' ? GRAND_ALL : clef === 'bass' ? BASS_ALL : TREBLE_ALL), r);
     return { prompt: { key: 'askStaffPlay' }, view: { type: 'both', staff: { clef, notes: [whole(n)] }, keys: { lo: KEYS_LO, hi: KEYS_HI, marks: [] } },
       sound: null, auto: false, input: 'keys', choices: null, answer: { pc: pcOf(n) }, after: [one(midiOf(n))] };
   },
@@ -373,9 +378,12 @@ export const SECTIONS = [
   ]),
   S('treble', [
     U('staff', [['lineSpace', {}], ['staffHigher', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(3, 4), N(4, 4), N(5, 4), N(6, 4), N(0, 5)].map(whole) } }, demos: [{ label: { t: 'demoUp' }, sound: play(64, 65, 67, 69, 71, 72) }, { label: { t: 'demoDown' }, sound: play(72, 71, 69, 67, 65, 64) }] }),
-    U('gLine', [['isG', {}], ['staffName', { range: [30, 35], easyRange: [31, 33] }], ['staffPick', { range: [30, 35], easyRange: [32, 32] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(3, 4), N(4, 4), N(5, 4), N(6, 4), N(0, 5)].map((n) => ({ ...whole(n), named: true, cls: n.l === 4 ? 'hl' : '' })) } }, demos: [{ label: { note: N(4, 4) }, sound: [one(67)] }, { label: { t: 'demoFromGUp' }, sound: play(67, 69, 71, 72) }, { label: { t: 'demoFromGDown' }, sound: play(67, 65, 64) }] }),
-    U('linesSpaces', [['lineSpace', {}], ['staffName', { clef: 'treble' }], ['staffPick', { clef: 'treble' }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(4, 4), N(6, 4), N(1, 5), N(3, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoLines' }, sound: play(64, 67, 71, 74, 77) }, { label: { t: 'demoSpaces' }, sound: play(65, 69, 72, 76) }] }),
-    U('middleC', [['staffName', { clef: 'treble' }], ['staffPlay', { clef: 'treble' }], ['stepSkip', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [whole(N(0, 4)), whole(N(1, 4)), whole(N(2, 4))] } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { t: 'demoStep' }, sound: play(60, 62) }, { label: { t: 'demoSkip' }, sound: play(60, 64) }] }),
+    // Every note, three at a time, from the bottom line up (Drephie: teach every note, not just G and C).
+    // Meet asks only the unit's three notes; Practise adds every note learned before.
+    U('lowNotes', [['isG', {}], ['staffName', { range: [30, 32] }], ['staffPick', { range: [30, 32] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(2, 4), N(3, 4), N(4, 4)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(64, 65, 67) }] }),
+    U('midNotes', [['staffName', { range: [30, 35], easyRange: [33, 35] }], ['staffPick', { range: [30, 35], easyRange: [33, 35] }], ['lineSpace', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(5, 4), N(6, 4), N(0, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(69, 71, 72) }] }),
+    U('topNotes', [['staffName', { range: [30, 38], easyRange: [36, 38] }], ['staffPick', { range: [30, 38], easyRange: [36, 38] }], ['staffPlay', { range: [30, 38], easyRange: [36, 38] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(1, 5), N(2, 5), N(3, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(74, 76, 77) }, { label: { t: 'demoLines' }, sound: play(64, 67, 71, 74, 77) }, { label: { t: 'demoSpaces' }, sound: play(65, 69, 72, 76) }] }),
+    U('middleC', [['staffName', { range: [28, 39], easyNotes: [28, 29, 39] }], ['staffPlay', { range: [28, 39], easyNotes: [28, 29, 39] }], ['stepSkip', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(0, 4), N(1, 4), N(4, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { t: 'demoStep' }, sound: play(60, 62) }, { label: { t: 'demoSkip' }, sound: play(60, 64) }] }),
   ]),
   S('rhythm', [
     U('lengths', [['noteBeats', {}], ['longer', {}], ['noteOrRest', {}]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: [SYMS.w, SYMS.h, SYMS.q, SYMS.e] } }, demos: [{ label: { t: 'demoWhole' }, sound: rhythmSound(['w']) }, { label: { t: 'demoHalf' }, sound: rhythmSound(['h', 'h']) }, { label: { t: 'demoQuarter' }, sound: rhythmSound(['q', 'q', 'q', 'q']) }] }),
