@@ -129,14 +129,26 @@ const MAKERS = {
     return { prompt: { key: 'askHL' }, view: null, sound: [one(midiOf(a), 0, 0.7), one(midiOf(b), 0.8)], auto: true, input: 'choice',
       choices: [{ id: 'higher', label: { t: 'higher' } }, { id: 'lower', label: { t: 'lower' } }], answer: hi ? 'higher' : 'lower', after: null };
   },
-  // Two keys marked: tap the one that sounds higher.
-  keysHL(o, r) {
-    const pool = range(28, 34);
-    let a, b;
-    do { a = pick(pool, r); b = pick(pool, r); } while (a === b || (o.easy && Math.abs(dia(a) - dia(b)) < 3));
-    const hi = dia(a) > dia(b) ? a : b;
-    return { prompt: { key: 'askKeysHL' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [midiOf(a), midiOf(b)] }, sound: null, auto: false,
-      input: 'keys', choices: null, answer: { midi: midiOf(hi) }, after: null };
+  // A note plays and two or three keys are marked: tap the one you heard (by ear, not by place).
+  hearKey(o, r) {
+    const count = o.easy ? 2 : 3, gap = o.easy ? 4 : 2;
+    let keys;
+    do { keys = shuffle(range(28, 34), r).slice(0, count).sort((x, y) => dia(x) - dia(y)); }
+    while (keys.some((k, i) => i && dia(k) - dia(keys[i - 1]) < gap));
+    const n = pick(keys, r);
+    return { prompt: { key: 'askHearKey' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: keys.map(midiOf) }, sound: [one(midiOf(n))], auto: true,
+      input: 'keys', choices: null, answer: { midi: midiOf(n) }, after: null };
+  },
+  // Three notes: which way did the tune go?
+  hearContour(o, r) {
+    const shapes = o.easy ? ['up', 'down'] : ['up', 'down', 'upDown', 'downUp'];
+    const shape = pick(shapes, r), gap = o.easy ? 2 : 1, pool = range(28, 35);
+    const fits = { up: (a, b, c) => b - a >= gap && c - b >= gap, down: (a, b, c) => a - b >= gap && b - c >= gap,
+      upDown: (a, b, c) => b - a >= gap && b - c >= gap, downUp: (a, b, c) => a - b >= gap && c - b >= gap }[shape];
+    let ns;
+    do { ns = [pick(pool, r), pick(pool, r), pick(pool, r)]; } while (!fits(...ns.map(dia)));
+    return { prompt: { key: 'askContour' }, view: null, sound: ns.map((n, i) => one(midiOf(n), i * 0.65, 0.6)), auto: true, input: 'choice',
+      choices: shapes.map((id) => ({ id, label: { t: 'contour_' + id } })), answer: shape, after: null, notes: ns };
   },
   // A white key marked: what is it called?
   keyName(o, r) {
@@ -336,7 +348,7 @@ const S = (id, units) => ({ id, units });
 const play = (...ms) => ms.map((m, i) => one(m, i * 0.6, 0.55));
 export const SECTIONS = [
   S('keyboard', [
-    U('highLow', [['hearHL', {}], ['keysHL', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 71] }, demos: [{ label: { t: 'demoLow' }, sound: [one(60)] }, { label: { t: 'demoHigh' }, sound: [one(71)] }, { label: { t: 'demoUp' }, sound: play(60, 62, 64, 65, 67, 69, 71, 72) }] }),
+    U('highLow', [['hearHL', {}], ['hearKey', {}], ['hearContour', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 71] }, demos: [{ label: { t: 'demoLow' }, sound: [one(60)] }, { label: { t: 'demoHigh' }, sound: [one(71)] }, { label: { t: 'demoUp' }, sound: play(60, 62, 64, 65, 67, 69, 71, 72) }] }),
     U('whiteKeys', [['keyName', {}], ['findKey', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 62, 64], labels: true }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { note: N(1, 4) }, sound: [one(62)] }, { label: { note: N(2, 4) }, sound: [one(64)] }] }),
   ]),
   S('treble', [

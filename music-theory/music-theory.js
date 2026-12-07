@@ -173,17 +173,26 @@ function playNow(midi) {
 }
 
 // Answers make music: each right answer plays the next note of the scale; eight in a row end on a chord.
+// When the answer has a note of its own (the key pressed, or the note played after), the reward climbs
+// that note's own major chord instead and starts with it, so the two never clash.
 const SCALE = [72, 74, 76, 77, 79, 81, 83, 84];
-function answerMusic(ok, combo) {
+const ARP = [0, 4, 7, 12, 16, 19, 24, 24];
+function answerMusic(ok, combo, base = null) {
   if (!settings.sound || !rack) return;
   const now = Tone.now() + 0.03, harp = rack.instruments.harp;
+  const root = base === null ? null : 72 + (((base % 12) + 12) % 12);   // an octave above the keyboard
+  const fold = (m) => (m > 96 ? m - 12 : m);
   if (ok) {
-    harp.triggerAttackRelease(midiToFreq(SCALE[(combo - 1) % 8]), 0.5, now, 0.32);
-    if (combo % 8 === 0) harp.triggerAttackRelease([72, 76, 79, 84].map(midiToFreq), 1.2, now + 0.18, 0.22);
+    const step = (combo - 1) % 8;
+    harp.triggerAttackRelease(midiToFreq(root === null ? SCALE[step] : fold(root + ARP[step])), 0.5, now, 0.32);
+    const chord = root === null ? [72, 76, 79, 84] : [0, 4, 7, 12].map((d) => root + d);
+    if (combo % 8 === 0) harp.triggerAttackRelease(chord.map(midiToFreq), 1.2, now + 0.18, 0.22);
   } else {
-    rack.instruments.epiano.triggerAttackRelease(midiToFreq(45), 0.25, now, 0.22);
+    rack.instruments.epiano.triggerAttackRelease(midiToFreq(root === null ? 45 : root - 36), 0.25, now, 0.22);
   }
 }
+// The note an answer sounds on its own: the first pitched note played after it.
+const afterNote = (q) => (q.after && q.after.length && !q.after[0].click ? q.after[0].notes[0] : null);
 
 // --- DRAWING: staves, the keyboard, a sign ---
 function keyboardEl(view, { onPress = null, labels = false } = {}) {
@@ -466,7 +475,7 @@ function pressKey(m, el) {
       if (right !== null ? km === right : km % 12 === s.q.answer.pc) k.classList.add('right');
     });
   }
-  settle(ok);
+  settle(ok, m);
 }
 function tap() {
   const s = session;
@@ -497,7 +506,7 @@ function answer(id) {
   settle(ok);
 }
 // After any answer: the run, the mistakes, the music, the words.
-function settle(ok) {
+function settle(ok, pressed = null) {
   const s = session, q = s.q;
   s.answered = true;
   s.run.answer(q, ok);
@@ -505,8 +514,13 @@ function settle(ok) {
   if (s.kind === 'try') { /* saves nothing */ } else if (!ok && q.first && s.kind === 'lesson') settings.mistakes = C.noteMistake(settings.mistakes, q);
   if (ok && q.first && s.kind === 'review') settings.mistakes = C.forgetMistake(settings.mistakes, q);
   if (!ok || s.kind === 'review') save();
-  answerMusic(ok, s.combo);
-  if (q.after) setTimeout(() => { if (session === s && s.q === q) playEvents(q.after); }, ok ? 280 : 450);
+  const inARow = s.combo, base = afterNote(q);
+  if (pressed !== null || base === null) answerMusic(ok, inARow, pressed);
+  if (q.after) setTimeout(() => {
+    if (session !== s || s.q !== q) return;
+    playEvents(q.after);
+    if (pressed === null && base !== null) answerMusic(ok, inARow, base);
+  }, ok ? 280 : 450);
   $('bar-fill').style.width = `${(s.right / s.run.total) * 100}%`;
   fbMain.className = 'fb-main ' + (ok ? 'good' : 'bad');
   const combo = ok && [3, 5, 8, 10, 15].includes(s.combo) ? ` <span class="combo">${tf('combo', { n: s.combo })}</span>` : '';

@@ -72,6 +72,8 @@ Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salam
 
 - The band's drums and bass are Tone.js synths, not the Jam Machine's drum files: nothing extra to download.
 - Keyboard questions accept the right key in any octave (the on-screen keyboard shows one octave, Do4–Si4).
+- High and low (Drephie, after trying it): "tap the marked key that sounds higher" is gone, since it was always the key on the right. In its place, by ear: "which marked key did you hear?" (2 keys far apart, then 3) and "which way did the tune go?" (up, down, up then down, down then up).
+- A right answer's reward note is built on the note that sounds with it (the key pressed, or the note played after the answer), so it never clashes.
 - For checking only: `music-theory/#try=<kind>` starts a practice run of one kind of question that saves nothing.
 
 ## How we check it

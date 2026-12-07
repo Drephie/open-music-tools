@@ -104,12 +104,22 @@ export function checkCourse(C, staff, theory) {
     const n = q.kind === 'staffPlay' ? noteOf(q.view.staff.notes[0]) : q.prompt.vars.note;
     if (q.answer.pc !== pc(C.midiOf(n))) return `${q.kind}: ${JSON.stringify(n)} answer ${q.answer.pc}`;
   });
-  check('Higher or lower: the answer follows the two notes', ofKind('hearHL', 'keysHL'), (q) => {
-    if (q.kind === 'hearHL') {
-      const [a, b] = q.sound.map((e) => e.notes[0]);
-      if (a === b || (b > a) !== (q.answer === 'higher')) return `${a} ${b} ${q.answer}`;
-    } else if (q.answer.midi !== Math.max(...q.view.marks)) return `${q.view.marks} ${q.answer.midi}`;
+  check('Higher or lower: the answer follows the two notes', ofKind('hearHL'), (q) => {
+    const [a, b] = q.sound.map((e) => e.notes[0]);
+    if (a === b || (b > a) !== (q.answer === 'higher')) return `${a} ${b} ${q.answer}`;
   });
+  check('Which key did you hear: the note played is one of the marked keys, and the keys are apart (no telling by place)', ofKind('hearKey'), (q) => {
+    const m = q.view.marks, heard = q.sound[0].notes[0];
+    if (q.answer.midi !== heard || !m.includes(heard)) return `${m} heard ${heard}`;
+    if (m.length < 2 || new Set(m).size !== m.length) return `marks ${m}`;
+    if (m.some((x, i) => i && x - m[i - 1] < 3)) return `keys too close: ${m}`;
+  });
+  check('Which way did the tune go: the shape matches the three notes', ofKind('hearContour'), (q) => {
+    const [a, b, c] = q.sound.map((e) => e.notes[0]);
+    const shape = b > a ? (c > b ? 'up' : c < b ? 'upDown' : '') : b < a ? (c < b ? 'down' : c > b ? 'downUp' : '') : '';
+    if (shape !== q.answer) return `${a} ${b} ${c}: ${q.answer}`;
+  });
+  check('No question can be answered by place alone: no "tap the higher key"', [C.KINDS], (k) => (k.includes('keysHL') ? 'keysHL is back' : null));
   check('Line or space: the note\'s place on the staff (staff.staffStep)', ofKind('lineSpace'), (q) => {
     const n = q.view.staff.notes[0], step = staff.staffStep(n.letter, n.octave, q.view.staff.clef);
     if (step < 0 || step > 8) return `off the staff: ${step}`;
