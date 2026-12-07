@@ -62,11 +62,17 @@ In this browser only: lesson stars, streak (last day, count, rest day), total da
 
 ## Built on
 
-`shared/streak.js` and `shared/ui/course-path.js` + `.css` (unchanged), `shared/sound.js` (piano), and for the band the Jam Machine's drum files and bass sound (no new files), `shared/theory.js` (note names and spelling). **New:** `shared/ui/staff.js`, a small staff drawing (treble and bass clefs, notes, rests, sharps and flats), and an on-screen keyboard shared with the Piano where possible. The tool's own `music-theory/` folder with `course.js` (the lesson list and question makers). Home card, search texts, `sitemap.xml`, `/sw.js` (cache bumped).
+`shared/streak.js` and `shared/ui/course-path.js` + `.css` (unchanged), `shared/sound.js` (piano), and for the band drums and bass made with Tone.js synths (no sound files), `shared/theory.js` (note names and spelling). **New:** `shared/ui/staff.js`, a small staff drawing (treble and bass clefs, notes, rests, sharps and flats), and an on-screen keyboard shared with the Piano where possible. The tool's own `music-theory/` folder with `course.js` (the lesson list and question makers). Home card, search texts, `sitemap.xml`, `/sw.js` (cache bumped).
 
 ## Privacy and credits
 
-Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salamander Grand Piano, CC BY 3.0. Drums: Virtuosity Drums, CC0 (as in the Jam Machine). No new outside sounds or fonts.
+Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salamander Grand Piano, CC BY 3.0. No new outside sounds or fonts.
+
+## Changes made while building (2026-12-07)
+
+- The band's drums and bass are Tone.js synths, not the Jam Machine's drum files: nothing extra to download.
+- Keyboard questions accept the right key in any octave (the on-screen keyboard shows one octave, Do4–Si4).
+- For checking only: `music-theory/#try=<kind>` starts a practice run of one kind of question that saves nothing.
 
 ## How we check it
 
