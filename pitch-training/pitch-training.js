@@ -126,7 +126,7 @@ function playSound(s, lat) {
 function silence() {
   if (!rack) return;
   const now = Tone.immediate();
-  rack.instruments.piano.releaseAll(now);
+  rack.silence();   // cut at once, reverb tail included
   glide.frequency.cancelScheduledValues(now);
   glide.triggerRelease(now);
 }

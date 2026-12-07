@@ -140,8 +140,7 @@ function startQueue(list, t0) {
 function silence() {
   queue = []; queueNext = 0; queueEnd = 0;
   if (!rack) return;
-  const now = Tone.immediate();
-  for (const k of INSTRUMENTS) rack.instruments[k].releaseAll(now);
+  rack.silence();   // cut at once, reverb tail included
   if (voiceBus) { try { voiceBus.stop(); } catch { /* ended */ } voiceBus = null; }
 }
 async function withSound(fn) {

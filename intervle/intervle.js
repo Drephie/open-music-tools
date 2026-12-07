@@ -109,7 +109,7 @@ function showDots(count, lit) {
 }
 function stopSound() {
   Tone.Transport.cancel(0);
-  if (rack) rack.instruments.piano.releaseAll(Tone.now());
+  if (rack) rack.silence();   // cut at once: nothing rings into the next sound
   clearTimeout(endTimer);
   dotTimers.forEach(clearTimeout);
   dotTimers = [];

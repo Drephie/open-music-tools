@@ -153,7 +153,7 @@ function stopSound() {
   pending = null;
   Tone.Transport.cancel(0);
   Tone.Draw.cancel(0);
-  if (rack) rack.instruments.piano.releaseAll(Tone.now());
+  if (rack) rack.silence();   // cut at once: nothing rings into the next question
   clearTimeout(endTimer);
   soundEnd = 0;
   showSounding(null);
