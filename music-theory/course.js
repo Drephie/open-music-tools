@@ -185,7 +185,7 @@ const MAKERS = {
     do { a = pick(TREBLE_IN, r); b = pick(TREBLE_IN, r); } while (a === b || Math.abs(dia(a) - dia(b)) < (o.easy ? 3 : 1));
     return { prompt: { key: 'askStaffHigher' }, view: staffView('treble', [a, b].map(whole)), sound: null, auto: false, input: 'choice',
       choices: [{ id: 'first', label: { t: 'firstNote' } }, { id: 'second', label: { t: 'secondNote' } }], answer: dia(a) > dia(b) ? 'first' : 'second',
-      after: [one(midiOf(a), 0, 0.6), one(midiOf(b), 0.7)] };
+      after: [one(midiOf(a), 0, 0.42), one(midiOf(b), 0.45)] };
   },
   // A note on the staff: is it G (on the line the treble clef curls round)?
   isG(o, r) {
@@ -226,7 +226,7 @@ const MAKERS = {
     const notes = [a, b].map((n) => ({ letter: n.l, octave: n.o, dur: 'h' }));
     return { prompt: { key: 'askStepSkip' }, view: staffView('treble', notes), sound: null, auto: false, input: 'choice',
       choices: [{ id: 'step', label: { t: 'step' } }, { id: 'skip', label: { t: 'skip' } }, ...(o.easy ? [] : [{ id: 'same', label: { t: 'sameNote' } }])],
-      answer: gap === 0 ? 'same' : gap === 1 ? 'step' : 'skip', after: [one(midiOf(a), 0, 0.6), one(midiOf(b), 0.7)] };
+      answer: gap === 0 ? 'same' : gap === 1 ? 'step' : 'skip', after: [one(midiOf(a), 0, 0.42), one(midiOf(b), 0.45)] };
   },
   // A note or a rest: how many beats does it last?
   noteBeats(o, r) {
@@ -308,7 +308,7 @@ const MAKERS = {
     do { a = KEYS_LO + Math.floor(r() * 10); gap = r() < 0.5 ? 1 : 2; } while (a + gap > KEYS_HI);
     return { prompt: { key: 'askHalfWhole' }, view: { type: 'keys', lo: KEYS_LO, hi: KEYS_HI, marks: [a, a + gap] }, sound: null, auto: false, input: 'choice',
       choices: [{ id: 'half', label: { t: 'halfStep' } }, { id: 'whole', label: { t: 'wholeStep' } }], answer: gap === 1 ? 'half' : 'whole',
-      after: [one(a, 0, 0.6), one(a + gap, 0.7)] };
+      after: [one(a, 0, 0.42), one(a + gap, 0.45)] };
   },
   // A black key has two names: Do# is also…
   otherName(o, r) {
@@ -331,13 +331,13 @@ const MAKERS = {
     const wrong = [...range(28, 34), ...BLACK, ...BLACK.map(flatOf)].filter((x) => pcOf(x) !== ((target % 12) + 12) % 12);
     const { choices, answer } = choicesOf(right, wrong, 4, r);
     return { prompt: { key: `ask${whole ? 'Whole' : 'Half'}${up ? 'Up' : 'Down'}`, vars: { note: n } }, view: null, sound: null, auto: false,
-      input: 'choice', choices, answer, after: [one(midiOf(n), 0, 0.6), one(target, 0.7)] };
+      input: 'choice', choices, answer, after: [one(midiOf(n), 0, 0.42), one(target, 0.45)] };
   },
   // The grand staff: above or below middle C?
   aboveBelow(o, r) {
     const n = pick(GRAND_ALL.filter((x) => dia(x) !== 28), r);
     return { prompt: { key: 'askAboveBelow' }, view: staffView('grand', [whole(n)]), sound: null, auto: false, input: 'choice',
-      choices: [{ id: 'above', label: { t: 'aboveC' } }, { id: 'below', label: { t: 'belowC' } }], answer: dia(n) > 28 ? 'above' : 'below', after: [one(60, 0, 0.6), one(midiOf(n), 0.7)] };
+      choices: [{ id: 'above', label: { t: 'aboveC' } }, { id: 'below', label: { t: 'belowC' } }], answer: dia(n) > 28 ? 'above' : 'below', after: [one(60, 0, 0.42), one(midiOf(n), 0.45)] };
   },
 };
 export const KINDS = Object.keys(MAKERS);

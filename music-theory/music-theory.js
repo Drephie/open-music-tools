@@ -128,7 +128,7 @@ function stopSound() {
   pending = null;
   Tone.Transport.cancel(0);
   Tone.Draw.cancel(0);
-  if (rack) Object.values(rack.instruments).forEach((i) => { try { i.releaseAll(Tone.now()); } catch { /* not playing */ } });
+  if (rack) rack.silence();   // cut at once: nothing rings into the next question
   clearTimeout(endTimer);
   soundEnd = 0;
   hearBtn.classList.remove('playing');
@@ -397,6 +397,7 @@ function startReview() {
 const snapshot = () => ({ band: C.bandOf(settings.stars), cards: settings.cards.slice() });
 
 function nextQuestion() {
+  stopSound();   // Next cuts the last answer's notes at once
   const q = session.run.next();
   if (!q) { finishLesson(); return; }
   Object.assign(session, { q, answered: false, taps: [], keys: null });
@@ -508,7 +509,10 @@ function settle(ok) {
   if (s.kind === 'try') { /* saves nothing */ } else if (!ok && q.first && s.kind === 'lesson') settings.mistakes = C.noteMistake(settings.mistakes, q);
   if (ok && q.first && s.kind === 'review') settings.mistakes = C.forgetMistake(settings.mistakes, q);
   if (!ok || s.kind === 'review') save();
-  if (q.after) setTimeout(() => { if (session === s && s.q === q) playEvents(q.after); }, ok ? 280 : 450);
+  // The answer's notes follow quickly. A right key already sounded the note; after a wrong key
+  // the right one plays once the wrong one has been heard.
+  const keyed = q.input === 'keys';
+  if (q.after && !(keyed && ok)) setTimeout(() => { if (session === s && s.q === q) playEvents(q.after); }, keyed ? 350 : ok ? 60 : 200);
   $('bar-fill').style.width = `${(s.right / s.run.total) * 100}%`;
   fbMain.className = 'fb-main ' + (ok ? 'good' : 'bad');
   const combo = ok && [3, 5, 8, 10, 15].includes(s.combo) ? ` <span class="combo">${tf('combo', { n: s.combo })}</span>` : '';

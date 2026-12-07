@@ -13,6 +13,12 @@
  *                       from the last chord's note in the same place (0.22 s);
  *                       after a silence they start fresh. Up to 6 notes.
  *     rack.releaseGlide(time)    lets the gliding chord fade out
+ *     rack.silence()    cuts every sound now, reverb tail included (fades in
+ *                       about 25 ms, no click): for moving on to the next
+ *                       question, so nothing carries over. releaseAll lets
+ *                       notes ring out (the piano 1.2 s, the reverb 2.2 s);
+ *                       this doesn't. Sounds scheduled 50 ms or more later
+ *                       play normally.
  *     rack.master       the final Tone.Volume (connect recorders to it)
  *     rack.setVolume(percent)  0..125; 0 mutes. Strings are parsed; junk -> 100.
  *     rack.dispose()
@@ -21,7 +27,7 @@
  *   INSTRUMENTS   the rack's ids in menu order
  *   LOOK_AHEAD    0.02 (seconds)
  *
- * Chain: instruments -> Reverb -> Compressor -> Limiter -> master Volume ->
+ * Chain: instruments -> Reverb -> Compressor -> Limiter -> duck Gain -> master Volume ->
  * speakers. The -3 dB limiter ceiling leaves headroom for the +1.9 dB max
  * master volume (125%), so full volume can never clip the output.
  * The piano is the Salamander Grand Piano (Alexander Holm, CC BY 3.0):
@@ -53,6 +59,8 @@ export async function createRack({ onSamplesLoading } = {}) {
   let masterVolume = null, limiter = null, compressor = null, reverb = null;
   let padFilter = null, synthFilter = null, organVibrato = null, dreamyFilter = null;
   let glideVoices = [], gliding = [];
+  let duck = null, unduck = null;
+  const liveSamples = new Set();   // the piano's samples still sounding (Tone forgets them once their stop is scheduled)
 
   const rack = {
     get instruments() { return instruments; },
@@ -65,6 +73,41 @@ export async function createRack({ onSamplesLoading } = {}) {
           gliding[i] = true;
         } else if (gliding[i]) { v.triggerRelease(time); gliding[i] = false; }
       });
+    },
+    silence() {
+      if (!duck) return;
+      const now = Tone.immediate(), FADE = 0.025;
+      const g = duck.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.getValueAtTime(now), now);
+      g.linearRampToValueAtTime(0, now + FADE);
+      // Samples: stop each with a short fade instead of the piano's long release.
+      liveSamples.forEach((src) => { try { src.fadeOut = FADE; src.stop(now); } catch { /* already over */ } });
+      liveSamples.clear();
+      Object.values(instruments).forEach((inst) => {
+        try {
+          inst.releaseAll(now);
+          // Synth voices: their release can be seconds long, so fade the envelope itself.
+          (inst._voices || []).forEach((v) => {
+            const sig = v.envelope && v.envelope._sig;
+            if (!sig) return;
+            v.envelope.cancel(now);
+            sig.cancelAndHoldAtTime(now);
+            sig.linearRampToValueAtTime(0, now + FADE);
+          });
+        } catch { /* not playing */ }
+      });
+      gliding = gliding.map(() => false);
+      glideVoices.forEach((v) => { try { v.triggerRelease(now); } catch { /* silent */ } });
+      clearTimeout(unduck);
+      unduck = setTimeout(() => {
+        // A new impulse response empties the reverb, so its tail doesn't come back with the sound.
+        try { const c = reverb && reverb._convolver; if (c && c.buffer) c.buffer = c.buffer; } catch { /* keep the tail */ }
+        const t = Tone.immediate();
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(0, t);
+        g.linearRampToValueAtTime(1, t + 0.01);
+      }, (FADE + 0.015) * 1000);
     },
     releaseGlide(time) {
       glideVoices.forEach((v, i) => { if (gliding[i]) v.triggerRelease(time); gliding[i] = false; });
@@ -82,18 +125,21 @@ export async function createRack({ onSamplesLoading } = {}) {
       }
     },
     dispose() {
-      [...Object.values(instruments), ...glideVoices, padFilter, synthFilter, organVibrato, dreamyFilter, reverb, compressor, limiter, masterVolume].forEach(n => {
+      [...Object.values(instruments), ...glideVoices, padFilter, synthFilter, organVibrato, dreamyFilter, reverb, compressor, limiter, duck, masterVolume].forEach(n => {
         try { if (n) n.dispose(); } catch { /* already disposed */ }
       });
       instruments = {};
-      masterVolume = limiter = compressor = reverb = padFilter = synthFilter = organVibrato = dreamyFilter = null;
+      clearTimeout(unduck);
+      liveSamples.clear();
+      masterVolume = duck = limiter = compressor = reverb = padFilter = synthFilter = organVibrato = dreamyFilter = null;
       glideVoices = []; gliding = [];
     },
   };
 
   try {
     masterVolume = new Tone.Volume(0).toDestination();
-    limiter = new Tone.Limiter(-3).connect(masterVolume);
+    duck = new Tone.Gain(1).connect(masterVolume);   // silence() fades this
+    limiter = new Tone.Limiter(-3).connect(duck);
     compressor = new Tone.Compressor({ threshold: -18, ratio: 3, attack: 0.005, release: 0.25 }).connect(limiter);
     reverb = new Tone.Reverb({ decay: 2.2, preDelay: 0.02, wet: 0.28 }).connect(compressor);
 
@@ -149,6 +195,15 @@ export async function createRack({ onSamplesLoading } = {}) {
         modulationEnvelope: { attack: 0.002, decay: 0.25, sustain: 0, release: 0.2 }
       }).connect(reverb),
       dreamy: new Tone.PolySynth(Tone.Synth, DREAMY).connect(dreamyFilter),
+    };
+    const piano = instruments.piano, attack = piano.triggerAttack.bind(piano);
+    piano.triggerAttack = (notes, time, velocity) => {
+      const known = new Set();
+      piano._activeSources.forEach((list) => list.forEach((src) => known.add(src)));
+      attack(notes, time, velocity);
+      piano._activeSources.forEach((list) => list.forEach((src) => { if (!known.has(src)) liveSamples.add(src); }));
+      liveSamples.forEach((src) => { if (src._stopTime > 0 && src.now() > src._stopTime + 0.1) liveSamples.delete(src); });
+      return piano;
     };
     glideVoices = Array.from({ length: 6 }, () => new Tone.Synth({ ...DREAMY, portamento: 0.22 }).connect(dreamyFilter));
     // Level-match the rack
