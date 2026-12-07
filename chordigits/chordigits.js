@@ -175,7 +175,7 @@ function showMsg(k) {
   startMsg.hidden = intro;
   startMsg.textContent = k && !intro ? t(k) : '';
   const startBtn = $('start-camera');
-  startBtn.textContent = t(intro ? 'startCamera' : 'retry');
+  startBtn.textContent = t(intro ? 'startCamera' : k === 'cameraPaused' ? 'cameraResume' : 'retry');
   startBtn.classList.toggle('btn-primary', intro);
   $('no-camera').classList.toggle('btn-primary', !intro);
 }
@@ -263,6 +263,8 @@ async function startCamera() {
   await new Promise((res) => (video.readyState >= 2 ? res() : video.addEventListener('loadeddata', res, { once: true })));
   starting = false;
   cameraOn = true;
+  cameraPause = null;
+  lastSeenMs = performance.now();
   calib = { done: false, startedAt: 0, samples: [] };
   if (key.chromatic) { settings.key = keySelect.value = '0_maj'; keyContext(); }
   keyOptions();
@@ -270,6 +272,33 @@ async function startCamera() {
   status(null);
   sizeCanvas();
 }
+// The camera pauses (Drephie, 2026-12-07; as in Choordination) after 15 s in a
+// hidden tab (back by itself on return) or 2 min with no hand or face in view
+// (back on a tap). Never while recording.
+const HIDDEN_PAUSE_MS = 15000, AWAY_PAUSE_MS = 120000;
+let lastSeenMs = 0, hiddenSinceMs = 0, cameraPause = null;
+function pauseCamera(why) {
+  cameraPause = why;
+  cameraOn = false;
+  stream.getTracks().forEach((tr) => tr.stop());
+  stream = video.srcObject = null;
+  hands = [];
+  handsPlaying = false;
+  stop();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (why === 'away') { showMsg('cameraPaused'); $('start-camera').focus(); }
+}
+setInterval(() => {
+  const now = performance.now();
+  if (!cameraOn || isRecording) lastSeenMs = now;
+  else if (document.hidden) { if (now - hiddenSinceMs >= HIDDEN_PAUSE_MS) pauseCamera('hidden'); }
+  else if (now - lastSeenMs >= AWAY_PAUSE_MS) pauseCamera('away');
+}, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenSinceMs = performance.now(); return; }
+  lastSeenMs = performance.now();
+  if (cameraPause === 'hidden') startCamera();
+});
 let statusKey = null;
 function status(k) { statusKey = k; statusEl.textContent = k ? t(k) : ''; }
 
@@ -309,11 +338,15 @@ function readHands(nowMs) {
     m.facing = palmFacing(world, side, m.facing);
     return { lm, side, code: 10 * (m.facing + 1) + COLOR_OF_COUNT[countFingers(m.fingers)] };
   });
-  if (faceLandmarker && settings.brow && ++frame % 2 === 0) readBrows(nowMs);
+  if (hands.length) lastSeenMs = nowMs;
+  // The face is read for the eyebrows, and now and then with no hands in view,
+  // to know someone is still there.
+  if (faceLandmarker && ++frame % (settings.brow ? 2 : 30) === 0 && (settings.brow || !hands.length)) readBrows(nowMs);
 }
 function readBrows(nowMs) {
   const cats = faceLandmarker.detectForVideo(video, nowMs).faceBlendshapes?.[0]?.categories;
   face.present = !!cats;
+  if (cats) lastSeenMs = nowMs;
   face.brow = cats ? cats.find((c) => c.categoryName === 'browInnerUp')?.score || 0 : 0;
   // A relaxed face for 2 s sets where "raised" begins, for this person.
   if (!calib.done && face.present) {
