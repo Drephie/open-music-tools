@@ -66,11 +66,37 @@
     </header>
 
     <main class="hub-main">
-      <!-- Tools in groups (Drephie, 2026-12-05: singing first). A finished tool is a
+      <!-- Tools in groups, the camera flagships first, then singing (Drephie, 2026-12-07:
+           Choordination and Chordigits are the main tools). A finished tool is a
            link (<a class="tool-card">); a planned one is a greyed <div class="tool-card soon">
            under "Coming soon". Choordination and Chordigits are the flagships
-           (<li class="featured">): big on computers, a compact pair on phones.
+           (<li class="featured">): big on computers, stacked full-width cards on phones.
            A tool still being tried out has a "Beta" tag (.beta-badge) in its corner. -->
+      <section aria-labelledby="group-camera">
+        <h2 id="group-camera" class="hub-section-title" data-i18n="groupCamera">Play with your hands</h2>
+        <ul class="tool-grid camera-grid">
+          <li class="featured"><a class="tool-card" href="choordination/">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/><path d="M12 9.5l2.5 2.5-2.5 2.5-2.5-2.5z" class="fill"/></svg>
+            <svg class="featured-art" viewBox="0 0 220 110" aria-hidden="true">
+              <circle cx="55" cy="55" r="40" class="wheel" stroke-dasharray="58.8 4"/>
+              <circle cx="55" cy="55" r="40" class="wheel-on left" stroke-dasharray="58.8 192.5"/>
+              <circle cx="165" cy="55" r="40" class="wheel" stroke-dasharray="31.9 4"/>
+              <circle cx="165" cy="55" r="40" class="wheel-on right" stroke-dasharray="31.9 219.4" transform="rotate(103 165 55)"/>
+            </svg>
+            <span class="tool-name" data-i18n="cho">Choordination</span>
+            <span class="tool-desc" data-i18n="choDesc">Play chords with your hands, using your camera. Nothing leaves your device.</span>
+            <span class="beta-badge" data-i18n="beta">Beta</span>
+          </a></li>
+          <li class="featured"><a class="tool-card" href="chordigits/">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.60" y="4.60" width="3.6" height="14.80" rx="1.8"/><rect x="13.60" y="4.18" width="3.6" height="15.22" rx="1.8" transform="rotate(-15.5 15.4 17.6)"/><rect x="13.60" y="4.18" width="3.6" height="15.22" rx="1.8" transform="rotate(15.5 15.4 17.6)"/><circle cx="6.4" cy="6.4" r="0.9" class="fill"/><circle cx="12.3" cy="6.4" r="0.9" class="fill"/><circle cx="18.5" cy="6.4" r="0.9" class="fill"/><path d="M15.4 15.6l1.9 1.9-1.9 1.9-1.9-1.9z" class="fill"/></svg>
+            <svg class="featured-art" viewBox="0 0 220 110" aria-hidden="true"><path d="M0 55.0 L2 44.3 L4 34.9 L6 27.9 L8 24.1 L10 23.9 L12 26.9 L14 32.7 L16 40.2 L18 48.3 L20 55.7 L22 61.6 L24 65.1 L26 66.1 L28 64.7 L30 61.3 L32 56.8 L34 51.9 L36 47.7 L38 44.7 L40 43.4 L42 43.9 L44 46.0 L46 49.3 L48 53.1 L50 56.8 L52 60.0 L54 62.1 L56 63.2 L58 63.3 L60 62.7 L62 61.8 L64 61.0 L66 60.7 L68 61.2 L70 62.4 L72 64.0 L74 65.9 L76 67.5 L78 68.4 L80 68.3 L82 66.8 L84 64.2 L86 60.5 L88 56.1 L90 51.6 L92 47.5 L94 44.2 L96 42.0 L98 41.1 L100 41.2 L102 42.3 L104 43.8 L106 45.4 L108 46.8 L110 47.7 L112 48.1 L114 48.2 L116 48.1 L118 48.1 L120 48.7 L122 50.1 L124 52.2 L126 55.1 L128 58.3 L130 61.4 L132 63.8 L134 65.2 L136 65.0 L138 63.3 L140 60.1 L142 55.9 L144 51.4 L146 47.5 L148 44.9 L150 44.2 L152 46.0 L154 50.2 L156 56.4 L158 64.0 L160 71.9 L162 78.9 L164 84.1 L166 86.4 L168 85.3 L170 80.8 L172 73.3 L174 63.5 L176 52.8 L178 42.3 L180 33.4 L182 27.1 L184 24.1 L186 24.6 L188 28.4 L190 34.7 L192 42.4 L194 50.5 L196 57.6 L198 62.9 L200 65.7 L202 65.9 L204 63.7 L206 59.7 L208 54.7 L210 49.7 L212 45.5 L214 42.9 L216 42.3 L218 43.5 L220 46.4" class="wave-glow"/><path d="M0 55.0 L2 44.3 L4 34.9 L6 27.9 L8 24.1 L10 23.9 L12 26.9 L14 32.7 L16 40.2 L18 48.3 L20 55.7 L22 61.6 L24 65.1 L26 66.1 L28 64.7 L30 61.3 L32 56.8 L34 51.9 L36 47.7 L38 44.7 L40 43.4 L42 43.9 L44 46.0 L46 49.3 L48 53.1 L50 56.8 L52 60.0 L54 62.1 L56 63.2 L58 63.3 L60 62.7 L62 61.8 L64 61.0 L66 60.7 L68 61.2 L70 62.4 L72 64.0 L74 65.9 L76 67.5 L78 68.4 L80 68.3 L82 66.8 L84 64.2 L86 60.5 L88 56.1 L90 51.6 L92 47.5 L94 44.2 L96 42.0 L98 41.1 L100 41.2 L102 42.3 L104 43.8 L106 45.4 L108 46.8 L110 47.7 L112 48.1 L114 48.2 L116 48.1 L118 48.1 L120 48.7 L122 50.1 L124 52.2 L126 55.1 L128 58.3 L130 61.4 L132 63.8 L134 65.2 L136 65.0 L138 63.3 L140 60.1 L142 55.9 L144 51.4 L146 47.5 L148 44.9 L150 44.2 L152 46.0 L154 50.2 L156 56.4 L158 64.0 L160 71.9 L162 78.9 L164 84.1 L166 86.4 L168 85.3 L170 80.8 L172 73.3 L174 63.5 L176 52.8 L178 42.3 L180 33.4 L182 27.1 L184 24.1 L186 24.6 L188 28.4 L190 34.7 L192 42.4 L194 50.5 L196 57.6 L198 62.9 L200 65.7 L202 65.9 L204 63.7 L206 59.7 L208 54.7 L210 49.7 L212 45.5 L214 42.9 L216 42.3 L218 43.5 L220 46.4" class="wave"/></svg>
+            <span class="tool-name" data-i18n="chordigits">Chordigits</span>
+            <span class="tool-desc" data-i18n="chordigitsDesc">Count chords on your fingers, I to VII, using your camera. Nothing leaves your device.</span>
+            <span class="beta-badge" data-i18n="beta">Beta</span>
+          </a></li>
+        </ul>
+      </section>
+
       <section aria-labelledby="group-sing">
         <h2 id="group-sing" class="hub-section-title" data-i18n="groupSing">Sing</h2>
         <ul class="tool-grid">
@@ -94,31 +120,6 @@
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="14" width="7" height="3" rx="1.5"/><rect x="11" y="10" width="7" height="3" rx="1.5"/><rect x="5" y="7" width="7" height="3" rx="1.5"/><rect x="13" y="3" width="7" height="3" rx="1.5"/><path d="M3 21h18"/></svg>
             <span class="tool-name" data-i18n="harmonyTrain">Harmony Trainer</span>
             <span class="tool-desc" data-i18n="harmonyTrainDesc">A course in singing harmony: hear the melody, sing the second part</span>
-            <span class="beta-badge" data-i18n="beta">Beta</span>
-          </a></li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="group-camera">
-        <h2 id="group-camera" class="hub-section-title" data-i18n="groupCamera">Play with your hands</h2>
-        <ul class="tool-grid camera-grid">
-          <li class="featured"><a class="tool-card" href="choordination/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/><path d="M12 9.5l2.5 2.5-2.5 2.5-2.5-2.5z" class="fill"/></svg>
-            <svg class="featured-art" viewBox="0 0 220 110" aria-hidden="true">
-              <circle cx="55" cy="55" r="40" class="wheel" stroke-dasharray="58.8 4"/>
-              <circle cx="55" cy="55" r="40" class="wheel-on left" stroke-dasharray="58.8 192.5"/>
-              <circle cx="165" cy="55" r="40" class="wheel" stroke-dasharray="31.9 4"/>
-              <circle cx="165" cy="55" r="40" class="wheel-on right" stroke-dasharray="31.9 219.4" transform="rotate(103 165 55)"/>
-            </svg>
-            <span class="tool-name" data-i18n="cho">Choordination</span>
-            <span class="tool-desc" data-i18n="choDesc">Play chords with your hands, using your camera. Nothing leaves your device.</span>
-            <span class="beta-badge" data-i18n="beta">Beta</span>
-          </a></li>
-          <li class="featured"><a class="tool-card" href="chordigits/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.60" y="4.60" width="3.6" height="14.80" rx="1.8"/><rect x="13.60" y="4.18" width="3.6" height="15.22" rx="1.8" transform="rotate(-15.5 15.4 17.6)"/><rect x="13.60" y="4.18" width="3.6" height="15.22" rx="1.8" transform="rotate(15.5 15.4 17.6)"/><circle cx="6.4" cy="6.4" r="0.9" class="fill"/><circle cx="12.3" cy="6.4" r="0.9" class="fill"/><circle cx="18.5" cy="6.4" r="0.9" class="fill"/><path d="M15.4 15.6l1.9 1.9-1.9 1.9-1.9-1.9z" class="fill"/></svg>
-            <svg class="featured-art" viewBox="0 0 220 110" aria-hidden="true"><path d="M0 55.0 L2 44.3 L4 34.9 L6 27.9 L8 24.1 L10 23.9 L12 26.9 L14 32.7 L16 40.2 L18 48.3 L20 55.7 L22 61.6 L24 65.1 L26 66.1 L28 64.7 L30 61.3 L32 56.8 L34 51.9 L36 47.7 L38 44.7 L40 43.4 L42 43.9 L44 46.0 L46 49.3 L48 53.1 L50 56.8 L52 60.0 L54 62.1 L56 63.2 L58 63.3 L60 62.7 L62 61.8 L64 61.0 L66 60.7 L68 61.2 L70 62.4 L72 64.0 L74 65.9 L76 67.5 L78 68.4 L80 68.3 L82 66.8 L84 64.2 L86 60.5 L88 56.1 L90 51.6 L92 47.5 L94 44.2 L96 42.0 L98 41.1 L100 41.2 L102 42.3 L104 43.8 L106 45.4 L108 46.8 L110 47.7 L112 48.1 L114 48.2 L116 48.1 L118 48.1 L120 48.7 L122 50.1 L124 52.2 L126 55.1 L128 58.3 L130 61.4 L132 63.8 L134 65.2 L136 65.0 L138 63.3 L140 60.1 L142 55.9 L144 51.4 L146 47.5 L148 44.9 L150 44.2 L152 46.0 L154 50.2 L156 56.4 L158 64.0 L160 71.9 L162 78.9 L164 84.1 L166 86.4 L168 85.3 L170 80.8 L172 73.3 L174 63.5 L176 52.8 L178 42.3 L180 33.4 L182 27.1 L184 24.1 L186 24.6 L188 28.4 L190 34.7 L192 42.4 L194 50.5 L196 57.6 L198 62.9 L200 65.7 L202 65.9 L204 63.7 L206 59.7 L208 54.7 L210 49.7 L212 45.5 L214 42.9 L216 42.3 L218 43.5 L220 46.4" class="wave-glow"/><path d="M0 55.0 L2 44.3 L4 34.9 L6 27.9 L8 24.1 L10 23.9 L12 26.9 L14 32.7 L16 40.2 L18 48.3 L20 55.7 L22 61.6 L24 65.1 L26 66.1 L28 64.7 L30 61.3 L32 56.8 L34 51.9 L36 47.7 L38 44.7 L40 43.4 L42 43.9 L44 46.0 L46 49.3 L48 53.1 L50 56.8 L52 60.0 L54 62.1 L56 63.2 L58 63.3 L60 62.7 L62 61.8 L64 61.0 L66 60.7 L68 61.2 L70 62.4 L72 64.0 L74 65.9 L76 67.5 L78 68.4 L80 68.3 L82 66.8 L84 64.2 L86 60.5 L88 56.1 L90 51.6 L92 47.5 L94 44.2 L96 42.0 L98 41.1 L100 41.2 L102 42.3 L104 43.8 L106 45.4 L108 46.8 L110 47.7 L112 48.1 L114 48.2 L116 48.1 L118 48.1 L120 48.7 L122 50.1 L124 52.2 L126 55.1 L128 58.3 L130 61.4 L132 63.8 L134 65.2 L136 65.0 L138 63.3 L140 60.1 L142 55.9 L144 51.4 L146 47.5 L148 44.9 L150 44.2 L152 46.0 L154 50.2 L156 56.4 L158 64.0 L160 71.9 L162 78.9 L164 84.1 L166 86.4 L168 85.3 L170 80.8 L172 73.3 L174 63.5 L176 52.8 L178 42.3 L180 33.4 L182 27.1 L184 24.1 L186 24.6 L188 28.4 L190 34.7 L192 42.4 L194 50.5 L196 57.6 L198 62.9 L200 65.7 L202 65.9 L204 63.7 L206 59.7 L208 54.7 L210 49.7 L212 45.5 L214 42.9 L216 42.3 L218 43.5 L220 46.4" class="wave"/></svg>
-            <span class="tool-name" data-i18n="chordigits">Chordigits</span>
-            <span class="tool-desc" data-i18n="chordigitsDesc">Count chords on your fingers, I to VII, using your camera. Nothing leaves your device.</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
         </ul>
