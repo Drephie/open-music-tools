@@ -43,6 +43,8 @@ Other people's work used here, under their own licenses:
 - [Tone.js](https://tonejs.github.io/) 14.8.49, MIT License
 - [MediaPipe](https://ai.google.dev/edge/mediapipe) tasks-vision 0.10.3 and its hand and face models, Apache License 2.0
 - [Essentia.js](https://essentia.upf.edu/) 0.1.3 by the Music Technology Group, Universitat Pompeu Fabra, AGPL-3.0 (a copy in `shared/vendor/essentia/`, used by the BPM & Key Finder)
+- [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) 1.3.2 by Geraint Luff / Signalsmith Audio, MIT License (a copy in `shared/vendor/signalsmith-stretch/`, used by the Key & Speed Changer)
+- [lamejs](https://github.com/zhuker/lamejs) 1.2.7 (`@breezystack/lamejs`), from the LAME MP3 encoder, LGPL-3.0 (a copy in `shared/vendor/lamejs/`, used by the Key & Speed Changer)
 - Fonts: Familjen Grotesk, Rajdhani, Sora, Roundo, Nunito, Archivo, Azeret Mono, JetBrains Mono, Literata, Epilogue, Red Hat Display and Asap, from Fontshare's open-source shelf, SIL Open Font License 1.1 (`shared/fonts/`)
 
 ## Support

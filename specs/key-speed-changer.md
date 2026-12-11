@@ -39,8 +39,8 @@ Looping a part, A to B (Drephie: not now; it belongs to the Practice Player). Sh
 
 ## Layout
 
-**Phone (375 × 667 and up):** header (house, "Key & Speed Changer", About, Settings). Before a song: a big drop area ("Drop an MP3 or WAV here") with the **Upload** button (main button) and the "nothing leaves your device" line. After: the file name; **Key** (− +2 +) and its words; **Speed** (−, slider, +) and its words; Keep voices natural; the player (bar, times, **Play**); **Change the song** (main button), which turns into the loading animation, then **Download**; **Another song**. Fits one screen without scrolling where possible.
-**Computer:** the same, in one centred column; key and speed side by side.
+**Phone (375 × 667 and up):** header (house, "Key & Speed Changer", About, Settings). Before a song: a big drop area ("Drop an MP3 or WAV here") with the **Upload** button (main button) and the "nothing leaves your device" line. After: the file name; **Key** (− +2 +) and its words; **Speed** (−, slider, +) and its words; Keep voices natural; the player (bar, times, **Play**); **Change the song** (main button), which turns into the loading animation, then **Download**; **Another song**. Fits one screen (built): Another song and Cancel are small links, the file name sits inside Download, and on short phones the finished wave folds away.
+**Computer:** the same, in two panels side by side (the controls, then the player and Download).
 
 ## Wording (English)
 
@@ -53,9 +53,10 @@ In this browser only: Keep voices natural, theme and language. Never the song, i
 ## Built on
 
 - **Signalsmith Stretch 1.3.2** (Geraint Luff / Signalsmith Audio, MIT): changes key and speed separately, good with whole songs. Our own copy in `shared/vendor/signalsmith-stretch/` with its licence; it fetches nothing from outside.
-- **lamejs 1.2.1** (the LAME MP3 encoder in JavaScript, LGPL-3.0, which fits the hub's AGPL-3.0): makes the MP3. Our own copy in `shared/vendor/lamejs/` with its licence, loaded only for an MP3.
-- `shared/analysis.js` `decodeFile` (opening the song); reading the MP3's bitrate and the WAV's bits from the file's first bytes, `shared/ui/` (page, strings, i18n). A small WAV writer of our own.
+- **lamejs 1.2.7** (`@breezystack/lamejs`, the LAME MP3 encoder in JavaScript, LGPL-3.0, which fits the hub's AGPL-3.0): makes the MP3. Our own copy in `shared/vendor/lamejs/` with its licence, loaded only for an MP3.
+- The browser's own decoder, at the song's own sample rate (opening the song); reading the MP3's bitrate and the WAV's bits from the file's first bytes, `shared/ui/` (page, strings, i18n). A small WAV writer of our own.
 - The file is made on the device, in the background, so the page never freezes.
+- Measured (2026-12-11): every key and speed within 5 cents on test tones; low notes under 150 Hz come out up to 8 cents sharp (the library's default blocks keep drums crisp; longer blocks smear them), so Drephie's listening check includes the bass.
 
 ## Privacy and credits
 
