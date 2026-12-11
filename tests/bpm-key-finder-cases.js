@@ -76,11 +76,24 @@ export function checkRules(R) {
     [W([...Array(8).fill('C major'), ...Array(12).fill('A minor')]), 'C major', []],
     [W(['F# major', 'B major', 'B major', 'B major', 'F# major', 'B minor', 'F# major', 'B major', 'B major']), 'B major', []],
     [W([...Array(10).fill('C major'), ...Array(10).fill('D major'), ...Array(10).fill('C major')]), 'C major', ['40 D major', '80 C major']],
-    [W([...Array(10).fill('C major'), ...Array(5).fill('D major'), null, ...Array(5).fill('D major')]), 'C major', []],
+    [W([...Array(10).fill('C major'), ...Array(5).fill('G major'), null, ...Array(5).fill('G major')]), 'C major', []],
+    // A last-chorus lift: 16 s a whole or half step up counts; 16 s on the 5th or the parallel minor doesn't (Drephie's songs 2, 4, 1).
+    [W([...Array(12).fill('C major'), ...Array(4).fill('D major')]), 'C major', ['48 D major']],
+    [W([...Array(12).fill('G major'), ...Array(5).fill('Ab major')]), 'G major', ['48 Ab major']],
+    [W([...Array(12).fill('C major'), ...Array(3).fill('D major')]), 'C major', []],
+    [W([...Array(12).fill('C major'), ...Array(5).fill('G major')]), 'C major', []],
+    [W([...Array(12).fill('F# minor'), ...Array(4).fill('C# minor'), ...Array(6).fill('F# minor')]), 'F# minor', []],
+    [W([...Array(12).fill('B major'), ...Array(5).fill('B minor')]), 'B major', []],
   ], ([w, main, want]) => {
     const got = R.keyChanges(w, K(main)).map((c) => `${c.time} ${name(c.key)}`);
     return got.join(',') === want.join(',') ? null : `${main}: ${got.join(', ') || 'none'} (want ${want.join(', ') || 'none'})`;
   });
+
+  check('A song split between two keys starts from its opening key (C then D reads G)', [
+    [W(['C major', 'C major', 'C major', 'D minor', 'D major', 'D major', 'D major', 'D major']), 'G major', 'C major'],
+    [W(['F# major', 'G# minor', 'F# major', 'F# major', 'B major', 'B major']), 'B major', 'none'],
+    [W([...Array(8).fill('D major')]), 'D major', 'none'],
+  ], ([w, main, want]) => { const got = name(R.openingKey(w, K(main))); return got === want ? null : `${main}: ${got} (want ${want})`; });
 
   check('Silence', [[new Float32Array(44100), true], [Float32Array.from({ length: 44100 }, () => (Math.random() - 0.5) * 0.002), true],
     [Float32Array.from({ length: 44100 }, (_, i) => 0.3 * Math.sin(i / 10)), false]],

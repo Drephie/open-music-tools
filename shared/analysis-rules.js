@@ -37,10 +37,17 @@
  *   keyAgreement(windows, key) -> 0..1, the share of windows that say the key,
  *     its relative, or a key a 5th above or below (or their relatives): near
  *     1 in songs, about 0.25 in noise
- *   keyChanges(windows, main, { hop, minRun }) -> [{ time, key }]
+ *   openingKey(windows, main) -> key | null: when under 20% of the windows say
+ *     the main key or its relative (a song split between two keys reads as a
+ *     key between them: C then D reads G), the key of the opening run (2+
+ *     windows), to start from instead; else null. Every trial song: 39%+.
+ *   keyChanges(windows, main, { hop, minRun, liftRun }) -> [{ time, key }]
  *     windows in time order; a change is a run of at least minRun seconds
- *     (default 32) of one key that isn't the current one or its relative.
- *     Short wobbles (under minRun) don't count. time = the run's first window.
+ *     (default 32) of one key that isn't the current one or its relative,
+ *     or, for a lift (the same mode a half or whole step up or down, like a
+ *     last chorus), of at least liftRun seconds (default 16). Shorter wobbles,
+ *     and short stays on the 4th, 5th or the parallel key (songs lingering on
+ *     IV or V: Drephie's songs), don't count. time = the run's first window.
  *   evenBeats(start, period, seconds) -> beats every period seconds through
  *     0..seconds, through start (for tapped beats)
  *   scaleBeats(beats, factor) -> beats for ½ (every other beat) or ×2 (a beat
@@ -131,7 +138,22 @@ export function keyAgreement(windows, key) {
   return counted.filter((w) => near.some((k) => sameKey(k, w.key))).length / counted.length;
 }
 
-export function keyChanges(windows, main, { hop = 4, minRun = 32 } = {}) {
+export function openingKey(windows, main) {
+  const counted = windows.filter((w) => w.key);
+  if (!counted.length) return null;
+  const own = counted.filter((w) => sameKey(w.key, main) || sameKey(w.key, relativeOf(main))).length;
+  if (own / counted.length >= 0.2) return null;
+  const run = [];
+  for (const w of counted) {
+    if (run.length && !sameKey(w.key, run[0]) && !sameKey(w.key, relativeOf(run[0]))) break;
+    run.push(w.key);
+  }
+  if (run.length < 2) return null;
+  const n = run.filter((k) => sameKey(k, run[0])).length;
+  return n * 2 >= run.length ? run[0] : relativeOf(run[0]);
+}
+
+export function keyChanges(windows, main, { hop = 4, minRun = 32, liftRun = 16 } = {}) {
   const out = [];
   let current = main, i = 0;
   const near = (a, b) => sameKey(a, b) || sameKey(relativeOf(a), b);
@@ -141,10 +163,12 @@ export function keyChanges(windows, main, { hop = 4, minRun = 32 } = {}) {
     let j = i;
     while (j + 1 < windows.length && windows[j + 1].key && near(windows[j + 1].key, k)) j++;
     const length = windows[j].time - windows[i].time + hop;
-    if (length >= minRun) {
-      // The run's own key: the one most of its windows say (not its relative).
-      const n = windows.slice(i, j + 1).filter((w) => sameKey(w.key, k)).length;
-      const runKey = n * 2 >= j - i + 1 ? k : relativeOf(k);
+    // The run's own key: the one most of its windows say (not its relative).
+    const n = windows.slice(i, j + 1).filter((w) => sameKey(w.key, k)).length;
+    const runKey = n * 2 >= j - i + 1 ? k : relativeOf(k);
+    const step = mod12(runKey.tonic - current.tonic);
+    const lift = runKey.mode === current.mode && [1, 2, 10, 11].includes(step);
+    if (length >= minRun || (lift && length >= liftRun)) {
       out.push({ time: windows[i].time, key: runKey });
       current = runKey;
     }

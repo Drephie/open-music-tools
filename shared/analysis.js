@@ -31,7 +31,7 @@
  *   canListenToTab()  true where tab sharing with sound is offered (Chrome and
  *     Edge on computers): getDisplayMedia exists and the screen isn't a touch one
  */
-import { SAMPLE_RATE, MIN_SECONDS, soundLevel, isSilent, parseKey, halfDouble, tempoRange, readBeat, readKey, keyChanges, keyAgreement } from './analysis-rules.js';
+import { SAMPLE_RATE, MIN_SECONDS, soundLevel, isSilent, parseKey, halfDouble, tempoRange, readBeat, readKey, keyChanges, keyAgreement, openingKey, sameKey } from './analysis-rules.js';
 import { mediaErrorReason } from './media-errors.js';
 
 let worker = null, nextId = 1;
@@ -88,7 +88,9 @@ export async function analyse(samples, { onProgress } = {}) {
   const beat = found ? { bpm: raw.bpm, beats: found.beats, ...halfDouble(raw.bpm), range: tempoRange(raw.bpm, raw.intervals) } : null;
   const profiles = raw.profiles.map((p) => ({ key: parseKey(p.key, p.scale), strength: p.strength }));
   const windows = raw.windows.map((w) => ({ time: w.time, key: w.strength >= 0.3 ? parseKey(w.key, w.scale) : null, strength: w.strength }));
-  const k = readKey(profiles, windows, raw.notes);
+  let k = readKey(profiles, windows, raw.notes);
+  const start = k && openingKey(windows, k.key);
+  if (start) k = { ...k, key: start, alt: sameKey(k.alt, start) ? null : k.alt };
   const key = k ? { ...k, changes: keyChanges(windows, k.key) } : null;
   return { seconds, reason: null, beat, key, measured: { confidence: raw.confidence, strengths: raw.profiles.map((p) => p.strength), agree: k ? keyAgreement(windows, k.key) : null, notes: raw.notes } };
 }
