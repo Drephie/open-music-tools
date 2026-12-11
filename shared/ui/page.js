@@ -74,7 +74,8 @@ export const THEMES = [
 // Seasonal themes: [value, HUB_STRINGS key, [from month, day], [to month, day]],
 // offered only in their season (the device's date, both days included) and
 // only by pages that ask for them (loadLook's { seasonal: true }). Christmas:
-// 1 Dec – 6 Jan, Choordination only for now (Drephie, 2026-12-07).
+// 1 Dec – 6 Jan, Choordination only for now (Drephie, 2026-12-07). Keep both
+// lists in step with look-early.js, which sets the theme before the first paint.
 export const SEASONAL_THEMES = [['christmas', 'themeChristmas', [12, 1], [1, 6]]];
 export function seasonalThemes(date = new Date()) {
   const day = (date.getMonth() + 1) * 100 + date.getDate();
@@ -128,7 +129,9 @@ export function loadLook(saved = {}, { seasonal = false } = {}) {
   // A seasonal theme whose season is over goes back to the default, everywhere.
   const now = seasonalThemes();
   if (SEASONAL_THEMES.some(([v]) => v === hub.theme) && !now.some(([v]) => v === hub.theme)) passOn.theme = 'liquid';
-  else if (!validTheme(hub.theme) && validTheme(saved.theme)) passOn.theme = saved.theme;
+  // A seasonal theme in its season stays saved even on pages that don't offer it
+  // (they show the default), so a visit there doesn't undo the choice.
+  else if (!validTheme(hub.theme) && !now.some(([v]) => v === hub.theme) && validTheme(saved.theme)) passOn.theme = saved.theme;
   if (!validLang(hub.lang) && validLang(saved.lang)) passOn.lang = saved.lang;
   if (Object.keys(passOn).length) saveLook(passOn);
   const offered = (v) => validTheme(v) || (seasonal && now.some(([value]) => value === v));

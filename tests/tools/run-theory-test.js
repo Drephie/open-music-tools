@@ -38,5 +38,17 @@ for (const row of [...checkVoicing(theory), ...checkNaming(theory)]) {
   row.examples.forEach(e => print('      ' + e));
   if (row.failed) failed++;
 }
+// The theme lists in shared/ui/look-early.js (set before the first paint) match page.js.
+{
+  const pageSrc = readFile('shared/ui/page.js'), earlySrc = readFile('shared/ui/look-early.js');
+  const pageThemes = [...pageSrc.match(/export const THEMES = \[([\s\S]*?)\];/)[1].matchAll(/\['([a-z0-9]+)', '/g)].map((m) => m[1]);
+  const earlyThemes = JSON.parse(earlySrc.match(/var THEMES = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+  const pageSeasonal = [...pageSrc.match(/export const SEASONAL_THEMES = \[([\s\S]*?)\];\n/)[1].matchAll(/\['([a-z0-9]+)', '[A-Za-z]+', \[(\d+), (\d+)\], \[(\d+), (\d+)\]\]/g)]
+    .map((m) => [m[1], +m[2] * 100 + +m[3], +m[4] * 100 + +m[5]]);
+  const earlySeasonal = JSON.parse(earlySrc.match(/var SEASONAL = (\[\[[^;]*\]\]);/)[1].replace(/'/g, '"'));
+  const same = JSON.stringify(pageThemes) === JSON.stringify(earlyThemes) && JSON.stringify(pageSeasonal) === JSON.stringify(earlySeasonal);
+  print(`${same ? 'pass' : 'FAIL'}  look-early.js themes match page.js (${earlyThemes.length} + ${earlySeasonal.length} seasonal)`);
+  if (!same) failed++;
+}
 print(failed ? `FAIL: ${failed} checks failed` : 'PASS');
 if (failed) quit(1);
