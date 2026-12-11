@@ -169,6 +169,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/bpm-key-finder/"/>
   </url>
   <url>
+    <loc>https://openmusictools.org/key-speed-changer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/key-speed-changer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/key-speed-changer/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/key-speed-changer/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/key-speed-changer/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/key-speed-changer/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/key-speed-changer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/key-speed-changer/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/key-speed-changer/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/key-speed-changer/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/key-speed-changer/?lang=it</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/key-speed-changer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/key-speed-changer/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/key-speed-changer/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/key-speed-changer/"/>
+  </url>
+  <url>
     <loc>https://openmusictools.org/metronome/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/metronome/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/metronome/?lang=es"/>

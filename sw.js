@@ -16,7 +16,7 @@
  * Bump CACHE_NAME whenever a cached file changes. Add each new tool's files
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes.
  */
-const CACHE_NAME = 'open-music-tools-v114';
+const CACHE_NAME = 'open-music-tools-v115';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const APP_SHELL = [
   './',
@@ -38,6 +38,8 @@ const APP_SHELL = [
   'shared/vendor/essentia/essentia-wasm.web.js',
   'shared/vendor/essentia/essentia-wasm.web.wasm',
   'shared/vendor/essentia/essentia.js-core.umd.min.js',
+  'shared/vendor/signalsmith-stretch/SignalsmithStretch.mjs',
+  'shared/vendor/lamejs/lamejs.js',
   'shared/wave.js',
   'shared/hands.js',
   'shared/camera-look.js',
@@ -114,6 +116,15 @@ const APP_SHELL = [
   'bpm-key-finder/bpm-key-finder.js',
   'bpm-key-finder/strings.js',
   'bpm-key-finder/favicon.svg',
+  'key-speed-changer/',
+  'key-speed-changer/index.html',
+  'key-speed-changer/key-speed-changer.css',
+  'key-speed-changer/key-speed-changer.js',
+  'key-speed-changer/rules.js',
+  'key-speed-changer/engine.js',
+  'key-speed-changer/worker.js',
+  'key-speed-changer/strings.js',
+  'key-speed-changer/favicon.svg',
   'jam-machine/',
   'jam-machine/index.html',
   'jam-machine/jam-machine.css',
