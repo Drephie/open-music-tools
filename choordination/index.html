@@ -858,6 +858,11 @@
     box($("choordination-watermark"));
     if (getComputedStyle(topRightMenu).display !== 'none') box(topRightMenu);
     keep.sort((a, b) => a[0] - b[0]);
+    // Over the chord name (top middle: drawn on the camera picture, or the
+    // touch pads' banner) the loops stay shallow, so the bulbs end above it.
+    const nameTop = touchOn ? $("chord-banner").offsetTop + $("touch-ui").offsetTop + 4 - xmasLights.offsetTop : 49 * uiScale - xmasLights.offsetTop;
+    const nameHalf = (touchOn ? 130 : 150) * (touchOn ? 1 : uiScale);
+    const nameZone = [W / 2 - nameHalf, W / 2 + nameHalf], nameCap = Math.max(1, nameTop - bulbLen - 6);
     const pins = [[-30, -4]], sags = [];
     let x = -30;
     const loopsTo = (x1) => {
@@ -865,7 +870,8 @@
       for (let i = 1; i <= n; i++) {
         const span = w / n, px = i === n ? x1 : x + span * i + between(-0.25, 0.25) * span;
         pins.push([px, between(-4, 1)]);
-        sags.push(Math.min(maxDepth * between(0.6, 1), span * 0.3));
+        const prev = pins[pins.length - 2][0], over = prev < nameZone[1] && px > nameZone[0];
+        sags.push(Math.min(maxDepth * between(0.6, 1), span * 0.3, over ? nameCap : Infinity));
       }
       x = x1;
     };
