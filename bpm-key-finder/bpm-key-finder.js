@@ -191,6 +191,7 @@ function showResult() {
   showBpm();
   // The key
   $('key-found').hidden = !r.key;
+  if (!r.key) $('key-map').hidden = true;
   $('key-none').hidden = !!r.key || !!r.reason;
   if (r.key) {
     const k = keyText(r.key.key);
@@ -205,6 +206,7 @@ function showResult() {
     $('key-alt').innerHTML = alts.length ? tf('orKey', { key: alts.map(keyHtml).join(` ${t('orWord')} `) }) : '';
     $('key-relative').innerHTML = tf('relativeNote', { key: keyHtml(rel), root: accidentalHtml(keyText(rel).root) });
     $('key-changes').hidden = !r.key.changes.length;
+    showKeyMap();
     $('key-changes').innerHTML = r.key.changes.slice(0, 3).map((c) => tf('keyChange', { key: keyHtml(c.key), time: formatTime(c.time) })).join('<br>');
   }
   updatePosition();
@@ -332,9 +334,37 @@ function showPlaying() {
   playLabel.textContent = t(playing ? 'pause' : 'play');
 }
 
+// The key map: one stretch per key under the position bar, when the key
+// changes; tap a stretch to jump there. The one playing now is marked.
+function showKeyMap() {
+  const map = $('key-map'), k = song.result.key;
+  map.hidden = !k.changes.length;
+  if (map.hidden) { map.innerHTML = ''; return; }
+  const parts = [{ time: 0, key: k.key }, ...k.changes];
+  map.innerHTML = parts.map((p, i) => {
+    const end = i + 1 < parts.length ? parts[i + 1].time : song.seconds;
+    return `<button type="button" class="key-part k${i % 3}" style="flex-grow:${Math.max(0.01, end - p.time)}" data-time="${p.time}" data-end="${end}" aria-label="${keyPlain(p.key)}, ${formatTime(p.time)}"><span>${keyHtml(p.key)}</span></button>`;
+  }).join('');
+  markKeyPart();
+}
+function markKeyPart() {
+  const now = currentTime();
+  $('key-map').querySelectorAll('.key-part').forEach((b) => b.classList.toggle('now', now >= Number(b.dataset.time) && now < Number(b.dataset.end)));
+}
+$('key-map').addEventListener('click', (e) => {
+  const b = e.target.closest('.key-part');
+  if (!b) return;
+  const was = playing;
+  if (was) stopPlaying();
+  position = Number(b.dataset.time);
+  updatePosition();
+  if (was) play();
+});
+
 function updatePosition() {
   if (!song) return;
   const now = currentTime();
+  if (!$('key-map').hidden) markKeyPart();
   if (document.activeElement !== posSlider || playing) {
     posSlider.max = song.seconds.toFixed(1);
     posSlider.value = now.toFixed(1);

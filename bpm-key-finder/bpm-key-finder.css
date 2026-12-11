@@ -69,6 +69,15 @@
 #player-box { display: flex; flex-direction: column; gap: var(--space-3); }
 .pos-row { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; }
 .pos-row .range { flex: 1; min-width: 0; }
+/* The key map: one stretch per key, under the position bar */
+.key-map { display: flex; gap: 3px; margin-top: var(--space-2); }
+.key-part { min-width: 0; min-height: 36px; padding: 0 6px; border: var(--border-width, 1px) solid transparent; border-radius: var(--radius-control, 10px); font: inherit; font-size: 13px; font-weight: 600; color: var(--color-text); cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; touch-action: manipulation; }
+.key-part.k0 { background: color-mix(in srgb, var(--color-left) 28%, transparent); }
+.key-part.k1 { background: color-mix(in srgb, var(--color-right) 28%, transparent); }
+.key-part.k2 { background: color-mix(in srgb, var(--color-primary) 28%, transparent); }
+.key-part.now { border-color: var(--color-text); }
+.key-part:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.key-part .acc { width: 0.4em; height: 0.64em; vertical-align: 0.3em; }
 .times { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-text-inactive); white-space: nowrap; }
 .beat-dot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--color-left); }
 .beat-dot.lit { background: var(--color-right); border-color: var(--color-right); box-shadow: 0 0 14px color-mix(in srgb, var(--color-right) 70%, transparent); animation: beat-pop 0.16s ease-out; }
