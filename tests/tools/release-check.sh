@@ -17,7 +17,7 @@ check() { if [ -z "$2" ]; then pass "$1"; else fail "$1: $(echo "$2" | head -12 
 # The files that go online: everything in git except the tests, specs, notes and
 # files GitHub Pages only reads. choordination/sw.js only removes itself from old installs.
 # robots.txt, sitemap.xml and the share pictures are for search engines and link previews: not cached offline.
-SITE=$(git ls-files | grep -vE '^(tests|specs|\.claude|\.github)/|\.md$|^(LICENSE|CNAME|\.nojekyll|\.gitignore|robots\.txt|sitemap\.xml|LIVE)$|/share\.jpg$|^shared/fonts/OFL-|^shared/vendor/[^/]+/LICENSE$|^choordination/sw\.js$')
+SITE=$(git ls-files | grep -vE '^(tests|specs|\.claude|\.github)/|\.md$|^(LICENSE|CNAME|\.nojekyll|\.gitignore|robots\.txt|sitemap\.xml|LIVE)$|/share\.jpg$|^shared/fonts/OFL-|^shared/vendor/[^/]+/(LICENSE[^/]*|[A-Z-]+NOTE\.txt)$|^choordination/sw\.js$')
 # Third-party code kept as it came (shared/vendor/, credited in README.md) is left out of the
 # address checks: its license comments name http addresses that are never loaded.
 TEXT=$(echo "$SITE" | grep -E '\.(html|js|css|json|svg)$' | grep -v '^shared/vendor/')
@@ -62,7 +62,7 @@ check "no tracker or ad code" "$(echo "$TEXT" | xargs grep -n -i -E "$TRACKERS" 
 # www.youtube-nocookie.com: the BPM & Key Finder's player, only after a pasted link (Drephie, 2026-11-24).
 LOADS='cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|tonejs.github.io|www.youtube-nocookie.com'
 # Our own address and schema.org are names in the search tags (canonical, hreflang, share picture), never loaded.
-LINKS='patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org'
+LINKS='patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org|signalsmith-audio.co.uk|lame.sourceforge.io'
 HOSTS=$(echo "$TEXT" | xargs grep -h -o -E 'https?://[a-zA-Z0-9.-]+' 2>/dev/null | sed -E 's#https?://##' | sort -u)
 check "only known outside addresses ($LOADS; links: $LINKS)" "$(echo "$HOSTS" | grep -v -x -E "$LOADS|$LINKS|localhost")"
 check "nothing loaded over plain http" "$(echo "$TEXT" | xargs grep -n -E 'http://' 2>/dev/null | grep -v -E 'http://www\.w3\.org/|http://localhost')"
