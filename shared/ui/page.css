@@ -203,6 +203,8 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 /* Two short choices side by side (Theme | Language), so Settings windows fit a phone. */
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); align-items: end; }
 .pair .control-group { min-width: 0; }
+/* The note that a seasonal theme is here (page.js adds it under the theme picker in its season). */
+.season-note { margin: var(--space-2) 0 0; font-size: var(--text-sm); line-height: 1.45; color: var(--color-right); text-wrap: pretty; }
 .about-text { font-size: var(--text-md); line-height: 1.55; margin: 0; }
 .about-text a, .about-small a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; }
 .about-small { font-size: var(--text-sm); line-height: 1.5; margin: 0; color: var(--color-text-inactive); }

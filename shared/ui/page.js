@@ -1,7 +1,10 @@
 /* shared/ui/page.js: helpers for the page of a hub tool (see page.css).
  *
  *   THEMES          [[value, HUB_STRINGS key], …] for the seven themes in themes.css,
- *                   in menu order: Liquid Glass (the default), Rouge, then A to Z
+ *                   in menu order: Liquid Glass (the default), Rouge, then A to Z;
+ *                   in its season a seasonal theme (Christmas) joins the list
+ *                   second, on every page, and the page's Settings get a note
+ *                   under the theme picker (#season-note, string seasonNote)
  *   LANGUAGE_NAMES  { en: 'English', es: 'Español', it: 'Italiano' } (always
  *                   shown in their own language)
  *   PATREON_URL, DESIGNER_URL   for {patreon} in strings and the footer links
@@ -22,12 +25,11 @@
  *   SEASONAL_THEMES, seasonalThemes(date)   themes offered only in their
  *                     season (Christmas, 1 Dec – 6 Jan): [[value, key], …] in
  *                     season on that date
- *   loadLook(saved, { seasonal })   { theme, lang } for this page; with
- *                     seasonal: true it also accepts a seasonal theme in its
- *                     season (a page that lists it). Once a season is over,
- *                     its theme is put back to Liquid Glass for every page.
- *                     Without seasonal, a page shows Liquid Glass in its place
- *                     and leaves the saved choice alone. A value the hub has not
+ *   loadLook(saved)   { theme, lang } for this page. A seasonal theme is
+ *                     accepted in its season (it is in THEMES then); once the
+ *                     season is over it is put back to Liquid Glass for every
+ *                     page. ({ seasonal: true } is still accepted and changes
+ *                     nothing now.) A value the hub has not
  *                     saved yet comes from `saved` (the tool's own settings
  *                     from before the hub shared them: { theme, lang }), and
  *                     is then passed on to the hub; else 'liquid' (Liquid
@@ -73,9 +75,9 @@ export const THEMES = [
 ];
 // Seasonal themes: [value, HUB_STRINGS key, [from month, day], [to month, day]],
 // offered only in their season (the device's date, both days included) and
-// only by pages that ask for them (loadLook's { seasonal: true }). Christmas:
-// 1 Dec – 6 Jan, Choordination only for now (Drephie, 2026-12-07). Keep both
-// lists in step with look-early.js, which sets the theme before the first paint.
+// in every page's theme list. Christmas: 1 Dec – 6 Jan (Drephie, 2026-12-07:
+// Choordination first; 2026-12-11: sitewide). Keep both lists in step with
+// look-early.js, which sets the theme before the first paint.
 export const SEASONAL_THEMES = [['christmas', 'themeChristmas', [12, 1], [1, 6]]];
 export function seasonalThemes(date = new Date()) {
   const day = (date.getMonth() + 1) * 100 + date.getDate();
@@ -83,6 +85,15 @@ export function seasonalThemes(date = new Date()) {
     const from = fm * 100 + fd, to = tm * 100 + td;
     return from <= to ? day >= from && day <= to : day >= from || day <= to;
   }).map(([value, key]) => [value, key]);
+}
+// In season, the seasonal themes join every theme list, second (after the default).
+THEMES.splice(1, 0, ...seasonalThemes());
+// …and Settings say so, under the theme picker (Drephie: "a little notice").
+// The tool's own i18n translates it (seasonNote in strings.js).
+if (typeof document !== 'undefined' && THEMES.some(([v]) => SEASONAL_THEMES.some(([s]) => s === v))) {
+  const pick = document.getElementById('theme-select')?.closest('.custom-select');
+  // Under the Theme | Language pair when there is one, so it runs the full width.
+  if (pick && !document.getElementById('season-note')) (pick.closest('.pair') || pick).insertAdjacentHTML('afterend', '<p id="season-note" class="season-note" data-i18n="seasonNote">New for the holidays: a Christmas theme, here until 6 January.</p>');
 }
 export const LANGUAGE_NAMES = { en: 'English', es: 'Español', it: 'Italiano' };
 export const PATREON_URL = 'https://patreon.com/drephie';

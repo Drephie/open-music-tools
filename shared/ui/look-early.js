@@ -8,8 +8,7 @@
  * page.js's loadLook() decides the theme again once the page's module runs;
  * this file makes the same choice so nothing changes then:
  *   - a theme in THEMES is used as saved;
- *   - a seasonal theme only in its season and only on pages that offer it
- *     (<body data-seasonal>, as loadLook's { seasonal: true });
+ *   - a seasonal theme only in its season (every page offers it then);
  *   - anything else stays the page's default, Liquid Glass.
  * It also colours the phone's top bar (meta theme-color) with the theme's page
  * colour at once, instead of when the module runs.
@@ -24,7 +23,7 @@
     var look = JSON.parse(localStorage.getItem('open-music-tools.look.v1')) || {};
     var theme = look.theme;
     var ok = THEMES.indexOf(theme) >= 0;
-    if (!ok && body.hasAttribute('data-seasonal')) {
+    if (!ok) {
       var d = new Date(), day = (d.getMonth() + 1) * 100 + d.getDate();
       for (var i = 0; i < SEASONAL.length; i++) {
         var s = SEASONAL[i];
