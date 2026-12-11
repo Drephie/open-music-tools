@@ -78,13 +78,9 @@
        lights along the top that really glow: they twinkle, and stay lit and
        still with reduced motion. Never in the way: no taps, under the menus. */
     body[data-theme="christmas"] #theme-frame { box-shadow: inset 0 0 140px 30px rgba(29, 18, 11, 0.85); }
-    /* The string (drawn by drawLights below): pinned tight along the top over
-       the title and the menu, deeper uneven loops elsewhere; bulbs evenly
-       spaced along the wire, all one size, never on each other. */
-    #xmas-lights { display: none; position: absolute; top: var(--frame-top); left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; }
-    body[data-theme="christmas"] #xmas-lights { display: block; }
-    #xmas-lights svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    #xmas-lights .xb { animation: xmas-twinkle var(--tw, 2.4s) ease-in-out var(--td, 0s) infinite alternate; }
+    /* The string of lights (shared/ui/xmas-lights.js draws and animates it):
+       pinned tight along the top over the title and the menu. */
+    #xmas-lights { position: absolute; top: var(--frame-top); left: 0; right: 0; bottom: 0; z-index: 5; }
     /* Dark themes with a deep red accent (Christmas, Rouge): red text is lifted
        toward the text colour, and the pale chord-kind pad takes dark text.
        Christmas's pads start under its string of lights. */
@@ -92,12 +88,6 @@
     body:is([data-theme="christmas"], [data-theme="rouge"]) .pad-mod.selected { color: var(--bg-page); }
     body[data-theme="christmas"] #touch-ui { padding-top: calc(30px + var(--frame-top)); }
     body[data-theme="christmas"].mobile-mode #touch-ui { padding-top: calc(16px + var(--frame-top)); }
-    /* Each chord sends a flare along the string from the middle out: the bulbs
-       swell from their sockets and settle back into the twinkle. */
-    #xmas-lights.flare .xb { animation: xmas-flare 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--fd, 0s) both; }
-    @keyframes xmas-flare { 0% { opacity: 1; transform: scale(1); } 25% { opacity: 1; transform: scale(1.4); } 100% { opacity: 1; transform: scale(1); } }
-    @keyframes xmas-twinkle { from { opacity: 1; } to { opacity: 0.5; } }
-    @media (prefers-reduced-motion: reduce) { #xmas-lights .xb, #xmas-lights.flare .xb { animation: none; } }
     .season-note { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--color-right); }
 
     #scanlines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--crt-scanline); pointer-events: none; z-index: 5; }
@@ -767,6 +757,7 @@
   import { createModalManager } from '../shared/ui/modal.js';
   import { registerHubWorker } from '../shared/offline.js';
   import { loadLook, saveLook, watchLook, themeFavicon, SEASONAL_THEMES, seasonalThemes } from '../shared/ui/page.js';
+  import { mountLights } from '../shared/ui/xmas-lights.js';
   import { mountCameraLook } from '../shared/camera-look.js';
 
   // --- roundRect polyfill (older Safari) ---
@@ -829,115 +820,26 @@
     for (const [v] of SEASONAL_THEMES) if (!inSeason.includes(v)) themeSelector.querySelector(`option[value="${v}"]`)?.remove();
     $("season-note").hidden = !inSeason.length;
   }
-  // Christmas: a string of lights hung like a real one (Drephie's pick, option
-  // B of specs/mockups/christmas-lights.html). The loops are uneven, the bulbs
-  // are not: one size, the same distance apart along the wire, colours in a
-  // fixed order. It runs tight along the top over the title and the menu, and
-  // stays shallow over the touch pads. Each pin sits exactly halfway between
-  // two bulbs, so bulbs either side of it fan apart instead of meeting. Redrawn
-  // (same loops: a fixed seed per visit) when the screen or layout changes.
+  // Christmas: a string of lights (shared/ui/xmas-lights.js). It runs tight
+  // along the top over the title and the menu, stays shallow over the chord
+  // name, and only reaches the touch pads' top. Each chord flares it.
   const xmasLights = $("xmas-lights");
-  const XMAS_COLOURS = ['#ff4a3d', '#ffb52e', '#4fdc6a', '#fff1c9', '#59b6ff'];
-  const xmasSeed = Math.floor(Math.random() * 2147483646) + 1;
-  function drawLights() {
-    if (document.body.dataset.theme !== 'christmas') return;
-    const W = xmasLights.clientWidth, H = xmasLights.clientHeight;
-    if (!W || !H) return;
-    let seed = xmasSeed;
-    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-    const between = (a, b) => a + rnd() * (b - a);
+  const lights = mountLights(xmasLights, () => {
     const phone = document.body.classList.contains('mobile-mode');
-    const k = phone ? 0.55 : 0.8, every = 46 * k, bulbLen = 22 * k;
-    // How deep a loop may hang: into the picture, or only to the touch pads.
-    const pads = $("touch-pads");
+    const k = phone ? 0.55 : 0.8, bulbLen = 22 * k, W = xmasLights.clientWidth, H = xmasLights.clientHeight;
     const touchOn = document.body.classList.contains('touch-mode') && document.body.classList.contains('engine-on');
-    const maxDepth = touchOn ? Math.max(2, pads.offsetTop + $("touch-ui").offsetTop - xmasLights.offsetTop - bulbLen - 6) : Math.min(H * 0.12, 84);
-    // Where the string must run tight along the top: the title and the menu.
-    const keep = [];
-    const box = (e) => { if (e && e.offsetParent && e.offsetWidth) keep.push([e.offsetLeft - 24, e.offsetLeft + e.offsetWidth + 24]); };
+    const maxDepth = touchOn ? Math.max(2, $("touch-pads").offsetTop + $("touch-ui").offsetTop - xmasLights.offsetTop - bulbLen - 6) : Math.min(H * 0.12, 84);
+    const tight = [];
+    const box = (e) => { if (e && e.offsetParent && e.offsetWidth) tight.push([e.offsetLeft - 24, e.offsetLeft + e.offsetWidth + 24]); };
     box($("choordination-watermark"));
     if (getComputedStyle(topRightMenu).display !== 'none') box(topRightMenu);
-    keep.sort((a, b) => a[0] - b[0]);
-    // Over the chord name (top middle: drawn on the camera picture, or the
-    // touch pads' banner) the loops stay shallow, so the bulbs end above it.
+    // The chord name: drawn on the camera picture, or the touch pads' banner.
     const nameTop = touchOn ? $("chord-banner").offsetTop + $("touch-ui").offsetTop + 4 - xmasLights.offsetTop : 49 * uiScale - xmasLights.offsetTop;
-    const nameHalf = (touchOn ? 130 : 150) * (touchOn ? 1 : uiScale);
-    const nameZone = [W / 2 - nameHalf, W / 2 + nameHalf], nameCap = Math.max(1, nameTop - bulbLen - 6);
-    const pins = [[-30, -4]], sags = [];
-    let x = -30;
-    const loopsTo = (x1) => {
-      const w = x1 - x, n = Math.max(1, Math.round(w / (phone ? 230 : 300)));
-      for (let i = 1; i <= n; i++) {
-        const span = w / n, px = i === n ? x1 : x + span * i + between(-0.25, 0.25) * span;
-        pins.push([px, between(-4, 1)]);
-        const prev = pins[pins.length - 2][0], over = prev < nameZone[1] && px > nameZone[0];
-        sags.push(Math.min(maxDepth * between(0.6, 1), span * 0.3, over ? nameCap : Infinity));
-      }
-      x = x1;
-    };
-    for (const [a, b] of keep) {
-      if (b <= x) continue;
-      if (a > x + 40) loopsTo(a);
-      pins.push([Math.max(b, x + 1), -4]); sags.push(1); x = Math.max(b, x + 1);
-    }
-    if (x < W + 30) loopsTo(W + 30);
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const pathD = (n) => {
-      let d = `M ${pins[0][0]} ${pins[0][1]}`;
-      for (let i = 1; i <= n; i++) {
-        const [x0, y0] = pins[i - 1], [x1, y1] = pins[i];
-        d += ` Q ${(x0 + x1) / 2} ${(y0 + y1) / 2 + 2 * sags[i - 1]} ${x1} ${y1}`;
-      }
-      return d;
-    };
-    const wire = document.createElementNS(svg.namespaceURI, 'path');
-    svg.appendChild(wire);
-    xmasLights.replaceChildren(svg);
-    // Slide each pin until the wire's length up to it is a whole number of
-    // bulb gaps: then it sits halfway between two bulbs.
-    for (let i = 1; i < pins.length - 1; i++) {
-      let target = null;
-      for (let step = 0; step < 6; step++) {
-        wire.setAttribute('d', pathD(i));
-        const L = wire.getTotalLength();
-        if (target === null) target = Math.max(every, Math.round(L / every) * every);
-        if (Math.abs(target - L) < 0.3) break;
-        pins[i][0] += (target - L) * 0.9;
-      }
-    }
-    wire.setAttribute('d', pathD(pins.length - 1));
-    wire.setAttribute('fill', 'none'); wire.setAttribute('stroke', '#3f6544'); wire.setAttribute('stroke-width', 2 * k); wire.setAttribute('stroke-linecap', 'round');
-    const L = wire.getTotalLength();
-    let html = '';
-    for (let s = every / 2, n = 0; s < L; s += every, n++) {
-      const p = wire.getPointAtLength(s);
-      if (p.x < -20 || p.x > W + 20) continue;
-      const a = wire.getPointAtLength(Math.max(0, s - 1)), b = wire.getPointAtLength(Math.min(L, s + 1));
-      const deg = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI * 0.6 + between(-6, 6);
-      const c = XMAS_COLOURS[n % XMAS_COLOURS.length];
-      html += `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${deg.toFixed(1)}) scale(${k})"><g class="xb" style="--tw:${between(1.8, 3.2).toFixed(2)}s;--td:${(-between(0, 3)).toFixed(2)}s;--fd:${Math.round(Math.abs(p.x - W / 2) * 0.55)}ms">`
-        + `<circle cy="15" r="20" fill="url(#xg${n % XMAS_COLOURS.length})"/><rect x="-3.5" y="-1" width="7" height="6" rx="1.5" fill="#2c4a30"/>`
-        + `<path d="M -4.5 5 C -7 11, -4.5 20, 0 22 C 4.5 20, 7 11, 4.5 5 Z" fill="${c}"/><path d="M -2 8 C -3 12, -2 16, -0.5 18" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/></g></g>`;
-    }
-    const glows = XMAS_COLOURS.map((c, i) => `<radialGradient id="xg${i}"><stop offset="0%" stop-color="${c}" stop-opacity="0.75"/><stop offset="35%" stop-color="${c}" stop-opacity="0.25"/><stop offset="100%" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
-    svg.insertAdjacentHTML('beforeend', `<defs>${glows}</defs>${html}`);
-  }
-  let xmasRedraw = 0;
-  const redrawLights = () => { cancelAnimationFrame(xmasRedraw); xmasRedraw = requestAnimationFrame(drawLights); };
-  new ResizeObserver(redrawLights).observe(xmasLights.parentElement);
-  new MutationObserver(redrawLights).observe(document.body, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  new MutationObserver(redrawLights).observe(topRightMenu, { attributes: true, attributeFilter: ['style', 'class'] });
-  // Each chord flares the string from the middle out (none with reduced motion).
-  let xmasFlareTimer = 0;
-  function flareLights() {
-    if (document.body.dataset.theme !== 'christmas') return;
-    xmasLights.classList.remove('flare');
-    void xmasLights.offsetWidth; // restart the flare when chords come quickly
-    xmasLights.classList.add('flare');
-    clearTimeout(xmasFlareTimer);
-    xmasFlareTimer = setTimeout(() => xmasLights.classList.remove('flare'), 750 + xmasLights.clientWidth * 0.28);
-  }
+    const nameHalf = touchOn ? 130 : 150 * uiScale;
+    return { k, maxDepth, tight, shallow: [{ x0: W / 2 - nameHalf, x1: W / 2 + nameHalf, cap: nameTop - bulbLen - 6 }] };
+  });
+  lights.watch(topRightMenu);
+  const flareLights = lights.flare;
   const instrumentSelector = $("instrument-selector");
   const modeSelector = $("mode-selector");
   const leftShape = $("left-shape");

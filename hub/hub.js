@@ -9,6 +9,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, applyTheme, closeOnBackdrop, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { mountLights } from '../shared/ui/xmas-lights.js';
 import { HUB_PAGE_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -137,3 +138,21 @@ watchLook((next) => {
 setTheme(look.theme);
 setLanguage(look.lang);
 registerHubWorker('./');
+
+// Christmas: a string of lights along the top of the page (only in that theme).
+// It runs tight over the logo and the buttons, and stays above the title.
+{
+  const host = $('xmas-lights');
+  const lights = mountLights(host, () => {
+    const top = host.getBoundingClientRect().top, left = host.getBoundingClientRect().left;
+    const phone = host.clientWidth < 600, k = phone ? 0.55 : 0.8, bulbLen = 22 * k;
+    const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+    const tight = ['.hub-logo', '.header-actions'].map((sel) => { const r = rect(sel); return [r.left - left - 20, r.right - left + 20]; });
+    const name = rect('.hub-name');
+    return {
+      k, maxDepth: phone ? 40 : 70, tight,
+      shallow: [{ x0: name.left - left - 20, x1: name.right - left + 20, cap: name.top - top - bulbLen - 8 }],
+    };
+  });
+  lights.watch($('lang-btn'));
+}

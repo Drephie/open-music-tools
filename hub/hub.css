@@ -38,6 +38,11 @@ html, body { overscroll-behavior: auto; }
 .lang-menu button:focus-visible { outline: 2px solid var(--color-right); outline-offset: -2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* Christmas: the string of lights (shared/ui/xmas-lights.js) across the top
+   of the page, behind everything and never in the way of a tap. */
+#xmas-lights { position: absolute; top: 0; left: 0; width: 100%; height: 160px; overflow: hidden; z-index: 0; }
+/* On phones the buttons sit near the top edge: move the page down a little so the bulbs end above them. */
+@media (max-width: 599px) { body[data-theme="christmas"] .page { padding-top: 22px; } }
 .hub-top { position: relative; }
 .hub-top > .header-actions { position: absolute; top: 0; right: 0; }
 .hub-hero { display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-2) 0 var(--space-5); }
