@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Key &amp; Speed Changer – Transpose a Song and Change Its Tempo | Open Music Tools</title>
+  <meta name="description" content="Change the key of a song and slow it down or speed it up, free, on your device. Open an MP3 or WAV, move it up or down in semitones, change the speed without changing the pitch, and download it. Nothing is uploaded.">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/key-speed-changer/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/key-speed-changer/?lang=es">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/key-speed-changer/?lang=it">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/key-speed-changer/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Key &amp; Speed Changer – Transpose a Song and Change Its Tempo | Open Music Tools">
+  <meta property="og:description" content="Change the key of a song and slow it down or speed it up, free, on your device. Open an MP3 or WAV, move it up or down in semitones, change the speed without changing the pitch, and download it. Nothing is uploaded.">
+  <meta property="og:url" content="https://openmusictools.org/key-speed-changer/">
+  <meta property="og:image" content="https://openmusictools.org/key-speed-changer/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Key & Speed Changer", "url": "https://openmusictools.org/key-speed-changer/", "description": "Change the key and the speed of a song on your own device: open an MP3 or WAV, move it up or down in semitones, make it slower or faster without changing its pitch, listen, and download it as the same kind of file.", "image": "https://openmusictools.org/key-speed-changer/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../shared/ui/themes.css">
+  <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/page.css">
+  <link rel="stylesheet" href="key-speed-changer.css">
+</head>
+<body data-theme="liquid">
+<script src="../shared/ui/look-early.js"></script>
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: all the tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+      </a>
+      <h1 class="tool-title" data-i18n="title">Key &amp; Speed Changer</h1>
+      <p id="seo-about" class="visually-hidden">Change the key and the speed of a song on your own device: open an MP3 or WAV, move it up or down in semitones, make it slower or faster without changing its pitch, listen, and download it as the same kind of file.</p>
+      <div class="header-actions">
+        <button id="about-btn" class="icon-btn" data-i18n-aria="about" aria-label="About">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. Add a song: drop it or Upload (it only opens in the browser) -->
+    <main id="start-view" class="ksc">
+      <section id="drop-zone" class="panel pick">
+        <svg class="pick-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 30v-6M12 34V18M18 30v-8M24 36V12M30 31v-9M36 34V20M42 29v-4"/></svg>
+        <p class="pick-title computer-only" data-i18n="dropHere">Drop an MP3 or WAV here</p>
+        <button id="upload-btn" class="btn btn-primary pick-main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>
+          <span data-i18n="upload">Upload</span>
+        </button>
+        <p class="hint" data-i18n="uploadHint">An MP3 or WAV song from your device</p>
+        <input id="file-input" type="file" accept=".mp3,.wav,.wave,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/wave" hidden>
+        <p class="pick-privacy" data-i18n="privacyLine">Nothing leaves your device: the song is changed right here.</p>
+        <p id="opening" class="opening" role="status" hidden></p>
+        <p id="start-error" class="error-msg" role="alert" hidden></p>
+      </section>
+    </main>
+
+    <!-- 2. Key, speed, try it, make it, download -->
+    <main id="song-view" class="ksc has-song" hidden>
+      <section class="panel controls">
+        <p id="file-name" class="file-name"></p>
+
+        <div class="control key-control" role="group" aria-labelledby="key-label">
+          <h2 id="key-label" class="control-label" data-i18n="key">Key</h2>
+          <div class="key-row">
+            <button id="key-down" class="round-btn" data-i18n-aria="keyDown" aria-label="Lower: one semitone down">−</button>
+            <output id="key-out" class="key-out" aria-live="polite">0</output>
+            <button id="key-up" class="round-btn plus" data-i18n-aria="keyUp" aria-label="Higher: one semitone up">+</button>
+          </div>
+          <p class="control-words"><span id="key-words"></span> <button id="key-reset" class="link-btn" data-i18n="originalKey" hidden>Original key</button></p>
+        </div>
+
+        <div class="control speed-control" role="group" aria-labelledby="speed-label">
+          <h2 id="speed-label" class="control-label" data-i18n="speed">Speed</h2>
+          <div class="speed-row">
+            <button id="speed-down" class="round-btn" data-i18n-aria="slower" aria-label="Slower">−</button>
+            <input id="speed-slider" class="range" type="range" min="50" max="150" step="5" value="100" data-i18n-aria="speed" aria-label="Speed">
+            <button id="speed-up" class="round-btn plus" data-i18n-aria="faster" aria-label="Faster">+</button>
+          </div>
+          <p class="control-words"><output id="speed-out" class="speed-out">100%</output> <span id="speed-words"></span> <button id="speed-reset" class="link-btn" data-i18n="originalSpeed" hidden>Original speed</button></p>
+        </div>
+
+        <div class="setting-row natural-row">
+          <span class="natural-text">
+            <span id="natural-label" class="setting-label" data-i18n="natural">Keep voices natural</span>
+            <span id="natural-hint" class="hint" data-i18n="naturalHint">So a voice moved up doesn't sound like a chipmunk</span>
+          </span>
+          <button id="natural-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="natural-label" aria-describedby="natural-hint"></button>
+        </div>
+      </section>
+
+      <section class="panel make">
+        <div class="player">
+          <button id="play-btn" class="btn play-btn" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+            <span id="play-label" data-i18n="tryIt">Try it</span>
+          </button>
+          <div class="pos">
+            <input id="pos-slider" class="range" type="range" min="0" max="100" step="0.1" value="0" data-i18n-aria="positionAria" aria-label="Position in the song">
+            <span id="times" class="times">0:00 / 0:00</span>
+          </div>
+        </div>
+
+        <div id="stage" class="stage" hidden>
+          <canvas id="wave" class="wave" aria-hidden="true"></canvas>
+          <p id="stage-text" class="stage-text" role="status" aria-live="polite"></p>
+        </div>
+
+        <button id="change-btn" class="btn btn-primary big-btn" data-i18n="changeSong">Change the song</button>
+        <p id="change-hint" class="hint center" data-i18n="changeHint">Move the key or the speed first.</p>
+        <button id="cancel-btn" class="btn big-btn" data-i18n="cancel" hidden>Cancel</button>
+        <a id="download-btn" class="btn btn-primary big-btn download-btn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
+          <span data-i18n="download">Download</span>
+        </a>
+        <p id="download-name" class="download-name" hidden></p>
+        <p id="make-error" class="error-msg" role="alert" hidden></p>
+        <button id="again-btn" class="btn again-btn" data-i18n="anotherSong">Another song</button>
+      </section>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Terms</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Designed by</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Settings</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group">
+        <label for="theme-select" data-i18n="theme">Theme</label>
+        <div class="custom-select"><select id="theme-select"></select></div>
+      </div>
+      <div class="control-group">
+        <label for="lang-select" data-i18n="lang">Language</label>
+        <div class="custom-select"><select id="lang-select"></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">About the Key &amp; Speed Changer</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <p class="about-text" data-i18n="aboutBody"></p>
+    <p class="about-small" data-i18n="aboutCredits"></p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+    <p class="about-small computer-only" data-i18n="aboutKeys"></p>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Close" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Support the Key &amp; Speed Changer</h2>
+      <p id="support-body" data-i18n="supportBody"></p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="key-speed-changer.js"></script>
+</body>
+</html>

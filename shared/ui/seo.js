@@ -149,6 +149,23 @@ export const SEO = {
       "about": "Trova il tempo in BPM e la tonalità di una canzone che hai, sul tuo dispositivo: scegli un file audio o video, o ascolta con il microfono o un'altra scheda del browser. Controlla il tempo con un clic su ogni battito, dimezzalo o raddoppialo, o battilo tu."
     }
   },
+  "key-speed-changer": {
+    "en": {
+      "title": "Key & Speed Changer – Transpose a Song and Change Its Tempo | Open Music Tools",
+      "desc": "Change the key of a song and slow it down or speed it up, free, on your device. Open an MP3 or WAV, move it up or down in semitones, change the speed without changing the pitch, and download it. Nothing is uploaded.",
+      "about": "Change the key and the speed of a song on your own device: open an MP3 or WAV, move it up or down in semitones, make it slower or faster without changing its pitch, listen, and download it as the same kind of file."
+    },
+    "es": {
+      "title": "Cambia tono y velocidad – Transporta una canción y cambia su tempo | Open Music Tools",
+      "desc": "Cambia gratis el tono de una canción y hazla más lenta o más rápida, en tu dispositivo. Abre un MP3 o WAV, súbelo o bájalo en semitonos, cambia la velocidad sin cambiar el tono y descárgalo. No se sube nada.",
+      "about": "Cambia el tono y la velocidad de una canción en tu propio dispositivo: abre un MP3 o WAV, súbelo o bájalo en semitonos, hazlo más lento o más rápido sin cambiar el tono, escúchalo y descárgalo en el mismo tipo de archivo."
+    },
+    "it": {
+      "title": "Cambia tonalità e velocità – Trasporta una canzone e cambia il tempo | Open Music Tools",
+      "desc": "Cambia gratis la tonalità di una canzone e rallentala o accelerala, sul tuo dispositivo. Apri un MP3 o WAV, alzala o abbassala di semitoni, cambia la velocità senza cambiare l'intonazione e scaricala. Niente viene caricato.",
+      "about": "Cambia la tonalità e la velocità di una canzone sul tuo dispositivo: apri un MP3 o WAV, alzala o abbassala di semitoni, rendila più lenta o più veloce senza cambiare l'intonazione, ascoltala e scaricala nello stesso tipo di file."
+    }
+  },
   "metronome": {
     "en": {
       "title": "Online Metronome – Free, with Tap Tempo | Open Music Tools",
