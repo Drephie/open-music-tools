@@ -212,7 +212,8 @@ async function play() {
   try {
     if (!p.ready) {
       p.ready = (async () => {
-        const node = await SignalsmithStretch(p.ctx, { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+        // One input, left unconnected: with none, the library's worklet fails while paused.
+        const node = await SignalsmithStretch(p.ctx, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
         const chans = await channelsAt(p.ctx.sampleRate);
         await node.addBuffers(chans, chans.map((c) => c.buffer));
         node.setUpdateInterval(0.05, (time) => { if (preview === p && playing) onTime(time); });
@@ -257,6 +258,7 @@ function showPlaying() {
   playLabel.textContent = t(playing ? 'pause' : 'tryIt');
   playBtn.disabled = making;
   posSlider.disabled = making;
+  $('player').hidden = making;  // the animation takes its place
 }
 
 // Times are the changed song's: a 3:00 song at 80 % lasts 3:45.
@@ -346,12 +348,15 @@ function finishMaking(result) {
   downloadBtn.href = made.url;
   downloadBtn.download = made.name;
   downloadBtn.hidden = false;
-  $('download-name').textContent = made.name;
-  $('download-name').hidden = false;
+  // A long song name is shortened in the middle, so what changed and the kind of file still show.
+  const base = song.name.replace(/\.[^.]*$/, '');
+  $('download-name').textContent = base.length > 18 ? base.slice(0, 14).trimEnd() + '…' + made.name.slice(base.length) : made.name;
+  downloadBtn.title = made.name;
   stageText.textContent = t('ready');
   settleStage();
   showControls(); showPlaying();
   downloadBtn.focus({ preventScroll: true });
+  downloadBtn.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
 }
 
 function cancelMaking() {
@@ -371,7 +376,6 @@ cancelBtn.addEventListener('click', () => { cancelMaking(); changeBtn.focus(); }
 function resetMade() {
   if (made) { URL.revokeObjectURL(made.url); made = null; }
   downloadBtn.hidden = true; downloadBtn.removeAttribute('href');
-  $('download-name').hidden = true;
   $('make-error').hidden = true;
   if (!making) { changeBtn.hidden = false; stopStage(); }
 }
@@ -390,13 +394,14 @@ const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-m
 
 function startStage() {
   stage.hidden = false;
+  stage.classList.remove('done');
   stageJob = { semitones, rate: speed / 100 };
   stageStart = performance.now(); settled = 0;
   stageText.textContent = tf('changing', { n: 0 });
   cancelAnimationFrame(anim);
   anim = requestAnimationFrame(drawStage);
 }
-function settleStage() { settled = performance.now(); cancelAnimationFrame(anim); anim = requestAnimationFrame(drawStage); }
+function settleStage() { stage.classList.add('done'); settled = performance.now(); cancelAnimationFrame(anim); anim = requestAnimationFrame(drawStage); }
 function stopStage() { cancelAnimationFrame(anim); anim = 0; stage.hidden = true; stageJob = null; }
 
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3));
@@ -425,11 +430,13 @@ function drawStage(now) {
   const morph = still ? 1 : ease(t0 / 1.2);
   const span = W * (1 / fit + (grow / fit - 1 / fit) * morph);   // the wave's width, original -> new
   const x0 = (W - span) / 2, step = span / n, barW = Math.max(2, Math.min(5, step * 0.6));
-  const lift = -k / 12 * H * 0.18 * (still ? 1 : ease(t0 / 0.9));  // up for a higher key
+  // up for a higher key, down for a lower one: visible from one semitone
+  const lift = k === 0 ? 0 : -Math.sign(k) * H * (0.05 + 0.13 * Math.abs(k) / 12) * (still ? 1 : ease(t0 / 0.9));
   const mid = H / 2;
   const front = p * n;
   const settle = settled ? Math.min(1, (now - settled) / 900) : 0;
-  const grad = g.createLinearGradient(x0, 0, x0 + span, 0);
+  // The theme's two colours across the part already made, so both always show.
+  const grad = g.createLinearGradient(x0, 0, Math.max(x0 + 24, x0 + Math.min(n, front) * step), 0);
   grad.addColorStop(0, cLeft); grad.addColorStop(1, cRight);
   for (let i = 0; i < n; i++) {
     const a = song.wave[Math.floor(i / n * song.wave.length)] || 0;
@@ -462,7 +469,7 @@ function drawStage(now) {
     g.fillRect(x - 1.5, H * 0.08, 3, H * 0.84);
     g.restore();
   }
-  if (making || (!still && settle < 1) || (!still && t0 < 1.3)) anim = requestAnimationFrame(drawStage);
+  if (making || (settled && now - settled < 1500) || (!still && t0 < 1.3)) anim = requestAnimationFrame(drawStage);
   else anim = 0;
 }
 function roundBar(x, y, w, h) {

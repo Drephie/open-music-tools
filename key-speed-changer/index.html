@@ -71,7 +71,7 @@
     <!-- 2. Key, speed, try it, make it, download -->
     <main id="song-view" class="ksc has-song" hidden>
       <section class="panel controls">
-        <p id="file-name" class="file-name"></p>
+        <div class="file-row"><p id="file-name" class="file-name"></p><button id="again-btn" class="link-btn" data-i18n="anotherSong">Another song</button></div>
 
         <div class="control key-control" role="group" aria-labelledby="key-label">
           <h2 id="key-label" class="control-label" data-i18n="key">Key</h2>
@@ -103,7 +103,7 @@
       </section>
 
       <section class="panel make">
-        <div class="player">
+        <div id="player" class="player">
           <button id="play-btn" class="btn play-btn" aria-pressed="false">
             <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
             <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
@@ -117,19 +117,22 @@
 
         <div id="stage" class="stage" hidden>
           <canvas id="wave" class="wave" aria-hidden="true"></canvas>
-          <p id="stage-text" class="stage-text" role="status" aria-live="polite"></p>
+          <div class="stage-row">
+            <p id="stage-text" class="stage-text" role="status" aria-live="polite"></p>
+            <button id="cancel-btn" class="link-btn" data-i18n="cancel" hidden>Cancel</button>
+          </div>
         </div>
 
         <button id="change-btn" class="btn btn-primary big-btn" data-i18n="changeSong">Change the song</button>
         <p id="change-hint" class="hint center" data-i18n="changeHint">Move the key or the speed first.</p>
-        <button id="cancel-btn" class="btn big-btn" data-i18n="cancel" hidden>Cancel</button>
         <a id="download-btn" class="btn btn-primary big-btn download-btn" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
-          <span data-i18n="download">Download</span>
+          <span class="dl-main">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
+            <span data-i18n="download">Download</span>
+          </span>
+          <span id="download-name" class="dl-name"></span>
         </a>
-        <p id="download-name" class="download-name" hidden></p>
         <p id="make-error" class="error-msg" role="alert" hidden></p>
-        <button id="again-btn" class="btn again-btn" data-i18n="anotherSong">Another song</button>
       </section>
     </main>
 

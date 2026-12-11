@@ -7,7 +7,8 @@
  * node instead (key-speed-changer.js).
  *
  *   await loadStretch(url?) -> core   the library's WebAssembly core (once per
- *     worker). url: the library file (default: our copy).
+ *     worker). url: the library file (default: our copy, loaded as its own
+ *     module so the page's live node keeps the normal one).
  *   stretchSong(core, channels, sampleRate, { semitones, rate, natural,
  *       onBlock(outChannels, count, doneFraction), shouldStop() }) -> outLength
  *     channels: Float32Array per channel (not changed). rate: speed as a factor
@@ -23,7 +24,12 @@
 const LIB_URL = '../shared/vendor/signalsmith-stretch/SignalsmithStretch.mjs';
 const BLOCK = 2048, TONALITY_HZ = 8000;
 
-export async function loadStretch(url = LIB_URL) {
+// In a browser the file is loaded under its own address (?core), so this
+// stand-in copy never replaces the page's normal one (the live node) when both
+// run in the same page: a module is loaded once per address.
+const DEFAULT_URL = typeof location !== 'undefined' ? LIB_URL + '?core' : LIB_URL;
+
+export async function loadStretch(url = DEFAULT_URL) {
   // The library registers its AudioWorklet processor when it finds the
   // worklet's globals: give it stand-ins, then build one processor to get the
   // WebAssembly core it loads.

@@ -26,7 +26,9 @@
 
 /* 2. Key and speed */
 .controls { display: flex; flex-direction: column; gap: var(--space-3); }
-.file-name { margin: 0; text-align: center; font-size: 14px; line-height: 1.3; color: var(--color-text-inactive); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-row { display: flex; align-items: center; justify-content: center; gap: 4px 12px; min-width: 0; }
+.file-row .link-btn { flex: none; }
+.file-name { margin: 0; min-width: 0; text-align: center; font-size: 14px; line-height: 1.3; color: var(--color-text-inactive); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .control { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .control + .control { border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); padding-top: var(--space-3); }
 .control-label { margin: 0 0 var(--space-1); font: 700 12px/1.2 var(--font-main); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-inactive); }
@@ -65,12 +67,16 @@
 .big-btn svg { flex: none; width: 22px; height: 22px; }
 .download-btn { animation: pop-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
 @keyframes pop-in { from { transform: scale(0.9); opacity: 0; } }
-.download-name { margin: -4px 0 0; text-align: center; font-size: 13px; line-height: 1.35; color: var(--color-text-inactive); overflow-wrap: anywhere; }
-.again-btn { min-height: 48px; }
+.download-btn { flex-direction: column; gap: 2px; padding: 8px 16px; }
+.dl-main { display: inline-flex; align-items: center; gap: 10px; }
+.dl-name { max-width: 100%; font-size: 13px; font-weight: 500; line-height: 1.3; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* The loading animation */
 .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-2) 0 0; }
-.wave { width: 100%; height: clamp(96px, 18dvh, 150px); display: block; }
+.wave { width: 100%; height: clamp(88px, 16dvh, 150px); display: block; transition: height 0.5s ease; }
+.stage.done .wave { height: clamp(48px, 8dvh, 72px); }
+.stage.done .stage-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stage-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 14px; }
 .stage-text { margin: 0; font: var(--title-weight) 18px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: tabular-nums; }
 
 /* Soft Pink's .btn text is white for its pink buttons */
@@ -86,11 +92,28 @@ body[data-theme="pink"] .link-btn { color: var(--color-left); }
 @media (max-width: 600px) and (max-height: 700px) {
   .controls { gap: var(--space-2); }
   .control + .control { padding-top: var(--space-2); }
-  .key-out { font-size: clamp(44px, 12vw, 60px); }
-  .control-words { margin-top: 4px; }
+  .key-out { font-size: clamp(44px, 12vw, 54px); }
+  .key-row .round-btn { width: 44px; height: 44px; }
+  .control-words { margin-top: 2px; font-size: 14px; gap: 0 8px; }
+  .control-label { margin-bottom: 2px; }
+  .speed-out { font-size: 20px; }
+  .download-btn { padding: 6px 14px; gap: 0; min-height: 44px; }
+  .ksc { gap: var(--space-2); }
+  .make { gap: var(--space-2); }
+  .dl-name { font-size: 12px; line-height: 1.25; }
+  /* Retro's wide letters put the long Spanish and Italian names on three lines */
+  body[data-theme="retro"] .tool-title { font-size: calc(var(--text-2xl) * 0.72); }
+  .natural-row .hint { display: none; }
+  .wave { height: clamp(72px, 12dvh, 150px); }
+  .stage { padding-top: 0; }
+  /* the finished wave folds away, so Download and its name stay on screen */
+  .stage.done .wave { height: 0; transition: height 0.5s ease 0.9s; }
+  .stage.done { gap: 0; padding: 0; margin-bottom: calc(-1 * var(--space-2)); }
+  .natural-row { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .download-btn { animation: none; }
+  .wave { transition: none; }
   .opening::before { animation: none; }
 }

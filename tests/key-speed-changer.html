@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Key &amp; Speed Changer tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Key &amp; Speed Changer tests</h1>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>The rules (<code>key-speed-changer/rules.js</code>) and the engine (<code>engine.js</code>, Signalsmith Stretch) on made-up tones measured with the pitch detector (<code>shared/pitch-worklet.js</code>); also from the terminal: <code>tools/run-key-speed-changer-test.js</code>. Then, in the browser only, the live Try it node (speed never changes the pitch, also when changed while playing) and the background worker making real files: a WAV in gives a WAV out (same rate, channels and bits) and an MP3 an MP3 (same rate, channels and bitrate), decoded back by the browser and measured.</p>
+
+<script type="module">
+  import * as rules from '../key-speed-changer/rules.js';
+  import * as engine from '../key-speed-changer/engine.js';
+  import * as pitch from '../shared/pitch-worklet.js';
+  import { Mp3Encoder } from '../shared/vendor/lamejs/lamejs.js';
+  import { checkRules, checkEngine, makeChecker } from './key-speed-changer-cases.js';
+
+  const rows = document.getElementById('rows');
+  let failed = 0;
+  const show = (row) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.section}${row.examples.length ? `<pre>${row.examples.join('\n')}</pre>` : ''}</td><td>${row.checked}</td><td class="${row.failed ? 'fail' : 'pass'}">${row.failed ? row.failed + ' failed' : 'pass'}</td>`;
+    rows.appendChild(tr);
+    if (row.failed) failed++;
+  };
+
+  // The worker, as the page uses it
+  function make(channels, sampleRate, opts) {
+    return new Promise((resolve, reject) => {
+      const w = new Worker(new URL('../key-speed-changer/worker.js', import.meta.url), { type: 'module' });
+      let progressed = 0;
+      w.onmessage = ({ data }) => {
+        if (data.progress !== undefined) { progressed++; return; }
+        w.terminate();
+        if (data.error) reject(new Error(data.error)); else resolve({ ...data, progressed });
+      };
+      w.onerror = (e) => { w.terminate(); reject(new Error(e.message)); };
+      const copies = channels.map((c) => c.slice());
+      w.postMessage({ channels: copies, sampleRate, ...opts }, copies.map((c) => c.buffer));
+    });
+  }
+  const tone = (f, s, sr) => { const a = new Float32Array(Math.round(s * sr)); for (let i = 0; i < a.length; i++) a[i] = 0.3 * (Math.sin(2 * Math.PI * f * i / sr) + 0.5 * Math.sin(4 * Math.PI * f * i / sr)); return a; };
+  function measure(samples, sr, from, to) {
+    const fs = [];
+    const st = pitch.createPitchStream({ sampleRate: sr, minFreq: 60, maxFreq: 2000, onFrame: (f) => { if (f.freq) fs.push(f.freq); } });
+    st.push(samples.subarray(Math.round(from * sr), Math.round(to * sr)));
+    fs.sort((a, b) => a - b);
+    return fs[fs.length >> 1] || 0;
+  }
+  async function decode(blob, sr) {
+    const ab = await blob.arrayBuffer();
+    return { ab, buf: await new OfflineAudioContext(1, 1, sr).decodeAudioData(ab.slice(0)) };
+  }
+
+  async function workerRows() {
+    const out = [];
+    const check = makeChecker(out);
+    await check('The worker: a WAV in gives a WAV out (rate, channels, bits, length, pitch)', [
+      [44100, 2, 16, 2, 80], [48000, 1, 24, -5, 125], [22050, 2, 16, 12, 50],
+    ], async ([sr, ch, bits, k, pct]) => {
+      const chans = Array.from({ length: ch }, () => tone(440, 4, sr));
+      const r = await make(chans, sr, { semitones: k, rate: pct / 100, natural: false, kind: 'wav', bits });
+      if (r.channels.length !== ch || r.channels[0].length !== chans[0].length) return 'the song was not handed back';
+      if (r.blob.type !== 'audio/wav' || !r.progressed) return `type ${r.blob.type}, ${r.progressed} progress messages`;
+      const { ab, buf } = await decode(r.blob, sr);
+      const info = rules.readWavInfo(new Uint8Array(ab, 0, 64));
+      if (!info || info.sampleRate !== sr || info.channels !== ch || info.bits !== bits) return `header ${JSON.stringify(info)}`;
+      const want = Math.round(4 * sr * 100 / pct);
+      if (Math.abs(buf.length - want) > 1) return `length ${buf.length}, want ${want}`;
+      const f = measure(buf.getChannelData(ch - 1), sr, 1, 3), fw = 440 * 2 ** (k / 12);
+      return Math.abs(1200 * Math.log2(f / fw)) <= 5 ? null : `pitch ${f.toFixed(2)}, want ${fw.toFixed(2)}`;
+    });
+    await check('The worker: an MP3 in gives an MP3 out (rate, channels, bitrate, length, pitch)', [
+      [44100, 2, 192, 2, 80], [48000, 1, 128, -3, 130], [32000, 2, 96, 7, 100],
+    ], async ([sr, ch, kbps, k, pct]) => {
+      const chans = Array.from({ length: ch }, () => tone(330, 5, sr));
+      const r = await make(chans, sr, { semitones: k, rate: pct / 100, natural: true, kind: 'mp3', bitrate: kbps });
+      if (r.blob.type !== 'audio/mpeg') return `type ${r.blob.type}`;
+      const { ab, buf } = await decode(r.blob, sr);
+      const info = rules.readMp3Info(new Uint8Array(ab, 0, Math.min(ab.byteLength, 65536)));
+      if (!info || info.sampleRate !== sr || info.channels !== ch || info.bitrate !== kbps) return `MP3 ${JSON.stringify(info)}`;
+      // MP3s carry a little encoder padding (a few hundredths of a second)
+      const want = 5 * 100 / pct;
+      if (buf.duration < want - 0.01 || buf.duration > want + 0.12) return `lasts ${buf.duration.toFixed(3)} s, want ${want.toFixed(3)}`;
+      const f = measure(buf.getChannelData(0), sr, 1, 3), fw = 330 * 2 ** (k / 12);
+      return Math.abs(1200 * Math.log2(f / fw)) <= 6 ? null : `pitch ${f.toFixed(2)}, want ${fw.toFixed(2)}`;
+    });
+    // Try it: the library's own AudioWorklet node with exactly what the page sends,
+    // rendered offline (a live context's clock stops when the window is hidden).
+    const { default: SignalsmithStretch } = await import('../shared/vendor/signalsmith-stretch/SignalsmithStretch.mjs');
+    const SR = 44100, long = tone(440, 20, SR);
+    const render = async (seconds, first, later = []) => {
+      const off = new OfflineAudioContext(2, SR * seconds, SR);
+      const node = await SignalsmithStretch(off, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      await node.addBuffers([long.slice()]);
+      node.connect(off.destination);
+      node.schedule({ active: true, input: 0, output: 0, formantCompensation: false, formantSemitones: 0, ...first });
+      for (const [at, params] of later) off.suspend(at).then(() => { node.schedule(params); off.resume(); });
+      return (await off.startRendering()).getChannelData(0);
+    };
+    await check('Try it: speed never changes the pitch (the live node, 50 to 150 %, key or not)', [
+      [0, 50], [0, 70], [0, 100], [0, 130], [0, 150], [3, 50], [3, 150], [-4, 75],
+    ], async ([k, pct]) => {
+      const out = await render(4, { rate: pct / 100, semitones: k });
+      const f = measure(out, SR, 1, 3.8), fw = 440 * 2 ** (k / 12);
+      return Math.abs(1200 * Math.log2(f / fw)) <= 5 ? null : `key ${k} at ${pct}%: ${f.toFixed(2)} Hz, want ${fw.toFixed(2)}`;
+    });
+    await check('Try it: speed changed while playing (100 %, then 60 %, then 140 %) keeps 440 Hz', [[1]], async () => {
+      const out = await render(6, { rate: 1, semitones: 0 }, [[2, { rate: 0.6 }], [4, { rate: 1.4 }]]);
+      const fs = [[0.5, 1.9], [2.3, 3.9], [4.3, 5.9]].map(([a, b]) => measure(out, SR, a, b));
+      return fs.every((f) => Math.abs(1200 * Math.log2(f / 440)) <= 5) ? null : fs.map((f) => f.toFixed(2)).join(', ');
+    });
+    await check('Try it: Pause then Play again keeps playing (the paused node mustn\'t fail)', [[1]], async () => {
+      const errors = [];
+      const onErr = (e) => errors.push(e.message);
+      window.addEventListener('error', onErr);
+      const out = await render(4, { rate: 0.8, semitones: 2 }, [[1, { active: false }], [2, { active: true }]]);
+      window.removeEventListener('error', onErr);
+      let quiet = 0; for (let i = Math.round(1.3 * SR); i < 1.8 * SR; i++) quiet = Math.max(quiet, Math.abs(out[i]));
+      const f = measure(out, SR, 2.4, 3.9), fw = 440 * 2 ** (2 / 12);
+      if (errors.length) return errors[0];
+      if (quiet > 0.01) return `still sounding while paused (${quiet.toFixed(3)})`;
+      return Math.abs(1200 * Math.log2(f / fw)) <= 5 ? null : `after Play again: ${f.toFixed(2)} Hz, want ${fw.toFixed(2)}`;
+    });
+    return out;
+  }
+
+  (async () => {
+    try {
+      (await checkRules(rules, { Mp3Encoder })).forEach(show);
+      (await checkEngine(engine, pitch)).forEach(show);
+      (await workerRows()).forEach(show);
+    } catch (e) {
+      show({ section: 'Crashed', checked: 1, failed: 1, examples: [String(e && e.stack || e)] });
+    }
+    const s = document.getElementById('summary');
+    s.textContent = failed ? `FAIL: ${failed} checks failed` : 'PASS: all checks';
+    s.className = failed ? 'fail' : 'pass';
+  })();
+</script>
+</body>
+</html>
