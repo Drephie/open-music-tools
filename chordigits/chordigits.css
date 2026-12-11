@@ -45,6 +45,7 @@ body[data-theme="bw"] #webcam { --theme-filter: grayscale(1) contrast(1.4); }
 body[data-theme="retro"] #webcam { --theme-filter: sepia(0.8) hue-rotate(80deg) contrast(1.2) brightness(0.9); }
 body[data-theme="rouge"] #webcam { --theme-filter: sepia(0.45) saturate(1.6) hue-rotate(-25deg) contrast(1.15) brightness(0.8); }
 body[data-theme="snap"] #webcam { --theme-filter: sepia(0.35) saturate(1.25) contrast(0.95) brightness(1.1); }
+body[data-theme="christmas"] #webcam { --theme-filter: sepia(0.3) saturate(1.25) hue-rotate(-8deg) contrast(1.05) brightness(0.85); }
 /* Frames page.css doesn't draw: Monochrome's black bars, Rouge's dark red
    vignette, Retrosnap's instant-photo border (wider at the bottom). */
 #theme-frame { z-index: 1; } /* between the picture and the controls, as in Choordination */

@@ -423,11 +423,11 @@ body[data-theme="christmas"] {
   --color-warn-end: #ff5a4a;
   --bg-overlay: rgba(29, 18, 11, 0.88);
   --scrim: rgba(0, 0, 0, 0.55);
-  --color-left: #b3261e;
+  --color-left: #cc382c; /* as bright as cream text on it allows (4.6:1), so it shows on the page (3.3:1) */
   --color-right: #f2c14e;
   --color-text: #f6e9d6;
   --color-text-pinched: #fff4e6;
-  --color-primary: #b3261e;
+  --color-primary: #cc382c;
   --color-primary-text: #fff4e6;
   --color-btn-text: #f6e9d6;
   --color-text-inactive: #c9ab8e;
@@ -437,5 +437,5 @@ body[data-theme="christmas"] {
   --credit-shadow: 0 1px 3px rgba(0,0,0,0.9);
   --bg-select: #3a2417;
   --color-select-text: #f6e9d6;
-  --color-select-hover: rgba(179, 38, 30, 0.35);
+  --color-select-hover: rgba(204, 56, 44, 0.35);
 }
