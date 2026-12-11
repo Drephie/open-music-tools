@@ -95,6 +95,12 @@ export function checkRules(R) {
     [W([...Array(8).fill('D major')]), 'D major', 'none'],
   ], ([w, main, want]) => { const got = name(R.openingKey(w, K(main))); return got === want ? null : `${main}: ${got} (want ${want})`; });
 
+  check('How much the relative key is heard (Drephie\'s song 5: half and half)', [
+    [W([...Array(4).fill('A minor'), ...Array(4).fill('C major')]), 'A minor', 0.5],
+    [W([...Array(8).fill('G major'), 'D major']), 'G major', 0],
+    [W([...Array(6).fill('B major'), 'G# minor', 'G# minor']), 'B major', 0.25],
+  ], ([w, key, want]) => { const got = R.relativeShare(w, K(key)); return Math.abs(got - want) < 1e-9 ? null : `${key}: ${got}`; });
+
   check('Silence', [[new Float32Array(44100), true], [Float32Array.from({ length: 44100 }, () => (Math.random() - 0.5) * 0.002), true],
     [Float32Array.from({ length: 44100 }, (_, i) => 0.3 * Math.sin(i / 10)), false]],
   ([s, silent]) => (R.isSilent(R.soundLevel(s)) === silent ? null : `${silent ? 'not silent' : 'silent'}: ${JSON.stringify(R.soundLevel(s))}`));

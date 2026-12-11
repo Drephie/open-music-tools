@@ -41,6 +41,9 @@
  *     the main key or its relative (a song split between two keys reads as a
  *     key between them: C then D reads G), the key of the opening run (2+
  *     windows), to start from instead; else null. Every trial song: 39%+.
+ *   relativeShare(windows, key) -> 0..1: of the windows that say the key or
+ *     its relative, the share that say the relative (0.25+: the song is
+ *     really split between the two; Drephie's song 5: 0.5, most songs 0)
  *   keyChanges(windows, main, { hop, minRun, liftRun }) -> [{ time, key }]
  *     windows in time order; a change is a run of at least minRun seconds
  *     (default 32) of one key that isn't the current one or its relative,
@@ -151,6 +154,12 @@ export function openingKey(windows, main) {
   if (run.length < 2) return null;
   const n = run.filter((k) => sameKey(k, run[0])).length;
   return n * 2 >= run.length ? run[0] : relativeOf(run[0]);
+}
+
+export function relativeShare(windows, key) {
+  const rel = relativeOf(key);
+  const a = windows.filter((w) => sameKey(w.key, key)).length, b = windows.filter((w) => sameKey(w.key, rel)).length;
+  return a + b ? b / (a + b) : 0;
 }
 
 export function keyChanges(windows, main, { hop = 4, minRun = 32, liftRun = 16 } = {}) {

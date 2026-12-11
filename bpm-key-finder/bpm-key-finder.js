@@ -197,8 +197,13 @@ function showResult() {
     $('key-root').innerHTML = accidentalHtml(k.root);
     $('key-mode').textContent = k.mode;
     $('key-found').setAttribute('aria-label', keyPlain(r.key.key));
-    $('key-alt').hidden = !r.key.alt;
-    if (r.key.alt) $('key-alt').innerHTML = tf('orKey', { key: keyHtml(r.key.alt) });
+    // A major key and its relative minor use the same notes: the most common
+    // mix-up. Say so always; when the song is really split, show it as "or".
+    const rel = r.key.relative;
+    const alts = [r.key.alt, r.key.relativeClose ? rel : null].filter((a, i, all) => a && all.findIndex((b) => b && b.tonic === a.tonic && b.mode === a.mode) === i);
+    $('key-alt').hidden = !alts.length;
+    $('key-alt').innerHTML = alts.length ? tf('orKey', { key: alts.map(keyHtml).join(` ${t('orWord')} `) }) : '';
+    $('key-relative').innerHTML = tf('relativeNote', { key: keyHtml(rel), root: accidentalHtml(keyText(rel).root) });
     $('key-changes').hidden = !r.key.changes.length;
     $('key-changes').innerHTML = r.key.changes.slice(0, 3).map((c) => tf('keyChange', { key: keyHtml(c.key), time: formatTime(c.time) })).join('<br>');
   }

@@ -11,7 +11,9 @@
  *     samples: mono 44100 Hz (toMono). result:
  *       { seconds, reason: null | 'silent' | 'short',
  *         beat: null | { bpm, beats: [s], half, double, range: { low, high, changes } },
- *         key: null | { key, alt, strength, changes: [{ time, key }] } }
+ *         key: null | { key, alt, strength, relative (same notes, other mode),
+ *                       relativeClose (the song is really split between them),
+ *                       changes: [{ time, key }] } }
  *       measured: { confidence, strengths } as Essentia gave them (for tests)
  *     reason 'silent' or 'short' (under MIN_SECONDS): beat and key are null
  *     and nothing is measured.
@@ -31,7 +33,7 @@
  *   canListenToTab()  true where tab sharing with sound is offered (Chrome and
  *     Edge on computers): getDisplayMedia exists and the screen isn't a touch one
  */
-import { SAMPLE_RATE, MIN_SECONDS, soundLevel, isSilent, parseKey, halfDouble, tempoRange, readBeat, readKey, keyChanges, keyAgreement, openingKey, sameKey } from './analysis-rules.js';
+import { SAMPLE_RATE, MIN_SECONDS, soundLevel, isSilent, parseKey, halfDouble, tempoRange, readBeat, readKey, keyChanges, keyAgreement, openingKey, sameKey, relativeOf, relativeShare } from './analysis-rules.js';
 import { mediaErrorReason } from './media-errors.js';
 
 let worker = null, nextId = 1;
@@ -91,7 +93,7 @@ export async function analyse(samples, { onProgress } = {}) {
   let k = readKey(profiles, windows, raw.notes);
   const start = k && openingKey(windows, k.key);
   if (start) k = { ...k, key: start, alt: sameKey(k.alt, start) ? null : k.alt };
-  const key = k ? { ...k, changes: keyChanges(windows, k.key) } : null;
+  const key = k ? { ...k, relative: relativeOf(k.key), relativeClose: relativeShare(windows, k.key) >= 0.25, changes: keyChanges(windows, k.key) } : null;
   return { seconds, reason: null, beat, key, measured: { confidence: raw.confidence, strengths: raw.profiles.map((p) => p.strength), agree: k ? keyAgreement(windows, k.key) : null, notes: raw.notes } };
 }
 
