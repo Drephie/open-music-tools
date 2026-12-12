@@ -169,6 +169,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/bpm-key-finder/"/>
   </url>
   <url>
+    <loc>https://openmusictools.org/chord-finder/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/chord-finder/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/chord-finder/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/chord-finder/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/chord-finder/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/chord-finder/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/chord-finder/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/chord-finder/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/chord-finder/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/chord-finder/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/chord-finder/?lang=it</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/chord-finder/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/chord-finder/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/chord-finder/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/chord-finder/"/>
+  </url>
+    <url>
     <loc>https://openmusictools.org/key-speed-changer/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/key-speed-changer/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/key-speed-changer/?lang=es"/>

@@ -16,7 +16,7 @@
  * Bump CACHE_NAME whenever a cached file changes. Add each new tool's files
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes.
  */
-const CACHE_NAME = 'open-music-tools-v117';
+const CACHE_NAME = 'open-music-tools-v118';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const APP_SHELL = [
   './',
@@ -116,6 +116,13 @@ const APP_SHELL = [
   'bpm-key-finder/bpm-key-finder.js',
   'bpm-key-finder/strings.js',
   'bpm-key-finder/favicon.svg',
+  'chord-finder/',
+  'chord-finder/index.html',
+  'chord-finder/chord-finder.css',
+  'chord-finder/chord-finder.js',
+  'chord-finder/chords.js',
+  'chord-finder/strings.js',
+  'chord-finder/favicon.svg',
   'key-speed-changer/',
   'key-speed-changer/index.html',
   'key-speed-changer/key-speed-changer.css',

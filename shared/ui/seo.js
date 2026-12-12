@@ -132,6 +132,23 @@ export const SEO = {
       "about": "Jam Machine crea basi musicali gratuite e online: scegli uno stile e una tonalità e suona giri di accordi con batteria e basso, per esercitarti, improvvisare, cantare o scrivere canzoni."
     }
   },
+  "chord-finder": {
+    "en": {
+      "title": "Chord Finder – See the Chords of Any Song | Open Music Tools",
+      "desc": "See the chords of a song on your device, free: choose an MP3 or WAV, or paste a YouTube link on a computer. Follow them as it plays and fix any chord by hand. Nothing is uploaded.",
+      "about": "Find the chords of a song you have, on your own device: choose an MP3, WAV or other song file, or paste a YouTube link on a computer. The chords show in order and light up as the song plays, with the key; tap one to fix it, hear it, and copy the chords."
+    },
+    "es": {
+      "title": "Buscador de acordes – Los acordes de cualquier canción | Open Music Tools",
+      "desc": "Mira gratis los acordes de una canción en tu dispositivo: elige un MP3 o WAV, o pega un enlace de YouTube en el ordenador. Síguelos mientras suena y corrige cualquier acorde a mano. No se sube nada.",
+      "about": "Encuentra los acordes de una canción que tengas, en tu propio dispositivo: elige un MP3, WAV u otro archivo de audio, o pega un enlace de YouTube en el ordenador. Los acordes aparecen en orden y se iluminan mientras suena, con la tonalidad; toca uno para corregirlo, escucharlo y copiar los acordes."
+    },
+    "it": {
+      "title": "Trova accordi – Gli accordi di qualsiasi canzone | Open Music Tools",
+      "desc": "Guarda gratis gli accordi di una canzone sul tuo dispositivo: scegli un MP3 o WAV, o incolla un link di YouTube dal computer. Seguili mentre suona e correggi a mano qualsiasi accordo. Niente viene caricato.",
+      "about": "Trova gli accordi di una canzone che hai, sul tuo dispositivo: scegli un MP3, WAV o altro file audio, o incolla un link di YouTube dal computer. Gli accordi appaiono in ordine e si illuminano mentre suona, con la tonalità; toccane uno per correggerlo, ascoltarlo e copiare gli accordi."
+    }
+  },
   "bpm-key-finder": {
     "en": {
       "title": "BPM & Key Finder – Find a Song's Tempo and Key | Open Music Tools",
