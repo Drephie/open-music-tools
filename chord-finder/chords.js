@@ -48,7 +48,7 @@ const TYPE = Object.fromEntries(CHORD_TYPES.map((t) => [t.id, t]));
 const mod12 = (n) => ((n % 12) + 12) % 12;
 
 // How much each thing counts, tuned on the trial songs (tests/chord-finder.html):
-// 83% right there (root and major/minor), where Essentia's own chords read 69%.
+// 87% right there (root and major/minor), where Essentia's own chords read 69%.
 export const DEFAULTS = {
   change: 0.3,      // cost of a chord change between stretches
   bass: 0.2,        // the bass note on the root
