@@ -18,7 +18,7 @@ See the chords of a song you have, follow them while it plays, and fix the ones 
   - The **chord now** big, the **next chord** small beside it, while the song plays.
   - **The chord sheet:** every chord as a card in a row that wraps, in order, with its time. The one playing is lit and stays in view. Tap a card to jump there.
   - Chords are major, minor, 7, minor 7, maj7, diminished, sus4 and "no chord" (N.C.); a slash bass (C/E) when the lowest note is clearly another chord note. Spelled for the key, letters or Do Re Mi (Settings).
-- **Fixing a chord** (ROADMAP: "built to be easy to correct"): **Edit** on a card (or tap the lit card twice) opens a small window: root (12 notes) and type, with **Hear it** to compare, **Same as the one before** / **Join with the next**, and **Undo**. Edits stay only on the screen (we don't store people's work); **Copy chords** copies the sheet as text (one line per 4 bars where beats were found, else chord and time).
+- **Fixing a chord** (ROADMAP: "built to be easy to correct"): Tap the lit card (or press E) to open a small window: note (12), type and bass note, with **Hear it** to compare and **Join with the next**; **Undo** above the chords. Edits stay only on the screen (we don't store people's work); **Copy chords** copies the key and the chords as text, 8 chords a line, each line starting with its time.
 - **Play / Pause** and a position bar; **Chord sounds** on/off plays each chord softly on the piano with the song, to check by ear.
 - **Not found:** silence, noise, under 10 seconds: the BPM & Key Finder's messages. Only drums: "No chords found (only drums?)".
 - Keyboard: Space play/pause, ← → previous/next chord, E edit the chord playing, O choose a file.
