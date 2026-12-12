@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chord Finder tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; } .skip { color: GrayText; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Chord Finder tests</h1>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>The rules (<code>chord-finder/chords.js</code>; also from the terminal: <code>tools/run-chord-finder-test.js</code>), then the whole engine (<code>shared/analysis.js</code> with <code>chords: true</code>) on a made-up piano-like chord loop. Then, only where they are on this computer, the trial songs with known chords in <code>tests/analysis-songs/</code> (never published): a chord counts when its root and major/minor are right (7 and maj7 count as major, m7 as minor), sampled every 0.1 s, as in the trial (Essentia's own chords: 69%). The Chord Finder must reach at least 75% there.</p>
+
+<script type="module">
+  import * as R from '../chord-finder/chords.js';
+  import { analyse } from '../shared/analysis.js';
+  import { checkRules, scoreChords } from './chord-finder-cases.js';
+
+  const rows = document.getElementById('rows');
+  let failed = 0;
+  const show = (row) => {
+    const tr = document.createElement('tr');
+    const cls = row.skip ? 'skip' : row.failed ? 'fail' : 'pass';
+    tr.innerHTML = `<td>${row.section}${row.examples.length ? `<pre>${row.examples.join('\n')}</pre>` : ''}</td><td>${row.checked}</td><td class="${cls}">${row.skip ? 'skipped' : row.failed ? row.failed + ' failed' : 'pass'}</td>`;
+    rows.appendChild(tr);
+    if (row.failed) failed++;
+  };
+  checkRules(R).forEach(show);
+
+  const SR = 44100;
+  const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const rootPc = (s) => { let p = PC[s[0]]; for (const c of s.slice(1)) { if (c === '#') p++; else if (c === 'b') p--; } return (p + 12) % 12; };
+  // 'G:maj', 'E:m', 'C#:7', 'F:hdim7', 'A#:min', 'N' -> [root, type]
+  function truthChord(label) {
+    const [root, q0 = 'maj'] = label.split(':');
+    if (root === 'N') return [null, null];
+    const q = q0.split('/')[0];
+    const type = { maj: 'maj', min: 'min', m: 'min', 7: '7', min7: 'm7', m7: 'm7', maj7: 'maj7', dim: 'dim', sus4: 'sus4' }[q] || q;
+    return [rootPc(root), type];
+  }
+
+  // A chord loop of plucked piano-like tones: C G Am F, 2 s each, with bass.
+  function chordLoop() {
+    const seconds = 16, out = new Float32Array(seconds * SR);
+    const chords = [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj']], IV = { maj: [0, 4, 7], min: [0, 3, 7] };
+    for (let b = 0; b < 8; b++) {
+      const [root, type] = chords[b % 4];
+      const notes = [36 + root, ...IV[type].map((i) => 60 + root + i)];
+      for (let beat = 0; beat < 4; beat++) {
+        const s0 = Math.floor((b * 2 + beat * 0.5) * SR);
+        for (const m of notes) {
+          const f = 440 * 2 ** ((m - 69) / 12);
+          for (let i = 0; i < 0.5 * SR && s0 + i < out.length; i++) {
+            const env = Math.exp(-i / SR * 5) * (i < 200 ? i / 200 : 1);
+            let v = 0; for (let h = 1; h <= 4; h++) v += Math.sin(2 * Math.PI * f * h * i / SR) / h;
+            out[s0 + i] += 0.08 * env * v;
+          }
+        }
+      }
+    }
+    const truth = []; for (let b = 0; b < 8; b++) truth.push([b * 2, b * 2 + 2, ...chords[b % 4]]);
+    return { out, truth };
+  }
+
+  async function engine() {
+    const { out, truth } = chordLoop();
+    const r = await analyse(out, { chords: true });
+    const found = R.readChords({ chroma: r.chroma, beats: r.beat ? r.beat.beats : [], seconds: r.seconds, key: r.key && r.key.key });
+    const s = scoreChords(found, truth);
+    const row = { section: 'Engine: a made-up C G Am F loop', checked: 2, failed: 0, examples: [found.map((c) => R.chordName(c, r.key && r.key.key).text).join(' ') + ` (${Math.round(s.share * 100)}%)`] };
+    if (!r.chroma || r.chroma.treble.length < 12 * 100) row.failed++;
+    if (s.share < 0.9) row.failed++;
+    show(row);
+    // Without chords: true there is no chroma (the BPM & Key Finder's way).
+    const plain = await analyse(out);
+    show({ section: 'Engine: no notes over time unless asked', checked: 1, failed: plain.chroma ? 1 : 0, examples: [] });
+  }
+
+  window.trial = [];
+  window.rescore = (options = {}) => {
+    let right = 0, all = 0;
+    const lines = window.trial.map((t) => {
+      const found = R.readChords({ chroma: t.chroma, beats: t.beats, seconds: t.seconds, key: t.key }, options);
+      const s = scoreChords(found, t.truth);
+      right += s.right; all += s.all;
+      return `${t.id}: ${Math.round(s.share * 100)}%`;
+    });
+    return { share: all ? right / all : 0, lines };
+  };
+
+  async function trialSongs() {
+    const songs = [];
+    for (const f of ['guitarset.json', 'band.json']) {
+      try { songs.push(...await (await fetch('analysis-songs/' + f)).json()); } catch { /* not here */ }
+    }
+    if (!songs.length) { show({ section: 'Trial songs', checked: 0, failed: 0, skip: true, examples: ['not on this computer'] }); return; }
+    for (const song of songs) {
+      const res = await fetch('analysis-songs/' + song.file);
+      if (!res.ok) continue;
+      const tmp = await new AudioContext().decodeAudioData(await res.arrayBuffer());
+      const off = new OfflineAudioContext(1, Math.ceil(tmp.duration * SR), SR);
+      const src = off.createBufferSource(); src.buffer = tmp; src.connect(off.destination); src.start();
+      const audio = (await off.startRendering()).getChannelData(0);
+      let shift = 0;
+      if (song.file.endsWith('.webm')) {
+        // Band songs: the first chord starts at the first loud sound (10% of the peak).
+        let peak = 0; for (const x of audio) peak = Math.max(peak, Math.abs(x));
+        let i = 0; while (Math.abs(audio[i]) < 0.1 * peak) i++;
+        shift = i / SR - song.chords[0][0];
+      }
+      const r = await analyse(audio, { chords: true });
+      window.trial.push({ id: song.id, chroma: r.chroma, beats: r.beat ? r.beat.beats : [], seconds: r.seconds, key: r.key && r.key.key,
+        truth: song.chords.map(([a, b, l]) => [a + shift, b + shift, ...truthChord(l)]) });
+    }
+    const { share, lines } = window.rescore();
+    show({ section: `Trial songs with known chords: ${Math.round(share * 100)}% right`, checked: window.trial.length, failed: share < 0.75 ? 1 : 0, examples: lines });
+  }
+
+  try { await engine(); } catch (e) { show({ section: 'Engine', checked: 1, failed: 1, examples: ['threw: ' + e.message] }); }
+  try { await trialSongs(); } catch (e) { show({ section: 'Trial songs', checked: 1, failed: 1, examples: ['threw: ' + e.message] }); }
+  const s = document.getElementById('summary');
+  s.textContent = failed ? `${failed} checks failed` : 'All checks pass';
+  s.className = failed ? 'fail' : 'pass';
+  window.testsDone = true;
+</script>
+</body>
+</html>

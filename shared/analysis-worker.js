@@ -4,7 +4,11 @@
  * Messages out: { id, progress: 0..1 }, then { id, result } or { id, error }.
  * result: { notes: 0..1 (how clearly there are notes), bpm, confidence, beats: [s], intervals: [s],
  *           profiles: [{ key, scale, strength }] (bgate, edma, temperley),
- *           windows: [{ time, key, scale, strength }] (8 s every 4 s; time = start) }
+ *           windows: [{ time, key, scale, strength }] (8 s every 4 s; time = start),
+ *           with chords: true in the message also
+ *           chroma: { hop: s, treble: Float32Array, bass: Float32Array } (12 per
+ *             frame, frame i centred at offset + i * hop: notes 80..5000 Hz, and the bass
+ *             40..250 Hz) for the Chord Finder }
  */
 /* global EssentiaWASM, Essentia, importScripts */
 // The web build of Essentia.js expects a page: give it the one thing it reads.
@@ -23,8 +27,34 @@ function key(essentia, vec, profile) {
   return { key: k.key, scale: k.scale, strength: k.strength };
 }
 
+// The Chord Finder's notes over time: 8192-sample frames every 4096 samples
+// (about 0.09 s), each read twice from the same spectral peaks: the notes
+// (with their harmonics folded in) and the bass alone.
+function chromaFrames(essentia, samples, post) {
+  const N = 8192, HOP = 4096, n = Math.max(1, Math.floor((samples.length - N) / HOP) + 1);
+  const treble = new Float32Array(n * 12), bass = new Float32Array(n * 12);
+  const padded = new Float32Array(N);
+  for (let i = 0; i < n; i++) {
+    const s = i * HOP;
+    let part = samples.subarray(s, s + N);
+    if (part.length < N) { padded.fill(0); padded.set(part); part = padded; }
+    const f = essentia.arrayToVector(part);
+    const w = essentia.Windowing(f, true, N, 'blackmanharris62', 0, true).frame;
+    const sp = essentia.Spectrum(w, N).spectrum;
+    const pk = essentia.SpectralPeaks(sp, 0.00001, 5000, 100, 35, 'magnitude', SR);
+    const ht = essentia.HPCP(pk.frequencies, pk.magnitudes, true, 500, 0, 5000, false, 80, false, 'none', 440, SR, 12, 'cosine', 1);
+    const hb = essentia.HPCP(pk.frequencies, pk.magnitudes, false, 500, 0, 250, false, 40, false, 'none', 440, SR, 12, 'cosine', 1);
+    const vt = essentia.vectorToArray(ht.hpcp), vb = essentia.vectorToArray(hb.hpcp);
+    // HPCP starts at A (440 Hz): turn it so C is 0.
+    for (let k = 0; k < 12; k++) { const c = (k + 9) % 12; treble[i * 12 + c] = vt[k] || 0; bass[i * 12 + c] = vb[k] || 0; }
+    for (const x of [f, w, sp, pk.frequencies, pk.magnitudes, ht.hpcp, hb.hpcp]) x.delete();
+    if (i % 200 === 0) post(0.7 + 0.3 * i / n);
+  }
+  return { hop: HOP / SR, offset: N / 2 / SR, treble, bass };
+}
+
 self.onmessage = async ({ data }) => {
-  const { id, samples } = data;
+  const { id, samples, chords } = data;
   const vectors = [];
   try {
     const essentia = await ready;
@@ -62,7 +92,9 @@ self.onmessage = async ({ data }) => {
     }
     const top = Math.max(...chroma), low = Math.min(...chroma);
     const notes = top > 0 ? 1 - low / top : 0;
-    self.postMessage({ id, result: { notes, bpm: r.bpm, confidence: r.confidence, beats, intervals, profiles, windows } });
+    const result = { notes, bpm: r.bpm, confidence: r.confidence, beats, intervals, profiles, windows };
+    if (chords) result.chroma = chromaFrames(essentia, samples, (p) => post(0.99 * p));
+    self.postMessage({ id, result }, result.chroma ? [result.chroma.treble.buffer, result.chroma.bass.buffer] : []);
   } catch (e) {
     self.postMessage({ id, error: String(e && e.message || e) });
   } finally {

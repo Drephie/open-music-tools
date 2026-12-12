@@ -15,6 +15,9 @@
  *                       relativeClose (the song is really split between them),
  *                       changes: [{ time, key }] } }
  *       measured: { confidence, strengths } as Essentia gave them (for tests)
+ *     chords: true also returns result.chroma (the notes over time for the
+ *       Chord Finder: { hop, offset, treble, bass }, 12 numbers per frame;
+ *       frame i is centred at offset + i * hop seconds). Slower: off by default.
  *     reason 'silent' or 'short' (under MIN_SECONDS): beat and key are null
  *     and nothing is measured.
  *   listen(source, { seconds = 30, onLevel(0..1), onTime(s) }) -> listener
@@ -75,7 +78,7 @@ export async function toMono(buffer) {
   return (await off.startRendering()).getChannelData(0);
 }
 
-export async function analyse(samples, { onProgress } = {}) {
+export async function analyse(samples, { onProgress, chords = false } = {}) {
   const seconds = samples.length / SAMPLE_RATE;
   if (seconds < MIN_SECONDS) return { seconds, reason: 'short', beat: null, key: null };
   if (isSilent(soundLevel(samples))) return { seconds, reason: 'silent', beat: null, key: null };
@@ -83,7 +86,7 @@ export async function analyse(samples, { onProgress } = {}) {
   const raw = await new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject, onProgress });
     const copy = samples.slice();
-    getWorker().postMessage({ id, samples: copy }, [copy.buffer]);
+    getWorker().postMessage({ id, samples: copy, chords }, [copy.buffer]);
   });
   if (onProgress) onProgress(1);
   const found = readBeat({ bpm: raw.bpm, confidence: raw.confidence, beats: raw.beats, seconds });
@@ -94,7 +97,7 @@ export async function analyse(samples, { onProgress } = {}) {
   const start = k && openingKey(windows, k.key);
   if (start) k = { ...k, key: start, alt: sameKey(k.alt, start) ? null : k.alt };
   const key = k ? { ...k, relative: relativeOf(k.key), relativeClose: relativeShare(windows, k.key) >= 0.25, changes: keyChanges(windows, k.key) } : null;
-  return { seconds, reason: null, beat, key, measured: { confidence: raw.confidence, strengths: raw.profiles.map((p) => p.strength), agree: k ? keyAgreement(windows, k.key) : null, notes: raw.notes } };
+  return { seconds, reason: null, beat, key, ...(raw.chroma ? { chroma: raw.chroma } : {}), measured: { confidence: raw.confidence, strengths: raw.profiles.map((p) => p.strength), agree: k ? keyAgreement(windows, k.key) : null, notes: raw.notes } };
 }
 
 export const canListenToTab = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
