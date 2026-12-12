@@ -16,10 +16,12 @@
  *     each stretch scored against every chord (the notes, and the bass note
  *     counting most), then the best path through the song: a change costs
  *     options.change (default below), the key's own chords get a small
- *     bonus. Neighbouring stretches with the same chord are joined.
+ *     bonus. Neighbouring stretches with the same chord are joined, and a
+ *     quiet gap under 2 s keeps the chord before.
  *   chordName(chord, key, solfege) -> { root, suffix, bass, text }
  *     spelled for the key (spellOnLetter): bVII in C is Bb, V in A minor is E,
- *     #IV is F#; no key: C# Eb F# Ab Bb. No chord: text 'N.C.'.
+ *     #IV is F#; no key: C# Eb F# Ab Bb; never E#, B#, Cb, Fb or double
+ *     signs (those are plain notes). No chord: text 'N.C.'.
  *     text: 'Bbmaj7/D', in solfege 'Sib maj7/Re'.
  *   inKey(key) -> the 12 note classes, true for the key's notes (minor also
  *     has the raised 7th)
@@ -31,7 +33,7 @@
  *   chordNotes(chord) -> MIDI notes to hear it: bass around C2-B2, the
  *     chord above from C3, or [] for no chord
  */
-import { LETTERS, spellOnLetter, keyRootName, FLAT_LETTERS, FLAT_SOLFEGE } from '../shared/theory.js';
+import { LETTERS, spellOnLetter, keyRootName, keyUsesSharps, FLAT_LETTERS, FLAT_SOLFEGE, SHARP_LETTERS, SHARP_SOLFEGE } from '../shared/theory.js';
 
 export const CHORD_TYPES = [
   { id: 'maj', iv: [0, 4, 7], suffix: '' },
@@ -54,7 +56,8 @@ export const DEFAULTS = {
   inKey: 0.04,      // a chord made of the key's notes
   typeBias: { maj: 0, min: 0, '7': -0.06, m7: -0.07, maj7: -0.08, dim: -0.1, sus4: -0.1 },
   blend: 0.85,      // per stretch: 0 the average of its frames, 1 the middle value
-  silent: 0.02,     // stretches quieter than this share of the song's loudest are no chord
+  gap: 2,          // shorter quiet stretches between chords keep the chord before
+  silent: 0.05,     // stretches quieter than this share of the song's typical stretch are no chord
 };
 
 export function beatBounds(beats, seconds) {
@@ -139,8 +142,10 @@ export function readChords({ chroma, beats, seconds, key = null }, options = {})
   const opt = { ...DEFAULTS, ...options, typeBias: { ...DEFAULTS.typeBias, ...(options.typeBias || {}) } };
   const segs = beatChroma(chroma, beatBounds(beats, seconds), opt.blend);
   if (!segs.length) return [];
-  const loud = Math.max(...segs.map((s) => s.level));
-  for (const s of segs) s.quiet = !(loud > 0) || s.level < opt.silent * loud;
+  // Quiet next to the song's typical stretch (its middle level): the loudest
+  // one can be many times louder than the rest.
+  const levels = segs.map((s) => s.level).sort((a, b) => a - b), typical = levels[levels.length >> 1];
+  for (const s of segs) s.quiet = !(typical > 0) || s.level < opt.silent * typical;
   const keySet = key ? inKey(key) : null;
   const n = STATES.length;
   // Best path (Viterbi): staying is free, changing costs opt.change.
@@ -175,18 +180,37 @@ export function readChords({ chroma, beats, seconds, key = null }, options = {})
       const b = new Array(12).fill(0);
       for (const g of c._b) for (let k = 0; k < 12; k++) b[k] += g.bass[k] * (g.end - g.start);
       const top = b.indexOf(Math.max(...b)), total = b.reduce((x, y) => x + y, 0);
-      if (top !== c.root && total > 0 && b[top] / total > 0.3 && b[top] > 1.6 * b[c.root] && TYPE[c.type].iv.includes(mod12(top - c.root))) c.bass = top;
+      if (top !== c.root && total > 0 && b[top] / total > 0.45 && b[top] > 2.5 * b[c.root] && TYPE[c.type].iv.includes(mod12(top - c.root))) c.bass = top;
     }
     delete c._b;
   }
-  return out;
+  // A short quiet gap (under opt.gap seconds) between chords is a rest, not
+  // a chord change: the chord before carries on through it.
+  const kept = [];
+  for (const c of out) {
+    const last = kept[kept.length - 1];
+    if (last && c.root === null && c.end - c.start < opt.gap && last.root !== null) { last.end = c.end; continue; }
+    if (last && last.root === c.root && last.type === c.type && last.bass === c.bass) { last.end = c.end; continue; }
+    kept.push(c);
+  }
+  return kept;
 }
 
 const ROOT_LETTER = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]; // semitones above -> letters above (bVII, bIII, #IV)
 function spellRoot(pc, key, solfege) {
   if (!key) return (solfege ? FLAT_SOLFEGE : FLAT_LETTERS)[pc].replace(/^(Db|Reb)$/, solfege ? 'Do#' : 'C#').replace(/^(Gb|Solb)$/, solfege ? 'Fa#' : 'F#');
   const tonicLetter = LETTERS.indexOf(keyRootName(key.tonic, key.mode, false)[0]);
-  return spellOnLetter(tonicLetter + ROOT_LETTER[mod12(pc - key.tonic)], pc, solfege);
+  const name = spellOnLetter(tonicLetter + ROOT_LETTER[mod12(pc - key.tonic)], pc, solfege);
+  return awkward(name, pc) ? plainNote(pc, key, solfege) : name;
+}
+// E#, B#, Cb, Fb and double signs read better as plain notes (F, C, B, E).
+const awkward = (name, pc) => { const acc = name.replace(/^(Sol|Do|Re|Mi|Fa|La|Si|[A-G])/, ''); return acc.length > 1 || (!!acc && [0, 2, 4, 5, 7, 9, 11].includes(pc)); };
+
+// A note by itself: a white key by its letter, a black key as the key's
+// signature leans (sharps or flats; no key: C# Eb F# Ab Bb).
+function plainNote(pc, key, solfege) {
+  const sharp = key ? keyUsesSharps(key.tonic, key.mode) : [1, 6].includes(pc);
+  return (sharp ? (solfege ? SHARP_SOLFEGE : SHARP_LETTERS) : (solfege ? FLAT_SOLFEGE : FLAT_LETTERS))[pc];
 }
 
 export function chordName(chord, key = null, solfege = false) {
@@ -199,6 +223,9 @@ export function chordName(chord, key = null, solfege = false) {
     const iv = mod12(chord.bass - chord.root);
     const steps = { 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 10: 6, 11: 6 }[iv] ?? ROOT_LETTER[iv];
     bass = spellOnLetter(rootLetter + steps, chord.bass, solfege);
+    // No double sharps or flats, and a white key keeps its own name (D#/F##
+    // and Dbm/Fb read D#/G and Dbm/E): then the bass is spelled as the key would.
+    if (awkward(bass, chord.bass)) bass = plainNote(chord.bass, key, solfege);
   }
   const text = root + (suffix ? (solfege ? ' ' : '') + suffix : '') + (bass ? '/' + bass : '');
   return { root, suffix, bass, text };

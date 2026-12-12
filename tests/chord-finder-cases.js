@@ -61,7 +61,7 @@ export function checkRules(R) {
       [{ root: 8, type: 'dim' }, Am, false, 'G#dim'], [{ root: 10, type: 'maj' }, F, false, 'Bb'], [{ root: 6, type: 'min' }, E, false, 'F#m'],
       [{ root: 8, type: '7' }, E, false, 'G#7'], [{ root: 1, type: 'maj' }, E, false, 'C#'], [{ root: 8, type: 'maj' }, Eb, false, 'Ab'],
       [{ root: 0, type: 'min' }, Eb, false, 'Cm'], [{ root: 10, type: 'maj7' }, C, false, 'Bbmaj7'], [{ root: 0, type: 'maj', bass: 4 }, C, false, 'C/E'],
-      [{ root: 7, type: '7', bass: 5 }, C, false, 'G7/F'], [{ root: 3, type: 'maj', bass: 7 }, Eb, false, 'Eb/G'], [{ root: 9, type: 'min', bass: 4 }, C, false, 'Am/E'],
+      [{ root: 7, type: '7', bass: 5 }, C, false, 'G7/F'], [{ root: 3, type: 'maj', bass: 7 }, Eb, false, 'Eb/G'], [{ root: 9, type: 'min', bass: 4 }, C, false, 'Am/E'], [{ root: 3, type: 'maj', bass: 7 }, { tonic: 11, mode: 'maj' }, false, 'D#/G'], [{ root: 1, type: 'min', bass: 4 }, Eb, false, 'Dbm/E'], [{ root: 5, type: 'maj' }, { tonic: 11, mode: 'maj' }, false, 'F'], [{ root: 11, type: 'maj' }, { tonic: 5, mode: 'maj' }, false, 'B'],
       [{ root: 9, type: 'm7' }, C, true, 'La m7'], [{ root: 10, type: 'maj' }, C, true, 'Sib'], [{ root: 0, type: 'maj', bass: 4 }, C, true, 'Do/Mi'],
       [{ root: null, type: null }, C, false, 'N.C.'], [{ root: 1, type: 'maj' }, null, false, 'C#'], [{ root: 3, type: 'min' }, null, false, 'Ebm'],
       [{ root: 6, type: 'maj' }, null, false, 'F#'], [{ root: 10, type: 'maj' }, null, true, 'Sib'], [{ root: 7, type: 'sus4' }, C, false, 'Gsus4'],
