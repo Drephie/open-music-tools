@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vocals splitter tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; } .skip { color: GrayText; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Vocals splitter tests</h1>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>The sums (<code>shared/stems-rules.js</code>; also from the terminal: <code>tools/run-stems-test.js</code>), then the whole engine (<code>shared/stems.js</code>) on made-up chords without a singer: the two parts together must be the song again, and the vocals must stay quiet. Then, only where they are on this computer, short clips of real songs with their own vocals known (<code>tests/analysis-songs/stems/</code>, from MUSDB18, never published): how clean the vocals are in decibels (SDR), which must be within 0.5 dB of the original Python model. Add <code>?engine=wasm</code> to the address to test the processor instead of the graphics chip.</p>
+
+<script type="module">
+  import * as R from '../shared/stems-rules.js';
+  import { splitSong } from '../shared/stems.js';
+  import { decodeFile } from '../shared/analysis.js';
+  import { checkStems } from './stems-cases.js';
+
+  const rows = document.getElementById('rows');
+  let failed = 0;
+  const show = ({ name, checked, failed: bad, notes = [], skip = false }) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${name}${notes.length ? `<pre>${notes.join('\n')}</pre>` : ''}</td><td>${checked}</td><td class="${skip ? 'skip' : bad ? 'fail' : 'pass'}">${skip ? 'skipped' : bad ? bad + ' failed' : 'pass'}</td>`;
+    rows.appendChild(tr);
+    if (bad) failed++;
+  };
+  checkStems(R).forEach(show);
+
+  const engine = new URLSearchParams(location.search).get('engine') || undefined;
+  const energy = (x) => { let e = 0; for (const v of x) e += v * v; return e; };
+
+  // 20 s of plucked chords, at 48000 Hz, the left louder than the right.
+  try {
+    const rate = 48000, song = new AudioBuffer({ numberOfChannels: 2, length: rate * 20, sampleRate: rate });
+    const l = song.getChannelData(0), r = song.getChannelData(1), loop = [[48, 64, 67, 72], [43, 62, 67, 71], [45, 60, 64, 69], [41, 60, 65, 69]];
+    for (let i = 0; i < l.length; i++) {
+      const at = i / rate, t = at % 2, v = loop[Math.floor(at / 2) % 4].reduce((s, m) => { const w = 2 * Math.PI * 440 * 2 ** ((m - 69) / 12) * t; return s + Math.sin(w) + Math.sin(2 * w) / 2 + Math.sin(3 * w) / 4; }, 0) * Math.exp(-2 * t) * 0.1;
+      l[i] = v; r[i] = v * 0.6;
+    }
+    const began = performance.now(), seen = [], out = await splitSong(song, { engine, onProgress: (p) => seen.push(p) });
+    const notes = [], ok = (test, note) => { if (!test) notes.push(note); };
+    let off = 0;
+    for (const c of [0, 1]) { const a = song.getChannelData(c), v = out.vocals.getChannelData(c), b = out.instrumental.getChannelData(c); for (let i = 0; i < a.length; i++) off = Math.max(off, Math.abs(a[i] - v[i] - b[i])); }
+    ok(off < 1e-5, `the parts don't add up to the song (${off})`);
+    ok(out.vocals.length === song.length && out.vocals.sampleRate === rate, 'length or sample rate changed');
+    const leak = 10 * Math.log10((energy(out.vocals.getChannelData(0)) + 1e-12) / energy(l));
+    ok(leak < -15, `vocals heard where nobody sings (${leak.toFixed(1)} dB)`);
+    ok(seen.length === R.pieces(R.RATE * 20).length && seen[seen.length - 1] === 1, 'progress');
+    show({ name: `Made-up chords, nobody singing (${out.engine}, ${((performance.now() - began) / 1000).toFixed(1)} s)`, checked: 4, failed: notes.length, notes: notes.length ? notes : [`vocals ${leak.toFixed(1)} dB`] });
+    const stop = new AbortController(); setTimeout(() => stop.abort(), 50);
+    const why = await splitSong(song, { engine, signal: stop.signal }).then(() => 'finished', (e) => e.message);
+    show({ name: 'Cancel', checked: 1, failed: why === 'cancelled' ? 0 : 1, notes: why === 'cancelled' ? [] : [why] });
+  } catch (e) { show({ name: 'Made-up chords', checked: 1, failed: 1, notes: [String(e)] }); }
+
+  const list = await fetch('./analysis-songs/stems/clips.json').then((r) => (r.ok ? r.json() : null), () => null);
+  if (!list) show({ name: 'Real songs (not on this computer)', checked: 0, failed: 0, skip: true });
+  else {
+    const notes = []; let bad = 0, sum = 0;
+    for (const { name, song, pytorch } of list) {
+      try {
+        const [mix, want] = await Promise.all(['mix', 'vocals'].map(async (p) => decodeFile(await (await fetch(`./analysis-songs/stems/${name}-${p}.wav`)).blob())));
+        const out = await splitSong(mix, { engine });
+        let err = 0, all = 0;
+        for (const c of [0, 1]) { const a = want.getChannelData(c), b = out.vocals.getChannelData(c); all += energy(a); for (let i = 0; i < a.length; i++) err += (a[i] - b[i]) ** 2; }
+        const sdr = 10 * Math.log10(all / err);
+        sum += sdr;
+        if (sdr < pytorch - 0.5) bad++;
+        notes.push(`${name}: ${sdr.toFixed(2)} dB (Python ${pytorch}) ${song}`);
+      } catch (e) { bad++; notes.push(`${name}: ${e}`); }
+    }
+    show({ name: `Real songs, vocals on average ${(sum / list.length).toFixed(2)} dB`, checked: list.length, failed: bad, notes });
+  }
+  const summary = document.getElementById('summary');
+  summary.textContent = failed ? `${failed} checks failed` : 'All checks pass';
+  summary.className = failed ? 'fail' : 'pass';
+</script>
+</body>
+</html>

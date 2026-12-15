@@ -11,18 +11,19 @@
  * CDN files are pinned versions, so they are cache-first, in their own cache
  * (CDN_CACHE) that survives CACHE_NAME bumps: about 20 MB not downloaded again
  * at each release. The chord models and the engine that runs them (our own
- * files, MODEL_FILES, about 8 MB to download) work the same way in MODEL_CACHE,
- * kept only once a song is opened in the Chord Finder. If the app shell can't be fully cached, the new worker
- * doesn't install and the old one keeps working.
+ * files, MODEL_FILES, about 8 MB to download) and the vocals splitter's (about
+ * 35 MB) work the same way in MODEL_CACHE, kept only once they are used in the
+ * Chord Finder. If the app shell can't be fully cached, the new worker doesn't
+ * install and the old one keeps working.
  *
  * Bump CACHE_NAME whenever a cached file changes. Add each new tool's files
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
  * and MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v127';
+const CACHE_NAME = 'open-music-tools-v128';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
-const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia)\/[^/]+\.(wasm|mjs|onnx)$/;
+const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|sc-former)\/[^/]+\.(wasm|mjs|onnx)$/;
 const APP_SHELL = [
   './',
   'index.html',
@@ -43,6 +44,9 @@ const APP_SHELL = [
   'shared/chord-model.js',
   'shared/chord-model-worker.js',
   'shared/cqt.js',
+  'shared/stems.js',
+  'shared/stems-rules.js',
+  'shared/stems-worker.js',
   'shared/vendor/essentia/essentia-wasm.web.js',
   'shared/vendor/essentia/essentia-wasm.web.wasm',
   'shared/vendor/essentia/essentia.js-core.umd.min.js',

@@ -1,0 +1,33 @@
+/* shared/stems-worker.js: the background worker of shared/stems.js (a module
+ * worker). One message at a time:
+ *   { setup: { engine: 'webgpu' | 'wasm', wasm, model } } -> { ready: true } or { error }
+ *   { id, resample: Float32Array, from, to }  -> { id, out }
+ *   { id, left, right }  one piece of the song -> { id, left, right }  its vocals
+ *   anything going wrong                       -> { id, error }
+ */
+import { toSpectrum, toSound, resample, BINS, FRAMES } from './stems-rules.js';
+
+let ort = null, session = null;
+self.onmessage = async ({ data: m }) => {
+  try {
+    if (m.setup) {
+      const { engine, wasm, model } = m.setup;
+      ort = await import(engine === 'webgpu' ? './vendor/onnxruntime/ort.webgpu.min.mjs' : './vendor/onnxruntime/ort.wasm.min.mjs');
+      ort.env.wasm.numThreads = 1; // threads need headers GitHub Pages can't send
+      ort.env.wasm.wasmPaths = new URL('./vendor/onnxruntime/', import.meta.url).href;
+      ort.env.wasm.wasmBinary = wasm;
+      // Memory is given back after each step instead of kept: less of it on phones.
+      session = await ort.InferenceSession.create(model, { executionProviders: [engine], enableCpuMemArena: false, enableMemPattern: false });
+      self.postMessage({ ready: true });
+    } else if (m.resample) {
+      const out = resample(m.resample, m.from, m.to);
+      self.postMessage({ id: m.id, out }, [out.buffer]);
+    } else {
+      const spec = toSpectrum(m.left, m.right);
+      const { mask } = await session.run({ spec: new ort.Tensor('float32', spec, [1, 4, BINS, FRAMES]) });
+      const [left, right] = toSound(spec, await mask.getData());
+      mask.dispose();
+      self.postMessage({ id: m.id, left, right }, [left.buffer, right.buffer]);
+    }
+  } catch (e) { self.postMessage({ id: m.id, error: String((e && e.message) || e) }); }
+};

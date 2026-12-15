@@ -30,8 +30,8 @@ done
 
 echo "== Service worker"
 SHELL_LIST=$(awk '/const APP_SHELL = \[/{f=1;next} f&&/\];/{f=0} f' sw.js | sed -E "s/^ *'([^']*)',?.*/\1/")
-# The chord models have their own cache (MODEL_FILES in sw.js), filled when a song is opened.
-check "every site file is in APP_SHELL" "$(comm -23 <(echo "$SITE" | grep -vE '^sw\.js$|^shared/vendor/(onnxruntime|lv-chordia)/[^/]+\.(wasm|mjs|onnx)$' | sort) <(echo "$SHELL_LIST" | grep -v '/$' | sort))"
+# The chord and vocals models have their own cache (MODEL_FILES in sw.js), filled when a song is opened.
+check "every site file is in APP_SHELL" "$(comm -23 <(echo "$SITE" | grep -vE '^sw\.js$|^shared/vendor/(onnxruntime|lv-chordia|sc-former)/[^/]+\.(wasm|mjs|onnx)$' | sort) <(echo "$SHELL_LIST" | grep -v '/$' | sort))"
 missing_shell_files() {
   echo "$SHELL_LIST" | while read -r f; do
     case $f in

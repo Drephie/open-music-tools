@@ -9,6 +9,7 @@
  *                   Only the sound under 0.2 of the new rate is kept whole.
  *   estimateTuning(samples22050) -> how far the song is tuned from A = 440,
  *                   in steps (thirds of a semitone), -0.5 .. 0.5
+ *   fft(re, im)     in place, any power of two (also used by shared/stems-rules.js)
  *   cqt(samples22050, tuning, onProgress(0..1)) -> { frames, data: Float32Array(frames * BINS) }
  *
  * The model was trained on librosa's hybrid_cqt (36 bins per octave from F#0,
@@ -34,7 +35,7 @@ function table(n) {
   tables.set(n, (t = { cos, sin, rev }));
   return t;
 }
-function fft(re, im) {
+export function fft(re, im) {
   const n = re.length, { cos, sin, rev } = table(n);
   for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let x = re[i]; re[i] = re[j]; re[j] = x; x = im[i]; im[i] = im[j]; im[j] = x; } }
   for (let size = 2; size <= n; size *= 2) {
