@@ -8,10 +8,11 @@
  */
 
 import * as rules from '../../chord-finder/chords.js';
+import * as notes from '../../shared/cqt.js';
 import { checkRules } from '../chord-finder-cases.js';
 
 let failed = 0;
-for (const row of checkRules(rules)) {
+for (const row of checkRules(rules, notes)) {
   print(`${row.failed ? 'FAIL' : 'pass'}  ${row.section}: ${row.checked} checked, ${row.failed} failed`);
   row.examples.forEach(e => print('      ' + e));
   if (row.failed) failed++;

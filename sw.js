@@ -10,14 +10,19 @@
  * their ?query, so a shared link with tracking bits still opens offline.
  * CDN files are pinned versions, so they are cache-first, in their own cache
  * (CDN_CACHE) that survives CACHE_NAME bumps: about 20 MB not downloaded again
- * at each release. If the app shell can't be fully cached, the new worker
+ * at each release. The chord models and the engine that runs them (our own
+ * files, MODEL_FILES, about 8 MB to download) work the same way in MODEL_CACHE,
+ * kept only once a song is opened in the Chord Finder. If the app shell can't be fully cached, the new worker
  * doesn't install and the old one keeps working.
  *
  * Bump CACHE_NAME whenever a cached file changes. Add each new tool's files
- * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes.
+ * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
+ * and MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v120';
+const CACHE_NAME = 'open-music-tools-v121';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
+const MODEL_CACHE = 'open-music-tools-models-v1';
+const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia)\/[^/]+\.(wasm|mjs|onnx)$/;
 const APP_SHELL = [
   './',
   'index.html',
@@ -35,6 +40,9 @@ const APP_SHELL = [
   'shared/analysis.js',
   'shared/analysis-rules.js',
   'shared/analysis-worker.js',
+  'shared/chord-model.js',
+  'shared/chord-model-worker.js',
+  'shared/cqt.js',
   'shared/vendor/essentia/essentia-wasm.web.js',
   'shared/vendor/essentia/essentia-wasm.web.wasm',
   'shared/vendor/essentia/essentia.js-core.umd.min.js',
@@ -228,7 +236,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => OWN_CACHE(k) && k !== CACHE_NAME && k !== CDN_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => OWN_CACHE(k) && k !== CACHE_NAME && k !== CDN_CACHE && k !== MODEL_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -240,7 +248,8 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && !RUNTIME_HOSTS.includes(url.hostname)) return;
 
-  if (sameOrigin || req.mode === 'navigate') {
+  const model = sameOrigin && MODEL_FILES.test(url.pathname);
+  if (!model && (sameOrigin || req.mode === 'navigate')) {
     // App shell: network-first so updates land, cache fallback for offline.
     // A page is a navigation request, which can't be copied with other options.
     const fresh = req.mode === 'navigate' ? req : new Request(req, { cache: 'no-cache' });
@@ -260,14 +269,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable CDN assets: cache-first.
+  // Immutable CDN assets and the chord models: cache-first.
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
         if (res && (res.ok || res.type === 'opaque')) {
           const copy = res.clone();
-          caches.open(CDN_CACHE).then((c) => c.put(req, copy));
+          caches.open(model ? MODEL_CACHE : CDN_CACHE).then((c) => c.put(req, copy));
         }
         return res;
       });

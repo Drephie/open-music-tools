@@ -1,6 +1,7 @@
 /* tests/chord-finder-cases.js: checks of chord-finder/chords.js, shared by
  * tests/chord-finder.html and tests/tools/run-chord-finder-test.js (jsc).
- * checkRules(rules) -> [{ section, checked, failed, examples }]
+ * checkRules(rules, notes) -> [{ section, checked, failed, examples }]
+ *   (rules: chords.js; notes: shared/cqt.js)
  * Also exported: makeChroma(chords, { hop, noise }) (made-up notes over time
  * for a list of [seconds, root, type, bass?]) and scoreChords(found, truth).
  */
@@ -30,21 +31,47 @@ export function makeChroma(chords, { hop = 0.1, noise = 0.15, seed = 1 } = {}) {
 
 // Share of time (sampled every 0.1 s) where found has the truth's root and
 // major/minor (7 and maj7 count as major, m7 as minor; others are skipped).
+// exact / named: the same root and the very same type, for every chord.
 export function scoreChords(found, truth) {
-  const cls = (type) => (type === 'maj' || type === '7' || type === 'maj7' ? 'maj' : type === 'min' || type === 'm7' ? 'min' : null);
-  let right = 0, all = 0;
+  const cls = (type) => (['maj', '7', 'maj7', '6', 'add9', '9', 'maj9', '11', '13'].includes(type) ? 'maj' : ['min', 'm7', 'm6', 'm9'].includes(type) ? 'min' : null);
+  let right = 0, all = 0, exact = 0, named = 0;
   for (const [a, b, root, type] of truth) {
-    if (root === null || !cls(type)) continue;
+    if (root === null) continue;
     for (let t = a + 0.05; t < b; t += 0.1) {
-      all++;
       const f = found.find((c) => t >= c.start && t < c.end);
+      named++;
+      if (f && f.root === root && f.type === type) exact++;
+      if (!cls(type)) continue;
+      all++;
       if (f && f.root === root && cls(f.type) === cls(type)) right++;
     }
   }
-  return { right, all, share: all ? right / all : 0 };
+  return { right, all, share: all ? right / all : 0, exact, named };
 }
 
-export function checkRules(R) {
+// Made-up answers of the five chord models (shared/chord-model.js) for a list
+// of [seconds, root, type, bass?]: each sure of the same chord, except that
+// the chords numbered in `split` are heard a fifth higher by one model.
+const HEARD = { maj: [0], min: [1], sus4: [2], sus2: [3], dim: [4], aug: [5], '7': [0, 2], m7: [1, 2], maj7: [0, 1], '9': [0, 2, 1], m9: [1, 2, 1], maj9: [0, 1, 1], '11': [0, 2, 1, 1], '13': [0, 2, 1, 1, 1], '7sus4': [2, 2], m7b5: [4, 2], dim7: [4, 3] };
+export function makeHeard(chords, { hop = 512 / 22050, split = [] } = {}) {
+  const total = chords.reduce((s, c) => s + c[0], 0), frames = Math.round(total / hop);
+  const probs = Array.from({ length: 5 }, () => new Float32Array(frames * 100));
+  const groups = [[0, 73], [73, 13], [86, 4], [90, 4], [94, 3], [97, 3]];
+  probs.forEach((p, model) => {
+    let ci = 0, end = chords[0][0];
+    for (let f = 0; f < frames; f++) {
+      while (f * hop >= end && ci < chords.length - 1) end += chords[++ci][0];
+      let [, root, type, bass] = chords[ci];
+      if (root !== null && model === 4 && split.includes(ci)) root = mod12(root + 7);
+      const [triad, ...rest] = root === null ? [0] : HEARD[type];
+      const at = root === null ? [0, 0, 0, 0, 0, 0] : [1 + triad * 12 + root, 1 + mod12(bass ?? root), ...[0, 1, 2, 3].map((i) => rest[i] || 0)];
+      groups.forEach(([from, size], g) => { for (let k = 0; k < size; k++) p[f * 100 + from + k] = k === at[g] ? 0.9 : 0.1 / (size - 1); });
+    }
+  });
+  return { hop, frames, probs };
+}
+
+export function checkRules(R, N) {
   const rows = [];
   const section = (name, fn) => {
     const row = { section: name, checked: 0, failed: 0, examples: [] };
@@ -65,8 +92,54 @@ export function checkRules(R) {
       [{ root: 9, type: 'm7' }, C, true, 'La m7'], [{ root: 10, type: 'maj' }, C, true, 'Sib'], [{ root: 0, type: 'maj', bass: 4 }, C, true, 'Do/Mi'],
       [{ root: null, type: null }, C, false, 'N.C.'], [{ root: 1, type: 'maj' }, null, false, 'C#'], [{ root: 3, type: 'min' }, null, false, 'Ebm'],
       [{ root: 6, type: 'maj' }, null, false, 'F#'], [{ root: 10, type: 'maj' }, null, true, 'Sib'], [{ root: 7, type: 'sus4' }, C, false, 'Gsus4'],
+      [{ root: 11, type: 'm7b5' }, C, false, 'Bm7♭5'], [{ root: 2, type: '9' }, C, true, 'Re 9'], [{ root: 6, type: '7sus4' }, { tonic: 11, mode: 'maj' }, false, 'F#7sus4'], [{ root: 8, type: 'dim7' }, Am, false, 'G#dim7'],
     ];
     for (const [c, k, sol, want] of cases) { const got = R.chordName(c, k, sol).text; check(got === want, `${JSON.stringify(c)} -> ${got}, want ${want}`); }
+  });
+
+  section('The models\' answers become chords', (check) => {
+    const read = (chords, opt, beats = []) => R.readHeard({ heard: makeHeard(chords, opt), beats, seconds: chords.reduce((s, c) => s + c[0], 0) });
+    const text = (list) => list.map((c) => R.chordName(c).text + (c.unsure ? '?' : '')).join(' ');
+    // Every type the models can name, on every note.
+    for (const type of Object.keys(HEARD)) for (let root = 0; root < 12; root++) {
+      const got = read([[1, root, type]]);
+      check(got.length === 1 && got[0].root === root && got[0].type === type && got[0].bass === null && !got[0].unsure, `${type} on ${root}: ${text(got)}`);
+    }
+    const slash = read([[2, 0, 'maj', 4], [2, 7, 'maj'], [2, 9, 'min', 7]]);
+    check(text(slash) === 'C/E G Am/G', 'slash chords: ' + text(slash));
+    const split = read([[2, 0, 'maj'], [2, 7, 'maj'], [2, 9, 'min']], { split: [1] });
+    check(text(split) === 'C G? Am', 'one model of five hears another chord: ' + text(split));
+    const late = read([[2.08, 0, 'maj'], [2, 7, 'maj']], {}, [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
+    check(late.length === 2 && late[1].start === 2 && late[0].end === 2, 'a change next to a beat goes on it: ' + JSON.stringify(late));
+    const between = read([[2.25, 0, 'maj'], [2, 7, 'maj']], {}, [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
+    check(Math.abs(between[1].start - 2.25) < 0.03, 'a change between beats stays there: ' + between[1].start);
+    const rest = read([[2, 0, 'maj'], [1, null], [2, 7, 'maj'], [3, null], [2, 0, 'maj']]);
+    check(text(rest) === 'C G N.C. C' && Math.abs(rest[0].end - 3) < 0.03, 'a short rest keeps the chord before, a long one is no chord: ' + text(rest));
+    const intro = read([[0.6, null], [2, 0, 'maj']]);
+    check(intro.length === 1 && intro[0].start === 0, 'a very short quiet start: ' + text(intro));
+    check(R.readHeard({ heard: { hop: 0.02, frames: 0, probs: [] }, beats: [], seconds: 0 }).length === 0, 'nothing heard');
+  });
+
+  if (N) section('Notes over time (cqt)', (check) => {
+    const SR = 22050, tone = (hz, cents = 0) => Float32Array.from({ length: SR * 2 }, (_, i) => 0.3 * Math.sin((2 * Math.PI * hz * 2 ** (cents / 1200) * i) / SR));
+    // Each C, E and A from C1 to A7 is loudest in its own third of a semitone.
+    for (let midi = 24; midi <= 105; midi++) {
+      if (![0, 4, 9].includes(midi % 12)) continue;
+      const r = N.cqt(tone(440 * 2 ** ((midi - 69) / 12))), f = Math.floor(r.frames / 2);
+      let top = 0; for (let b = 0; b < N.BINS; b++) if (r.data[f * N.BINS + b] > r.data[f * N.BINS + top]) top = b;
+      check(top === (midi - 24) * 3, `note ${midi}: step ${top}, want ${(midi - 24) * 3}`);
+      // The same loudness for every note, as in librosa: half the wave's height times the window's square root.
+      const want = 0.15 * Math.sqrt((1 / ((2 ** (1 / 18) - 1) / (2 ** (1 / 18) + 1)) * SR) / (440 * 2 ** ((midi - 69) / 12)));
+      const got = r.data[f * N.BINS + top];
+      check(midi > 94 || Math.abs(got / want - 1) < 0.03, `note ${midi}: loudness ${got.toFixed(2)}, want ${want.toFixed(2)}`);
+    }
+    for (const cents of [-12, 0, 8]) {
+      const t = N.estimateTuning(tone(440, cents));
+      check(Math.abs(t * 100 / 3 - cents) < 2, `tuning ${cents} cents: ${(t * 100 / 3).toFixed(1)}`);
+    }
+    const half = N.halve(tone(1000)), part = half.subarray(2000, 8000);
+    check(half.length === SR && Math.abs(Math.max(...part) - 0.3) < 0.005, 'halve keeps a 1000 Hz tone');
+    check(N.cqt(new Float32Array(3000)).data.every((x) => x === 0), 'silence is all zeros');
   });
 
   section('Beat stretches', (check) => {
@@ -123,6 +196,10 @@ export function checkRules(R) {
     check(text === '0:00  C  G  C  C  G  C  C  G\n0:16  C', 'sheet text ' + JSON.stringify(text));
     check(JSON.stringify(R.chordNotes({ root: 9, type: 'm7', bass: 4 })) === '[40,57,60,64,67]', 'notes to hear Am7/E');
     check(R.chordNotes({ root: null }).length === 0, 'no notes for no chord');
+    const doubtful = list.map((x) => ({ ...x, unsure: true }));
+    const sure = R.setChord(doubtful, 1, { root: 9, type: 'm9' });
+    check(!sure[1].unsure && sure[0].unsure && sure[1].type === 'm9' && doubtful[1].unsure, 'a chord you set loses its question mark ' + JSON.stringify(sure[1]));
+    check(!R.joinNext(doubtful, 0)[0].unsure, 'so does one you join');
   });
   return rows;
 }

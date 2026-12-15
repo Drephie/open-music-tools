@@ -1,6 +1,9 @@
 /* chord-finder/chord-finder.js: the Chord Finder (spec: specs/chord-finder.md).
- * The listening is shared/analysis.js (Essentia.js in a worker, with
- * chords: true for the notes over time); the chord rules are ./chords.js.
+ * The chords are heard by shared/chord-model.js (five small models in
+ * workers), the key and the beats by shared/analysis.js (Essentia.js in a
+ * worker); the chord rules are ./chords.js. If the models can't be loaded
+ * (offline the first time, an old browser), the chords come from Essentia's
+ * notes over time instead (chords: true), and the page says so.
  * This file is the screen: giving it a song (a file, or a YouTube video heard
  * from this tab), the chord now and next, the chord sheet, fixing a chord,
  * playing the song (with the chords on a piano if wanted), settings and windows.
@@ -8,7 +11,8 @@
  */
 import { decodeFile, toMono, analyse, listen, canListenToTab } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
-import { CHORD_TYPES, readChords, chordName, setChord, joinNext, chordAt, sheetText, chordNotes } from './chords.js';
+import { hearChords, canUseModel } from '../shared/chord-model.js';
+import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, sheetText, chordNotes } from './chords.js';
 import { midiToFreq } from '../shared/theory.js';
 import { startAudio, createRack } from '../shared/sound.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
@@ -23,7 +27,7 @@ import { CHORD_STRINGS } from './strings.js';
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'chord-finder.settings.v1';
 const LISTEN_SECONDS = 30, WHOLE_SONG_MAX = 600, EARLY_STOP = 15;
-const TYPE_KEYS = { maj: 'tMaj', min: 'tMin', 7: 't7', m7: 'tM7', maj7: 'tMaj7', dim: 'tDim', sus4: 'tSus4' };
+const TYPE_KEYS = { maj: 'tMaj', min: 'tMin' }; // the other types read the same in every language: their suffix
 
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
 
@@ -62,8 +66,9 @@ function show(view) {
 }
 
 // --- THE SONG ---
-// song: { title, buffer, seconds, key, chords, history: [earlier chord lists], fixed: Set of start times }
-let song = null, job = 0, listener = null, busy = false;
+// song: { title, buffer, seconds, key, chords, simple (read without the models),
+//   history: [{ chords, fixed }], fixed: Set of start times }
+let song = null, job = 0, stopHearing = null, listener = null, busy = false;
 
 function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
   $('busy-title').textContent = t(titleKey);
@@ -82,20 +87,38 @@ function startError(key) {
   show('start');
 }
 
-async function useBuffer(buffer, title, my) {
+async function useBuffer(buffer, name, my) {
   setBusy('loadingEngine', { progress: 0 });
   const samples = await toMono(buffer);
   if (my !== job) return;
-  let first = true;
-  const result = await analyse(samples, {
-    chords: true,
-    onProgress: (p) => { if (my !== job) return; if (first) { first = false; $('busy-title').textContent = t('listening'); } $('busy-bar').style.width = `${Math.round(p * 100)}%`; },
-  });
+  const bar = (p) => { if (my === job) $('busy-bar').style.width = `${Math.round(p * 100)}%`; };
+  const title = (key) => { if (my === job) $('busy-title').textContent = t(key); };
+  // The models hear the chords while Essentia finds the key and the beats.
+  let heard = null, result;
+  if (canUseModel()) {
+    const stop = stopHearing = new AbortController(), began = performance.now();
+    let arrived = false, shown = false;
+    const hearing = hearChords(samples, {
+      signal: stop.signal,
+      // Only worth a word when it really downloads (the browser keeps the files).
+      onDownload: (p) => { if (!arrived && performance.now() - began > 400) { if (!shown && p < 1) { shown = true; title('downloadFirst'); } if (shown) bar(p); } if (p >= 1) { arrived = true; title('listening'); } },
+      onProgress: (p) => { arrived = true; bar(p * 0.97); },
+    }).catch((e) => { if (my === job) console.warn('chord models:', e.message); return null; });
+    title('listening');
+    result = await analyse(samples);
+    if (result.reason) stop.abort();
+    heard = await hearing;
+    stopHearing = null;
+    if (my !== job) return;
+  }
+  const simple = !heard && !(result && result.reason);
+  if (simple) { title('listening'); result = await analyse(samples, { chords: true, onProgress: bar }); }
   if (my !== job) return;
   if (player) { player.dispose(); player = null; }
-  const key = result.key ? result.key.key : null;
-  const chords = result.reason || !result.chroma ? [] : readChords({ chroma: result.chroma, beats: result.beat ? result.beat.beats : [], seconds: result.seconds, key });
-  song = { title, buffer, seconds: buffer.duration, key, reason: result.reason, chords, history: [], fixed: new Set() };
+  const key = result.key ? result.key.key : null, beats = result.beat ? result.beat.beats : [];
+  const chords = result.reason ? [] : heard ? readHeard({ heard, beats, seconds: result.seconds })
+    : result.chroma ? readChords({ chroma: result.chroma, beats, seconds: result.seconds, key }) : [];
+  song = { title: name, buffer, seconds: buffer.duration, key, reason: result.reason, chords, simple: simple && !result.reason, history: [], fixed: new Set() };
   position = 0; shownIndex = -2;
   busy = false;
   showResult();
@@ -158,6 +181,7 @@ function cancelBusy() {
   job++;
   busy = false;
   if (listener) { listener.cancel(); listener = null; }
+  if (stopHearing) { stopHearing.abort(); stopHearing = null; }
   show('start');
 }
 
@@ -176,6 +200,7 @@ function showResult() {
   const notice = $('result-notice');
   notice.hidden = found;
   notice.textContent = song.reason === 'short' ? t('tooShort') : song.reason === 'silent' ? t('nothingFound') : t('noChords');
+  $('simple-note').hidden = !song.simple || !found;
   $('key-line').hidden = !song.key;
   if (song.key) { $('key-name').innerHTML = keyHtml(song.key); $('key-name').setAttribute('aria-label', keyPlain(song.key)); }
   $('now-box').hidden = !found;
@@ -188,11 +213,14 @@ function showResult() {
 
 function renderSheet() {
   $('undo-btn').disabled = !song.history.length;
+  const unsure = song.chords.filter((c) => c.unsure).length;
+  $('unsure-note').hidden = !unsure;
+  $('unsure-note').textContent = unsure === 1 ? t('unsureOne') : tf('unsureMany', { n: unsure });
   sheetEl.innerHTML = song.chords.map((c, i) => {
     const fixed = song.fixed.has(c.start);
-    const label = tf('cardAria', { chord: plainOf(c), time: formatTime(c.start) }) + (fixed ? `, ${t('cardFixed')}` : '');
+    const label = tf('cardAria', { chord: plainOf(c), time: formatTime(c.start) }) + (fixed ? `, ${t('cardFixed')}` : '') + (c.unsure ? `, ${t('cardUnsure')}` : '');
     const long = c.root !== null && chordName(c, song.key, solfege()).text.length > 5;
-    return `<li><button type="button" class="chord-card${long ? ' long' : ''}${c.root === null ? ' nc' : ''}${fixed ? ' fixed' : ''}" data-i="${i}" aria-label="${label}"><span class="c-name">${htmlOf(c)}</span><span class="c-time">${formatTime(c.start)}</span></button></li>`;
+    return `<li><button type="button" class="chord-card${long ? ' long' : ''}${c.root === null ? ' nc' : ''}${fixed ? ' fixed' : ''}" data-i="${i}" aria-label="${label}"><span class="c-name">${htmlOf(c)}</span><span class="c-time">${formatTime(c.start)}</span>${c.unsure ? '<span class="c-ask" aria-hidden="true">?</span>' : ''}</button></li>`;
   }).join('');
   shownIndex = -2;
   updatePosition();
@@ -354,7 +382,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // --- FIXING A CHORD ---
-let editing = -1, draft = null;
+let editing = -1, draft = null, allTypes = false;
+const remember = () => song.history.push({ chords: song.chords, fixed: new Set(song.fixed) });
 const rootNames = () => {
   // The 12 notes spelled as chords in this key would be.
   const out = [];
@@ -366,6 +395,7 @@ function openEdit(i, opener) {
   editing = i;
   const c = song.chords[i];
   draft = { root: c.root, type: c.type || 'maj', bass: c.bass };
+  allTypes = CHORD_TYPES.some((ty) => ty.more && ty.id === c.type);
   $('edit-title').textContent = tf('editTitle', { time: formatTime(c.start) });
   $('join-btn').disabled = i >= song.chords.length - 1;
   renderEdit();
@@ -373,11 +403,14 @@ function openEdit(i, opener) {
 }
 function renderEdit() {
   const names = rootNames();
+  $('unsure-row').hidden = !song.chords[editing].unsure;
   $('root-grid').innerHTML = names.map((n, r) => `<button type="button" class="choice" role="radio" aria-checked="${draft.root === r}" data-root="${r}" aria-label="${prettyName(n)}">${accidentalHtml(n)}</button>`).join('');
-  $('type-grid').innerHTML = [...CHORD_TYPES.map((ty) => ty.id), 'none'].map((id) => {
+  const types = CHORD_TYPES.filter((ty) => allTypes || !ty.more);
+  $('type-grid').innerHTML = [...types.map((ty) => ty.id), 'none'].map((id) => {
     const on = id === 'none' ? draft.root === null : draft.root !== null && draft.type === id;
-    return `<button type="button" class="choice" role="radio" aria-checked="${on}" data-type="${id}">${t(id === 'none' ? 'tNone' : TYPE_KEYS[id])}</button>`;
-  }).join('');
+    const label = id === 'none' ? t('tNone') : TYPE_KEYS[id] ? t(TYPE_KEYS[id]) : prettyChordHtml(CHORD_TYPES.find((ty) => ty.id === id).suffix);
+    return `<button type="button" class="choice${id === 'none' || TYPE_KEYS[id] ? ' wide' : ''}" role="radio" aria-checked="${on}" data-type="${id}">${label}</button>`;
+  }).join('') + (allTypes ? '' : `<button type="button" class="choice" data-more>${t('moreTypes')}</button>`);
   const bass = $('bass-select');
   bass.innerHTML = `<option value="">${t('bassSame')}</option>` + names.map((n, r) => `<option value="${r}">${prettyName(n)}</option>`).join('');
   bass.value = draft.bass === null || draft.bass === undefined ? '' : String(draft.bass);
@@ -389,7 +422,7 @@ function applyDraft() {
   const c = before[editing];
   const same = c.root === draft.root && (draft.root === null || (c.type === draft.type && (c.bass ?? null) === (draft.bass ?? null)));
   if (same) return;
-  song.history.push(before);
+  remember();
   song.fixed.add(c.start);
   song.chords = setChord(before, editing, draft);
   editing = Math.max(0, chordAt(song.chords, c.start));
@@ -404,6 +437,7 @@ $('root-grid').addEventListener('click', (e) => {
   $('root-grid').querySelector(`[data-root="${draft.root}"]`).focus();
 });
 $('type-grid').addEventListener('click', (e) => {
+  if (e.target.closest('[data-more]')) { allTypes = true; renderEdit(); $('type-grid').querySelector('[data-type="sus2"]').focus(); return; }
   const b = e.target.closest('[data-type]');
   if (!b) return;
   if (b.dataset.type === 'none') { draft.root = null; draft.bass = null; }
@@ -425,16 +459,24 @@ async function hearDraft() {
 $('hear-btn').addEventListener('click', hearDraft);
 $('join-btn').addEventListener('click', () => {
   if (editing < 0 || editing >= song.chords.length - 1) return;
-  song.history.push(song.chords);
+  remember();
   song.fixed.add(song.chords[editing].start);
   song.chords = joinNext(song.chords, editing);
+  renderSheet();
+  modals.hideAll();
+});
+// "It's right": the chord stays and loses its question mark.
+$('keep-btn').addEventListener('click', () => {
+  if (editing < 0 || !song.chords[editing].unsure) return;
+  remember();
+  song.chords = song.chords.map((c, i) => { if (i !== editing) return c; const { unsure, ...kept } = c; return kept; });
   renderSheet();
   modals.hideAll();
 });
 $('edit-done').addEventListener('click', () => modals.hideAll());
 $('undo-btn').addEventListener('click', () => {
   if (!song || !song.history.length) return;
-  song.chords = song.history.pop();
+  ({ chords: song.chords, fixed: song.fixed } = song.history.pop());
   renderSheet();
 });
 

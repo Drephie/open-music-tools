@@ -106,16 +106,27 @@
 .chord-card .c-time { font-size: 12px; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--color-text-inactive); }
 .chord-card.nc .c-name { color: var(--color-text-inactive); }
 .chord-card.fixed { border-style: dashed; border-color: var(--color-right); }
+.chord-card { position: relative; }
+.chord-card .c-ask { position: absolute; bottom: 4px; right: 4px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--font-main); background: var(--color-text); color: var(--bg-select); }
+.chord-card.now .c-ask { background: var(--color-text-pinched); color: var(--color-left); }
+.unsure-note { margin: 0; font-size: 14px; line-height: 1.4; }
 .chord-card.now { background: var(--color-left); border-color: var(--color-left); }
 .chord-card.now .c-name, .chord-card.now .c-time { color: var(--color-text-pinched); }
 .chord-card:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 
 /* Fixing a chord */
 #edit-modal { width: min(94vw, 460px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+.unsure-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.unsure-row[hidden] { display: none; }
+.unsure-row p { margin: 0; font-size: 14px; line-height: 1.35; }
+.unsure-row .btn { flex: none; }
 .edit-label { margin: var(--space-2) 0 var(--space-1); font-size: 14px; font-weight: 700; }
 .choice-grid { display: grid; gap: 6px; }
 .roots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.types { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Words (major, minor, no chord) take two places, so the usual types fill two rows. */
+.types { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.types .choice { padding: 0 1px; white-space: normal; line-height: 1.1; }
+.types .wide { grid-column: span 2; }
 .choice { min-height: 44px; padding: 0 4px; border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 30%, transparent); border-radius: var(--radius-control, 10px); background: transparent; color: var(--color-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .choice[aria-checked="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
 .choice:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
@@ -150,9 +161,16 @@ body[data-theme="pink"] .chord-card.now .c-name, body[data-theme="pink"] .chord-
   #edit-modal .modal-header { margin-bottom: 0; }
   .edit-label { margin-top: var(--space-1); }
   .choice { min-height: 40px; font-size: 14px; }
+  #edit-modal { gap: 6px; padding-top: 14px; padding-bottom: 14px; }
+  #edit-modal .edit-label { margin: 2px 0 0; line-height: 1.2; }
+  .types .choice { font-size: 13px; letter-spacing: -0.02em; }
+  .unsure-row p { font-size: 13px; }
+  #bass-row { display: flex; flex-direction: row; align-items: center; gap: var(--space-3); }
+  #bass-row label { margin: 0; flex: 1 1 0; line-height: 1.2; text-align: left; }
+  #bass-row .custom-select { flex: 1 1 0; min-width: 0; }
   #edit-modal .control-group { margin-top: var(--space-2); }
-  .edit-actions { margin-top: var(--space-3); }
-  .edit-actions .btn { font-size: 15px; }
+  .edit-actions { margin-top: var(--space-2); }
+  .edit-actions .btn { font-size: 15px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .progress.waiting .progress-bar { animation: none; width: 100%; opacity: 0.4; }

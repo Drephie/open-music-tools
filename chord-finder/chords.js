@@ -4,7 +4,16 @@
  * A chord is { start, end, root: 0..11 | null (no chord), type, bass: 0..11 | null }
  * (bass only when it isn't the root: C/E).
  *
- *   CHORD_TYPES   [{ id, iv, suffix }]: maj, min, 7, m7, maj7, dim, sus4
+ *   CHORD_TYPES   [{ id, iv, suffix, more }]: maj, min, 7, m7, maj7, dim, sus4, and
+ *     with more: true the rarer ones (9, 13, m7b5, aug...)
+ *   readHeard({ heard, beats, seconds }, options) -> [chord]   the reader in use
+ *     heard: from hearChords (shared/chord-model.js): five small models' guesses
+ *     every 0.023 s. Their average gives the best path through the song (a
+ *     change costs options.change), changes next to a beat are moved onto it,
+ *     and quiet gaps under 2 s keep the chord before. chord.unsure: true when
+ *     the five don't all hear the same root and triad: worth checking by ear.
+ *     On the trial songs: 96% right (root and major/minor); half of the unsure
+ *     ones were wrong there.
  *   beatBounds(beats, seconds) -> [t0, t1, ...] the stretches chords are read
  *     in: one per beat (beats under 0.25 s apart are joined in pairs), a
  *     first stretch before the first beat, and every 0.5 s when there are no beats
@@ -13,6 +22,7 @@
  *     treble scaled so its top is 1, bass so it sums to 1; level: the
  *     stretch's loudest note class before scaling (0 = nothing heard)
  *   readChords({ chroma, beats, seconds, key }, options) -> [chord]
+ *     the simpler reader, used only when the models can't be loaded (87%):
  *     each stretch scored against every chord (the notes, and the bass note
  *     counting most), then the best path through the song: a change costs
  *     options.change (default below), the key's own chords get a small
@@ -25,7 +35,8 @@
  *     text: 'Bbmaj7/D', in solfege 'Sib maj7/Re'.
  *   inKey(key) -> the 12 note classes, true for the key's notes (minor also
  *     has the raised 7th)
- *   setChord(chords, i, { root, type, bass }) -> new list (equal neighbours joined)
+ *   setChord(chords, i, { root, type, bass }) -> new list (equal neighbours joined);
+ *     a chord you set is no longer unsure
  *   joinNext(chords, i) -> new list: chord i takes over the next one's time
  *   chordAt(chords, time) -> index or -1
  *   sheetText(chords, key, solfege) -> text to copy: lines of up to 8
@@ -43,6 +54,19 @@ export const CHORD_TYPES = [
   { id: 'maj7', iv: [0, 4, 7, 11], suffix: 'maj7' },
   { id: 'dim', iv: [0, 3, 6], suffix: 'dim' },
   { id: 'sus4', iv: [0, 5, 7], suffix: 'sus4' },
+  { id: 'sus2', iv: [0, 2, 7], suffix: 'sus2', more: true },
+  { id: 'aug', iv: [0, 4, 8], suffix: 'aug', more: true },
+  { id: '6', iv: [0, 4, 7, 9], suffix: '6', more: true },
+  { id: 'm6', iv: [0, 3, 7, 9], suffix: 'm6', more: true },
+  { id: 'add9', iv: [0, 4, 7, 14], suffix: 'add9', more: true },
+  { id: '9', iv: [0, 4, 7, 10, 14], suffix: '9', more: true },
+  { id: 'm9', iv: [0, 3, 7, 10, 14], suffix: 'm9', more: true },
+  { id: 'maj9', iv: [0, 4, 7, 11, 14], suffix: 'maj9', more: true },
+  { id: '11', iv: [0, 7, 10, 14, 17], suffix: '11', more: true },
+  { id: '13', iv: [0, 4, 10, 14, 21], suffix: '13', more: true },
+  { id: '7sus4', iv: [0, 5, 7, 10], suffix: '7sus4', more: true },
+  { id: 'm7b5', iv: [0, 3, 6, 10], suffix: 'm7♭5', more: true },
+  { id: 'dim7', iv: [0, 3, 6, 9], suffix: 'dim7', more: true },
 ];
 const TYPE = Object.fromEntries(CHORD_TYPES.map((t) => [t.id, t]));
 const mod12 = (n) => ((n % 12) + 12) % 12;
@@ -114,7 +138,7 @@ export function inKey(key) {
 
 // Every chord the path can choose: 12 roots × the types, then no chord.
 const STATES = [];
-for (const type of CHORD_TYPES) for (let root = 0; root < 12; root++) STATES.push({ root, type: type.id });
+for (const type of CHORD_TYPES.filter((t) => !t.more)) for (let root = 0; root < 12; root++) STATES.push({ root, type: type.id });
 STATES.push({ root: null, type: null });
 
 function scoreStretch(seg, opt, keySet) {
@@ -196,6 +220,95 @@ export function readChords({ chroma, beats, seconds, key = null }, options = {})
   return kept;
 }
 
+// --- FROM THE CHORD MODELS (shared/chord-model.js) ---
+// The chords they can name, as lv-chordia's own list: which triad (maj, min,
+// sus4, sus2, dim, aug), bass (semitones above the root), 7th, 9th, 11th and
+// 13th (places in each group of numbers; 0 = not there), in order of preference.
+const MODEL_CHORDS = [
+  ['min', 1, 10], ['min', 1, 2], ['maj', 0, 10], ['maj', 0, 2],
+  ['7sus4', 2, 0, 2], ['sus2', 3], ['sus4', 2],
+  ['13', 0, 0, 2, 1, 1, 1], ['11', 0, 0, 2, 1, 1], ['m9', 1, 0, 2, 1], ['9', 0, 0, 2, 1], ['maj9', 0, 0, 1, 1],
+  ['dim7', 4, 0, 3], ['m7b5', 4, 0, 2], ['m7', 1, 0, 2], ['7', 0, 0, 2], ['maj7', 0, 0, 1],
+  ['min', 1, 7], ['min', 1, 3], ['maj', 0, 7], ['maj', 0, 4], ['dim', 4], ['aug', 5], ['min', 1], ['maj', 0],
+];
+const MODEL_STATES = [{ root: null, type: null, bass: null, at: [0, 73] }];
+for (const [type, triad, bass = 0, seventh = 0, ninth = 0, eleventh = 0, thirteenth = 0] of MODEL_CHORDS) {
+  for (let root = 0; root < 12; root++) {
+    const low = mod12(root + bass);
+    MODEL_STATES.push({ root, type, bass: bass ? low : null, at: [1 + triad * 12 + root, 74 + low, 86 + seventh, 90 + ninth, 94 + eleventh, 97 + thirteenth] });
+  }
+}
+export const MODEL_DEFAULTS = {
+  change: 30,   // cost of a chord change (lv-chordia's own)
+  gap: 2,       // shorter quiet stretches between chords keep the chord before
+  beat: 0.12,   // a change this close to a beat is moved onto it (seconds)
+  votes: 5,     // sure when this many of the five models hear the same triad
+};
+
+export function readHeard({ heard, beats, seconds }, options = {}) {
+  const opt = { ...MODEL_DEFAULTS, ...options }, { hop, frames, probs } = heard, n = MODEL_STATES.length, W = 100;
+  if (!frames) return [];
+  // Best path through the song (Viterbi) over the models' average.
+  const logs = new Float32Array(W), from = new Int16Array(frames * n);
+  let prev = new Float64Array(n).fill(-Infinity), cur = new Float64Array(n), best = 0;
+  prev[0] = 0;
+  for (let f = 0; f < frames; f++) {
+    for (let k = 0; k < W; k++) { let s = 0; for (const p of probs) s += p[f * W + k]; logs[k] = Math.log(s / probs.length + 1e-9); }
+    const move = prev[best] - opt.change;
+    let top = 0;
+    for (let s = 0; s < n; s++) {
+      let score = 0;
+      for (const k of MODEL_STATES[s].at) score += logs[k];
+      const stay = f === 0 || prev[s] > move;
+      // The song may start with any chord.
+      cur[s] = (f === 0 ? 0 : stay ? prev[s] : move) + score;
+      from[f * n + s] = stay ? s : best;
+      if (cur[s] > cur[top]) top = s;
+    }
+    [prev, cur] = [cur, prev]; best = top;
+  }
+  const path = new Int16Array(frames);
+  for (let f = frames - 1, s = best; f >= 0; f--) { path[f] = s; s = from[f * n + s]; }
+  let out = [];
+  for (let f = 0; f < frames; f++) {
+    const last = out[out.length - 1];
+    if (last && last.s === path[f]) last.b = f + 1; else out.push({ s: path[f], a: f, b: f + 1 });
+  }
+  // Short quiet gaps are rests: the chord before carries on. One at the very
+  // start (under a second) goes to the first chord.
+  const kept = [];
+  for (const c of out) {
+    const last = kept[kept.length - 1];
+    if (last && last.s !== 0 && c.s === 0 && (c.b - c.a) * hop < opt.gap) { last.end = c.b; continue; }
+    if (last && last.s === 0 && last.a === 0 && last.b * hop < 1) { c.start = 0; kept.pop(); }
+    if (last && last.s === c.s) { last.end = c.b; last.b = c.b; continue; }
+    kept.push({ ...c, start: c.start ?? c.a, end: c.b });
+  }
+  out = kept.map((c) => {
+    const { root, type, bass } = MODEL_STATES[c.s];
+    const chord = { start: c.start * hop, end: c.end * hop, root, type, bass };
+    // Each model on its own: which triad it hears most over this stretch.
+    const triad = MODEL_STATES[c.s].at[0];
+    let votes = 0;
+    for (const p of probs) {
+      const sum = new Float64Array(73);
+      for (let f = c.a; f < c.b; f++) for (let k = 0; k < 73; k++) sum[k] += Math.log(p[f * W + k] + 1e-6);
+      if (sum.indexOf(Math.max(...sum)) === triad) votes++;
+    }
+    if (root !== null && votes < opt.votes) chord.unsure = true;
+    return chord;
+  });
+  // Changes next to a beat go on it.
+  const steady = beats || [];
+  for (let i = 1; i < out.length; i++) {
+    let near = null;
+    for (const b of steady) if (near === null || Math.abs(b - out[i].start) < Math.abs(near - out[i].start)) near = b;
+    if (near !== null && Math.abs(near - out[i].start) <= opt.beat && near > out[i - 1].start + 0.1 && near < out[i].end - 0.1) out[i - 1].end = out[i].start = near;
+  }
+  if (out.length) out[out.length - 1].end = seconds;
+  return out;
+}
+
 const ROOT_LETTER = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]; // semitones above -> letters above (bVII, bIII, #IV)
 function spellRoot(pc, key, solfege) {
   if (!key) return (solfege ? FLAT_SOLFEGE : FLAT_LETTERS)[pc].replace(/^(Db|Reb)$/, solfege ? 'Do#' : 'C#').replace(/^(Gb|Solb)$/, solfege ? 'Fa#' : 'F#');
@@ -245,6 +358,7 @@ export function setChord(chords, i, { root, type, bass = null }) {
   const list = chords.map((c) => ({ ...c }));
   if (!list[i]) return list;
   const none = root === null || root === undefined;
+  delete list[i].unsure;
   list[i] = { ...list[i], root: none ? null : mod12(root), type: none ? null : (TYPE[type] ? type : 'maj'), bass: none || bass === null || mod12(bass) === mod12(root) ? null : mod12(bass) };
   return joinEqual(list);
 }
@@ -253,6 +367,7 @@ export function joinNext(chords, i) {
   const list = chords.map((c) => ({ ...c }));
   if (!list[i] || !list[i + 1]) return list;
   list[i].end = list[i + 1].end;
+  delete list[i].unsure;
   list.splice(i + 1, 1);
   return joinEqual(list);
 }

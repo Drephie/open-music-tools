@@ -81,6 +81,7 @@
           </div>
         </form>
         <p class="pick-privacy" data-i18n="privacyLine">Nothing is uploaded: the song stays on your device.</p>
+        <p id="download-note" class="pick-tip" data-i18n="downloadNote">Your first song downloads about 8 MB, once.</p>
         <p id="youtube-tip" class="pick-tip" data-i18n="youtubeTip"></p>
         <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
         <p id="start-error" class="mic-msg" role="alert" hidden></p>
@@ -106,6 +107,7 @@
       <section class="panel now-panel">
         <p id="file-name" class="file-name"></p>
         <p id="result-notice" class="notice" hidden></p>
+        <p id="simple-note" class="notice" data-i18n="simpleReading" hidden></p>
         <p id="key-line" class="key-line" hidden><span data-i18n="keyLabel">Key</span>: <strong id="key-name"></strong></p>
         <div id="now-box" class="now-box">
           <div class="now-chord-box">
@@ -153,6 +155,7 @@
           <button id="undo-btn" class="btn small-btn" data-i18n="undo" disabled>Undo</button>
         </div>
         <p class="hint" data-i18n="sheetHint">Tap a chord to go there. Tap it again to fix it.</p>
+        <p id="unsure-note" class="unsure-note" hidden></p>
         <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
       </section>
     </main>
@@ -170,11 +173,15 @@
       <h2 id="edit-title"></h2>
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
+    <div id="unsure-row" class="unsure-row" hidden>
+      <p data-i18n="unsureHelp">This one is less sure. Hear it, then change it or keep it.</p>
+      <button id="keep-btn" class="btn small-btn" data-i18n="keepIt">It's right</button>
+    </div>
     <p class="edit-label" id="root-label" data-i18n="rootLabel">Note</p>
     <div id="root-grid" class="choice-grid roots" role="radiogroup" aria-labelledby="root-label"></div>
     <p class="edit-label" id="type-label" data-i18n="typeLabel">Type</p>
     <div id="type-grid" class="choice-grid types" role="radiogroup" aria-labelledby="type-label"></div>
-    <div class="control-group">
+    <div id="bass-row" class="control-group">
       <label for="bass-select" data-i18n="bassLabel">Bass note (lowest)</label>
       <div class="custom-select"><select id="bass-select"></select></div>
     </div>
