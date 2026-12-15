@@ -94,6 +94,11 @@ if (typeof document !== 'undefined' && THEMES.some(([v]) => SEASONAL_THEMES.some
   const pick = document.getElementById('theme-select')?.closest('.custom-select');
   // Under the Theme | Language pair when there is one, so it runs the full width.
   if (pick && !document.getElementById('season-note')) (pick.closest('.pair') || pick).insertAdjacentHTML('afterend', '<p id="season-note" class="season-note" data-i18n="seasonNote">New for the holidays: a Christmas theme, here until 6 January.</p>');
+  // Christmas hangs its string of lights along the top of every page (Drephie,
+  // 2026-12-15). A page with its own #xmas-lights (Choordination) hangs it itself.
+  if (document.querySelector('.tool-header, .hub-top') && !document.getElementById('xmas-lights')) {
+    import('./xmas-lights.js').then((m) => m.mountPageLights()).catch(() => { /* only decoration */ });
+  }
 }
 export const LANGUAGE_NAMES = { en: 'English', es: 'Español', it: 'Italiano' };
 export const PATREON_URL = 'https://patreon.com/drephie';

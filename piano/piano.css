@@ -41,6 +41,9 @@ body.phone, body.compact { --fx: min(var(--frame-sides), 8px); --fy-top: min(var
   padding: calc(var(--fy-top) + 12px + var(--safe-t)) calc(var(--fx) + 16px + var(--safe-r))
            calc(var(--fy-bottom) + 12px + var(--safe-b)) calc(var(--fx) + 16px + var(--safe-l));
 }
+/* Christmas: the string of lights hangs above the bar (shared/ui/page.css). */
+body[data-theme="christmas"] .piano-page { padding-top: calc(var(--fy-top) + 22px + var(--safe-t)); }
+body[data-theme="christmas"].compact .piano-page { padding-top: calc(var(--fy-top) + 18px + var(--safe-t)); }
 .piano-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
 
 /* --- The bar: chord name and controls --- */

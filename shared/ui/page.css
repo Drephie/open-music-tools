@@ -90,6 +90,11 @@ body {
 @media not ((hover: hover) and (pointer: fine)) {
   .computer-only { display: none !important; }
 }
+/* Christmas: the string of lights along the top of every page (page.js hangs
+   it, shared/ui/xmas-lights.js draws it). Never in the way of a tap. */
+#xmas-lights { position: absolute; top: calc(var(--fy-top) + var(--safe-t, env(safe-area-inset-top))); left: 0; width: 100%; height: 160px; overflow: hidden; z-index: 0; }
+/* On phones the buttons sit near the top edge: the page starts a little lower, so the bulbs end above them. */
+@media (max-width: 600px) { body[data-theme="christmas"] .page { padding-top: calc(var(--fy-top) + 22px + var(--safe-t, env(safe-area-inset-top))); } }
 body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60; background: var(--crt-scanline); }
 
 #theme-frame { position: fixed; inset: 0; pointer-events: none; z-index: 55; box-sizing: border-box; }

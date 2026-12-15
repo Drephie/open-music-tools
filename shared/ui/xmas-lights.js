@@ -14,6 +14,15 @@
  *                 (titles, buttons)
  *     shallow }   [{ x0, x1, cap }, …]: loops crossing there hang at most cap
  *                 (e.g. over a chord name)
+ *   or null when there is no room for the string now: nothing is drawn.
+ *
+ *   mountPageLights()   hangs the string on a page built on page.css (page.js
+ *     calls it in season, on the home page and every tool): it runs tight over
+ *     the home button, logo, title and header buttons, loops in the gaps and
+ *     ends above whatever is under the header. On the Piano's phone layout
+ *     (no header) it runs flat along the top; in a lesson on a phone (<body
+ *     data-screen> and no header) there is none.
+ *
  * The loops are uneven (a fixed seed per visit, so a redraw keeps them); the
  * bulbs are not: one size, the same distance apart along the wire, colours in
  * a fixed order. Each pin sits exactly halfway between two bulbs, so the bulbs
@@ -56,7 +65,9 @@ export function mountLights(host, layout) {
     let seed = seed0;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     const between = (a, b) => a + rnd() * (b - a);
-    const { k, maxDepth, tight = [], shallow = [] } = layout();
+    const plan = layout();
+    if (!plan) { host.replaceChildren(); return; }
+    const { k, maxDepth, tight = [], shallow = [] } = plan;
     const every = 46 * k, phone = k < 0.7;
     const capAt = (x0, x1) => Math.min(Infinity, ...shallow.filter((z) => x0 < z.x1 && x1 > z.x0).map((z) => Math.max(1, z.cap)));
     const pins = [[-30, -4]], sags = [];
@@ -66,7 +77,8 @@ export function mountLights(host, layout) {
       for (let i = 1; i <= n; i++) {
         const span = w / n, px = i === n ? x1 : x + span * i + between(-0.25, 0.25) * span;
         const prev = pins[pins.length - 1][0];
-        pins.push([px, between(-4, 1)]);
+        const py = between(-4, 1);
+        pins.push([px, i === n ? -4 : py]); // the last pin holds the flat stretch after it at the top
         sags.push(Math.max(1, Math.min(maxDepth * between(0.6, 1), span * 0.3, capAt(prev, px))));
       }
       x = x1;
@@ -124,7 +136,7 @@ export function mountLights(host, layout) {
   let frame = 0;
   const redraw = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   new ResizeObserver(redraw).observe(host.parentElement);
-  new MutationObserver(redraw).observe(document.body, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  new MutationObserver(redraw).observe(document.body, { attributes: true, attributeFilter: ['data-theme', 'class', 'data-screen'] });
   let flareTimer = 0;
   return {
     redraw,
@@ -138,4 +150,51 @@ export function mountLights(host, layout) {
       flareTimer = setTimeout(() => host.classList.remove('flare'), 750 + host.clientWidth * 0.28);
     },
   };
+}
+
+export function mountPageLights() {
+  const host = document.createElement('div');
+  host.id = 'xmas-lights';
+  document.querySelector('.page').before(host); // inside #stage, where a tool turns its page on phones
+  const home = !!document.querySelector('.hub-top');
+  const title = document.querySelector('.hub-name, .tool-title');
+  // A box in the host's own pixels, also while the stage is turned (Piano,
+  // Chordigits): undo the turn, then measure from the host's corner.
+  const place = (rects) => {
+    const turn = new DOMMatrix(getComputedStyle(host.parentElement).transform);
+    turn.e = turn.f = 0;
+    const back = turn.inverse();
+    const flat = (r) => {
+      const a = back.transformPoint({ x: r.left, y: r.top }), b = back.transformPoint({ x: r.right, y: r.bottom });
+      return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) };
+    };
+    const at = flat(host.getBoundingClientRect());
+    return rects.map(flat).map((r) => ({ x0: r.x0 - at.x0, x1: r.x1 - at.x0, y0: r.y0 - at.y0, y1: r.y1 - at.y0 }));
+  };
+  const lights = mountLights(host, () => {
+    const phone = Math.min(innerWidth, innerHeight) <= 600, k = phone ? 0.55 : 0.8, bulbLen = 22 * k;
+    if (!document.querySelector('.hub-top, .tool-header').offsetHeight) {
+      // No header: none in a lesson; on the Piano's phone layout, flat along the top.
+      return document.body.dataset.screen ? null : { k, maxDepth: 2 };
+    }
+    // The title's words, not its box (it stretches across the header).
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const [header, words, ...things] = place([document.querySelector('.hub-top, .tool-header').getBoundingClientRect(), range.getBoundingClientRect(),
+      ...[...document.querySelectorAll('.hub-logo, .home-btn, .header-actions')].map((e) => e.getBoundingClientRect())]);
+    // Room on both sides: a pin slides up to half a bulb gap (23k) to sit between bulbs.
+    const room = 23 * k + 28, span = (r) => [r.x0 - room, r.x1 + room];
+    const tight = things.filter((r) => r.x1 > r.x0).map(span);
+    const deepest = phone ? 40 : 70;
+    if (home) {
+      const [x0, x1] = span(words);
+      return { k, maxDepth: deepest, tight, shallow: [{ x0, x1, cap: words.y0 - bulbLen - 8 }] };
+    }
+    if (words.x1 > words.x0) tight.push(span(words));
+    return { k, maxDepth: Math.min(deepest, header.y1 - bulbLen - 6), tight };
+  });
+  // The title changes width with the language and when its font arrives.
+  new MutationObserver(lights.redraw).observe(title, { childList: true, characterData: true, subtree: true });
+  document.fonts?.ready.then(lights.redraw);
+  return lights;
 }

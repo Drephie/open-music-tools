@@ -135,6 +135,9 @@ body[data-theme] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) { backgro
 /* A short stage (a sideways phone): smaller and airier, so the camera picture
    and the hands have the screen (Drephie: room for the videos people post). */
 body.compact .page { gap: var(--space-2); padding-top: calc(var(--fy-top) + var(--space-2) + max(var(--safe-t), var(--corner) / 2)); padding-bottom: calc(var(--fy-bottom) + var(--space-2) + max(var(--safe-b), var(--corner) / 2)); }
+/* Christmas: the string of lights hangs over the picture, above the name and buttons. */
+#xmas-lights { z-index: 1; }
+body[data-theme="christmas"].compact .page { padding-top: calc(var(--fy-top) + max(22px, var(--safe-t) + 18px)); }
 body.compact .tool-header .tool-title { font-size: 28px; }
 body.compact .cdg-name { font-size: clamp(24px, 9cqh, 36px); }
 body.compact .cdg-sub { font-size: 12px; }
