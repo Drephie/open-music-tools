@@ -37,7 +37,7 @@ export function createModalManager({ modals, fallback = () => null, onHidden = n
     const f = focusablesIn(modal);
     // The first control, but not a link inside running text (an About window:
     // its first link sits mid-paragraph), then the close button.
-    (f.find(n => !n.classList.contains('close-btn') && !n.closest('p')) || f.find(n => n.classList.contains('close-btn')) || f[0] || modal).focus();
+    (f.find(n => !n.classList.contains('close-btn') && !n.closest('p')) || f.find(n => n.classList.contains('close-btn')) || f[0] || modal).focus({ preventScroll: true }); // a long window opens at its top, not at its button
   }
   function hideAll(returnFocus = true) {
     const wasOpen = modals.filter(m => m.style.display === 'flex');
