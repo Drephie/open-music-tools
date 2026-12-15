@@ -12,7 +12,9 @@
  *     onLine(step)  true when the note sits on a line (ledger lines too)
  *     grandStaffOf(letter, octave)  'treble' from middle C up, else 'bass'
  *
- *   staffSvg({ clef, notes, time, bar, gap, label, cls }) -> '<svg …>'
+ *     sigSteps(n, clef)  the steps where the signature's signs sit, in order
+ *
+ *   staffSvg({ clef, notes, sig, time, bar, gap, label, cls }) -> '<svg …>'
  *     clef   'treble' | 'bass' | 'grand' (both, joined) | 'rhythm' (one line,
  *            no clef: note lengths only)
  *     notes  [{ letter, octave, acc: '' | '#' | 'b' | 'n', dur: 'w' | 'h' |
@@ -22,6 +24,9 @@
  *            are ignored. cls (e.g. 'hl') goes on the note's <g> for CSS.
  *            name: a short text (a note's name) written under the staff,
  *            below the note; all names share one row (.st-name).
+ *            stack: true puts a note over the one before it (a chord); signs
+ *            that would touch get their own column.
+ *     sig    a key signature: 1..7 sharps, -1..-7 flats, 0 none (default)
  *     time   [top, bottom] e.g. [3, 4], drawn after the clef, or null
  *     bar    true: a final bar line (default false)
  *     label  the aria-label (the SVG is role="img"); without one aria-hidden
@@ -33,6 +38,10 @@ const BASE = { treble: 4 * 7 + 2, bass: 2 * 7 + 4 };   // diatonic number of the
 export const staffStep = (letter, octave, clef = 'treble') => octave * 7 + letter - BASE[clef === 'bass' ? 'bass' : 'treble'];
 export const onLine = (step) => ((step % 2) + 2) % 2 === 0;
 export const grandStaffOf = (letter, octave) => (octave * 7 + letter >= 28 ? 'treble' : 'bass');
+
+// Key signatures on the treble staff: F C G D A E B sharps, B E A D G C F flats (bass: two steps lower).
+const SIG_SHARPS = [8, 5, 9, 6, 3, 7, 4], SIG_FLATS = [4, 7, 3, 6, 2, 5, 1];
+export const sigSteps = (n, clef = 'treble') => (n > 0 ? SIG_SHARPS : SIG_FLATS).slice(0, Math.abs(n)).map((s) => s - (clef === 'bass' ? 2 : 0));
 
 const f = (n) => Math.round(n * 100) / 100;
 
@@ -88,7 +97,7 @@ function noteSvg(n, x, bottom, g, clef) {
     for (let k = -2; k >= step; k -= 2) parts.push(`<line class="st-line" stroke="currentColor" stroke-width="${f(0.1 * g)}" x1="${f(x - 1.1 * g)}" x2="${f(x + 1.1 * g)}" y1="${f(bottom - k * g / 2)}" y2="${f(bottom - k * g / 2)}"/>`);
     for (let k = 10; k <= step; k += 2) parts.push(`<line class="st-line" stroke="currentColor" stroke-width="${f(0.1 * g)}" x1="${f(x - 1.1 * g)}" x2="${f(x + 1.1 * g)}" y1="${f(bottom - k * g / 2)}" y2="${f(bottom - k * g / 2)}"/>`);
   }
-  if (n.acc) parts.push(accSvg(n.acc, x - 1.75 * g, y, g));
+  if (n.acc) parts.push(accSvg(n.acc, x - (1.75 + 1.35 * (n.accCol || 0)) * g, y, g));
   const hollow = dur === 'w' || dur === 'h';
   if (dur === 'w') {
     parts.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(0.78 * g)}" ry="${f(0.5 * g)}" fill="none" stroke="currentColor" stroke-width="${f(0.24 * g)}"/>`);
@@ -107,7 +116,8 @@ function noteSvg(n, x, bottom, g, clef) {
   return `<g class="st-note${n.cls ? ' ' + n.cls : ''}">${parts.join('')}</g>`;
 }
 
-export function staffSvg({ clef = 'treble', notes = [], time = null, bar = false, gap = 10, label = '', cls = '' } = {}) {
+export function staffSvg({ clef = 'treble', notes = [], sig = 0, time = null, bar = false, gap = 10, label = '', cls = '' } = {}) {
+  notes = notes.slice();
   const g = gap, rhythm = clef === 'rhythm', grand = clef === 'grand';
   // The staves: one (treble, bass), two (grand: treble on top), or one line.
   const staves = grand ? [{ clef: 'treble', top: 0 }, { clef: 'bass', top: 7 * g }] : [{ clef, top: 0 }];
@@ -115,14 +125,28 @@ export function staffSvg({ clef = 'treble', notes = [], time = null, bar = false
   const out = [];
   const clefX = x;
   if (!rhythm) x += 3.2 * g;
+  const sigX = x;
+  if (sig && !rhythm) x += (1.1 * Math.abs(sig) + 0.5) * g;
   const timeX = x;
   if (time) x += 2.4 * g;
-  const noteXs = notes.map((n) => {
-    x += (n.acc ? 1.9 : 0) * g + 1.6 * g;
-    const nx = x;
-    x += 2.0 * g + (n.dot ? 0.5 * g : 0);
-    return nx;
-  });
+  // Notes left to right; stacked ones share the place of the note that starts their chord.
+  const noteXs = [];
+  for (let i = 0; i < notes.length;) {
+    let end = i + 1;
+    while (end < notes.length && notes[end].stack) end++;
+    const chord = notes.slice(i, end), last = [];   // last[c]: the lowest sign drawn in column c, going down
+    chord.map((n, k) => k).filter((k) => chord[k].acc).sort((p, q) => (chord[q].octave * 7 + chord[q].letter) - (chord[p].octave * 7 + chord[p].letter)).forEach((k) => {
+      const d = chord[k].octave * 7 + chord[k].letter;
+      let c = 0;
+      while (last[c] !== undefined && last[c] - d < 6) c++;
+      last[c] = d;
+      chord[k] = { ...chord[k], accCol: c };
+    });
+    x += (last.length ? 1.9 + 1.35 * (last.length - 1) : 0) * g + 1.6 * g;
+    chord.forEach((n, k) => { noteXs[i + k] = x; notes[i + k] = n; });
+    x += 2.0 * g + (chord.some((n) => n.dot) ? 0.5 * g : 0);
+    i = end;
+  }
   x += 0.6 * g;
   const width = Math.max(x, (rhythm ? 4.5 : 8) * g);
   let minY = -0.5 * g, maxY = 4.5 * g;
@@ -135,6 +159,10 @@ export function staffSvg({ clef = 'treble', notes = [], time = null, bar = false
     }
     for (let i = 0; i < 5; i++) out.push(`<line class="st-line" stroke="currentColor" stroke-width="${f(0.1 * g)}" x1="0" x2="${f(width)}" y1="${f(s.top + i * g)}" y2="${f(s.top + i * g)}"/>`);
     out.push(clefSvg(s.clef, clefX, s.top, g));
+    if (sig) {
+      out.push(`<g class="st-sig">${sigSteps(sig, s.clef).map((st, k) => accSvg(sig > 0 ? '#' : 'b', sigX + (0.5 + 1.1 * k) * g, s.top + 4 * g - st * g / 2, g)).join('')}</g>`);
+      minY = Math.min(minY, s.top - 2.1 * g);
+    }
     minY = Math.min(minY, s.top - (s.clef === 'treble' ? 1.9 : 0.6) * g);
     maxY = Math.max(maxY, s.top + (s.clef === 'treble' ? 5.75 : 4.6) * g);
   }

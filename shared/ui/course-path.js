@@ -15,8 +15,8 @@
  *                    first without stars, or the last)
  *   skipSection(lessons, stars, i, got)  stars after passing checkpoint i: got
  *                    for every lesson of its section that has none
- *   pathHtml({ lessons, sectionCount, stars, next, starsHtml, names })
- *     -> the path's HTML. names: { section(si), unit(si, ui), check, lyric(lesson),
+ *   pathHtml({ lessons, sectionCount, sections, stars, next, starsHtml, names })
+ *     -> the path's HTML. sections: only these (a level's), default all sectionCount. names: { section(si), unit(si, ui), check, lyric(lesson),
  *        label(lesson) } (label: the full name for screen readers; the
  *        locked and stars wording is added from the hub strings via names.t / names.tf)
  *     A note: <button class="note [done] [locked] [next] [whole]" data-i="…">.
@@ -41,7 +41,7 @@ export function skipSection(lessons, stars, i, got) {
   return out;
 }
 
-export function pathHtml({ lessons, sectionCount, stars, next, starsHtml, names }) {
+export function pathHtml({ lessons, sectionCount, sections = null, stars, next, starsHtml, names }) {
   const { t, tf } = names;
   const note = (l, h) => {
     const i = l.index, open = lessonOpenIn(lessons, stars, i), isNext = i === next && !stars[i];
@@ -53,7 +53,7 @@ export function pathHtml({ lessons, sectionCount, stars, next, starsHtml, names 
       + `<span class="lyric">${l.type === 'check' ? '' : names.lyric(l)}</span></button>`;
   };
   const html = [];
-  for (let si = 0; si < sectionCount; si++) {
+  for (const si of sections || Array.from({ length: sectionCount }, (_, i) => i)) {
     html.push(`<section class="sec"><h2 class="sec-head"><span class="sec-mark" aria-hidden="true">${String.fromCharCode(65 + si)}</span>`
       + `<span class="sec-name"><span class="visually-hidden">${tf('sectionN', { n: si + 1 })}: </span>${names.section(si)}</span></h2>`);
     const units = [...new Set(lessons.filter((l) => l.section === si && l.type !== 'check').map((l) => l.unit))];
