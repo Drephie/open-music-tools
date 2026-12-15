@@ -12,13 +12,14 @@ See the chords of a song you have, follow them while it plays, and fix the ones 
   - **Choose a file** (MP3, WAV, and anything else the browser plays), or drop it on the page on a computer.
   - **Paste a YouTube link** (computers with Chrome or Edge, as in the BPM & Key Finder): the video plays in YouTube's own player (youtube-nocookie.com, loaded only after a link is pasted) and the tool listens to this same tab ("Share tab audio"). **Find the chords** listens to 30 seconds; **Listen to the whole song** listens up to 10 minutes, until the video ends. Then it plays back what it heard, with the chords.
   - On phones: "A YouTube song on a phone? Record your screen while it plays, then choose the recording."
-- **Reading:** "Finding the chords…" with a progress bar.
+- **Reading:** "Finding the chords…" with a progress bar. The first song also downloads the chord models ("Getting ready to listen: about 8 MB, only the first time…").
 - **The answer:**
   - The **key** at the top ("Key: G major"), named as the BPM & Key Finder does.
   - The **chord now** big, the **next chord** small beside it, while the song plays.
   - **The chord sheet:** every chord as a card in a row that wraps, in order, with its time. The one playing is lit and stays in view. Tap a card to jump there.
-  - Chords are major, minor, 7, minor 7, maj7, diminished, sus4 and "no chord" (N.C.); a slash bass (C/E) when the lowest note is clearly another chord note. Spelled for the key, letters or Do Re Mi (Settings).
-- **Fixing a chord** (ROADMAP: "built to be easy to correct"): Tap the lit card (or press E) to open a small window: note (12), type and bass note, with **Hear it** to compare and **Join with the next**; **Undo** above the chords. Edits stay only on the screen (we don't store people's work); **Copy chords** copies the key and the chords as text, 8 chords a line, each line starting with its time.
+  - Chords are major, minor, 7, minor 7, maj7, diminished, sus4, the rarer ones (9, m9, maj9, 11, 13, sus2, 7sus4, aug, dim7, m7♭5) and "no chord" (N.C.); a slash bass (C/E) when the lowest note is clearly another chord note. Spelled for the key, letters or Do Re Mi (Settings).
+  - **Unsure chords** (Drephie, 2026-12-15) carry a **?**, and a line above the chords says how many. Its window offers "It's right".
+- **Fixing a chord** (ROADMAP: "built to be easy to correct"): Tap the lit card (or press E) to open a small window: note (12), type (the usual ones, and More for the rest) and bass note, with **Hear it** to compare and **Join with the next**; **Undo** above the chords. Edits stay only on the screen (we don't store people's work); **Copy chords** copies the key and the chords as text, 8 chords a line, each line starting with its time.
 - **Play / Pause** and a position bar; **Chord sounds** on/off plays each chord softly on the piano with the song, to check by ear.
 - **Not found:** silence, noise, under 10 seconds: the BPM & Key Finder's messages. Only drums: "No chords found (only drums?)".
 - Keyboard: Space play/pause, ← → previous/next chord, E edit the chord playing, O choose a file.
@@ -26,7 +27,9 @@ See the chords of a song you have, follow them while it plays, and fix the ones 
 
 ## How it reads chords
 
-Essentia's own chord reading scored 69% in the trial. Here: the song's beats (as the BPM & Key Finder), then for each beat the notes heard (HPCP chroma, 12 note classes) above the bass and, separately, the bass notes (40–250 Hz). Each beat is matched to chord shapes with the bass note counting first, then the best path through the song is chosen with a cost for each change (chords last at least a beat or two) and a small preference for the key's own chords. The engine change is an option of `shared/analysis.js` (`chords: true`), off for the BPM & Key Finder.
+**Since 2026-12-15** (Drephie: "Yes, lv-chordia with marked unsure"): lv-chordia's five small models (`shared/chord-model.js`) each hear the song 43 times a second; their average gives the best path through the song, with a cost for each change, and a change next to a beat is moved onto it. A chord is **unsure** when the five don't all hear the same root and triad over it. The key and the beats still come from the BPM & Key Finder's engine. On the trial songs: 96% right, against 87% for the first version.
+
+**The backup** (the first version, used when the models can't be loaded; the page says so): Essentia's notes for each beat (HPCP chroma, 12 note classes) and, separately, the bass notes (40–250 Hz), matched to chord shapes with the bass note counting first, then the best path through the song, with a small preference for the key's own chords. The engine change is an option of `shared/analysis.js` (`chords: true`), off for the BPM & Key Finder.
 
 ## Not in this version
 
