@@ -38,9 +38,8 @@ const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', den
 const nowS = () => performance.now() / 1000;
 const pcOf = (m) => ((Math.round(m) % 12) + 12) % 12;
 const BLOOM_HOLD = 1.8;
-// Every lesson open, for testing: on the test site (openmusictools.org/test/), or
-// with ?all in the address. Nothing is saved by it.
-const TRY_ALL = new URLSearchParams(location.search).has('all') || location.pathname.startsWith('/test/');
+// Every lesson open, for testing: with ?all in the address. Nothing is saved by it.
+const TRY_ALL = new URLSearchParams(location.search).has('all');
 
 // --- SETTINGS (this browser only; nothing sung is kept) ---
 function readSettings() {
