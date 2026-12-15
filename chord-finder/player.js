@@ -1,0 +1,119 @@
+/* chord-finder/player.js: plays the song in one piece or in parts (vocals and
+ * instrumental, together), each on or off, in another key if wanted. The key is
+ * changed live by Signalsmith Stretch (MIT, shared/vendor/signalsmith-stretch/),
+ * loaded the first time it is needed; at the song's own key the sound is untouched.
+ *
+ *   createSongPlayer() -> player
+ *     player.setParts([{ id, buffer, voice }])   AudioBuffers of one length;
+ *         voice: true keeps a singer's own colour when the key moves. While it
+ *         plays, the new parts take over where the old ones were.
+ *     await player.play(at)   from at seconds; call it in the tap. False when
+ *         it was stopped meanwhile.
+ *     player.stop(); player.playing
+ *     player.time()           where the song is now, as it is heard
+ *     player.setOn(id, on)    a part heard or not, at once
+ *     await player.setSemitones(n)   the key, up or down; also while it plays
+ *     player.clear()          lets the song go
+ */
+const LEAD = 0.08, FADE = 0.015;
+
+export function createSongPlayer() {
+  let ctx = null, out = null, parts = [], semitones = 0, run = 0;
+  let live = null; // while playing: { from, at (context time), delay, moved }
+  const off = new Set();
+
+  function context() {
+    if (!ctx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      ctx = new Ctx({ latencyHint: 'playback' });
+      // Two loud parts can't clip: at the song's own level they add up to the song.
+      out = ctx.createGain();
+      out.connect(ctx.destination);
+    }
+    return ctx;
+  }
+  async function shifter(part) {
+    if (!part.shift) {
+      part.shift = import('../shared/vendor/signalsmith-stretch/SignalsmithStretch.mjs').then(async ({ default: Stretch }) => {
+        const node = await Stretch(ctx, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+        node.connect(part.gain);
+        return { node, delay: await node.latency() };
+      });
+      part.shift.catch(() => { part.shift = null; });
+    }
+    return part.shift;
+  }
+  const params = (part) => ({ active: true, semitones, tonalityHz: 8000, formantCompensation: !!part.voice });
+  const level = (part) => (off.has(part.id) ? 0 : 1);
+
+  function silence() {
+    for (const part of parts) {
+      if (part.source) {
+        const s = part.source;
+        part.source = null;
+        s.onended = () => s.disconnect();
+        try { s.stop(ctx.currentTime + FADE * 4); } catch { /* not started */ }
+      }
+      if (part.gain) { const g = part.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setTargetAtTime(0, now, FADE / 2); }
+    }
+  }
+  async function start(at) {
+    const my = ++run, moved = semitones !== 0;
+    for (const part of parts) if (!part.gain) { part.gain = ctx.createGain(); part.gain.gain.value = 0; part.gain.connect(out); }
+    const shifts = moved ? await Promise.all(parts.map(shifter)) : [];
+    if (my !== run) return false;
+    const begin = ctx.currentTime + LEAD, delay = moved ? shifts[0].delay : 0;
+    parts.forEach((part, i) => {
+      const s = part.source = ctx.createBufferSource();
+      s.buffer = part.buffer;
+      if (moved) { shifts[i].node.schedule(params(part)); s.connect(shifts[i].node); } else s.connect(part.gain);
+      s.start(begin, at);
+      // Open just as the new sound arrives, so nothing of the last one is heard.
+      const g = part.gain.gain;
+      g.setValueAtTime(0, begin + delay - FADE);
+      g.linearRampToValueAtTime(level(part), begin + delay);
+    });
+    // Moving the key can push a loud song's peaks a little higher: leave them room.
+    out.gain.setValueAtTime(moved ? 0.85 : 1, begin);
+    live = { from: at, at: begin, delay, moved };
+    return true;
+  }
+  const time = () => (live ? Math.max(live.from, live.from + ctx.currentTime - live.at - live.delay - (ctx.outputLatency || 0)) : 0);
+  async function again() {
+    if (!live) return;
+    const at = time();
+    silence();
+    await start(at);
+  }
+
+  return {
+    get playing() { return !!live; },
+    time,
+    async play(at) {
+      context();
+      ctx.resume();
+      silence();
+      live = { from: at, at: Infinity, delay: 0 }; // waiting: time() stays at `at`
+      try { return await start(at); } catch (e) { live = null; throw e; }
+    },
+    stop() { run++; if (ctx) silence(); live = null; },
+    setParts(list) {
+      const old = parts, at = live ? time() : 0;
+      if (ctx) silence();
+      parts = list.map((p) => ({ ...p }));
+      if (live) start(at);
+      setTimeout(() => old.forEach((p) => { if (p.gain) p.gain.disconnect(); if (p.shift) p.shift.then(({ node }) => node.disconnect(), () => {}); }), 300);
+    },
+    setOn(id, on) {
+      if (on) off.delete(id); else off.add(id);
+      for (const part of parts) if (part.id === id && part.gain && live) part.gain.gain.setTargetAtTime(level(part), ctx.currentTime, FADE);
+    },
+    async setSemitones(n) {
+      const was = semitones;
+      semitones = n;
+      if (!live || n === was) return;
+      if (n && was && live.moved) { for (const part of parts) if (part.shift) part.shift.then(({ node }) => node.schedule(params(part))); } else await again();
+    },
+    clear() { this.stop(); this.setParts([]); off.clear(); semitones = 0; },
+  };
+}

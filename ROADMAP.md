@@ -119,10 +119,10 @@ A tempo graph over the song; strong clicks on the first beat of each bar; lookin
 
 A song player that grows "over much time and iterations", one step at a time:
 
-1. The player follows a song (YouTube link, MP3 or WAV) and shows the right chords. Bar lines: done (2026-12-15). Next for this step: key changes inside a song, trial songs with singing.
-2. Taking the vocals out of the song, and a small editable text field for the words: heard by a small model on the device, pasted by the person, or both.
+1. The player follows a song (YouTube link, MP3 or WAV) and shows the right chords. Bar lines: done (2026-12-15). Key changes inside a song: done (2026-12-16). Next for this step: trial songs with singing.
+2. Taking the vocals out of the song: done (2026-12-16, `shared/stems.js`). Next: a small editable text field for the words: heard by a small model on the device, pasted by the person, or both.
 3. A PDF to download: chords over the words (Ultimate Guitar style), bar charts (iReal Pro style) and sheet music.
-4. At the very end, a transposer: the song's key changes, the chords follow and stay with the words, and the instrumental and the vocals can each be played or muted.
+4. At the very end, a transposer: the song's key changes, the chords follow and stay with the words, and the instrumental and the vocals can each be played or muted. Done early (2026-12-16), as the player needed it for the vocals anyway.
 
 ## Jam Machine: later ideas (not in the first version)
 

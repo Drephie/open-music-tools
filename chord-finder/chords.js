@@ -41,6 +41,12 @@
  *     a chord you set is no longer unsure
  *   joinNext(chords, i) -> new list: chord i takes over the next one's time
  *   chordAt(chords, time) -> index or -1
+ *   moveChord(chord, n), moveKey(key, n) -> the same, n half steps up (down: negative)
+ *   placeKeyChanges(changes, key, chords) -> [{ time, key }]   the key changes the
+ *     song's notes show (shared/analysis-rules.js keyChanges, a few seconds off),
+ *     each moved to the chord where the new key really begins: the one that
+ *     leaves the most chords inside their own key
+ *   keyAt(keys, time) -> the key there; keys: [{ time: 0, key }, ...the changes]
  *   chordNotes(chord) -> MIDI notes to hear it: bass around C2-B2, the
  *     chord above from C3, or [] for no chord
  */
@@ -399,4 +405,35 @@ export function chordNotes(chord) {
   const iv = (TYPE[chord.type] || TYPE.maj).iv;
   const bass = 36 + (chord.bass ?? chord.root);
   return [bass, ...iv.map((i) => 48 + chord.root + i)];
+}
+
+export const moveChord = (c, n) => (c.root === null || !n ? c : { ...c, root: mod12(c.root + n), bass: c.bass === null || c.bass === undefined ? c.bass : mod12(c.bass + n) });
+export const moveKey = (key, n) => (key && n ? { ...key, tonic: mod12(key.tonic + n) } : key);
+
+export function keyAt(keys, time) {
+  let k = null;
+  for (const c of keys) if (c.time <= time + 1e-6 || !k) k = c.key;
+  return k;
+}
+
+export function placeKeyChanges(changes, key, chords, { before = 12, after = 16 } = {}) {
+  const out = [];
+  let current = key, floor = 0;
+  for (const change of changes || []) {
+    const fits = (c, notes) => c.root === null || TYPE[c.type].iv.slice(0, 3).every((i) => notes[mod12(c.root + i)]);
+    const was = inKey(current), will = inKey(change.key);
+    const near = chords.filter((c) => c.end > change.time - before && c.start < change.time + after && c.start >= floor);
+    let time = change.time, best = -1, home = false;
+    for (const at of near) {
+      let good = 0;
+      for (const c of near) if (fits(c, c.start < at.start ? was : will)) good += c.end - c.start;
+      // As good in two places (a chord both keys share): where the new key's own
+      // chord comes, or else the later one.
+      const own = at.root === change.key.tonic && TYPE[at.type].iv.includes(change.key.mode === 'min' ? 3 : 4);
+      if (good > best + 0.01 || (good > best - 0.01 && (own || !home))) { best = Math.max(best, good); home = own; time = at.start; }
+    }
+    out.push({ time, key: change.key });
+    current = change.key; floor = time;
+  }
+  return out;
 }

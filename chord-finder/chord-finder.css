@@ -133,6 +133,33 @@
 .hint-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
 .names-group { margin-top: var(--space-3); }
 
+/* The key and the parts of the song */
+.mix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.step-row { display: flex; align-items: center; gap: 4px; flex: none; }
+.move-now { min-width: 66px; display: flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1.2; color: var(--color-text-inactive); }
+.move-now strong { font-size: 15px; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.mix .btn:not(.icon-btn) { min-height: 48px; padding: 4px 14px; font-size: 15px; line-height: 1.15; }
+.mix .btn:disabled { opacity: 0.4; cursor: default; }
+.split-btn { flex: 1 1 140px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+.split-btn small { font-size: 12px; font-weight: 400; opacity: 0.8; }
+.mix > .hint { flex: 1 1 100%; }
+.mix > .hint:empty { display: none; }
+.stem-row { display: flex; gap: 6px; flex: 1 1 250px; }
+.stem { flex: 1 1 auto; min-height: 48px; padding: 4px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 30%, transparent); border-radius: var(--radius-control, 10px); background: transparent; color: var(--color-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.stem::before { content: ''; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; box-sizing: border-box; }
+.stem[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
+.stem[aria-pressed="true"]::before { background: currentColor; }
+.stem[aria-pressed="false"] span { text-decoration: line-through; opacity: 0.75; }
+.stem:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.split-busy { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 140px; }
+.split-busy .progress { flex: 1; width: auto; }
+.row-key { display: block; font-size: 14px; font-weight: 700; color: var(--color-right); line-height: 20px; }
+@media (min-width: 820px) {
+  .split-btn, .stem-row { flex: 0 0 auto; }
+  .split-busy { max-width: 340px; }
+  .sheet .row-key { grid-column: 2; }
+}
+
 /* The player stays at the bottom of the screen while the chart scrolls. */
 .player-bar {
   position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-direction: column; gap: 2px; padding: 6px 12px 12px;
@@ -175,8 +202,7 @@
 .edit-actions .btn { flex: 1 1 calc(50% - var(--space-2)); min-height: 48px; padding: 6px 10px; }
 
 /* Soft Pink's .btn text is white for its pink buttons: choices on the panel keep the theme's text. */
-body[data-theme="pink"] .choice { color: var(--color-left); }
-body[data-theme="pink"] .choice[aria-checked="true"] { color: var(--color-btn-text); }
+body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .stem:not([aria-pressed="true"])) { color: var(--color-left); }
 
 @media (max-width: 600px) {
   .cf { gap: var(--space-3); }

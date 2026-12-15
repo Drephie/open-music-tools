@@ -4,7 +4,9 @@
  * worker); the chord rules are ./chords.js. If the models can't be loaded
  * (offline the first time, an old browser), the chords come from Essentia's
  * notes over time instead (chords: true), and the page says so. The bars and
- * beats the chords are drawn in are worked out by ./bars.js.
+ * beats the chords are drawn in are worked out by ./bars.js. The song plays
+ * through ./player.js, in its own key or another, whole or as vocals and
+ * instrumental (shared/stems.js takes them apart).
  * This file is the screen: giving it a song (a file, or a YouTube video heard
  * from this tab), the chord now and next, the chord sheet, fixing a chord,
  * playing the song (with the chords on a piano if wanted), settings and windows.
@@ -13,7 +15,9 @@
 import { decodeFile, toMono, analyse, listen, canListenToTab } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { hearChords, canUseModel } from '../shared/chord-model.js';
-import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, chordNotes } from './chords.js';
+import { canSplit, splitSong } from '../shared/stems.js';
+import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
+import { createSongPlayer } from './player.js';
 import { layOut, beatAt, chordBeats, chartText } from './bars.js';
 import { createSnake } from './snake.js';
 import { midiToFreq } from '../shared/theory.js';
@@ -73,7 +77,8 @@ function show(view) {
 
 // --- THE SONG ---
 // song: { title, buffer, seconds, key, chords, simple (read without the models),
-//   beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
+//   keys: [{ time: 0, key }, ...key changes], shift (half steps the key is moved),
+//   split: the vocals are out (two parts), beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
 //   history: [{ chords, fixed, anchors }], fixed: Set of start times }
 let song = null, job = 0, stopHearing = null, listener = null, busy = false;
 
@@ -125,11 +130,12 @@ async function useBuffer(buffer, name, my) {
   const simple = !heard && !(result && result.reason);
   if (simple) { title('listening'); result = await analyse(samples, { chords: true, onProgress: bar }); }
   if (my !== job) return;
-  if (player) { player.dispose(); player = null; }
+  dropSong();
   const key = result.key ? result.key.key : null, beats = result.beat ? result.beat.beats : [];
   const chords = result.reason ? [] : heard ? readHeard({ heard, beats, seconds: result.seconds })
     : result.chroma ? readChords({ chroma: result.chroma, beats, seconds: result.seconds, key }) : [];
-  song = { title: name, buffer, seconds: buffer.duration, key, reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], chart: null, history: [], fixed: new Set() };
+  song = { title: name, seconds: buffer.duration, key, keys: [{ time: 0, key }, ...(key ? placeKeyChanges(result.key.changes, key, chords) : [])], shift: 0, split: false, buffer, reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], chart: null, history: [], fixed: new Set() };
+  player.setParts([{ id: 'song', buffer }]);
   position = 0; shownIndex = -2;
   busy = false;
   // In the middle of a game: the chords wait until you've finished.
@@ -230,9 +236,10 @@ function cancelBusy() {
 }
 
 // --- THE CHORDS ---
-const nameOf = (c) => (c.root === null ? t('noChord') : chordName(c, song.key, solfege()).text);
-const htmlOf = (c) => (c.root === null ? 'N.C.' : prettyChordHtml(chordName(c, song.key, solfege()).text));
-const plainOf = (c) => (c.root === null ? t('noChord') : prettyChord(chordName(c, song.key, solfege()).text));
+// song.chords are always the song's own; what you see and hear is moved with the key.
+const nameOf = (c) => chordName(moveChord(c, song.shift), moveKey(keyAt(song.keys, c.start ?? 0), song.shift), solfege()).text;
+const htmlOf = (c) => (c.root === null ? 'N.C.' : prettyChordHtml(nameOf(c)));
+const plainOf = (c) => (c.root === null ? t('noChord') : prettyChord(nameOf(c)));
 
 function keyPlain(key) { const { root } = keyLabel(key, solfege()); return `${prettyName(root)} ${t(key.mode === 'maj' ? 'major' : 'minor')}`; }
 function keyHtml(key) { const { root } = keyLabel(key, solfege()); return `${accidentalHtml(root)} ${t(key.mode === 'maj' ? 'major' : 'minor')}`; }
@@ -246,7 +253,9 @@ function showResult() {
   notice.textContent = song.reason === 'short' ? t('tooShort') : song.reason === 'silent' ? t('nothingFound') : t('noChords');
   $('simple-note').hidden = !song.simple || !found;
   $('key-line').hidden = !song.key;
-  if (song.key) { $('key-name').innerHTML = keyHtml(song.key); $('key-name').setAttribute('aria-label', keyPlain(song.key)); }
+  showKey();
+  showSplit();
+  $('mix').hidden = song.reason === 'short';
   $('now-box').hidden = !found;
   $('sheet-panel').hidden = !found;
   $('copy-btn').hidden = !found;
@@ -255,6 +264,87 @@ function showResult() {
   $('player-box').hidden = song.reason === 'short';
   $('copy-msg').textContent = '';
   renderSheet();
+}
+
+// --- ANOTHER KEY ---
+const SHIFT_MAX = 12;
+const shownKey = (k) => moveKey(k, song.shift);
+function showKey() {
+  const [first] = song.keys;
+  if (first.key) {
+    $('key-name').innerHTML = keyHtml(shownKey(first.key));
+    $('key-then').innerHTML = keysAfter(keyHtml);
+  }
+  $('move-now').textContent = song.shift ? `${song.shift > 0 ? '+' : '−'}${Math.abs(song.shift)}` : t('keyOriginal');
+  $('key-down').disabled = song.shift <= -SHIFT_MAX; $('key-up').disabled = song.shift >= SHIFT_MAX;
+}
+const keysAfter = (name) => song.keys.slice(1).map((k) => tf('keyThen', { key: name(shownKey(k.key)), time: formatTime(k.time) })).join('');
+function shiftKey(n) {
+  if (!song || Math.abs(song.shift + n) > SHIFT_MAX) return;
+  song.shift += n;
+  if (rack) rack.instruments.piano.releaseAll();
+  player.setSemitones(song.shift).catch((e) => console.error(e));
+  showKey(); renderSheet();
+}
+$('key-down').addEventListener('click', () => shiftKey(-1));
+$('key-up').addEventListener('click', () => shiftKey(1));
+
+// --- VOCALS AND INSTRUMENTAL ---
+let splitting = null;
+function showSplit() {
+  $('split-btn').hidden = !!splitting || song.split || !canSplit() || !!song.reason;
+  $('split-busy').hidden = !splitting;
+  $('stem-row').hidden = !song.split;
+  if (!splitting) splitNote('');
+}
+function splitNote(text) { $('split-note').textContent = text; }
+$('split-btn').addEventListener('click', async () => {
+  if (!song || splitting || song.split) return;
+  const mine = song, stop = splitting = new AbortController(), began = performance.now();
+  let slow = false, downloading = false;
+  showSplit();
+  $('split-cancel').focus();
+  $('split-bar').style.width = '0%';
+  const bar = (p) => { $('split-bar').style.width = `${Math.round(p * 100)}%`; };
+  const progress = (p) => { bar(p); splitNote(tf(slow ? 'splitSlow' : 'splitting', { p: Math.round(p * 100) })); };
+  splitNote(tf('splitting', { p: 0 }));
+  let first = null, error = null; // first: the first piece done, so starting up doesn't count
+  try {
+    const out = await splitSong(song.buffer, {
+      signal: stop.signal,
+      onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { if (!downloading) { downloading = true; splitNote(t('splitDownload')); } bar(p); } else if (p >= 1) progress(0); },
+      onProgress: (p) => {
+        if (!first) first = { p, at: performance.now() };
+        else slow = performance.now() - first.at > mine.seconds * (p - first.p) * 700;
+        progress(p);
+      },
+    });
+    if (song === mine) {
+      song.split = true;
+      song.buffer = null; // the two parts are the song
+      player.setParts([{ id: 'band', buffer: out.instrumental }, { id: 'vocals', buffer: out.vocals, voice: true }]);
+      setPart('vocals', true); setPart('band', true);
+    }
+  } catch (e) { if (e.message !== 'cancelled') { console.error(e); error = e.message === 'download' ? 'splitOffline' : 'splitFailed'; } }
+  if (splitting !== stop) return;
+  splitting = null;
+  if (song !== mine) return;
+  const inside = $('split-busy').contains(document.activeElement);
+  showSplit();
+  if (error) splitNote(t(error));
+  if (inside) (song.split ? $('vocals-btn') : $('split-btn')).focus();
+});
+$('split-cancel').addEventListener('click', () => { if (splitting) splitting.abort(); });
+const partButtons = { vocals: $('vocals-btn'), band: $('band-btn') };
+function setPart(id, on) {
+  partButtons[id].setAttribute('aria-pressed', String(on));
+  player.setOn(id, on);
+}
+for (const [id, b] of Object.entries(partButtons)) b.addEventListener('click', () => setPart(id, b.getAttribute('aria-pressed') !== 'true'));
+// The song is let go of: its sound, and a splitting still going on.
+function dropSong() {
+  if (splitting) { splitting.abort(); splitting = null; }
+  player.clear();
 }
 
 // Everyone sees the most likely chord; the ? and the other possibilities are for those who ask.
@@ -319,7 +409,8 @@ function drawChart() {
     const beats = Math.max(perRow * chart.per, bars.reduce((n, b) => n + b.count, 0));
     const beat = wide / beats, left = beats - bars.reduce((n, b) => n + b.count, 0);
     const html = bars.map((bar) => `<div class="bar" style="width:${bar.count / beats * 100}%">${bar.segs.map((g, k) => segHtml(g, bar, k === 0 && bar === bars[0], beat, need(g))).join('')}</div>`).join('');
-    return `<li><span class="row-time" aria-hidden="true">${formatTime(chart.beats[bars[0].first])}</span><div class="row">${html}${left ? `<div class="pad" style="width:${left / beats * 100}%"></div>` : ''}</div></li>`;
+    const change = song.keys.find((k) => k.time > 0 && bars.some((bar) => bar.segs.some((g) => g.first && Math.abs(song.chords[g.i].start - k.time) < 0.01)));
+    return `<li>${change ? `<span class="row-key">${tf('keyFrom', { key: keyHtml(shownKey(change.key)) })}</span>` : ''}<span class="row-time" aria-hidden="true">${formatTime(chart.beats[bars[0].first])}</span><div class="row">${html}${left ? `<div class="pad" style="width:${left / beats * 100}%"></div>` : ''}</div></li>`;
   }).join('');
   sheetEl.style.minHeight = '';
   shownIndex = -2; shownBeat = -1;
@@ -418,29 +509,24 @@ sheetEl.addEventListener('click', (e) => {
 });
 
 // --- PLAYING ---
-let player = null, playing = false, position = 0, startedAt = 0, startedFrom = 0, ticker = null, endTimer = null;
-function currentTime() {
-  if (!playing) return position;
-  return Math.min(song.seconds, startedFrom + (Tone.now() - startedAt));
-}
+const player = createSongPlayer();
+let playing = false, position = 0, ticker = null;
+const currentTime = () => (playing ? Math.min(song.seconds, player.time()) : position);
 async function play() {
   if (!song || song.reason === 'short') return;
   playing = true;
   showPlaying();
-  await startAudio();
-  if (!playing) return;
-  if (settings.sounds) loadPiano();
-  if (!player) player = new Tone.Player(new Tone.ToneAudioBuffer(song.buffer)).toDestination();
   if (position >= song.seconds - 0.05) position = 0;
-  startedAt = Tone.now() + 0.08;
-  startedFrom = position;
-  player.start(startedAt, startedFrom);
+  const ready = player.play(position);
+  if (settings.sounds) startAudio().then(loadPiano).catch(() => {});
   shownIndex = -2;
   clearInterval(ticker);
-  ticker = setInterval(updatePosition, 40);
-  clearTimeout(endTimer);
-  endTimer = setTimeout(() => { position = song.seconds; stopPlaying(); updatePosition(); }, (song.seconds - startedFrom + 0.1) * 1000);
+  ticker = setInterval(() => {
+    if (player.time() >= song.seconds) { stopPlaying(); position = song.seconds; }
+    updatePosition();
+  }, 40);
   keepScreenAwake(true);
+  try { if (!await ready) return; } catch (e) { console.error(e); stopPlaying(); return; }
   // The chord already sounding when you press Play.
   setTimeout(() => { if (playing && settings.sounds) { const c = song.chords[chordAt(song.chords, currentTime())]; if (c) playChord(c); } }, 90);
 }
@@ -448,8 +534,7 @@ function stopPlaying() {
   if (playing) position = currentTime();
   playing = false;
   clearInterval(ticker); ticker = null;
-  clearTimeout(endTimer);
-  if (player) { try { player.stop(); } catch { /* not started */ } }
+  player.stop();
   if (rack) rack.instruments.piano.releaseAll();
   showPlaying();
   keepScreenAwake(false);
@@ -484,7 +569,7 @@ function loadPiano() {
 }
 function playChord(chord, length = null) {
   if (!rack) { loadPiano().catch(() => {}); return; }
-  const notes = chordNotes(chord);
+  const notes = chordNotes(moveChord(chord, song.shift));
   if (!notes.length) return;
   const piano = rack.instruments.piano, at = Tone.now() + 0.02;
   piano.releaseAll(at);
@@ -526,7 +611,8 @@ const remember = () => song.history.push({ chords: song.chords, fixed: new Set(s
 const rootNames = () => {
   // The 12 notes spelled as chords in this key would be.
   const out = [];
-  for (let r = 0; r < 12; r++) out.push(chordName({ root: r, type: 'maj' }, song.key, solfege()).root);
+  const key = shownKey(keyAt(song.keys, song.chords[editing] ? song.chords[editing].start : 0));
+  for (let r = 0; r < 12; r++) out.push(chordName(moveChord({ root: r, type: 'maj' }, song.shift), key, solfege()).root);
   return out;
 };
 function openEdit(i, opener) {
@@ -535,7 +621,7 @@ function openEdit(i, opener) {
   const c = song.chords[i];
   draft = { root: c.root, type: c.type || 'maj', bass: c.bass };
   from = { chords: song.chords, fixed: new Set(song.fixed), i, changed: false };
-  choices = asks(c) ? [{ root: c.root, type: c.type, bass: c.bass }, ...(c.others || [])] : [];
+  choices = asks(c) ? [{ root: c.root, type: c.type, bass: c.bass }, ...(c.others || [])].map((o) => ({ ...o, start: c.start })) : [];
   allTypes = CHORD_TYPES.some((ty) => ty.more && ty.id === c.type);
   $('edit-title').textContent = tf('editTitle', { time: formatTime(c.start) });
   $('join-btn').disabled = i >= song.chords.length - 1;
@@ -646,7 +732,7 @@ $('undo-btn').addEventListener('click', () => {
 });
 
 $('copy-btn').addEventListener('click', async () => {
-  const head = song.key ? `${t('keyLabel')}: ${keyPlain(song.key)}\n` : '';
+  const head = song.key ? `${t('keyLabel')}: ${keyPlain(shownKey(song.key))}${keysAfter(keyPlain)}\n` : '';
   const text = head + chartText(song.chart, (i) => (song.chords[i].root === null ? 'N.C.' : plainOf(song.chords[i])));
   try { await navigator.clipboard.writeText(text); $('copy-msg').textContent = t('copied'); } catch { $('copy-msg').textContent = t('copyFailed'); }
 });
@@ -722,7 +808,7 @@ $('yt-close').addEventListener('click', () => {
 $('stop-early-btn').addEventListener('click', () => { if (listener) listener.stop(); });
 $('again-btn').addEventListener('click', () => {
   stopPlaying();
-  if (player) { player.dispose(); player = null; }
+  dropSong();
   song = null; position = 0;
   show('start');
   $('choose-btn').focus();
@@ -748,7 +834,7 @@ const modals = createModalManager({
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 // Listening or playing counts as use, so the Patreon window never interrupts it.
-const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || busy });
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || busy || !!splitting });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
 $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
 

@@ -265,6 +265,25 @@ export function checkRules(R, N, B, S) {
     check(c.bars.every((b) => b.segs.every((g) => g.at >= 0 && g.len > 0 && g.at + g.len <= b.count)), 'very quick chords stay inside their bars');
   });
 
+  section('Other keys and key changes', (check) => {
+    const C = { tonic: 0, mode: 'maj' }, D = { tonic: 2, mode: 'maj' };
+    const chord = (start, end, root, type = 'maj', bass = null) => ({ start, end, root, type, bass });
+    const up = R.moveChord(chord(0, 1, 11, 'm7', 2), 3);
+    check(up.root === 2 && up.bass === 5 && up.type === 'm7', 'a chord moves with its bass');
+    check(R.moveChord(chord(0, 1, 0), -1).root === 11 && R.moveChord(chord(0, 1, 0), -1).bass === null, 'down past C');
+    const none = { start: 0, end: 1, root: null };
+    check(R.moveChord(none, 5) === none && R.moveKey(null, 2) === null, 'no chord and no key stay');
+    check(R.chordName(R.moveChord(chord(0, 1, 9), 1), R.moveKey(C, 1)).text === 'Bb' && R.chordName(R.moveChord(chord(0, 1, 4), 2), R.moveKey(C, 2)).text === 'F#', 'spelled for the new key');
+    // C G Am F, then D A Bm G from 16 s; the key finder says 12 or 21.
+    const song = [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj'], [0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj'], [2, 'maj'], [9, 'maj'], [11, 'min'], [7, 'maj'], [2, 'maj'], [9, 'maj'], [11, 'min'], [7, 'maj']].map(([r, ty], i) => chord(i * 2, i * 2 + 2, r, ty));
+    for (const heard of [12, 16, 21]) {
+      const [k] = R.placeKeyChanges([{ time: heard, key: D }], C, song);
+      check(k.time === 16 && k.key === D, `key change heard at ${heard} s is put at 16 (${k.time})`);
+    }
+    const keys = [{ time: 0, key: C }, { time: 16, key: D }];
+    check(R.keyAt(keys, 0) === C && R.keyAt(keys, 15.9) === C && R.keyAt(keys, 16) === D && R.keyAt(keys, 99) === D, 'the key at a time');
+    check(R.placeKeyChanges([], C, song).length === 0 && R.placeKeyChanges(undefined, C, song).length === 0, 'no changes');
+  });
   section('Snake', (check) => {
     const g = S.newGame({ cols: 8, rows: 6, random: () => 0 });
     check(g.snake.length === 3 && g.food.join() === '0,0' && !g.over, 'a new game');

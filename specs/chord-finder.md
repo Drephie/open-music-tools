@@ -21,6 +21,9 @@ See the chords of a song you have, follow them while it plays, and fix the ones 
   - **Options** (a button above the chart): beats in a bar (3 or 4), beats ½ / ×2, Play the chords too, Show the less sure chords.
   - Chords are major, minor, 7, minor 7, maj7, diminished, sus4, the rarer ones (9, m9, maj9, 11, 13, sus2, 7sus4, aug, dim7, m7♭5) and "no chord" (N.C.); a slash bass (C/E) when the lowest note is clearly another chord note. Spelled for the key, letters or Do Re Mi (Settings).
   - **Unsure chords** (Drephie, 2026-12-15) look like any other chord by default: everyone sees the most likely one. A switch, "Show the less sure chords" (off, remembered), marks them with a **?** and says how many there are; the chord's window then offers up to 3 other chords the models heard, to hear and choose from. Choosing one, or Done, clears the ?.
+  - **Key changes** inside a song: the key line says them ("C major, then D major from 0:17"), the chart marks the row where each one starts, and the chords are spelled for the key they are in. The key finder hears the change within a few seconds; the chords decide the exact place (`placeKeyChanges`).
+- **Your key** (2026-12-16, Drephie's transposer): − and + move the song up or down by half steps (up to an octave), live (`player.js`, Signalsmith Stretch); the key, the chart, the piano and the copied chords follow. The sound is untouched at the original key.
+- **Vocals and instrumental** (2026-12-16, Drephie: "the engine to divide vocal and instrumental stems"): **Separate the vocals** (35 MB the first time, about half a minute for a song on a recent computer, longer than the song where the browser has no WebGPU; the song can play meanwhile) gives two buttons, **Vocals** and **Instrumental**, each on or off at any moment. Engine: `shared/stems.js`; how it was chosen: `shared/vendor/sc-former/README.md`.
 - **Fixing a chord** (ROADMAP: "built to be easy to correct"): Tap the lit card (or press E) to open a small window: note (12), type (the usual ones, and More for the rest) and bass note, with **Hear it** to compare, **Join with the next** and **Start a bar here** (when the bar lines are off); **Undo** above the chart. Edits stay only on the screen (we don't store people's work); **Copy chords** copies the key and the chart as text, four bars a line: `0:12 | C / / / | G / Am / |`.
 - **Play / Pause** and a position bar; **Chord sounds** on/off plays each chord softly on the piano with the song, to check by ear.
 - **Not found:** silence, noise, under 10 seconds: the BPM & Key Finder's messages. Only drums: "No chords found (only drums?)".
@@ -46,6 +49,8 @@ Saving a song's chords on the site (our rule). Microphone and other-tab listenin
 | Source | file, YouTube link (computers) | |
 | Play / Pause, position | the whole song | paused at the start |
 | Chord sounds | on / off | off |
+| Key | 12 half steps down to 12 up | original |
+| Vocals, Instrumental | on / off (once separated) | on |
 | Beats in a bar | 3, 4 | worked out |
 | Beats | ½, as found, ×2 | as found |
 | Note names | C D E / Do Re Mi | by language |

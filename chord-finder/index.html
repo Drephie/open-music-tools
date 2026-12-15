@@ -120,7 +120,7 @@
         <div class="chart-head">
           <div class="chart-about">
             <h2 id="file-name" class="file-name"></h2>
-            <p class="facts"><span id="key-line" hidden><span data-i18n="keyLabel">Key</span>: <strong id="key-name"></strong></span><span id="bpm-line" hidden><strong id="bpm-now"></strong> <span data-i18n="bpmUnit">BPM</span></span></p>
+            <p class="facts"><span id="key-line" hidden><span data-i18n="keyLabel">Key</span>: <strong id="key-name"></strong><span id="key-then"></span></span><span id="bpm-line" hidden><strong id="bpm-now"></strong> <span data-i18n="bpmUnit">BPM</span></span></p>
           </div>
         </div>
         <div class="actions">
@@ -129,6 +129,23 @@
           <button id="again-btn" class="btn" data-i18n="anotherSong">Another song</button>
         </div>
         <p id="copy-msg" class="hint copy-msg" role="status"></p>
+        <div id="mix" class="mix">
+          <div class="step-row" role="group" data-i18n-aria="moveKey" aria-label="Change the key">
+            <button id="key-down" class="btn icon-btn" data-i18n-aria="keyDown" aria-label="Lower, half a step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+            <output class="move-now" aria-live="polite"><span data-i18n="keyLabel">Key</span><strong id="move-now"></strong></output>
+            <button id="key-up" class="btn icon-btn" data-i18n-aria="keyUp" aria-label="Higher, half a step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+          </div>
+          <button id="split-btn" class="btn split-btn"><span data-i18n="split">Separate the vocals</span><small data-i18n="splitOnce">35 MB, the first time</small></button>
+          <div id="split-busy" class="split-busy" hidden>
+            <div class="progress"><div id="split-bar" class="progress-bar"></div></div>
+            <button id="split-cancel" class="btn" data-i18n="cancel">Cancel</button>
+          </div>
+          <div id="stem-row" class="stem-row" role="group" data-i18n-aria="splitLabel" aria-label="Vocals and instrumental" hidden>
+            <button id="vocals-btn" class="stem" aria-pressed="true"><span data-i18n="vocals">Vocals</span></button>
+            <button id="band-btn" class="stem" aria-pressed="true"><span data-i18n="instrumental">Instrumental</span></button>
+          </div>
+          <p id="split-note" class="hint" role="status"></p>
+        </div>
         <div id="options-panel" class="options-panel" hidden>
           <div id="bar-options">
             <div class="setting-row">
