@@ -18,7 +18,7 @@ export const HUB_STRINGS = {
     lang: "Language", vol: "Master Volume", closeAria: "Close", retry: "Retry",
     settings: "Settings", about: "About", home: "Home: all the tools",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
-    bugReport: "Report a bug", bugNote: "Write what went wrong on the first line, then copy it all. Nothing is sent: it stays on your device until you paste it somewhere.", bugCopy: "Copy", bugCopied: "Copied", bugBack: "Back",
+    bugReport: "Report a bug", bugAsk: "What went wrong?", bugNote: "Drephie reads every report. Please leave out names and contact details: there is no way to reply.", bugWith: "See what goes with it", bugWithNote: "The page, your device, any errors and the last things you tapped. Delete anything you don't want to share.", bugSend: "Send", bugSending: "Sending…", bugSent: "Sent. Thank you!", bugFail: "It couldn't be sent. Check your connection and try again, or copy it.", bugCopy: "Copy", bugCopied: "Copied", bugBack: "Back",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     supportContinue: "Continue", supportWait: "Continue in {s} s…",
     // Themes (shared/ui/themes.css)
@@ -51,7 +51,7 @@ export const HUB_STRINGS = {
     lang: "Idioma", vol: "Volumen", closeAria: "Cerrar", retry: "Reintentar",
     settings: "Ajustes", about: "Información", home: "Inicio: todas las herramientas",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
-    bugReport: "Informar de un error", bugNote: "Escribe qué falló en la primera línea y luego cópialo todo. No se envía nada: se queda en tu dispositivo hasta que lo pegues en algún sitio.", bugCopy: "Copiar", bugCopied: "Copiado", bugBack: "Volver",
+    bugReport: "Informar de un error", bugAsk: "¿Qué ha fallado?", bugNote: "Drephie lee todos los informes. No incluyas nombres ni datos de contacto: no hay forma de responder.", bugWith: "Ver lo que se envía con él", bugWithNote: "La página, tu dispositivo, los errores que haya y lo último que tocaste. Borra lo que no quieras compartir.", bugSend: "Enviar", bugSending: "Enviando…", bugSent: "Enviado. ¡Gracias!", bugFail: "No se ha podido enviar. Revisa tu conexión y vuelve a intentarlo, o cópialo.", bugCopy: "Copiar", bugCopied: "Copiado", bugBack: "Volver",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     supportContinue: "Continuar", supportWait: "Continuar en {s} s…",
     // Themes (shared/ui/themes.css)
@@ -81,7 +81,7 @@ export const HUB_STRINGS = {
     lang: "Lingua", vol: "Volume", closeAria: "Chiudi", retry: "Riprova",
     settings: "Impostazioni", about: "Informazioni", home: "Home: tutti gli strumenti",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
-    bugReport: "Segnala un errore", bugNote: "Scrivi cosa non ha funzionato nella prima riga, poi copia tutto. Non viene inviato niente: resta sul tuo dispositivo finché non lo incolli da qualche parte.", bugCopy: "Copia", bugCopied: "Copiato", bugBack: "Indietro",
+    bugReport: "Segnala un errore", bugAsk: "Cosa non ha funzionato?", bugNote: "Drephie legge tutte le segnalazioni. Non scrivere nomi o contatti: non c'è modo di rispondere.", bugWith: "Vedi cosa viene inviato insieme", bugWithNote: "La pagina, il tuo dispositivo, gli eventuali errori e le ultime cose che hai toccato. Cancella ciò che non vuoi condividere.", bugSend: "Invia", bugSending: "Invio…", bugSent: "Inviato. Grazie!", bugFail: "Invio non riuscito. Controlla la connessione e riprova, oppure copia il testo.", bugCopy: "Copia", bugCopied: "Copiato", bugBack: "Indietro",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     supportContinue: "Continua", supportWait: "Continua tra {s} s…",
     // Themes (shared/ui/themes.css)

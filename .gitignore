@@ -2,3 +2,5 @@
 # test songs for the analysis trial (fetched or recorded locally, not published)
 tests/analysis-songs/*
 !tests/analysis-songs/README.md
+# bug reports people send (inbox/pull.py): other people's words, never published
+bug-reports.txt

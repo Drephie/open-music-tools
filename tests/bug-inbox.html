@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug inbox tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; } #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+  </style>
+</head>
+<body>
+  <h1>inbox/worker.js tests</h1>
+  <p id="summary">Running…</p>
+  <ul id="rows"></ul>
+  <p>The Worker's own code, with a pretend store in this page. Nothing is sent anywhere.</p>
+<script type="module">
+  import worker from '../inbox/worker.js';
+  let failed = 0, count = 0;
+  function check(name, ok) {
+    count++; if (!ok) failed++;
+    const li = document.createElement('li');
+    li.className = ok ? 'pass' : 'fail';
+    li.textContent = `${ok ? 'pass' : 'FAIL'}  ${name}`;
+    document.getElementById('rows').append(li);
+  }
+  const kept = new Map(); let ttl = 0;
+  const env = { REPORTS: {
+    put: async (k, v, o) => { kept.set(k, v); ttl = o.expirationTtl; },
+    get: async (k) => kept.get(k) ?? null,
+    list: async () => ({ keys: [...kept.keys()].sort().map((name) => ({ name })), list_complete: true }),
+  } };
+  // A browser won't let a page set Origin on a real Request, so this stands in for one.
+  const ask = (method, path = '', headers = {}, body = '') =>
+    worker.fetch({ method, url: 'https://inbox.test/' + path, headers: { get: (n) => headers[n] ?? null }, text: async () => body }, env);
+  const SITE = 'https://openmusictools.org';
+  const send = (report, ip = 'a', origin = SITE) => ask('POST', '', { Origin: origin, 'CF-Connecting-IP': ip }, typeof report === 'string' ? report : JSON.stringify(report));
+
+  let res = await send({ text: ' No sound ', details: 'Page: Piano' });
+  const { id } = await res.json();
+  check('a report from the site is kept', res.status === 201 && JSON.parse(kept.get(id)).text === 'No sound');
+  check('the site may read the answer', res.headers.get('Access-Control-Allow-Origin') === SITE);
+  check('it is deleted after 90 days', ttl === 90 * 24 * 3600);
+  check("the sender's address isn't kept", !kept.get(id).includes('CF') && Object.keys(JSON.parse(kept.get(id))).join() === 'id,text,details');
+  check('another site is refused', (await send({ text: 'x' }, 'b', 'https://openmusictools.org.evil.com')).status === 403);
+  check('no origin is refused', (await send({ text: 'x' }, 'b', '')).status === 403);
+  check('an empty report is refused', (await send({ text: '  ' }, 'b')).status === 400);
+  check('something else than a report is refused', (await send('hello', 'b')).status === 400 && (await send('null', 'b')).status === 400);
+  check('a huge one is refused', (await send({ text: 'x'.repeat(90000) }, 'b')).status === 413);
+  const long = await (await send({ text: 'x'.repeat(5000), details: 'y'.repeat(20000) }, 'b')).json();
+  check('a long one is cut', JSON.parse(kept.get(long.id)).text.length === 4000 && JSON.parse(kept.get(long.id)).details.length === 16000);
+  const many = [];
+  for (let i = 0; i < 8; i++) many.push((await send({ text: 'x' }, 'flood')).status);
+  check('the 7th in 10 minutes from one sender is refused', many.join() === '201,201,201,201,201,201,429,429');
+  check('others can still send', (await send({ text: 'x' }, 'c')).status === 201);
+  check('the list needs the key', (await ask('GET')).status === 401 && (await ask('GET', '', { Authorization: 'Bearer wrong' })).status === 401);
+  check('a report needs the key', (await ask('GET', id)).status === 401);
+  check('nothing else is answered', (await ask('DELETE', id)).status === 405);
+  document.getElementById('summary').textContent = failed ? `${failed} of ${count} FAILED` : `All ${count} pass`;
+  document.getElementById('summary').className = failed ? 'fail' : 'pass';
+</script>
+</body>
+</html>

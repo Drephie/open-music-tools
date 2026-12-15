@@ -1,15 +1,18 @@
 /* shared/ui/bug-report.js: "Report a bug", the small bug beside the × of every page's Settings.
  *
- * Made for Drephie's own bug reports (2026-12-15): it fills a text field with
- * what was being done, where and on what device, to copy and paste to Claude.
- * Nothing is ever sent anywhere by this file.
+ * People write what went wrong and press Send. What was being done, where and
+ * on what device goes with it: they can read and change that part first. It
+ * lands in a private inbox (INBOX, see inbox/worker.js), and inbox/pull.py
+ * brings the reports into bug-reports.txt to go through (Drephie, 2026-12-15).
+ * Nothing leaves the device before Send is pressed. While INBOX is empty, or
+ * when sending fails, the report can be copied instead.
  *
  * A plain (not module) script, loaded right after look-early.js at the top of
  * <body>, so it also catches errors that happen while the page starts:
  *   <script src="../shared/ui/bug-report.js"></script>
  * It needs no setup. It adds itself to #settings-modal (or Choordination's
  * #controls-panel) before the page's module runs, so the page's own i18n
- * translates it (bug… in strings.js). The report's text stays in English.
+ * translates it (bug… in strings.js). What goes with a report stays in English.
  *
  * It keeps a trail of the last TRAIL_MAX taps, drags, keys, changed controls,
  * page visits and errors. The trail is in sessionStorage, for this tab only: it
@@ -19,7 +22,8 @@
  * something was typed.
  */
 (function () {
-  var KEY = 'open-music-tools.trail', TRAIL_MAX = 60, MARK = '-- Gathered by the page --';
+  var INBOX = '';   // the Worker's address, ending in /
+  var KEY = 'open-music-tools.trail', TRAIL_MAX = 60;
   var opened = Date.now(), trail = [], saving = 0;
   try { trail = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch (e) { /* storage unavailable: this page only */ }
 
@@ -126,7 +130,6 @@
     var screenText = tidy((document.querySelector('main') || document.body).innerText, 600);
     return Promise.all([version(), permission('microphone'), permission('camera')]).then(function (r) {
       return [
-        MARK,
         'Page: ' + document.title + ' | ' + location.origin + location.pathname,
         'When: ' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + clock(d) + ', page open for ' + Math.round((d - opened) / 1000) + ' s',
         'Version: ' + r[0],
@@ -147,9 +150,13 @@
   var CSS = '.bug-report[hidden], .bug-report [hidden], .bug-open > :not(.modal-header, .bug-report) { display: none !important; }'
     + '.bug-panel { display: flex; flex-direction: column; gap: 10px; }'
     + '.bug-panel p { margin: 0; font-size: 14px; line-height: 1.45; text-align: left; }'
-    + '.bug-panel textarea { box-sizing: border-box; width: 100%; height: clamp(110px, 42dvh, 420px); resize: vertical; padding: 10px 12px; border: 1px solid var(--border-panel); border-radius: min(var(--radius-control), 14px); background: var(--bg-page); color: inherit; font: 13px/1.5 ui-monospace, Menlo, monospace; text-align: left; overscroll-behavior: contain; user-select: text; -webkit-user-select: text; touch-action: auto; }'
-    + '.bug-panel textarea:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }'
-    + '@media (pointer: coarse) { .bug-panel textarea { font-size: 16px; } }'   // smaller, and an iPhone zooms in
+    + '.bug-panel label { font-size: 16px; font-weight: 600; }'
+    + '.bug-panel textarea { box-sizing: border-box; width: 100%; height: clamp(84px, 20dvh, 180px); resize: vertical; padding: 10px 12px; border: 1px solid var(--border-panel); border-radius: min(var(--radius-control), 14px); background: var(--bg-page); color: inherit; font: inherit; font-size: 16px; line-height: 1.45; text-align: left; overscroll-behavior: contain; user-select: text; -webkit-user-select: text; touch-action: auto; }'
+    + '.bug-panel textarea:focus-visible, .bug-panel summary:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }'
+    + '.bug-panel summary { padding: 10px 0; font-size: 14px; cursor: pointer; }'
+    + '.bug-panel details textarea { height: clamp(110px, 30dvh, 300px); margin-top: 8px; font: 13px/1.5 ui-monospace, Menlo, monospace; }'
+    + '@media (pointer: coarse) { .bug-panel details textarea { font-size: 16px; } }'   // smaller, and an iPhone zooms in
+    + '.bug-panel .bug-status { min-height: 1.45em; font-weight: 600; }'
     + '.bug-start { display: flex; margin: 0 0 0 auto; } .bug-start[hidden] { display: none; }'
     + '.bug-start button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; opacity: 0.75; cursor: pointer; }'
     + '.bug-start svg { width: 20px; height: 20px; }'
@@ -157,14 +164,19 @@
     + '@media (hover: hover) { .bug-start button:hover { opacity: 1; } }'
     + '.bug-actions { display: flex; gap: 10px; } .bug-actions button { flex: 1; margin: 0; }'
     // No dropdown lists while the report is open, so the window itself can scroll.
-    + '.bug-open.bug-open { overflow-x: hidden; overflow-y: auto; }'
-    + '@media (max-height: 480px) { .bug-panel p { display: none; } }';
+    + '.bug-open.bug-open { overflow-x: hidden; overflow-y: auto; }';
   // In a <p> because modal.js puts the focus on a window's first control that isn't in one.
   var START = '<button type="button" data-i18n-aria="bugReport" aria-label="Report a bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 0 1 8 0M7 8h10v6a5 5 0 0 1-10 0zM12 8v11M3 12h4M17 12h4M4 5l3 3.5M20 5l-3 3.5M4 20l3.6-3.5M20 20l-3.6-3.5"/></svg></button>';
-  var HTML = '<p data-i18n="bugNote">Write what went wrong on the first line, then copy it all. Nothing is sent: it stays on your device until you paste it somewhere.</p>'
-    + '<textarea tabindex="0" spellcheck="false" autocapitalize="sentences" data-i18n-aria="bugReport" aria-label="Report a bug"></textarea>'
+  var HTML = '<label for="bug-text" data-i18n="bugAsk">What went wrong?</label>'
+    + '<textarea id="bug-text" tabindex="0" maxlength="4000" autocapitalize="sentences"></textarea>'
+    + '<p data-i18n="bugNote">Drephie reads every report. Please leave out names and contact details: there is no way to reply.</p>'
+    + '<details><summary tabindex="0" data-i18n="bugWith">See what goes with it</summary>'
+    + '<p data-i18n="bugWithNote">The page, your device, any errors and the last things you tapped. Delete anything you don\'t want to share.</p>'
+    + '<textarea class="bug-details" tabindex="0" spellcheck="false" data-i18n-aria="bugWith" aria-label="See what goes with it"></textarea></details>'
+    + '<p class="bug-status" role="status"><span data-say="sending" data-i18n="bugSending" hidden>Sending…</span><span data-say="sent" data-i18n="bugSent" hidden>Sent. Thank you!</span><span data-say="fail" data-i18n="bugFail" hidden>It couldn\'t be sent. Check your connection and try again, or copy it.</span><span data-say="copied" data-i18n="bugCopied" hidden>Copied</span></p>'
     + '<div class="bug-actions"><button type="button" class="btn settings-action-btn bug-back" data-i18n="bugBack">Back</button>'
-    + '<button type="button" class="btn btn-primary settings-action-btn bug-copy"><span data-i18n="bugCopy">Copy</span><span role="status"><span class="bug-done" data-i18n="bugCopied" hidden>Copied</span></span></button></div>';
+    + '<button type="button" class="btn settings-action-btn bug-copy" data-i18n="bugCopy">Copy</button>'
+    + '<button type="button" class="btn btn-primary settings-action-btn bug-send" data-i18n="bugSend">Send</button></div>';
 
   function build() {
     var modal = document.getElementById('settings-modal') || document.getElementById('controls-panel');
@@ -183,35 +195,60 @@
     panel.innerHTML = HTML;
     modal.appendChild(panel);
     var $ = function (sel) { return panel.querySelector(sel); };
-    var field = $('textarea'), copyLabel = $('.bug-copy > span'), done = $('.bug-done'), timer;
+    var field = $('#bug-text'), details = $('.bug-details'), send = $('.bug-send'), copy = $('.bug-copy');
 
-    function copied(yes) { clearTimeout(timer); copyLabel.hidden = yes; done.hidden = !yes; if (yes) timer = setTimeout(copied, 2500, false); }
+    function say(what) {   // 'sending', 'sent', 'fail', 'copied' or nothing
+      panel.querySelectorAll('[data-say]').forEach(function (el) { el.hidden = el.getAttribute('data-say') !== what; });
+      send.disabled = what === 'sending';
+    }
     function show(on) {
       modal.classList.toggle('bug-open', on);
       panel.hidden = !on;
       start.hidden = on;
-      copied(false);
     }
     start.addEventListener('click', function () {
-      // What was already written above the line stays; the rest is gathered again.
-      var written = field.value.indexOf(MARK) > 0 ? field.value.split(MARK)[0] : 'What went wrong: \n\n';
+      // What was already written stays; what goes with it is gathered again.
       gather().then(function (text) {
-        field.value = written + text;
+        details.value = text;
+        say('');
+        send.hidden = !INBOX;
+        copy.hidden = !!INBOX;
+        $('details').open = false;
         show(true);
-        modal.scrollTop = field.scrollTop = 0;
-        var end = written.replace(/\s+$/, '').length;
-        if (written.charAt(end) === ' ') end++;
-        // On a phone the keyboard would cover the report: it opens with a tap.
-        if (matchMedia('(pointer: coarse)').matches) $('.bug-back').focus({ preventScroll: true });
-        else { field.focus({ preventScroll: true }); field.setSelectionRange(end, end); }
+        modal.scrollTop = details.scrollTop = 0;
+        // On a phone the keyboard would jump up over the window: it opens with a tap.
+        (matchMedia('(pointer: coarse)').matches ? $('.bug-back') : field).focus({ preventScroll: true });
       });
     });
     $('.bug-back').addEventListener('click', function () { show(false); start.firstChild.focus({ preventScroll: true }); });
-    $('.bug-copy').addEventListener('click', function () {
-      var byHand = function () { field.focus(); field.select(); if (document.execCommand('copy')) copied(true); };
-      if (navigator.clipboard) navigator.clipboard.writeText(field.value).then(function () { copied(true); }, byHand);
+    send.addEventListener('click', function () {
+      if (!field.value.trim()) { field.focus(); return; }
+      say('sending');
+      // No content type of its own: a plain text request, so no extra question to the server first.
+      fetch(INBOX, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', body: JSON.stringify({ text: field.value, details: details.value.slice(0, 16000) }) })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          field.value = '';
+          copy.hidden = true;
+          say('sent');
+        })
+        .catch(function () { copy.hidden = false; say('fail'); });
+    });
+    copy.addEventListener('click', function () {
+      var text = field.value + '\n\n' + details.value;
+      var byHand = function () {
+        var all = document.createElement('textarea');
+        all.value = text;
+        panel.appendChild(all);
+        all.select();
+        if (document.execCommand('copy')) say('copied');
+        all.remove();
+        copy.focus({ preventScroll: true });
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { say('copied'); }, byHand);
       else byHand();
     });
+    field.addEventListener('input', function () { say(''); });
     // Letters typed here are not the tool's keys (piano keys, Space to start).
     panel.addEventListener('keydown', function (e) { if (e.key !== 'Escape' && e.key !== 'Tab') e.stopPropagation(); });
     // Settings closed: next time they open as Settings again.
