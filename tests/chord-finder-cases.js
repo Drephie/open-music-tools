@@ -1,7 +1,7 @@
 /* tests/chord-finder-cases.js: checks of chord-finder/chords.js, shared by
  * tests/chord-finder.html and tests/tools/run-chord-finder-test.js (jsc).
- * checkRules(rules, notes, bars) -> [{ section, checked, failed, examples }]
- *   (rules: chords.js; notes: shared/cqt.js; bars: bars.js)
+ * checkRules(rules, notes, bars, snake) -> [{ section, checked, failed, examples }]
+ *   (rules: chords.js; notes: shared/cqt.js; bars: bars.js; snake: snake.js)
  * Also exported: makeChroma(chords, { hop, noise }) (made-up notes over time
  * for a list of [seconds, root, type, bass?]) and scoreChords(found, truth).
  */
@@ -71,7 +71,7 @@ export function makeHeard(chords, { hop = 512 / 22050, split = [] } = {}) {
   return { hop, frames, probs };
 }
 
-export function checkRules(R, N, B) {
+export function checkRules(R, N, B, S) {
   const rows = [];
   const section = (name, fn) => {
     const row = { section: name, checked: 0, failed: 0, examples: [] };
@@ -263,6 +263,28 @@ export function checkRules(R, N, B) {
     const quick = Array.from({ length: 40 }, (_, i) => ({ start: i * 0.11, end: (i + 1) * 0.11, root: i % 12, type: 'maj', bass: null }));
     c = B.layOut({ chords: quick, beats: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4], seconds: 4.4 });
     check(c.bars.every((b) => b.segs.every((g) => g.at >= 0 && g.len > 0 && g.at + g.len <= b.count)), 'very quick chords stay inside their bars');
+  });
+
+  section('Snake', (check) => {
+    const g = S.newGame({ cols: 8, rows: 6, random: () => 0 });
+    check(g.snake.length === 3 && g.food.join() === '0,0' && !g.over, 'a new game');
+    S.turn(g, 'left'); S.step(g);
+    check(g.snake[0].join() === '3,3', 'straight back is ignored');
+    S.turn(g, 'up'); S.turn(g, 'left'); S.turn(g, 'down'); S.step(g); S.step(g);
+    check(g.snake[0].join() === '2,2' && g.dir === 'left', 'two quick turns are kept, a third is not');
+    S.turn(g, 'up'); S.step(g); S.step(g); S.turn(g, 'left'); S.step(g);
+    const ate = S.step(g);
+    check(ate && g.score === 1 && g.snake.length === 4 && g.snake[0].join() === '0,0', 'eats and grows');
+    check(!g.snake.some((p) => p.join() === g.food.join()), 'food is never on the snake');
+    S.step(g);
+    check(g.over && !S.step(g) && g.score === 1, 'the wall ends it');
+    const full = S.newGame({ cols: 4, rows: 1, random: () => 0.99 });
+    full.snake = [[2, 0], [1, 0], [0, 0]]; full.food = [3, 0];
+    check(S.step(full) && full.over && full.food === null, 'a full board ends it');
+    // Following its own tail is allowed.
+    const tail = S.newGame({ cols: 5, rows: 5, random: () => 0.99 });
+    tail.snake = [[1, 1], [1, 2], [2, 2], [2, 1]]; tail.dir = 'up'; tail.food = [4, 4]; S.turn(tail, 'right'); S.step(tail);
+    check(!tail.over && tail.snake[0].join() === '2,1', 'the tail moves out of the way');
   });
   return rows;
 }

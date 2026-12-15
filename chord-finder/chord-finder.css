@@ -38,6 +38,15 @@
 .busy-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-2); }
 .busy-actions .btn { min-height: 48px; padding: 0 22px; }
 
+.mic-off { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; max-width: 40ch; }
+.yt-how { margin: 0; font-size: 15px; line-height: 1.35; max-width: 46ch; }
+.game-btn { min-height: 48px; }
+.game { width: min(100%, 400px); display: flex; flex-direction: column; gap: var(--space-2); }
+.game-score { margin: 0; display: flex; justify-content: space-between; font-size: 14px; font-variant-numeric: tabular-nums; }
+.game-box { position: relative; display: grid; place-items: center; }
+.game-box > * { grid-area: 1 / 1; }
+.game-canvas { display: block; width: 100%; aspect-ratio: 17 / 12; border: 1px solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--color-text) 6%, transparent); touch-action: none; cursor: pointer; }
+
 .file-name { margin: 0; font: var(--title-weight) 20px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .switch {
   flex: none; width: 48px; height: 30px; padding: 3px; border: 0; border-radius: 15px; cursor: pointer; position: relative;
@@ -57,6 +66,7 @@
 .yt-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 .yt-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
 #yt-view { max-width: 560px; }
+#yt-view.listening :is(.yt-actions, .yt-how, .hint) { display: none; }
 
 /* 3. The chart: rows of bars, each beat the same width, so a chord is as wide
  * as it lasts. Six thin lines and a slash per beat, like a tab. */

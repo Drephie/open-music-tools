@@ -15,6 +15,7 @@ import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { hearChords, canUseModel } from '../shared/chord-model.js';
 import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, chordNotes } from './chords.js';
 import { layOut, beatAt, chordBeats, chartText } from './bars.js';
+import { createSnake } from './snake.js';
 import { midiToFreq } from '../shared/theory.js';
 import { startAudio, createRack } from '../shared/sound.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
@@ -38,6 +39,7 @@ function readSettings() {
   const s = loadSettings(SETTINGS_KEY);
   return {
     sounds: typeof s.sounds === 'boolean' ? s.sounds : false,
+    snakeBest: Number.isInteger(s.snakeBest) && s.snakeBest > 0 ? s.snakeBest : 0,
     check: typeof s.check === 'boolean' ? s.check : false, // show which chords are less sure
     names: s.names === 'solfege' ? 'solfege' : s.names === 'letters' ? 'letters' : null,
   };
@@ -64,6 +66,7 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), suppor
 function show(view) {
   for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
   $('yt-view').hidden = !ytId || view === 'result';
+  $('yt-view').classList.toggle('listening', view === 'busy');
   if (view === 'result') ytCommand('pauseVideo');
   if (view !== 'result') stopPlaying();
 }
@@ -80,11 +83,15 @@ function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
   $('busy-bar').parentElement.classList.toggle('waiting', progress === null);
   $('busy-tip').textContent = tip;
   $('level-row').hidden = !live;
+  $('mic-off').hidden = !live;
+  $('busy-bar').parentElement.hidden = false;
+  $('cancel-btn').hidden = false; $('ready-btn').hidden = true;
   $('stop-early-btn').hidden = !live;
   $('stop-early-btn').disabled = true;
 }
 
 function startError(key) {
+  closeGame();
   const el = $('start-error');
   el.textContent = t(key);
   el.hidden = false;
@@ -125,9 +132,41 @@ async function useBuffer(buffer, name, my) {
   song = { title: name, buffer, seconds: buffer.duration, key, reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], chart: null, history: [], fixed: new Set() };
   position = 0; shownIndex = -2;
   busy = false;
+  // In the middle of a game: the chords wait until you've finished.
+  if (snake.running) { songReady(); return; }
+  openResult();
+}
+function openResult() {
+  closeGame();
   show('result'); // first, so the chart knows how wide it can be
   showResult();
 }
+
+// --- SNAKE WHILE YOU WAIT ---
+const snake = createSnake($('game-canvas'), {
+  best: settings.snakeBest,
+  onChange: ({ score, best, over, running }) => {
+    $('game-score').textContent = score; $('game-best').textContent = best;
+    $('game-again').hidden = running || !over;
+    if (best !== settings.snakeBest) { settings.snakeBest = best; save(); }
+  },
+});
+function openGame() {
+  $('game').hidden = false; $('game-btn').hidden = true;
+  snake.start();
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); // the arrow keys are the snake's
+  $('game').scrollIntoView({ block: 'nearest' });
+}
+function closeGame() { snake.stop(); $('game').hidden = true; $('game-btn').hidden = false; }
+function songReady() {
+  $('busy-title').textContent = t('chordsReady');
+  $('busy-tip').textContent = ''; $('mic-off').hidden = true;
+  $('busy-bar').parentElement.hidden = true;
+  $('cancel-btn').hidden = true; $('ready-btn').hidden = false;
+}
+$('game-btn').addEventListener('click', openGame);
+$('game-again').addEventListener('click', () => { snake.start(); $('game-again').blur(); });
+$('ready-btn').addEventListener('click', openResult);
 
 async function openFile(file) {
   if (!file) return;
@@ -170,14 +209,14 @@ async function listenToVideo(total) {
     busy = false;
     ytCommand('pauseVideo');
     const reason = e && e.message;
-    if (reason === 'cancelled') { show('start'); return; }
+    if (reason === 'cancelled') { closeGame(); show('start'); return; }
     startError({ denied: 'tabDenied', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
     return;
   }
   listener = null;
   ytCommand('pauseVideo');
   if (my !== job) return;
-  $('level-row').hidden = true; $('stop-early-btn').hidden = true;
+  $('level-row').hidden = true; $('stop-early-btn').hidden = true; $('mic-off').hidden = true; $('busy-tip').textContent = '';
   try { await useBuffer(buffer, t('sourceYoutube'), my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
@@ -186,6 +225,7 @@ function cancelBusy() {
   busy = false;
   if (listener) { listener.cancel(); listener = null; }
   if (stopHearing) { stopHearing.abort(); stopHearing = null; }
+  closeGame();
   show('start');
 }
 
@@ -648,16 +688,21 @@ $('yt-form').addEventListener('submit', (e) => {
   $('yt-view').hidden = false;
   $('yt-find').focus();
 });
-$('yt-find').addEventListener('click', () => { ytCommand('playVideo'); listenToVideo(LISTEN_SECONDS); });
 // The whole song: from the start, until the video ends (or 10 minutes).
-$('yt-whole').addEventListener('click', () => {
+$('yt-find').addEventListener('click', () => {
   ytEnded = false;
   ytCommand('seekTo', [0, true]); ytCommand('playVideo');
   listenToVideo(Math.min(WHOLE_SONG_MAX, ytDuration > 0 ? Math.ceil(ytDuration) + 2 : WHOLE_SONG_MAX));
 });
+// Or 30 seconds from where the video is.
+$('yt-short').addEventListener('click', () => { ytCommand('playVideo'); listenToVideo(LISTEN_SECONDS); });
+// How long it will take, as soon as the player says how long the video is.
+function showYtHow() {
+  $('yt-whole-hint').textContent = ytDuration > 0 && ytDuration <= WHOLE_SONG_MAX ? tf('ytHowLong', { time: formatTime(ytDuration) }) : t('ytHow');
+}
 let ytDuration = 0, ytEnded = false;
 $('yt-frame').addEventListener('load', () => {
-  ytDuration = 0;
+  ytDuration = 0; showYtHow();
   const f = $('yt-frame');
   if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), 'https://www.youtube-nocookie.com');
 });
@@ -666,7 +711,7 @@ window.addEventListener('message', (e) => {
   let data; try { data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const info = data && data.info;
   if (!info || typeof info !== 'object') return;
-  if (typeof info.duration === 'number' && info.duration > 0) ytDuration = info.duration;
+  if (typeof info.duration === 'number' && info.duration > 0 && info.duration !== ytDuration) { ytDuration = info.duration; showYtHow(); }
   if (info.playerState === 0 && !ytEnded) { ytEnded = true; if (listener) listener.stop(); }
   if (info.playerState === 1) ytEnded = false;
 });
@@ -709,7 +754,7 @@ $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.curren
 
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
-themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); redraw(); save(); saveLook({ theme: settings.theme }); });
+themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); redraw(); snake.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
 namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); if (song) showResult(); });
 watchLook((look) => {
@@ -720,6 +765,7 @@ watchLook((look) => {
 function applyLanguage() {
   i18n.apply();
   showPlaying();
+  showYtHow();
   if (song) showResult();
   setupCustomSelects();
 }
@@ -731,6 +777,12 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   const inSelect = !!(el && el.closest && el.closest('.custom-select'));
   if (inSelect || (el && el.tagName === 'INPUT' && el.type !== 'range')) return;
+  // Snake: arrows or WASD turn, Space starts again.
+  if (!views.busy.hidden && !$('game').hidden) {
+    const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (dir) { e.preventDefault(); snake.turn(dir); return; }
+    if (e.key === ' ' && !snake.running && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); snake.start(); return; }
+  }
   const onResult = !views.result.hidden && song;
   if (e.key === ' ' && onResult) {
     e.preventDefault(); spaceHandled = true;

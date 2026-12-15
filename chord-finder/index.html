@@ -58,11 +58,11 @@
       <section class="panel yt">
         <div class="yt-frame"><iframe id="yt-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <div class="yt-actions">
-          <button id="yt-find" class="btn btn-primary" data-i18n="ytFind">Find the chords</button>
-          <button id="yt-whole" class="btn" aria-describedby="yt-whole-hint" data-i18n="ytWhole">Listen to the whole song</button>
+          <button id="yt-find" class="btn btn-primary" aria-describedby="yt-whole-hint" data-i18n="ytFind">Find the chords of the whole song</button>
+          <button id="yt-short" class="btn" data-i18n="ytShort">Only 30 seconds</button>
           <button id="yt-close" class="btn" data-i18n="ytClose">Close the video</button>
         </div>
-        <p id="yt-whole-hint" class="hint" data-i18n="ytWholeHint">Find listens to 30 seconds. The whole song takes up to 10 minutes.</p>
+        <p id="yt-whole-hint" class="yt-how"></p>
         <p class="hint" data-i18n="ytTip">When the browser asks, choose this tab and tick "Share tab audio". The video plays while it listens.</p>
       </section>
     </div>
@@ -95,10 +95,21 @@
         <p id="busy-title" class="busy-title"></p>
         <div class="progress" aria-hidden="true"><div id="busy-bar" class="progress-bar"></div></div>
         <div id="level-row" class="level-row" hidden><div class="level"><div id="level-bar" class="level-bar"></div></div></div>
+        <p id="mic-off" class="mic-off" data-i18n="micOff" hidden>Talk freely: the microphone is off. Only this tab's sound is heard.</p>
         <p id="busy-tip" class="hint"></p>
         <div class="busy-actions">
           <button id="stop-early-btn" class="btn btn-primary" data-i18n="stopEarly" hidden>Done, use this</button>
           <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
+          <button id="ready-btn" class="btn btn-primary" data-i18n="seeChords" hidden>See the chords</button>
+        </div>
+        <button id="game-btn" class="btn game-btn" data-i18n="playSnake">Play Snake while you wait</button>
+        <div id="game" class="game" hidden>
+          <p class="game-score"><span><span data-i18n="gameScore">Notes eaten</span>: <strong id="game-score">0</strong></span><span><span data-i18n="gameBest">Best</span>: <strong id="game-best">0</strong></span></p>
+          <div class="game-box">
+            <canvas id="game-canvas" class="game-canvas" role="img" data-i18n-aria="gameAria" aria-label="Snake"></canvas>
+            <button id="game-again" class="btn btn-primary" data-i18n="gameAgain" hidden>Play again</button>
+          </div>
+          <p class="hint" data-i18n="gameHint">Swipe, or use the arrow keys, to turn. Eat the notes.</p>
         </div>
       </section>
     </main>
