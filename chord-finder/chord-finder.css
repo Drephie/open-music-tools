@@ -109,17 +109,16 @@
 .chord-card { position: relative; }
 .chord-card .c-ask { position: absolute; bottom: 4px; right: 4px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--font-main); background: var(--color-text); color: var(--bg-select); }
 .chord-card.now .c-ask { background: var(--color-text-pinched); color: var(--color-left); }
-.unsure-note { margin: 0; font-size: 14px; line-height: 1.4; }
 .chord-card.now { background: var(--color-left); border-color: var(--color-left); }
 .chord-card.now .c-name, .chord-card.now .c-time { color: var(--color-text-pinched); }
 .chord-card:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 
 /* Fixing a chord */
 #edit-modal { width: min(94vw, 460px); max-height: calc(100dvh - 24px); overflow-y: auto; }
-.unsure-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.unsure-row { display: flex; flex-direction: column; gap: 6px; }
+.other-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .unsure-row[hidden] { display: none; }
 .unsure-row p { margin: 0; font-size: 14px; line-height: 1.35; }
-.unsure-row .btn { flex: none; }
 .edit-label { margin: var(--space-2) 0 var(--space-1); font-size: 14px; font-weight: 700; }
 .choice-grid { display: grid; gap: 6px; }
 .roots { grid-template-columns: repeat(6, minmax(0, 1fr)); }

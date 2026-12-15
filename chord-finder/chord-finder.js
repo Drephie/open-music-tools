@@ -36,6 +36,7 @@ function readSettings() {
   const s = loadSettings(SETTINGS_KEY);
   return {
     sounds: typeof s.sounds === 'boolean' ? s.sounds : false,
+    check: typeof s.check === 'boolean' ? s.check : false, // show which chords are less sure
     names: s.names === 'solfege' ? 'solfege' : s.names === 'letters' ? 'letters' : null,
   };
 }
@@ -211,16 +212,26 @@ function showResult() {
   renderSheet();
 }
 
+// Everyone sees the most likely chord; the ? and the other possibilities are for those who ask.
+const asks = (c) => !!c.unsure && settings.check;
+$('check-switch').addEventListener('click', () => {
+  settings.check = !settings.check;
+  $('check-switch').setAttribute('aria-checked', String(settings.check));
+  save();
+  if (song) renderSheet();
+});
+
 function renderSheet() {
   $('undo-btn').disabled = !song.history.length;
   const unsure = song.chords.filter((c) => c.unsure).length;
-  $('unsure-note').hidden = !unsure;
+  $('check-row').hidden = !unsure;
+  $('unsure-note').hidden = !unsure || !settings.check;
   $('unsure-note').textContent = unsure === 1 ? t('unsureOne') : tf('unsureMany', { n: unsure });
   sheetEl.innerHTML = song.chords.map((c, i) => {
     const fixed = song.fixed.has(c.start);
-    const label = tf('cardAria', { chord: plainOf(c), time: formatTime(c.start) }) + (fixed ? `, ${t('cardFixed')}` : '') + (c.unsure ? `, ${t('cardUnsure')}` : '');
+    const label = tf('cardAria', { chord: plainOf(c), time: formatTime(c.start) }) + (fixed ? `, ${t('cardFixed')}` : '') + (asks(c) ? `, ${t('cardUnsure')}` : '');
     const long = c.root !== null && chordName(c, song.key, solfege()).text.length > 5;
-    return `<li><button type="button" class="chord-card${long ? ' long' : ''}${c.root === null ? ' nc' : ''}${fixed ? ' fixed' : ''}" data-i="${i}" aria-label="${label}"><span class="c-name">${htmlOf(c)}</span><span class="c-time">${formatTime(c.start)}</span>${c.unsure ? '<span class="c-ask" aria-hidden="true">?</span>' : ''}</button></li>`;
+    return `<li><button type="button" class="chord-card${long ? ' long' : ''}${c.root === null ? ' nc' : ''}${fixed ? ' fixed' : ''}" data-i="${i}" aria-label="${label}"><span class="c-name">${htmlOf(c)}</span><span class="c-time">${formatTime(c.start)}</span>${asks(c) ? '<span class="c-ask" aria-hidden="true">?</span>' : ''}</button></li>`;
   }).join('');
   shownIndex = -2;
   updatePosition();
@@ -382,7 +393,10 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // --- FIXING A CHORD ---
-let editing = -1, draft = null, allTypes = false;
+// Every change in the window starts again from the chords as they were when it
+// opened (from), so trying a few never joins or loses its neighbours, and one
+// Undo takes the whole window back.
+let editing = -1, draft = null, allTypes = false, from = null, choices = [];
 const remember = () => song.history.push({ chords: song.chords, fixed: new Set(song.fixed) });
 const rootNames = () => {
   // The 12 notes spelled as chords in this key would be.
@@ -395,6 +409,8 @@ function openEdit(i, opener) {
   editing = i;
   const c = song.chords[i];
   draft = { root: c.root, type: c.type || 'maj', bass: c.bass };
+  from = { chords: song.chords, fixed: new Set(song.fixed), i, changed: false };
+  choices = asks(c) ? [{ root: c.root, type: c.type, bass: c.bass }, ...(c.others || [])] : [];
   allTypes = CHORD_TYPES.some((ty) => ty.more && ty.id === c.type);
   $('edit-title').textContent = tf('editTitle', { time: formatTime(c.start) });
   $('join-btn').disabled = i >= song.chords.length - 1;
@@ -403,7 +419,8 @@ function openEdit(i, opener) {
 }
 function renderEdit() {
   const names = rootNames();
-  $('unsure-row').hidden = !song.chords[editing].unsure;
+  $('unsure-row').hidden = !choices.length;
+  $('other-grid').innerHTML = choices.map((c, k) => `<button type="button" class="choice" role="radio" aria-checked="${sameChord(c, draft)}" data-k="${k}" aria-label="${plainOf(c)}">${htmlOf(c)}</button>`).join('');
   $('root-grid').innerHTML = names.map((n, r) => `<button type="button" class="choice" role="radio" aria-checked="${draft.root === r}" data-root="${r}" aria-label="${prettyName(n)}">${accidentalHtml(n)}</button>`).join('');
   const types = CHORD_TYPES.filter((ty) => allTypes || !ty.more);
   $('type-grid').innerHTML = [...types.map((ty) => ty.id), 'none'].map((id) => {
@@ -417,17 +434,29 @@ function renderEdit() {
   bass.disabled = draft.root === null;
   setupCustomSelects();
 }
+const sameChord = (a, b) => a.root === b.root && (a.root === null || (a.type === b.type && (a.bass ?? null) === (b.bass ?? null)));
 function applyDraft() {
-  const before = song.chords;
-  const c = before[editing];
-  const same = c.root === draft.root && (draft.root === null || (c.type === draft.type && (c.bass ?? null) === (draft.bass ?? null)));
-  if (same) return;
-  remember();
-  song.fixed.add(c.start);
-  song.chords = setChord(before, editing, draft);
+  const c = from.chords[from.i];
+  if (from.changed) { song.history.pop(); from.changed = false; }
+  song.chords = from.chords;
+  song.fixed = new Set(from.fixed);
+  if (!sameChord(c, draft)) {
+    remember();
+    from.changed = true;
+    song.fixed.add(c.start);
+    song.chords = setChord(from.chords, from.i, draft);
+  }
   editing = Math.max(0, chordAt(song.chords, c.start));
   renderSheet();
 }
+$('other-grid').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-k]');
+  if (!b) return;
+  draft = { ...choices[Number(b.dataset.k)] };
+  if (CHORD_TYPES.some((ty) => ty.more && ty.id === draft.type)) allTypes = true;
+  applyDraft(); renderEdit(); hearDraft();
+  $('other-grid').querySelector(`[data-k="${b.dataset.k}"]`).focus();
+});
 $('root-grid').addEventListener('click', (e) => {
   const b = e.target.closest('[data-root]');
   if (!b) return;
@@ -465,15 +494,15 @@ $('join-btn').addEventListener('click', () => {
   renderSheet();
   modals.hideAll();
 });
-// "It's right": the chord stays and loses its question mark.
-$('keep-btn').addEventListener('click', () => {
-  if (editing < 0 || !song.chords[editing].unsure) return;
-  remember();
-  song.chords = song.chords.map((c, i) => { if (i !== editing) return c; const { unsure, ...kept } = c; return kept; });
-  renderSheet();
+// Done on a chord shown as less sure: you heard it, so it loses its question mark.
+$('edit-done').addEventListener('click', () => {
+  if (editing >= 0 && asks(song.chords[editing])) {
+    remember();
+    song.chords = song.chords.map((c, i) => { if (i !== editing) return c; const { unsure, others, ...kept } = c; return kept; });
+    renderSheet();
+  }
   modals.hideAll();
 });
-$('edit-done').addEventListener('click', () => modals.hideAll());
 $('undo-btn').addEventListener('click', () => {
   if (!song || !song.history.length) return;
   ({ chords: song.chords, fixed: song.fixed } = song.history.pop());
@@ -628,6 +657,7 @@ themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
 namesSelect.value = settings.names;
 soundsSwitch.setAttribute('aria-checked', String(settings.sounds));
+$('check-switch').setAttribute('aria-checked', String(settings.check));
 applyLanguage();
 show('start');
 registerHubWorker('../');

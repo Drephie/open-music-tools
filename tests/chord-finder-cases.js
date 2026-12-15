@@ -109,6 +109,7 @@ export function checkRules(R, N) {
     check(text(slash) === 'C/E G Am/G', 'slash chords: ' + text(slash));
     const split = read([[2, 0, 'maj'], [2, 7, 'maj'], [2, 9, 'min']], { split: [1] });
     check(text(split) === 'C G? Am', 'one model of five hears another chord: ' + text(split));
+    check(split[1].others.length === 1 && split[1].others[0].root === 2 && split[1].others[0].type === 'maj' && !split[0].others, 'and that chord is offered: ' + JSON.stringify(split[1].others));
     const late = read([[2.08, 0, 'maj'], [2, 7, 'maj']], {}, [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
     check(late.length === 2 && late[1].start === 2 && late[0].end === 2, 'a change next to a beat goes on it: ' + JSON.stringify(late));
     const between = read([[2.25, 0, 'maj'], [2, 7, 'maj']], {}, [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
@@ -196,9 +197,9 @@ export function checkRules(R, N) {
     check(text === '0:00  C  G  C  C  G  C  C  G\n0:16  C', 'sheet text ' + JSON.stringify(text));
     check(JSON.stringify(R.chordNotes({ root: 9, type: 'm7', bass: 4 })) === '[40,57,60,64,67]', 'notes to hear Am7/E');
     check(R.chordNotes({ root: null }).length === 0, 'no notes for no chord');
-    const doubtful = list.map((x) => ({ ...x, unsure: true }));
+    const doubtful = list.map((x) => ({ ...x, unsure: true, others: [{ root: 2, type: 'maj', bass: null }] }));
     const sure = R.setChord(doubtful, 1, { root: 9, type: 'm9' });
-    check(!sure[1].unsure && sure[0].unsure && sure[1].type === 'm9' && doubtful[1].unsure, 'a chord you set loses its question mark ' + JSON.stringify(sure[1]));
+    check(!sure[1].unsure && !sure[1].others && sure[0].unsure && sure[1].type === 'm9' && doubtful[1].unsure, 'a chord you set loses its question mark ' + JSON.stringify(sure[1]));
     check(!R.joinNext(doubtful, 0)[0].unsure, 'so does one you join');
   });
   return rows;

@@ -155,7 +155,11 @@
           <button id="undo-btn" class="btn small-btn" data-i18n="undo" disabled>Undo</button>
         </div>
         <p class="hint" data-i18n="sheetHint">Tap a chord to go there. Tap it again to fix it.</p>
-        <p id="unsure-note" class="unsure-note" hidden></p>
+        <div id="check-row" class="setting-row" hidden>
+          <span id="check-label" class="setting-label" data-i18n="checkUnsure">Show the less sure chords</span>
+          <button id="check-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="check-label" aria-describedby="unsure-note"></button>
+        </div>
+        <p id="unsure-note" class="hint" hidden></p>
         <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
       </section>
     </main>
@@ -174,8 +178,8 @@
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
     <div id="unsure-row" class="unsure-row" hidden>
-      <p data-i18n="unsureHelp">This one is less sure. Hear it, then change it or keep it.</p>
-      <button id="keep-btn" class="btn small-btn" data-i18n="keepIt">It's right</button>
+      <p id="unsure-label" data-i18n="unsureHelp">Less sure: hear each one and choose.</p>
+      <div id="other-grid" class="other-grid" role="radiogroup" aria-labelledby="unsure-label"></div>
     </div>
     <p class="edit-label" id="root-label" data-i18n="rootLabel">Note</p>
     <div id="root-grid" class="choice-grid roots" role="radiogroup" aria-labelledby="root-label"></div>

@@ -11,7 +11,9 @@
  *     every 0.023 s. Their average gives the best path through the song (a
  *     change costs options.change), changes next to a beat are moved onto it,
  *     and quiet gaps under 2 s keep the chord before. chord.unsure: true when
- *     the five don't all hear the same root and triad: worth checking by ear.
+ *     the five don't all hear the same root and triad: worth checking by ear;
+ *     then chord.others: up to 3 other chords [{ root, type, bass }] that some
+ *     of the five heard instead, the most heard first.
  *     On the trial songs: 96% right (root and major/minor); half of the unsure
  *     ones were wrong there.
  *   beatBounds(beats, seconds) -> [t0, t1, ...] the stretches chords are read
@@ -245,6 +247,23 @@ export const MODEL_DEFAULTS = {
   votes: 5,     // sure when this many of the five models hear the same triad
 };
 
+// The whole chord each model hears most over a stretch, where it isn't the one shown.
+function otherChords(probs, { s: shown, a, b }) {
+  const heard = new Map(), W = 100;
+  for (const p of probs) {
+    const sum = new Float64Array(W);
+    for (let f = a; f < b; f++) for (let k = 0; k < W; k++) sum[k] += Math.log(p[f * W + k] + 1e-6);
+    let best = 1, top = -Infinity;
+    for (let s = 1; s < MODEL_STATES.length; s++) {
+      let score = 0;
+      for (const k of MODEL_STATES[s].at) score += sum[k];
+      if (score > top) { top = score; best = s; }
+    }
+    if (best !== shown) heard.set(best, (heard.get(best) || 0) + 1);
+  }
+  return [...heard].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([s]) => { const { root, type, bass } = MODEL_STATES[s]; return { root, type, bass }; });
+}
+
 export function readHeard({ heard, beats, seconds }, options = {}) {
   const opt = { ...MODEL_DEFAULTS, ...options }, { hop, frames, probs } = heard, n = MODEL_STATES.length, W = 100;
   if (!frames) return [];
@@ -295,7 +314,7 @@ export function readHeard({ heard, beats, seconds }, options = {}) {
       for (let f = c.a; f < c.b; f++) for (let k = 0; k < 73; k++) sum[k] += Math.log(p[f * W + k] + 1e-6);
       if (sum.indexOf(Math.max(...sum)) === triad) votes++;
     }
-    if (root !== null && votes < opt.votes) chord.unsure = true;
+    if (root !== null && votes < opt.votes) { chord.unsure = true; chord.others = otherChords(probs, c); }
     return chord;
   });
   // Changes next to a beat go on it.
@@ -358,7 +377,7 @@ export function setChord(chords, i, { root, type, bass = null }) {
   const list = chords.map((c) => ({ ...c }));
   if (!list[i]) return list;
   const none = root === null || root === undefined;
-  delete list[i].unsure;
+  delete list[i].unsure; delete list[i].others;
   list[i] = { ...list[i], root: none ? null : mod12(root), type: none ? null : (TYPE[type] ? type : 'maj'), bass: none || bass === null || mod12(bass) === mod12(root) ? null : mod12(bass) };
   return joinEqual(list);
 }
@@ -367,7 +386,7 @@ export function joinNext(chords, i) {
   const list = chords.map((c) => ({ ...c }));
   if (!list[i] || !list[i + 1]) return list;
   list[i].end = list[i + 1].end;
-  delete list[i].unsure;
+  delete list[i].unsure; delete list[i].others;
   list.splice(i + 1, 1);
   return joinEqual(list);
 }
