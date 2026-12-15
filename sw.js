@@ -19,7 +19,7 @@
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
  * and MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v124';
+const CACHE_NAME = 'open-music-tools-v125';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia)\/[^/]+\.(wasm|mjs|onnx)$/;
@@ -62,6 +62,7 @@ const APP_SHELL = [
   'shared/ui/page.js',
   'shared/ui/xmas-lights.js',
   'shared/ui/look-early.js',
+  'shared/ui/bug-report.js',
   'shared/ui/hearing.js',
   'shared/ui/accidentals.js',
   'shared/ui/camera-look.css',

@@ -17,6 +17,8 @@ export const HUB_STRINGS = {
     // Common controls
     lang: "Language", vol: "Master Volume", closeAria: "Close", retry: "Retry",
     settings: "Settings", about: "About", home: "Home: all the tools",
+    // "Report a bug" in Settings (shared/ui/bug-report.js)
+    bugReport: "Report a bug", bugNote: "Write what went wrong on the first line, then copy it all. Nothing is sent: it stays on your device until you paste it somewhere.", bugCopy: "Copy", bugCopied: "Copied", bugBack: "Back",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     supportContinue: "Continue", supportWait: "Continue in {s} s…",
     // Themes (shared/ui/themes.css)
@@ -48,6 +50,8 @@ export const HUB_STRINGS = {
     // Common controls
     lang: "Idioma", vol: "Volumen", closeAria: "Cerrar", retry: "Reintentar",
     settings: "Ajustes", about: "Información", home: "Inicio: todas las herramientas",
+    // "Report a bug" in Settings (shared/ui/bug-report.js)
+    bugReport: "Informar de un error", bugNote: "Escribe qué falló en la primera línea y luego cópialo todo. No se envía nada: se queda en tu dispositivo hasta que lo pegues en algún sitio.", bugCopy: "Copiar", bugCopied: "Copiado", bugBack: "Volver",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     supportContinue: "Continuar", supportWait: "Continuar en {s} s…",
     // Themes (shared/ui/themes.css)
@@ -76,6 +80,8 @@ export const HUB_STRINGS = {
     // Common controls
     lang: "Lingua", vol: "Volume", closeAria: "Chiudi", retry: "Riprova",
     settings: "Impostazioni", about: "Informazioni", home: "Home: tutti gli strumenti",
+    // "Report a bug" in Settings (shared/ui/bug-report.js)
+    bugReport: "Segnala un errore", bugNote: "Scrivi cosa non ha funzionato nella prima riga, poi copia tutto. Non viene inviato niente: resta sul tuo dispositivo finché non lo incolli da qualche parte.", bugCopy: "Copia", bugCopied: "Copiato", bugBack: "Indietro",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     supportContinue: "Continua", supportWait: "Continua tra {s} s…",
     // Themes (shared/ui/themes.css)
