@@ -30,7 +30,7 @@
   margin-top: 4px; padding: 12px 12px 10px; border-radius: var(--radius-panel);
   border: var(--border-width) solid var(--border-panel); background: var(--color-panel);
 }
-.band { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; align-items: end; padding-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--color-text) 18%, transparent); }
+.band { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; align-items: start; padding-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--color-text) 18%, transparent); }
 .musician { display: flex; flex-direction: column; align-items: center; gap: 2px; color: color-mix(in srgb, var(--color-text) 22%, transparent); transform-origin: 50% 100%; }
 .musician .art { width: clamp(38px, 11vw, 54px); height: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 3 3; }
 .musician .art .thin { stroke-width: 1.6; }
@@ -47,7 +47,14 @@
 .band-play { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 14px; }
 .band-play[hidden] { display: none; }
 .band-play svg { width: 14px; height: 14px; }
-.level-head { margin: 10px 0 -14px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-inactive); }
+/* One button for each level, over the path. */
+.levels { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 12px 0 -6px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
+.levels button { min-height: 48px; padding: 6px 10px; border: 0; background: var(--color-panel); color: var(--color-text); font: inherit; line-height: 1.2; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.levels button + button { border-left: 1px solid var(--border-panel); }
+.levels button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
+.levels button:focus-visible { outline: 2px solid var(--color-right); outline-offset: -4px; }
+.lv-n { font-size: 12px; font-weight: 700; }
+.lv-name { font-size: 15px; font-weight: 700; }
 
 /* --- Question and Learn screens --- */
 .quiz-top { display: flex; align-items: center; gap: 12px; min-height: 44px; }
@@ -121,7 +128,12 @@
 @keyframes hint { 50% { filter: brightness(1.15); } }
 .key-name { font-size: 13px; line-height: 1; }
 
+#learn .keys { height: clamp(92px, 16dvh, 160px); }
+
 /* Answers */
+.answer.sounding { animation: sounding-answer 0.9s ease-out; }
+@keyframes sounding-answer { 10%, 70% { border-color: var(--color-right); box-shadow: 0 0 0 2px var(--color-right); } }
+.ans-word .nn, .ch-kind { font: inherit; }
 .answers { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 8px; }
 .answers.input-keys { display: none; }
 .answer {

@@ -189,6 +189,127 @@ export function checkCourse(C, staff, theory) {
     return svg.startsWith('<svg') && svg.includes('viewBox') ? null : `${q.kind}: ${svg.slice(0, 80)}`;
   });
 
+  // --- Level 2: intervals, scales, key signatures, triads ---
+  const nameOf = (n) => 'CDEFGAB'[n.l] + (n.a || '');
+  const letters = (a, b) => (b.o * 7 + b.l) - (a.o * 7 + a.l);
+  const L2 = C.SECTIONS.slice(C.LEVELS[0].sections.length).flatMap((x) => x.units.flatMap((u) => u.kinds.map(([k]) => k)));
+  const keyOf = (n) => C.midiOf(n) % 12;
+  // A major scale as shared/theory.js spells it: the key's degrees, letter by letter.
+  const scaleNames = (tonic) => [0, 2, 4, 5, 7, 9, 11].map((st, i) => theory.spellOnLetter(tonic.l + i, pc(C.midiOf(tonic) + st), false));
+  check('The levels hold every section once, in order, each with its musician, its name cards and a level card', [0], () => {
+    if (C.LEVELS.flatMap((l) => l.sections).join() !== C.SECTIONS.map((_, i) => i).join()) return 'sections';
+    if (C.MUSICIANS.length !== C.SECTIONS.length) return `${C.MUSICIANS.length} musicians, ${C.SECTIONS.length} sections`;
+    if (C.CARDS.some((c) => !c.art)) return 'a card without a picture';
+    if (C.LEVELS.some((_, k) => !C.CARDS.find((c) => c.id === `level${k + 1}`))) return 'a level without a card';
+  });
+  check('Level 1 done: only Level 1, its card, and the next lesson is in Level 2', [0], () => {
+    const stars = C.LESSONS.map((l) => (C.levelOfSection(l.section) === 0 ? 3 : 0));
+    if (!C.levelDone(stars, 0) || C.levelDone(stars, 1) || C.courseDone(stars)) return 'done';
+    const won = C.cardsWon({ stars });
+    if (!won.includes('level1') || won.includes('level2')) return won.join();
+    if (C.levelOfSection(C.LESSONS[C.nextLessonIn(stars)].section) !== 1) return 'next lesson';
+  });
+  check('Every Level 2 kind is asked', L2, (k) => (ofKind(k).length ? null : k));
+  check('Intervals by number: letters counted with both ends', ofKind('ivNumber'), (q) => {
+    const [a, b] = q.view.staff.notes.map(noteOf);
+    return letters(a, b) + 1 === Number(q.answer) ? null : `${nameOf(a)} ${nameOf(b)}: ${q.answer}`;
+  });
+  check('Intervals by name: letters and half steps both right, only one right button', ofKind('ivName', 'ivHear'), (q) => {
+    const [a, b] = q.kind === 'ivName' ? q.view.marks : q.sound.slice(-2).map((e) => e.notes[0]);
+    if (C.INTERVALS[q.answer][1] !== b - a) return `${a} ${b}: ${q.answer}`;
+    if (q.choices.filter((c) => C.INTERVALS[c.id][1] === b - a).length !== 1) return 'two right buttons';
+  });
+  check('Intervals to tap: the note is spelled on the right letter, the right number of half steps up', ofKind('ivTapNumber', 'ivBuild'), (q) => {
+    const a = q.prompt.vars.note, b = q.answer.note, iv = q.prompt.vars.iv.t;
+    const semis = C.midiOf(b) - C.midiOf(a), steps = letters(a, b);
+    if (q.answer.midi !== C.midiOf(b)) return 'key and name differ';
+    if (q.answer.midi > q.view.hi || q.view.marks[0] < q.view.lo) return 'off the keyboard';
+    if (iv.startsWith('ivn_')) return steps + 1 === Number(iv.slice(4)) && !b.a ? null : `${iv}: ${nameOf(a)} ${nameOf(b)}`;
+    const [l, st] = C.INTERVALS[iv.slice(3)];
+    if (steps !== l || semis !== st) return `${iv}: ${nameOf(a)} ${nameOf(b)}`;
+    return theory.spellOnLetter(b.l, keyOf(b), false) === nameOf(b) ? null : `spelled ${nameOf(b)}`;
+  });
+  check('By ear in Meet: every choice plays first, its button lit, then one again; later only the one to name', ofKind('ivHear', 'triadHear'), (q) => {
+    const refs = q.sound.filter((e) => e.choice !== undefined).map((e) => e.choice), myst = q.sound.filter((e) => e.mystery);
+    if (!refs.length) return myst.length || q.prompt.key === 'askHearFirst' ? 'no references' : null;
+    if (refs.join() !== q.choices.map((c) => c.id).join()) return `references ${refs}`;
+    if (myst.length !== 1 || q.sound.some((e, i) => i && e.at < q.sound[i - 1].at)) return 'the ? note';
+    const at = q.sound.findIndex((e) => e.choice === q.answer), end = q.sound.indexOf(myst[0]);
+    if (q.sound[at].notes.join() !== q.sound[end].notes.join()) return 'the last one is not the answer';
+  });
+  check('Major scales in 13 keys: spelled as theory.js spells them', Object.keys(C.KEY_NOTES_BY_SIG).map(Number), (sig) => {
+    const sc = C.majorScale(sig), want = scaleNames(sc[0]);
+    if (sc.some((n) => !n)) return `${sig}: a double sign`;
+    if (sc.slice(0, 7).map(nameOf).join() !== want.join()) return `${sig}: ${sc.map(nameOf)} / ${want}`;
+    const signs = sc.slice(0, 7).filter((n) => n.a);
+    if (signs.length !== Math.abs(sig) || signs.some((n) => n.a !== (sig > 0 ? '#' : 'b'))) return `${sig}: ${signs.map(nameOf)}`;
+  });
+  check('Scale questions: the step, the next note, the numbered note, the odd one out', ofKind('scaleStep', 'scaleNext', 'scaleNote', 'scaleOdd'), (q) => {
+    if (q.kind === 'scaleStep') {
+      const [a, b] = q.view.staff.notes.filter((n) => n.cls === 'hl').map((n) => C.midiOf(noteOf(n)));
+      return { 1: 'half', 2: 'whole' }[b - a] === q.answer ? null : `${a} ${b} ${q.answer}`;
+    }
+    const names = scaleNames(q.prompt.vars.key), right = nameOf(rightChoice(q).label.note);
+    const inKey = q.choices.filter((c) => names.includes(nameOf(c.label.note)));
+    if (q.kind === 'scaleOdd') return !names.includes(right) && inKey.length === q.choices.length - 1 ? null : `${names}: ${right}`;
+    const i = q.kind === 'scaleNext' ? q.view.staff.notes.length : q.prompt.vars.n - 1;
+    return names[i % 7] === right ? null : `${names} at ${i}: ${right}`;
+  });
+  check('Is this a major scale: yes only when its steps are whole whole half whole whole whole half', ofKind('scaleHear'), (q) => {
+    const ms = q.sound.slice(-8).map((e) => e.notes[0]), steps = ms.slice(1).map((m, i) => m - ms[i]).join('');
+    return (steps === '2212221') === (q.answer === 'yes') ? null : `${steps}: ${q.answer}`;
+  });
+  check('Key signatures: the right key, and the signs sit where the key needs them', ofKind('sigName', 'sigPick'), (q) => {
+    const sig = Number(q.answer), shown = q.kind === 'sigName' ? q.view.staff.sig : rightChoice(q).label.staff.sig;
+    if (shown !== sig) return `${shown} / ${sig}`;
+    const key = q.kind === 'sigName' ? rightChoice(q).label.key : q.prompt.vars.key;
+    const want = scaleNames(key).filter((n) => n.length > 1).map((n) => n[0]).sort().join();
+    const got = staff.sigSteps(sig).map((st) => 'CDEFGAB'[(30 + st) % 7]).sort().join();   // step 0 is E4 = 30
+    return want === got ? null : `${nameOf(key)}: ${got} / ${want}`;
+  });
+  check('A note in a key: named with the signature, drawn without a sign', ofKind('sigNote'), (q) => {
+    const n = q.view.staff.notes[0], names = scaleNames(C.KEY_NOTES_BY_SIG[q.view.staff.sig]), right = nameOf(rightChoice(q).label.note);
+    if (n.acc) return 'a sign is drawn';
+    return names.find((x) => x[0] === 'CDEFGAB'[n.letter]) === right ? null : `${names}: ${right}`;
+  });
+  const QUAL = { maj: '4,3', min: '3,4', dim: '3,3', aug: '4,4' };
+  const gaps = (ms) => ms.slice(1).map((m, i) => m - ms[i]).join();
+  check('Triads: every other letter; major, minor, diminished and augmented by their half steps', ofKind('triadPick', 'triadMissing', 'triadTap', 'triadKind', 'triadHear', 'triadName', 'triadTurn'), (q) => {
+    if (q.kind === 'triadPick') {
+      const isTriad = (c) => { const n = c.label.staff.notes.map(noteOf); return letters(n[0], n[1]) === 2 && letters(n[1], n[2]) === 2; };
+      return q.choices.filter(isTriad).length === 1 && isTriad(rightChoice(q)) ? null : JSON.stringify(q.choices);
+    }
+    if (q.kind === 'triadMissing' || q.kind === 'triadTap') {
+      const n = q.kind === 'triadTap' ? q.answer.note : rightChoice(q).label.note, third = /Third/.test(q.prompt.key);
+      return (n.l - q.prompt.vars.note.l + 7) % 7 === (third ? 2 : 4) && (q.kind !== 'triadTap' || q.answer.midi === C.midiOf(n) && n.o * 7 + n.l > q.prompt.vars.note.o * 7 + q.prompt.vars.note.l && q.answer.midi <= q.view.hi) ? null : `${nameOf(n)} on ${nameOf(q.prompt.vars.note)}`;
+    }
+    if (q.kind === 'triadKind') return gaps(q.view.marks) === QUAL[q.answer] ? null : `${q.view.marks}: ${q.answer}`;
+    if (q.kind === 'triadHear') return gaps(q.sound[q.sound.length - 1].notes) === QUAL[q.answer] ? null : `${q.answer}`;
+    const tri = q.view.staff.notes.map(noteOf), ms = tri.map(C.midiOf);
+    if (q.kind === 'triadName') {
+      const c = rightChoice(q).label.chord, named = theory.nameNotes(ms, false);
+      if (c.l !== tri[0].l || c.a !== (tri[0].a || '') || gaps(ms) !== QUAL[c.q]) return `${tri.map(nameOf)}: ${JSON.stringify(c)}`;
+      return c.q === 'aug' || named.root === nameOf(tri[0]) ? null : `${tri.map(nameOf)}: theory.js says ${named.name}`;
+    }
+    const to = C.midiOf(rightChoice(q).label.note), third = ((to - ms[0]) % 12 + 12) % 12;
+    return third === (q.prompt.key === 'askToMinor' ? 3 : 4) && rightChoice(q).label.note.l === tri[1].l ? null : `${tri.map(nameOf)}: ${nameOf(rightChoice(q).label.note)}`;
+  });
+  check('Level 2 spells no E#, B#, Cb, Fb and no double signs; every marked key is on the keyboard', asked.filter((a) => L2.includes(a.q.kind)), ({ q }) => {
+    const ns = [...(q.choices || []).map((c) => c.label.note).filter(Boolean), ...(q.answer.note ? [q.answer.note] : []), ...Object.values(q.prompt.vars || {}).filter((v) => v && v.l !== undefined)];
+    const odd = ns.map(nameOf).find((n) => ['E#', 'B#', 'Cb', 'Fb'].includes(n));
+    if (odd && !(q.view && q.view.staff && Math.abs(q.view.staff.sig) >= 6)) return `${q.kind}: ${odd}`;
+    if (q.view && q.view.marks && q.view.marks.some((m) => m < q.view.lo || m > q.view.hi)) return `${q.kind}: ${q.view.marks}`;
+  });
+  check('Staff: key signatures and chords draw as asked', [0], () => {
+    const base = staff.staffSvg({ notes: [] }), two = staff.staffSvg({ sig: 2, notes: [] }), flats = staff.staffSvg({ sig: -3, notes: [], clef: 'bass' });
+    if (base.includes('st-sig') || !two.includes('st-sig') || !flats.includes('st-sig')) return 'signature';
+    if (staff.sigSteps(2).join() !== '8,5' || staff.sigSteps(-3).join() !== '4,7,3' || staff.sigSteps(1, 'bass').join() !== '6') return 'sign places';
+    const w = (notes) => Number(staff.staffSvg({ notes }).match(/viewBox="\S+ \S+ (\S+)/)[1]);
+    const c = [{ letter: 0, octave: 4 }, { letter: 2, octave: 4, stack: true }, { letter: 4, octave: 4, stack: true }];
+    if (w(c) !== w(c.slice(0, 1))) return 'a chord takes one place';
+    if (c.some((n) => n.x !== undefined)) return 'the notes given are changed';
+  });
+
   // --- The staff drawing ---
   check('Staff places: E4 and G2 are the bottom lines; middle C has one ledger line in treble', [0], () => {
     if (staff.staffStep(2, 4, 'treble') !== 0 || staff.staffStep(4, 2, 'bass') !== 0) return 'bottom lines';
@@ -234,6 +355,13 @@ export function checkCourse(C, staff, theory) {
     if (!C.lessonOpenIn(stars, ck.index)) return 'checkpoint locked';
     const after = C.checkpointSkip(stars, ck.index, 3);
     if (!C.sectionDone(after, 1) || C.sectionDone(after, 0)) return 'skip';
+  });
+
+  check('With a section\'s lessons done its Checkpoint is a normal lesson; before that it is for skipping', [0], () => {
+    const stars = C.LESSONS.map((l) => (l.section === 0 && l.type !== 'check' ? 1 : 0));
+    if (!C.lessonsDone(stars, 0) || C.sectionDone(stars, 0)) return 'lessons done';
+    stars[0] = 0;
+    if (C.lessonsDone(stars, 0)) return 'one lesson missing';
   });
 
   // --- The days ---

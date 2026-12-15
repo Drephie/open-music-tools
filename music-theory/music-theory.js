@@ -149,7 +149,7 @@ function playEvents(events, { onEvent = null, onEnd = null } = {}) {
   }
   stopSound();
   const x = getExtras(), ins = rack.instruments;
-  const PARTS = { piano: ins.piano, voice: ins.dreamy, guitar: ins.harp };
+  const PARTS = { piano: ins.piano, voice: ins.dreamy, guitar: ins.harp, strings: ins.pad, organ: ins.organ, epiano: ins.epiano, synth: ins.esynth };
   if (Tone.Transport.state !== 'started') Tone.Transport.start();
   const start = Tone.Transport.seconds + 0.1;
   let length = 0;
@@ -231,14 +231,16 @@ function renderView(el, view, opts = {}) {
   }
   return keys;
 }
+const CHORD_SUFFIX = { maj: '', min: 'm', dim: 'dim', aug: 'aug' };
 function labelHtml(label) {
   if (label.t) return `<span class="ans-word">${t(label.t)}</span>`;
   if (label.note) return `<span class="ans-note">${noteHtml(label.note)}</span>`;
   if (label.num) return `<span class="ans-num">${label.num}</span>`;
+  if (label.key) return `<span class="ans-word">${tf('keyMajor', { key: noteHtml(label.key) })}</span>`;
+  if (label.chord) return `<span class="ans-note">${noteHtml(label.chord)}<span class="ch-kind">${solfege() && label.chord.q !== 'maj' ? ' ' : ''}${CHORD_SUFFIX[label.chord.q]}</span></span>`;
   if (label.staff) return `<span class="ans-staff">${staffSvg(label.staff)}</span>`;
   return '';
 }
-const labelText = (label) => (label.t ? t(label.t) : label.note ? noteText(label.note) : label.num || '');
 
 // --- SCREENS ---
 const screens = { course: $('course'), learn: $('learn'), quiz: $('quiz'), done: $('done'), cards: $('cards') };
@@ -257,7 +259,7 @@ function goHome() {
 
 // --- THE COURSE: the bar, the stage and the path ---
 const pathEl = $('course-path'), hearBtn = $('hear-btn');
-let scrollToNext = true;
+let scrollToNext = true, viewLevel = null;   // the level shown: the next lesson's, until another is chosen
 function renderCourse() {
   const d = today(), streak = C.streakNow(settings.streak, d), done = C.goalToday(settings.goal, d);
   showDays({ streak: $('streak'), num: $('streak-num'), goal: $('goal'), ticks: $('goal-ticks'), text: $('goal-text') },
@@ -266,12 +268,13 @@ function renderCourse() {
   if (!streak && settings.streak.last) $('streak-num').textContent = t('welcomeBack');
   $('review-btn').hidden = settings.mistakes.length < C.REVIEW_MIN;
   $('review-text').textContent = tf('reviewN', { n: settings.mistakes.length });
-  $('level-head').textContent = `${tf('levelN', { n: 1 })} · ${t('lvl_l1')}`;
+  const stars = settings.stars, next = C.nextLessonIn(stars);
+  if (viewLevel === null) viewLevel = C.levelOfSection(C.LESSONS[next].section);
+  $('levels').innerHTML = C.LEVELS.map((lv, k) => `<button data-level="${k}" aria-pressed="${k === viewLevel}"><span class="lv-n">${tf('levelN', { n: k + 1 })}</span><span class="lv-name">${t('lvl_' + lv.id)}</span></button>`).join('');
   renderStage();
 
-  const stars = settings.stars, next = C.nextLessonIn(stars);
   pathEl.innerHTML = pathHtml({
-    lessons: C.LESSONS, sectionCount: C.SECTIONS.length, stars, next, starsHtml,
+    lessons: C.LESSONS, sectionCount: C.SECTIONS.length, sections: C.LEVELS[viewLevel].sections, stars, next, starsHtml,
     names: {
       t, tf,
       section: (si) => t('s_' + C.SECTIONS[si].id),
@@ -281,7 +284,7 @@ function renderCourse() {
     },
   });
   const nextBtn = $('course-next');
-  nextBtn.hidden = C.levelDone(stars) && next === C.LESSONS.length - 1 && stars[next] > 0;
+  nextBtn.hidden = C.courseDone(stars) && next === C.LESSONS.length - 1 && stars[next] > 0;
   if (!nextBtn.hidden) {
     nextBtn.innerHTML = `<span class="next-go">${icon('play')}${t(stars.some((s) => s) ? 'continue' : 'start')}</span><span class="next-what">${lessonName(C.LESSONS[next], ' · ')}</span>`;
   }
@@ -302,6 +305,13 @@ pathEl.addEventListener('click', (e) => {
   if (!C.lessonOpenIn(settings.stars, i)) { pop(b, 'shake'); return; }
   openLesson(i);
 });
+$('levels').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-level]');
+  if (!b) return;
+  viewLevel = Number(b.dataset.level);
+  renderCourse();
+  $('levels').querySelector(`[data-level="${viewLevel}"]`).focus({ preventScroll: true });
+});
 $('course-next').addEventListener('click', () => openLesson(C.nextLessonIn(settings.stars)));
 $('review-btn').addEventListener('click', startReview);
 $('cards-btn').addEventListener('click', showCards);
@@ -313,13 +323,19 @@ const ART = {
   drums: '<ellipse cx="24" cy="24" rx="15" ry="5"/><path d="M9 24v12c0 2.8 6.7 5 15 5s15-2.2 15-5V24"/><path d="M9 30l30 8M39 30L9 38" class="thin"/><path d="M14 6l9 15M36 8l-9 13"/>',
   bass: '<g transform="translate(24 24) scale(1.1) rotate(32) translate(-24 -24)"><path d="M24 29c-2-2-3.6-6.6-6.2-6.2-2 .4-1.6 4-.8 6.2-2.6 2-3 5.6-2 8.8 1.4 4.4 5 6.2 9 6.2s7.6-1.8 9-6.2c1-3.2.4-6.6-2.2-8.4.4-2.6 1.8-7.8-.8-8.2-2.4-.4-3.6 5.6-6 7.8z"/><rect x="22.6" y="5.5" width="2.8" height="23" rx="1" class="thin"/><rect x="21" y="1" width="6" height="5.5" rx="1.5"/><rect x="20.2" y="33.5" width="7.6" height="2.6" rx="1" class="solid"/><path d="M24 6.5V39" class="thin"/></g>',
   guitar: '<g transform="translate(24 24) scale(1.08) rotate(32) translate(-24 -22)"><path d="M24 17c4.4 0 6.8 2.8 6.4 6.6-.2 2.2-1.4 3.2-.8 4.6 4 1.6 4.6 5.2 3.8 8.4C32.2 41 28.4 43.5 24 43.5s-8.2-2.5-9.4-6.9c-.8-3.2-.2-6.8 3.8-8.4.6-1.4-.6-2.4-.8-4.6-.4-3.8 2-6.6 6.4-6.6z"/><circle cx="24" cy="30.5" r="3" class="thin"/><rect x="22.5" y="6" width="3" height="11" rx="1" class="thin"/><rect x="21.2" y="1.5" width="5.6" height="5" rx="1.5"/><path d="M21 38.5h6M24 6v32.5" class="thin"/></g>',
+  strings: '<path d="M18 18c4.2 0 6.8 2.5 6.6 5.6-.1 1.9-2.6 2.5-2.6 4.3s3 2.3 4 5.2c1.7 4.9-1.7 9.9-8 9.9s-9.7-5-8-9.9c1-2.9 4-3.4 4-5.2s-2.5-2.4-2.6-4.3c-.2-3.1 2.4-5.6 6.6-5.6z"/><path d="M18 18V5"/><path d="M14.5 7.5h7M14.5 11.5h7M18 18v15M14.8 35.5h6.4" class="thin"/><path d="M34 5c4 11 5 26 3 38"/><path d="M34 5l3 38" class="thin"/>',
+  organ: '<rect x="6" y="28" width="36" height="13" rx="2.5"/><path d="M6 34.5h36M13 34.5V41M20 34.5V41M28 34.5V41M35 34.5V41" class="thin"/><path d="M10 28V15l2.5-3 2.5 3v13M17.5 28V10l2.5-3 2.5 3v18M25.5 28V10l2.5-3 2.5 3v18M33 28V15l2.5-3 2.5 3v13"/>',
+  epiano: '<path d="M5 17h38v12H5z"/><path d="M5 22.5h38M11.3 22.5V29M17.7 22.5V29M24 22.5V29M30.3 22.5V29M36.7 22.5V29" class="thin"/><path d="M11 29L8 42M37 29l3 13M24 29v8M20 41h8"/><circle cx="11" cy="19.8" r="1" class="solid"/><circle cx="15" cy="19.8" r="1" class="solid"/>',
+  synth: '<rect x="5" y="12" width="38" height="25" rx="3"/><path d="M5 25h38M12.6 25v12M20.2 25v12M27.8 25v12M35.4 25v12" class="thin"/><circle cx="12" cy="18.5" r="2.4"/><circle cx="20" cy="18.5" r="2.4"/><path d="M28 16v5M33 16v5M38 16v5"/>',
 };
 const artSvg = (id) => `<svg viewBox="0 0 48 48" class="art art-${id}" aria-hidden="true">${ART[id] || ''}</svg>`;
 let bandPlaying = false;
 function renderStage() {
   const band = C.bandOf(settings.stars);
-  $('stage').setAttribute('aria-label', tf('bandAria', { n: band.length }));
-  $('band').innerHTML = C.MUSICIANS.map((m) => `<div class="musician${band.includes(m) ? ' joined' : ''}" data-m="${m}">${artSvg(m)}<span class="m-name">${band.includes(m) ? t('m_' + m) : ''}</span></div>`).join('');
+  // Level 2's musicians get their row once Level 2 is looked at, or any of them has joined.
+  const first = C.LEVELS[0].sections.length, shown = viewLevel > 0 || band.some((m) => C.MUSICIANS.indexOf(m) >= first) ? C.MUSICIANS : C.MUSICIANS.slice(0, first);
+  $('stage').setAttribute('aria-label', tf('bandAria', { n: band.length, g: shown.length }));
+  $('band').innerHTML = shown.map((m) => `<div class="musician${band.includes(m) ? ' joined' : ''}" data-m="${m}">${artSvg(m)}<span class="m-name">${band.includes(m) ? t('m_' + m) : ''}</span></div>`).join('');
   const missing = C.SECTIONS.findIndex((_, si) => !C.sectionDone(settings.stars, si));
   $('band-note').textContent = !band.length ? t('bandEmpty') : missing < 0 ? t('bandFull') : tf('bandNext', { s: SECTION_LETTER(missing) });
   $('band-play').hidden = !band.length;
@@ -413,6 +429,7 @@ function playQuestion() {
   mark?.classList.remove('on');
   playEvents(q.sound, { onEvent: (e) => {
     if (e.show !== undefined) { const k = viewEl.querySelector(`.key[data-midi="${e.show}"]`); if (k) pop(k, 'sounding'); }
+    if (e.choice !== undefined) { const b = answersEl.querySelector(`.answer[data-id="${e.choice}"]`); if (b && !session.answered) pop(b, 'sounding'); }
     if (e.mystery && mark) pop(mark, 'on');
   } });
 }
@@ -427,7 +444,10 @@ function renderQuiz() {
   hearBtn.hidden = !q.sound;
   const keysInput = q.input === 'keys';
   s.keys = renderView(viewEl, q.view, keysInput ? { onPress: pressKey } : {});
-  if (q.sound && q.sound.some((e) => e.mystery)) viewEl.insertAdjacentHTML('afterbegin', '<div class="mystery" aria-hidden="true">?</div>');
+  if (q.sound && q.sound.some((e) => e.mystery)) {
+    viewEl.hidden = false;
+    viewEl.insertAdjacentHTML('afterbegin', '<div class="mystery" aria-hidden="true">?</div>');
+  }
   answersEl.innerHTML = '';
   answersEl.className = `answers input-${q.input}`;
   if (q.input === 'choice') {
@@ -527,12 +547,12 @@ function settle(ok) {
 function wrongDetail(q) {
   if (q.input === 'tap') return t('tapWrong');
   if (q.input === 'keys') {
-    const n = q.prompt.vars?.note || (q.view?.staff?.notes?.[0] && { l: q.view.staff.notes[0].letter, o: q.view.staff.notes[0].octave, a: q.view.staff.notes[0].acc });
+    const n = q.answer.note || q.prompt.vars?.note || (q.view?.staff?.notes?.[0] && { l: q.view.staff.notes[0].letter, o: q.view.staff.notes[0].octave, a: q.view.staff.notes[0].acc });
     return n ? tf('theAnswer', { x: noteHtml(n) }) : '';
   }
   const c = q.choices.find((x) => String(x.id) === String(q.answer));
   if (!c || c.label.staff) return '';
-  return tf('theAnswer', { x: `<strong>${c.label.note ? noteHtml(c.label.note) : labelText(c.label)}</strong>` });
+  return tf('theAnswer', { x: `<strong>${labelHtml(c.label)}</strong>` });
 }
 nextBtn.addEventListener('click', () => nextQuestion());
 hearBtn.addEventListener('click', playQuestion);
@@ -555,7 +575,7 @@ function finishLesson() {
   if (s.kind === 'lesson') {
     const i = s.lesson, l = C.LESSONS[i];
     type = l.type;
-    if (l.type === 'check' && !C.sectionDone(settings.stars, l.section)) {
+    if (l.type === 'check' && !C.lessonsDone(settings.stars, l.section)) {
       if (firstRight >= C.CHECK_PASS) { settings.stars = C.checkpointSkip(settings.stars, i, got); skipped = true; } else saved = false;
     } else settings.stars[i] = Math.max(settings.stars[i], got);
   }
@@ -574,7 +594,8 @@ function finishLesson() {
   const newBand = C.bandOf(settings.stars).filter((m) => !s.before.band.includes(m));
   save();
   scrollToNext = true;
-  const level = s.kind === 'lesson' && C.levelDone(settings.stars) && newCards.includes('level1');
+  viewLevel = null;
+  const level = s.kind === 'lesson' ? C.LEVELS.findIndex((_, k) => newCards.includes(`level${k + 1}`)) + 1 : 0;   // the level just finished (1, 2), or 0
   s.result = { stars: got, firstRight, total, saved, skipped, type, newCards, again, nextCard: next, newBand, level,
     next: s.kind === 'lesson' ? C.nextLessonIn(settings.stars) : null, streak: C.streakNow(settings.streak, d), goal: C.goalToday(settings.goal, d) };
   stopSound();
@@ -593,7 +614,7 @@ function renderDone() {
   starsEl.hidden = !r.saved;
   starsEl.innerHTML = starsHtml(r.stars);
   starsEl.setAttribute('aria-label', tf('nodeStars', { name: t('lessonDone'), s: r.stars }));
-  $('done-title').textContent = r.level ? tf('levelDone', { n: 1 }) : s.kind === 'review' ? t('reviewDone') : !r.saved ? t('checkNotYet') : r.skipped ? t('skipDone')
+  $('done-title').textContent = r.level ? tf('levelDone', { n: r.level }) : s.kind === 'review' ? t('reviewDone') : !r.saved ? t('checkNotYet') : r.skipped ? t('skipDone')
     : r.type === 'check' ? t('sectionDone') : r.type === 'mix' ? t('unitDone') : t('lessonDone');
   $('done-text').textContent = !r.saved ? tf('checkNeed', { r: r.firstRight, n: r.total }) : tf('firstTry', { r: r.firstRight, n: r.total });
   $('done-streak').innerHTML = `${icon('flame', 'flame')}<span>${tf('dayN', { n: r.streak })}</span>`;
@@ -616,7 +637,7 @@ function renderDone() {
     if (settings.cards.includes(b.dataset.card)) openCard(b.dataset.card, b); else pop(b, 'shake');
   }));
   const main = $('done-main');
-  const more = s.kind === 'review' ? settings.mistakes.length >= C.REVIEW_MIN : r.next !== null && !(C.levelDone(settings.stars) && settings.stars[r.next]);
+  const more = s.kind === 'review' ? settings.mistakes.length >= C.REVIEW_MIN : r.next !== null && !(C.courseDone(settings.stars) && settings.stars[r.next]);
   main.hidden = !more;
   main.textContent = t(s.kind === 'review' ? 'reviewMore' : 'continue');
   $('done-again').hidden = s.kind === 'review';
@@ -676,6 +697,7 @@ const CARD_ART = {
   books: '<rect x="7" y="33" width="34" height="8" rx="2"/><rect x="11" y="24" width="29" height="8" rx="2"/><rect x="8" y="15" width="30" height="8" rx="2"/><rect x="13" y="6" width="24" height="8" rx="2"/><path d="M13 33v8M35 24v8M13 15v8M31 6v8" class="thin"/>',
   loop: '<path d="M38.5 21A15 15 0 0 0 11 15M9.5 27A15 15 0 0 0 37 33"/><path d="M10 7v8.5h8.5M38 41v-8.5h-8.5"/>',
   medal: '<path d="M15 4l9 15 9-15" class="thin"/><circle cx="24" cy="31" r="12"/><g transform="translate(15.6 22.6) scale(.35)"><path d="M24 5.2l5.8 12 13.2 1.8-9.6 9.2 2.4 13L24 35l-11.8 6.2 2.4-13L5 19l13.2-1.8z" class="solid"/></g>',
+  blocks: '<rect x="16" y="6" width="16" height="15" rx="2"/><rect x="7" y="25" width="16" height="15" rx="2"/><rect x="25" y="25" width="16" height="15" rx="2"/>',
   trophy: '<path d="M14 7h20v11a10 10 0 0 1-20 0zM14 11H8v3.6a7.2 7.2 0 0 0 6.8 7.2M34 11h6v3.6a7.2 7.2 0 0 1-6.8 7.2M24 28v7M17 41h14M19 35h10"/>',
   ...ART,
 };
@@ -705,8 +727,8 @@ function renderCards() {
     const w = won.includes(c.id);
     return `<button class="card-btn" data-card="${c.id}" aria-label="${w ? tf('cardAria', { name: cardName(c), text: cardText(c) }) : tf('cardAria', { name: t('cardLocked'), text: cardText(c) })}"${w ? '' : ' aria-disabled="true"'}>${cardHtml(c, w)}</button>`;
   }).join('');
-  $('cert').hidden = !C.levelDone(settings.stars);
-  $('cert-head').textContent = tf('certHead', { n: 1 });
+  $('cert').hidden = !certLevel();
+  $('cert-head').textContent = tf('certHead', { n: certLevel() });
 }
 $('card-grid').addEventListener('click', (e) => {
   const b = e.target.closest('[data-card]');
@@ -742,7 +764,11 @@ function tiltable(el) {
 cardModal.querySelector('.card-close').addEventListener('click', () => modals.hideAll());
 
 // The certificate: a picture made on the device, with a name that is never saved.
+// It is for the highest level finished.
+const certLevel = () => C.LEVELS.reduce((n, _, k) => (C.levelDone(settings.stars, k) ? k + 1 : n), 0);
 async function makeCertificate() {
+  const level = certLevel();
+  if (!level) return;
   const cs = getComputedStyle(document.body);
   const v = (name, def) => cs.getPropertyValue(name).trim() || def;
   const bg = v('--bg-page', '#111'), text = v('--color-text', '#fff'), title = v('--color-title', text), left = v('--color-left', '#fff'), right = v('--color-right', '#8ad4ff'), star = v('--color-star', '#ffd60a');
@@ -760,7 +786,7 @@ async function makeCertificate() {
   g.textAlign = 'center';
   g.fillStyle = title;
   g.font = `800 64px ${display}`;
-  g.fillText(tf('certHead', { n: 1 }), W / 2, 210);
+  g.fillText(tf('certHead', { n: level }), W / 2, 210);
   // A staff with the notes of the scale, coloured for the picture.
   const svg = staffSvg({ clef: 'treble', notes: [0, 1, 2, 3, 4, 5, 6].map((l) => ({ letter: l, octave: 4 })).concat([{ letter: 0, octave: 5, dur: 'w' }]), bar: true, gap: 10 })
     .replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" color="${text}" `).replace(/currentColor/g, text);
@@ -774,7 +800,7 @@ async function makeCertificate() {
   g.fillStyle = grad; g.fillRect(W / 2 - 300, 640, 600, 4);
   g.fillStyle = text;
   g.font = `500 44px ${font}`;
-  g.fillText(tf('certFinished', { n: 1, level: t('lvl_l1') }), W / 2, 730);
+  g.fillText(tf('certFinished', { n: level, level: t('lvl_' + C.LEVELS[level - 1].id) }), W / 2, 730);
   g.font = `500 32px ${font}`;
   g.fillText(new Date().toLocaleDateString(settings.lang, { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 790);
   g.fillStyle = star;
@@ -784,7 +810,7 @@ async function makeCertificate() {
   if (!blob) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'music-theory-level-1.png';
+  a.download = `music-theory-level-${level}.png`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -876,7 +902,14 @@ function applyLanguage() {
 }
 
 // --- KEYBOARD: 1–4 answer, Enter next, Space hear (or tap), letters play the keyboard, Escape back ---
-const KEY_NOTES = { a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66, g: 67, y: 68, h: 69, u: 70, j: 71 };
+// The computer's keys as a piano: A S D F… are the white keys from the left, the row above them the black ones.
+function midiOfKey(ch, lo) {
+  const whites = [];
+  for (let m = lo; whites.length < 10; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) whites.push(m);
+  const w = 'asdfghjkl;'.indexOf(ch), b = 'wertyuiop'.indexOf(ch);
+  if (w >= 0) return whites[w];
+  return b >= 0 && whites[b + 1] - whites[b] === 2 ? whites[b] + 1 : undefined;
+}
 let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -903,8 +936,8 @@ document.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const n = Number(e.key);
   if (q.input === 'choice' && n >= 1 && n <= q.choices.length) { e.preventDefault(); answer(q.choices[n - 1].id); return; }
-  const midi = KEY_NOTES[e.key.toLowerCase()];
-  if (midi !== undefined && session.keys) {
+  const midi = session.keys && e.key.length === 1 ? midiOfKey(e.key.toLowerCase(), q.view && q.view.lo ? q.view.lo : 60) : undefined;
+  if (midi !== undefined) {
     const k = session.keys.querySelector(`.key[data-midi="${midi}"]`);
     if (k) { e.preventDefault(); pop(k, 'pressed'); if (q.input === 'keys') pressKey(midi, k); else playNow(midi); }
   }
@@ -922,7 +955,7 @@ showScreen('course');
 renderCourse();
 const tryIt = new URLSearchParams(location.hash.slice(1));
 if (C.KINDS.includes(tryIt.get('try'))) {
-  session = { kind: 'try', run: C.createRun([{ w: 1, kind: tryIt.get('try'), opts: { clef: tryIt.get('clef') || undefined, easy: tryIt.has('easy') } }]), combo: 0, right: 0 };
+  session = { kind: 'try', run: C.createRun([{ w: 1, kind: tryIt.get('try'), opts: { ...(C.SECTIONS.flatMap((x) => x.units).filter((u) => !tryIt.has('unit') || u.id === tryIt.get('unit')).flatMap((u) => u.kinds).find(([k]) => k === tryIt.get('try')) || [])[1], ...(tryIt.has('clef') ? { clef: tryIt.get('clef') } : {}), easy: tryIt.has('easy') } }]), combo: 0, right: 0 };
   showScreen('quiz');
   nextQuestion();
 }

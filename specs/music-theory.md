@@ -7,7 +7,7 @@ Drephie's choices (2026-12-07): for total beginners, with Checkpoints to skip ah
 
 A long, fun course in the style of Duolingo that takes anyone from "what is a note?" to conservatory-level theory, a few minutes a day. It's built for someone with ADHD: small steps, visible wins every day, and nothing lost for missing a day.
 
-## The whole course (5 levels; only Level 1 in this version)
+## The whole course (5 levels; Levels 1 and 2 are built)
 
 1. **Foundations:** notes and the keyboard, the treble staff, rhythm, sharps and flats, the bass staff.
 2. **Building blocks:** intervals, the major scale, keys and key signatures, triads (three-note chords).
@@ -36,9 +36,26 @@ A long, fun course in the style of Duolingo that takes anyone from "what is a no
 - **Holographic cards:** now and then a card appears with a shimmer: first lesson, 3-day and 7-day streak, 15 in a row, first rest day used, each section done, Level 1 done (about 10 cards). Drag a card to tilt it and the rainbow shines in the theme's accent. A **Cards** page shows them all, with the ones still to win shown as outlines.
 - **Level done:** a big celebration and a **certificate** to download (a picture), with a name you type that isn't saved *(Claude's pick)*.
 
+## Level 2: Building blocks (2026-12-15)
+
+Drephie: "you may continue the build". The contents come from the approved outline above; the order, the split into units and the new musicians are Claude's picks.
+
+- **4 sections, 11 units, 37 lessons**, lettered on from Level 1:
+  - **F Intervals:** counting the distance (2nd to octave) · minor and major 2nds and 3rds · perfect 4th, 5th and octave · 6ths and 7ths.
+  - **G The major scale:** the pattern (whole whole half, whole whole whole half) · scales from other notes.
+  - **H Key signatures:** sharps (one half step above the last sharp) · flats (the last flat but one).
+  - **I Triads:** every other note · major and minor · diminished and augmented.
+- **By ear, without perfect pitch:** in a Meet lesson every choice plays first, its button lighting up, then one of them again (the "?" lights up). Later lessons play only the one to name.
+- **Two levels on the course page:** a button for each level over the path. Level 2 opens after Level 1; its Checkpoints can always be tried.
+- **Four more musicians:** F strings, G organ, H electric piano, I synth, in a second row of the stage.
+- **Cards:** the four new musicians and Building blocks (Level 2 done). The certificate is for the highest level finished.
+- **Tapping "the 5th above B":** the keyboard starts on the note given, so the answer is always to its right.
+- **Checkpoint fix (both levels):** with a section's lessons done, its Checkpoint is a normal lesson (1 to 3 stars). 14 of 15 is only asked of someone skipping ahead; before, it stopped everyone.
+- **Not yet:** the Harmony Trainer's sung lessons, the circle of fifths, minor keys (Level 3), the tritone.
+
 ## Not in this version
 
-Levels 2–5; moving the Harmony Trainer in; links to other tools ("Go try it", today's Intervle on the course page, Intervle cards); points (XP) and leaderboards; hearts or failing; reminders or notifications; accounts or moving progress between devices; tilting cards with the phone's motion sensor (it needs permission on iPhone).
+Levels 3–5; moving the Harmony Trainer in; links to other tools ("Go try it", today's Intervle on the course page, Intervle cards); points (XP) and leaderboards; hearts or failing; reminders or notifications; accounts or moving progress between devices; tilting cards with the phone's motion sensor (it needs permission on iPhone).
 
 ## Layout
 

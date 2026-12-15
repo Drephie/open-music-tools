@@ -254,18 +254,18 @@ export const SEO = {
   "music-theory": {
     "en": {
       "title": "Music Theory – A Free Course From Zero | Open Music Tools",
-      "desc": "Learn music theory from zero, a few minutes a day: the keyboard, reading notes, rhythm, sharps and flats, with streaks, a band that grows and cards to collect. Free, no account.",
-      "about": "A free music theory course for total beginners: short lessons teach the keyboard, reading the treble and bass staff, rhythm, sharps and flats, with letter names or solfège (do re mi)."
+      "desc": "Learn music theory from zero, a few minutes a day: the keyboard, reading notes, rhythm, scales and chords, with streaks, a band that grows and cards to collect. Free, no account.",
+      "about": "A free music theory course for total beginners: short lessons teach the keyboard, reading the treble and bass staff, rhythm, sharps and flats, intervals, scales, key signatures and chords, with letter names or solfège (do re mi)."
     },
     "es": {
       "title": "Teoría musical – Un curso gratis desde cero | Open Music Tools",
-      "desc": "Aprende teoría musical desde cero, unos minutos al día: el teclado, leer notas, el ritmo, sostenidos y bemoles, con rachas, una banda que crece y cartas para coleccionar. Gratis, sin cuenta.",
-      "about": "Un curso gratis de teoría musical para principiantes: lecciones cortas enseñan el teclado, a leer en clave de sol y de fa, el ritmo, sostenidos y bemoles, con nombres en letras o en solfeo (do re mi)."
+      "desc": "Aprende teoría musical desde cero, unos minutos al día: el teclado, leer notas, el ritmo, escalas y acordes, con rachas, una banda que crece y cartas para coleccionar. Gratis, sin cuenta.",
+      "about": "Un curso gratis de teoría musical para principiantes: lecciones cortas enseñan el teclado, a leer en clave de sol y de fa, el ritmo, sostenidos y bemoles, intervalos, escalas, armaduras y acordes, con nombres en letras o en solfeo (do re mi)."
     },
     "it": {
       "title": "Teoria musicale – Un corso gratuito da zero | Open Music Tools",
-      "desc": "Impara la teoria musicale da zero, pochi minuti al giorno: la tastiera, leggere le note, il ritmo, diesis e bemolle, con serie, una band che cresce e carte da collezionare. Gratis, senza account.",
-      "about": "Un corso gratuito di teoria musicale per principianti: lezioni brevi insegnano la tastiera, a leggere in chiave di violino e di basso, il ritmo, diesis e bemolle, con i nomi in lettere o in solfeggio (do re mi)."
+      "desc": "Impara la teoria musicale da zero, pochi minuti al giorno: la tastiera, leggere le note, il ritmo, scale e accordi, con serie, una band che cresce e carte da collezionare. Gratis, senza account.",
+      "about": "Un corso gratuito di teoria musicale per principianti: lezioni brevi insegnano la tastiera, a leggere in chiave di violino e di basso, il ritmo, diesis e bemolle, intervalli, scale, armature di chiave e accordi, con i nomi in lettere o in solfeggio (do re mi)."
     }
   },
   "harmony-trainer": {
