@@ -3,7 +3,8 @@
  * workers), the key and the beats by shared/analysis.js (Essentia.js in a
  * worker); the chord rules are ./chords.js. If the models can't be loaded
  * (offline the first time, an old browser), the chords come from Essentia's
- * notes over time instead (chords: true), and the page says so.
+ * notes over time instead (chords: true), and the page says so. The bars and
+ * beats the chords are drawn in are worked out by ./bars.js.
  * This file is the screen: giving it a song (a file, or a YouTube video heard
  * from this tab), the chord now and next, the chord sheet, fixing a chord,
  * playing the song (with the chords on a piano if wanted), settings and windows.
@@ -12,7 +13,8 @@
 import { decodeFile, toMono, analyse, listen, canListenToTab } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { hearChords, canUseModel } from '../shared/chord-model.js';
-import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, sheetText, chordNotes } from './chords.js';
+import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, chordNotes } from './chords.js';
+import { layOut, beatAt, chordBeats, chartText } from './bars.js';
 import { midiToFreq } from '../shared/theory.js';
 import { startAudio, createRack } from '../shared/sound.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
@@ -68,7 +70,8 @@ function show(view) {
 
 // --- THE SONG ---
 // song: { title, buffer, seconds, key, chords, simple (read without the models),
-//   history: [{ chords, fixed }], fixed: Set of start times }
+//   beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
+//   history: [{ chords, fixed, anchors }], fixed: Set of start times }
 let song = null, job = 0, stopHearing = null, listener = null, busy = false;
 
 function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
@@ -119,11 +122,11 @@ async function useBuffer(buffer, name, my) {
   const key = result.key ? result.key.key : null, beats = result.beat ? result.beat.beats : [];
   const chords = result.reason ? [] : heard ? readHeard({ heard, beats, seconds: result.seconds })
     : result.chroma ? readChords({ chroma: result.chroma, beats, seconds: result.seconds, key }) : [];
-  song = { title: name, buffer, seconds: buffer.duration, key, reason: result.reason, chords, simple: simple && !result.reason, history: [], fixed: new Set() };
+  song = { title: name, buffer, seconds: buffer.duration, key, reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], chart: null, history: [], fixed: new Set() };
   position = 0; shownIndex = -2;
   busy = false;
+  show('result'); // first, so the chart knows how wide it can be
   showResult();
-  show('result');
 }
 
 async function openFile(file) {
@@ -207,6 +210,8 @@ function showResult() {
   $('now-box').hidden = !found;
   $('sheet-panel').hidden = !found;
   $('copy-btn').hidden = !found;
+  $('options-btn').hidden = !found;
+  if (!found) showOptions(false);
   $('player-box').hidden = song.reason === 'short';
   $('copy-msg').textContent = '';
   renderSheet();
@@ -222,49 +227,128 @@ $('check-switch').addEventListener('click', () => {
 });
 
 function renderSheet() {
-  $('undo-btn').disabled = !song.history.length;
+  $('undo-btn').hidden = !song.history.length;
   const unsure = song.chords.filter((c) => c.unsure).length;
   $('check-row').hidden = !unsure;
   $('unsure-note').hidden = !unsure || !settings.check;
   $('unsure-note').textContent = unsure === 1 ? t('unsureOne') : tf('unsureMany', { n: unsure });
-  sheetEl.innerHTML = song.chords.map((c, i) => {
-    const fixed = song.fixed.has(c.start);
-    const label = tf('cardAria', { chord: plainOf(c), time: formatTime(c.start) }) + (fixed ? `, ${t('cardFixed')}` : '') + (asks(c) ? `, ${t('cardUnsure')}` : '');
-    const long = c.root !== null && chordName(c, song.key, solfege()).text.length > 5;
-    return `<li><button type="button" class="chord-card${long ? ' long' : ''}${c.root === null ? ' nc' : ''}${fixed ? ' fixed' : ''}" data-i="${i}" aria-label="${label}"><span class="c-name">${htmlOf(c)}</span><span class="c-time">${formatTime(c.start)}</span>${asks(c) ? '<span class="c-ask" aria-hidden="true">?</span>' : ''}</button></li>`;
-  }).join('');
-  shownIndex = -2;
-  updatePosition();
+  const any = song.chords.length > 0;
+  const chart = song.chart = any ? layOut({ chords: song.chords, beats: song.beats, seconds: song.seconds, per: song.per, speed: song.speed, anchors: song.anchors }) : null;
+  const steady = any && chart.steady;
+  $('bpm-line').hidden = !steady;
+  $('no-beat-note').hidden = !any || steady;
+  $('bar-options').hidden = !any;
+  $('speed-label').parentElement.hidden = !steady;
+  if (steady) {
+    $('bpm-now').textContent = chart.bpm;
+    $('half-btn').disabled = song.speed <= 0.5; $('double-btn').disabled = song.speed >= 2;
+    $('half-btn').setAttribute('aria-label', tf('halfAria', { n: Math.round(chart.bpm / 2) }));
+    $('double-btn').setAttribute('aria-label', tf('doubleAria', { n: chart.bpm * 2 }));
+  }
+  document.querySelectorAll('[data-per]').forEach((b) => b.setAttribute('aria-checked', String(any && Number(b.dataset.per) === chart.per)));
+  drawChart();
 }
 
-// The chord now, the next one, the lit card (kept in view while playing).
-let shownIndex = -2;
+// The chart: as many bars a row as fit their chord names (4, or 2 or 1 when
+// many chords are short on a narrow screen), every beat the same width.
+const NAME_MIN = 0.55; // names shrink to this before a row takes fewer bars
+function drawChart() {
+  const chart = song.chart;
+  if (!chart || !chart.bars.length) { sheetEl.innerHTML = ''; return; }
+  sheetEl.style.minHeight = `${sheetEl.offsetHeight}px`; // so the page doesn't jump while it's redrawn
+  const widths = new Map();
+  const ruler = document.createElement('li');
+  ruler.style.cssText = 'position:absolute;visibility:hidden;display:block';
+  const names = [...new Set(song.chords.map((c) => (c.root === null ? null : htmlOf(c))))];
+  ruler.innerHTML = names.map((n) => `<span class="seg${n === null ? ' nc' : ''}" style="display:inline-block"><span class="c-name" style="position:static">${n === null ? 'N.C.' : n}</span></span>`).join('');
+  sheetEl.replaceChildren(ruler);
+  names.forEach((n, k) => widths.set(n, ruler.children[k].firstChild.getBoundingClientRect().width + 10));
+  const need = (g) => widths.get(song.chords[g.i].root === null ? null : htmlOf(song.chords[g.i])) + (asks(song.chords[g.i]) ? 18 : 0);
+  const wide = sheetEl.clientWidth - (window.innerWidth >= 820 ? 44 : 0);
+  const starts = chart.bars.flatMap((bar) => bar.segs.filter((g) => g.first));
+  let perRow = 4;
+  for (; perRow > 1; perRow /= 2) {
+    const beat = wide / (perRow * chart.per);
+    const tight = starts.filter((g) => need(g) * NAME_MIN > g.len * beat).length;
+    if (tight <= starts.length * 0.12 && starts.filter((g) => need(g) * 0.8 > g.len * beat).length <= starts.length * 0.3) break;
+  }
+  // A short bar before the first full one shares the first row.
+  const rows = [], pickup = chart.bars.length > 1 && chart.bars[0].count < chart.per ? 1 : 0;
+  for (let b = 0; b < chart.bars.length;) { const n = perRow + (b === 0 ? pickup : 0); rows.push(chart.bars.slice(b, b + n)); b += n; }
+  sheetEl.innerHTML = rows.map((bars) => {
+    const beats = Math.max(perRow * chart.per, bars.reduce((n, b) => n + b.count, 0));
+    const beat = wide / beats, left = beats - bars.reduce((n, b) => n + b.count, 0);
+    const html = bars.map((bar) => `<div class="bar" style="width:${bar.count / beats * 100}%">${bar.segs.map((g, k) => segHtml(g, bar, k === 0 && bar === bars[0], beat, need(g))).join('')}</div>`).join('');
+    return `<li><span class="row-time" aria-hidden="true">${formatTime(chart.beats[bars[0].first])}</span><div class="row">${html}${left ? `<div class="pad" style="width:${left / beats * 100}%"></div>` : ''}</div></li>`;
+  }).join('');
+  sheetEl.style.minHeight = '';
+  shownIndex = -2; shownBeat = -1;
+  updatePosition();
+}
+function segHtml(g, bar, rowStart, beat, need) {
+  const c = song.chords[g.i], fixed = song.fixed.has(c.start);
+  const slashes = [];
+  for (let b = Math.floor(g.at); b < g.at + g.len; b++) {
+    const x = Math.max(0, b - g.at);
+    slashes.push(`<i class="beat${x === 0 && g.first ? ' strum' : ''}" data-b="${bar.first + b}" style="left:${x / g.len * 100}%"></i>`);
+  }
+  // The name where the chord begins, and lighter where a held one opens a row.
+  const size = Math.min(1, g.len * beat / need);
+  const name = g.first || (rowStart && size > 0.7) ? `<span class="c-name"${size < 1 ? ` style="transform:scale(${Math.max(0.5, size).toFixed(2)})"` : ''}>${htmlOf(c)}${asks(c) && g.first ? '<span class="c-ask">?</span>' : ''}</span>` : '';
+  const label = g.first ? ` aria-label="${tf('cardAria', { chord: plainOf(c), time: formatTime(c.start), n: +chordBeats(song.chart, g.i).toFixed(1) }) + (fixed ? `, ${t('cardFixed')}` : '') + (asks(c) ? `, ${t('cardUnsure')}` : '')}"` : ' tabindex="-1" aria-hidden="true"';
+  return `<button type="button" class="seg${g.first ? '' : ' held'}${c.root === null ? ' nc' : ''}${fixed ? ' fixed' : ''}" data-i="${g.i}" data-t="${g.start.toFixed(3)}" style="width:${g.len / bar.count * 100}%"${label}>${name}${slashes.join('')}</button>`;
+}
+// Another theme's letters, turning the phone or resizing the window: the rows
+// are fitted again.
+const redraw = () => { if (song && song.chart && !views.result.hidden) drawChart(); };
+let chartWidth = 0;
+new ResizeObserver(() => {
+  const w = sheetEl.clientWidth;
+  if (w && w !== chartWidth) { chartWidth = w; redraw(); }
+}).observe(sheetEl);
+document.fonts.addEventListener('loadingdone', redraw);
+
+// The options open above the chart, so a change is seen at once.
+function showOptions(on) {
+  $('options-panel').hidden = !on;
+  $('options-btn').setAttribute('aria-expanded', String(on));
+}
+$('options-btn').addEventListener('click', () => showOptions($('options-panel').hidden));
+
+// How the bars are counted.
+document.querySelectorAll('[data-per]').forEach((b) => b.addEventListener('click', () => { song.per = Number(b.dataset.per); renderSheet(); }));
+$('half-btn').addEventListener('click', () => { song.speed /= 2; renderSheet(); });
+$('double-btn').addEventListener('click', () => { song.speed *= 2; renderSheet(); });
+
+// The chord now, the next one and the beat now: lit on the chart, which
+// follows the song while it plays.
+let shownIndex = -2, shownBeat = -1;
 function showNow(time) {
+  const beat = song.chart ? beatAt(song.chart, time) : -1;
+  if (beat !== shownBeat) {
+    shownBeat = beat;
+    sheetEl.querySelectorAll('.beat.on').forEach((b) => b.classList.remove('on'));
+    const on = sheetEl.querySelector(`.beat[data-b="${beat}"]`);
+    if (on) { on.classList.add('on'); if (playing) keepInView(on.closest('li')); }
+  }
   const i = chordAt(song.chords, time);
   if (i === shownIndex) return;
   const prev = shownIndex;
   shownIndex = i;
   const now = song.chords[i], next = song.chords[i + 1];
   $('now-chord').innerHTML = now ? htmlOf(now) : '';
-  $('now-chord').setAttribute('aria-label', now ? plainOf(now) : '');
   $('next-chord').innerHTML = next ? htmlOf(next) : '';
-  $('next-chord').setAttribute('aria-label', next ? plainOf(next) : '');
-  sheetEl.querySelectorAll('.chord-card.now').forEach((b) => b.classList.remove('now'));
-  const card = sheetEl.querySelector(`.chord-card[data-i="${i}"]`);
-  if (card) {
-    card.classList.add('now');
-    card.setAttribute('aria-current', 'true');
-    if (playing) keepInView(card);
-  }
+  sheetEl.querySelectorAll('.seg.now').forEach((b) => { b.classList.remove('now'); b.removeAttribute('aria-current'); });
+  sheetEl.querySelectorAll(`.seg[data-i="${i}"]`).forEach((b) => { b.classList.add('now'); b.setAttribute('aria-current', 'true'); });
   if (playing && settings.sounds && prev !== -2 && now) playChord(now);
 }
-function keepInView(card) {
-  // Only the chord sheet scrolls (on computers it has its own scroll; on phones the page).
-  const box = sheetEl, r = card.getBoundingClientRect();
-  if (box.scrollHeight > box.clientHeight + 1) {
-    const b = box.getBoundingClientRect();
-    if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - b.height / 3;
-  } else if (r.top < 0 || r.bottom > window.innerHeight) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+// The row playing stays in the upper part of the screen, with the next ones under it.
+let rowShown = null;
+function keepInView(row) {
+  if (row === rowShown) return;
+  rowShown = row;
+  const r = row.getBoundingClientRect(), bottom = $('player-box').getBoundingClientRect().top;
+  if (r.top < 8 || r.bottom + r.height > bottom) window.scrollBy({ top: r.top - window.innerHeight * 0.2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 function jumpTo(time) {
@@ -284,12 +368,13 @@ function step(dir) {
 $('prev-btn').addEventListener('click', () => step(-1));
 $('next-btn').addEventListener('click', () => step(1));
 
+// A chord that isn't playing: go there (or to that bar of a held chord). The one playing: fix it.
 sheetEl.addEventListener('click', (e) => {
-  const b = e.target.closest('.chord-card');
+  const b = e.target.closest('.seg');
   if (!b) return;
   const i = Number(b.dataset.i);
-  if (b.classList.contains('now')) { openEdit(i, b); return; }
-  jumpTo(song.chords[i].start + 0.001);
+  if (b.classList.contains('now')) { openEdit(i, sheetEl.querySelector(`.seg[data-i="${i}"]`)); return; }
+  jumpTo(Number(b.dataset.t) + 0.001);
 });
 
 // --- PLAYING ---
@@ -397,7 +482,7 @@ document.addEventListener('visibilitychange', () => {
 // opened (from), so trying a few never joins or loses its neighbours, and one
 // Undo takes the whole window back.
 let editing = -1, draft = null, allTypes = false, from = null, choices = [];
-const remember = () => song.history.push({ chords: song.chords, fixed: new Set(song.fixed) });
+const remember = () => song.history.push({ chords: song.chords, fixed: new Set(song.fixed), anchors: song.anchors });
 const rootNames = () => {
   // The 12 notes spelled as chords in this key would be.
   const out = [];
@@ -494,6 +579,17 @@ $('join-btn').addEventListener('click', () => {
   renderSheet();
   modals.hideAll();
 });
+// The bars are counted again from this chord.
+$('bar-btn').addEventListener('click', () => {
+  if (editing < 0) return;
+  const at = song.chords[editing].start;
+  remember();
+  // The newest one wins over those less than a bar away.
+  const bar = song.chart.per * 60 / song.chart.bpm;
+  song.anchors = [...song.anchors.filter((a) => Math.abs(a - at) > bar * 0.9), at];
+  renderSheet();
+  modals.hideAll();
+});
 // Done on a chord shown as less sure: you heard it, so it loses its question mark.
 $('edit-done').addEventListener('click', () => {
   if (editing >= 0 && asks(song.chords[editing])) {
@@ -505,16 +601,15 @@ $('edit-done').addEventListener('click', () => {
 });
 $('undo-btn').addEventListener('click', () => {
   if (!song || !song.history.length) return;
-  ({ chords: song.chords, fixed: song.fixed } = song.history.pop());
+  ({ chords: song.chords, fixed: song.fixed, anchors: song.anchors } = song.history.pop());
   renderSheet();
 });
 
 $('copy-btn').addEventListener('click', async () => {
   const head = song.key ? `${t('keyLabel')}: ${keyPlain(song.key)}\n` : '';
-  const text = head + sheetText(song.chords, song.key, solfege()).replace(/N\.C\./g, 'N.C.');
-  try { await navigator.clipboard.writeText(prettyLines(text)); $('copy-msg').textContent = t('copied'); } catch { $('copy-msg').textContent = t('copyFailed'); }
+  const text = head + chartText(song.chart, (i) => (song.chords[i].root === null ? 'N.C.' : plainOf(song.chords[i])));
+  try { await navigator.clipboard.writeText(text); $('copy-msg').textContent = t('copied'); } catch { $('copy-msg').textContent = t('copyFailed'); }
 });
-const prettyLines = (text) => text.split('\n').map((line) => line.split('  ').map((w) => (/^\d/.test(w) ? w : prettyChord(w))).join('  ')).join('\n');
 
 // --- GIVING IT A SONG ---
 const fileInput = $('file-input');
@@ -614,11 +709,11 @@ $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.curren
 
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
-themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); save(); saveLook({ theme: settings.theme }); });
+themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
 namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); if (song) showResult(); });
 watchLook((look) => {
-  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); setupCustomSelects(); }
+  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 
@@ -645,7 +740,7 @@ document.addEventListener('keydown', (e) => {
   if (onResult && el !== posSlider && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if ((e.key === 'e' || e.key === 'E') && onResult && !e.repeat) {
     const i = chordAt(song.chords, currentTime());
-    if (i >= 0) { e.preventDefault(); openEdit(i, sheetEl.querySelector(`.chord-card[data-i="${i}"]`)); }
+    if (i >= 0) { e.preventDefault(); openEdit(i, sheetEl.querySelector(`.seg[data-i="${i}"]`)); }
   }
   if ((e.key === 'o' || e.key === 'O') && views.busy.hidden && !e.repeat) { stopPlaying(); fileInput.click(); }
 });

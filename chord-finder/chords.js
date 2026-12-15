@@ -41,8 +41,6 @@
  *     a chord you set is no longer unsure
  *   joinNext(chords, i) -> new list: chord i takes over the next one's time
  *   chordAt(chords, time) -> index or -1
- *   sheetText(chords, key, solfege) -> text to copy: lines of up to 8
- *     chords, each line starting with its time ('0:12  C  G  Am  F')
  *   chordNotes(chord) -> MIDI notes to hear it: bass around C2-B2, the
  *     chord above from C3, or [] for no chord
  */
@@ -394,20 +392,6 @@ export function joinNext(chords, i) {
 export function chordAt(chords, time) {
   for (let i = 0; i < chords.length; i++) if (time >= chords[i].start && time < chords[i].end) return i;
   return chords.length && time >= chords[chords.length - 1].end ? chords.length - 1 : -1;
-}
-
-function clock(seconds) {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-export function sheetText(chords, key = null, solfege = false) {
-  const lines = [];
-  for (let i = 0; i < chords.length; i += 8) {
-    const part = chords.slice(i, i + 8);
-    lines.push(clock(part[0].start) + '  ' + part.map((c) => chordName(c, key, solfege).text).join('  '));
-  }
-  return lines.join('\n');
 }
 
 export function chordNotes(chord) {

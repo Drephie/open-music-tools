@@ -102,65 +102,83 @@
       </section>
     </main>
 
-    <!-- 3. The chords and the player -->
+    <!-- 3. The chart (bars and beats), its options, and the player at the bottom of the screen -->
     <main id="result-view" class="cf has-song" hidden>
-      <section class="panel now-panel">
-        <p id="file-name" class="file-name"></p>
-        <p id="result-notice" class="notice" hidden></p>
-        <p id="simple-note" class="notice" data-i18n="simpleReading" hidden></p>
-        <p id="key-line" class="key-line" hidden><span data-i18n="keyLabel">Key</span>: <strong id="key-name"></strong></p>
-        <div id="now-box" class="now-box">
-          <div class="now-chord-box">
-            <span class="now-label" data-i18n="nowLabel">Now</span>
-            <span id="now-chord" class="now-chord" aria-live="off"></span>
-          </div>
-          <div class="next-chord-box">
-            <span class="now-label" data-i18n="nextLabel">Next</span>
-            <span id="next-chord" class="next-chord"></span>
+      <section class="panel chart-panel">
+        <div class="chart-head">
+          <div class="chart-about">
+            <h2 id="file-name" class="file-name"></h2>
+            <p class="facts"><span id="key-line" hidden><span data-i18n="keyLabel">Key</span>: <strong id="key-name"></strong></span><span id="bpm-line" hidden><strong id="bpm-now"></strong> <span data-i18n="bpmUnit">BPM</span></span></p>
           </div>
         </div>
-        <div id="player-box" class="player-box">
-          <div class="pos-row">
-            <input id="pos-slider" class="range" type="range" min="0" max="100" step="0.1" value="0" data-i18n-aria="positionAria" aria-label="Position in the song">
-            <span id="times" class="times">0:00 / 0:00</span>
-          </div>
-          <div class="big-row">
-            <button id="prev-btn" class="btn big-btn side-btn" data-i18n-aria="prevAria" aria-label="Previous chord">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-            </button>
-            <button id="play-btn" class="btn btn-primary big-btn" aria-pressed="false">
-              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
-              <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
-              <span id="play-label" data-i18n="play">Play</span>
-            </button>
-            <button id="next-btn" class="btn big-btn side-btn" data-i18n-aria="nextAria" aria-label="Next chord">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-            </button>
+        <div class="actions">
+          <button id="options-btn" class="btn" aria-expanded="false" aria-controls="options-panel" data-i18n="options">Options</button>
+          <button id="copy-btn" class="btn" data-i18n="copyChords">Copy chords</button>
+          <button id="again-btn" class="btn" data-i18n="anotherSong">Another song</button>
+        </div>
+        <p id="copy-msg" class="hint copy-msg" role="status"></p>
+        <div id="options-panel" class="options-panel" hidden>
+          <div id="bar-options">
+            <div class="setting-row">
+              <span id="per-label" class="setting-label" data-i18n="beatsInBar">Beats in a bar</span>
+              <div class="pick-row" role="radiogroup" aria-labelledby="per-label">
+                <button type="button" class="choice" role="radio" data-per="3">3</button>
+                <button type="button" class="choice" role="radio" data-per="4">4</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span id="speed-label" class="setting-label" data-i18n="beatSpeed">Beats too fast or too slow?</span>
+              <div class="pick-row" role="group" aria-labelledby="speed-label">
+                <button type="button" id="half-btn" class="choice">½</button>
+                <button type="button" id="double-btn" class="choice">×2</button>
+              </div>
+            </div>
           </div>
           <div class="setting-row">
             <span id="sounds-label" class="setting-label" data-i18n="chordSounds">Play the chords too</span>
             <button id="sounds-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="sounds-label" aria-describedby="sounds-hint"></button>
           </div>
           <p id="sounds-hint" class="hint" data-i18n="chordSoundsHint">A soft piano plays each chord with the song, to check it by ear.</p>
+          <div id="check-row" class="setting-row" hidden>
+            <span id="check-label" class="setting-label" data-i18n="checkUnsure">Show the less sure chords</span>
+            <button id="check-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="check-label" aria-describedby="unsure-note"></button>
+          </div>
+          <p id="unsure-note" class="hint" hidden></p>
         </div>
-        <div class="actions">
-          <button id="copy-btn" class="btn" data-i18n="copyChords">Copy chords</button>
-          <button id="again-btn" class="btn" data-i18n="anotherSong">Another song</button>
+        <p id="result-notice" class="notice" hidden></p>
+        <p id="simple-note" class="notice" data-i18n="simpleReading" hidden></p>
+        <div id="sheet-panel" class="sheet-panel">
+          <div class="hint-row">
+            <p class="hint" data-i18n="sheetHint">Each slash is one beat. Tap a chord to go there, tap it again to fix it.</p>
+            <button id="undo-btn" class="btn small-btn" data-i18n="undo" hidden>Undo</button>
+          </div>
+          <p id="no-beat-note" class="hint" data-i18n="noSteadyBeat" hidden>No steady beat found, so each slash is half a second.</p>
+          <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
         </div>
-        <p id="copy-msg" class="hint copy-msg" role="status"></p>
       </section>
-      <section id="sheet-panel" class="panel sheet-panel">
-        <div class="sheet-head">
-          <h2 class="sheet-title" data-i18n="chordsTitle">Chords</h2>
-          <button id="undo-btn" class="btn small-btn" data-i18n="undo" disabled>Undo</button>
+      <section id="player-box" class="player-bar">
+        <div class="pos-row">
+          <input id="pos-slider" class="range" type="range" min="0" max="100" step="0.1" value="0" data-i18n-aria="positionAria" aria-label="Position in the song">
+          <span id="times" class="times">0:00 / 0:00</span>
         </div>
-        <p class="hint" data-i18n="sheetHint">Tap a chord to go there. Tap it again to fix it.</p>
-        <div id="check-row" class="setting-row" hidden>
-          <span id="check-label" class="setting-label" data-i18n="checkUnsure">Show the less sure chords</span>
-          <button id="check-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="check-label" aria-describedby="unsure-note"></button>
+        <div class="big-row">
+          <p id="now-box" class="now-box">
+            <span class="visually-hidden" data-i18n="nowLabel">Now</span>
+            <span id="now-chord" class="now-chord" aria-live="off"></span>
+            <span class="next-line"><svg class="then" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span class="visually-hidden" data-i18n="nextLabel">Next</span> <span id="next-chord" class="next-chord"></span></span>
+          </p>
+          <button id="prev-btn" class="btn big-btn side-btn" data-i18n-aria="prevAria" aria-label="Previous chord">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="play-btn" class="btn btn-primary big-btn" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+            <span id="play-label" data-i18n="play">Play</span>
+          </button>
+          <button id="next-btn" class="btn big-btn side-btn" data-i18n-aria="nextAria" aria-label="Next chord">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </button>
         </div>
-        <p id="unsure-note" class="hint" hidden></p>
-        <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
       </section>
     </main>
 
@@ -192,6 +210,7 @@
     <div class="edit-actions">
       <button id="hear-btn" class="btn" data-i18n="hearIt">Hear it</button>
       <button id="join-btn" class="btn" data-i18n="joinNext">Join with the next</button>
+      <button id="bar-btn" class="btn" data-i18n="barHere">Start a bar here</button>
       <button id="edit-done" class="btn btn-primary" data-i18n="done">Done</button>
     </div>
   </div>

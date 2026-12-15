@@ -1,7 +1,7 @@
 /* tests/chord-finder-cases.js: checks of chord-finder/chords.js, shared by
  * tests/chord-finder.html and tests/tools/run-chord-finder-test.js (jsc).
- * checkRules(rules, notes) -> [{ section, checked, failed, examples }]
- *   (rules: chords.js; notes: shared/cqt.js)
+ * checkRules(rules, notes, bars) -> [{ section, checked, failed, examples }]
+ *   (rules: chords.js; notes: shared/cqt.js; bars: bars.js)
  * Also exported: makeChroma(chords, { hop, noise }) (made-up notes over time
  * for a list of [seconds, root, type, bass?]) and scoreChords(found, truth).
  */
@@ -71,7 +71,7 @@ export function makeHeard(chords, { hop = 512 / 22050, split = [] } = {}) {
   return { hop, frames, probs };
 }
 
-export function checkRules(R, N) {
+export function checkRules(R, N, B) {
   const rows = [];
   const section = (name, fn) => {
     const row = { section: name, checked: 0, failed: 0, examples: [] };
@@ -193,14 +193,76 @@ export function checkRules(R, N) {
     const e = R.setChord(list, 1, { root: null });
     check(e[1].root === null && e[1].type === null, 'no chord');
     check(R.chordAt(list, 3) === 1 && R.chordAt(list, 0) === 0 && R.chordAt(list, 6) === 2 && R.chordAt([], 1) === -1, 'chordAt');
-    const text = R.sheetText([...list, ...list, ...list].map((x, i) => ({ ...x, start: i * 2, end: i * 2 + 2 })), C);
-    check(text === '0:00  C  G  C  C  G  C  C  G\n0:16  C', 'sheet text ' + JSON.stringify(text));
     check(JSON.stringify(R.chordNotes({ root: 9, type: 'm7', bass: 4 })) === '[40,57,60,64,67]', 'notes to hear Am7/E');
     check(R.chordNotes({ root: null }).length === 0, 'no notes for no chord');
     const doubtful = list.map((x) => ({ ...x, unsure: true, others: [{ root: 2, type: 'maj', bass: null }] }));
     const sure = R.setChord(doubtful, 1, { root: 9, type: 'm9' });
     check(!sure[1].unsure && !sure[1].others && sure[0].unsure && sure[1].type === 'm9' && doubtful[1].unsure, 'a chord you set loses its question mark ' + JSON.stringify(sure[1]));
     check(!R.joinNext(doubtful, 0)[0].unsure, 'so does one you join');
+  });
+
+  section('Bars and beats', (check) => {
+    // Chords from [beats, root] pairs, beats every 0.5 s from t0.
+    const song = (list, { t0 = 0, beat = 0.5, every = beat, off = 0 } = {}) => {
+      let at = t0;
+      const chords = list.map(([n, root], i) => { const c = { start: i ? at + off : 0, end: 0, root, type: root === null ? null : 'maj', bass: null }; at += n * beat; return c; });
+      chords.forEach((c, i) => { c.end = i + 1 < chords.length ? chords[i + 1].start : at; });
+      const beats = []; for (let t = t0; t < at - 0.01; t += every) beats.push(t);
+      return { chords, beats, seconds: at };
+    };
+    const counts = (c) => c.bars.map((b) => b.count).join(' ');
+    const name = (s) => (i) => 'ABCDEFGHIJKL'[s.chords[i].root] ?? 'N.C.';
+    const loop = (n, list) => Array.from({ length: n }, () => list).flat();
+
+    let s = song(loop(4, [[4, 2], [4, 6], [8, 0]])), c = B.layOut(s);
+    check(c.per === 4 && counts(c) === new Array(16).fill(4).join(' ') && c.bpm === 120 && c.steady, `four in a bar: ${c.per}, ${counts(c)}`);
+    check(B.chordBeats(c, 0) === 4 && B.chordBeats(c, 2) === 8, 'each chord as long as it lasts');
+    check(c.bars[3].segs.length === 1 && !c.bars[3].segs[0].first && c.bars[2].segs[0].first, 'a held chord goes on in the next bar');
+    check(B.chartText(c, name(s)).split('\n')[0] === '0:00 | C / / / | G / / / | A / / / | / / / / |', 'text to copy: ' + B.chartText(c, name(s)).split('\n')[0]);
+    check(B.chartText(c, name(s)).split('\n').length === 4, 'four bars a line');
+    check(B.beatAt(c, 0) === 0 && B.beatAt(c, 1.26) === 2 && B.beatAt(c, 999) === 63, 'the beat at a time');
+
+    s = song(loop(5, [[3, 2], [6, 6], [3, 0]])); c = B.layOut(s);
+    check(c.per === 3 && c.bars.every((b) => b.count === 3), `three in a bar: ${c.per}`);
+    c = B.layOut({ ...s, per: 4 });
+    check(c.per === 4, 'the person chooses');
+
+    s = song([[2, 4], ...loop(6, [[4, 2], [4, 6]])]); c = B.layOut(s);
+    check(counts(c) === '2' + ' 4'.repeat(12), `a pick-up bar: ${counts(c)}`);
+    s = song(loop(6, [[4, 2], [4, 6]]), { t0: 0.4 }); c = B.layOut(s);
+    check(counts(c) === new Array(12).fill(4).join(' ') && c.bars[0].segs[0].first, `a moment of silence first is no bar: ${counts(c)}`);
+
+    s = song(loop(6, [[4, 2], [4, 6]]), { off: -0.2 }); c = B.layOut(s);
+    check(c.bars.every((b) => b.count === 4 && b.segs.length === 1), 'a chord a little before the beat belongs to it');
+    s = song([[4, 2], [2, 6], [2, 0], [4, 2], [3.5, 6], [0.5, 4], [4, 2], [4, 6]]); c = B.layOut(s);
+    check(c.bars[1].segs.map((g) => `${g.at}+${g.len}`).join(' ') === '0+2 2+2', 'two chords in a bar');
+    check(c.bars.reduce((n, b) => n + b.segs.filter((g) => g.first).length, 0) === s.chords.length, 'every chord is on the chart');
+
+    // One beat missed by the beat tracker: one short bar, then right again.
+    s = song(loop(8, [[4, 2], [4, 6]])); s.beats = s.beats.map((t, i) => (i > 16 && i < 20 ? null : t)).filter((t) => t !== null);
+    c = B.layOut(s);
+    check(c.bars.length === 16 && c.bars.every((b) => b.count === 4), 'missing beats are filled in');
+    s = song([...loop(4, [[4, 2], [4, 6]]), [3, 0], ...loop(4, [[4, 2], [4, 6]])]); c = B.layOut(s);
+    check(c.bars.filter((b) => b.count !== 4).length === 1 && c.bars[16].segs[0].first, `a skipped beat moves the bars once: ${counts(c)}`);
+
+    s = song(loop(8, [[8, 2], [8, 6]]), { beat: 0.4 }); c = B.layOut(s);
+    check(c.bpm === 75 && c.bars.length === 16, `beats read twice too fast: ${c.bpm}`);
+    c = B.layOut({ ...s, speed: 2 });
+    check(c.bpm === 150 && c.bars.length === 32, `and back with x2: ${c.bpm}`);
+    c = B.layOut({ ...s, speed: 0.5 });
+    check(Math.abs(c.bpm - 37.5) <= 0.5, `and half: ${c.bpm}`);
+
+    s = song(loop(6, [[4, 2], [4, 6]])); c = B.layOut({ ...s, anchors: [s.beats[2]] });
+    check(c.bars[0].count === 2 && c.bars[1].first === 2, `a bar starts where you say: ${counts(c)}`);
+
+    c = B.layOut({ ...s, beats: [] });
+    check(!c.steady && c.bars.length > 0 && c.beats[1] === 0.5, 'no beats: every half second');
+    c = B.layOut({ chords: [{ start: 0, end: 11, root: 2, type: 'maj', bass: null }], beats: [], seconds: 11 });
+    check(c.bars.reduce((n, b) => n + b.count, 0) === 22, 'one chord, no beat');
+    // Many quick chords never run past the end or vanish.
+    const quick = Array.from({ length: 40 }, (_, i) => ({ start: i * 0.11, end: (i + 1) * 0.11, root: i % 12, type: 'maj', bass: null }));
+    c = B.layOut({ chords: quick, beats: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4], seconds: 4.4 });
+    check(c.bars.every((b) => b.segs.every((g) => g.at >= 0 && g.len > 0 && g.at + g.len <= b.count)), 'very quick chords stay inside their bars');
   });
   return rows;
 }
