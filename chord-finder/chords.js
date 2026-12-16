@@ -41,6 +41,8 @@
  *     has the raised 7th)
  *   setChord(chords, i, { root, type, bass }) -> new list (equal neighbours joined);
  *     a chord you set is no longer unsure
+ *   moveStart(chords, i, time) -> chords   chord i begins at time instead; the same
+ *     list when that isn't between its neighbours. roomFor(chords, i) -> [from, to]
  *   joinNext(chords, i) -> new list: chord i takes over the next one's time
  *   chordAt(chords, time) -> index or -1
  *   moveChord(chord, n), moveKey(key, n) -> the same, n half steps up (down: negative)
@@ -391,6 +393,20 @@ export function setChord(chords, i, { root, type, bass = null }) {
   return joinEqual(list);
 }
 
+// Chord i starts at time instead, taking from or giving to the one before it. It
+// never passes its neighbours: the same list comes back when time isn't between them.
+export const roomFor = (chords, i, gap = 0.08) => [i ? chords[i - 1].start + gap : 0, chords[i].end - gap];
+export function moveStart(chords, i, time) {
+  const c = chords[i];
+  if (!c) return chords;
+  const [from, to] = roomFor(chords, i);
+  if (time < from || time > to || Math.abs(time - c.start) < 1e-3) return chords;
+  const out = chords.slice();
+  out[i] = { ...c, start: time };
+  if (i) out[i - 1] = { ...chords[i - 1], end: time };
+  else out.unshift({ start: c.start, end: time, root: null, type: null, bass: null }); // nothing played before it
+  return out;
+}
 export function joinNext(chords, i) {
   const list = chords.map((c) => ({ ...c }));
   if (!list[i] || !list[i + 1]) return list;

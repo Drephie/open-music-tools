@@ -21,6 +21,7 @@
  *     stands; everything else keeps its time, so the chords stay where they are.
  *     Several words share its time, no text takes the word out (and a line with
  *     no words left). word: the last of the new words, null when there are none.
+ *   syllableTimes(word, lang) -> [{ at, time }]   each syllable's first letter and when it is sung
  *   layWords({ lines, chords, seconds, lang }) -> rows, the whole song in order:
  *     { heading } | { chords: [i, ...], start, end }  a stretch nobody sings
  *     | { start, end, words: [{ text, start, end, chords: [{ i, at, held }] }] }
@@ -176,6 +177,10 @@ const NEAR = 0.3;    // a chord further than this from any syllable's start stan
 const SYLLABLE = 0.45; // a syllable rarely lasts longer, but for a word's last
 const QUIET = 4;    // a stretch without words this long gets a row of its own, if chords change in it
 
+export function syllableTimes(word, lang) {
+  const letters = syllables(word.text, lang), each = Math.min(SYLLABLE, (word.end - word.start) / letters.length);
+  return letters.map((at, k) => ({ at, time: word.start + k * each }));
+}
 export function layWords({ lines, chords, seconds, lang }) {
   const rows = [], sung = lines.filter((l) => l.words.length);
   let c = 0, done = 0;
@@ -192,10 +197,7 @@ export function layWords({ lines, chords, seconds, lang }) {
     const row = { start: first, end: next, words: [] };
     const opening = c - 1, cells = line.words.map((w) => ({ text: w.text, start: w.start, end: w.end, chords: [], after: [] }));
     // Where each syllable begins: the word's time shared out, its last one the longest.
-    const starts = cells.flatMap((cell) => {
-      const letters = syllables(cell.text, lang), each = Math.min(SYLLABLE, (cell.end - cell.start) / letters.length);
-      return letters.map((at, k) => ({ cell, at, time: cell.start + k * each }));
-    });
+    const starts = cells.flatMap((cell) => syllableTimes(cell, lang).map((s) => ({ cell, ...s })));
     const before = [], until = Math.min(next, cells[cells.length - 1].end + 1.2);
     const alone = (x) => ({ text: '', start: chords[x].start, end: chords[x].end, chords: [{ i: x, at: 0 }] });
     let taken = -1; // no chord goes back before the one before it

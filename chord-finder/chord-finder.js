@@ -19,13 +19,14 @@ import { projectBlob, isProject, readProject } from '../shared/project-file.js';
 import { decodeFile, toMono, analyse, listen, canListenToTab } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { hearChords, canUseModel } from '../shared/chord-model.js';
-import { canSplit, splitSong, splitIsHere } from '../shared/stems.js';
-import { canHearWords, hearWords } from '../shared/lyrics.js';
-import { CHORD_TYPES, readHeard, readChords, onBeats, chordName, setChord, joinNext, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
+import { canSplit, splitSong, splitIsHere, splitFiles } from '../shared/stems.js';
+import { fetchAhead } from '../shared/model-files.js';
+import { canHearWords, hearWords, wordFiles } from '../shared/lyrics.js';
+import { CHORD_TYPES, readHeard, readChords, onBeats, chordName, setChord, joinNext, moveStart, roomFor, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
 import { createSongPlayer } from './player.js';
 import { layOut, bestBeats, steadyBeats, beatAt, chordBeats, chartText } from './bars.js';
 import { songData, readSong } from './project.js';
-import { linesText, matchText, knownShare, allTimes, setWord, layWords, songText, wordAt } from './words.js';
+import { linesText, matchText, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from './words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from './syllables.js';
 import { createSnake } from './snake.js';
@@ -92,7 +93,8 @@ function show(view) {
 //   view: 'bars' or 'words', words: the lines (words.js), rows: them laid under the chords, writing: their text is open, beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
 //   source: the sound file itself, for the project file; changed: something isn't in a project file yet,
 //   heardWords, heardModel: what the tool found and with which model,
-//   editing: the words are being changed where they stand, history: [{ words, chords, fixed, anchors }], fixed: Set of start times }
+//   chording: the chords are being changed (a tap opens one, over the words they can be dragged),
+//   editing: the words are being changed where they stand, history: [{ words, chords, fixed, anchors, keys }], fixed: Set of start times }
 let song = null, job = 0, stopHearing = null, listener = null, busy = false;
 
 function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
@@ -103,7 +105,7 @@ function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
   $('level-row').hidden = !live;
   $('mic-off').hidden = !live;
   $('busy-bar').parentElement.hidden = false;
-  $('cancel-btn').hidden = false; $('ready-btn').hidden = true;
+  $('cancel-btn').hidden = false; $('ready-btn').hidden = true; $('ready-btn').dataset.on = 'false';
   $('stop-early-btn').hidden = !live;
   $('stop-early-btn').disabled = true;
 }
@@ -140,7 +142,7 @@ async function useBuffer(buffer, name, my, source) {
     const hearing = hearChords(samples, {
       signal: stop.signal,
       // Only worth a word when it really downloads (the browser keeps the files).
-      onDownload: (p) => { if (!arrived && performance.now() - began > 400) { if (!shown && p < 1) { shown = true; title('downloadFirst'); $('busy-tip').textContent = t('loadingWhy'); } if (shown) bar(p); } if (p >= 1) { arrived = true; title('listening'); if (shown && my === job) $('busy-tip').textContent = ''; } },
+      onDownload: (p) => { if (!arrived && performance.now() - began > 400) { if (!shown && p < 1) { shown = true; title('downloadFirst'); $('busy-tip').textContent = t('loadingWhy'); } if (shown) bar(p); } if (p >= 1) { arrived = true; if (my === job) loadAhead(); title('listening'); if (shown && my === job) $('busy-tip').textContent = ''; } },
       onProgress: (p) => { arrived = true; bar(p * 0.97); },
     }).catch((e) => { if (my === job) console.warn('chord models:', e.message); return null; });
     title('listening');
@@ -163,9 +165,27 @@ async function useBuffer(buffer, name, my, source) {
   openSong({ title: name, seconds: buffer.duration, key, keys: [{ time: 0, key }, ...(key ? placeKeyChanges(result.key.changes, key, chords) : [])], shift: 0, view: 'bars', words: [], reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], fixed: new Set() }, buffer, source);
   position = 0; shownIndex = -2;
   busy = false;
-  // In the middle of a game: the chords wait until you've finished.
-  if (snake.running) { songReady(); return; }
+  // In the middle of a game, or with tools still on their way: you choose when.
+  if (!$('game').hidden || (ahead && !result.reason)) { songReady(); return; }
   openResult();
+}
+// While the first song is heard, what the vocals and the words need is fetched
+// too, so nothing is left to wait for later. Without it the chords work just the same.
+let ahead = null; // { p: 0..1, stop }, while it is on its way
+async function loadAhead() {
+  if (ahead || !canSplit() || (navigator.connection && navigator.connection.saveData)) return;
+  const mine = ahead = { p: 0, stop: new AbortController() };
+  try { await fetchAhead([...await splitFiles(), ...wordFiles(wordsModel())], { signal: mine.stop.signal, onDownload: (p) => { mine.p = p; showAhead(); } }); } catch (e) { console.warn('tools for later:', e.message); }
+  if (ahead === mine) ahead = null;
+  showAhead();
+}
+// Only once the chords are there: until then the bar is the chords'.
+function showAhead() {
+  if ($('ready-btn').dataset.on !== 'true') return;
+  $('busy-bar').parentElement.hidden = !ahead;
+  $('busy-tip').textContent = ahead ? t('loadingMore') : '';
+  if (ahead) $('busy-bar').style.width = `${Math.round(ahead.p * 100)}%`;
+  else if ($('game').hidden) openResult();
 }
 // fields: a song just heard, or from a project file.
 function openSong(fields, buffer, source) {
@@ -184,29 +204,42 @@ function openResult() {
 
 // --- SNAKE WHILE YOU WAIT ---
 const snake = createSnake($('game-canvas'), {
-  best: settings.snakeBest,
-  onChange: ({ score, best, over, running }) => {
+  best: settings.snakeBest, area: $('game'),
+  onChange: ({ score, best, over, running, paused }) => {
+    const ready = $('ready-btn').dataset.on === 'true';
+    $('game-box').classList.toggle('still', paused || over);
+    $('game-pause').hidden = !paused;
+    $('game-why').hidden = ready; // the title above says it
+    $('game-see').hidden = !ready;
+    // One "See the chords" at a time: in the game while it waits, else above it.
+    $('ready-btn').hidden = !ready || paused;
     $('game-score').textContent = score; $('game-best').textContent = best;
     $('game-again').hidden = running || !over;
     if (best !== settings.snakeBest) { settings.snakeBest = best; save(); }
   },
 });
 function openGame() {
+  if (!$('game').hidden) return;
   $('game').hidden = false; $('game-btn').hidden = true;
   snake.start();
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); // the arrow keys are the snake's
   $('game').scrollIntoView({ block: 'nearest' });
 }
-function closeGame() { snake.stop(); $('game').hidden = true; $('game-btn').hidden = false; }
+function closeGame() { $('ready-btn').dataset.on = 'false'; snake.stop(); $('game').hidden = true; $('game-btn').hidden = false; }
 function songReady() {
   $('busy-title').textContent = t('chordsReady');
-  $('busy-tip').textContent = ''; $('mic-off').hidden = true;
-  $('busy-bar').parentElement.hidden = true;
-  $('cancel-btn').hidden = true; $('ready-btn').hidden = false;
+  $('mic-off').hidden = true; $('level-row').hidden = true;
+  $('busy-bar').parentElement.classList.remove('waiting');
+  $('cancel-btn').hidden = true; $('ready-btn').hidden = false; $('ready-btn').dataset.on = 'true';
+  // The game stops where it is, so nothing is lost by looking up.
+  if (snake.running) { snake.pause(); $('game-see').focus({ preventScroll: true }); } else $('ready-btn').focus({ preventScroll: true });
+  showAhead();
 }
 $('game-btn').addEventListener('click', openGame);
 $('game-again').addEventListener('click', () => { snake.start(); $('game-again').blur(); });
 $('ready-btn').addEventListener('click', openResult);
+$('game-see').addEventListener('click', openResult);
+$('game-on').addEventListener('click', () => { snake.resume(); $('game-on').blur(); });
 
 async function openFile(file) {
   if (!file) return;
@@ -304,6 +337,7 @@ function cancelBusy() {
   job++;
   busy = false;
   if (listener) { listener.cancel(); listener = null; }
+  if (ahead) { ahead.stop.abort(); ahead = null; }
   if (stopHearing) { stopHearing.abort(); stopHearing = null; }
   closeGame();
   show(song ? 'result' : 'start'); // the song that was open is still there
@@ -397,7 +431,7 @@ async function separate(onStep = () => {}) {
       song.split = true;
       song.vocals = out.vocals; song.band = out.instrumental;
       player.setParts([{ id: 'song', buffer: song.buffer, whole: true }, { id: 'band', buffer: out.instrumental }, { id: 'vocals', buffer: out.vocals, voice: true }]);
-      setPart('vocals', true); setPart('band', true);
+      setPart('vocals', 100); setPart('band', 100);
     }
   } catch (e) { if (e.message !== 'cancelled') { console.error(e); error = e.message === 'download' ? 'splitOffline' : 'splitFailed'; } }
   if (splitting !== stop) return;
@@ -406,16 +440,20 @@ async function separate(onStep = () => {}) {
   const inside = $('split-busy').contains(document.activeElement);
   showSplit();
   if (error) splitNote(t(error)); else if (song.split) splitNote(t('splitReady'));
-  if (inside) (song.split ? $('vocals-btn') : $('split-btn')).focus();
+  if (inside) (song.split ? $('vocals-level') : $('split-btn')).focus();
 }
 $('split-btn').addEventListener('click', () => { separate(); if (splitting) $('split-cancel').focus(); });
 $('split-cancel').addEventListener('click', () => { if (splitting) splitting.abort(); });
-const partButtons = { vocals: $('vocals-btn'), band: $('band-btn') };
-function setPart(id, on) {
-  partButtons[id].setAttribute('aria-pressed', String(on));
-  player.setOn(id, on);
+// How loud each part is, 0 to 100.
+function setPart(id, n) {
+  const el = $(`${id}-level`);
+  el.value = n;
+  el.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${n / 100})`);
+  el.setAttribute('aria-valuetext', `${n}%`);
+  $(`${id}-now`).textContent = n;
+  player.setLevel(id, n / 100);
 }
-for (const [id, b] of Object.entries(partButtons)) b.addEventListener('click', () => setPart(id, b.getAttribute('aria-pressed') !== 'true'));
+for (const id of ['vocals', 'band']) $(`${id}-level`).addEventListener('input', (e) => setPart(id, Number(e.target.value)));
 // The song is let go of: its sound, and a splitting still going on.
 function dropSong() {
   if (splitting) { splitting.abort(); splitting = null; }
@@ -530,10 +568,14 @@ function showView() {
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.view === song.view)));
   oneStop(document.querySelector('.view-row'));
   if (!words || writing) song.editing = false;
+  if (writing || !song.chords.length) song.chording = false;
   sheetEl.hidden = words; $('words-box').hidden = !writing; $('words-wrap').hidden = !words || writing;
   showRough(words && !writing && !song.editing);
-  $('sheet-hint').textContent = words ? (writing ? '' : t(song.editing ? 'wordsEditHint' : 'wordsHint')) : t('sheetHint');
-  $('words-edit').hidden = !words || writing;
+  $('sheet-hint').textContent = writing ? '' : t(song.chording ? (words ? 'chordsEditHint' : 'barsEditHint') : !words ? 'sheetHint' : song.editing ? 'wordsEditHint' : 'wordsHint');
+  $('words-edit').hidden = !words || writing || song.chording;
+  $('chords-edit').hidden = writing || song.editing || !song.chords.length;
+  $('chords-edit').textContent = t(song.chording ? 'doneEditing' : 'editChords');
+  $('chords-edit').setAttribute('aria-pressed', String(!!song.chording));
   $('words-edit').textContent = t(song.editing ? 'doneEditing' : 'editWords');
   $('words-edit').setAttribute('aria-pressed', String(!!song.editing));
   $('words-text').hidden = !song.editing;
@@ -541,7 +583,9 @@ function showView() {
   $('undo-btn').hidden = !song.history.length;
   const row = $('sheet-hint').parentElement;
   row.hidden = writing;
-  row.classList.toggle('editing', !!song.editing);
+  row.classList.toggle('editing', !!(song.editing || song.chording));
+  row.classList.toggle('chording', !!song.chording);
+  wordsEl.classList.toggle('chording', !!song.chording); sheetEl.classList.toggle('chording', !!song.chording);
   wordsEl.classList.toggle('editing', !!song.editing);
   $('words-busy').hidden = !hearingWords;
   wordsInput.readOnly = !!hearingWords;
@@ -667,6 +711,7 @@ wordsEl.addEventListener('click', (e) => {
   }
   if (!b) return;
   if (openWord) closeField();
+  if (song.chording) { if (b.classList.contains('w-chord')) openEdit(Number(b.dataset.i), b); return; }
   if (b.classList.contains('now')) { openEdit(Number(b.dataset.i), b); return; }
   jumpTo(Number(b.dataset.t) + 0.001);
 });
@@ -770,6 +815,123 @@ $('words-edit').addEventListener('click', (e) => {
     const line = wordsEl.querySelector('.w-line.now[data-l]') || wordsEl.querySelector('.w-line[data-l]');
     if (line) openField(song.words[line.dataset.l].words[0]);
   }
+});
+// Changing the chords, in both views: a tap opens one; over the words it can be
+// dragged to another syllable (or moved there with the arrow keys).
+$('chords-edit').addEventListener('click', () => {
+  const line = topLine(), place = () => { const el = song.view === 'words' && wordsEl.querySelector(`[data-l="${line}"]`); return el ? el.getBoundingClientRect().top : 0; };
+  const was = place();
+  song.chording = !song.chording;
+  showView();
+  window.scrollBy({ top: place() - was, behavior: 'auto' });
+});
+// The syllables chord i can stand on, between its neighbours, where they are on the page.
+function dropPlaces(i) {
+  const [from, to] = roomFor(song.chords, i), lang = wordsLang(), places = [];
+  for (const el of wordsEl.querySelectorAll('.w-text')) {
+    const word = song.words[el.closest('[data-l]').dataset.l].words[el.dataset.n];
+    if (word.end < from || word.start > to) continue;
+    const times = syllableTimes(word, lang);
+    // The word's letters, without the chords' names and the hyphens between them.
+    const texts = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (x) => (x.parentElement.closest('.w-at, .w-dash') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    times.forEach(({ at, time }, k) => {
+      if (time < from || time > to) return;
+      const end = times[k + 1] ? times[k + 1].at : word.text.length;
+      let left = at, length = end - at;
+      for (const x of texts) {
+        if (left >= x.length) { left -= x.length; continue; }
+        const r = document.createRange();
+        r.setStart(x, left); r.setEnd(x, Math.min(x.length, left + length));
+        const q = r.getBoundingClientRect();
+        places.push({ time, word: word.text, left: q.left + scrollX, top: q.top + scrollY, width: q.width, height: q.height });
+        break;
+      }
+    });
+  }
+  return places;
+}
+function putChord(i, place) {
+  const c = song.chords[i], now = moveStart(song.chords, i, place.time);
+  if (now === song.chords) return;
+  remember();
+  const next = i ? i : 1; // the first chord leaves a silence before it
+  song.fixed = new Set([...song.fixed].filter((x) => x !== c.start)); song.fixed.add(place.time);
+  song.keys = song.keys.map((k) => (k.time && k.time === c.start ? { ...k, time: place.time } : k));
+  song.chords = now;
+  renderSheet();
+  const el = wordsEl.querySelector(`[data-i="${next}"]:not(.held)`);
+  if (el) el.focus({ preventScroll: true });
+  tell(tf('chordMoved', { chord: plainOf(now[next]), word: place.word }));
+}
+const mark = $('drop-mark');
+let drag = null; // { b, i, id, x, y (on the page), lift, places, to, moved }
+wordsEl.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.w-chord');
+  if (!song.chording || !b || b.classList.contains('held') || e.button || drag) return;
+  drag = { b, i: Number(b.dataset.i), id: e.pointerId, x: e.clientX + scrollX, y: e.clientY + scrollY, at: [e.clientX, e.clientY], lift: e.pointerType === 'touch' ? 16 : 0, to: null, moved: false };
+});
+function dragTo() {
+  const { b, at, x, y, lift } = drag, dx = at[0] + scrollX - x, dy = at[1] + scrollY - y - lift;
+  b.style.transform = `translate(${dx}px, ${dy}px)`;
+  // Where the chord's own foot is, not the finger: you see where it lands.
+  const px = drag.home.left + dx + 4, py = drag.home.bottom + dy + 12;
+  const far = (p) => 3 * Math.abs(p.top + p.height / 2 - py) + Math.max(0, p.left - px, px - p.left - p.width);
+  const to = drag.places.reduce((best, p) => (!best || far(p) < far(best) ? p : best), null);
+  drag.to = to;
+  mark.hidden = !to;
+  if (!to) return;
+  const box = $('words-wrap').getBoundingClientRect();
+  mark.style.left = `${to.left - scrollX - box.left - 2}px`; mark.style.top = `${to.top - scrollY - box.top - 1}px`;
+  mark.style.width = `${to.width + 4}px`; mark.style.height = `${to.height + 2}px`;
+}
+function dragScroll() {
+  if (!drag || !drag.moved) return;
+  const y = drag.at[1], foot = innerHeight - 190, by = y < 90 ? -7 : y > foot ? 7 : 0;
+  if (by) { window.scrollBy({ top: by, behavior: 'instant' }); dragTo(); }
+  drag.timer = setTimeout(dragScroll, 16);
+}
+document.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.at = [e.clientX, e.clientY];
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX + scrollX - drag.x, e.clientY + scrollY - drag.y) < 6) return;
+    if (playing) stopPlaying(); // the page would follow the song, away from the chord
+    const q = drag.b.getBoundingClientRect();
+    drag.moved = true; drag.home = { left: q.left + scrollX, bottom: q.bottom + scrollY }; drag.places = dropPlaces(drag.i);
+    drag.b.classList.add('lifted');
+    dragScroll();
+  }
+  dragTo();
+});
+function endDrag(drop) {
+  if (!drag) return;
+  const { b, i, to, moved, timer } = drag;
+  clearTimeout(timer);
+  drag = null;
+  if (!moved) return;
+  mark.hidden = true;
+  b.style.transform = ''; b.classList.remove('lifted');
+  // The click that follows the drop isn't a tap on a chord.
+  const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', swallow, true), 50);
+  if (drop && to) putChord(i, to);
+}
+document.addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) endDrag(true); });
+document.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) endDrag(false); });
+wordsEl.addEventListener('keydown', (e) => {
+  const b = e.target.closest('.w-chord');
+  if (!song.chording || !b) return;
+  if (e.key === 'Escape' && drag) { endDrag(false); return; }
+  if (b.classList.contains('held') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  e.preventDefault(); e.stopPropagation();
+  const i = Number(b.dataset.i), now = song.chords[i].start, places = dropPlaces(i);
+  // The syllable it stands on now, then the one before or after it.
+  const here = places.reduce((best, p, k) => (best < 0 || Math.abs(p.time - now) < Math.abs(places[best].time - now) ? k : best), -1);
+  const on = here >= 0 && Math.abs(places[here].time - now) < 0.3;
+  const right = e.key === 'ArrowRight', to = on ? places[here + (right ? 1 : -1)] : right ? places.find((p) => p.time > now) : [...places].reverse().find((p) => p.time < now);
+  if (to) putChord(i, to);
 });
 // All of it as plain text: to paste other words, or to move lines. It opens at
 // the line you were on, and closing it brings you back to the same line.
@@ -984,7 +1146,7 @@ sheetEl.addEventListener('click', (e) => {
   const b = e.target.closest('.seg');
   if (!b) return;
   const i = Number(b.dataset.i);
-  if (b.classList.contains('now')) { openEdit(i, sheetEl.querySelector(`.seg[data-i="${i}"]`)); return; }
+  if (b.classList.contains('now') || song.chording) { openEdit(i, sheetEl.querySelector(`.seg[data-i="${i}"]`)); return; }
   jumpTo(Number(b.dataset.t) + 0.001);
 });
 
@@ -1088,7 +1250,7 @@ document.addEventListener('visibilitychange', () => {
 // Undo takes the whole window back.
 let editing = -1, draft = null, allTypes = false, from = null, choices = [], allOpen = true;
 // allOpen: the notes and types are shown; a chord less sure first asks only "is it right?"
-const remember = () => { song.changed = true; song.history.push({ words: song.words, chords: song.chords, fixed: new Set(song.fixed), anchors: song.anchors }); };
+const remember = () => { song.changed = true; song.history.push({ words: song.words, chords: song.chords, fixed: new Set(song.fixed), anchors: song.anchors, keys: song.keys }); };
 const rootNames = () => {
   // The 12 notes spelled as chords in this key would be.
   const out = [];
@@ -1322,7 +1484,7 @@ $('edit-done').addEventListener('click', () => {
 });
 $('undo-btn').addEventListener('click', () => {
   if (!song || !song.history.length) return;
-  ({ words: song.words, chords: song.chords, fixed: song.fixed, anchors: song.anchors } = song.history.pop());
+  ({ words: song.words, chords: song.chords, fixed: song.fixed, anchors: song.anchors, keys: song.keys } = song.history.pop());
   renderSheet();
 });
 
@@ -1509,7 +1671,7 @@ document.addEventListener('keydown', (e) => {
   if (!views.busy.hidden && !$('game').hidden) {
     const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (dir) { e.preventDefault(); snake.turn(dir); return; }
-    if (e.key === ' ' && !snake.running && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); snake.start(); return; }
+    if (e.key === ' ' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); if (!snake.running) snake.start(); else if (snake.paused) snake.resume(); else snake.pause(); return; }
   }
   const onResult = !views.result.hidden && song;
   // A button reached with the keyboard is pressed by Space, and arrows move inside
@@ -1521,7 +1683,7 @@ document.addEventListener('keydown', (e) => {
     if (!e.repeat) toggle();
     return;
   }
-  if (onResult && el !== posSlider && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
+  if (onResult && !(el && el.type === 'range') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if ((e.key === 'e' || e.key === 'E') && onResult && !e.repeat) {
     const i = chordAt(song.chords, currentTime());
     if (i >= 0) { e.preventDefault(); openEdit(i, (song.view === 'words' ? wordsEl : sheetEl).querySelector(`[data-i="${i}"]`)); }

@@ -16,7 +16,7 @@
  *         it was stopped meanwhile.
  *     player.stop(); player.playing
  *     player.time()           where the song is now, as it is heard
- *     player.setOn(id, on)    a part heard or not, at once
+ *     player.setLevel(id, n)  how loud a part is, 0 to 1, at once
  *     await player.setSemitones(n)   the key, up or down; also while it plays
  *     player.clear()          lets the song go
  */
@@ -25,7 +25,8 @@ const LEAD = 0.08, FADE = 0.015;
 export function createSongPlayer() {
   let ctx = null, out = null, limited = null, parts = [], semitones = 0, run = 0;
   let live = null; // while playing: { from, at (context time), delay, moved }
-  const off = new Set();
+  const levels = new Map(); // how loud each part is, 1 when not here
+  const loud = (id) => levels.get(id) ?? 1;
 
   function context() {
     if (!ctx) {
@@ -63,8 +64,8 @@ export function createSongPlayer() {
     return part.shift;
   }
   const params = (part) => ({ active: true, semitones, tonalityHz: 8000, formantCompensation: !!part.voice });
-  const allOn = () => parts.some((p) => p.whole) && !semitones && parts.every((p) => p.whole || !off.has(p.id));
-  const level = (part) => (part.whole ? (allOn() ? 1 : 0) : off.has(part.id) || allOn() ? 0 : 1);
+  const allOn = () => parts.some((p) => p.whole) && !semitones && parts.every((p) => p.whole || loud(p.id) === 1);
+  const level = (part) => (part.whole ? (allOn() ? 1 : 0) : allOn() ? 0 : loud(part.id) ** 2); // squared: half way sounds about half as loud
 
   function silence() {
     for (const part of parts) {
@@ -127,8 +128,8 @@ export function createSongPlayer() {
       if (live) start(at);
       setTimeout(() => old.forEach((p) => { if (p.gain) p.gain.disconnect(); if (p.shift) p.shift.then(({ node }) => node.disconnect(), () => {}); }), 300);
     },
-    setOn(id, on) {
-      if (on) off.delete(id); else off.add(id);
+    setLevel(id, n) {
+      levels.set(id, n);
       for (const part of parts) if (part.source && live) part.gain.gain.setTargetAtTime(level(part), ctx.currentTime, FADE);
     },
     async setSemitones(n) {
@@ -137,6 +138,6 @@ export function createSongPlayer() {
       if (!live || n === was) return;
       if (n && was && live.moved) { for (const part of parts) if (part.shift) part.shift.then(({ node }) => node.schedule(params(part))); } else await again();
     },
-    clear() { this.stop(); this.setParts([]); off.clear(); semitones = 0; },
+    clear() { this.stop(); this.setParts([]); levels.clear(); semitones = 0; },
   };
 }

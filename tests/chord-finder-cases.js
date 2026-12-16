@@ -199,6 +199,11 @@ export function checkRules(R, N, B, S, W, P, Y, T, J) {
     const sure = R.setChord(doubtful, 1, { root: 9, type: 'm9' });
     check(!sure[1].unsure && !sure[1].others && sure[0].unsure && sure[1].type === 'm9' && doubtful[1].unsure, 'a chord you set loses its question mark ' + JSON.stringify(sure[1]));
     check(!R.joinNext(doubtful, 0)[0].unsure, 'so does one you join');
+    const later = R.moveStart(list, 1, 2.6);
+    check(later[1].start === 2.6 && later[0].end === 2.6 && later[1].end === 4 && list[1].start === 2, 'a chord begins later, the one before it lasts longer ' + JSON.stringify(later));
+    check(R.moveStart(list, 1, 1.2)[0].end === 1.2 && R.moveStart(list, 1, 0) === list && R.moveStart(list, 1, 4) === list && R.moveStart(list, 1, 2) === list, 'never past its neighbours');
+    const first = R.moveStart(list, 0, 0.5);
+    check(first.length === 4 && first[0].root === null && first[0].end === 0.5 && first[1].start === 0.5 && first[1].root === 0, 'nothing plays before a first chord moved later ' + JSON.stringify(first.slice(0, 2)));
   });
 
   section('Bars and beats', (check) => {
@@ -295,6 +300,8 @@ export function checkRules(R, N, B, S, W, P, Y, T, J) {
     const ate = S.step(g);
     check(ate && g.score === 1 && g.snake.length === 4 && g.snake[0].join() === '0,0', 'eats and grows');
     check(!g.snake.some((p) => p.join() === g.food.join()), 'food is never on the snake');
+    check(S.blocked(g), 'it sees a wall coming');
+    S.turn(g, 'down'); check(!S.blocked(g), 'and that a turn saves it'); g.turns = [];
     S.step(g);
     check(g.over && !S.step(g) && g.score === 1, 'the wall ends it');
     const full = S.newGame({ cols: 4, rows: 1, random: () => 0.99 });

@@ -107,9 +107,14 @@
         <button id="game-btn" class="btn game-btn" data-i18n="playSnake">Play Snake while you wait</button>
         <div id="game" class="game" hidden>
           <p class="game-score"><span><span data-i18n="gameScore">Notes eaten</span>: <strong id="game-score">0</strong></span><span><span data-i18n="gameBest">Best</span>: <strong id="game-best">0</strong></span></p>
-          <div class="game-box">
+          <div id="game-box" class="game-box">
             <canvas id="game-canvas" class="game-canvas" role="img" data-i18n-aria="gameAria" aria-label="Snake"></canvas>
             <button id="game-again" class="btn btn-primary" data-i18n="gameAgain" hidden>Play again</button>
+            <div id="game-pause" class="game-pause" hidden>
+              <p id="game-why" class="busy-title" data-i18n="gamePaused">Paused</p>
+              <button id="game-see" class="btn btn-primary" data-i18n="seeChords" hidden>See the chords</button>
+              <button id="game-on" class="btn" data-i18n="keepPlaying">Keep playing</button>
+            </div>
           </div>
           <p class="hint" data-i18n="gameHint">Swipe, or use the arrow keys, to turn. Eat the notes.</p>
         </div>
@@ -148,8 +153,8 @@
             <button id="split-cancel" class="btn" data-i18n="cancel">Cancel</button>
           </div>
           <div id="stem-row" class="stem-row" role="group" data-i18n-aria="splitLabel" aria-label="Vocals and instrumental" hidden>
-            <button id="vocals-btn" class="stem" aria-pressed="true"><span data-i18n="vocals">Vocals</span></button>
-            <button id="band-btn" class="stem" aria-pressed="true"><span data-i18n="instrumental">Instrumental</span></button>
+            <label class="stem"><span data-i18n="vocals">Vocals</span><input id="vocals-level" class="range" type="range" min="0" max="100" step="1" value="100"><output id="vocals-now" for="vocals-level" aria-hidden="true">100</output></label>
+            <label class="stem"><span data-i18n="instrumental">Instrumental</span><input id="band-level" class="range" type="range" min="0" max="100" step="1" value="100"><output id="band-now" for="band-level" aria-hidden="true">100</output></label>
           </div>
           <p id="split-note" class="hint" role="status"></p>
         </div>
@@ -194,6 +199,7 @@
             <button id="words-text" class="btn small-btn" data-i18n="wordsAsText" hidden>Edit as text</button>
             <button id="undo-btn" class="btn small-btn" data-i18n="undo" hidden>Undo</button>
             <button id="words-edit" class="btn small-btn" aria-pressed="false" hidden>Edit the words</button>
+            <button id="chords-edit" class="btn small-btn" aria-pressed="false">Edit the chords</button>
           </div>
           <p id="no-beat-note" class="hint" data-i18n="noSteadyBeat" hidden>No steady beat found, so each slash is half a second.</p>
           <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
@@ -225,6 +231,7 @@
             <button id="rough-match" class="btn btn-primary small-btn" data-i18n="matchWords">Match them to the song</button>
           </div>
           <div id="words-wrap" class="words-wrap" hidden>
+            <div id="drop-mark" class="drop-mark" aria-hidden="true" hidden></div>
             <div id="song-words" class="song-words" data-i18n-aria="viewWords" aria-label="Words"></div>
             <input id="word-field" class="word-field" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="next" data-i18n-aria="wordAria" aria-label="This word" hidden>
           </div>

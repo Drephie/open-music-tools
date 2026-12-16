@@ -41,11 +41,17 @@
 .mic-off { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; max-width: 40ch; }
 .yt-how { margin: 0; font-size: 15px; line-height: 1.35; max-width: 46ch; }
 .game-btn { min-height: 48px; }
-.game { width: min(100%, 400px); display: flex; flex-direction: column; gap: var(--space-2); }
+.game { width: min(100%, 400px); display: flex; flex-direction: column; gap: var(--space-2); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.game[hidden] { display: none; }
 .game-score { margin: 0; display: flex; justify-content: space-between; font-size: 14px; font-variant-numeric: tabular-nums; }
 .game-box { position: relative; display: grid; place-items: center; }
 .game-box > * { grid-area: 1 / 1; }
-.game-canvas { display: block; width: 100%; aspect-ratio: 17 / 12; border: 1px solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--color-text) 6%, transparent); touch-action: none; cursor: pointer; }
+.game-canvas { display: block; width: 100%; aspect-ratio: 17 / 12; border: 1px solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--color-text) 6%, transparent); touch-action: none; }
+.game-box.still .game-canvas { opacity: 0.35; }
+.game-pause { z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-3); }
+.game-pause[hidden] { display: none; }
+.game-pause .btn { min-height: 44px; }
+.game-pause .busy-title { margin: 0; }
 
 .name-box { margin: 0; }
 .file-name { width: 100%; box-sizing: border-box; min-height: 34px; padding: 0; border: 0; border-bottom: 1px dashed transparent; background: none; border-radius: 0; font: var(--title-weight) 20px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -112,7 +118,7 @@
 @media (min-width: 820px) {
   .chart-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .chart-panel > :not(.chart-head):not(.actions) { grid-column: 1 / -1; }
-  .actions .btn { flex: none; padding: 4px 18px; white-space: nowrap; }
+  .chart-panel > .actions > .btn { flex: none; padding: 4px 18px; white-space: nowrap; }
   .sheet { --name: 36px; --staff: 45px; gap: 18px; }
   .sheet li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: end; }
   .row-time { line-height: calc(var(--staff) + 1px); font-size: 13px; }
@@ -153,18 +159,17 @@
 .split-btn small { font-size: 12px; font-weight: 400; opacity: 0.8; }
 .mix > .hint { flex: 1 1 100%; }
 .mix > .hint:empty { display: none; }
-.stem-row { display: flex; gap: 6px; flex: 1 1 250px; }
-.stem { flex: 1 1 auto; min-height: 48px; padding: 4px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 30%, transparent); border-radius: var(--radius-control, 10px); background: transparent; color: var(--color-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
-.stem::before { content: ''; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; box-sizing: border-box; }
-.stem[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
-.stem[aria-pressed="true"]::before { background: currentColor; }
-.stem[aria-pressed="false"] span { text-decoration: line-through; opacity: 0.75; }
-.stem:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.stem-row { display: grid; grid-template-columns: max-content minmax(0, 1fr) 2.4em; column-gap: var(--space-3); flex: 1 1 100%; }
+.stem-row[hidden] { display: none; }
+.stem { grid-column: 1 / -1; display: grid; grid-template-columns: 7em minmax(0, 1fr) 2.4em; grid-template-columns: subgrid; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; }
+.stem .range { width: 100%; }
+.stem output { text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
 .split-busy { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 140px; }
 .split-busy .progress { flex: 1; width: auto; }
 .row-key { display: block; font-size: 14px; font-weight: 700; color: var(--color-right); line-height: 20px; }
 @media (min-width: 820px) {
-  .split-btn, .stem-row { flex: 0 0 auto; }
+  .split-btn { flex: 0 0 auto; }
+  .stem-row { flex: 0 1 440px; }
   .split-busy { max-width: 340px; }
   .sheet .row-key { grid-column: 2; }
 }
@@ -207,8 +212,17 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 150px; }
 .editing .w-text::before { content: ''; position: absolute; inset: -2px -3px -9px; }
 .editing .w-text.open { color: transparent; text-decoration-color: transparent; background: none; box-shadow: none; white-space: pre; }
 .hint-row.editing { position: sticky; top: 0; z-index: 3; flex-wrap: wrap; justify-content: flex-end; margin: 0 -6px; padding: 8px 6px; border-radius: 0 0 8px 8px; background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); }
-.hint-row.editing .hint { flex: 1 1 260px; }
+.hint-row.editing .hint { flex: 1 1 180px; }
+/* On a phone, once a chord has been moved, Undo takes the place of how to do it. */
+@media (max-width: 480px) { .hint-row.chording:has(#undo-btn:not([hidden])) .hint { display: none; } }
 .song-words { font-size: 17px; line-height: 1.35; }
+/* Changing the chords: a tap opens one, and over the words it can be dragged. */
+.chording :is(.w-chord, .seg) { cursor: pointer; }
+.chording .w-chord:not(.held) { touch-action: none; cursor: grab; text-decoration: underline dotted var(--color-right) 1px; text-underline-offset: 4px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.chording .w-chord.lifted { z-index: 4; cursor: grabbing; opacity: 1; color: var(--color-text-pinched); background: var(--color-left); box-shadow: 0 0 0 4px var(--color-left); border-radius: 2px; text-decoration: none; }
+.chording .w-text.on { color: inherit; background: none; box-shadow: none; }
+.drop-mark { position: absolute; z-index: 2; pointer-events: none; border-radius: 4px; background: color-mix(in srgb, var(--color-left) 35%, transparent); outline: 2px solid var(--color-left); }
+.drop-mark[hidden] { display: none; }
 .w-heading { margin: var(--space-4) 0 0; font-size: 15px; font-weight: 700; color: var(--color-right); }
 .w-line { margin: 0; padding: 6px 6px 8px; border-radius: 8px; }
 .w-line.now { background: color-mix(in srgb, var(--color-left) 14%, transparent); }
@@ -284,7 +298,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 150px; }
 .edit-actions .btn { flex: 1 1 calc(50% - var(--space-2)); min-height: 48px; padding: 6px 10px; }
 
 /* Soft Pink's .btn text is white for its pink buttons: choices on the panel keep the theme's text. */
-body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:not(.on), .stem:not([aria-pressed="true"])) { color: var(--color-left); }
+body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:not(.on)) { color: var(--color-left); }
 
 @media (max-width: 600px) {
   .cf { gap: var(--space-3); }
