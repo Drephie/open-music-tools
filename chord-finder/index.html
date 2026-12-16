@@ -269,10 +269,20 @@
       <h2 id="edit-title"></h2>
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
+    <div class="compare" role="group" data-i18n-aria="compareLabel" aria-label="Hear the song, then the chord">
+      <button id="compare-btn" class="btn btn-primary compare-play" aria-pressed="false" data-i18n-aria="compareLabel" aria-label="Hear the song, then the chord">
+        <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+        <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+      </button>
+      <button id="compare-song" class="compare-part"><span data-i18n="compareSong">The song</span><small id="compare-voice"></small></button>
+      <button id="compare-chord" class="compare-part"><span id="compare-name"></span><small data-i18n="compareChord">the chord</small></button>
+    </div>
+    <p id="compare-note" class="hint" role="status"></p>
     <div id="unsure-row" class="unsure-row" hidden>
-      <p id="unsure-label" data-i18n="unsureHelp">Less sure: hear each one and choose.</p>
+      <p id="unsure-label" data-i18n="unsureHelp">It could be any of these. Tap one to hear it.</p>
       <div id="other-grid" class="other-grid" role="radiogroup" aria-labelledby="unsure-label"></div>
     </div>
+    <div id="edit-all" class="edit-all">
     <p class="edit-label" id="root-label" data-i18n="rootLabel">Note</p>
     <div id="root-grid" class="choice-grid roots" role="radiogroup" aria-labelledby="root-label"></div>
     <p class="edit-label" id="type-label" data-i18n="typeLabel">Type</p>
@@ -282,9 +292,12 @@
       <div class="custom-select"><select id="bass-select"></select></div>
     </div>
     <div class="edit-actions">
-      <button id="hear-btn" class="btn" data-i18n="hearIt">Hear it</button>
       <button id="join-btn" class="btn" data-i18n="joinNext">Join with the next</button>
       <button id="bar-btn" class="btn" data-i18n="barHere">Start a bar here</button>
+    </div>
+    </div>
+    <div class="edit-actions">
+      <button id="edit-more" class="btn" data-i18n="anotherChord" hidden>Another chord</button>
       <button id="edit-done" class="btn btn-primary" data-i18n="done">Done</button>
     </div>
   </div>

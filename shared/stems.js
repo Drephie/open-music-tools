@@ -4,6 +4,7 @@
  * ./vendor/onnxruntime/). Nothing is uploaded.
  *
  *   canSplit()  false where the browser is too old for it
+ *   await splitIsHere()  true when the model is already on the device: no download
  *   await splitSong(buffer, { onDownload(0..1), onProgress(0..1), signal, engine }) -> { vocals, instrumental, engine }
  *     buffer: the song, an AudioBuffer (shared/analysis.js decodeFile)
  *     vocals, instrumental: AudioBuffers, stereo, the song's length and sample
@@ -31,6 +32,11 @@ const ENGINES = {
   wasm: ['onnxruntime/ort-wasm-simd-threaded.wasm', 14848852],
 };
 export const canSplit = canUseModel;
+let used = false;
+export async function splitIsHere() {
+  if (used || !canSplit()) return used;
+  try { return !!await caches.match(new URL(`./vendor/${MODEL[0]}`, import.meta.url)); } catch { return false; }
+}
 
 // files: [[path in ./vendor/, its size]]. Also used by ./lyrics.js.
 export async function download(files, onDownload, signal) {
@@ -91,6 +97,7 @@ async function split(buffer, { onDownload, onProgress, signal, engine }) {
   try {
     w.postMessage({ setup: { engine, wasm, model } }, [wasm, model]);
     await Promise.race([stopped, isReady]);
+    used = true;
     const rate = buffer.sampleRate, sides = [0, Math.min(1, buffer.numberOfChannels - 1)];
     const change = async (x, from, to) => (from === to ? x : (await ask({ resample: x, from, to }, [x.buffer])).out);
     const song = [];

@@ -19,7 +19,7 @@ import { projectBlob, isProject, readProject } from '../shared/project-file.js';
 import { decodeFile, toMono, analyse, listen, canListenToTab } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { hearChords, canUseModel } from '../shared/chord-model.js';
-import { canSplit, splitSong } from '../shared/stems.js';
+import { canSplit, splitSong, splitIsHere } from '../shared/stems.js';
 import { canHearWords, hearWords } from '../shared/lyrics.js';
 import { CHORD_TYPES, readHeard, readChords, onBeats, chordName, setChord, joinNext, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
 import { createSongPlayer } from './player.js';
@@ -169,7 +169,7 @@ async function useBuffer(buffer, name, my, source) {
 }
 // fields: a song just heard, or from a project file.
 function openSong(fields, buffer, source) {
-  song = { ...fields, buffer, source, split: false, vocals: null, rows: [], writing: false, chart: null, history: [], changed: false };
+  song = { ...fields, buffer, source, split: false, vocals: null, band: null, rows: [], writing: false, chart: null, history: [], changed: false };
   player.setParts([{ id: 'song', buffer }]);
   player.setSemitones(song.shift).catch((e) => console.error(e));
   wordsInput.value = ''; wordsNote('');
@@ -395,7 +395,7 @@ async function separate(onStep = () => {}) {
     });
     if (song === mine) {
       song.split = true;
-      song.vocals = out.vocals;
+      song.vocals = out.vocals; song.band = out.instrumental;
       player.setParts([{ id: 'song', buffer: song.buffer, whole: true }, { id: 'band', buffer: out.instrumental }, { id: 'vocals', buffer: out.vocals, voice: true }]);
       setPart('vocals', true); setPart('band', true);
     }
@@ -1047,14 +1047,14 @@ function loadPiano() {
   if (!rackLoading) rackLoading = createRack().then((r) => { rack = r; rack.setVolume(70); return r; }).catch((e) => { rackLoading = null; throw e; });
   return rackLoading;
 }
-function playChord(chord, length = null) {
+function playChord(chord, length = null, loud = 0.45) {
   if (!rack) { loadPiano().catch(() => {}); return; }
   const notes = chordNotes(moveChord(chord, song.shift));
   if (!notes.length) return;
   const piano = rack.instruments.piano, at = Tone.now() + 0.02;
   piano.releaseAll(at);
   const dur = length || Math.min(2.5, Math.max(0.4, chord.end - chord.start));
-  piano.triggerAttackRelease(notes.map(midiToFreq), dur, at, 0.45);
+  piano.triggerAttackRelease(notes.map(midiToFreq), dur, at, loud);
 }
 function setSounds(on) {
   settings.sounds = on;
@@ -1086,7 +1086,8 @@ document.addEventListener('visibilitychange', () => {
 // Every change in the window starts again from the chords as they were when it
 // opened (from), so trying a few never joins or loses its neighbours, and one
 // Undo takes the whole window back.
-let editing = -1, draft = null, allTypes = false, from = null, choices = [];
+let editing = -1, draft = null, allTypes = false, from = null, choices = [], allOpen = true;
+// allOpen: the notes and types are shown; a chord less sure first asks only "is it right?"
 const remember = () => { song.changed = true; song.history.push({ words: song.words, chords: song.chords, fixed: new Set(song.fixed), anchors: song.anchors }); };
 const rootNames = () => {
   // The 12 notes spelled as chords in this key would be.
@@ -1103,15 +1104,20 @@ function openEdit(i, opener) {
   from = { chords: song.chords, fixed: new Set(song.fixed), i, changed: false };
   choices = asks(c) ? [{ root: c.root, type: c.type, bass: c.bass }, ...(c.others || [])].map((o) => ({ ...o, start: c.start })) : [];
   allTypes = CHORD_TYPES.some((ty) => ty.more && ty.id === c.type);
-  $('edit-title').textContent = tf('editTitle', { time: formatTime(c.start) });
+  allOpen = !choices.length;
+  $('edit-title').textContent = tf(choices.length ? 'askTitle' : 'editTitle', { time: formatTime(c.start) });
   $('join-btn').disabled = i >= song.chords.length - 1;
   stopPlaying(); // to hear the chord by itself; the place in the song stays
   renderEdit();
+  readyCompare();
   modals.open(editModal, opener);
 }
 function renderEdit() {
   const names = rootNames();
   $('unsure-row').hidden = !choices.length;
+  $('edit-all').hidden = !allOpen; $('edit-more').hidden = allOpen;
+  $('edit-done').textContent = t(choices.length ? 'rightChord' : 'done');
+  showCompare();
   $('other-grid').innerHTML = choices.map((c, k) => `<button type="button" class="choice" role="radio" aria-checked="${sameChord(c, draft)}" data-k="${k}" aria-label="${plainOf(c)}">${htmlOf(c)}</button>`).join('');
   $('root-grid').innerHTML = names.map((n, r) => `<button type="button" class="choice" role="radio" aria-checked="${draft.root === r}" data-root="${r}" aria-label="${prettyName(n)}">${accidentalHtml(n)}</button>`).join('');
   const types = CHORD_TYPES.filter((ty) => allTypes || !ty.more);
@@ -1170,15 +1176,122 @@ $('type-grid').addEventListener('click', (e) => {
 $('bass-select').addEventListener('change', () => {
   const v = $('bass-select').value;
   draft.bass = v === '' ? null : Number(v);
-  applyDraft(); hearDraft();
+  applyDraft(); showCompare(); hearDraft();
 });
-async function hearDraft() {
-  if (draft.root === null) return;
-  await startAudio();
-  try { await loadPiano(); } catch { return; }
-  playChord({ ...draft, start: 0, end: 1.5 }, 1.5);
+// A chord just chosen is heard; while the song and the chord take turns, they go on with it.
+const hearDraft = () => { if (draft.root === null) stopCompare(); else compare('chord', comparing && comparing.both); };
+$('edit-more').addEventListener('click', () => { allOpen = true; renderEdit(); $('root-grid').querySelector('[tabindex="0"]').focus(); });
+
+// --- IS IT THIS CHORD? The song's own moment without the voice, then the chord on the piano ---
+const LONGEST = 4, AROUND = 7.9; // seconds heard, and given to the splitter (one piece of its)
+const clip = createSongPlayer();
+let comparing = null; // { both, part: 'song', 'chord' or null between them }
+let clips = new Map(), clipSong = null, clipWork = null; // start of the chord -> { buffer, voice }
+const askedChord = () => from.chords[from.i];
+const clipLength = (c) => Math.max(0.4, Math.min(LONGEST, c.end - c.start, song.seconds - c.start));
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+function cut(buffer, at, seconds) {
+  const rate = buffer.sampleRate, a = Math.max(0, Math.round(at * rate)), n = Math.max(1, Math.min(buffer.length - a, Math.round(seconds * rate)));
+  const out = new AudioBuffer({ numberOfChannels: buffer.numberOfChannels, length: n, sampleRate: rate });
+  for (let ch = 0; ch < out.numberOfChannels; ch++) out.getChannelData(ch).set(buffer.getChannelData(ch).subarray(a, a + n));
+  return out;
 }
-$('hear-btn').addEventListener('click', hearDraft);
+// About as loud as the piano's chord: a finished song is much louder.
+function level(buffer, to = 0.085) {
+  let sum = 0, n = 0;
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) for (const x of buffer.getChannelData(ch)) { sum += x * x; n++; }
+  const by = Math.min(2, to / (Math.sqrt(sum / n) || 1));
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) { const d = buffer.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] *= by; }
+  return buffer;
+}
+// Only these few seconds are split, so it's quick. Where it can't be, the song as it is.
+function songClip(c) {
+  if (clipSong !== song) { clips = new Map(); clipSong = song; }
+  if (clips.has(c.start)) return Promise.resolve(clips.get(c.start));
+  if (clipWork && clipWork.at === c.start) return clipWork.done;
+  dropClip();
+  const mine = song, length = clipLength(c), keep = (buffer, voice) => { const got = { buffer: level(buffer), voice }; if (clips.size > 11) clips.delete(clips.keys().next().value); clips.set(c.start, got); return got; };
+  if (song.band) return Promise.resolve(keep(cut(song.band, c.start, length), false));
+  if (!canSplit()) return Promise.resolve(keep(cut(song.buffer, c.start, length), true));
+  const stop = new AbortController(), began = performance.now();
+  const start = Math.max(0, Math.min(c.start + length / 2 - AROUND / 2, song.seconds - AROUND));
+  const work = clipWork = { at: c.start, stop };
+  compareNote('compareCleaning');
+  work.done = splitSong(cut(song.buffer, start, AROUND), { signal: stop.signal, onDownload: (p) => { if (clipWork === work && p < 1 && performance.now() - began > 400) compareNote('downloadFirst', p); else if (clipWork === work && p >= 1) compareNote('compareCleaning'); } })
+    .then((out) => cut(out.instrumental, c.start - start, length), (e) => { if (e.message === 'cancelled') throw e; console.warn('compare:', e.message); return null; })
+    .then((buffer) => {
+      if (clipWork === work) { clipWork = null; compareNote(buffer ? '' : 'compareVoice'); }
+      const got = song === mine && clipSong === mine && buffer ? keep(buffer, false) : { buffer: level(buffer || cut(mine.buffer, c.start, length)), voice: !buffer };
+      if (editing >= 0 && song === mine) showCompare(got);
+      return got;
+    });
+  work.done.catch(() => {});
+  return work.done;
+}
+function dropClip() { if (clipWork) { clipWork.stop.abort(); clipWork = null; compareNote(''); } }
+function compareNote(key, p = null) { const el = $('compare-note'), text = key ? t(key) + (p ? ` ${Math.round(p * 100)}%` : '') : ''; el.setAttribute('aria-live', p ? 'off' : 'polite'); el.textContent = text; }
+// When the window opens: made ready at once, unless it would start a download nobody asked for.
+async function readyCompare() {
+  const c = askedChord();
+  stopCompare(); dropClip(); compareNote('');
+  loadPiano().catch(() => {});
+  if (song.band) { songClip(c).then(showCompare); return; }
+  const kept = await splitIsHere();
+  if (kept && editing >= 0 && modals.current() === editModal && askedChord() === c) songClip(c).catch(() => {});
+}
+function showCompare(got = song && clipSong === song ? clips.get(askedChord().start) : null) {
+  const part = comparing && comparing.part;
+  $('compare-btn').classList.toggle('playing', !!comparing);
+  $('compare-btn').setAttribute('aria-pressed', String(!!comparing));
+  $('compare-song').classList.toggle('on', part === 'song'); $('compare-chord').classList.toggle('on', part === 'chord');
+  $('compare-voice').textContent = t((got && got.voice) || !canSplit() ? 'compareWith' : 'compareWithout');
+  $('compare-name').innerHTML = draft.root === null ? t('tNone') : htmlOf({ ...draft, start: askedChord().start });
+  $('compare-chord').disabled = draft.root === null;
+}
+function stopCompare() {
+  if (!comparing) return;
+  comparing = null;
+  clip.stop();
+  if (rack) rack.instruments.piano.releaseAll();
+  showCompare();
+}
+// first: 'song' or 'chord'; both: they take turns until stopped.
+async function compare(first, both) {
+  if (comparing) stopCompare();
+  const mine = comparing = { both, part: null }, c = askedChord(), on = () => comparing === mine;
+  clip.wake();
+  const tone = startAudio();
+  showCompare();
+  try {
+    for (let part = first; on(); part = part === 'song' ? 'chord' : 'song') {
+      if (part === 'song') {
+        const got = await songClip(c);
+        if (!on()) return;
+        if (clip.buffer !== got.buffer) { clip.buffer = got.buffer; clip.setParts([{ id: 'clip', buffer: got.buffer, limit: !got.voice }]); }
+        clip.setSemitones(song.shift);
+        mine.part = part; showCompare(got);
+        await clip.play(0);
+        while (on() && clip.time() < got.buffer.duration) await pause(25);
+        if (on()) clip.stop();
+      } else if (draft.root !== null) {
+        await tone; await loadPiano();
+        if (!on()) return;
+        mine.part = part; showCompare();
+        const length = Math.max(1.2, Math.min(2.5, clipLength(c)));
+        playChord({ ...draft, start: 0, end: length }, length, 0.75);
+        await pause(length * 1000);
+      }
+      if (!on()) return;
+      mine.part = null; showCompare();
+      if (!both || draft.root === null) break;
+      await pause(300);
+    }
+  } catch (e) { if (e.message !== 'cancelled') console.error(e); }
+  if (on()) stopCompare();
+}
+$('compare-btn').addEventListener('click', () => { if (comparing) stopCompare(); else compare('song', true); });
+$('compare-song').addEventListener('click', () => compare('song', false));
+$('compare-chord').addEventListener('click', () => compare('chord', false));
 $('join-btn').addEventListener('click', () => {
   if (editing < 0 || editing >= song.chords.length - 1) return;
   remember();
@@ -1348,7 +1461,7 @@ document.addEventListener('drop', (e) => {
 const modals = createModalManager({
   modals: [settingsModal, aboutModal, supportModal, editModal, leaveModal],
   // A changed chord was drawn again: the focus goes to the new one.
-  onHidden: () => setTimeout(() => { if ((document.activeElement === document.body || !document.activeElement.getClientRects().length) && song && !modals.current() && editing >= 0) { const el = (song.view === 'words' ? wordsEl : sheetEl).querySelector(`[data-i="${editing}"]:not(.held)`); if (el) el.focus({ preventScroll: true }); } }),
+  onHidden: (was) => { if (was.includes(editModal)) { stopCompare(); dropClip(); } setTimeout(() => { if ((document.activeElement === document.body || !document.activeElement.getClientRects().length) && song && !modals.current() && editing >= 0) { const el = (song.view === 'words' ? wordsEl : sheetEl).querySelector(`[data-i="${editing}"]:not(.held)`); if (el) el.focus({ preventScroll: true }); } }); },
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);

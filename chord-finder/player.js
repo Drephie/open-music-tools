@@ -4,11 +4,14 @@
  * loaded the first time it is needed; at the song's own key the sound is untouched.
  *
  *   createSongPlayer() -> player
- *     player.setParts([{ id, buffer, voice, whole }])   AudioBuffers of one length;
+ *     player.wake()   call it in the tap when play() comes later (a sound still
+ *         being made), so the browser allows it
+ *     player.setParts([{ id, buffer, voice, whole, limit }])   AudioBuffers of one length;
  *         voice: true keeps a singer's own colour when the key moves. whole:
  *         true is the song itself, heard in place of the others while they are
  *         all on and the key is the song's own. While it plays, the new parts
- *         take over where the old ones were.
+ *         take over where the old ones were. limit: true for a part by itself
+ *         (the music without the voice), which can peak above the song.
  *     await player.play(at)   from at seconds; call it in the tap. False when
  *         it was stopped meanwhile.
  *     player.stop(); player.playing
@@ -78,7 +81,7 @@ export function createSongPlayer() {
     const my = ++run, moved = semitones !== 0;
     for (const part of parts) {
       if (!part.gain) { part.gain = ctx.createGain(); part.gain.gain.value = 0; } else part.gain.disconnect();
-      part.gain.connect(moved || (parts.length > 1 && !part.whole) ? limited : out);
+      part.gain.connect(moved || part.limit || (parts.length > 1 && !part.whole) ? limited : out);
     }
     const heard = moved && parts.length > 1 ? parts.filter((p) => !p.whole) : parts;
     const shifts = moved ? await Promise.all(heard.map(shifter)) : [];
@@ -108,6 +111,7 @@ export function createSongPlayer() {
   return {
     get playing() { return !!live; },
     time,
+    wake() { context(); ctx.resume(); },
     async play(at) {
       context();
       ctx.resume();
