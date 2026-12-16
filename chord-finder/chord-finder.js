@@ -1352,7 +1352,7 @@ function showActions() {
   $('join-btn').parentElement.hidden = others > 0;
   $('early-btn').hidden = $('late-btn').hidden = !from.base;
   $('early-btn').disabled = !nudged(-1); $('late-btn').disabled = !nudged(1);
-  $('every-row').hidden = !others;
+  $('every-btn').hidden = !others;
   if (others) $('every-btn').textContent = tf('everywhere', { n: others + 1, chord: plainOf(from.chords[from.i]) });
   $('skip-btn').hidden = !reviewing;
   if (reviewing) { const left = toReview().filter((k) => song.chords[k].start !== from.chords[from.i].start).length; $('skip-btn').textContent = left ? tf('skipLeft', { n: left }) : t('skip'); }

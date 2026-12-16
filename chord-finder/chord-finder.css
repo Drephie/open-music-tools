@@ -339,6 +339,7 @@ body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:no
   #edit-modal { gap: 6px; padding-top: 12px; padding-bottom: 12px; }
   #edit-modal .edit-label { margin: 2px 0 0; line-height: 1.2; }
   .types .choice { font-size: 13px; letter-spacing: -0.02em; }
+  .edit-all:has(#type-grid .choice:nth-child(12)) .edit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* every type shown: room for them */
   .unsure-row p { font-size: 13px; }
   .unsure-row:has(~ .edit-all:not([hidden])) p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .compare-play, .compare-part { min-height: 50px; }
