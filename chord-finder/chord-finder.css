@@ -182,6 +182,7 @@
 .file-name:focus { outline: none; border-bottom: 2px solid var(--color-right); }
 /* A control reached with Tab never hides behind the player. */
 html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 130px) + 20px); }
+.player-bar :is(button, input) { scroll-margin-bottom: calc(-40px - var(--player, 130px)); } /* always in sight: the page stays where it is */
 .about-blocks { display: flex; flex-direction: column; gap: var(--space-2); }
 .about-blocks h3 { margin: var(--space-2) 0 0; font-size: var(--text-md); font-weight: 700; line-height: 1.3; }
 
@@ -217,6 +218,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .editing .w-text.open { color: transparent; text-decoration-color: transparent; background: none; box-shadow: none; white-space: pre; }
 .hint-row.editing { position: sticky; top: 0; z-index: 3; flex-wrap: wrap; justify-content: flex-end; margin: 0 -6px; padding: 8px 6px; border-radius: 0 0 8px 8px; background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); }
 .hint-row.editing .hint { flex: 1 1 180px; }
+.hint-row.editing .btn { scroll-margin-top: -80px; }
 /* On a phone, once a chord has been moved, Undo takes the place of how to do it. */
 @media (max-width: 480px) { .hint-row:is(.chording, :not(.editing)):has(#undo-btn:not([hidden])) .hint { display: none; } }
 .song-words { font-size: 17px; line-height: 1.35; }
