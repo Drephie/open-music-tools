@@ -19,9 +19,9 @@ import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { hearChords, canUseModel } from '../shared/chord-model.js';
 import { canSplit, splitSong } from '../shared/stems.js';
 import { canHearWords, hearWords, HEAR_SIZE } from '../shared/lyrics.js';
-import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
+import { CHORD_TYPES, readHeard, readChords, onBeats, chordName, setChord, joinNext, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
 import { createSongPlayer } from './player.js';
-import { layOut, beatAt, chordBeats, chartText } from './bars.js';
+import { layOut, steadyBeats, beatAt, chordBeats, chartText } from './bars.js';
 import { linesText, matchText, setWord, layWords, songText, wordAt } from './words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from './syllables.js';
@@ -138,8 +138,11 @@ async function useBuffer(buffer, name, my) {
   if (simple) { title('listening'); result = await analyse(samples, { chords: true, onProgress: bar }); }
   if (my !== job) return;
   dropSong();
-  const key = result.key ? result.key.key : null, beats = result.beat ? result.beat.beats : [];
-  const chords = result.reason ? [] : heard ? readHeard({ heard, beats, seconds: result.seconds })
+  const key = result.key ? result.key.key : null, found = result.beat ? result.beat.beats : [];
+  // The chords as heard help to put the beats on an even pulse; then the chords go on the beats.
+  const rough = heard && !result.reason ? readHeard({ heard, beats: [], seconds: result.seconds }) : [];
+  const beats = steadyBeats(found, result.seconds, rough.slice(1).map((c) => c.start));
+  const chords = result.reason ? [] : heard ? onBeats(rough, beats)
     : result.chroma ? readChords({ chroma: result.chroma, beats, seconds: result.seconds, key }) : [];
   song = { title: name, seconds: buffer.duration, key, keys: [{ time: 0, key }, ...(key ? placeKeyChanges(result.key.changes, key, chords) : [])], shift: 0, split: false, vocals: null, view: 'bars', words: [], rows: [], writing: false, buffer, reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], chart: null, history: [], fixed: new Set() };
   player.setParts([{ id: 'song', buffer }]);

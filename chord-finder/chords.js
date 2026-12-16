@@ -16,6 +16,8 @@
  *     of the five heard instead, the most heard first.
  *     On the trial songs: 96% right (root and major/minor); half of the unsure
  *     ones were wrong there.
+ *   onBeats(chords, beats) -> the chords with each change that is next to a beat
+ *     moved onto it (readHeard does it too when it is given beats)
  *   beatBounds(beats, seconds) -> [t0, t1, ...] the stretches chords are read
  *     in: one per beat (beats under 0.25 s apart are joined in pairs), a
  *     first stretch before the first beat, and every 0.5 s when there are no beats
@@ -321,14 +323,17 @@ export function readHeard({ heard, beats, seconds }, options = {}) {
     if (root !== null && votes < opt.votes) { chord.unsure = true; chord.others = otherChords(probs, c); }
     return chord;
   });
-  // Changes next to a beat go on it.
-  const steady = beats || [];
+  if (out.length) out[out.length - 1].end = seconds;
+  return beats && beats.length ? onBeats(out, beats, opt.beat) : out;
+}
+
+export function onBeats(chords, beats, reach = MODEL_DEFAULTS.beat) {
+  const out = chords.map((c) => ({ ...c }));
   for (let i = 1; i < out.length; i++) {
     let near = null;
-    for (const b of steady) if (near === null || Math.abs(b - out[i].start) < Math.abs(near - out[i].start)) near = b;
-    if (near !== null && Math.abs(near - out[i].start) <= opt.beat && near > out[i - 1].start + 0.1 && near < out[i].end - 0.1) out[i - 1].end = out[i].start = near;
+    for (const b of beats) if (near === null || Math.abs(b - out[i].start) < Math.abs(near - out[i].start)) near = b;
+    if (near !== null && Math.abs(near - out[i].start) <= reach && near > out[i - 1].start + 0.1 && near < out[i].end - 0.1) out[i - 1].end = out[i].start = near;
   }
-  if (out.length) out[out.length - 1].end = seconds;
   return out;
 }
 

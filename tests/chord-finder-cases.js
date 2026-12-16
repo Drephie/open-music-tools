@@ -305,6 +305,27 @@ export function checkRules(R, N, B, S, W, P, Y) {
     tail.snake = [[1, 1], [1, 2], [2, 2], [2, 1]]; tail.dir = 'up'; tail.food = [4, 4]; S.turn(tail, 'right'); S.step(tail);
     check(!tail.over && tail.snake[0].join() === '2,1', 'the tail moves out of the way');
   });
+  if (B) section('Beats on an even pulse', (check) => {
+    const far = (got, want) => Math.max(...want.map((t) => Math.min(...got.map((x) => Math.abs(x - t))))), ms = (x) => `${Math.round(x * 1000)} ms`;
+    const p = 60 / 123, want = Array.from({ length: 400 }, (_, i) => 0.3 + i * p), seconds = 0.1 + 400 * p;
+    // Heard with small errors, and drifting off for the first 60 beats and the last 20.
+    const heard = want.map((t, i) => (i < 60 ? 0.3 + i * p * 1.013 : i > 380 ? t + (i - 380) * 0.06 : t) + (((i * 7919) % 13) - 6) * 0.002).filter((t) => t < seconds);
+    const even = B.steadyBeats(heard, seconds);
+    check(far(even, want) < 0.02 && even.length === want.length, `a song to a click, heard with stumbles: ${even.length} beats, ${ms(far(even, want))} off at most`);
+    const late = B.steadyBeats(heard, seconds, want.filter((_, i) => i % 4 === 2).map((t) => t + p / 2));
+    check(far(late, want.slice(1, -1).map((t) => t + p / 2)) < 0.02, `chords that change between the beats move them by half a beat: ${ms(far(late, want.slice(1, -1).map((t) => t + p / 2)))}`);
+    const some = B.steadyBeats(heard, seconds, want.filter((_, i) => i % 4 === 2).map((t, i) => t + (i % 3 ? 0 : p / 2)));
+    check(far(some, want) < 0.02, 'a few early chords move nothing');
+    // A tempo that breathes between 112 and 122, with a stumble of 8 beats.
+    const free = []; for (let t = 0.2, i = 0; i < 300; i++) { free.push(t); t += 60 / (117 + 5 * Math.sin(i / 40)); }
+    const led = B.steadyBeats(free.map((t, i) => (i > 150 && i < 159 ? t + 0.2 : t)), free[299] + 0.4);
+    check(far(led, free) < 0.09, `a tempo that breathes is followed: ${ms(far(led, free))} off at most`);
+    check(B.steadyBeats([], 60).length === 0 && B.steadyBeats([1, 2, 3], 4).join() === '1,2,3', 'no beats, or a few, stay as they are');
+    const loop = Array.from({ length: 60 }, (_, i) => ({ start: i * 4 * p, end: (i + 1) * 4 * p, root: [0, 9, 5, 7][i % 4], type: 'maj' }));
+    const odd = loop.map((c, i) => (i >= 20 && i < 23 ? { ...c, start: c.start - p } : c)).map((c, i, a) => ({ ...c, end: i + 1 < a.length ? a[i + 1].start : c.end }));
+    const chart = B.layOut({ chords: odd, beats: Array.from({ length: 240 }, (_, i) => i * p), seconds: 240 * p });
+    check(chart.bars.length === 60 && chart.bars.every((b) => b.count === 4), `three early chords cut no bar short: ${chart.bars.map((b) => b.count).join('')}`);
+  });
   if (W) section('Words and chords', (check) => {
     const say = (text, start, each = 0.5) => ({ words: text.split(' ').map((w, i) => ({ text: w, start: start + i * each, end: start + i * each + 0.4 })) });
     const text = (lines) => lines.map((l) => l.words.map((w) => w.text).join(' ')).join(' / ');

@@ -12,6 +12,14 @@
  *     one where the song skips, has fewer). segs, in order, fill the bar:
  *     { i: the chord, at, len: in beats from the bar's start (halves are
  *     possible), start: s, first: true where the chord begins }.
+ *   steadyBeats(beats, seconds, changes) -> beats   the beats on one even grid, when
+ *     the song keeps one (most recorded songs: they are played to a click). The
+ *     beat finder drifts where the music is quiet; the grid doesn't. changes:
+ *     [s], when the chords change as heard, not yet moved onto beats: when they
+ *     nearly all fall halfway between two beats, the beats were heard half a
+ *     beat late, and the grid is moved. A song whose tempo breathes gets a
+ *     pulse that follows its beats without their stumbles; one with no pulse at
+ *     all, its beats as they were heard.
  *   beatAt(chart, time) -> the beat's number at a time
  *   chordBeats(chart, i) -> how many beats chord i lasts
  *   chartText(chart, name) -> text to copy, four bars a line:
@@ -22,8 +30,69 @@
  * through the beats may skip to a new bar, at a cost, so one missed beat
  * doesn't shift the rest of the song.
  */
-const NO_BEAT = 0.5, SKIP = 2, HALF_BAR = 0.6, OFF_BAR = 0.5;
+const NO_BEAT = 0.5, SKIP = 8, HALF_BAR = 0.6, OFF_BAR = 0.5;
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+
+const EVEN = 0.65, NEAR = 0.04; // this share of the beats this near (s) to one grid: the song keeps it
+const PULL = 0.2, PULL_SPEED = 0.02, CATCH = 0.16; // how a free song's beats lead the pulse that follows them
+// The period and start that the most beats agree on: each beat as an angle in the period.
+function agree(times, period) {
+  let c = 0, s = 0;
+  for (const t of times) { const a = 2 * Math.PI * t / period; c += Math.cos(a); s += Math.sin(a); }
+  return { sure: Math.hypot(c, s) / times.length, start: Math.atan2(s, c) / (2 * Math.PI) * period, period };
+}
+function bestGrid(beats) {
+  const usual = middle(beats.slice(1).map((t, i) => t - beats[i])), step = usual * usual / (beats[beats.length - 1] - beats[0]) / 8;
+  let best = { sure: 0, start: 0, period: usual };
+  const search = (from, to, by) => { for (let p = from; p <= to; p += by) { const a = agree(beats, p); if (a.sure > best.sure) best = a; } };
+  search(usual * 0.96, usual * 1.04, step);
+  search(best.period - step, best.period + step, step / 20);
+  return best;
+}
+// A pulse that starts where the beats are steadiest and follows them both ways:
+// small moves lead it, stumbles don't.
+function follow(beats, seconds) {
+  const usual = middle(beats.slice(1).map((t, i) => t - beats[i]));
+  let best = null;
+  for (let i = 0; i + 24 <= beats.length; i += 4) { const g = bestGrid(beats.slice(i, i + 24)); if (!best || g.sure > best.sure) best = { ...g, mid: beats[i + 12] }; }
+  const anchor = best.start + Math.round((best.mid - best.start) / best.period) * best.period;
+  const walk = (way) => {
+    const list = way > 0 ? beats : [...beats].reverse(), out = [];
+    let t = anchor, period = best.period, k = 0;
+    for (;;) {
+      t += way * period;
+      if (t < 0 || t >= seconds) return out;
+      while (k + 1 < list.length && Math.abs(list[k + 1] - t) <= Math.abs(list[k] - t)) k++;
+      const off = list[k] - t;
+      if (Math.abs(off) < CATCH * period) { t += PULL * off; period = Math.max(usual * 0.92, Math.min(usual * 1.08, period + way * PULL_SPEED * off)); }
+      out.push(t);
+    }
+  };
+  return [...walk(-1).reverse(), anchor, ...walk(1)];
+}
+export function steadyBeats(beats, seconds, changes = []) {
+  const n = (beats || []).length;
+  if (n < 32) return beats || [];
+  const { period, start } = bestGrid(beats);
+  const off = (t) => { const x = (t - start) / period; return (x - Math.round(x)) * period; };
+  const near = beats.map(off).filter((x) => Math.abs(x) < NEAR);
+  let out = [];
+  if (near.length >= n * EVEN) {
+    const first = start + middle(near);
+    for (let t = first - Math.floor(first / period) * period; t < seconds; t += period) out.push(t);
+  } else {
+    out = follow(beats, seconds);
+    let k = 0, kept = 0;
+    for (const t of beats) { while (k + 1 < out.length && Math.abs(out[k + 1] - t) <= Math.abs(out[k] - t)) k++; if (Math.abs(out[k] - t) < NEAR * 1.5) kept++; }
+    if (kept < n * 0.6) out = [...beats]; // no pulse of its own: as heard
+  }
+  // Chords nearly all changing between two beats: the beats were heard half a beat off.
+  if (changes.length >= 8) {
+    const c = agree(changes.map((t) => place(out, t)), 1);
+    if (c.sure > 0.4 && Math.abs(c.start) > 0.35) out = out.map((t, i) => (i + 1 < out.length ? (t + out[i + 1]) / 2 : t + (t - out[i - 1]) / 2)).filter((t) => t < seconds);
+  }
+  return out;
+}
 
 // Beats from the song's start to its end: gaps filled, the ends carried on.
 function wholeGrid(beats, seconds) {
