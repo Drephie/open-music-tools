@@ -21,7 +21,7 @@ import { canSplit, splitSong } from '../shared/stems.js';
 import { canHearWords, hearWords, HEAR_SIZE } from '../shared/lyrics.js';
 import { CHORD_TYPES, readHeard, readChords, onBeats, chordName, setChord, joinNext, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
 import { createSongPlayer } from './player.js';
-import { layOut, steadyBeats, beatAt, chordBeats, chartText } from './bars.js';
+import { layOut, bestBeats, steadyBeats, beatAt, chordBeats, chartText } from './bars.js';
 import { linesText, matchText, setWord, layWords, songText, wordAt } from './words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from './syllables.js';
@@ -139,7 +139,7 @@ async function useBuffer(buffer, name, my) {
   if (simple) { title('listening'); result = await analyse(samples, { chords: true, onProgress: bar }); }
   if (my !== job) return;
   dropSong();
-  const key = result.key ? result.key.key : null, found = result.beat ? result.beat.beats : [];
+  const key = result.key ? result.key.key : null, found = bestBeats((heard && heard.beats) || [], result.beat ? result.beat.beats : []);
   // The chords as heard help to put the beats on an even pulse; then the chords go on the beats.
   const rough = heard && !result.reason ? readHeard({ heard, beats: [], seconds: result.seconds }) : [];
   const beats = steadyBeats(found, result.seconds, rough.slice(1).map((c) => c.start));

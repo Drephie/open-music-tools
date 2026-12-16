@@ -71,7 +71,7 @@ export function makeHeard(chords, { hop = 512 / 22050, split = [] } = {}) {
   return { hop, frames, probs };
 }
 
-export function checkRules(R, N, B, S, W, P, Y) {
+export function checkRules(R, N, B, S, W, P, Y, T) {
   const rows = [];
   const section = (name, fn) => {
     const row = { section: name, checked: 0, failed: 0, examples: [] };
@@ -304,6 +304,31 @@ export function checkRules(R, N, B, S, W, P, Y) {
     const tail = S.newGame({ cols: 5, rows: 5, random: () => 0.99 });
     tail.snake = [[1, 1], [1, 2], [2, 2], [2, 1]]; tail.dir = 'up'; tail.food = [4, 4]; S.turn(tail, 'right'); S.step(tail);
     check(!tail.over && tail.snake[0].join() === '2,1', 'the tail moves out of the way');
+  });
+  if (T) section('The beat model: the sound and its answers', (check) => {
+    const x = new Float32Array(22050 * 3);
+    for (let i = 0; i < x.length; i++) x[i] = 0.5 * Math.sin(2 * Math.PI * 1000 * i / 22050);
+    const { frames, data } = T.beatMel(x), at = (f) => [...data.subarray(f * T.BEAT_BANDS, (f + 1) * T.BEAT_BANDS)];
+    const row = at(75), top = row.indexOf(Math.max(...row));
+    check(frames === 151 && data.length === frames * T.BEAT_BANDS, `50 pictures a second (${frames})`);
+    check(top >= 36 && top <= 38, `1000 Hz is in its band (${top})`);
+    check(at(40).every((v, i) => Math.abs(v - row[i]) < 0.02), 'a steady tone looks the same everywhere');
+    for (const n of [200, 1488, 1489, 2000, 14000]) {
+      const said = T.joinBeatPieces(n, T.beatPieces(n).map((start) => ({ start, out: Float32Array.from({ length: T.BEAT_FRAMES }, (_, i) => start + i) })));
+      check(said.every((v, i) => v === i), `${n} frames: every one is answered, in its place`);
+    }
+    const line = new Float32Array(400).fill(-5);
+    for (const f of [10, 35, 60, 61, 85]) line[f] = 3;
+    line[36] = 1; line[34] = 1; line[100] = -0.1;
+    check(T.pickBeats(line).map((b) => b.toFixed(2)).join() === '0.20,0.70,1.21,1.70', `the tops are the beats (${T.pickBeats(line)})`);
+    check(T.pickBeats(new Float32Array(50).fill(-1)).length === 0, 'no beat, none told');
+  });
+  if (B) section('Which beats to believe', (check) => {
+    const every = (gap, n = 100) => Array.from({ length: n }, (_, i) => i * gap);
+    check(B.bestBeats(every(0.5), every(0.51)).length === 100 && B.bestBeats(every(0.5), every(0.51))[1] === 0.5, 'the model, when both agree');
+    check(B.bestBeats(every(0.76), every(0.38))[1] === 0.76, 'the model, when the other one counts double');
+    check(B.bestBeats(every(0.375), every(0.75))[1] === 0.75, 'the other, when the model counts double');
+    check(B.bestBeats([0.1, 0.6], every(0.5))[1] === 0.5 && B.bestBeats(every(0.5), []).length === 100 && B.bestBeats([], []).length === 0, 'one of them heard no beat');
   });
   if (B) section('Beats on an even pulse', (check) => {
     const far = (got, want) => Math.max(...want.map((t) => Math.min(...got.map((x) => Math.abs(x - t))))), ms = (x) => `${Math.round(x * 1000)} ms`;

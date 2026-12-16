@@ -32,6 +32,7 @@
   import * as P from '../chord-finder/pdf.js';
   import * as syllables from '../chord-finder/syllables.js';
   import * as N from '../shared/cqt.js';
+  import * as T from '../shared/beat-rules.js';
   import { analyse } from '../shared/analysis.js';
   import { hearChords, canUseModel } from '../shared/chord-model.js';
   import { checkRules, scoreChords } from './chord-finder-cases.js';
@@ -45,7 +46,7 @@
     rows.appendChild(tr);
     if (row.failed) failed++;
   };
-  checkRules(R, N, B, S, W, P, syllables).forEach(show);
+  checkRules(R, N, B, S, W, P, syllables, T).forEach(show);
 
   const SR = 44100;
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -137,9 +138,18 @@
         shift = i / SR - song.chords[0][0];
       }
       const r = await analyse(audio, { chords: true });
-      window.trial.push({ id: song.id, heard: await hearChords(audio), chroma: r.chroma, beats: r.beat ? r.beat.beats : [], seconds: r.seconds, key: r.key && r.key.key,
+      window.trial.push({ id: song.id, bpm: song.bpm, heard: await hearChords(audio), chroma: r.chroma, beats: r.beat ? r.beat.beats : [], seconds: r.seconds, key: r.key && r.key.key,
         truth: song.chords.map(([a, b, l]) => [a + shift, b + shift, ...truthChord(l)]) });
     }
+    // The tempo the page shows, the whole way: both beat finders, the even pulse, the bars.
+    const tempo = window.trial.map((t) => {
+      const rough = R.readHeard({ heard: t.heard, beats: [], seconds: t.seconds });
+      const beats = B.steadyBeats(B.bestBeats(t.heard.beats, t.beats), t.seconds, rough.slice(1).map((c) => c.start));
+      const chart = B.layOut({ chords: R.onBeats(rough, beats), beats, seconds: t.seconds });
+      return { id: t.id, bpm: chart.bpm, right: Math.abs(chart.bpm / t.bpm - 1) < 0.05, want: t.bpm };
+    });
+    const off = tempo.filter((t) => !t.right);
+    show({ section: 'Trial songs, the tempo', checked: tempo.length, failed: off.length, examples: off.map((t) => `${t.id}: ${t.bpm}, should be ${t.want}`) });
     const m = window.rescore({}, true);
     show({ section: `Trial songs, the chord models: ${Math.round(m.share * 100)}% right, ${Math.round(m.exact * 100)}% with the very same type`, checked: window.trial.length, failed: m.share < 0.92 ? 1 : 0, examples: m.lines });
     const { share, lines } = window.rescore();

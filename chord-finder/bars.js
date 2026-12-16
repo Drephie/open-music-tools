@@ -12,6 +12,10 @@
  *     one where the song skips, has fewer). segs, in order, fill the bar:
  *     { i: the chord, at, len: in beats from the bar's start (halves are
  *     possible), start: s, first: true where the chord begins }.
+ *   bestBeats(model, other) -> beats   which of two beat finders to believe: the beat
+ *     model (shared/chord-model.js), unless it heard nearly none, or exactly twice
+ *     as many as the other (the BPM & Key Finder's): songs are counted at double
+ *     speed by mistake, hardly ever at half. other: [] when it found no steady beat.
  *   steadyBeats(beats, seconds, changes) -> beats   the beats on one even grid, when
  *     the song keeps one (most recorded songs: they are played to a click). The
  *     beat finder drifts where the music is quiet; the grid doesn't. changes:
@@ -32,6 +36,13 @@
  */
 const NO_BEAT = 0.5, SKIP = 8, HALF_BAR = 0.6, OFF_BAR = 0.5;
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+
+export function bestBeats(model, other) {
+  if (model.length < 8) return other;
+  if (other.length < 8) return model;
+  const gap = (list) => middle(list.slice(1).map((t, i) => t - list[i])), times = gap(other) / gap(model);
+  return times > 1.85 && times < 2.15 ? other : model;
+}
 
 const EVEN = 0.65, NEAR = 0.04; // this share of the beats this near (s) to one grid: the song keeps it
 const PULL = 0.2, PULL_SPEED = 0.02, CATCH = 0.16; // how a free song's beats lead the pulse that follows them

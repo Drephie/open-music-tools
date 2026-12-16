@@ -23,7 +23,7 @@
 const CACHE_NAME = 'open-music-tools-v131';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
-const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|sc-former|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
+const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
 const APP_SHELL = [
   './',
   'index.html',
@@ -41,6 +41,7 @@ const APP_SHELL = [
   'shared/analysis.js',
   'shared/analysis-rules.js',
   'shared/analysis-worker.js',
+  'shared/beat-rules.js',
   'shared/chord-model.js',
   'shared/chord-model-worker.js',
   'shared/cqt.js',

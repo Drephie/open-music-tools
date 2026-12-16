@@ -1,15 +1,17 @@
-/* shared/chord-model.js: hears the chords of a song on the device, with
+/* shared/chord-model.js: hears the chords and the beats of a song on the device: the chords with
  * lv-chordia's five small models (Jiang, Chen, Li and Xia, ISMIR 2019; MIT;
- * ./vendor/lv-chordia/) run by ONNX Runtime (MIT; ./vendor/onnxruntime/).
+ * ./vendor/lv-chordia/), the beats with Beat This!'s small model (Foscarin,
+ * Schlüter and Widmer, ISMIR 2024; MIT; ./vendor/beat-this/), run by ONNX Runtime (MIT; ./vendor/onnxruntime/).
  * Nothing is uploaded. Turning the numbers into chords: chord-finder/chords.js.
  *
  *   canUseModel()  false where the browser is too old for it
  *   await hearChords(samples, { onDownload(0..1), onProgress(0..1), signal, workers }) -> heard
  *     samples: mono 44100 Hz (shared/analysis.js toMono)
- *     onDownload: the models and the engine, about 8 MB the first time, then
+ *     onDownload: the models and the engine, about 24 MB (9 packed), the first time, then
  *       kept by the browser (sw.js MODEL_CACHE) and called with 1 at once
  *     signal: an AbortSignal; stops the work (rejects with Error('cancelled'))
- *     heard: { hop (s per frame), frames, probs: [Float32Array(frames * OUTPUTS) per model] }
+ *     heard: { hop (s per frame), frames, probs: [Float32Array(frames * OUTPUTS) per model], beats }
+ *       beats: the beats in seconds (shared/beat-rules.js), [] or a few when there are none
  *     Rejects with Error('download') when the files can't be fetched, and
  *     with the engine's own message when it can't run.
  *   MODELS (5), OUTPUTS: 100 numbers per frame, each group adding up to 1:
@@ -27,11 +29,12 @@
  * the workers are closed at the end.
  */
 import { halve, FRAME_SECONDS, BINS } from './cqt.js';
+import { beatPieces, beatPiece, joinBeatPieces, pickBeats } from './beat-rules.js';
 
 export const MODELS = 5, OUTPUTS = 100;
 const PIECE = 1000, AROUND = 100;
-const FILES = ['onnxruntime/ort-wasm-simd-threaded.wasm', ...Array.from({ length: MODELS }, (_, i) => `lv-chordia/chords-${i + 1}.onnx`)];
-const SIZES = [14848852, 958747, 958747, 958747, 958747, 958747];
+const FILES = ['onnxruntime/ort-wasm-simd-threaded.wasm', ...Array.from({ length: MODELS }, (_, i) => `lv-chordia/chords-${i + 1}.onnx`), 'beat-this/beats.onnx'];
+const SIZES = [14848852, 958747, 958747, 958747, 958747, 958747, 4720195];
 
 export const canUseModel = () => typeof Worker !== 'undefined' && typeof WebAssembly === 'object'
   // SIMD (2021 and later), which the engine needs: a tiny module with one SIMD instruction.
@@ -91,26 +94,38 @@ export async function hearChords(samples, { onDownload, onProgress, signal, work
   try {
     open();
     const notes = halve(samples);
-    const { frames, data } = await ask(pool[0].w, { notes }, [notes.buffer], (p) => tell(p * NOTES));
+    const { frames, data, mel, melFrames } = await ask(pool[0].w, { notes }, [notes.buffer], (p) => tell(p * NOTES));
     const pieces = [];
     for (let a = 0; a < frames;) { let b = Math.min(frames, a + PIECE); if (frames - b < PIECE / 2) b = frames; pieces.push([a, b]); a = b; }
     const probs = Array.from({ length: MODELS }, () => new Float32Array(frames * OUTPUTS));
     const todo = pieces.flatMap((piece) => probs.map((_, model) => ({ piece, model })));
+    // The beats first: with fewer, longer pieces they would hold up the end.
+    const starts = beatPieces(melFrames), beatParts = [], BEAT_WORK = 1.6; // what a frame of them costs, against a chord model's
+    todo.unshift(...starts.map((start) => ({ start, model: MODELS })));
+    const all = frames * MODELS + starts.length * PIECE * BEAT_WORK;
     while (pool.length < Math.min(workers, todo.length)) open();
     let done = 0;
     await Promise.all(pool.map(async ({ w, has }) => {
       for (let job = todo.shift(); job; job = todo.shift()) {
+        const bytes = has.has(job.model) ? undefined : models[job.model];
+        has.add(job.model);
+        if (job.model === MODELS) {
+          const part = beatPiece(mel, melFrames, job.start);
+          beatParts.push({ start: job.start, out: (await ask(w, { beat: { model: MODELS, data: part, bytes } }, [part.buffer])).line });
+          done += PIECE * BEAT_WORK;
+          tell(NOTES + (1 - NOTES) * (done / all));
+          continue;
+        }
         const [a, b] = job.piece, from = Math.max(0, a - AROUND), to = Math.min(frames, b + AROUND);
         const part = data.slice(from * BINS, to * BINS);
-        const run = { model: job.model, data: part, frames: to - from };
-        if (!has.has(job.model)) { run.bytes = models[job.model]; has.add(job.model); }
+        const run = { model: job.model, data: part, frames: to - from, bytes };
         const out = await ask(w, { run }, [part.buffer]);
         probs[job.model].set(out.probs.subarray((a - from) * OUTPUTS, (b - from) * OUTPUTS), a * OUTPUTS);
         done += b - a;
-        tell(NOTES + (1 - NOTES) * (done / (frames * MODELS)));
+        tell(NOTES + (1 - NOTES) * (done / all));
       }
     }));
-    return { hop: FRAME_SECONDS, frames, probs };
+    return { hop: FRAME_SECONDS, frames, probs, beats: pickBeats(joinBeatPieces(melFrames, beatParts)) };
   } finally {
     if (signal) signal.removeEventListener('abort', abort);
     for (const { w } of pool) w.terminate();
