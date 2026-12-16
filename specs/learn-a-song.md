@@ -1,0 +1,102 @@
+# Learn a Song: spec
+
+**Status:** approved by Drephie, 2026-12-16. No code yet.
+Drephie's answers of 2026-12-16 are marked *(Drephie)*. Everything else is *(Claude's pick)*: say what to change.
+
+## What it is for
+
+You give it a song you like; it finds the chords and shows your hands how to play them on a piano, one small step at a time, until you play along with the song. For complete beginners: no theory, no reading music.
+
+## What it does
+
+**1. Give it a song.** One of:
+- **A song file** (MP3, WAV, or anything the browser plays). Its chords, key, beats and bars are found on the device exactly as the Chord Finder does, so both tools always say the same.
+- **A project file from the Chord Finder** (the song with its chords, words and settings, once the Chord Finder can save one). It opens at once, with your fixes and your key, and no new listening.
+- **A YouTube song or a wrong chord:** the page sends you to the Chord Finder: fix it there, save the project, open it here. No second chord editor.
+
+**2. Four steps**, as tabs. They are in order, but nothing is locked.
+1. **Chords:** each different chord of the song once, the most used first ("These 4 chords are 90% of the song"). See it on the keys, hear it, play it.
+2. **Changes:** going from one chord to the next and back, the most common changes first. Keys that stay are marked "stay"; the others show where they move.
+3. **Slowly:** a few bars in a loop (4 to start; 2 or 8), at 60% speed at the same pitch, with a bar of clicks first. Previous and next piece; the speed goes from 40 to 100%.
+4. **With the song:** the whole song, the chord to play now big, the next one beside it with the beats left. The same speed control, at 100% to start.
+
+**3. The keys show the hands.**
+- **Both hands** *(Drephie: the default)*: the right hand plays the chord, the left hand one low note. **Right hand only** is an option.
+- The keys to press are filled: one colour for each hand, and also a shape and a finger number, so colour is never the only sign. The name is on the key (Do, Mi, Sol), spelled for the song's key (Si♭, not La♯), in letters or Do Re Mi.
+- Middle C is marked, with the words "the Do in the middle of your piano", so the place can be found on a real one.
+- **Fingers:** 1 is the thumb, 5 the little finger. Right hand, three notes: 1 3 5, or 1 2 5 for the first inversion; four notes: 1 2 3 5. Left hand: 5. They are a suggestion, and the page says so.
+- Tap a key to hear it; **Hear it** plays the whole chord.
+
+**4. Inversions** (the same notes in another order, so another one is the lowest).
+- **The closest shape is the default** *(Drephie)*: at each change the right hand takes the shape nearest to the one before, so it moves as little as possible. The same chord can then have two or three shapes in one song; the Chords step shows the most used one first, and its others under it ("Also played like this").
+- **With Simple chords on, a chord always looks the same** *(Drephie)*: one shape for each chord, kept for the whole song, so 4 chords are 4 shapes to learn. Those shapes are chosen together so that the hand still moves little.
+- All the shapes the tool picks fit in about an octave and a half around middle C, so the keys on screen stay still.
+- **Change the shape:** Closest (the default), Basic, 1st inversion, 2nd inversion (and 3rd for four notes). Your choice holds for that chord everywhere in the song, until you pick Closest again; the chords around it take the shapes nearest to it.
+- **Chords like Do/Mi** (Do with Mi as the lowest note): the left hand plays the Mi. With the right hand only, the shape with Mi at the bottom is used.
+
+**5. Chords as in the song** *(Drephie: the default)*: Domaj7 shows its four notes. Five-note chords (9, 11, 13) share out: the left hand has the main note, the right hand the other four; with the right hand only, the 5th is left out. **Simple chords** (a switch, off) makes them three notes, always in the same shape: Domaj7 and Do9 become Do, Do/Mi becomes Do.
+
+**6. Moving on: you say it, or you play it** *(Drephie)*.
+- **Got it:** marks the chord or the change as learned and goes to the next one. Always there; works with any piano, also in headphones.
+- **Listen to me** (the microphone, off until you tap it; the Chords and Changes steps, where the song is silent): you play on your real piano, and the keys it hears light up as you play. When the chord is right it says so and moves on by itself; a missing or extra note is pointed at gently ("Almost: the Mi is missing").
+- It checks a chord it already knows you are trying to play; it does not write down unknown notes (that was dropped in the roadmap and stays dropped).
+- **What it can't know, said on the page:** which finger or which octave you used, so the right notes in another order count as right. A note can also be missed, or believed when it wasn't played, because piano notes contain each other. So it never blocks: Got it always works.
+- **It is tried out before it is built in:** piano chords with one note wrong or missing, room noise, then Drephie's real piano. Goal: right chords accepted at least 95% of the time, wrong ones at most 5%. If it misses that, Drephie hears the numbers and decides.
+
+## Not in this version
+
+Guitar, ukulele and other instruments. MIDI keyboards. Listening to you while the song plays (Slowly, With the song). Reading notes on a staff. The words on screen. The song's own rhythm or melody to play (you hold each chord). Moving the song to an easier key here (the Chord Finder's project keeps the key you chose there). Keeping your progress for next time.
+
+## Controls
+
+| Control | Range | Default |
+|---|---|---|
+| Step | Chords, Changes, Slowly, With the song | Chords |
+| Hands | both, right only | both |
+| Simple chords | on / off | off |
+| Shape | Closest, Basic, 1st, 2nd (3rd) inversion | Closest |
+| Listen to me | on / off | off |
+| Piece | 2, 4 or 8 bars, previous / next | 4 bars |
+| Speed | 40 to 100% | 60% Slowly, 100% With the song |
+| Play the chords too (steps 3 and 4) | on / off | on |
+| Names on the keys, note names | show / hide, C D E / Do Re Mi | show, by language |
+| Theme, language, volume | the hub's | the hub's |
+
+## Layout
+
+**Phone, upright, 375 × 667, one screen, no scrolling:** header · the four steps · the chords of this step as a row of small buttons (learned ones ticked) · the chord's name, big, and its shape · the right hand's keys (11 white keys, about 31 px each) · the left hand's keys (one octave, smaller), with the words "two octaves lower" · Hear it and Listen to me · **Got it**, full width. In steps 3 and 4 the bottom rows are the piece, the speed and **Play**. Hands, Simple chords and Play the chords too are in Options.
+**Computer and tablet:** one long keyboard with both hands in their real places; the chords on top, the controls below.
+**Computer keys:** Space hear or play/stop, Enter Got it, ← → previous/next, 1 to 4 the steps, M Listen to me, O open a song.
+
+## Wording (English)
+
+Learn a Song (Impara una canzone, Aprende una canción); Chords; Changes; Slowly; With the song; Hear it; Listen to me; Got it; Right hand; Left hand; Shape; Closest; Basic; 1st inversion; Simple chords; Both hands; Right hand only; "The same notes in another order"; "Almost: the E is missing"; "The fingers are a suggestion".
+
+## Remembered
+
+In this browser: hands, Simple chords, Play the chords too, names, speed, volume. Never the song, its chords, your shapes or what you ticked: a new visit starts fresh.
+
+## Built on
+
+Only after the Chord Finder session's work is committed, and with its tests still passing:
+- **Moved from `chord-finder/` to `shared/`, unchanged:** `chords.js`, `bars.js`, `player.js`. The recipe that joins them (now inside `chord-finder.js`) becomes a shared module, so both tools read a song the same way. The project file's reader is shared too; its format is the Chord Finder session's to define.
+- **`player.js` gains** a speed at the same pitch and a loop (Signalsmith Stretch already does both in the Key & Speed Changer).
+- **New:** the shapes and fingers (pure rules, tested); a small keyboard drawing in `shared/ui/` (the Piano's is part of its page); the chord listener, in a background audio worklet as `pitch.js` does.
+- As they are: `chord-model.js`, `analysis.js`, `theory.js` (`closeVoicings`, `spellOnLetter`), `sound.js`, `offline.js`, `ui/`.
+
+## Privacy and credits
+
+Nothing is uploaded, recorded or kept: the song stays on the device, and the microphone's sound is thrown away as it is heard. No new outside service, sound or model. Credits in About: the Salamander piano (CC BY 3.0) and the Chord Finder's engines.
+
+## How we check it
+
+**Claude:** a test page (also with `jsc`): every chord type on all 12 notes, every shape and both hands; names right for the key; every shape within reach of one hand (an octave) and on the screen's keys; the closest shape really is the closest at every change; Simple chords (three notes, one shape for each chord); slash chords; loops that start and end on the bar; the chord listener on made-up piano chords, wrong notes, noise and silence. Then the Chord Finder's own tests, every theme and en/es/it at 375 × 667, 390 × 664 and computer width, and keyboard only.
+
+**Drephie, by ear and hand, on the phone beside a real piano:**
+1. The keys and fingers shown are comfortable to play, in both hands.
+2. The shapes move little from chord to chord, and sound right with the song.
+3. At 60% the song still sounds clean; the loop comes round without a bump.
+4. The chord lights up exactly when it changes in the song.
+5. Listen to me: right chords accepted quickly, wrong ones not, at your normal distance from the piano.
+6. The balance between the song and "Play the chords too".
+7. The Italian wording, with Do Re Mi.
