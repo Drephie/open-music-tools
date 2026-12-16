@@ -35,6 +35,8 @@
  *   --key-white / --key-white-text, --key-black / --key-black-text,
  *   --key-edge (between white keys), --key-black-edge (a black key's
  *   outline, for themes whose page is black): piano keys (the Piano).
+ *   --key-hand-right / --key-hand-left and their -text: the keys each hand plays
+ *   (shared/ui/keyboard.js, Learn a Song).
  *   --color-good / --color-good-text, --color-bad / --color-bad-text (a right
  *   and a wrong answer: fill and the text on it), --color-star (earned stars
  *   and the like; unearned ones use --color-text-inactive): the Ear Trainer.
@@ -72,6 +74,8 @@
   --key-black-text: #a9b6c3;
   --key-edge: rgba(15, 20, 25, 0.35);
   --key-black-edge: rgba(255, 255, 255, 0.14);
+  --key-hand-right: #8ad4ff; --key-hand-right-text: #08202f;
+  --key-hand-left: #ffc46b; --key-hand-left-text: #2e1a00;
   --color-warn-start: #ffd60a;
   --color-warn-end: #ff3b30;
   --color-patreon: #ff424d;
@@ -142,6 +146,8 @@ body[data-theme="y2k"] {
   --key-black-text: #7fefff;
   --key-edge: rgba(0, 120, 160, 0.45);
   --key-black-edge: rgba(0, 240, 255, 0.55);
+  --key-hand-right: #ff5fb0; --key-hand-right-text: #1a0010;
+  --key-hand-left: #35e3ff; --key-hand-left-text: #00222b;
   --bg-overlay: rgba(10, 10, 26, 0.85);
   --color-left: #00f0ff;
   --color-right: #ff5fb0;
@@ -185,6 +191,8 @@ body[data-theme="pink"] {
   --key-black-text: #f7d7ec;
   --key-edge: #e987cf;
   --key-black-edge: rgba(255, 255, 255, 0.3);
+  --key-hand-right: #c42f97; --key-hand-right-text: #ffffff;
+  --key-hand-left: #5b2a86; --key-hand-left-text: #ffffff;
   --color-warn-start: #e0a100;
   --color-warn-end: #c8102e;
   --bg-overlay: rgba(247, 215, 236, 0.92);
@@ -235,6 +243,8 @@ body[data-theme="bw"] {
   --key-black-text: #ffffff;
   --key-edge: #000000;
   --key-black-edge: #ffffff;
+  --key-hand-right: #000000; --key-hand-right-text: #ffffff;
+  --key-hand-left: #b3b3b3; --key-hand-left-text: #000000;
   --bg-overlay: rgba(0, 0, 0, 0.92);
   --color-warn-start: #9a9a9a;
   --color-warn-end: #ffffff;
@@ -278,6 +288,8 @@ body[data-theme="retro"] {
   --key-black-text: #5dff86;
   --key-edge: #063806;
   --key-black-edge: #1fbf4a;
+  --key-hand-right: #ffb000; --key-hand-right-text: #1a0f00;
+  --key-hand-left: #1fbf4a; --key-hand-left-text: #021002;
   --color-warn-start: #ffb000;
   --color-warn-end: #ff3b30;
   --bg-overlay: rgba(0, 12, 0, 0.9);
@@ -328,6 +340,8 @@ body[data-theme="rouge"] {
   --key-black-text: #f2c6c2;
   --key-edge: rgba(88, 12, 31, 0.45);
   --key-black-edge: rgba(242, 198, 194, 0.3);
+  --key-hand-right: #c52233; --key-hand-right-text: #fff4f1;
+  --key-hand-left: #e8a33d; --key-hand-left-text: #2a0610;
   --color-warn-start: #f5c451;
   --color-warn-end: #ff4d5e;
   --bg-overlay: rgba(42, 6, 16, 0.88);
@@ -372,6 +386,8 @@ body[data-theme="snap"] {
   --key-black-text: #efd28d;
   --key-edge: #d9b56a;
   --key-black-edge: rgba(255, 252, 242, 0.25);
+  --key-hand-right: #ff7700; --key-hand-right-text: #2b1600;
+  --key-hand-left: #00afb5; --key-hand-left-text: #002a2c;
   --color-warn-start: #ff7700;
   --color-warn-end: #a30000;
   --bg-overlay: rgba(239, 210, 141, 0.92);
@@ -419,6 +435,8 @@ body[data-theme="christmas"] {
   --key-black-text: #f2c6a0;
   --key-edge: rgba(60, 30, 14, 0.45);
   --key-black-edge: rgba(242, 198, 160, 0.3);
+  --key-hand-right: #cc382c; --key-hand-right-text: #fff4e6;
+  --key-hand-left: #2f7a41; --key-hand-left-text: #ffffff;
   --color-warn-start: #f5c451;
   --color-warn-end: #ff5a4a;
   --bg-overlay: rgba(29, 18, 11, 0.88);

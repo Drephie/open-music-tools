@@ -23,7 +23,7 @@
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
  * and MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v132';
+const CACHE_NAME = 'open-music-tools-v133';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
@@ -39,6 +39,8 @@ const APP_SHELL = [
   'shared/transport.js',
   'shared/offline.js',
   'shared/pitch.js',
+  'shared/chord-ear.js',
+  'shared/chord-ear-rules.js',
   'shared/media-errors.js',
   'shared/pitch-worklet.js',
   'shared/analysis.js',
@@ -78,6 +80,8 @@ const APP_SHELL = [
   'shared/ui/bug-report.js',
   'shared/ui/hearing.js',
   'shared/ui/accidentals.js',
+  'shared/ui/keyboard.js',
+  'shared/ui/keyboard.css',
   'shared/ui/camera-look.css',
   'shared/fonts/fonts.css',
   'shared/fonts/archivo.woff2',
@@ -152,6 +156,7 @@ const APP_SHELL = [
   'chord-finder/project.js',
   'chord-finder/strings.js',
   'chord-finder/favicon.svg',
+  'learn-a-song/shapes.js',
   'key-speed-changer/',
   'key-speed-changer/index.html',
   'key-speed-changer/key-speed-changer.css',

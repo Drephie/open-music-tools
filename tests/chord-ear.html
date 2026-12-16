@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Piano test: does it hear the chords?</title>
+  <link rel="stylesheet" href="../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../shared/ui/themes.css">
+  <link rel="stylesheet" href="../shared/ui/page.css">
+  <link rel="stylesheet" href="../shared/ui/keyboard.css">
+  <style>
+    main { width: 100%; max-width: 760px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+    h1 { font-size: var(--text-xl); margin: 0; } p { margin: 0; line-height: 1.45; }
+    #say { font-size: var(--text-lg); font-weight: 700; min-height: 2.6em; }
+    .hands { display: grid; gap: 10px; } .hands h2 { font-size: var(--text-sm); margin: 0 0 4px; }
+    #right { --kb-height: 150px; } #left { --kb-height: 100px; max-width: 420px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; } .row .btn { min-height: 44px; padding: 0 16px; }
+    #bar { height: 8px; border-radius: 4px; background: var(--border-panel); overflow: hidden; } #bar i { display: block; height: 100%; width: 0; background: var(--color-right); }
+    pre { white-space: pre-wrap; font-size: 13px; margin: 0; } [hidden] { display: none !important; }
+  </style>
+</head>
+<body data-theme="liquid">
+<main>
+  <h1>Piano test: does it hear the chords?</h1>
+  <p id="say">Put this next to your piano, at your normal distance. It shows 30 sets of keys, some wrong on purpose: play exactly the keys you see, and hold them for 2 seconds.</p>
+  <div class="row">
+    <button id="start" class="btn btn-primary">Start (it asks for the microphone)</button>
+    <button id="again" class="btn" hidden>I made a mistake: again</button>
+    <button id="save" class="btn" hidden>Save the recording for Claude</button>
+  </div>
+  <div id="bar" hidden><i></i></div>
+  <div class="hands" id="hands" hidden>
+    <div><h2>Right hand</h2><div id="right"></div></div>
+    <div><h2>Left hand, two octaves lower</h2><div id="left"></div></div>
+  </div>
+  <pre id="result" role="status"></pre>
+  <p>Nothing is uploaded. The recording stays on this page until you save it or close the page.</p>
+</main>
+<script type="module">
+  import { createKeyboard } from '../shared/ui/keyboard.js';
+  import { startChordEar } from '../shared/chord-ear.js';
+  import { createChordJudge } from '../shared/chord-ear-rules.js';
+  import { CHORD_TYPES, chordName } from '../chord-finder/chords.js';
+  import * as shapes from '../learn-a-song/shapes.js';
+  import { makeCases } from './chord-ear-trial.js';
+
+  const $ = (id) => document.getElementById(id);
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme) document.body.dataset.theme = theme;
+  // 15 right chords and 5 of each way to go wrong, always the same, mixed.
+  const all = makeCases(shapes, CHORD_TYPES, { count: 40, seed: 4242 }), kinds = { right: 15, 'one note off': 5, 'one note missing': 5, 'one note too many': 5 };
+  const picked = Object.entries(kinds).flatMap(([kind, n]) => all.filter((c) => c.kind === kind && c.notes.every((m) => m < 48 || (m >= 53 && m <= 71))).slice(0, n));
+  const steps = picked.map((c, i) => ({ c, at: (i * 17) % picked.length })).sort((a, b) => a.at - b.at).map((x) => x.c);
+  const right = createKeyboard($('right'), { lo: 53, hi: 71, label: 'Right hand', middle: 'middle C' }), left = createKeyboard($('left'), { lo: 36, hi: 47, label: 'Left hand' });
+
+  let ear = null, n = 0, results = [], sound = [], judge = null, from = null, quiet = 1, floor = 0, peak = 0;
+  const marks = [];
+  function ask() {
+    const c = steps[n];
+    $('bar').firstElementChild.style.width = `${(n / steps.length) * 100}%`;
+    $('again').hidden = n === 0;
+    if (!c) return finish();
+    const [root, type] = c.name.split(':'), name = (m) => shapes.noteName(m % 12, { root: Number(root), type }, null, true);
+    $('say').textContent = `${n + 1} of ${steps.length}: let go, then play these keys and hold them.`;
+    const high = c.notes.filter((m) => m >= 48).sort((a, b) => a - b), low = c.notes.filter((m) => m < 48);
+    const finger = high.length < 5 && high.length > 2 ? shapes.fingersFor(high) : high.map(() => '•');
+    right.show(high.map((midi, i) => ({ midi, hand: 'right', finger: finger[i] })), name);
+    left.show(low.map((midi) => ({ midi, hand: 'left', finger: 5 })), name);
+    judge = null; from = null; peak = 0; quiet = Infinity;
+  }
+  function look({ time, level, notes, samples }) {
+    if (!steps[n]) return;
+    if (from === null) {
+      // New sound: clearly louder than the quietest moment since the last chord.
+      quiet = Math.min(quiet, level);
+      if (level > Math.max(0.004, floor * 4) && level > quiet * 1.7) { from = time; judge = createChordJudge(steps[n].want); marks.push({ n, time, kind: steps[n].kind, want: steps[n].want, notes: steps[n].notes }); results[n] = { accepted: null, seen: [] }; $('say').textContent = `${n + 1} of ${steps.length}: hold…`; }
+      return;
+    }
+    const state = judge.next({ time, level, notes }), r = results[n];
+    r.seen.push([+(time - from).toFixed(2), ...Array.from(notes, (v) => +v.toFixed(2))]);
+    if (state.right && r.accepted === null) r.accepted = +(time - from).toFixed(2);
+    if (time - from > 1.9) { n++; ask(); }
+  }
+  function finish() {
+    $('say').textContent = 'Done, thank you! Save the recording, and tell Claude the numbers below.';
+    $('hands').hidden = true; $('save').hidden = false;
+    const lines = Object.keys(kinds).map((kind) => { const list = steps.map((c, i) => [c, results[i]]).filter(([c]) => c.kind === kind); return `${kind}: accepted ${list.filter(([, r]) => r.accepted !== null).length} of ${list.length}`; });
+    const bad = steps.map((c, i) => ({ c, r: results[i], i })).filter(({ c, r }) => (r.accepted !== null) !== (c.kind === 'right')).map(({ c, i }) => `  ${i + 1}: ${c.kind}, ${chordName({ root: Number(c.name.split(':')[0]), type: c.name.split(':')[1], bass: null }, null, true).text} [${c.notes.join(' ')}]`);
+    $('result').textContent = `${lines.join('\n')}\n\nHeard wrong:\n${bad.join('\n') || '  none'}`;
+    if (ear) { ear.stop(); ear = null; }
+  }
+  // The whole sound, kept in this page only: 16 bits, for the file.
+  let recorder = 0, kept = null;
+  function keep() { if (!ear) return; const a = kept ?? ear.time - 0.5, s = ear.recall(a, ear.time); if (!s) return; kept = s.start + s.samples.length / s.sampleRate; sound.push({ start: s.start, data: Int16Array.from(s.samples, (v) => Math.max(-1, Math.min(1, v)) * 32767) }); }
+  $('start').addEventListener('click', async () => {
+    try { ear = await startChordEar({ onLook: look, onEnd: () => { $('say').textContent = 'The microphone stopped. Reload the page to start again.'; }, ...(window.testEar || {}) }); } catch (e) { $('say').textContent = `The microphone didn't start (${e.reason || e.message}).`; return; }
+    $('start').hidden = true; $('bar').hidden = $('hands').hidden = false;
+    recorder = setInterval(keep, 500);
+    ask();
+  });
+  $('again').addEventListener('click', () => { if (n) { n--; results[n] = null; ask(); } });
+  $('save').addEventListener('click', () => {
+    clearInterval(recorder);
+    const info = new TextEncoder().encode(JSON.stringify({ rate: rate0, marks, pieces: sound.map((p) => [p.start, p.data.length]), results })), head = new Uint32Array([info.length]);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([head, info, ...sound.map((p) => p.data)]));
+    a.download = 'piano-test.bin'; a.click();
+  });
+  let rate0 = 0;
+  const watch = setInterval(() => { if (ear) { rate0 = ear.sampleRate; clearInterval(watch); } }, 200);
+  window.piano = { steps, get n() { return n; }, results };
+</script>
+</body>
+</html>

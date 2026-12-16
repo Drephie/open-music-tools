@@ -1,0 +1,44 @@
+/* shared/ui/keyboard.css: the keys drawn by shared/ui/keyboard.js. Its height:
+ * --kb-height on the element (or its parent). */
+.kb {
+  position: relative; width: 100%; height: var(--kb-height, 120px); touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  --w: calc(100% / var(--kb-whites)); container-type: inline-size;
+}
+.kb-key {
+  position: absolute; top: 0; padding: 0 0 8px; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px;
+  font: 700 13px/1 var(--font-main); -webkit-tap-highlight-color: transparent; transition: background-color 0.12s ease-out;
+}
+.kb-key.white {
+  left: calc(var(--w) * var(--at)); width: var(--w); height: 100%; border-radius: 0 0 6px 6px;
+  background: var(--key-white); color: var(--key-white-text); box-shadow: inset 0 0 0 0.5px var(--key-edge);
+}
+.kb-key.black {
+  left: calc(var(--w) * (var(--at) - 0.31)); width: calc(var(--w) * 0.62); height: 60%; z-index: 2; padding-bottom: 5px; gap: 4px; border-radius: 0 0 4px 4px; font-size: 10px;
+  background: var(--key-black); color: var(--key-black-text); box-shadow: 0 0 0 1px var(--key-black-edge);
+}
+.kb-key.middle::after { content: ''; position: absolute; bottom: 2px; left: 50%; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: currentColor; }
+.kb-key.right { background: var(--key-hand-right); color: var(--key-hand-right-text); --ink: var(--key-hand-right-text); --fill: var(--key-hand-right); }
+.kb-key.left { background: var(--key-hand-left); color: var(--key-hand-left-text); --ink: var(--key-hand-left-text); --fill: var(--key-hand-left); }
+.kb-finger { display: none; width: 22px; height: 22px; place-items: center; font: 700 14px/1 var(--font-num, var(--font-main)); background: var(--ink); color: var(--fill); }
+.kb-key.right .kb-finger { display: grid; border-radius: 50%; }
+.kb-key.left .kb-finger { display: grid; border-radius: 4px; }
+.kb-finger:empty { display: none !important; }
+.kb-key.black .kb-finger { width: 18px; height: 18px; font-size: 12px; }
+.kb-name { white-space: nowrap; }
+.kb-name .acc { width: 0.4em; height: 0.64em; vertical-align: 0.3em; margin-left: 0.05em; }
+/* On a phone a black key is too narrow for a name, unless it is one to play. */
+@container (max-width: 480px) { .kb-key.black:not(.right, .left) .kb-name { display: none; } }
+/* Heard by the microphone: a thick frame. Missing: a dashed one. */
+.kb-key.heard { box-shadow: inset 0 0 0 3px var(--ink); }
+.kb-key.missing { outline: 3px dashed var(--ink); outline-offset: -5px; }
+.kb-key.flash { animation: kb-flash 0.45s ease-out; }
+@keyframes kb-flash { 0%, 40% { filter: brightness(0.82); } }
+.kb-key.black.flash { animation-name: kb-flash-black; }
+@keyframes kb-flash-black { 0%, 40% { filter: brightness(1.5); } }
+.kb-key:focus-visible { z-index: 3; outline: 3px solid var(--color-right); outline-offset: -3px; }
+/* Monochrome: the right hand is solid ink, the left hand grey; a lit black key turns white. */
+body[data-theme="bw"] .kb-key { border-radius: 0; }
+body[data-theme="bw"] .kb-key.black.right { --ink: #000; --fill: #fff; background: #fff; color: #000; }
+body[data-theme="bw"] .kb-key.white:focus-visible { outline-color: #777; }
+@media (prefers-reduced-motion: reduce) { .kb-key, .kb-key.flash { transition: none; animation-duration: 0.01s; } }

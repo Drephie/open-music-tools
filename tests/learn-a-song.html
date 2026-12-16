@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn a Song tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Learn a Song tests</h1>
+  <p id="summary">Running…</p>
+  <table><thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+  <p>The hand shapes against known answers, then the chord listener (<code>shared/chord-ear-rules.js</code>) on chords mixed here from the Salamander piano's real notes: right ones and wrong ones, through a room and a small microphone. The goal (spec): at least 95% of right chords accepted, at most 5% of wrong ones; a missing 5th is counted apart. Forgotten notes don't reach it yet (the numbers are in <code>shared/chord-ear-rules.js</code>); the limits here only show a change for the worse. <code>?count=200</code> tries more chords.</p>
+
+<script type="module">
+  import * as shapes from '../learn-a-song/shapes.js';
+  import * as rules from '../shared/chord-ear-rules.js';
+  import { CHORD_TYPES } from '../chord-finder/chords.js';
+  import { checkShapes } from './learn-a-song-cases.js';
+  import * as trial from './chord-ear-trial.js';
+
+  let failed = 0, total = 0;
+  function show(row) {
+    total++; if (row.failed) failed++;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td></td><td>${row.checked}</td><td class="${row.failed ? 'fail' : 'pass'}">${row.failed ? `FAIL (${row.failed})` : 'pass'}</td>`;
+    tr.children[0].textContent = row.section;
+    if (row.examples.length) { const pre = document.createElement('pre'); pre.textContent = row.examples.join('\n'); tr.children[0].appendChild(pre); }
+    document.getElementById('rows').appendChild(tr);
+  }
+  const rest = () => new Promise((done) => setTimeout(done));
+  async function loadPiano(rate) {
+    const ctx = new OfflineAudioContext(1, 1, rate), files = [];
+    for (let midi = 36; midi <= 84; midi += 3) {
+      const name = `${['C', '', '', 'Ds', '', '', 'Fs', '', '', 'A'][midi % 12]}${Math.floor(midi / 12) - 1}`;
+      files.push((async () => {
+        const res = await fetch(`https://tonejs.github.io/audio/salamander/${name}.mp3`), data = (await ctx.decodeAudioData(await res.arrayBuffer())).getChannelData(0);
+        let from = 0; // the silence before the hammer
+        while (from < data.length && Math.abs(data[from]) < 0.004) from++;
+        return { midi, data: data.slice(Math.max(0, from - 200)) };
+      })());
+    }
+    return trial.samplePiano(await Promise.all(files));
+  }
+  window.trialTools = { shapes, rules, trial, CHORD_TYPES, loadPiano };
+
+  async function run() {
+    for (const row of checkShapes(shapes, CHORD_TYPES)) show(row);
+    const params = new URLSearchParams(location.search), count = Number(params.get('count')) || 12;
+    if (params.has('shapes')) return;
+    const rate = 44100, piano = await loadPiano(rate);
+    for (const row of trial.checkQuiet(rules, rate)) show(row);
+    await rest();
+    for (const row of trial.checkEar({ rules, piano, rate, shapes, chordTypes: CHORD_TYPES, count })) show(row);
+  }
+  run().then(() => { const s = document.getElementById('summary'); s.textContent = failed ? `FAIL: ${failed} of ${total} checks failed` : `PASS: all ${total} checks passed`; s.className = failed ? 'fail' : 'pass'; },
+    (e) => { document.getElementById('summary').textContent = `ERROR: ${e.message}`; });
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Learn a Song: spec
 
-**Status:** approved by Drephie, 2026-12-16. No code yet.
+**Status:** approved by Drephie, 2026-12-16. Being built: the shapes and fingers (`learn-a-song/shapes.js`), the keyboard drawing (`shared/ui/keyboard.js`) and the chord listener (`shared/chord-ear.js`) are done; there is no page yet.
 Drephie's answers of 2026-12-16 are marked *(Drephie)*. Everything else is *(Claude's pick)*: say what to change.
 
 ## What it is for
@@ -24,7 +24,7 @@ You give it a song you like; it finds the chords and shows your hands how to pla
 - **Both hands** *(Drephie: the default)*: the right hand plays the chord, the left hand one low note. **Right hand only** is an option.
 - The keys to press are filled: one colour for each hand, and also a shape and a finger number, so colour is never the only sign. The name is on the key (Do, Mi, Sol), spelled for the song's key (Si♭, not La♯), in letters or Do Re Mi.
 - Middle C is marked, with the words "the Do in the middle of your piano", so the place can be found on a real one.
-- **Fingers:** 1 is the thumb, 5 the little finger. Right hand, three notes: 1 3 5, or 1 2 5 for the first inversion; four notes: 1 2 3 5. Left hand: 5. They are a suggestion, and the page says so.
+- **Fingers:** 1 is the thumb, 5 the little finger. Right hand, three notes: 1 3 5, or 1 2 5 for the first inversion; four notes: 1 2 3 5, or 1 2 4 5 when the top two are neighbours; sus4: 1 4 5. Left hand: 5. They are a suggestion, and the page says so.
 - Tap a key to hear it; **Hear it** plays the whole chord.
 
 **4. Inversions** (the same notes in another order, so another one is the lowest).
@@ -41,7 +41,7 @@ You give it a song you like; it finds the chords and shows your hands how to pla
 - **Listen to me** (the microphone, off until you tap it; the Chords and Changes steps, where the song is silent): you play on your real piano, and the keys it hears light up as you play. When the chord is right it says so and moves on by itself; a missing or extra note is pointed at gently ("Almost: the Mi is missing").
 - It checks a chord it already knows you are trying to play; it does not write down unknown notes (that was dropped in the roadmap and stays dropped).
 - **What it can't know, said on the page:** which finger or which octave you used, so the right notes in another order count as right. A note can also be missed, or believed when it wasn't played, because piano notes contain each other. So it never blocks: Got it always works.
-- **It is tried out before it is built in:** piano chords with one note wrong or missing, room noise, then Drephie's real piano. Goal: right chords accepted at least 95% of the time, wrong ones at most 5%. If it misses that, Drephie hears the numbers and decides.
+- **It is tried out before it is built in:** piano chords with one note wrong or missing, room noise, then Drephie's real piano. Goal: right chords accepted at least 95% of the time, wrong ones at most 5%. If it misses that, Drephie hears the numbers and decides. **First numbers (2026-12-16, 2718 chords mixed from real piano notes, with room sound, hiss and a small microphone):** right chords accepted 90 to 94%, after about 0.6 s; a wrong key let through 2 to 3%; a key too many 5%; a different chord never. A forgotten note is the weak spot: 17% let through, 38% when it is the 5th (Sol in a Do chord), because the low Do already has it inside. Next: Drephie's real piano (`tests/chord-ear.html`).
 
 ## Not in this version
 
