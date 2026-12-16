@@ -29,7 +29,8 @@ const ENGINES = {
 };
 export const canSplit = canUseModel;
 
-async function download(files, onDownload, signal) {
+// files: [[path in ./vendor/, its size]]. Also used by ./lyrics.js.
+export async function download(files, onDownload, signal) {
   const got = files.map(() => 0), total = files.reduce((n, [, size]) => n + size, 0);
   const tell = () => { if (onDownload) onDownload(Math.min(1, got.reduce((a, b) => a + b, 0) / total)); };
   return Promise.all(files.map(async ([file, size], i) => {

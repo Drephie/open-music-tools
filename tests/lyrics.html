@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hearing the words: tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; } .skip { color: GrayText; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Hearing the words: tests</h1>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>The sums (<code>shared/lyrics-rules.js</code>; also from the terminal: <code>tools/run-lyrics-test.js</code>), then the whole engine (<code>shared/lyrics.js</code>): silence and plucked chords must have no words, and cancelling must stop it. Then, only where they are on this computer, the vocals of nine real songs in English and Spanish whose words and times are known (<code>tests/analysis-songs/words/</code>, from JamendoLyrics, never published): how many words are wrong, and how far off their times are.</p>
+
+<script type="module">
+  import * as L from '../shared/lyrics-rules.js';
+  import { hearWords } from '../shared/lyrics.js';
+  import { decodeFile } from '../shared/analysis.js';
+  import { checkLyrics, compareWords, plainWord } from './lyrics-cases.js';
+
+  const rows = document.getElementById('rows');
+  let failed = 0;
+  const show = ({ name, checked, failed: bad, notes = [], skip = false }) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${name}${notes.length ? `<pre>${notes.join('\n')}</pre>` : ''}</td><td>${checked}</td><td class="${skip ? 'skip' : bad ? 'fail' : 'pass'}">${skip ? 'skipped' : bad ? bad + ' failed' : 'pass'}</td>`;
+    rows.appendChild(tr);
+    if (bad) failed++;
+  };
+  checkLyrics(L).forEach(show);
+
+  try {
+    const rate = 44100, quiet = new AudioBuffer({ numberOfChannels: 2, length: rate * 12, sampleRate: rate });
+    const none = await hearWords(quiet), notes = [];
+    if (none.lines.length) notes.push('words in silence');
+    const bleed = new AudioBuffer({ numberOfChannels: 1, length: rate * 12, sampleRate: rate }), x = bleed.getChannelData(0);
+    for (let i = 0; i < x.length; i++) { const t = (i / rate) % 1; x[i] = 0.004 * Math.exp(-4 * t) * Math.sin(2 * Math.PI * 220 * t); }
+    if ((await hearWords(bleed)).lines.length) notes.push('words in what is left of a guitar');
+    for (let i = 0; i < x.length; i++) x[i] *= 60;
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(), 900);
+    const why = await hearWords(bleed, { signal: stop.signal }).then(() => 'finished', (e) => e.message);
+    if (why !== 'cancelled') notes.push(`cancelling: ${why}`);
+    show({ name: 'Nobody sings, and cancelling', checked: 3, failed: notes.length, notes });
+  } catch (e) { show({ name: 'Nobody sings, and cancelling', checked: 1, failed: 1, notes: [String(e)] }); }
+
+  let songs = null;
+  try { const res = await fetch('./analysis-songs/words/songs.json'); if (res.ok) songs = await res.json(); } catch { /* not on this computer */ }
+  if (!songs) show({ name: 'Real songs', checked: 0, failed: 0, skip: true });
+  else {
+    const only = new URLSearchParams(location.search).get('songs');
+    const wers = [], offs = [], breaks = [], notes = [], began = performance.now();
+    let seconds = 0, wrongLang = 0;
+    for (const s of songs.slice(0, only ? Number(only) : undefined)) {
+      const buffer = await decodeFile(new File([await (await fetch('./analysis-songs/words/' + s.file)).arrayBuffer()], s.file));
+      const { lines, lang } = await hearWords(buffer);
+      const heard = lines.flatMap((l) => l.words).map((w) => ({ ...w, plain: plainWord(w.text) })).filter((w) => w.plain);
+      const { wer, hits } = compareWords(s.words.map(plainWord), heard.map((w) => w.plain));
+      const off = hits.map(([i, j]) => heard[j].start - s.starts[i]);
+      const right = s.lines.filter((t) => lines.some((l) => Math.abs(l.words[0].start - t) < 0.6)).length / s.lines.length;
+      wers.push(wer); offs.push(...off); breaks.push(right); seconds += buffer.duration;
+      if (lang !== s.lang) wrongLang++;
+      const mid = (a) => [...a].sort((p, q) => p - q)[a.length >> 1];
+      notes.push(`${s.file} (${lang}): ${Math.round(wer * 100)}% wrong, times off by ${mid(off.map(Math.abs)).toFixed(2)} s (lean ${mid(off).toFixed(2)}), ${Math.round(right * 100)}% of the lines start right, ${lines.length}/${s.lines.length} lines`);
+      document.getElementById('summary').textContent = `Running… ${wers.length}/${songs.length}`;
+    }
+    const mean = wers.reduce((a, b) => a + b, 0) / wers.length, sorted = offs.map(Math.abs).sort((a, b) => a - b), middle = sorted[sorted.length >> 1];
+    notes.push(`all: ${(mean * 100).toFixed(1)}% wrong, times off by ${middle.toFixed(2)} s (the middle one), ${Math.round(sorted.filter((v) => v < 0.3).length / sorted.length * 100)}% within 0.3 s; ${((performance.now() - began) / 1000 / seconds).toFixed(2)} × the songs' length`);
+    const bad = (mean > 0.45) + (middle > 0.2) + (wrongLang > 0);
+    show({ name: 'Real songs (at most 45% wrong, within 0.2 s, the right language)', checked: 3, failed: bad, notes });
+  }
+  const summary = document.getElementById('summary');
+  summary.textContent = failed ? `${failed} checks failed` : 'All checks pass';
+  summary.className = failed ? 'fail' : 'pass';
+</script>
+</body>
+</html>
