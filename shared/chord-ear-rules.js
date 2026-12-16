@@ -13,10 +13,10 @@
  *       overtones: a C has a G and an E inside), so the sound is explained as a
  *       sum of whole piano notes, the fewest that will do.
  *       How well it does (chords mixed from real piano notes, rooms and small
- *       microphones added; 2718 of them, 2026-12-16): 90 to 94% of right chords
- *       taken as right, 2% of those with a wrong key, 5% with a key too many,
- *       none of other chords. The weak spot is a forgotten note: 17% still pass,
- *       38% when it is the 5th, because a low note has it inside.
+ *       microphones added; 6701 new ones with these limits, 2026-12-16): 94% of
+ *       right chords taken as right, 2% of those with a wrong key, 6% with a key
+ *       too many, 0.3% of other chords. The weak spot is a forgotten note: 10%
+ *       still pass, 31% when it is the 5th, because a low note has it inside.
  *   EAR   the judge's limits
  *   createChordJudge(wanted, options) -> { next({ time, level, notes }) -> state, reset() }
  *     wanted: the note classes of the chord. state: { playing, right, heard:
