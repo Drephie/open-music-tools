@@ -3,7 +3,7 @@
  *   -> { progress: 0..1 } as it goes, then { words, lang } or { error }
  */
 import { resample } from './stems-rules.js';
-import { RATE, findSinging, toMel, loopLength, wordStarts, joinTokens } from './lyrics-rules.js';
+import { RATE, findSinging, toMel, loopLength, wordStarts, afterGaps, joinTokens } from './lyrics-rules.js';
 
 const START = 50258, END = 50257, WRITE = 50359, NO_TIMES = 50363, SPACE = 220;
 const WIDTH = 64, SOUND = 1500;
@@ -12,7 +12,7 @@ const MOST = 220, LEAST_SURE = -1.3;
 self.onmessage = async ({ data: m }) => {
   try {
     const x = m.rate === RATE ? m.samples : resample(m.samples, m.rate, RATE);
-    const { pieces, voiced } = findSinging(x);
+    const { pieces, voiced, sounds } = findSinging(x);
     if (!pieces.length) { self.postMessage({ words: [], lang: null }); return; }
     const ort = await import('./vendor/onnxruntime/ort.wasm.min.mjs');
     ort.env.wasm.numThreads = 1; // threads need headers GitHub Pages can't send
@@ -77,8 +77,9 @@ self.onmessage = async ({ data: m }) => {
       }
       tell(0.5 * (b - a) / sung);
       if (!list.length || sure / (list.length + 1) < LEAST_SURE) continue;
-      const starts = wordStarts(looks, Math.min(SOUND, Math.max(1, Math.round((b - a) * 50)))).map((f) => a + f * 0.02 + LATE);
-      joinTokens(list.map((i) => tokens[i]), starts).forEach((w, i) => words.push({ text: w.text, start: w.start, end: Math.max(w.start + 0.05, voiced(w.start, Math.max(w.start + 0.05, w.end))), breath: i === 0 }));
+      const frames = Math.min(SOUND, Math.max(1, Math.round((b - a) * 50))), said = list.map((i) => tokens[i]);
+      const starts = afterGaps(said, wordStarts(looks, frames), frames, (f) => sounds(a + f * 0.02), Math.round(LATE * 50)).map((f) => a + f * 0.02 + LATE);
+      joinTokens(said, starts).forEach((w, i) => words.push({ text: w.text, start: w.start, end: Math.max(w.start + 0.05, voiced(w.start, Math.max(w.start + 0.05, w.end))), breath: i === 0 }));
     }
     self.postMessage({ words, lang });
   } catch (e) { self.postMessage({ error: String((e && e.message) || e) }); }

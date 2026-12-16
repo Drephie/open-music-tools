@@ -52,8 +52,16 @@ export function checkLyrics(L) {
   section('When each word is sung', (check) => {
     const at = [10, 25, 60, 100, 130], frames = 160;
     const rows = at.map((c, i) => [0, 1].map((h) => new Float32Array(frames).map((_, j) => Math.exp(-(((j - c - 4) / 6) ** 2)) + 0.01 * ((i * 7 + j * 13 + h) % 5))));
-    const got = L.wordStarts(rows, frames);
+    const got = L.wordStarts(rows, frames).starts;
     check(got.every((f, i) => i === 0 || (f >= got[i - 1] && Math.abs(f - at[i]) <= 18)), `starts ${got}`);
+    // Four words after a wait of two seconds; the first one also looks at the very beginning.
+    const bump = (j, c, w = 4) => Math.exp(-(((j - c) / w) ** 2)), sung = [124, 150, 170, 190], N = 220, list = ['This', 'Ġis', 'Ġmade', 'Ġup'];
+    const wait = [...sung, 212].map((c, i) => [new Float32Array(N).map((_, j) => bump(j, c) + (i ? 0 : 1.5 * bump(j, 3)) + 0.01 * ((i * 7 + j * 13) % 5))]);
+    const path = L.wordStarts(wait, N), fixed = L.afterGaps(list, path, N, (f) => f < 12 || f >= 118, 7);
+    check(path.starts[0] < 10 && fixed[0] >= 105 && fixed[0] <= 126, `the first word after a wait starts at ${fixed[0]} (before: ${path.starts[0]})`);
+    check(fixed.slice(1).join() === path.starts.slice(1).join(), 'the others stay');
+    const middle = L.afterGaps(['Ġa', 'Ġb', 'Ġc'], { starts: [0, 20, 140, 160], map: Float32Array.from({ length: 4 * N }, (_, q) => { const i = Math.floor(q / N), j = q % N; return bump(j, [5, 125, 145, 165][i]); }) }, N, () => true, 7);
+    check(middle[0] === 0 && middle[1] >= 115 && middle[1] <= 125 && middle[2] === 140, `a word in the middle ${middle}`);
   });
   section('Words into lines', (check) => {
     const say = (text, start, each = 0.4, gaps = {}) => text.split(' ').map((w, i) => { const s = start + i * each + (gaps[i] || 0); return { text: w, start: s, end: s + 0.35 }; });

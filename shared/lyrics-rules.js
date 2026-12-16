@@ -2,16 +2,21 @@
  * shared/lyrics.js. Pure: no DOM, no model. Tested by tests/lyrics.html (and jsc).
  *
  *   RATE  16000: the model's sample rate. x below is always mono at RATE.
- *   findSinging(x) -> { pieces: [[from, to]], voiced(from, to) }  seconds. The
+ *   findSinging(x) -> { pieces: [[from, to]], voiced(from, to), sounds(time) }  seconds. The
  *     stretches where somebody sings, joined into pieces of at most 28 s (the
  *     model hears 30 s at a time) and cut where the voice is quietest.
- *     voiced(from, to): when the voice last sounds between two times.
+ *     voiced(from, to): when the voice last sounds between two times. sounds(time): does it then?
  *   toMel(x) -> Float32Array(80 * 3000)  30 s of sound as the model wants it
  *     (Whisper's log-mel picture; x shorter than 30 s is filled with silence)
  *   loopLength(tokens) -> how many tokens go round and round at the end (0: none)
- *   wordStarts(rows, frames) -> [frame]  for each token (a row: how much the
+ *   wordStarts(rows, frames) -> { starts: [frame], map }  for each token (a row: how much the
  *     model looked at each 20 ms while writing it), when it starts: the best
- *     path through the rows, never going back (dynamic time warping)
+ *     path through the rows, never going back (dynamic time warping).
+ *     map: how much each token looked at each frame, all rows together
+ *   afterGaps(list, { starts, map }, frames, sounds, late) -> [frame]  the path gives
+ *     the wait before a word to the word itself (the first word of a line would
+ *     start when the line before ends): such a word starts where the model
+ *     looked for it, and not before the voice comes back. sounds(frame), late: frames.
  *   joinTokens(list, starts) -> [{ text, start, end }]  tokens into words
  *   decodeTokens(list) -> text  (GPT-2's letters for bytes)
  *   toLines(words) -> [{ words }]  sung lines: at breaths, and where a new
@@ -52,6 +57,7 @@ export function findSinging(x) {
   return {
     pieces: joined.map(([a, b]) => [Math.max(0, a * SEC - 0.2), Math.min(x.length / RATE, b * SEC + 0.3)]),
     voiced(from, to) { let i = Math.min(n, Math.ceil(to / SEC)); const first = Math.floor(from / SEC); while (i > first + 1 && !on(i - 1)) i--; return Math.min(to, i * SEC); },
+    sounds: (time) => { const i = Math.round(time / SEC); return i >= 0 && i < n && on(i); },
   };
 }
 
@@ -134,7 +140,30 @@ export function wordStarts(rows, frames) {
     if (k !== 2) i--;
     if (k !== 1) j--;
   }
-  return starts;
+  return { starts, map };
+}
+
+const WAIT = 45, PAUSE = 10, SHORT = 30; // 0.9 s: longer than nearly every sung word; 0.2 s; 0.6 s
+export function afterGaps(list, { starts, map }, frames, sounds, late = 0) {
+  const out = starts.slice(), n = starts.length, words = list.flatMap((t, i) => (i === 0 || t.startsWith('Ġ') ? [i] : []));
+  words.forEach((i, k) => {
+    const from = starts[i], to = starts[words[k + 1] ?? list.length] ?? frames - 1;
+    if (to - from <= WAIT) return;
+    // Back from the next word: the voice, until it was quiet for a moment.
+    let first = from, last = -1, quiet = 0;
+    for (let f = to; f > from; f--) {
+      if (sounds(f)) { last = f; quiet = 0; } else if (last >= 0 && ++quiet >= PAUSE) { first = Math.max(from, last - late); break; }
+    }
+    const look = (f) => { let s = 0; for (let j = f - 4; j <= f + 4; j++) if (j >= 0 && j < frames) s += map[i * frames + j]; return s; };
+    let top = first;
+    for (let f = first; f <= to; f++) if (look(f) > look(top)) top = f;
+    const most = look(top);
+    while (top > first && look(top - 1) > 0.7 * most) top--;
+    // The first word also looks at the very beginning, whenever it is sung.
+    if (k === 0 && to - top > WAIT) top = Math.max(first, to - SHORT);
+    for (let j = i; j < n && out[j] < top; j++) out[j] = top;
+  });
+  return out;
 }
 
 let bytes = null;
