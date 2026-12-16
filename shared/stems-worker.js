@@ -2,10 +2,11 @@
  * worker). One message at a time:
  *   { setup: { engine: 'webgpu' | 'wasm', wasm, model } } -> { ready: true } or { error }
  *   { id, resample: Float32Array, from, to }  -> { id, out }
- *   { id, left, right }  one piece of the song -> { id, left, right }  its vocals
+ *   { id, left, right }  one piece of the song -> { id, left, right, more: [left, right] }
+ *       its vocals, and what to add to the music left over (refill in stems-rules.js)
  *   anything going wrong                       -> { id, error }
  */
-import { toSpectrum, toSound, resample, BINS, FRAMES } from './stems-rules.js';
+import { toSpectrum, toSound, refill, resample, BINS, FRAMES } from './stems-rules.js';
 
 let ort = null, session = null;
 self.onmessage = async ({ data: m }) => {
@@ -25,9 +26,10 @@ self.onmessage = async ({ data: m }) => {
     } else {
       const spec = toSpectrum(m.left, m.right);
       const { mask } = await session.run({ spec: new ort.Tensor('float32', spec, [1, 4, BINS, FRAMES]) });
-      const [left, right] = toSound(spec, await mask.getData());
+      const keep = await mask.getData();
+      const [left, right] = toSound(spec, keep), more = toSound(spec, refill(spec, keep));
       mask.dispose();
-      self.postMessage({ id: m.id, left, right }, [left.buffer, right.buffer]);
+      self.postMessage({ id: m.id, left, right, more }, [left.buffer, right.buffer, more[0].buffer, more[1].buffer]);
     }
   } catch (e) { self.postMessage({ id: m.id, error: String((e && e.message) || e) }); }
 };

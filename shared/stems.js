@@ -7,7 +7,10 @@
  *   await splitSong(buffer, { onDownload(0..1), onProgress(0..1), signal, engine }) -> { vocals, instrumental, engine }
  *     buffer: the song, an AudioBuffer (shared/analysis.js decodeFile)
  *     vocals, instrumental: AudioBuffers, stereo, the song's length and sample
- *       rate. Played together they are the song again, exactly.
+ *       rate. The instrumental is the song without the vocals, with the music that
+ *       was hidden under the voice made up for (refill in ./stems-rules.js), so
+ *       the two together are very slightly louder than the song in places: to
+ *       hear both, play the song itself.
  *     onDownload: the model and the engine, the first time; then the browser
  *       keeps them (sw.js MODEL_CACHE) and it is called with 1 at once
  *     signal: an AbortSignal; stops the work (rejects with Error('cancelled'))
@@ -93,14 +96,15 @@ async function split(buffer, { onDownload, onProgress, signal, engine }) {
     const song = [];
     for (const side of sides) song.push(await change(buffer.getChannelData(side).slice(), rate, RATE));
     const total = song[0].length, starts = pieces(total);
-    const sung = [new Float32Array(total), new Float32Array(total)];
+    const sung = [new Float32Array(total), new Float32Array(total)], extra = [new Float32Array(total), new Float32Array(total)];
     for (let k = 0; k < starts.length; k++) {
       const at = starts[k], end = Math.min(total, at + PIECE);
       const [left, right] = song.map((x) => { const part = new Float32Array(PIECE); part.set(x.subarray(at, end)); return part; });
       // Nothing to hear, nothing to split.
       if (left.some((v) => Math.abs(v) > 1e-4) || right.some((v) => Math.abs(v) > 1e-4)) {
         const out = await ask({ left, right }, [left.buffer, right.buffer]), gain = fade(at, total);
-        [out.left, out.right].forEach((x, side) => { const to = sung[side]; for (let i = at; i < end; i++) to[i] += x[i - at] * gain[i - at]; });
+        const add = (x, to) => { for (let i = at; i < end; i++) to[i] += x[i - at] * gain[i - at]; };
+        add(out.left, sung[0]); add(out.right, sung[1]); add(out.more[0], extra[0]); add(out.more[1], extra[1]);
       }
       tell((k + 1) / starts.length);
     }
@@ -108,10 +112,10 @@ async function split(buffer, { onDownload, onProgress, signal, engine }) {
     const make = () => new AudioBuffer({ numberOfChannels: 2, length: buffer.length, sampleRate: rate });
     const vocals = make(), instrumental = make();
     for (const side of [0, 1]) {
-      const voice = await change(sung[side], RATE, rate), whole = buffer.getChannelData(sides[side]);
+      const voice = await change(sung[side], RATE, rate), more = await change(extra[side], RATE, rate), whole = buffer.getChannelData(sides[side]);
       const v = vocals.getChannelData(side), rest = instrumental.getChannelData(side);
       v.set(voice.subarray(0, Math.min(voice.length, v.length)));
-      for (let i = 0; i < rest.length; i++) rest[i] = whole[i] - v[i];
+      for (let i = 0; i < rest.length; i++) rest[i] = whole[i] - v[i] + (more[i] || 0);
     }
     return { vocals, instrumental, engine };
   } finally {

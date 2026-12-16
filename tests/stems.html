@@ -22,7 +22,7 @@
     <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <p>The sums (<code>shared/stems-rules.js</code>; also from the terminal: <code>tools/run-stems-test.js</code>), then the whole engine (<code>shared/stems.js</code>) on made-up chords without a singer: the two parts together must be the song again, and the vocals must stay quiet. Then, only where they are on this computer, short clips of real songs with their own vocals known (<code>tests/analysis-songs/stems/</code>, from MUSDB18, never published): how clean the vocals are in decibels (SDR), which must be within 0.5 dB of the original Python model. Add <code>?engine=wasm</code> to the address to test the processor instead of the graphics chip.</p>
+  <p>The sums (<code>shared/stems-rules.js</code>; also from the terminal: <code>tools/run-stems-test.js</code>), then the whole engine (<code>shared/stems.js</code>) on made-up chords without a singer: the instrumental must be the song nearly unchanged, and the vocals must stay quiet. Then, only where they are on this computer, short clips of real songs with their own vocals known (<code>tests/analysis-songs/stems/</code>, from MUSDB18, never published): how clean the vocals are in decibels (SDR), which must be within 0.5 dB of the original Python model, and the instrumental with the music under the voice put back, which must match the same sums in Python. Add <code>?engine=wasm</code> to the address to test the processor instead of the graphics chip.</p>
 
 <script type="module">
   import * as R from '../shared/stems-rules.js';
@@ -55,7 +55,7 @@
     const notes = [], ok = (test, note) => { if (!test) notes.push(note); };
     let off = 0;
     for (const c of [0, 1]) { const a = song.getChannelData(c), v = out.vocals.getChannelData(c), b = out.instrumental.getChannelData(c); for (let i = 0; i < a.length; i++) off = Math.max(off, Math.abs(a[i] - v[i] - b[i])); }
-    ok(off < 1e-5, `the parts don't add up to the song (${off})`);
+    ok(off < 0.02, `the parts are far from the song (${off})`);
     ok(out.vocals.length === song.length && out.vocals.sampleRate === rate, 'length or sample rate changed');
     const leak = 10 * Math.log10((energy(out.vocals.getChannelData(0)) + 1e-12) / energy(l));
     ok(leak < -15, `vocals heard where nobody sings (${leak.toFixed(1)} dB)`);
@@ -70,7 +70,7 @@
   if (!list) show({ name: 'Real songs (not on this computer)', checked: 0, failed: 0, skip: true });
   else {
     const notes = []; let bad = 0, sum = 0;
-    for (const { name, song, pytorch } of list) {
+    for (const { name, song, pytorch, band } of list) {
       try {
         const [mix, want] = await Promise.all(['mix', 'vocals'].map(async (p) => decodeFile(await (await fetch(`./analysis-songs/stems/${name}-${p}.wav`)).blob())));
         const out = await splitSong(mix, { engine });
@@ -78,8 +78,11 @@
         for (const c of [0, 1]) { const a = want.getChannelData(c), b = out.vocals.getChannelData(c); all += energy(a); for (let i = 0; i < a.length; i++) err += (a[i] - b[i]) ** 2; }
         const sdr = 10 * Math.log10(all / err);
         sum += sdr;
-        if (sdr < pytorch - 0.5) bad++;
-        notes.push(`${name}: ${sdr.toFixed(2)} dB (Python ${pytorch}) ${song}`);
+        let off = 0, music = 0;
+        for (const c of [0, 1]) { const m = mix.getChannelData(c), a = want.getChannelData(c), b = out.instrumental.getChannelData(c); for (let i = 0; i < a.length; i++) { music += (m[i] - a[i]) ** 2; off += (m[i] - a[i] - b[i]) ** 2; } }
+        const rest = 10 * Math.log10(music / off);
+        if (sdr < pytorch - 0.5 || Math.abs(rest - band) > 0.5) bad++;
+        notes.push(`${name}: vocals ${sdr.toFixed(2)} dB (Python ${pytorch}), instrumental ${rest.toFixed(2)} dB (Python ${band}) ${song}`);
       } catch (e) { bad++; notes.push(`${name}: ${e}`); }
     }
     show({ name: `Real songs, vocals on average ${(sum / list.length).toFixed(2)} dB`, checked: list.length, failed: bad, notes });

@@ -4,9 +4,11 @@
  * loaded the first time it is needed; at the song's own key the sound is untouched.
  *
  *   createSongPlayer() -> player
- *     player.setParts([{ id, buffer, voice }])   AudioBuffers of one length;
- *         voice: true keeps a singer's own colour when the key moves. While it
- *         plays, the new parts take over where the old ones were.
+ *     player.setParts([{ id, buffer, voice, whole }])   AudioBuffers of one length;
+ *         voice: true keeps a singer's own colour when the key moves. whole:
+ *         true is the song itself, heard in place of the others while they are
+ *         all on and the key is the song's own. While it plays, the new parts
+ *         take over where the old ones were.
  *     await player.play(at)   from at seconds; call it in the tap. False when
  *         it was stopped meanwhile.
  *     player.stop(); player.playing
@@ -44,7 +46,8 @@ export function createSongPlayer() {
     return part.shift;
   }
   const params = (part) => ({ active: true, semitones, tonalityHz: 8000, formantCompensation: !!part.voice });
-  const level = (part) => (off.has(part.id) ? 0 : 1);
+  const allOn = () => parts.some((p) => p.whole) && !semitones && parts.every((p) => p.whole || !off.has(p.id));
+  const level = (part) => (part.whole ? (allOn() ? 1 : 0) : off.has(part.id) || allOn() ? 0 : 1);
 
   function silence() {
     for (const part of parts) {
@@ -60,10 +63,11 @@ export function createSongPlayer() {
   async function start(at) {
     const my = ++run, moved = semitones !== 0;
     for (const part of parts) if (!part.gain) { part.gain = ctx.createGain(); part.gain.gain.value = 0; part.gain.connect(out); }
-    const shifts = moved ? await Promise.all(parts.map(shifter)) : [];
+    const heard = moved && parts.length > 1 ? parts.filter((p) => !p.whole) : parts;
+    const shifts = moved ? await Promise.all(heard.map(shifter)) : [];
     if (my !== run) return false;
     const begin = ctx.currentTime + LEAD, delay = moved ? shifts[0].delay : 0;
-    parts.forEach((part, i) => {
+    heard.forEach((part, i) => {
       const s = part.source = ctx.createBufferSource();
       s.buffer = part.buffer;
       if (moved) { shifts[i].node.schedule(params(part)); s.connect(shifts[i].node); } else s.connect(part.gain);
@@ -106,7 +110,7 @@ export function createSongPlayer() {
     },
     setOn(id, on) {
       if (on) off.delete(id); else off.add(id);
-      for (const part of parts) if (part.id === id && part.gain && live) part.gain.gain.setTargetAtTime(level(part), ctx.currentTime, FADE);
+      for (const part of parts) if (part.source && live) part.gain.gain.setTargetAtTime(level(part), ctx.currentTime, FADE);
     },
     async setSemitones(n) {
       const was = semitones;

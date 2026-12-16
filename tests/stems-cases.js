@@ -37,6 +37,18 @@ export function checkStems(R) {
     check(worst(r2, cos, 8192, PIECE - 8192) < 3e-3, 'the mask turns the phase the right way');
   });
 
+  section('The music under the voice, put back', (check) => {
+    const spec = R.toSpectrum(tone(PIECE, 1000), tone(PIECE, 3000)), mask = new Float32Array(4 * size);
+    check(R.refill(spec, mask).every((v) => v === 0), 'no voice: nothing is added');
+    const at = (share, hz) => { mask.fill(share, 0, size); mask.fill(share, 2 * size, 3 * size); const m = R.refill(spec, mask), k = Math.round(hz * 4096 / RATE) * FRAMES + 170; return 20 * Math.log10(1 + (hz === 1000 ? m[k] : m[2 * size + k]) / (1 - share)); };
+    // A voice as loud as the rest (0.5): between the table's 1.0 and 1.3 (and 1.2, 1.6 for 2000) times 0.75.
+    const even = at(0.5, 1000), loud = at(0.85, 1000), high = at(0.85, 3000);
+    check(even > 0.8 && even < 1.2, `a voice as loud as the music: ${even.toFixed(2)} dB`);
+    check(loud > 3.2 && loud < 4.6 && high > loud && high < 5, `a much louder voice: ${loud.toFixed(2)} and, higher up, ${high.toFixed(2)} dB`);
+    mask.fill(1, 0, size);
+    check(R.refill(spec, mask).every((v) => Math.abs(v) < 1e-6 || v > 0) && R.refill(spec, mask).subarray(0, size).every((v) => v === 0), 'all voice: nothing to make louder');
+  });
+
   section('Pieces of a song', (check) => {
     for (const total of [1000, PIECE, PIECE + 1, 2000000, 44100 * 240 + 77]) {
       const starts = R.pieces(total), sum = new Float32Array(total);

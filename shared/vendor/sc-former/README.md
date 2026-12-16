@@ -22,3 +22,15 @@ Each tool split the same 50 clips of 7 seconds (the MUSDB18 test songs, whose re
 | Demucs v4 (htdemucs) | 8.70 | 13.47 | 84 MB | Yes, MIT |
 
 Not measured here, by their own published numbers: SCNet XL and BS-PolarFormer are cleaner but far too slow for a browser; Mel-Band RoFormer (Kim) is the cleanest and 464 MB; Open-Unmix's good model may not be used commercially; Spleeter is older and well below these.
+
+## The music under the voice, put back (measured 2026-12-16)
+
+Drephie's ear: "the leftover instrumental is a bit odd and muffled". The cause, on the 50 clips above: wherever the voice is loud, some of the music under it goes out with it (1.3 dB on average in those places, 3 to 9 dB where the voice is much louder, most above 3000 Hz), so the music dips each time somebody sings. The biggest model tried (Mel-Band RoFormer by Kim, 913 MB) does the same, so a better splitter is no cure. How much is missing depends mostly on the pitch and on how much louder the voice is, and it is nearly the same in every song: learned on one half of the clips, it fits the other half. `refill` in `shared/stems-rules.js` puts back three quarters of it.
+
+| The instrumental, on all 50 clips | Level under the voice | Moments too quiet (over 3 dB) | Too loud | Voice left over | SDR |
+|---|---|---|---|---|---|
+| The song minus the vocals | -1.3 dB | 20% | 5% | -21.3 dB | 15.3 |
+| **With the missing part put back** | **-0.4 dB** | **11%** | 7% | -19.7 dB | 15.1 |
+| Kim's model (half of the clips) | -1.7 dB | 19% | 3% | -24.8 dB | 17.9 |
+
+Tried and left out: splitting two or three times and averaging (no change), the louder of "song minus vocals" and the model's own drums + bass + other (fewer holes, but needs all of the model, and muffled in other places).
