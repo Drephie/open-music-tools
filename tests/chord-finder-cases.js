@@ -71,7 +71,7 @@ export function makeHeard(chords, { hop = 512 / 22050, split = [] } = {}) {
   return { hop, frames, probs };
 }
 
-export function checkRules(R, N, B, S, W, P, Y, T) {
+export function checkRules(R, N, B, S, W, P, Y, T, J) {
   const rows = [];
   const section = (name, fn) => {
     const row = { section: name, checked: 0, failed: 0, examples: [] };
@@ -409,6 +409,41 @@ export function checkRules(R, N, B, S, W, P, Y, T) {
     check(Y.syllables('', 'it').join() === '0' && Y.syllables('…', 'en').join() === '0' && Y.syllables('日本', 'ja').join() === '0', 'what has no syllables is one');
     check(Y.guessLang('non so che cosa sia') === 'it' && Y.guessLang('yo no sé qué es') === 'es' && Y.guessLang('I know what the night is') === 'en' && Y.guessLang('la la la la') !== 'en' && Y.guessLang('') === null, 'the language by its small words');
   });
+  if (W) section('The right words pasted over the heard ones', (check) => {
+    // Three verses and a chorus sung three times; the second chorus nobody heard,
+    // some words are heard wrong, and lines are broken in other places.
+    const verse = (n) => [`slowly number${n} walks along`, `the harbour wall at seven`], chorus = ['bring the little lantern home', 'bring it over water'];
+    const sung = [...verse(1), ...chorus, ...verse(2), ...chorus, ...verse(3), ...chorus], truth = [];
+    sung.forEach((l, i) => l.split(' ').forEach((text, k) => truth.push({ text, start: 10 + i * 5 + k * 0.5, line: i })));
+    const heard = truth.filter((w) => w.line < 6 || w.line > 7).map(({ text, start }) => ({ text: { harbour: 'arbor', seven: 'heaven', lantern: 'atom', along: 'a' }[text] || text, start, end: start + 0.45, known: true }));
+    const opts = { seconds: 80, lang: 'en' }, put = W.matchText(sung.join('\n'), [{ words: heard.slice(0, 9) }, { words: heard.slice(9) }], opts), words = put.flatMap((l) => l.words);
+    const off = words.map((w, i) => Math.abs(w.start - truth[i].start));
+    check(put.length === 12 && W.linesText(put) === sung.join('\n'), 'the words stay as they were written');
+    check(words.every((w, i) => truth[i].line === 6 || truth[i].line === 7 || off[i] < 0.3), `heard lines stand where they are sung (worst ${Math.max(...off.filter((_, i) => truth[i].line < 6 || truth[i].line > 7)).toFixed(2)} s)`);
+    check(words.every((w, i) => truth[i].line < 6 || truth[i].line > 7 || off[i] < 3), `the chorus nobody heard goes between its neighbours (worst ${Math.max(...off).toFixed(2)} s)`);
+    check(words.every((w, i) => w.end >= w.start && (!i || w.start >= words[i - 1].start)), 'times always go forward');
+    check(W.knownShare(put) > 0.6 && W.knownShare(put) < 0.9 && W.knownShare(W.matchText('one two', [], opts)) === 0, `how many were heard: ${W.knownShare(put).toFixed(2)}`);
+    const other = W.matchText('zebra quickly jumped\nxylophone music', [{ words: heard }], opts);
+    check(W.knownShare(other) < 0.3, 'the words of another song are told apart');
+    // A word mended in place, then everything pasted: both lists of times count.
+    const mine = W.setWord([{ words: heard.slice(0, 4) }], 0, 3, 'onwards').lines, all = W.allTimes(mine, [{ words: heard }])[0].words;
+    check(all.length === heard.length && all[3].text === 'onwards' && all[3].known === true && all.every((w, i) => !i || w.start >= all[i - 1].start), `every known time once: ${all.length} of ${heard.length}`);
+    const long = Array.from({ length: 160 }, (_, i) => `line ${i % 40} of a very long song`), began = Date.now();
+    W.matchText(long.join('\n'), [{ words: long.flatMap((l, i) => l.split(' ').map((text, k) => ({ text, start: i * 2 + k * 0.25, end: i * 2 + k * 0.25 + 0.2 }))) }], { seconds: 330 });
+    check(Date.now() - began < 4000, `a very long song takes ${Date.now() - began} ms`);
+  });
+  if (J) section('Project files: the song as data', (check) => {
+    const C = { tonic: 0, mode: 'maj' }, song = { title: 'A song', seconds: 20, keys: [{ time: 0, key: C }, { time: 10, key: { tonic: 2, mode: 'maj' } }], shift: -2, simple: false, beats: [0.5, 1, 1.5], per: 3, speed: 2, view: 'words',
+      chords: [{ start: 0, end: 4, root: 0, type: 'maj', bass: 4 }, { start: 4, end: 10, root: 9, type: 'min', bass: null, unsure: true, others: [{ root: 5, type: 'maj7', bass: null }] }, { start: 10, end: 20, root: null, type: null, bass: null }], fixed: new Set([4]), anchors: [4],
+      words: [{ heading: 'Verse', words: [] }, { words: [{ text: 'hey,', start: 1, end: 1.5, known: true }, { text: '<b>you</b>', start: 2, end: 2.5 }] }], heardWords: [{ words: [{ text: 'hey', start: 1, end: 1.5, known: true }] }], heardModel: 'big', wordsLang: 'en' };
+    const there = () => JSON.parse(JSON.stringify(J.songData(song))), back = J.readSong(there(), 20);
+    check(!!back && JSON.stringify([back.title, back.keys, back.shift, back.beats, back.per, back.speed, back.view, back.chords, [...back.fixed], back.anchors, back.words, back.heardWords, back.heardModel, back.wordsLang]) === JSON.stringify([song.title, song.keys, song.shift, song.beats, song.per, song.speed, song.view, song.chords, [4], song.anchors, song.words, song.heardWords, 'big', 'en']), 'what goes in comes back');
+    const bad = (change) => { const d = there(); change(d); return J.readSong(d, 20); };
+    check([null, {}, { version: 1 }, [], 'x'].every((d) => J.readSong(d, 20) === null), 'not a song');
+    check(bad((d) => { d.version = 2; }) === null && bad((d) => { d.chords[0].root = 12; }) === null && bad((d) => { d.chords[1].type = 'toString'; }) === null && bad((d) => { d.chords[1].start = 'a'; }) === null && bad((d) => { d.chords[1].start = 2; }) === null && bad((d) => { d.chords[2].end = 99; }) === null, 'chords that make no sense are refused');
+    const odd = bad((d) => { d.shift = 99; d.per = 7; d.speed = 0; d.beats = [1, 'x', 0.5, null, 3]; d.words[1].words.push([{}, 1, 2], ['late', 3, 999], ['a b', 3, 4]); d.title = 5; d.wordsLang = '<i>'; d.keys[1].key = { tonic: 2, mode: 'maj', evil: 1 }; });
+    check(odd.shift === 0 && odd.per === null && odd.speed === 1 && odd.beats.join() === '1' + ',3' && odd.words[1].words.length === 2 && odd.title === '5' && odd.wordsLang === null && Object.keys(odd.keys[1].key).length === 2, `odd values are left out: ${JSON.stringify(odd.beats)}`);
+  });
   if (P) section('PDFs', (check) => {
     const str = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return s; };
     const sound = (bytes, what) => { // every object is where the list at the end says it is
@@ -423,6 +458,11 @@ export function checkRules(R, N, B, S, W, P, Y, T) {
     const chart = B.layOut({ chords, beats: Array.from({ length: 480 }, (_, i) => i * 0.5), seconds: 240 });
     const bars = sound(P.barsPdf({ title: 'Canción (nº 1) \\ 日本', facts: ['Key: C major', '120 BPM'], chart, name: (i) => names[i % 4] }), 'bars');
     check((bars.match(/\/Type \/Page /g) || []).length === 3, `120 bars take ${(bars.match(/\/Type \/Page /g) || []).length} pages`);
+    check((bars.match(new RegExp(`3 Tr [\\d.]+ Tz [^<]*${hex('#')} Tj 0 Tr`, 'g')) || []).length === 30, 'a copied sharp is a #');
+    check(['1 / 3', '2 / 3', '3 / 3'].every((n) => bars.includes(hex(n))) && bars.split(hex('Key: C major')).length === 3, 'every page says which it is, the later ones the key');
+    const lengthy = str(P.barsPdf({ title: 'A very long name for a song '.repeat(5).trim(), facts: ['Key: C major, then D major from 1:00'.repeat(4)], chart, name: () => 'C' }));
+    const right = [...lengthy.matchAll(/\/F(\d) ([\d.]+) Tf [\d.]+ g ([\d.]+) [\d.]+ Td <([0-9a-f]*)>/g)].map((m) => Number(m[3]) + P.createPdf('w').width(m[4].replace(/../g, (h) => String.fromCharCode(parseInt(h, 16))), { size: Number(m[2]), bold: m[1] === '2' }));
+    check(Math.max(...right) <= P.WIDTH - 47, `a long title stays on the page: ${Math.round(Math.max(...right))}`);
     check(bars.includes(hex('Am7')) && bars.includes(hex('G/B')) && bars.includes(hex('m7')), 'the chord names are there');
     const lines = W.matchText(Array.from({ length: 70 }, (_, i) => `Esta línea número ${i} es larga, così lunga che non sta in una riga sola del foglio davvero`).join('\n'), [], { seconds: 240 });
     const words = sound(P.wordsPdf({ title: 'x', rows: W.layWords({ lines, chords, seconds: 240 }), name: (i) => names[i % 4] }), 'words');

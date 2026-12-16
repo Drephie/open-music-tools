@@ -33,6 +33,8 @@
   import * as syllables from '../chord-finder/syllables.js';
   import * as N from '../shared/cqt.js';
   import * as T from '../shared/beat-rules.js';
+  import * as J from '../chord-finder/project.js';
+  import { projectBlob, readProject, isProject } from '../shared/project-file.js';
   import { analyse } from '../shared/analysis.js';
   import { hearChords, canUseModel } from '../shared/chord-model.js';
   import { checkRules, scoreChords } from './chord-finder-cases.js';
@@ -46,7 +48,7 @@
     rows.appendChild(tr);
     if (row.failed) failed++;
   };
-  checkRules(R, N, B, S, W, P, syllables, T).forEach(show);
+  checkRules(R, N, B, S, W, P, syllables, T, J).forEach(show);
 
   const SR = 44100;
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -103,6 +105,16 @@
     // Without chords: true there is no chroma (the BPM & Key Finder's way).
     const plain = await analyse(out);
     show({ section: 'Engine: no notes over time unless asked', checked: 1, failed: plain.chroma ? 1 : 0, examples: [] });
+  }
+
+  // One file with the sound and the data, and broken ones.
+  {
+    const sound = new Uint8Array(5000).map((_, i) => i * 7), row = { section: 'Project files: one file', checked: 5, failed: 0, examples: [] };
+    const bytes = await projectBlob({ kind: 'chord-finder', data: { title: 'Così è ♯' } }, new Blob([sound])).arrayBuffer(), back = readProject(bytes);
+    const want = [back && back.kind === 'chord-finder' && back.data.title === 'Così è ♯', back && new Uint8Array(back.audio).every((v, i) => v === sound[i]) && back.audio.byteLength === 5000,
+      readProject(bytes.slice(0, 20)) === null, readProject(new TextEncoder().encode('{"omt":2,"style":"pop"}').buffer) === null && !isProject(new Uint8Array(3)), (() => { const b = bytes.slice(0); new DataView(b).setUint32(8, 4e9, true); return readProject(b) === null; })()];
+    want.forEach((ok, i) => { if (!ok) { row.failed++; row.examples.push(`check ${i + 1}`); } });
+    show(row);
   }
 
   window.trial = [];

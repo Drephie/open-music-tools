@@ -7,8 +7,10 @@
  *     page's top left; WIDTH, HEIGHT the page's.
  *     doc.page()   a new page
  *     doc.text(x, y, text, { size, bold, gray, align: 'left'|'center'|'right' }) -> its width
- *         y: the letters' foot. ♯ and ♭ are drawn.
+ *         y: the letters' foot. ♯ and ♭ are drawn, with an unseen # or b that
+ *         is copied, searched and read aloud.
  *     doc.width(text, { size, bold })
+ *     doc.back(n)  write on page n again (0: the first)
  *     doc.line(x1, y1, x2, y2, { width, gray }); doc.dot(x, y, r)
  *     doc.bytes() -> Uint8Array
  *   barsPdf({ title, facts, chart, name, keys, rows }) -> Uint8Array
@@ -19,7 +21,8 @@
  *   wordsPdf({ title, facts, rows, name }) -> Uint8Array
  *     the words, each chord over its syllable (words make room where two names
  *     would touch), in two columns when the lines are short. rows: words.js layWords
- *   facts: [left, right], a line under the title
+ *   facts: [left, right], a line under the title. Later pages have the title
+ *     and the key at the top, and every page says which of how many it is.
  */
 export const WIDTH = 595, HEIGHT = 842;
 const M = 48; // margin
@@ -69,9 +72,14 @@ export function createPdf(title) {
     if (kind === '♯') ops.push(`${thin} w ${X(3)} ${Y(1.5)} m ${X(3)} ${Y(15)} l ${X(5.8)} ${Y(0.8)} m ${X(5.8)} ${Y(14.3)} l S ${thick} w ${X(0.6)} ${Y(6.4)} m ${X(8.2)} ${Y(4.6)} l ${X(0.6)} ${Y(11.2)} m ${X(8.2)} ${Y(9.4)} l S`);
     else ops.push(`${n2(1.9 * k)} w ${X(1.6)} ${Y(0.5)} m ${X(1.6)} ${Y(15)} l ${X(4.8)} ${Y(13.7)} ${X(7.6)} ${Y(11.4)} ${X(7.3)} ${Y(9.3)} c ${X(7)} ${Y(7.3)} ${X(4.3)} ${Y(7.3)} ${X(1.6)} ${Y(9.5)} c S`);
     ops.push('Q');
+    // Unseen (3 Tr), and as wide as the sign.
+    const letter = kind === '♯' ? '#' : 'b';
+    ops.push(`BT 3 Tr ${n2(40000 / charWidth(letter, false))} Tz /F1 ${n2(size)} Tf ${n2(x)} ${n2(HEIGHT - y)} Td <${letter.charCodeAt(0).toString(16)}> Tj 0 Tr 100 Tz ET`);
   }
   const doc = {
+    headed: [0], // the pages that begin with the big title
     page() { ops = []; pages.push(ops); },
+    back(n) { ops = pages[n]; },
     width,
     text(x, y, text, o = {}) {
       const { size = 12, gray = 0, align = 'left' } = o, w = width(text, o);
@@ -115,29 +123,49 @@ export function createPdf(title) {
 }
 
 function heading(doc, title, facts, words = false) {
-  const [left, right] = facts;
-  let size = 24;
-  while (size > 11 && doc.width(title, { size, bold: true }) > WIDTH - 2 * M) size--;
-  doc.text(M, M + 16, title, { size, bold: true });
-  doc.text(M, M + 35, [left, right].filter(Boolean).join('   ·   '), { size: 11, gray: 0.4 });
-  if (words) doc.line(M, M + 46, WIDTH - M, M + 46, { width: 0.6, gray: 0.75 });
-  return M + 48;
+  let size = 24, y = M + 16;
+  while (size > 17 && doc.width(title, { size, bold: true }) > WIDTH - 2 * M) size--;
+  const lines = wrap(doc, title, WIDTH - 2 * M, { size, bold: true });
+  lines.forEach((line, i) => { if (i) y += size * 1.15; doc.text(M, y, line, { size, bold: true }); });
+  wrap(doc, facts.filter(Boolean).join('  ·  '), WIDTH - 2 * M, { size: 11 }).forEach((line, i) => { y += i ? 14 : 19; doc.text(M, y, line, { size: 11, gray: 0.4 }); });
+  if (words) doc.line(M, y + 11, WIDTH - M, y + 11, { width: 0.6, gray: 0.75 });
+  return y + 13;
 }
-const footer = (doc, n) => {
-  doc.text(M, HEIGHT - 26, 'openmusictools.org', { size: 8, gray: 0.5 });
-  doc.text(WIDTH - M, HEIGHT - 26, String(n), { size: 8, gray: 0.5, align: 'right' });
-};
+// Text as lines no wider than wide; a word too long for one is cut.
+function wrap(doc, text, wide, o) {
+  const out = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const longer = line ? `${line} ${word}` : word;
+    if (doc.width(longer, o) <= wide) { line = longer; continue; }
+    if (line) out.push(line);
+    line = '';
+    for (const ch of word) { if (line && doc.width(line + ch, o) > wide) { out.push(line); line = ''; } line += ch; }
+  }
+  return [...out, line];
+}
+// The foot of every page, and the title on the later ones, once all are there.
+function finish(doc, title, [key]) {
+  for (let n = 0; n < doc.pages; n++) {
+    doc.back(n);
+    doc.text(M, HEIGHT - 26, 'openmusictools.org', { size: 8, gray: 0.35 });
+    doc.text(WIDTH - M, HEIGHT - 26, `${n + 1} / ${doc.pages}`, { size: 9, gray: 0.35, align: 'right' });
+    if (!n || doc.headed.includes(n)) continue;
+    const right = key ? doc.text(WIDTH - M, M - 12, wrap(doc, key, 200, { size: 9 })[0], { size: 9, gray: 0.35, align: 'right' }) : 0;
+    doc.text(M, M - 12, wrap(doc, title, WIDTH - 2 * M - right - 20, { size: 9, bold: true })[0], { size: 9, bold: true, gray: 0.35 });
+  }
+  return doc.bytes();
+}
 
 export function barsPdf({ title, facts = [], chart, name, keys = new Map(), rows: words = null }) {
   const doc = createPdf(title), per = chart.per, left = M + 24, wide = WIDTH - M - left;
-  let y = heading(doc, title, facts), page = 1;
-  footer(doc, page);
+  let y = heading(doc, title, facts);
   const ROW = 34, GAP = 22;
   // A short bar before the first full one shares the first row, as on the screen.
   const rows = [], pickup = chart.bars.length > 1 && chart.bars[0].count < per ? 1 : 0;
   for (let b = 0; b < chart.bars.length;) { const n = 4 + (b === 0 ? pickup : 0); rows.push(chart.bars.slice(b, b + n)); b += n; }
   rows.forEach((bars, r) => {
-    if (y + GAP + ROW > HEIGHT - M) { doc.page(); page++; footer(doc, page); y = M; }
+    if (y + GAP + ROW > HEIGHT - M) { doc.page(); y = M; }
     y += GAP;
     const beats = Math.max(4 * per, bars.reduce((n, b) => n + b.count, 0)), beat = wide / beats;
     if (r === 0) { doc.text(M + 8, y + ROW / 2 - 1, String(per), { size: 17, bold: true, align: 'center' }); doc.text(M + 8, y + ROW / 2 + 15, '4', { size: 17, bold: true, align: 'center' }); }
@@ -169,7 +197,7 @@ export function barsPdf({ title, facts = [], chart, name, keys = new Map(), rows
     if (end) doc.line(x - 4.5, y, x - 4.5, y + ROW, { width: 1 });
     y += ROW;
   });
-  return words ? wordsPdf({ title, facts, rows: words, name, after: doc }) : doc.bytes();
+  return words ? wordsPdf({ title, facts, rows: words, name, after: doc }) : finish(doc, title, facts);
 }
 
 // The words, each chord over the first letter of its syllable. Short lines go in
@@ -227,12 +255,11 @@ export function wordsPdf({ title, facts = [], rows, name, after = null }) {
   let two = narrow();
   if (!two) { letters(10.5); two = narrow(); if (!two) letters(12); }
   const wide = two ? half : full;
-  if (after) doc.page();
-  let top = heading(doc, title, facts, true) + 4, y = top, column = 0, page = doc.pages;
-  footer(doc, page);
+  if (after) { doc.page(); doc.headed.push(doc.pages - 1); }
+  let top = heading(doc, title, facts, true) + 4, y = top, column = 0;
   const room = (h) => {
     if (y + h <= HEIGHT - M) return;
-    if (two && !column) column = 1; else { doc.page(); page++; footer(doc, page); column = 0; top = M; }
+    if (two && !column) column = 1; else { doc.page(); column = 0; top = M; }
     y = top;
   };
   for (const row of rows) {
@@ -247,5 +274,5 @@ export function wordsPdf({ title, facts = [], rows, name, after = null }) {
       y += 3;
     });
   }
-  return doc.bytes();
+  return finish(doc, title, facts);
 }

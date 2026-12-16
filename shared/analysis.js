@@ -106,6 +106,7 @@ export const canListenToTab = () => !!(navigator.mediaDevices && navigator.media
 export function listen(source, { seconds = 30, onLevel, onTime, currentTab = false } = {}) {
   let stream = null, recorder = null, timer = null, ctx = null, cancelled = false, started = 0;
   const chunks = [];
+  let recording = null;
   const stopTracks = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); if (ctx) ctx.close().catch(() => {}); clearInterval(timer); };
   const done = (async () => {
     const md = navigator.mediaDevices;
@@ -149,12 +150,13 @@ export function listen(source, { seconds = 30, onLevel, onTime, currentTab = fal
     stopTracks();
     if (cancelled) throw new Error('cancelled');
     if (heard < 3) throw new Error('too-short');
-    const blob = new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || '' });
-    return decodeFile(blob);
+    recording = new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || '' });
+    return decodeFile(recording);
   })();
   done.catch(() => {});
   return {
     done,
+    get recording() { return recording; },
     stop() { if (recorder && recorder.state === 'recording') recorder.stop(); },
     cancel() { cancelled = true; if (recorder && recorder.state === 'recording') recorder.stop(); else stopTracks(); },
   };

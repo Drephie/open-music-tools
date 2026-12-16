@@ -4,8 +4,6 @@
  * of them to be wrong (./vendor/whisper/README.md), so always let the person check and change them.
  *
  *   canHearWords()  false where the browser is too old for it
- *   HEAR_SIZE       { usual, big }: how much each model downloads the first time, in MB,
- *                   besides the engine the chords already brought
  *   await hearWords(buffer, { model, onDownload(0..1), onProgress(0..1), signal }) -> { lines, lang }
  *     buffer: an AudioBuffer; the vocals alone (shared/stems.js) are heard
  *       much better than the whole song
@@ -35,7 +33,6 @@ const MODELS = {
     shape: { layers: 12, heads: 12, looks: [[5, 3], [5, 9], [8, 0], [8, 4], [8, 7], [8, 8], [9, 0], [9, 7], [9, 9], [10, 5]], late: 0.12 } },
 };
 const filesOf = ({ encoder, decoder }) => [ENGINE, TOKENS, encoder, ...decoder];
-export const HEAR_SIZE = Object.fromEntries(Object.entries(MODELS).map(([k, m]) => [k, Math.round(filesOf(m).slice(1).reduce((n, [, size]) => n + size, 0) / 1e6)]));
 export const canHearWords = canUseModel;
 
 export async function hearWords(buffer, { model = 'usual', onDownload, onProgress, signal } = {}) {

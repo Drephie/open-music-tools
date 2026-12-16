@@ -73,7 +73,9 @@
         <svg class="pick-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v10M16 4v10"/><path d="M6.5 4h3v7h-3zM14.5 4h3v7h-3z" fill="currentColor"/></svg>
         <button id="choose-btn" class="btn btn-primary pick-main" aria-describedby="choose-hint"><span data-i18n="chooseSong">Choose a song</span></button>
         <p id="choose-hint" class="hint" data-i18n="chooseHint">An MP3, WAV or other song file from your device</p>
-        <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm,.mp4,.mov" hidden>
+        <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm,.mp4,.mov,.omt" hidden>
+        <button id="open-project" class="btn small-btn" data-i18n="openProject">Open a saved project</button>
+        <input id="project-input" type="file" hidden>
         <form id="yt-form" class="yt-form" novalidate hidden>
           <label for="yt-input" class="setting-label" data-i18n="ytLabel">Or paste a YouTube link</label>
           <div class="yt-row">
@@ -82,7 +84,7 @@
           </div>
         </form>
         <p class="pick-privacy" data-i18n="privacyLine">Nothing is uploaded: the song stays on your device.</p>
-        <p id="download-note" class="pick-tip" data-i18n="downloadNote">Your first song downloads about 8 MB, once.</p>
+        <p id="download-note" class="pick-tip" data-i18n="downloadNote">Everything runs on your device, so some tools are downloaded into your browser the first time. We suggest using Wi-Fi.</p>
         <p id="youtube-tip" class="pick-tip" data-i18n="youtubeTip"></p>
         <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
         <p id="start-error" class="mic-msg" role="alert" hidden></p>
@@ -125,9 +127,13 @@
         </div>
         <div class="actions">
           <button id="options-btn" class="btn" aria-expanded="false" aria-controls="options-panel" data-i18n="options">Options</button>
-          <button id="copy-btn" class="btn" data-i18n="copyChords">Copy chords</button>
-          <button id="pdf-btn" class="btn" data-i18n="savePdf">Save as PDF</button>
+          <button id="save-btn" class="btn" aria-expanded="false" aria-controls="save-panel" data-i18n="save">Save</button>
           <button id="again-btn" class="btn" data-i18n="anotherSong">Another song</button>
+        </div>
+        <div id="save-panel" class="save-panel" hidden>
+          <div class="save-row"><button id="project-btn" class="btn btn-primary" aria-describedby="project-hint" data-i18n="saveProject">Save the project</button><p id="project-hint" class="hint" data-i18n="saveProjectHint">The song, its chords, words and your changes in one file. Open it here again any time, also on another device.</p></div>
+          <div class="save-row"><button id="pdf-btn" class="btn" aria-describedby="pdf-hint" data-i18n="savePdf">Save as PDF</button><p id="pdf-hint" class="hint" data-i18n="pdfHint">To print, or to read on a music stand.</p></div>
+          <div class="save-row"><button id="copy-btn" class="btn" aria-describedby="copy-hint" data-i18n="copyChords">Copy chords</button><p id="copy-hint" class="hint" data-i18n="copyHint">To paste in a message or a document.</p></div>
         </div>
         <p id="copy-msg" class="hint copy-msg" role="status"></p>
         <div id="mix" class="mix">
@@ -136,7 +142,7 @@
             <output class="move-now" aria-live="polite"><span data-i18n="keyLabel">Key</span><strong id="move-now"></strong></output>
             <button id="key-up" class="btn icon-btn" data-i18n-aria="keyUp" aria-label="Higher, half a step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
           </div>
-          <button id="split-btn" class="btn split-btn"><span data-i18n="split">Separate the vocals</span><small data-i18n="splitOnce">35 MB, the first time</small></button>
+          <button id="split-btn" class="btn split-btn"><span data-i18n="split">Separate the vocals</span></button>
           <div id="split-busy" class="split-busy" hidden>
             <div class="progress"><div id="split-bar" class="progress-bar"></div></div>
             <button id="split-cancel" class="btn" data-i18n="cancel">Cancel</button>
@@ -184,6 +190,7 @@
           </div>
           <div class="hint-row">
             <p id="sheet-hint" class="hint"></p>
+            <button id="words-swap" class="btn small-btn" data-i18n="pasteWords" hidden>Paste the right words</button>
             <button id="words-text" class="btn small-btn" data-i18n="wordsAsText" hidden>Edit as text</button>
             <button id="undo-btn" class="btn small-btn" data-i18n="undo" hidden>Undo</button>
             <button id="words-edit" class="btn small-btn" aria-pressed="false" hidden>Edit the words</button>
@@ -191,25 +198,31 @@
           <p id="no-beat-note" class="hint" data-i18n="noSteadyBeat" hidden>No steady beat found, so each slash is half a second.</p>
           <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
           <div id="words-box" class="words-box" hidden>
-            <label for="words-input" class="hint" data-i18n="wordsHelp"></label>
-            <textarea id="words-input" class="words-input" rows="9" spellcheck="false" autocomplete="off"></textarea>
+            <label id="words-help" for="words-input" class="hint"></label>
+            <div class="words-actions first"><button id="words-hear" class="btn"></button></div>
             <div id="words-busy" class="split-busy" hidden>
               <div class="progress"><div id="words-bar" class="progress-bar"></div></div>
               <button id="words-cancel" class="btn" data-i18n="cancel">Cancel</button>
             </div>
             <p id="words-note" class="hint" role="status"></p>
+            <div id="words-actions" class="words-actions">
+              <button id="words-done" class="btn btn-primary" data-i18n="wordsDone">Show with the chords</button>
+              <button id="words-paste" class="btn" data-i18n="pasteWords">Paste the right words</button>
+              <button id="words-back" class="btn" data-i18n="backToHeard" hidden>Back to what it found</button>
+            </div>
+            <textarea id="words-input" class="words-input" rows="9" spellcheck="false" autocomplete="off"></textarea>
             <div id="hear-more" class="hear-more">
-              <p class="hint" data-i18n="wordsLanguages">It works best with songs in English and Spanish, then Italian, and it tries many other languages too. The language you use the site in doesn't matter.</p>
+              <p class="hint" data-i18n="wordsLanguages">Finding the words works best with songs in English and Spanish, then Italian, and it tries many other languages too. The language you use the site in doesn't matter.</p>
               <div id="big-row" class="setting-row">
                 <span id="big-label" class="setting-label" data-i18n="bigWords">More accurate words</span>
                 <button id="big-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="big-label" aria-describedby="big-hint"></button>
               </div>
-              <p id="big-hint" class="hint"></p>
+              <p id="big-hint" class="hint" data-i18n="bigWordsHint"></p>
             </div>
-            <div class="words-actions">
-              <button id="words-hear" class="btn split-btn"><span data-i18n="hearWords">Hear the words</span><small id="hear-once"></small></button>
-              <button id="words-done" class="btn btn-primary" data-i18n="wordsDone">Put them under the chords</button>
-            </div>
+          </div>
+          <div id="rough-note" class="notice rough" hidden>
+            <p id="rough-text"></p>
+            <button id="rough-match" class="btn btn-primary small-btn" data-i18n="matchWords">Match them to the song</button>
           </div>
           <div id="words-wrap" class="words-wrap" hidden>
             <div id="song-words" class="song-words" data-i18n-aria="viewWords" aria-label="Words"></div>
@@ -276,6 +289,19 @@
     </div>
   </div>
 
+  <div id="leave-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-body" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="leave-title" data-i18n="leaveTitle">Leave this song?</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <p id="leave-body" class="about-text" data-i18n="leaveBody"></p>
+    <div class="edit-actions">
+      <button id="leave-save" class="btn btn-primary" data-i18n="saveProject">Save the project</button>
+      <button id="leave-now" class="btn" data-i18n="leaveNow">Leave without saving</button>
+      <button id="leave-stay" class="btn" data-i18n="stay">Stay</button>
+    </div>
+  </div>
+
   <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
     <div class="modal-header">
       <h2 id="settings-title" data-i18n="settings">Settings</h2>
@@ -305,7 +331,7 @@
       <h2 id="about-title" data-i18n="aboutTitle">About the Chord Finder</h2>
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
-    <p class="about-text" data-i18n="aboutBody"></p>
+    <div class="about-blocks" data-i18n="aboutBody"></div>
     <p class="about-small" data-i18n="aboutCredits"></p>
     <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
     <p class="about-small computer-only" data-i18n="aboutKeys"></p>

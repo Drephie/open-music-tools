@@ -15,10 +15,11 @@ import * as pdf from '../../chord-finder/pdf.js';
 import * as syllables from '../../chord-finder/syllables.js';
 import * as notes from '../../shared/cqt.js';
 import * as beats from '../../shared/beat-rules.js';
+import * as project from '../../chord-finder/project.js';
 import { checkRules } from '../chord-finder-cases.js';
 
 let failed = 0;
-for (const row of checkRules(rules, notes, bars, snake, words, pdf, syllables, beats)) {
+for (const row of checkRules(rules, notes, bars, snake, words, pdf, syllables, beats, project)) {
   print(`${row.failed ? 'FAIL' : 'pass'}  ${row.section}: ${row.checked} checked, ${row.failed} failed`);
   row.examples.forEach(e => print('      ' + e));
   if (row.failed) failed++;
