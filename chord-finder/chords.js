@@ -43,6 +43,10 @@
  *     a chord you set is no longer unsure
  *   moveStart(chords, i, time) -> chords   chord i begins at time instead; the same
  *     list when that isn't between its neighbours. roomFor(chords, i) -> [from, to]
+ *   splitAt(chords, time) -> { chords, i } | null   the chord sounding then cut in two; i: the
+ *     second part. null when a chord already begins or ends there
+ *   setEverywhere(chords, i, { root, type, bass }, skip) -> { chords, starts }   chord i and all
+ *     those just like it changed; starts: when each of them begins
  *   joinNext(chords, i) -> new list: chord i takes over the next one's time
  *   chordAt(chords, time) -> index or -1
  *   moveChord(chord, n), moveKey(key, n) -> the same, n half steps up (down: negative)
@@ -393,6 +397,24 @@ export function setChord(chords, i, { root, type, bass = null }) {
   return joinEqual(list);
 }
 
+// A chord the tool missed: the one sounding at time is cut in two there, and the
+// second part (the same chord for now) is the new one. Too near a change: null.
+export function splitAt(chords, time, gap = 0.12) {
+  const i = chords.findIndex((c) => time > c.start + gap && time < c.end - gap);
+  if (i < 0) return null;
+  const { unsure, others, sure, ...same } = chords[i];
+  return { chords: [...chords.slice(0, i), { ...chords[i], end: time }, { ...same, start: time }, ...chords.slice(i + 1)], i: i + 1 };
+}
+// Chord i and every other one just like it become another; skip(chord): those to leave.
+export function setEverywhere(chords, i, { root, type, bass = null }, skip = () => false) {
+  const was = chords[i], starts = [], now = setChord([was], 0, { root, type, bass })[0];
+  const list = chords.map((c, k) => {
+    if (c.root !== was.root || c.type !== was.type || (c.bass ?? null) !== (was.bass ?? null) || (k !== i && skip(c))) return c;
+    starts.push(c.start);
+    return { ...now, start: c.start, end: c.end };
+  });
+  return { chords: joinEqual(list), starts };
+}
 // Chord i starts at time instead, taking from or giving to the one before it. It
 // never passes its neighbours: the same list comes back when time isn't between them.
 export const roomFor = (chords, i, gap = 0.08) => [i ? chords[i - 1].start + gap : 0, chords[i].end - gap];

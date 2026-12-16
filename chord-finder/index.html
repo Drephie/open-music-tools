@@ -140,24 +140,6 @@
           <div class="save-row"><button id="pdf-btn" class="btn" aria-describedby="pdf-hint" data-i18n="savePdf">Save as PDF</button><p id="pdf-hint" class="hint" data-i18n="pdfHint">To print, or to read on a music stand.</p></div>
           <div class="save-row"><button id="copy-btn" class="btn" aria-describedby="copy-hint" data-i18n="copyChords">Copy chords</button><p id="copy-hint" class="hint" data-i18n="copyHint">To paste in a message or a document.</p></div>
         </div>
-        <p id="copy-msg" class="hint copy-msg" role="status"></p>
-        <div id="mix" class="mix">
-          <div class="step-row" role="group" data-i18n-aria="moveKey" aria-label="Change the key">
-            <button id="key-down" class="btn icon-btn" data-i18n-aria="keyDown" aria-label="Lower, half a step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-            <output class="move-now" aria-live="polite"><span data-i18n="keyLabel">Key</span><strong id="move-now"></strong></output>
-            <button id="key-up" class="btn icon-btn" data-i18n-aria="keyUp" aria-label="Higher, half a step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
-          </div>
-          <button id="split-btn" class="btn split-btn"><span data-i18n="split">Separate the vocals</span></button>
-          <div id="split-busy" class="split-busy" hidden>
-            <div class="progress"><div id="split-bar" class="progress-bar"></div></div>
-            <button id="split-cancel" class="btn" data-i18n="cancel">Cancel</button>
-          </div>
-          <div id="stem-row" class="stem-row" role="group" data-i18n-aria="splitLabel" aria-label="Vocals and instrumental" hidden>
-            <label class="stem"><span data-i18n="vocals">Vocals</span><input id="vocals-level" class="range" type="range" min="0" max="100" step="1" value="100"><output id="vocals-now" for="vocals-level" aria-hidden="true">100</output></label>
-            <label class="stem"><span data-i18n="instrumental">Instrumental</span><input id="band-level" class="range" type="range" min="0" max="100" step="1" value="100"><output id="band-now" for="band-level" aria-hidden="true">100</output></label>
-          </div>
-          <p id="split-note" class="hint" role="status"></p>
-        </div>
         <div id="options-panel" class="options-panel" hidden>
           <div id="bar-options">
             <div class="setting-row">
@@ -185,6 +167,7 @@
             <button id="check-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="check-label" aria-describedby="unsure-note"></button>
           </div>
           <p id="unsure-note" class="hint" hidden></p>
+          <button id="review-btn" class="btn small-btn review-btn" data-i18n="reviewUnsure" hidden>Check them one by one</button>
         </div>
         <p id="result-notice" class="notice" hidden></p>
         <p id="simple-note" class="notice" data-i18n="simpleReading" hidden></p>
@@ -199,6 +182,7 @@
             <button id="words-text" class="btn small-btn" data-i18n="wordsAsText" hidden>Edit as text</button>
             <button id="undo-btn" class="btn small-btn" data-i18n="undo" hidden>Undo</button>
             <button id="words-edit" class="btn small-btn" aria-pressed="false" hidden>Edit the words</button>
+            <button id="add-btn" class="btn small-btn" aria-pressed="false" data-i18n="addChord" hidden>Add a chord</button>
             <button id="chords-edit" class="btn small-btn" aria-pressed="false">Edit the chords</button>
           </div>
           <p id="no-beat-note" class="hint" data-i18n="noSteadyBeat" hidden>No steady beat found, so each slash is half a second.</p>
@@ -237,10 +221,29 @@
           </div>
         </div>
       </section>
+      <p id="copy-msg" class="copy-msg" role="status"></p>
       <section id="player-box" class="player-bar">
+        <div id="mix" class="mix">
+          <div class="step-row" role="group" data-i18n-aria="moveKey" aria-label="Change the key">
+            <button id="key-down" class="btn icon-btn" data-i18n-aria="keyDown" aria-label="Lower, half a step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+            <output class="move-now" aria-live="polite"><span data-i18n="keyLabel">Key</span><strong id="move-now"></strong></output>
+            <button id="key-up" class="btn icon-btn" data-i18n-aria="keyUp" aria-label="Higher, half a step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+          </div>
+          <button id="split-btn" class="btn split-btn"><span data-i18n="split">Separate the vocals</span></button>
+          <div id="split-busy" class="split-busy" hidden>
+            <div class="progress"><div id="split-bar" class="progress-bar"></div></div>
+            <button id="split-cancel" class="btn" data-i18n="cancel">Cancel</button>
+          </div>
+          <div id="stem-row" class="stem-row" role="group" data-i18n-aria="splitLabel" aria-label="Vocals and instrumental" hidden>
+            <label class="stem"><span data-i18n="vocals">Vocals</span><input id="vocals-level" class="range" type="range" min="0" max="100" step="1" value="100"><output id="vocals-now" for="vocals-level" aria-hidden="true">100</output></label>
+            <label class="stem"><span data-i18n="instrumental">Instrumental</span><input id="band-level" class="range" type="range" min="0" max="100" step="1" value="100"><output id="band-now" for="band-level" aria-hidden="true">100</output></label>
+          </div>
+          <p id="split-note" class="hint" role="status"></p>
+        </div>
         <div class="pos-row">
           <input id="pos-slider" class="range" type="range" min="0" max="100" step="0.1" value="0" data-i18n-aria="positionAria" aria-label="Position in the song">
           <span id="times" class="times">0:00 / 0:00</span>
+          <button id="mix-btn" class="btn icon-btn mix-btn" aria-expanded="true" aria-controls="mix" data-i18n-aria="mixAria" aria-label="Key and volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
         </div>
         <div class="big-row">
           <p id="now-box" class="now-box">
@@ -301,9 +304,13 @@
     <div class="edit-actions">
       <button id="join-btn" class="btn" data-i18n="joinNext">Join with the next</button>
       <button id="bar-btn" class="btn" data-i18n="barHere">Start a bar here</button>
+      <button id="early-btn" class="btn" data-i18n="beatEarlier" hidden>One beat earlier</button>
+      <button id="late-btn" class="btn" data-i18n="beatLater" hidden>One beat later</button>
     </div>
     </div>
+    <div id="every-row" class="edit-actions" hidden><button id="every-btn" class="btn"></button></div>
     <div class="edit-actions">
+      <button id="skip-btn" class="btn" hidden></button>
       <button id="edit-more" class="btn" data-i18n="anotherChord" hidden>Another chord</button>
       <button id="edit-done" class="btn btn-primary" data-i18n="done">Done</button>
     </div>

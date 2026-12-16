@@ -199,6 +199,14 @@ export function checkRules(R, N, B, S, W, P, Y, T, J) {
     const sure = R.setChord(doubtful, 1, { root: 9, type: 'm9' });
     check(!sure[1].unsure && !sure[1].others && sure[0].unsure && sure[1].type === 'm9' && doubtful[1].unsure, 'a chord you set loses its question mark ' + JSON.stringify(sure[1]));
     check(!R.joinNext(doubtful, 0)[0].unsure, 'so does one you join');
+    const cut = R.splitAt(doubtful, 2.75);
+    check(cut.i === 2 && cut.chords.length === 4 && cut.chords[1].end === 2.75 && cut.chords[2].start === 2.75 && cut.chords[2].end === 4 && cut.chords[2].root === 7 && cut.chords[1].unsure && !cut.chords[2].unsure && doubtful.length === 3, 'a chord cut in two for a new one ' + JSON.stringify(cut));
+    check(R.splitAt(list, 2) === null && R.splitAt(list, 3.95) === null && R.splitAt(list, 7) === null, 'not where one already begins');
+    const put = R.setChord(cut.chords, 2, { root: 2, type: 'min' });
+    check(put.length === 4 && put[2].root === 2 && put[3].start === 4, 'the new chord is there ' + JSON.stringify(put));
+    const song = [0, 7, 0, 7, 5, 7].map((root, k) => ({ start: k * 2, end: k * 2 + 2, root, type: 'maj', bass: null, ...(k === 1 ? { unsure: true } : {}) }));
+    const all = R.setEverywhere(song, 1, { root: 4, type: 'min' }, (c) => c.start === 10);
+    check(all.starts.join() === '2,6' && all.chords[1].root === 4 && all.chords[3].type === 'min' && all.chords[5].root === 7 && !all.chords[1].unsure && song[1].root === 7, 'the same chord changed everywhere, but where it was settled ' + JSON.stringify(all));
     const later = R.moveStart(list, 1, 2.6);
     check(later[1].start === 2.6 && later[0].end === 2.6 && later[1].end === 4 && list[1].start === 2, 'a chord begins later, the one before it lasts longer ' + JSON.stringify(later));
     check(R.moveStart(list, 1, 1.2)[0].end === 1.2 && R.moveStart(list, 1, 0) === list && R.moveStart(list, 1, 4) === list && R.moveStart(list, 1, 2) === list, 'never past its neighbours');

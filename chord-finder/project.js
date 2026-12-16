@@ -35,7 +35,7 @@ export function readSong(data, seconds) {
     const s = shape(c), last = chords[chords.length - 1];
     if (!s || !time(c.start) || !time(c.end) || c.end <= c.start || (last && c.start < last.end - 0.01)) return null;
     const others = list(c.others).slice(0, 3).map(shape).filter(Boolean);
-    chords.push({ start: c.start, end: c.end, ...s, ...(c.unsure ? { unsure: true, others } : {}) });
+    chords.push({ start: c.start, end: c.end, ...s, ...(c.unsure ? { unsure: true, others } : c.sure ? { sure: true } : {}) });
   }
   const keys = list(data.keys).filter((k) => k && time(k.time)).map((k) => ({ time: k.time, key: k.key && note(k.key.tonic) && (k.key.mode === 'maj' || k.key.mode === 'min') ? { tonic: k.key.tonic, mode: k.key.mode } : null }));
   if (!keys.length || keys[0].time !== 0 || keys.slice(1).some((k) => !k.key)) return null;
