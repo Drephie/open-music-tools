@@ -22,7 +22,7 @@
  * something was typed.
  */
 (function () {
-  var INBOX = '';   // the Worker's address, ending in /
+  var INBOX = 'https://bugs.openmusictools.workers.dev/';   // the Worker's address, ending in /
   var KEY = 'open-music-tools.trail', TRAIL_MAX = 60;
   var opened = Date.now(), trail = [], saving = 0;
   try { trail = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch (e) { /* storage unavailable: this page only */ }

@@ -61,7 +61,8 @@ TRACKERS='google-analytics|googletagmanager|gtag\(|doubleclick|googlesyndication
 check "no tracker or ad code" "$(echo "$TEXT" | xargs grep -n -i -E "$TRACKERS" 2>/dev/null)"
 # Addresses the pages load from (anything else is a link people tap, never loaded by itself).
 # www.youtube-nocookie.com: the BPM & Key Finder's player, only after a pasted link (Drephie, 2026-11-24).
-LOADS='cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|tonejs.github.io|www.youtube-nocookie.com'
+# bugs.openmusictools.workers.dev: our bug inbox (inbox/worker.js), only when someone presses Send (Drephie, 2026-12-15).
+LOADS='bugs.openmusictools.workers.dev|cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|tonejs.github.io|www.youtube-nocookie.com'
 # Our own address and schema.org are names in the search tags (canonical, hreflang, share picture), never loaded.
 LINKS='patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org|signalsmith-audio.co.uk|lame.sourceforge.io|onnxruntime.ai'
 HOSTS=$(echo "$TEXT" | xargs grep -h -o -E 'https?://[a-zA-Z0-9.-]+' 2>/dev/null | sed -E 's#https?://##' | sort -u)

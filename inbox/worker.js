@@ -5,6 +5,9 @@
  * To change it: edit here, then paste the whole file into the Worker's
  * "Edit code" in the Cloudflare dashboard and press Deploy. The Worker needs
  * one binding: a KV namespace under the name REPORTS.
+ * Live since 2026-12-16 as the Worker "bugs", with its KV namespace
+ * "bug-reports" kept in the EU. Its Logs stay off in Settings -> Observability:
+ * they would store the senders' internet addresses.
  *
  *   POST /        { text, details } from a page of ours: stored for KEEP_DAYS
  *   GET  /        { ids, cursor }, oldest first (?cursor=… for the next 1000)
