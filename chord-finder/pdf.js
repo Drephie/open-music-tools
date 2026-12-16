@@ -15,12 +15,17 @@
  *     doc.bytes() -> Uint8Array
  *   barsPdf({ title, facts, chart, name, keys, rows }) -> Uint8Array
  *     a grid of bars, four a row, big chord names where they begin and a repeat
- *     sign where a bar only holds the chord before. chart: bars.js; name(i):
+ *     sign where a bar only holds the chord before; the bar's number opens each
+ *     row, and rows that come again right away are written once, between repeat
+ *     signs with how many times. chart: bars.js; name(i):
  *     chord i's name; keys: Map of chord i -> the new key's text;
  *     rows: the words too, on the pages after the bars
+ *   foldRows(rows) -> [{ from, rows, times }]   which rows to write, and how many
+ *     times each group is played. rows: a text for each, equal when they are alike
  *   wordsPdf({ title, facts, rows, name }) -> Uint8Array
  *     the words, each chord over its syllable (words make room where two names
- *     would touch), in two columns when the lines are short. rows: words.js layWords
+ *     would touch), as big as the lines allow, in two columns when they are short,
+ *     with room between verses. rows: words.js layWords
  *   facts: [left, right], a line under the title. Later pages have the title
  *     and the key at the top, and every page says which of how many it is.
  */
@@ -157,21 +162,52 @@ function finish(doc, title, [key]) {
   return doc.bytes();
 }
 
+// Rows that come again right after themselves, from one to eight at a time: each
+// time, the group that saves the most.
+export function foldRows(rows) {
+  const out = [];
+  for (let r = 0; r < rows.length;) {
+    let best = { from: r, rows: 1, times: 1 };
+    for (let n = 1; n <= 8; n++) {
+      let times = 1;
+      while (r + (times + 1) * n <= rows.length && rows.slice(r, r + n).every((x, k) => x === rows[r + times * n + k])) times++;
+      if ((times - 1) * n > (best.times - 1) * best.rows) best = { from: r, rows: n, times };
+    }
+    out.push(best);
+    r += best.rows * best.times;
+  }
+  return out;
+}
+
 export function barsPdf({ title, facts = [], chart, name, keys = new Map(), rows: words = null }) {
   const doc = createPdf(title), per = chart.per, left = M + 24, wide = WIDTH - M - left;
   let y = heading(doc, title, facts);
-  const ROW = 34, GAP = 22;
+  const ROW = 28;
   // A short bar before the first full one shares the first row, as on the screen.
   const rows = [], pickup = chart.bars.length > 1 && chart.bars[0].count < per ? 1 : 0;
   for (let b = 0; b < chart.bars.length;) { const n = 4 + (b === 0 ? pickup : 0); rows.push(chart.bars.slice(b, b + n)); b += n; }
-  rows.forEach((bars, r) => {
-    if (y + GAP + ROW > HEIGHT - M) { doc.page(); y = M; }
+  // Alike: the same chords on the same beats, also when the first goes on from the row before.
+  const same = rows.map((bars, r) => (r && bars.some((bar) => bar.segs.some((g) => keys.has(g.i) && g.first)) ? `key ${r}` : bars.map((bar, k) => `${bar.count}:${bar.segs.map((g, q) => `${+g.at.toFixed(2)} ${name(g.i)} ${(k + q) && g.first ? 1 : 0}`)}`).join('|')));
+  const shownRows = foldRows(same).flatMap((f) => Array.from({ length: f.rows }, (_, k) => ({ r: f.from + k, opens: f.times > 1 && k === 0, times: f.times > 1 && k === f.rows - 1 ? f.times : 0 })));
+  // A little closer together when that saves a page.
+  const pages = (gap) => 1 + Math.ceil(Math.max(0, shownRows.length - Math.floor((HEIGHT - M + 6 - y) / (gap + ROW))) / Math.floor((HEIGHT - 2 * M + 6) / (gap + ROW)));
+  const GAP = pages(13) < pages(17) ? [16, 15, 14, 13].find((gap) => pages(gap) === pages(13)) : 17;
+  // A repeat sign: a thick line at x, a thin one and two dots on the side that comes again.
+  const repeat = (x, side) => {
+    doc.line(x, y, x, y + ROW, { width: 3 }); doc.line(x + side * 4, y, x + side * 4, y + ROW, { width: 1 });
+    doc.dot(x + side * 8, y + ROW / 2 - 4, 1.5); doc.dot(x + side * 8, y + ROW / 2 + 4, 1.5);
+  };
+  shownRows.forEach(({ r, opens, times }, nth) => {
+    const bars = rows[r];
+    if (y + GAP + ROW > HEIGHT - M + 6) { doc.page(); y = M; }
     y += GAP;
     const beats = Math.max(4 * per, bars.reduce((n, b) => n + b.count, 0)), beat = wide / beats;
-    if (r === 0) { doc.text(M + 8, y + ROW / 2 - 1, String(per), { size: 17, bold: true, align: 'center' }); doc.text(M + 8, y + ROW / 2 + 15, '4', { size: 17, bold: true, align: 'center' }); }
+    if (r === 0) { doc.text(M + 8, y + ROW / 2 - 1, String(per), { size: 15, bold: true, align: 'center' }); doc.text(M + 8, y + ROW / 2 + 13, '4', { size: 15, bold: true, align: 'center' }); }
+    else doc.text(left - 7, y + ROW / 2 + 3, String(chart.bars.indexOf(bars[0]) + 1 - pickup), { size: 8.5, gray: 0.4, align: 'right' });
     let x = left;
     bars.forEach((bar, k) => {
-      doc.line(x, y, x, y + ROW, { width: r === 0 && k === 0 ? 3 : 1.2 });
+      const inset = opens && k === 0 ? 8 : 0;
+      if (inset) repeat(x, 1); else doc.line(x, y, x, y + ROW, { width: r === 0 && k === 0 ? 3 : 1.2 });
       const w = bar.count * beat, starts = bar.segs.filter((g) => g.first);
       const shown = starts.length || k > 0 ? bar.segs.filter((g) => g.first) : [bar.segs[0]];
       if (!shown.length) { // the chord goes on: a repeat sign
@@ -180,33 +216,34 @@ export function barsPdf({ title, facts = [], chart, name, keys = new Map(), rows
         doc.dot(cx - 6, cy - 4.5, 1.8); doc.dot(cx + 6, cy + 4.5, 1.8);
       }
       // One size for all the names in a bar.
-      const spot = (g, q) => ((shown[q + 1] ? shown[q + 1].at : bar.count) - g.at) * beat - 8;
+      const spot = (g, q) => ((shown[q + 1] ? shown[q + 1].at : bar.count) - g.at) * beat - 8 - (q ? 0 : inset) - (times && k === bars.length - 1 && q === shown.length - 1 ? 9 : 0);
       let size = 21;
       while (size > 7 && shown.some((g, q) => doc.width(name(g.i), { size, bold: true }) > spot(g, q))) size -= 0.5;
       shown.forEach((g) => {
-        const text = name(g.i), at = x + g.at * beat + 6;
+        const text = name(g.i), at = x + g.at * beat + 6 + (g === shown[0] ? inset : 0);
         doc.text(at, y + ROW / 2 + size * 0.36, text, { size, bold: true, gray: g.first ? 0 : 0.45 });
         if (keys.has(g.i) && g.first) doc.text(at - 2, y - 5, keys.get(g.i), { size: 9, bold: true });
       });
       // Bars that start without a new chord but change later: say what goes on.
-      if (starts.length && !bar.segs[0].first) doc.text(x + 6, y + ROW / 2 + 5, '/', { size: 15, gray: 0.45 });
+      if (starts.length && !bar.segs[0].first) doc.text(x + 6 + inset, y + ROW / 2 + 5, '/', { size: 15, gray: 0.45 });
       x += w;
     });
-    const end = r === rows.length - 1;
-    doc.line(x, y, x, y + ROW, { width: end ? 3 : 1.2 });
-    if (end) doc.line(x - 4.5, y, x - 4.5, y + ROW, { width: 1 });
+    const end = nth === shownRows.length - 1;
+    if (times) { repeat(x, -1); doc.text(x, y - 4, `×${times}`, { size: 11, bold: true, align: 'right' }); }
+    else doc.line(x, y, x, y + ROW, { width: end ? 3 : 1.2 });
+    if (end && !times) doc.line(x - 4.5, y, x - 4.5, y + ROW, { width: 1 });
     y += ROW;
   });
   return words ? wordsPdf({ title, facts, rows: words, name, after: doc }) : finish(doc, title, facts);
 }
 
-// The words, each chord over the first letter of its syllable. Short lines go in
-// two columns, as in a songbook, so a song often fits on one page.
+// The words, each chord over the first letter of its syllable, to read from a
+// music stand: never smaller than 13 points. Short lines go in two columns, as
+// in a songbook.
 export function wordsPdf({ title, facts = [], rows, name, after = null }) {
   const doc = after || createPdf(title), GAP = 22, apart = 5;
   let word, chord, space;
-  const letters = (size) => { word = { size, gray: 0.12 }; chord = { size: size - 0.5, bold: true }; space = doc.width(' ', word); };
-  letters(12);
+  const letters = (size) => { word = { size, gray: 0.12 }; chord = { size, bold: true }; space = doc.width(' ', word); };
   // A row as lines no wider than wide: [{ chords: [[x, text]], words: [[x, text]], width }].
   const lay = (row, wide) => {
     const lines = [];
@@ -248,31 +285,46 @@ export function wordsPdf({ title, facts = [], rows, name, after = null }) {
     return lines;
   };
   const full = WIDTH - 2 * M, half = (full - GAP) / 2;
-  const narrow = () => {
-    const widths = rows.filter((r) => !r.heading).map((r) => Math.max(...lay(r, full).map((l) => l.width))).sort((p, q) => p - q);
-    return widths.length > 20 && widths[Math.floor(widths.length * 0.85)] <= half;
+  // The biggest letters that let most lines stay whole.
+  const fits = (size, wide) => {
+    letters(size);
+    const list = rows.filter((r) => !r.heading), whole = list.filter((r) => Math.max(...lay(r, 9999).map((l) => l.width)) <= wide).length;
+    return whole >= list.length * 0.85;
   };
-  let two = narrow();
-  if (!two) { letters(10.5); two = narrow(); if (!two) letters(12); }
+  let sizes = rows.length > 20 ? [15, 14, 13].filter((size) => fits(size, half)) : [];
+  const two = sizes.length > 0;
+  if (!two) sizes = [16, 15, 14, 13].filter((size) => size === 13 || fits(size, full));
   const wide = two ? half : full;
+  // Of those, the one with the fewest pages to turn.
+  const tried = sizes.map((size) => { letters(size); const test = createPdf(''); write(test); return test.pages; });
+  letters(sizes[tried.indexOf(Math.min(...tried))]);
   if (after) { doc.page(); doc.headed.push(doc.pages - 1); }
-  let top = heading(doc, title, facts, true) + 4, y = top, column = 0;
-  const room = (h) => {
-    if (y + h <= HEIGHT - M) return;
-    if (two && !column) column = 1; else { doc.page(); column = 0; top = M; }
-    y = top;
-  };
-  for (const row of rows) {
-    const left = () => M + column * (half + GAP);
-    if (row.heading) { room(58); y += y === top ? 14 : 26; doc.text(left(), y, row.heading, { size: word.size, bold: true, gray: 0.45 }); y += 1; continue; }
-    lay(row, wide).forEach((line, k) => {
-      const step = word.size + 2, tall = (line.chords.length ? step + 3 : 4) + (line.words.length ? step : 2) + (k ? 0 : 3);
-      room(tall);
-      if (!k) y += 3;
-      if (line.chords.length) { y += step; for (const [x, t] of line.chords) doc.text(left() + x, y, t, chord); }
-      if (line.words.length) { y += step; for (const [x, t] of line.words) doc.text(left() + x, y, t, word); }
-      y += 3;
+  write(doc);
+  return finish(doc, title, facts);
+
+  function write(doc) {
+    let top = heading(doc, title, facts, true) + 4, y = top, column = 0;
+    const room = (h) => {
+      if (y + h <= HEIGHT - M) return;
+      if (two && !column) column = 1; else { doc.page(); column = 0; top = M; }
+      y = top;
+    };
+    // Between two verses: a pause clearly longer than the usual one between lines.
+    const pauses = rows.map((r, i) => { const next = rows[i + 1]; return r.words && next && next.words ? next.start - r.until : NaN; });
+    const usual = pauses.filter((p) => p >= 0).sort((p, q) => p - q), long = Math.max(1.5, (usual[usual.length >> 1] || 0) * 2.5);
+    rows.forEach((row, r) => {
+      const verse = r > 0 && !rows[r - 1].heading && (!!rows[r - 1].words !== !!row.words || pauses[r - 1] > long);
+      if (verse && y > top) y += word.size * 0.8;
+      const left = () => M + column * (half + GAP);
+      if (row.heading) { room(58); y += y === top ? 14 : 26; doc.text(left(), y, row.heading, { size: word.size, bold: true, gray: 0.45 }); y += 1; return; }
+      lay(row, wide).forEach((line, k) => {
+        const step = word.size + 2, tall = (line.chords.length ? step + 3 : 4) + (line.words.length ? step : 2) + (k ? 0 : 3);
+        room(tall);
+        if (!k) y += 3;
+        if (line.chords.length) { y += step; for (const [x, t] of line.chords) doc.text(left() + x, y, t, chord); }
+        if (line.words.length) { y += step; for (const [x, t] of line.words) doc.text(left() + x, y, t, word); }
+        y += 3;
+      });
     });
   }
-  return finish(doc, title, facts);
 }

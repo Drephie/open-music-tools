@@ -24,7 +24,8 @@
  *   syllableTimes(word, lang) -> [{ at, time }]   each syllable's first letter and when it is sung
  *   layWords({ lines, chords, seconds, lang }) -> rows, the whole song in order:
  *     { heading } | { chords: [i, ...], start, end }  a stretch nobody sings
- *     | { start, end, words: [{ text, start, end, chords: [{ i, at, held }] }] }
+ *     | { start, end, until, words: [{ text, start, end, chords: [{ i, at, held }] }] }
+ *     (until: when its last word ends)
  *     at: the letter the chord stands over, the first of the syllable that
  *     begins nearest to it (./syllables.js, in lang). A chord that comes while
  *     a syllable is held, or while nobody sings, stands by itself, in a word
@@ -219,6 +220,7 @@ export function layWords({ lines, chords, seconds, lang }) {
     row.start = Math.min(row.start, start.start);
     rows.push(row);
     done = line.words[line.words.length - 1].end;
+    row.until = done;
     // The music after the line, when the next one is far.
     if (next - done >= QUIET && chords.some((x, i) => i >= c && x.start < next - 1.2)) { row.end = done + 1.2; quiet(row.end, next - 0.6); done = next - 0.6; }
   });
