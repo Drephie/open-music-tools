@@ -176,6 +176,8 @@
 .words-box .hint:empty { display: none; }
 .words-box .split-busy { flex: none; max-width: none; }
 .words-box .btn { min-height: 48px; padding: 4px 16px; font-size: 15px; line-height: 1.15; }
+.hear-more .setting-row { flex-wrap: nowrap; }
+@media (min-width: 820px) { .hear-more { max-width: 560px; } }
 .words-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .words-actions .btn { flex: 1 1 180px; }
 @media (min-width: 820px) { .words-actions .btn { flex: 0 0 auto; } }

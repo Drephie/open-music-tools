@@ -12,7 +12,7 @@
  * (CDN_CACHE) that survives CACHE_NAME bumps: about 20 MB not downloaded again
  * at each release. The chord models and the engine that runs them (our own
  * files, MODEL_FILES, about 8 MB to download), the vocals splitter's (about
- * 35 MB) and the words' (about 77 MB) work the same way in MODEL_CACHE, kept only once they are used in the
+ * 35 MB) and the words' (about 77 MB, or 250 MB for the bigger model) work the same way in MODEL_CACHE, kept only once they are used in the
  * Chord Finder. If the app shell can't be fully cached, the new worker doesn't
  * install and the old one keeps working.
  *

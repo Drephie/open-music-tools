@@ -22,7 +22,7 @@
     <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <p>The sums (<code>shared/lyrics-rules.js</code>; also from the terminal: <code>tools/run-lyrics-test.js</code>), then the whole engine (<code>shared/lyrics.js</code>): silence and plucked chords must have no words, and cancelling must stop it. Then, only where they are on this computer, the vocals of nine real songs in English and Spanish whose words and times are known (<code>tests/analysis-songs/words/</code>, from JamendoLyrics, never published): how many words are wrong, and how far off their times are.</p>
+  <p>The sums (<code>shared/lyrics-rules.js</code>; also from the terminal: <code>tools/run-lyrics-test.js</code>), then the whole engine (<code>shared/lyrics.js</code>): silence and plucked chords must have no words, and cancelling must stop it. Then, only where they are on this computer, the vocals of nine real songs in English and Spanish whose words and times are known (<code>tests/analysis-songs/words/</code>, from JamendoLyrics, never published): how many words are wrong, and how far off their times are. <code>?songs=2</code>: only the first two; <code>?model=big</code>: the bigger model.</p>
 
 <script type="module">
   import * as L from '../shared/lyrics-rules.js';
@@ -59,12 +59,12 @@
   try { const res = await fetch('./analysis-songs/words/songs.json'); if (res.ok) songs = await res.json(); } catch { /* not on this computer */ }
   if (!songs) show({ name: 'Real songs', checked: 0, failed: 0, skip: true });
   else {
-    const only = new URLSearchParams(location.search).get('songs');
+    const only = new URLSearchParams(location.search).get('songs'), model = new URLSearchParams(location.search).get('model') || 'usual';
     const wers = [], offs = [], breaks = [], notes = [], began = performance.now();
     let seconds = 0, wrongLang = 0;
     for (const s of songs.slice(0, only ? Number(only) : undefined)) {
       const buffer = await decodeFile(new File([await (await fetch('./analysis-songs/words/' + s.file)).arrayBuffer()], s.file));
-      const { lines, lang } = await hearWords(buffer);
+      const { lines, lang } = await hearWords(buffer, { model });
       const heard = lines.flatMap((l) => l.words).map((w) => ({ ...w, plain: plainWord(w.text) })).filter((w) => w.plain);
       const { wer, hits } = compareWords(s.words.map(plainWord), heard.map((w) => w.plain));
       const off = hits.map(([i, j]) => heard[j].start - s.starts[i]);

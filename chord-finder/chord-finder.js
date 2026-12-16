@@ -51,6 +51,7 @@ function readSettings() {
     sounds: typeof s.sounds === 'boolean' ? s.sounds : false,
     snakeBest: Number.isInteger(s.snakeBest) && s.snakeBest > 0 ? s.snakeBest : 0,
     check: typeof s.check === 'boolean' ? s.check : false, // show which chords are less sure
+    bigWords: typeof s.bigWords === 'boolean' ? s.bigWords : false, // hear the words with the bigger model
     names: s.names === 'solfege' ? 'solfege' : s.names === 'letters' ? 'letters' : null,
   };
 }
@@ -476,6 +477,7 @@ function showView() {
   row.classList.toggle('editing', !!song.editing);
   wordsEl.classList.toggle('editing', !!song.editing);
   $('words-hear').hidden = !!hearingWords || !canHearWords();
+  $('hear-more').hidden = $('words-hear').hidden;
   $('words-busy').hidden = !hearingWords;
   $('words-done').disabled = !!hearingWords || (!wordsInput.value.trim() && !song.words.length);
   wordsInput.readOnly = !!hearingWords;
@@ -703,10 +705,22 @@ $('words-done').addEventListener('click', () => {
   const el = again && wordsEl.querySelector(`[data-l="${line}"]`);
   if (el) window.scrollBy({ top: el.getBoundingClientRect().top - window.innerHeight * 0.3, behavior: 'auto' });
 });
+// The bigger model wants more memory than phones and tablets give a page.
+const canBigWords = !window.matchMedia('(pointer: coarse)').matches && !(navigator.deviceMemory < 4);
+const wordsModel = () => (canBigWords && settings.bigWords ? 'big' : 'usual');
+// How many words are wrong, measured on songs with known words (shared/vendor/whisper/README.md).
+const wrongShare = (model, lang) => ({ en: ['shareThird', 'shareQuarter'], es: ['shareThird', 'shareQuarter'], it: ['shareHalf', 'shareThird'] }[lang] || ['shareMany', 'shareMany'])[model === 'big' ? 1 : 0];
+function showWordsModel() {
+  $('big-row').hidden = $('big-hint').hidden = !canBigWords;
+  $('big-switch').setAttribute('aria-checked', String(settings.bigWords));
+  $('big-hint').textContent = tf('bigWordsHint', { size: HEAR_SIZE.big });
+  $('hear-once').textContent = tf('hearWordsOnce', { size: HEAR_SIZE[wordsModel()] });
+}
+$('big-switch').addEventListener('click', () => { settings.bigWords = !settings.bigWords; save(); showWordsModel(); });
 // Heard: the vocals are taken out of the song first (clearer words), then listened to.
 $('words-hear').addEventListener('click', async () => {
   if (!song || hearingWords) return;
-  const mine = song, stop = hearingWords = new AbortController(), note = $('words-note');
+  const mine = song, model = wordsModel(), stop = hearingWords = new AbortController(), note = $('words-note');
   const bar = (p) => { $('words-bar').style.width = `${Math.round(p * 100)}%`; };
   bar(0);
   note.textContent = '';
@@ -729,12 +743,13 @@ $('words-hear').addEventListener('click', async () => {
     const began = performance.now();
     let downloading = false;
     const { lines, lang } = await hearWords(mine.vocals || mine.buffer, {
+      model,
       signal: stop.signal,
-      onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { downloading = true; note.textContent = tf('wordsDownload', { size: HEAR_SIZE }); bar(p); } else if (p >= 1) { downloading = false; bar(0); } },
+      onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { downloading = true; note.textContent = tf('wordsDownload', { size: HEAR_SIZE[model] }); bar(p); } else if (p >= 1) { downloading = false; bar(0); } },
       onProgress: (p) => { if (downloading) return; bar(p); note.textContent = tf('wordsHearing', { p: Math.round(p * 100) }); },
     });
     if (song === mine && !stop.signal.aborted) {
-      if (lines.length) { mine.heardWords = lines; mine.wordsLang = lang; wordsInput.value = linesText(lines); mine.words = []; note.textContent = t('wordsCheck'); } else error = 'wordsNone';
+      if (lines.length) { mine.heardWords = lines; mine.wordsLang = lang; wordsInput.value = linesText(lines); mine.words = []; note.textContent = tf('wordsCheck', { share: t(wrongShare(model, lang)) }); } else error = 'wordsNone';
     }
   } catch (e) { if (e.message !== 'cancelled') { console.error(e); error = e.message === 'download' ? 'splitOffline' : 'wordsFailed'; } }
   if (hearingWords !== stop) return;
@@ -1184,7 +1199,7 @@ watchLook((look) => {
 
 function applyLanguage() {
   i18n.apply();
-  $('hear-once').textContent = tf('hearWordsOnce', { size: HEAR_SIZE });
+  showWordsModel();
   wordsInput.placeholder = t('wordsPlaceholder');
   showPlaying();
   showYtHow();

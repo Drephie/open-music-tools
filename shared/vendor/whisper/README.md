@@ -1,8 +1,9 @@
-# Whisper base (our own copy)
+# Whisper base and small (our own copies)
 
 OpenAI's speech model (https://github.com/openai/whisper), the "base" size, as small ONNX files. Copyright (c) 2022 OpenAI. MIT License for the code and the model (`LICENSE`).
 
 - `encoder.onnx` (23 MB) and `decoder.onnx` (54 MB): `encoder_model_uint8.onnx` and `decoder_model_merged_int8.onnx` from https://huggingface.co/onnx-community/whisper-base_timestamped, unchanged (8-bit numbers; the decoder also gives where it looked in the sound, which is how each word gets its time).
+- `small-encoder.onnx` (92 MB) and `small-decoder-1.onnx` + `small-decoder-2.onnx` (78 MB each): the bigger "small" size, for "More accurate words". `encoder_model_uint8.onnx` and `decoder_model_merged_int8.onnx` from https://huggingface.co/onnx-community/whisper-small_timestamped; the decoder is cut in two halves, put back together in `shared/lyrics.js`, because GitHub refuses files over 100 MB. Downloaded only when someone switches it on.
 - `tokens.json`: the model's word pieces, the pieces never to write, the parts of the model that follow the sound, and its languages, put together from `vocab.json` and `generation_config.json` of https://huggingface.co/openai/whisper-base.
 
 Used by `shared/lyrics-worker.js` only. If you change a file here, bump `MODEL_CACHE` in `/sw.js` and the sizes in `shared/lyrics.js`.
@@ -20,4 +21,15 @@ Nine songs whose words and times are known (JamendoLyrics: six in English, three
 | **Whisper base, only where somebody sings** | **the vocals** | **38%** (the middle song 28%) | 0.15 s |
 | The same in the browser, with these 8-bit files | the vocals | 40% (the middle song 34%) | 0.10 s |
 
-The base model looks at each word about 0.14 s early; `LATE` in `shared/lyrics-worker.js` puts that right, so the browser's times are the better ones. Whisper small wasn't measured: it would be about 250 MB to download. The vocals come from `shared/stems.js`' model. Not measured on Italian songs: none of the nine is Italian.
+The base model looks at each word about 0.14 s early; `LATE` in `shared/lyrics-worker.js` puts that right, so the browser's times are the better ones. The vocals come from `shared/stems.js`' model.
+
+### The bigger model, and Italian
+
+The same rules and the same 8-bit files as the page, listening to the vocals. Italian: the seven Italian songs of MulJam v2.0's test set (words corrected by people, no times; Creative Commons music from Jamendo). In brackets the middle song.
+
+| | English and Spanish (9 songs) | Italian (7 songs) | In the browser, a 3:00 song, after the vocals |
+|---|---|---|---|
+| Whisper base (the usual one) | 40% wrong (34%) | 51% wrong (52%) | 28 s |
+| **Whisper small (the choice)** | **27% wrong (23%)** | **40% wrong (35%)** | 88 s |
+
+Both pick the right language in all 16 songs. Other languages aren't measured. The small model looks at each word about 0.12 s early. If these numbers change, change `wrongShare` in `chord-finder/chord-finder.js`, which tells people how many words to expect wrong.

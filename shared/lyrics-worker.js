@@ -1,13 +1,12 @@
 /* shared/lyrics-worker.js: the background worker of shared/lyrics.js (a module worker).
- *   { wasm, encoder, decoder, tokens, samples, rate }  one message: the files' bytes, the voice (mono) and its sample rate
+ *   { wasm, encoder, decoder, tokens, shape, samples, rate }  one message: the files' bytes, the model's shape (lyrics.js), the voice (mono) and its sample rate
  *   -> { progress: 0..1 } as it goes, then { words, lang } or { error }
  */
 import { resample } from './stems-rules.js';
 import { RATE, findSinging, toMel, loopLength, wordStarts, joinTokens } from './lyrics-rules.js';
 
 const START = 50258, END = 50257, WRITE = 50359, NO_TIMES = 50363, SPACE = 220;
-const LAYERS = 6, HEADS = 8, WIDTH = 64, SOUND = 1500;
-const LATE = 0.14; // the model looks at a word this long before it is sung (measured: shared/vendor/whisper/README.md)
+const WIDTH = 64, SOUND = 1500;
 const MOST = 220, LEAST_SURE = -1.3;
 
 self.onmessage = async ({ data: m }) => {
@@ -19,6 +18,7 @@ self.onmessage = async ({ data: m }) => {
     ort.env.wasm.numThreads = 1; // threads need headers GitHub Pages can't send
     ort.env.wasm.wasmPaths = new URL('./vendor/onnxruntime/', import.meta.url).href;
     ort.env.wasm.wasmBinary = m.wasm;
+    const { layers: LAYERS, heads: HEADS, late: LATE } = m.shape; // late: the model looks at a word this long before it is sung (measured: shared/vendor/whisper/README.md)
     const { tokens, suppress, heads, languages } = JSON.parse(new TextDecoder().decode(m.tokens));
     const options = { executionProviders: ['wasm'], enableCpuMemArena: false, enableMemPattern: false };
     const sung = pieces.reduce((n, [a, b]) => n + b - a, 0);
@@ -46,7 +46,7 @@ self.onmessage = async ({ data: m }) => {
       // The sound's own part never changes: the first one is kept.
       for (let l = 0; l < LAYERS; l++) for (const part of ['decoder.key', 'decoder.value', 'encoder.key', 'encoder.value']) next[`${l}.${part}`] = past && part.startsWith('encoder') ? past[`${l}.${part}`] : out[`present.${l}.${part}`];
       const size = out.logits.dims[2];
-      return { past: next, logits: out.logits.data.subarray((ids.length - 1) * size), looks: heads.map(([l, h]) => { const t = out[`cross_attentions.${l}`], rows = t.dims[2], cols = t.dims[3], from = (h * rows + rows - 1) * cols; return t.data.slice(from, from + cols); }) };
+      return { past: next, logits: out.logits.data.subarray((ids.length - 1) * size), looks: (m.shape.looks || heads).map(([l, h]) => { const t = out[`cross_attentions.${l}`], rows = t.dims[2], cols = t.dims[3], from = (h * rows + rows - 1) * cols; return t.data.slice(from, from + cols); }) };
     };
     const votes = {};
     for (let k = 0; k < pieces.length; k++) {
