@@ -1,26 +1,26 @@
 /* chord-finder/pdf.js: the song's chords as a PDF to print or keep, made on the
- * device (spec: specs/chord-finder.md). Pure: no DOM. A4, the fonts every PDF
- * reader has (Helvetica, Courier), sharps and flats drawn. Tested by
+ * device (spec: specs/chord-finder.md). Pure: no DOM. A4, the font every PDF
+ * reader has (Helvetica), sharps and flats drawn. Tested by
  * tests/chord-finder.html (and jsc).
  *
  *   createPdf(title) -> doc      a small PDF writer. Points (1/72 inch) from the
  *     page's top left; WIDTH, HEIGHT the page's.
  *     doc.page()   a new page
- *     doc.text(x, y, text, { size, bold, mono, gray, align: 'left'|'center'|'right' }) -> its width
- *         y: the letters' foot. ♯ and ♭ are drawn (typed # and b in mono).
- *     doc.width(text, { size, bold, mono })
+ *     doc.text(x, y, text, { size, bold, gray, align: 'left'|'center'|'right' }) -> its width
+ *         y: the letters' foot. ♯ and ♭ are drawn.
+ *     doc.width(text, { size, bold })
  *     doc.line(x1, y1, x2, y2, { width, gray }); doc.dot(x, y, r)
  *     doc.bytes() -> Uint8Array
- *   barsPdf({ title, facts, chart, name, keys }) -> Uint8Array
+ *   barsPdf({ title, facts, chart, name, keys, rows }) -> Uint8Array
  *     a grid of bars, four a row, big chord names where they begin and a repeat
  *     sign where a bar only holds the chord before. chart: bars.js; name(i):
- *     chord i's name; keys: Map of chord i -> the new key's text
+ *     chord i's name; keys: Map of chord i -> the new key's text;
+ *     rows: the words too, on the pages after the bars
  *   wordsPdf({ title, facts, rows, name }) -> Uint8Array
- *     the words with the chords typed over them. rows: words.js layWords
+ *     the words, each chord over its syllable (words make room where two names
+ *     would touch), in two columns when the lines are short. rows: words.js layWords
  *   facts: [left, right], a line under the title
  */
-import { rowText } from './words.js';
-
 export const WIDTH = 595, HEIGHT = 842;
 const M = 48; // margin
 const REGULAR = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
@@ -54,17 +54,16 @@ function charWidth(ch, bold) {
 export function createPdf(title) {
   const pages = [];
   let ops = null;
-  const FONT = ({ bold, mono }) => (mono ? (bold ? 'F4' : 'F3') : bold ? 'F2' : 'F1');
+  const FONT = ({ bold }) => (bold ? 'F2' : 'F1');
   const pieces = (text) => text.split(/([♯♭])/).filter(Boolean);
-  function width(text, { size = 12, bold = false, mono = false } = {}) {
-    if (mono) return codes(text.replace(/♯/g, '#').replace(/♭/g, 'b')).length * 0.6 * size;
+  function width(text, { size = 12, bold = false } = {}) {
     let w = 0;
-    for (const p of pieces(text)) w += p === '♯' || p === '♭' ? size * 0.42 : codes(p).reduce((s, [, ch]) => s + charWidth(ch, bold), 0) * size / 1000;
+    for (const p of pieces(text)) w += p === '♯' || p === '♭' ? size * 0.4 : codes(p).reduce((s, [, ch]) => s + charWidth(ch, bold), 0) * size / 1000;
     return w;
   }
   // The same signs as shared/ui/accidentals.js, as lines.
   function sign(kind, x, y, size, gray) {
-    const k = size * 0.052, X = (v) => n2(x + v * k), Y = (v) => n2(HEIGHT - (y - size * 0.98 + v * k));
+    const k = size * 0.047, X = (v) => n2(x + v * k), Y = (v) => n2(HEIGHT - (y - size * 0.87 + v * k));
     const thin = n2(1.5 * k), thick = n2(2.2 * k);
     ops.push(`q ${n2(gray)} G 0 J`);
     if (kind === '♯') ops.push(`${thin} w ${X(3)} ${Y(1.5)} m ${X(3)} ${Y(15)} l ${X(5.8)} ${Y(0.8)} m ${X(5.8)} ${Y(14.3)} l S ${thick} w ${X(0.6)} ${Y(6.4)} m ${X(8.2)} ${Y(4.6)} l ${X(0.6)} ${Y(11.2)} m ${X(8.2)} ${Y(9.4)} l S`);
@@ -75,10 +74,10 @@ export function createPdf(title) {
     page() { ops = []; pages.push(ops); },
     width,
     text(x, y, text, o = {}) {
-      const { size = 12, mono = false, gray = 0, align = 'left' } = o, w = width(text, o);
+      const { size = 12, gray = 0, align = 'left' } = o, w = width(text, o);
       let at = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
-      for (const p of mono ? [text.replace(/♯/g, '#').replace(/♭/g, 'b')] : pieces(text)) {
-        if (p === '♯' || p === '♭') { sign(p, at, y, size, gray); at += size * 0.42; continue; }
+      for (const p of pieces(text)) {
+        if (p === '♯' || p === '♭') { sign(p, at, y, size, gray); at += size * 0.4; continue; }
         const hex = codes(p).map(([c]) => c.toString(16).padStart(2, '0')).join('');
         ops.push(`BT /${FONT(o)} ${n2(size)} Tf ${n2(gray)} g ${n2(at)} ${n2(HEIGHT - y)} Td <${hex}> Tj ET`);
         at += width(p, o);
@@ -91,7 +90,7 @@ export function createPdf(title) {
     },
     get pages() { return pages.length; },
     bytes() {
-      const objects = [], fonts = ['Helvetica', 'Helvetica-Bold', 'Courier', 'Courier-Bold'];
+      const objects = [], fonts = ['Helvetica', 'Helvetica-Bold'];
       const utf16 = (t) => `<feff${[...Array(t.length).keys()].map((i) => t.charCodeAt(i).toString(16).padStart(4, '0')).join('')}>`;
       const first = 4 + fonts.length; // objects: 1 catalog, 2 pages, 3 info, the fonts, then two for each page
       objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
@@ -115,21 +114,21 @@ export function createPdf(title) {
   return doc;
 }
 
-function heading(doc, title, facts) {
+function heading(doc, title, facts, words = false) {
   const [left, right] = facts;
-  let size = 22;
+  let size = 24;
   while (size > 11 && doc.width(title, { size, bold: true }) > WIDTH - 2 * M) size--;
-  doc.text(WIDTH / 2, M + 18, title, { size, bold: true, align: 'center' });
-  if (left) doc.text(M, M + 42, left, { size: 12 });
-  if (right) doc.text(WIDTH - M, M + 42, right, { size: 12, align: 'right' });
-  return M + 60;
+  doc.text(M, M + 16, title, { size, bold: true });
+  doc.text(M, M + 35, [left, right].filter(Boolean).join('   ·   '), { size: 11, gray: 0.4 });
+  if (words) doc.line(M, M + 46, WIDTH - M, M + 46, { width: 0.6, gray: 0.75 });
+  return M + 48;
 }
 const footer = (doc, n) => {
   doc.text(M, HEIGHT - 26, 'openmusictools.org', { size: 8, gray: 0.5 });
   doc.text(WIDTH - M, HEIGHT - 26, String(n), { size: 8, gray: 0.5, align: 'right' });
 };
 
-export function barsPdf({ title, facts = [], chart, name, keys = new Map() }) {
+export function barsPdf({ title, facts = [], chart, name, keys = new Map(), rows: words = null }) {
   const doc = createPdf(title), per = chart.per, left = M + 24, wide = WIDTH - M - left;
   let y = heading(doc, title, facts), page = 1;
   footer(doc, page);
@@ -152,10 +151,12 @@ export function barsPdf({ title, facts = [], chart, name, keys = new Map() }) {
         doc.line(cx - 7, cy + 8, cx + 7, cy - 8, { width: 2.4 });
         doc.dot(cx - 6, cy - 4.5, 1.8); doc.dot(cx + 6, cy + 4.5, 1.8);
       }
-      shown.forEach((g, q) => {
-        const text = name(g.i), at = x + g.at * beat + 6, room = (shown[q + 1] ? shown[q + 1].at : bar.count) * beat - g.at * beat - 8;
-        let size = 21;
-        while (size > 7 && doc.width(text, { size, bold: true }) > room) size -= 0.5;
+      // One size for all the names in a bar.
+      const spot = (g, q) => ((shown[q + 1] ? shown[q + 1].at : bar.count) - g.at) * beat - 8;
+      let size = 21;
+      while (size > 7 && shown.some((g, q) => doc.width(name(g.i), { size, bold: true }) > spot(g, q))) size -= 0.5;
+      shown.forEach((g) => {
+        const text = name(g.i), at = x + g.at * beat + 6;
         doc.text(at, y + ROW / 2 + size * 0.36, text, { size, bold: true, gray: g.first ? 0 : 0.45 });
         if (keys.has(g.i) && g.first) doc.text(at - 2, y - 5, keys.get(g.i), { size: 9, bold: true });
       });
@@ -168,31 +169,83 @@ export function barsPdf({ title, facts = [], chart, name, keys = new Map() }) {
     if (end) doc.line(x - 4.5, y, x - 4.5, y + ROW, { width: 1 });
     y += ROW;
   });
-  return doc.bytes();
+  return words ? wordsPdf({ title, facts, rows: words, name, after: doc }) : doc.bytes();
 }
 
-export function wordsPdf({ title, facts = [], rows, name }) {
-  const doc = createPdf(title), size = 11, max = Math.floor((WIDTH - 2 * M) / (size * 0.6));
-  let y = heading(doc, title, facts) + 6, page = 1;
-  footer(doc, page);
-  const room = (h) => { if (y + h > HEIGHT - M) { doc.page(); page++; footer(doc, page); y = M; } };
-  // A line too long for the page goes on under itself.
-  const fit = (row) => {
-    if (rowText(row, name)[0].length <= max && rowText(row, name)[1].length <= max) return [row];
-    const list = row.words ? 'words' : 'chords', all = row[list];
-    if (!all || all.length < 2) return [row];
-    let n = all.length;
-    while (n > 1) { const part = rowText({ ...row, [list]: all.slice(0, n) }, name); if (part[0].length <= max && part[1].length <= max) break; n--; }
-    return n === all.length ? [row] : [{ ...row, [list]: all.slice(0, n) }, ...fit({ ...row, [list]: all.slice(n) })];
+// The words, each chord over the first letter of its syllable. Short lines go in
+// two columns, as in a songbook, so a song often fits on one page.
+export function wordsPdf({ title, facts = [], rows, name, after = null }) {
+  const doc = after || createPdf(title), GAP = 22, apart = 5;
+  let word, chord, space;
+  const letters = (size) => { word = { size, gray: 0.12 }; chord = { size: size - 0.5, bold: true }; space = doc.width(' ', word); };
+  letters(12);
+  // A row as lines no wider than wide: [{ chords: [[x, text]], words: [[x, text]], width }].
+  const lay = (row, wide) => {
+    const lines = [];
+    let line, x, right;
+    const fresh = () => { line = { chords: [], words: [], width: 0 }; lines.push(line); x = 0; right = -apart; };
+    const put = (i) => { line.chords.push([x, name(i)]); right = x + doc.width(name(i), chord); line.width = Math.max(line.width, right); };
+    const write = (text) => { if (!text) return; line.words.push([x, text]); x += doc.width(text, word); line.width = Math.max(line.width, x); };
+    fresh();
+    if (!row.words) {
+      for (const i of row.chords) { if (line.chords.length && right + 16 + doc.width(name(i), chord) > wide) fresh(); x = line.chords.length ? right + 16 : 0; put(i); }
+      return lines;
+    }
+    for (const w of row.words) {
+      for (let again = true; again;) {
+        again = false;
+        // Tried here; taken back and put on the next line if it doesn't fit.
+        const kept = { chords: line.chords.length, words: line.words.length, width: line.width, x, right }, first = !line.words.length && !line.chords.length;
+        let done = 0;
+        for (const c of w.chords) {
+          write(w.text.slice(done, c.at)); done = c.at;
+          const need = right + apart - x;
+          if (need > 0 && line.chords.length) {
+            // Room for the chord before: a hyphen inside a word, a wider space before one.
+            const dash = doc.width('-', word), room = c.at ? Math.max(need, dash + 3) : need;
+            if (c.at) line.words.push([x + (room - dash) / 2, '-']);
+            x += room;
+          }
+          put(c.i);
+        }
+        write(w.text.slice(done));
+        if (!w.text) x = right + 2; // nobody sings on this chord: the next word comes after it
+        if (line.width > wide && !first) {
+          line.chords.length = kept.chords; line.words.length = kept.words; line.width = kept.width;
+          fresh(); again = true;
+        }
+      }
+      x += space;
+    }
+    return lines;
   };
-  for (const whole of rows) for (const row of fit(whole)) {
-    if (row.heading) { room(60); y += 24; doc.text(M, y, row.heading, { size: 12, bold: true }); y += 4; continue; }
-    const [top, low] = rowText(row, name);
-    room(row.words ? 34 : 26);
-    if (!row.words) { y += 22; doc.text(M, y, top, { size, bold: true, mono: true }); y += 6; continue; }
-    if (top) { y += 16; doc.text(M, y, top, { size, bold: true, mono: true }); }
-    y += 13; doc.text(M, y, low, { size, mono: true });
-    y += 3;
+  const full = WIDTH - 2 * M, half = (full - GAP) / 2;
+  const narrow = () => {
+    const widths = rows.filter((r) => !r.heading).map((r) => Math.max(...lay(r, full).map((l) => l.width))).sort((p, q) => p - q);
+    return widths.length > 20 && widths[Math.floor(widths.length * 0.85)] <= half;
+  };
+  let two = narrow();
+  if (!two) { letters(10.5); two = narrow(); if (!two) letters(12); }
+  const wide = two ? half : full;
+  if (after) doc.page();
+  let top = heading(doc, title, facts, true) + 4, y = top, column = 0, page = doc.pages;
+  footer(doc, page);
+  const room = (h) => {
+    if (y + h <= HEIGHT - M) return;
+    if (two && !column) column = 1; else { doc.page(); page++; footer(doc, page); column = 0; top = M; }
+    y = top;
+  };
+  for (const row of rows) {
+    const left = () => M + column * (half + GAP);
+    if (row.heading) { room(58); y += y === top ? 14 : 26; doc.text(left(), y, row.heading, { size: word.size, bold: true, gray: 0.45 }); y += 1; continue; }
+    lay(row, wide).forEach((line, k) => {
+      const step = word.size + 2, tall = (line.chords.length ? step + 3 : 4) + (line.words.length ? step : 2) + (k ? 0 : 3);
+      room(tall);
+      if (!k) y += 3;
+      if (line.chords.length) { y += step; for (const [x, t] of line.chords) doc.text(left() + x, y, t, chord); }
+      if (line.words.length) { y += step; for (const [x, t] of line.words) doc.text(left() + x, y, t, word); }
+      y += 3;
+    });
   }
   return doc.bytes();
 }

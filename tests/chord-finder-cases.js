@@ -401,8 +401,17 @@ export function checkRules(R, N, B, S, W, P, Y) {
     check(bars.includes(hex('Am7')) && bars.includes(hex('G/B')) && bars.includes(hex('m7')), 'the chord names are there');
     const lines = W.matchText(Array.from({ length: 70 }, (_, i) => `Esta línea número ${i} es larga, così lunga che non sta in una riga sola del foglio davvero`).join('\n'), [], { seconds: 240 });
     const words = sound(P.wordsPdf({ title: 'x', rows: W.layWords({ lines, chords, seconds: 240 }), name: (i) => names[i % 4] }), 'words');
-    const widest = Math.max(...[...words.matchAll(/\/F[34] 11 Tf 0 g 48 [\d.]+ Td <([0-9a-f]*)>/g)].map((m) => m[1].length / 2));
-    check(widest > 40 && widest <= 75, `the longest line has ${widest} letters`);
+    const doc = P.createPdf('w'), ends = [...words.matchAll(/\/F1 ([\d.]+) Tf 0.12 g ([\d.]+) [\d.]+ Td <([0-9a-f]*)>/g)].map((m) => Number(m[2]) + doc.width(m[3].replace(/../g, (h) => String.fromCharCode(parseInt(h, 16))), { size: Number(m[1]) }));
+    check(ends.length > 500 && Math.max(...ends) <= P.WIDTH - 47 && Math.max(...ends) > P.WIDTH - 130, `the longest line ends at ${Math.round(Math.max(...ends))}`);
+    // A chord over the second syllable begins where that syllable does.
+    const one = str(P.wordsPdf({ title: 'x', rows: [{ words: [{ text: 'amore', chords: [{ i: 0, at: 1 }] }] }], name: () => 'Do' }));
+    const x = (t) => Number(new RegExp(` ([\\d.]+) [\\d.]+ Td ${hex(t)}`).exec(one)[1]);
+    check(x('a') === 48 && x('Do') === x('more') && Math.abs(x('more') - 48 - doc.width('a', { size: 12 })) < 0.02, `over its syllable: ${x('Do')}, ${x('more')}`);
+    const short = W.matchText(Array.from({ length: 36 }, () => 'riga breve').join('\n'), [], { seconds: 240 });
+    const columns = str(P.wordsPdf({ title: 'x', rows: W.layWords({ lines: short, chords, seconds: 240 }), name: (i) => names[i % 4] }));
+    check((columns.match(/\/Type \/Page /g) || []).length === 1 && / 30\d[\d.]* [\d.]+ Td/.test(columns), 'short lines share the page in two columns');
+    const both = sound(P.barsPdf({ title: 'x', chart, name: (i) => names[i % 4], rows: W.layWords({ lines: short, chords, seconds: 240 }) }), 'bars, then words');
+    check((both.match(/\/Type \/Page /g) || []).length === 4 && both.includes(hex('riga')), 'the words come after the bars');
     const low = [...words.matchAll(/ ([\d.]+) Td/g)].map((m) => Number(m[1]));
     check(Math.min(...low) >= 25 && Math.max(...low) < 842, 'nothing outside the page');
   });

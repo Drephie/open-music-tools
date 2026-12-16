@@ -1053,9 +1053,9 @@ $('pdf-btn').addEventListener('click', () => {
   const facts = [keyFact(), song.chart.steady ? `${song.chart.bpm} ${t('bpmUnit')}` : ''];
   const keys = new Map(song.keys.filter((k) => k.time > 0).map((k) => [song.chords.findIndex((c) => Math.abs(c.start - k.time) < 0.01), tf('keyFrom', { key: keyPlain(shownKey(k.key)) })]));
   if (openWord) closeField();
-  // With words, the PDF has them, whichever view is open.
+  // With words, the PDF always has them: alone, or after the bars when those are on the screen.
   const rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds, lang: wordsLang() }) : null;
-  const bytes = rows ? wordsPdf({ title, facts, rows, name: shortOf }) : barsPdf({ title, facts, chart: song.chart, name: shortOf, keys });
+  const bytes = rows && song.view === 'words' ? wordsPdf({ title, facts, rows, name: shortOf }) : barsPdf({ title, facts, chart: song.chart, name: shortOf, keys, rows });
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
   a.href = url;
   a.download = `${title.replace(/[\\/:*?"<>|]+/g, ' ').trim()}.pdf`;
