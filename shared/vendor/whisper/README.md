@@ -6,7 +6,7 @@ OpenAI's speech model (https://github.com/openai/whisper), the "base" size, as s
 - `small-encoder.onnx` (92 MB) and `small-decoder-1.onnx` + `small-decoder-2.onnx` (78 MB each): the bigger "small" size, for "More accurate words". `encoder_model_uint8.onnx` and `decoder_model_merged_int8.onnx` from https://huggingface.co/onnx-community/whisper-small_timestamped; the decoder is cut in two halves, put back together in `shared/lyrics.js`, because GitHub refuses files over 100 MB. Downloaded only when someone switches it on.
 - `tokens.json`: the model's word pieces, the pieces never to write, the parts of the model that follow the sound, and its languages, put together from `vocab.json` and `generation_config.json` of https://huggingface.co/openai/whisper-base.
 
-Used by `shared/lyrics-worker.js` only. If you change a file here, bump `MODEL_CACHE` in `/sw.js` and the sizes in `shared/lyrics.js`.
+Used by `shared/lyrics-worker.js` only. If you change a file here, bump `MODEL_CACHE` in `/sw.js` and the file sizes in `shared/lyrics.js`.
 
 ## Why this one (measured 2026-12-16)
 
@@ -22,6 +22,8 @@ Nine songs whose words and times are known (JamendoLyrics: six in English, three
 | The same in the browser, with these 8-bit files | the vocals | 40% (the middle song 34%) | 0.10 s |
 
 The base model looks at each word about 0.14 s early; `LATE` in `shared/lyrics-worker.js` puts that right, so the browser's times are the better ones. The vocals come from `shared/stems.js`' model.
+
+A word sung after a wait of 0.9 s or more is looked at during the whole wait, so its start came too early. It now starts where the model looked while somebody sang (`afterGaps` in `shared/lyrics-rules.js`): 39% of these words were within 0.3 s, now 62% (small: 70%).
 
 ### The bigger model, and Italian
 

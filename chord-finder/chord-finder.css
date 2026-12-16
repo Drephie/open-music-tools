@@ -112,7 +112,7 @@
 @media (min-width: 820px) {
   .chart-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .chart-panel > :not(.chart-head):not(.actions) { grid-column: 1 / -1; }
-  .actions .btn { flex: none; padding: 4px 18px; }
+  .actions .btn { flex: none; padding: 4px 18px; white-space: nowrap; }
   .sheet { --name: 36px; --staff: 45px; gap: 18px; }
   .sheet li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: end; }
   .row-time { line-height: calc(var(--staff) + 1px); font-size: 13px; }
