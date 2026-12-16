@@ -6,19 +6,24 @@
  * notes over time instead (chords: true), and the page says so. The bars and
  * beats the chords are drawn in are worked out by ./bars.js. The song plays
  * through ./player.js, in its own key or another, whole or as vocals and
- * instrumental (shared/stems.js takes them apart).
+ * instrumental (shared/stems.js takes them apart). The words are typed, pasted
+ * or heard (shared/lyrics.js), and laid under the chords by ./words.js; ./pdf.js
+ * makes the PDFs.
  * This file is the screen: giving it a song (a file, or a YouTube video heard
  * from this tab), the chord now and next, the chord sheet, fixing a chord,
  * playing the song (with the chords on a piano if wanted), settings and windows.
- * The song, its chords and your fixes are never stored: only the settings are.
+ * The song, its chords, its words and your fixes are never stored: only the settings are.
  */
 import { decodeFile, toMono, analyse, listen, canListenToTab } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { hearChords, canUseModel } from '../shared/chord-model.js';
 import { canSplit, splitSong } from '../shared/stems.js';
+import { canHearWords, hearWords, HEAR_SIZE } from '../shared/lyrics.js';
 import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
 import { createSongPlayer } from './player.js';
 import { layOut, beatAt, chordBeats, chartText } from './bars.js';
+import { linesText, matchText, layWords, songText, wordAt } from './words.js';
+import { barsPdf, wordsPdf } from './pdf.js';
 import { createSnake } from './snake.js';
 import { midiToFreq } from '../shared/theory.js';
 import { startAudio, createRack } from '../shared/sound.js';
@@ -78,7 +83,8 @@ function show(view) {
 // --- THE SONG ---
 // song: { title, buffer, seconds, key, chords, simple (read without the models),
 //   keys: [{ time: 0, key }, ...key changes], shift (half steps the key is moved),
-//   split: the vocals are out (two parts), beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
+//   split: the vocals are out (two parts), vocals: their sound,
+//   view: 'bars' or 'words', words: the lines (words.js), rows: them laid under the chords, writing: their text is open, beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
 //   history: [{ chords, fixed, anchors }], fixed: Set of start times }
 let song = null, job = 0, stopHearing = null, listener = null, busy = false;
 
@@ -134,8 +140,9 @@ async function useBuffer(buffer, name, my) {
   const key = result.key ? result.key.key : null, beats = result.beat ? result.beat.beats : [];
   const chords = result.reason ? [] : heard ? readHeard({ heard, beats, seconds: result.seconds })
     : result.chroma ? readChords({ chroma: result.chroma, beats, seconds: result.seconds, key }) : [];
-  song = { title: name, seconds: buffer.duration, key, keys: [{ time: 0, key }, ...(key ? placeKeyChanges(result.key.changes, key, chords) : [])], shift: 0, split: false, buffer, reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], chart: null, history: [], fixed: new Set() };
+  song = { title: name, seconds: buffer.duration, key, keys: [{ time: 0, key }, ...(key ? placeKeyChanges(result.key.changes, key, chords) : [])], shift: 0, split: false, vocals: null, view: 'bars', words: [], rows: [], writing: false, buffer, reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], chart: null, history: [], fixed: new Set() };
   player.setParts([{ id: 'song', buffer }]);
+  wordsInput.value = ''; $('words-note').textContent = '';
   position = 0; shownIndex = -2;
   busy = false;
   // In the middle of a game: the chords wait until you've finished.
@@ -183,7 +190,7 @@ async function openFile(file) {
   setBusy('reading');
   let buffer;
   try { buffer = await decodeFile(file); } catch { if (my === job) { busy = false; startError('badFile'); } return; }
-  try { await useBuffer(buffer, file.name, my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
+  try { await useBuffer(buffer, file.name.replace(/\.[a-z0-9]{2,4}$/i, ''), my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
 // A YouTube video is heard from this same tab (the video plays in the page).
@@ -223,7 +230,7 @@ async function listenToVideo(total) {
   ytCommand('pauseVideo');
   if (my !== job) return;
   $('level-row').hidden = true; $('stop-early-btn').hidden = true; $('mic-off').hidden = true; $('busy-tip').textContent = '';
-  try { await useBuffer(buffer, t('sourceYoutube'), my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
+  try { await useBuffer(buffer, ytTitle || t('sourceYoutube'), my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
 function cancelBusy() {
@@ -245,8 +252,7 @@ function keyPlain(key) { const { root } = keyLabel(key, solfege()); return `${pr
 function keyHtml(key) { const { root } = keyLabel(key, solfege()); return `${accidentalHtml(root)} ${t(key.mode === 'maj' ? 'major' : 'minor')}`; }
 
 function showResult() {
-  $('file-name').textContent = song.title;
-  $('file-name').title = song.title;
+  $('file-name').value = song.title;
   const found = song.chords.some((c) => c.root !== null);
   const notice = $('result-notice');
   notice.hidden = found;
@@ -258,7 +264,7 @@ function showResult() {
   $('mix').hidden = song.reason === 'short';
   $('now-box').hidden = !found;
   $('sheet-panel').hidden = !found;
-  $('copy-btn').hidden = !found;
+  $('copy-btn').hidden = !found; $('pdf-btn').hidden = !found;
   $('options-btn').hidden = !found;
   if (!found) showOptions(false);
   $('player-box').hidden = song.reason === 'short';
@@ -298,21 +304,21 @@ function showSplit() {
   if (!splitting) splitNote('');
 }
 function splitNote(text) { $('split-note').textContent = text; }
-$('split-btn').addEventListener('click', async () => {
+// onStep(0..1, downloading): for whoever else is waiting for the vocals.
+async function separate(onStep = () => {}) {
   if (!song || splitting || song.split) return;
   const mine = song, stop = splitting = new AbortController(), began = performance.now();
   let slow = false, downloading = false;
   showSplit();
-  $('split-cancel').focus();
   $('split-bar').style.width = '0%';
-  const bar = (p) => { $('split-bar').style.width = `${Math.round(p * 100)}%`; };
+  const bar = (p) => { $('split-bar').style.width = `${Math.round(p * 100)}%`; onStep(p, downloading); };
   const progress = (p) => { bar(p); splitNote(tf(slow ? 'splitSlow' : 'splitting', { p: Math.round(p * 100) })); };
   splitNote(tf('splitting', { p: 0 }));
   let first = null, error = null; // first: the first piece done, so starting up doesn't count
   try {
     const out = await splitSong(song.buffer, {
       signal: stop.signal,
-      onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { if (!downloading) { downloading = true; splitNote(t('splitDownload')); } bar(p); } else if (p >= 1) progress(0); },
+      onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { if (!downloading) { downloading = true; splitNote(t('splitDownload')); } bar(p); } else if (p >= 1) { downloading = false; progress(0); } },
       onProgress: (p) => {
         if (!first) first = { p, at: performance.now() };
         else slow = performance.now() - first.at > mine.seconds * (p - first.p) * 700;
@@ -322,6 +328,7 @@ $('split-btn').addEventListener('click', async () => {
     if (song === mine) {
       song.split = true;
       song.buffer = null; // the two parts are the song
+      song.vocals = out.vocals;
       player.setParts([{ id: 'band', buffer: out.instrumental }, { id: 'vocals', buffer: out.vocals, voice: true }]);
       setPart('vocals', true); setPart('band', true);
     }
@@ -333,7 +340,8 @@ $('split-btn').addEventListener('click', async () => {
   showSplit();
   if (error) splitNote(t(error));
   if (inside) (song.split ? $('vocals-btn') : $('split-btn')).focus();
-});
+}
+$('split-btn').addEventListener('click', () => { separate(); if (splitting) $('split-cancel').focus(); });
 $('split-cancel').addEventListener('click', () => { if (splitting) splitting.abort(); });
 const partButtons = { vocals: $('vocals-btn'), band: $('band-btn') };
 function setPart(id, on) {
@@ -344,6 +352,7 @@ for (const [id, b] of Object.entries(partButtons)) b.addEventListener('click', (
 // The song is let go of: its sound, and a splitting still going on.
 function dropSong() {
   if (splitting) { splitting.abort(); splitting = null; }
+  if (hearingWords) { hearingWords.abort(); hearingWords = null; }
   player.clear();
 }
 
@@ -376,13 +385,14 @@ function renderSheet() {
     $('double-btn').setAttribute('aria-label', tf('doubleAria', { n: chart.bpm * 2 }));
   }
   document.querySelectorAll('[data-per]').forEach((b) => b.setAttribute('aria-checked', String(any && Number(b.dataset.per) === chart.per)));
-  drawChart();
+  showView();
 }
 
 // The chart: as many bars a row as fit their chord names (4, or 2 or 1 when
 // many chords are short on a narrow screen), every beat the same width.
 const NAME_MIN = 0.55; // names shrink to this before a row takes fewer bars
 function drawChart() {
+  if (song.view === 'words') { drawWords(); return; }
   const chart = song.chart;
   if (!chart || !chart.bars.length) { sheetEl.innerHTML = ''; return; }
   sheetEl.style.minHeight = `${sheetEl.offsetHeight}px`; // so the page doesn't jump while it's redrawn
@@ -439,6 +449,123 @@ new ResizeObserver(() => {
 }).observe(sheetEl);
 document.fonts.addEventListener('loadingdone', redraw);
 
+// --- THE WORDS ---
+// Typed, pasted, or heard from the vocals; each chord stands over its word.
+const wordsEl = $('song-words'), wordsInput = $('words-input');
+let hearingWords = null;
+function showView() {
+  const words = song.view === 'words', writing = words && (song.writing || !song.words.length);
+  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.view === song.view)));
+  sheetEl.hidden = words; $('words-box').hidden = !writing; wordsEl.hidden = !words || writing;
+  $('sheet-hint').textContent = words ? (writing ? '' : t('wordsHint')) : t('sheetHint');
+  $('words-edit').hidden = !words || writing;
+  $('sheet-hint').parentElement.hidden = writing;
+  $('words-hear').hidden = !!hearingWords || !canHearWords();
+  $('words-busy').hidden = !hearingWords;
+  $('words-done').disabled = !!hearingWords || (!wordsInput.value.trim() && !song.words.length);
+  wordsInput.readOnly = !!hearingWords;
+  $('copy-btn').textContent = t(words && !writing ? 'copyWords' : 'copyChords');
+  if (!words) $('no-beat-note').hidden = !song.chart || song.chart.steady; else $('no-beat-note').hidden = true;
+  song.rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds }) : [];
+  drawChart();
+}
+function drawWords() {
+  const chord = (x) => {
+    const c = song.chords[x.i], fixed = song.fixed.has(c.start);
+    return `<button type="button" class="w-chord${x.held ? ' held' : ''}${fixed ? ' fixed' : ''}" data-i="${x.i}" data-t="${c.start.toFixed(3)}" aria-label="${plainOf(c)}${fixed ? `, ${t('cardFixed')}` : ''}">${htmlOf(c)}${asks(c) && !x.held ? '<span class="c-ask">?</span>' : ''}</button>`;
+  };
+  const text = document.createElement('span');
+  const safe = (s) => { text.textContent = s; return text.innerHTML; };
+  wordsEl.innerHTML = song.rows.map((row) => {
+    if (row.heading) return `<h3 class="w-heading">${safe(row.heading)}</h3>`;
+    if (!row.words) return `<p class="w-line w-quiet"><span class="row-time" aria-hidden="true">${formatTime(row.start)}</span>${row.chords.map((i) => chord({ i })).join('')}</p>`;
+    return `<p class="w-line">${row.words.map((w, k) => `<span class="w-cell${w.text ? '' : ' empty'}"><span class="w-chords">${w.chords.map(chord).join('')}</span>${w.text ? `<span class="w-text" data-w="${k}" data-t="${w.start.toFixed(3)}">${safe(w.text)}</span>` : ''}</span>`).join(' ')}</p>`;
+  }).join('');
+  shownIndex = -2; shownBeat = -1; shownWord = '';
+  updatePosition();
+}
+let shownWord = '';
+function showWord(time) {
+  const [r, w] = wordAt(song.rows, time), key = `${r}.${w}`;
+  if (key === shownWord) return;
+  shownWord = key;
+  wordsEl.querySelectorAll('.w-text.on').forEach((e) => e.classList.remove('on'));
+  wordsEl.querySelectorAll('.w-line.now').forEach((e) => e.classList.remove('now'));
+  const line = wordsEl.children[r];
+  if (!line) return;
+  line.classList.add('now');
+  if (playing) keepInView(line);
+  const on = w >= 0 && line.querySelector(`.w-text[data-w="${w}"]`);
+  if (on) on.classList.add('on');
+}
+wordsEl.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-t]');
+  if (!b) return;
+  if (b.classList.contains('now')) { openEdit(Number(b.dataset.i), b); return; }
+  jumpTo(Number(b.dataset.t) + 0.001);
+});
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+  if (song.view === b.dataset.view) return;
+  song.view = b.dataset.view;
+  if (song.view === 'words' && !song.words.length && !wordsInput.value) $('words-note').textContent = '';
+  showView();
+}));
+$('words-edit').addEventListener('click', () => { song.writing = true; wordsInput.value = linesText(song.words); $('words-note').textContent = ''; showView(); wordsInput.focus({ preventScroll: true }); });
+wordsInput.addEventListener('input', () => { $('words-done').disabled = !!hearingWords || (!wordsInput.value.trim() && !song.words.length); });
+$('words-done').addEventListener('click', () => {
+  const first = song.chords.find((c) => c.root !== null);
+  song.words = wordsInput.value.trim() ? matchText(wordsInput.value, song.words.length ? song.words : song.heardWords || [], { seconds: song.seconds, from: first ? first.start : 0 }) : [];
+  song.writing = false;
+  if (!song.words.some((l) => l.words.length)) song.words = [];
+  showView();
+  if (song.words.length) $('words-edit').focus({ preventScroll: true });
+});
+// Heard: the vocals are taken out of the song first (clearer words), then listened to.
+$('words-hear').addEventListener('click', async () => {
+  if (!song || hearingWords) return;
+  const mine = song, stop = hearingWords = new AbortController(), note = $('words-note');
+  const bar = (p) => { $('words-bar').style.width = `${Math.round(p * 100)}%`; };
+  bar(0);
+  note.textContent = '';
+  showView();
+  $('words-cancel').focus();
+  let error = null;
+  try {
+    if (!song.split && canSplit()) {
+      note.textContent = tf('wordsFirst', { p: 0 });
+      if (splitting) { while (splitting && !stop.signal.aborted) await new Promise((done) => setTimeout(done, 200)); }
+      else {
+        const halt = () => { if (splitting) splitting.abort(); };
+        stop.signal.addEventListener('abort', halt);
+        await separate((p, downloading) => { bar(p); note.textContent = downloading ? t('splitDownload') : tf('wordsFirst', { p: Math.round(p * 100) }); });
+        stop.signal.removeEventListener('abort', halt);
+      }
+    }
+    if (stop.signal.aborted || song !== mine) throw new Error('cancelled');
+    bar(0);
+    const began = performance.now();
+    let downloading = false;
+    const { lines } = await hearWords(mine.vocals || mine.buffer, {
+      signal: stop.signal,
+      onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { downloading = true; note.textContent = tf('wordsDownload', { size: HEAR_SIZE }); bar(p); } else if (p >= 1) { downloading = false; bar(0); } },
+      onProgress: (p) => { if (downloading) return; bar(p); note.textContent = tf('wordsHearing', { p: Math.round(p * 100) }); },
+    });
+    if (song === mine && !stop.signal.aborted) {
+      if (lines.length) { mine.heardWords = lines; wordsInput.value = linesText(lines); mine.words = []; note.textContent = t('wordsCheck'); } else error = 'wordsNone';
+    }
+  } catch (e) { if (e.message !== 'cancelled') { console.error(e); error = e.message === 'download' ? 'splitOffline' : 'wordsFailed'; } }
+  if (hearingWords !== stop) return;
+  hearingWords = null;
+  if (song !== mine) return;
+  song.writing = true;
+  if (stop.signal.aborted) note.textContent = '';
+  if (error) note.textContent = t(error);
+  const inside = $('words-busy').contains(document.activeElement);
+  showView();
+  if (inside) (wordsInput.value ? $('words-done') : $('words-hear')).focus({ preventScroll: true });
+});
+$('words-cancel').addEventListener('click', () => { if (hearingWords) hearingWords.abort(); });
+
 // The options open above the chart, so a change is seen at once.
 function showOptions(on) {
   $('options-panel').hidden = !on;
@@ -455,7 +582,8 @@ $('double-btn').addEventListener('click', () => { song.speed *= 2; renderSheet()
 // follows the song while it plays.
 let shownIndex = -2, shownBeat = -1;
 function showNow(time) {
-  const beat = song.chart ? beatAt(song.chart, time) : -1;
+  if (song.view === 'words') showWord(time);
+  const beat = song.chart && song.view === 'bars' ? beatAt(song.chart, time) : -1;
   if (beat !== shownBeat) {
     shownBeat = beat;
     sheetEl.querySelectorAll('.beat.on').forEach((b) => b.classList.remove('on'));
@@ -471,6 +599,8 @@ function showNow(time) {
   $('next-chord').innerHTML = next ? htmlOf(next) : '';
   sheetEl.querySelectorAll('.seg.now').forEach((b) => { b.classList.remove('now'); b.removeAttribute('aria-current'); });
   sheetEl.querySelectorAll(`.seg[data-i="${i}"]`).forEach((b) => { b.classList.add('now'); b.setAttribute('aria-current', 'true'); });
+  wordsEl.querySelectorAll('.w-chord.now').forEach((b) => b.classList.remove('now'));
+  wordsEl.querySelectorAll(`.w-chord[data-i="${i}"]`).forEach((b) => b.classList.add('now'));
   if (playing && settings.sounds && prev !== -2 && now) playChord(now);
 }
 // The row playing stays in the upper part of the screen, with the next ones under it.
@@ -731,10 +861,27 @@ $('undo-btn').addEventListener('click', () => {
   renderSheet();
 });
 
+// What you see, as text or as a PDF: the bars, or the words with their chords.
+const showsWords = () => song.view === 'words' && !song.writing && song.rows.length > 0;
+const shortOf = (i) => (song.chords[i].root === null ? 'N.C.' : plainOf(song.chords[i]));
+const keyFact = () => (song.key ? `${t('keyLabel')}: ${keyPlain(shownKey(song.key))}${keysAfter(keyPlain)}` : '');
+$('pdf-btn').addEventListener('click', () => {
+  const title = song.title.trim() || t('title');
+  const facts = [keyFact(), song.chart.steady ? `${song.chart.bpm} ${t('bpmUnit')}` : ''];
+  const keys = new Map(song.keys.filter((k) => k.time > 0).map((k) => [song.chords.findIndex((c) => Math.abs(c.start - k.time) < 0.01), tf('keyFrom', { key: keyPlain(shownKey(k.key)) })]));
+  const bytes = showsWords() ? wordsPdf({ title, facts, rows: song.rows, name: shortOf }) : barsPdf({ title, facts, chart: song.chart, name: shortOf, keys });
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  a.href = url;
+  a.download = `${title.replace(/[\\/:*?"<>|]+/g, ' ').trim()}.pdf`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  $('copy-msg').textContent = t('pdfSaved');
+});
+$('file-name').addEventListener('input', () => { if (song) song.title = $('file-name').value; });
+$('file-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('file-name').blur(); });
 $('copy-btn').addEventListener('click', async () => {
-  const head = song.key ? `${t('keyLabel')}: ${keyPlain(shownKey(song.key))}${keysAfter(keyPlain)}\n` : '';
-  const text = head + chartText(song.chart, (i) => (song.chords[i].root === null ? 'N.C.' : plainOf(song.chords[i])));
-  try { await navigator.clipboard.writeText(text); $('copy-msg').textContent = t('copied'); } catch { $('copy-msg').textContent = t('copyFailed'); }
+  const text = (keyFact() ? `${keyFact()}\n` : '') + (showsWords() ? `\n${songText({ rows: song.rows, name: shortOf })}` : chartText(song.chart, shortOf));
+  try { await navigator.clipboard.writeText(text); $('copy-msg').textContent = t(showsWords() ? 'copiedWords' : 'copied'); } catch { $('copy-msg').textContent = t('copyFailed'); }
 });
 
 // --- GIVING IT A SONG ---
@@ -786,9 +933,9 @@ $('yt-short').addEventListener('click', () => { ytCommand('playVideo'); listenTo
 function showYtHow() {
   $('yt-whole-hint').textContent = ytDuration > 0 && ytDuration <= WHOLE_SONG_MAX ? tf('ytHowLong', { time: formatTime(ytDuration) }) : t('ytHow');
 }
-let ytDuration = 0, ytEnded = false;
+let ytDuration = 0, ytEnded = false, ytTitle = '';
 $('yt-frame').addEventListener('load', () => {
-  ytDuration = 0; showYtHow();
+  ytDuration = 0; ytTitle = ''; showYtHow();
   const f = $('yt-frame');
   if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), 'https://www.youtube-nocookie.com');
 });
@@ -798,6 +945,7 @@ window.addEventListener('message', (e) => {
   const info = data && data.info;
   if (!info || typeof info !== 'object') return;
   if (typeof info.duration === 'number' && info.duration > 0 && info.duration !== ytDuration) { ytDuration = info.duration; showYtHow(); }
+  if (info.videoData && typeof info.videoData.title === 'string') ytTitle = info.videoData.title.slice(0, 120);
   if (info.playerState === 0 && !ytEnded) { ytEnded = true; if (listener) listener.stop(); }
   if (info.playerState === 1) ytEnded = false;
 });
@@ -809,7 +957,7 @@ $('stop-early-btn').addEventListener('click', () => { if (listener) listener.sto
 $('again-btn').addEventListener('click', () => {
   stopPlaying();
   dropSong();
-  song = null; position = 0;
+  song = null; position = 0; wordsInput.value = '';
   show('start');
   $('choose-btn').focus();
 });
@@ -834,7 +982,7 @@ const modals = createModalManager({
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 // Listening or playing counts as use, so the Patreon window never interrupts it.
-const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || busy || !!splitting });
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || busy || !!splitting || !!hearingWords });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
 $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
 
@@ -850,6 +998,8 @@ watchLook((look) => {
 
 function applyLanguage() {
   i18n.apply();
+  $('hear-once').textContent = tf('hearWordsOnce', { size: HEAR_SIZE });
+  wordsInput.placeholder = t('wordsPlaceholder');
   showPlaying();
   showYtHow();
   if (song) showResult();
@@ -862,7 +1012,7 @@ document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const el = document.activeElement;
   const inSelect = !!(el && el.closest && el.closest('.custom-select'));
-  if (inSelect || (el && el.tagName === 'INPUT' && el.type !== 'range')) return;
+  if (inSelect || (el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type !== 'range')))) return;
   // Snake: arrows or WASD turn, Space starts again.
   if (!views.busy.hidden && !$('game').hidden) {
     const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
@@ -878,7 +1028,7 @@ document.addEventListener('keydown', (e) => {
   if (onResult && el !== posSlider && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if ((e.key === 'e' || e.key === 'E') && onResult && !e.repeat) {
     const i = chordAt(song.chords, currentTime());
-    if (i >= 0) { e.preventDefault(); openEdit(i, sheetEl.querySelector(`.seg[data-i="${i}"]`)); }
+    if (i >= 0) { e.preventDefault(); openEdit(i, (song.view === 'words' ? wordsEl : sheetEl).querySelector(`[data-i="${i}"]`)); }
   }
   if ((e.key === 'o' || e.key === 'O') && views.busy.hidden && !e.repeat) { stopPlaying(); fileInput.click(); }
 });

@@ -119,13 +119,14 @@
       <section class="panel chart-panel">
         <div class="chart-head">
           <div class="chart-about">
-            <h2 id="file-name" class="file-name"></h2>
+            <h2 class="name-box"><input id="file-name" class="file-name" type="text" maxlength="120" autocomplete="off" spellcheck="false" data-i18n-aria="songName" aria-label="Song name"></h2>
             <p class="facts"><span id="key-line" hidden><span data-i18n="keyLabel">Key</span>: <strong id="key-name"></strong><span id="key-then"></span></span><span id="bpm-line" hidden><strong id="bpm-now"></strong> <span data-i18n="bpmUnit">BPM</span></span></p>
           </div>
         </div>
         <div class="actions">
           <button id="options-btn" class="btn" aria-expanded="false" aria-controls="options-panel" data-i18n="options">Options</button>
           <button id="copy-btn" class="btn" data-i18n="copyChords">Copy chords</button>
+          <button id="pdf-btn" class="btn" data-i18n="savePdf">Save as PDF</button>
           <button id="again-btn" class="btn" data-i18n="anotherSong">Another song</button>
         </div>
         <p id="copy-msg" class="hint copy-msg" role="status"></p>
@@ -177,12 +178,31 @@
         <p id="result-notice" class="notice" hidden></p>
         <p id="simple-note" class="notice" data-i18n="simpleReading" hidden></p>
         <div id="sheet-panel" class="sheet-panel">
+          <div class="view-row" role="radiogroup" data-i18n-aria="viewLabel" aria-label="Show">
+            <button type="button" class="choice" role="radio" data-view="bars" data-i18n="viewBars">Bars</button>
+            <button type="button" class="choice" role="radio" data-view="words" data-i18n="viewWords">Words</button>
+          </div>
           <div class="hint-row">
-            <p class="hint" data-i18n="sheetHint">Each slash is one beat. Tap a chord to go there, tap it again to fix it.</p>
+            <p id="sheet-hint" class="hint"></p>
+            <button id="words-edit" class="btn small-btn" data-i18n="editWords" hidden>Edit the words</button>
             <button id="undo-btn" class="btn small-btn" data-i18n="undo" hidden>Undo</button>
           </div>
           <p id="no-beat-note" class="hint" data-i18n="noSteadyBeat" hidden>No steady beat found, so each slash is half a second.</p>
           <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
+          <div id="words-box" class="words-box" hidden>
+            <label for="words-input" class="hint" data-i18n="wordsHelp"></label>
+            <textarea id="words-input" class="words-input" rows="9" spellcheck="false" autocomplete="off"></textarea>
+            <div id="words-busy" class="split-busy" hidden>
+              <div class="progress"><div id="words-bar" class="progress-bar"></div></div>
+              <button id="words-cancel" class="btn" data-i18n="cancel">Cancel</button>
+            </div>
+            <p id="words-note" class="hint" role="status"></p>
+            <div class="words-actions">
+              <button id="words-hear" class="btn split-btn"><span data-i18n="hearWords">Hear the words</span><small id="hear-once"></small></button>
+              <button id="words-done" class="btn btn-primary" data-i18n="wordsDone">Put them under the chords</button>
+            </div>
+          </div>
+          <div id="song-words" class="song-words" data-i18n-aria="viewWords" aria-label="Words" hidden></div>
         </div>
       </section>
       <section id="player-box" class="player-bar">

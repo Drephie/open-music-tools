@@ -71,7 +71,7 @@ export function makeHeard(chords, { hop = 512 / 22050, split = [] } = {}) {
   return { hop, frames, probs };
 }
 
-export function checkRules(R, N, B, S) {
+export function checkRules(R, N, B, S, W, P) {
   const rows = [];
   const section = (name, fn) => {
     const row = { section: name, checked: 0, failed: 0, examples: [] };
@@ -304,6 +304,58 @@ export function checkRules(R, N, B, S) {
     const tail = S.newGame({ cols: 5, rows: 5, random: () => 0.99 });
     tail.snake = [[1, 1], [1, 2], [2, 2], [2, 1]]; tail.dir = 'up'; tail.food = [4, 4]; S.turn(tail, 'right'); S.step(tail);
     check(!tail.over && tail.snake[0].join() === '2,1', 'the tail moves out of the way');
+  });
+  if (W) section('Words and chords', (check) => {
+    const say = (text, start, each = 0.5) => ({ words: text.split(' ').map((w, i) => ({ text: w, start: start + i * each, end: start + i * each + 0.4 })) });
+    const text = (lines) => lines.map((l) => l.words.map((w) => w.text).join(' ')).join(' / ');
+    const heard = [say('walking down the rode', 10), say('singing my song', 14)];
+    const o = { seconds: 60, from: 2 };
+    const fixed = W.matchText('[Verse]\nWalking down the road,\n\nsinging my own song', heard, o);
+    check(fixed.length === 3 && fixed[0].heading === 'Verse' && text(fixed.slice(1)) === 'Walking down the road, / singing my own song', 'the text as typed');
+    check(fixed[1].words.map((w) => w.start).join() === '10,10.5,11,11.5', 'mended words keep their time');
+    check(fixed[2].words[0].start === 14 && fixed[2].words[1].start === 14.5 && fixed[2].words[3].start === 15 && fixed[2].words[2].start >= 14.5 && fixed[2].words[2].end <= 15.01, 'a new word goes between its neighbours');
+    check(W.linesText(fixed) === '[Verse]\nWalking down the road,\nsinging my own song', 'and back to text');
+    const same = W.matchText(W.linesText(fixed), fixed, o);
+    check(JSON.stringify(same) === JSON.stringify(fixed), 'opening and closing the text changes nothing');
+    const typed = W.matchText('one two\nthree four\nfive six', [], { seconds: 62, from: 2 }).map((l) => l.words[0].start);
+    check(typed.map((x) => Math.round(x)).join() === '2,22,42', `typed words spread over the song: ${typed}`);
+    const all = W.matchText('a\nb c d e f\ng', [{ words: [{ text: 'c', start: 5, end: 5.2 }] }], { seconds: 10 }).flatMap((l) => l.words);
+    check(all.every((w, i) => w.start >= 0 && w.end <= 10.001 && w.end >= w.start && (!i || w.start >= all[i - 1].start)), 'times always go forward');
+    check(W.matchText('', heard, o).length === 0 && W.matchText(' \n\n ', heard, o).length === 0, 'no text, no words');
+    const song = (list, end) => list.map(([root, start], i) => ({ root, type: 'maj', bass: null, start, end: i + 1 < list.length ? list[i + 1][1] : end }));
+    const chords = song([[0, 0], [5, 4], [7, 10.4], [0, 11.6], [5, 14.1], [7, 20], [0, 24], [5, 28]], 40);
+    const rows = W.layWords({ lines: heard, chords, seconds: 40 }), name = (i) => 'CFGCFGCF'[i];
+    check(rows.length === 4 && rows[0].chords.join() === '0,1' && rows[3].chords.join() === '5,6,7', `music before and after the words: ${JSON.stringify(rows.map((r) => r.chords || 'words'))}`);
+    check(W.rowText(rows[1], name).join('|') === 'F       G        C|walking down the rode', W.rowText(rows[1], name).join('|'));
+    const used = rows.flatMap((r) => r.chords || r.words.flatMap((w) => w.chords.filter((c) => !c.held).map((c) => c.i)));
+    check(used.join() === '0,1,2,3,4,5,6,7', `every chord once, in order: ${used}`);
+    check(rows.every((r, i) => r.end >= r.start && (!i || Math.abs(r.start - rows[i - 1].end) < 1e-6)), 'the rows follow each other');
+    check(W.wordAt(rows, 10.6).join() === '1,1' && W.wordAt(rows, 2).join() === '0,-1' && W.wordAt(rows, 11.55)[1] === 3, 'the word being sung');
+    const close = W.rowText({ words: [{ text: 'a', chords: [{ i: 0 }] }, { text: 'b', chords: [{ i: 1 }] }] }, () => 'Cmaj7');
+    check(close[0] === 'Cmaj7 Cmaj7' && close[1] === 'a     b', `long names push the words apart: ${close.join('|')}`);
+    check(W.songText({ rows, name }).split('\n')[0] === 'C  F', 'the whole sheet as text');
+  });
+  if (P) section('PDFs', (check) => {
+    const str = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return s; };
+    const sound = (bytes, what) => { // every object is where the list at the end says it is
+      const s = str(bytes), at = Number(/startxref\n(\d+)/.exec(s)[1]), list = s.slice(at).match(/\d{10} 00000 n /g) || [];
+      check(s.startsWith('%PDF-1.4') && s.slice(at, at + 4) === 'xref' && list.length > 6 && list.every((l, i) => s.slice(Number(l.slice(0, 10))).startsWith(`${i + 1} 0 obj`)), `${what}: the file is sound`);
+      check([...s.matchAll(/\/Length (\d+) >>\nstream\n/g)].every((m) => s.slice(m.index + m[0].length + Number(m[1])).startsWith('\nendstream')), `${what}: the lengths are right`);
+      return s;
+    };
+    const hex = (t) => `<${[...t].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')}>`;
+    const chords = [], names = ['C', 'Am7', 'F♯m7♭5', 'G/B'];
+    for (let i = 0; i < 120; i++) chords.push({ root: i % 12, type: 'maj', bass: null, start: i * 2, end: i * 2 + 2 });
+    const chart = B.layOut({ chords, beats: Array.from({ length: 480 }, (_, i) => i * 0.5), seconds: 240 });
+    const bars = sound(P.barsPdf({ title: 'Canción (nº 1) \\ 日本', facts: ['Key: C major', '120 BPM'], chart, name: (i) => names[i % 4] }), 'bars');
+    check((bars.match(/\/Type \/Page /g) || []).length === 3, `120 bars take ${(bars.match(/\/Type \/Page /g) || []).length} pages`);
+    check(bars.includes(hex('Am7')) && bars.includes(hex('G/B')) && bars.includes(hex('m7')), 'the chord names are there');
+    const lines = W.matchText(Array.from({ length: 70 }, (_, i) => `Esta línea número ${i} es larga, così lunga che non sta in una riga sola del foglio davvero`).join('\n'), [], { seconds: 240 });
+    const words = sound(P.wordsPdf({ title: 'x', rows: W.layWords({ lines, chords, seconds: 240 }), name: (i) => names[i % 4] }), 'words');
+    const widest = Math.max(...[...words.matchAll(/\/F[34] 11 Tf 0 g 48 [\d.]+ Td <([0-9a-f]*)>/g)].map((m) => m[1].length / 2));
+    check(widest > 40 && widest <= 75, `the longest line has ${widest} letters`);
+    const low = [...words.matchAll(/ ([\d.]+) Td/g)].map((m) => Number(m[1]));
+    check(Math.min(...low) >= 25 && Math.max(...low) < 842, 'nothing outside the page');
   });
   return rows;
 }

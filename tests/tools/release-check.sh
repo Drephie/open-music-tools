@@ -23,15 +23,15 @@ SITE=$(git ls-files | grep -vE '^(tests|specs|inbox|\.claude|\.github)/|\.md$|^(
 TEXT=$(echo "$SITE" | grep -E '\.(html|js|css|json|svg)$' | grep -v '^shared/vendor/')
 
 echo "== Tests (JavaScriptCore)"
-for t in theory ear-trainer pitch instrument-tuner pitch-detector pitch-training hands intervle jam-machine bpm-key-finder harmony-trainer music-theory key-speed-changer chord-finder strings; do
+for t in theory ear-trainer pitch instrument-tuner pitch-detector pitch-training hands intervle jam-machine bpm-key-finder harmony-trainer music-theory key-speed-changer chord-finder stems lyrics strings; do
   case $t in strings) f=tests/tools/run-strings-check.js ;; *) f=tests/tools/run-$t-test.js ;; esac
   if out=$("$JSC" -m "$f" 2>&1); then pass "$f"; else fail "$f: $(echo "$out" | grep -E 'FAIL|Error' | head -5 | tr '\n' ' ')"; fi
 done
 
 echo "== Service worker"
 SHELL_LIST=$(awk '/const APP_SHELL = \[/{f=1;next} f&&/\];/{f=0} f' sw.js | sed -E "s/^ *'([^']*)',?.*/\1/")
-# The chord and vocals models have their own cache (MODEL_FILES in sw.js), filled when a song is opened.
-check "every site file is in APP_SHELL" "$(comm -23 <(echo "$SITE" | grep -vE '^sw\.js$|^shared/vendor/(onnxruntime|lv-chordia|sc-former)/[^/]+\.(wasm|mjs|onnx)$' | sort) <(echo "$SHELL_LIST" | grep -v '/$' | sort))"
+# The chord, vocals and words models have their own cache (MODEL_FILES in sw.js), filled when a song is opened.
+check "every site file is in APP_SHELL" "$(comm -23 <(echo "$SITE" | grep -vE '^sw\.js$|^shared/vendor/(onnxruntime|lv-chordia|sc-former|whisper)/[^/]+\.(wasm|mjs|onnx|json)$' | sort) <(echo "$SHELL_LIST" | grep -v '/$' | sort))"
 missing_shell_files() {
   echo "$SHELL_LIST" | while read -r f; do
     case $f in

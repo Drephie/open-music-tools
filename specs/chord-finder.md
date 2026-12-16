@@ -24,6 +24,10 @@ See the chords of a song you have, follow them while it plays, and fix the ones 
   - **Key changes** inside a song: the key line says them ("C major, then D major from 0:17"), the chart marks the row where each one starts, and the chords are spelled for the key they are in. The key finder hears the change within a few seconds; the chords decide the exact place (`placeKeyChanges`).
 - **Your key** (2026-12-16, Drephie's transposer): − and + move the song up or down by half steps (up to an octave), live (`player.js`, Signalsmith Stretch); the key, the chart, the piano and the copied chords follow. The sound is untouched at the original key.
 - **Vocals and instrumental** (2026-12-16, Drephie: "the engine to divide vocal and instrumental stems"): **Separate the vocals** (35 MB the first time, about half a minute for a song on a recent computer, longer than the song where the browser has no WebGPU; the song can play meanwhile) gives two buttons, **Vocals** and **Instrumental**, each on or off at any moment. Engine: `shared/stems.js`; how it was chosen: `shared/vendor/sc-former/README.md`.
+- **Bars or Words** (2026-12-16): two ways to see the same song.
+  - **Words:** type or paste them (a line for each line sung; `[Chorus]` makes a heading), or **Hear the words**: the vocals are separated first, then Whisper listens on the device (77 MB more the first time; about 75 seconds in all for a 3:40 song on an M1 Pro). About one word in three is wrong on real songs, so the page says to check every line and nothing is shown before the person presses "Show with the chords". Each chord stands over the word it falls on (`words.js`); the line and the word being sung are lit. Changing the text later keeps the times of the words that stay. Typed words with nothing heard are spread evenly over the song, so their chords are only roughly placed.
+  - The words are never stored on the site or the device, like the chords.
+- **Save as PDF** (2026-12-16; `pdf.js`, our own small writer, no library): what you see. Bars: a grid of four bars a row with repeat signs, like a chord book. Words: the chords typed over the words, like a chord sheet. A4, with the song's name (tap it to change it), key and BPM. Sheet music is not made yet: it needs the melody's notes.
 - **Fixing a chord** (ROADMAP: "built to be easy to correct"): Tap the lit card (or press E) to open a small window: note (12), type (the usual ones, and More for the rest) and bass note, with **Hear it** to compare, **Join with the next** and **Start a bar here** (when the bar lines are off); **Undo** above the chart. Edits stay only on the screen (we don't store people's work); **Copy chords** copies the key and the chart as text, four bars a line: `0:12 | C / / / | G / Am / |`.
 - **Play / Pause** and a position bar; **Chord sounds** on/off plays each chord softly on the piano with the song, to check by ear.
 - **Not found:** silence, noise, under 10 seconds: the BPM & Key Finder's messages. Only drums: "No chords found (only drums?)".
@@ -40,7 +44,7 @@ See the chords of a song you have, follow them while it plays, and fix the ones 
 
 ## Not in this version
 
-Saving a song's chords on the site (our rule). Microphone and other-tab listening (Drephie asked for MP3, WAV and YouTube; easy to add later). Chord diagrams for guitar or piano. Slowing down (the Practice Player). Lyrics.
+Saving a song's chords on the site (our rule). Microphone and other-tab listening (Drephie asked for MP3, WAV and YouTube; easy to add later). Chord diagrams for guitar or piano. Slowing down (the Practice Player). Sheet music.
 
 ## Controls
 
@@ -51,6 +55,7 @@ Saving a song's chords on the site (our rule). Microphone and other-tab listenin
 | Chord sounds | on / off | off |
 | Key | 12 half steps down to 12 up | original |
 | Vocals, Instrumental | on / off (once separated) | on |
+| Show | Bars, Words | Bars |
 | Beats in a bar | 3, 4 | worked out |
 | Beats | ½, as found, ×2 | as found |
 | Note names | C D E / Do Re Mi | by language |
