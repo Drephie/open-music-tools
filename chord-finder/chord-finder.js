@@ -1049,7 +1049,10 @@ $('pdf-btn').addEventListener('click', () => {
   const title = song.title.trim() || t('title');
   const facts = [keyFact(), song.chart.steady ? `${song.chart.bpm} ${t('bpmUnit')}` : ''];
   const keys = new Map(song.keys.filter((k) => k.time > 0).map((k) => [song.chords.findIndex((c) => Math.abs(c.start - k.time) < 0.01), tf('keyFrom', { key: keyPlain(shownKey(k.key)) })]));
-  const bytes = showsWords() ? wordsPdf({ title, facts, rows: song.rows, name: shortOf }) : barsPdf({ title, facts, chart: song.chart, name: shortOf, keys });
+  if (openWord) closeField();
+  // With words, the PDF has them, whichever view is open.
+  const rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds, lang: wordsLang() }) : null;
+  const bytes = rows ? wordsPdf({ title, facts, rows, name: shortOf }) : barsPdf({ title, facts, chart: song.chart, name: shortOf, keys });
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
   a.href = url;
   a.download = `${title.replace(/[\\/:*?"<>|]+/g, ' ').trim()}.pdf`;
