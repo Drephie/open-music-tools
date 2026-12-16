@@ -141,6 +141,7 @@ const APP_SHELL = [
   'chord-finder/snake.js',
   'chord-finder/player.js',
   'chord-finder/words.js',
+  'chord-finder/syllables.js',
   'chord-finder/pdf.js',
   'chord-finder/strings.js',
   'chord-finder/favicon.svg',

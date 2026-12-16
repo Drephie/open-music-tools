@@ -30,6 +30,7 @@
   import * as S from '../chord-finder/snake.js';
   import * as W from '../chord-finder/words.js';
   import * as P from '../chord-finder/pdf.js';
+  import * as syllables from '../chord-finder/syllables.js';
   import * as N from '../shared/cqt.js';
   import { analyse } from '../shared/analysis.js';
   import { hearChords, canUseModel } from '../shared/chord-model.js';
@@ -44,7 +45,7 @@
     rows.appendChild(tr);
     if (row.failed) failed++;
   };
-  checkRules(R, N, B, S, W, P).forEach(show);
+  checkRules(R, N, B, S, W, P, syllables).forEach(show);
 
   const SR = 44100;
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

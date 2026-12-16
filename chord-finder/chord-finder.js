@@ -22,8 +22,9 @@ import { canHearWords, hearWords, HEAR_SIZE } from '../shared/lyrics.js';
 import { CHORD_TYPES, readHeard, readChords, chordName, setChord, joinNext, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
 import { createSongPlayer } from './player.js';
 import { layOut, beatAt, chordBeats, chartText } from './bars.js';
-import { linesText, matchText, layWords, songText, wordAt } from './words.js';
+import { linesText, matchText, setWord, layWords, songText, wordAt } from './words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
+import { syllables, guessLang } from './syllables.js';
 import { createSnake } from './snake.js';
 import { midiToFreq } from '../shared/theory.js';
 import { startAudio, createRack } from '../shared/sound.js';
@@ -85,7 +86,7 @@ function show(view) {
 //   keys: [{ time: 0, key }, ...key changes], shift (half steps the key is moved),
 //   split: the vocals are out (two parts), vocals: their sound,
 //   view: 'bars' or 'words', words: the lines (words.js), rows: them laid under the chords, writing: their text is open, beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
-//   history: [{ chords, fixed, anchors }], fixed: Set of start times }
+//   editing: the words are being changed where they stand, history: [{ words, chords, fixed, anchors }], fixed: Set of start times }
 let song = null, job = 0, stopHearing = null, listener = null, busy = false;
 
 function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
@@ -327,9 +328,8 @@ async function separate(onStep = () => {}) {
     });
     if (song === mine) {
       song.split = true;
-      song.buffer = null; // the two parts are the song
       song.vocals = out.vocals;
-      player.setParts([{ id: 'band', buffer: out.instrumental }, { id: 'vocals', buffer: out.vocals, voice: true }]);
+      player.setParts([{ id: 'song', buffer: song.buffer, whole: true }, { id: 'band', buffer: out.instrumental }, { id: 'vocals', buffer: out.vocals, voice: true }]);
       setPart('vocals', true); setPart('band', true);
     }
   } catch (e) { if (e.message !== 'cancelled') { console.error(e); error = e.message === 'download' ? 'splitOffline' : 'splitFailed'; } }
@@ -442,7 +442,7 @@ function segHtml(g, bar, rowStart, beat, need) {
 // Another theme's letters, turning the phone or resizing the window: the rows
 // are fitted again.
 const redraw = () => { if (song && song.chart && !views.result.hidden) drawChart(); };
-let chartWidth = 0;
+let chartWidth = 0, wordsWidth = 0;
 new ResizeObserver(() => {
   const w = sheetEl.clientWidth;
   if (w && w !== chartWidth) { chartWidth = w; redraw(); }
@@ -452,36 +452,91 @@ document.fonts.addEventListener('loadingdone', redraw);
 // --- THE WORDS ---
 // Typed, pasted, or heard from the vocals; each chord stands over its word.
 const wordsEl = $('song-words'), wordsInput = $('words-input');
+new ResizeObserver(() => {
+  const w = wordsEl.clientWidth;
+  if (w && w !== wordsWidth) { wordsWidth = w; redraw(); }
+}).observe(wordsEl);
 let hearingWords = null;
 function showView() {
   const words = song.view === 'words', writing = words && (song.writing || !song.words.length);
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.view === song.view)));
-  sheetEl.hidden = words; $('words-box').hidden = !writing; wordsEl.hidden = !words || writing;
-  $('sheet-hint').textContent = words ? (writing ? '' : t('wordsHint')) : t('sheetHint');
+  if (!words || writing) song.editing = false;
+  sheetEl.hidden = words; $('words-box').hidden = !writing; $('words-wrap').hidden = !words || writing;
+  $('sheet-hint').textContent = words ? (writing ? '' : t(song.editing ? 'wordsEditHint' : 'wordsHint')) : t('sheetHint');
   $('words-edit').hidden = !words || writing;
-  $('sheet-hint').parentElement.hidden = writing;
+  $('words-edit').textContent = t(song.editing ? 'doneEditing' : 'editWords');
+  $('words-edit').setAttribute('aria-pressed', String(!!song.editing));
+  $('words-text').hidden = !song.editing;
+  $('undo-btn').hidden = !song.history.length;
+  const row = $('sheet-hint').parentElement;
+  row.hidden = writing;
+  row.classList.toggle('editing', !!song.editing);
+  wordsEl.classList.toggle('editing', !!song.editing);
   $('words-hear').hidden = !!hearingWords || !canHearWords();
   $('words-busy').hidden = !hearingWords;
   $('words-done').disabled = !!hearingWords || (!wordsInput.value.trim() && !song.words.length);
   wordsInput.readOnly = !!hearingWords;
   $('copy-btn').textContent = t(words && !writing ? 'copyWords' : 'copyChords');
   if (!words) $('no-beat-note').hidden = !song.chart || song.chart.steady; else $('no-beat-note').hidden = true;
-  song.rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds }) : [];
+  song.rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds, lang: wordsLang() }) : [];
   drawChart();
 }
+// The words' own language, for where their syllables begin.
+const wordsLang = () => guessLang(linesText(song.words)) || song.wordsLang || settings.lang;
+const safeText = (s) => { const e = document.createElement('span'); e.textContent = s; return e.innerHTML; };
+// A word with its chords standing on their letters.
+function wordHtml(text, chords, chord) {
+  let out = '', done = 0;
+  for (const x of chords) { const at = Math.min(x.at, text.length); out += `${safeText(text.slice(done, at))}<span class="w-at" data-at="${at}">${chord(x)}</span>`; done = at; }
+  return out + safeText(text.slice(done));
+}
+// Where two chord names would touch, the words make room: with a hyphen inside a word.
+function spread(lines) {
+  lines.forEach((p) => p.querySelectorAll('.w-dash').forEach((d) => d.remove()));
+  let left = lines;
+  for (let pass = 0; pass < 8 && left.length; pass++) {
+    const room = [];
+    left = left.filter((p) => {
+      let top = null, right = 0, moved = 0, found = false;
+      for (const b of p.querySelectorAll('.w-chord')) {
+        const q = b.getBoundingClientRect();
+        if (top === null || Math.abs(q.top - top) > 6) { if (found) break; top = q.top; right = -1e9; moved = 0; }
+        const need = right + 7 - (q.left + moved);
+        if (need > 0.5) { room.push([b.parentElement, need]); moved += need; found = true; }
+        right = q.right + moved;
+      }
+      return found;
+    });
+    for (const [at, need] of room) {
+      const inside = Number(at.dataset.at) > 0, had = at.previousElementSibling;
+      if (inside && had && had.classList.contains('w-dash')) { had.style.width = `${parseFloat(had.style.width) + need}px`; continue; }
+      const d = document.createElement('span');
+      d.className = 'w-dash'; d.style.width = `${Math.max(inside ? 9 : 0, need)}px`; d.textContent = inside ? '-' : '';
+      d.setAttribute('aria-hidden', 'true');
+      if (inside) at.before(d); else (at.closest('.w-text') || at.parentElement).before(d);
+    }
+  }
+}
+const wordChord = (x) => {
+  const c = song.chords[x.i], fixed = song.fixed.has(c.start);
+  return `<button type="button" class="w-chord${x.held ? ' held' : ''}${fixed ? ' fixed' : ''}" data-i="${x.i}" data-t="${c.start.toFixed(3)}" aria-label="${plainOf(c)}${fixed ? `, ${t('cardFixed')}` : ''}">${htmlOf(c)}${asks(c) && !x.held ? '<span class="c-ask">?</span>' : ''}</button>`;
+};
 function drawWords() {
-  const chord = (x) => {
-    const c = song.chords[x.i], fixed = song.fixed.has(c.start);
-    return `<button type="button" class="w-chord${x.held ? ' held' : ''}${fixed ? ' fixed' : ''}" data-i="${x.i}" data-t="${c.start.toFixed(3)}" aria-label="${plainOf(c)}${fixed ? `, ${t('cardFixed')}` : ''}">${htmlOf(c)}${asks(c) && !x.held ? '<span class="c-ask">?</span>' : ''}</button>`;
-  };
-  const text = document.createElement('span');
-  const safe = (s) => { text.textContent = s; return text.innerHTML; };
+  // Which line of song.words a row is.
+  const sung = song.words.map((l, i) => (l.words.length ? i : -1)).filter((i) => i >= 0);
+  let nth = 0;
+  wordsEl.style.minHeight = `${wordsEl.offsetHeight}px`; // so the page doesn't jump while it's redrawn
   wordsEl.innerHTML = song.rows.map((row) => {
-    if (row.heading) return `<h3 class="w-heading">${safe(row.heading)}</h3>`;
-    if (!row.words) return `<p class="w-line w-quiet"><span class="row-time" aria-hidden="true">${formatTime(row.start)}</span>${row.chords.map((i) => chord({ i })).join('')}</p>`;
-    return `<p class="w-line">${row.words.map((w, k) => `<span class="w-cell${w.text ? '' : ' empty'}"><span class="w-chords">${w.chords.map(chord).join('')}</span>${w.text ? `<span class="w-text" data-w="${k}" data-t="${w.start.toFixed(3)}">${safe(w.text)}</span>` : ''}</span>`).join(' ')}</p>`;
+    if (row.heading) return `<h3 class="w-heading">${safeText(row.heading)}</h3>`;
+    if (!row.words) return `<p class="w-line w-quiet"><span class="row-time" aria-hidden="true">${formatTime(row.start)}</span>${row.chords.map((i) => wordChord({ i })).join('')}</p>`;
+    let n = 0;
+    return `<p class="w-line" data-l="${sung[nth++]}">${row.words.map((w, k) => (w.text ? `<span class="w-text" data-w="${k}" data-n="${n++}" data-t="${w.start.toFixed(3)}">${wordHtml(w.text, w.chords, wordChord)}</span>`
+      : `<span class="w-alone">${w.chords.map((x) => `<span class="w-at" data-at="0">${wordChord(x)}</span><span class="w-ghost" aria-hidden="true">${htmlOf(song.chords[x.i])}</span>`).join('')}</span>`)).join(' ')}</p>`;
   }).join('');
+  if (wordsEl.clientWidth) spread([...wordsEl.querySelectorAll('.w-line:not(.w-quiet)')]);
+  wordsEl.style.minHeight = '';
   shownIndex = -2; shownBeat = -1; shownWord = '';
+  placeField();
   updatePosition();
 }
 let shownWord = '';
@@ -494,13 +549,23 @@ function showWord(time) {
   const line = wordsEl.children[r];
   if (!line) return;
   line.classList.add('now');
-  if (playing) keepInView(line);
+  if (playing && !openWord) keepInView(line);
   const on = w >= 0 && line.querySelector(`.w-text[data-w="${w}"]`);
   if (on) on.classList.add('on');
 }
 wordsEl.addEventListener('click', (e) => {
   const b = e.target.closest('[data-t]');
+  if (song.editing && !(b && b.classList.contains('w-chord'))) {
+    const line = e.target.closest('[data-l]');
+    if (!line) return;
+    // A tap beside the words takes the nearest one.
+    const far = (el) => { const q = el.getBoundingClientRect(); return Math.max(0, q.left - e.clientX, e.clientX - q.right) + 3 * Math.max(0, q.top - e.clientY, e.clientY - q.bottom); };
+    const el = b || [...line.querySelectorAll('.w-text')].sort((p, q) => far(p) - far(q))[0];
+    openField(song.words[line.dataset.l].words[el.dataset.n]);
+    return;
+  }
   if (!b) return;
+  if (openWord) closeField();
   if (b.classList.contains('now')) { openEdit(Number(b.dataset.i), b); return; }
   jumpTo(Number(b.dataset.t) + 0.001);
 });
@@ -510,15 +575,130 @@ document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('clic
   if (song.view === 'words' && !song.words.length && !wordsInput.value) $('words-note').textContent = '';
   showView();
 }));
-$('words-edit').addEventListener('click', () => { song.writing = true; wordsInput.value = linesText(song.words); $('words-note').textContent = ''; showView(); wordsInput.focus({ preventScroll: true }); });
+// Changing the words: each one where it stands, so the chords and the place on
+// the page stay. One field moves from word to word (so a phone's keyboard stays
+// open); the word under it grows and shrinks with what is typed.
+const field = $('word-field');
+let openWord = null, moving = false; // openWord: the word (an object of song.words) the field is on
+const whereIs = (word) => { for (let l = 0; l < song.words.length; l++) { const w = song.words[l].words.indexOf(word); if (w >= 0) return [l, w]; } return null; };
+const fieldWord = () => { const at = openWord && whereIs(openWord); return at && wordsEl.querySelector(`[data-l="${at[0]}"] [data-n="${at[1]}"]`); };
+function placeField() {
+  const el = song.editing ? fieldWord() : null;
+  if (!el) { openWord = null; field.hidden = true; return; }
+  el.classList.add('open');
+  const line = el.closest('.w-line'), cell = song.rows[[...wordsEl.children].indexOf(line)].words[el.dataset.w];
+  // The same syllables of what is typed keep their chords.
+  const cuts = syllables(field.value, wordsLang()), was = syllables(cell.text, wordsLang());
+  el.innerHTML = wordHtml(field.value || ' ', cell.chords.map((x) => ({ ...x, at: cuts[Math.min(cuts.length - 1, Math.max(0, was.indexOf(x.at)))] })), wordChord);
+  spread([line]);
+  const box = $('words-wrap').getBoundingClientRect(), q = el.getBoundingClientRect();
+  field.hidden = false;
+  field.style.width = `${Math.min(box.width, Math.max(34, q.width + 12))}px`;
+  field.style.left = `${Math.max(0, Math.min(box.width - field.offsetWidth, q.left - box.left - 4))}px`;
+  field.style.top = `${q.top - box.top - 1}px`; field.style.height = `${q.height + 2}px`;
+}
+// What is in the field becomes the word. Gives back the word to go on from.
+function keepField() {
+  if (!openWord) return null;
+  const at = whereIs(openWord), word = openWord;
+  openWord = null;
+  if (!at) return null;
+  const set = setWord(song.words, at[0], at[1], field.value);
+  if (set.lines !== song.words) { remember(); song.words = set.lines; }
+  return set.word || word;
+}
+function openField(word, end = false) {
+  const was = openWord && openWord !== word;
+  if (was) { moving = true; keepField(); }
+  openWord = word;
+  field.value = word.text;
+  showView();
+  if (!openWord) { moving = false; return; }
+  field.focus({ preventScroll: true });
+  moving = false;
+  if (end) field.setSelectionRange(field.value.length, field.value.length); else field.select();
+  // Play starts from the word you are on.
+  if (!playing) jumpTo(word.start + 0.001);
+  const q = field.getBoundingClientRect(), room = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const low = Math.min(room, $('player-box').getBoundingClientRect().top) - 12;
+  if (q.top < 110 || q.bottom > low) window.scrollBy({ top: q.top - Math.max(120, Math.min(room, low) * 0.4), behavior: 'auto' });
+}
+function closeField() { keepField(); field.hidden = true; showView(); }
+// The word before or after this one, or the first of the next line; the field goes there.
+function goWord(dir, byLine = false) {
+  const from = whereIs(openWord);
+  if (!from) return;
+  const list = song.words.flatMap((l, i) => l.words.map((word, w) => ({ word, l: i, w })));
+  const here = list.findIndex((x) => x.word === openWord);
+  let to = list[here + dir];
+  if (byLine) {
+    const line = dir > 0 ? list.find((x) => x.l > from[0]) : [...list].reverse().find((x) => x.l < from[0]);
+    to = line && list.find((x) => x.l === line.l);
+  }
+  if (to) openField(to.word, dir < 0 && !byLine); else if (byLine) { closeField(); $('words-edit').focus({ preventScroll: true }); }
+}
+const lastInLine = () => { const at = whereIs(openWord); return !!at && at[1] === song.words[at[0]].words.length - 1; };
+field.addEventListener('input', (e) => {
+  if (e.isComposing) { placeField(); return; }
+  // Space goes to the next word; after a line's last word it adds another.
+  if (/\s$/.test(field.value) && (!lastInLine() || !field.value.trim())) { goWord(1); return; }
+  placeField();
+});
+field.addEventListener('compositionend', placeField);
+field.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const a = field.selectionStart, z = field.selectionEnd, n = field.value.length;
+  const go = { Enter: [1, true], ArrowDown: [1, true], ArrowUp: [-1, true] }[e.key]
+    || (e.key === 'ArrowLeft' && !e.shiftKey && a === 0 && z === 0 ? [-1] : e.key === 'ArrowRight' && !e.shiftKey && a === n && z === n ? [1] : e.key === 'Backspace' && !n ? [-1] : null);
+  if (go) { e.preventDefault(); goWord(...go); }
+  if (e.key === 'Escape') { e.preventDefault(); const at = fieldWord(); field.value = openWord.text; if (at) closeField(); $('words-edit').focus({ preventScroll: true }); }
+});
+field.addEventListener('blur', () => { if (!moving && openWord && document.hasFocus()) closeField(); });
+// A tap on another word must not close the field first: the keyboard would go down and up.
+wordsEl.addEventListener('mousedown', (e) => { if (openWord) e.preventDefault(); });
+$('words-edit').addEventListener('click', (e) => {
+  if (openWord) closeField();
+  // The bar above grows and shrinks; the line you look at stays where it is.
+  const line = topLine(), place = () => { const el = wordsEl.querySelector(`[data-l="${line}"]`); return el ? el.getBoundingClientRect().top : 0; };
+  const was = place();
+  song.editing = !song.editing;
+  showView();
+  window.scrollBy({ top: place() - was, behavior: 'auto' });
+  // With a keyboard, start on the word being sung.
+  if (song.editing && e.detail === 0) {
+    const line = wordsEl.querySelector('.w-line.now[data-l]') || wordsEl.querySelector('.w-line[data-l]');
+    if (line) openField(song.words[line.dataset.l].words[0]);
+  }
+});
+// All of it as plain text: to paste other words, or to move lines. It opens at
+// the line you were on, and closing it brings you back to the same line.
+const topLine = () => { const el = [...wordsEl.children].find((p) => p.dataset.l !== undefined && p.getBoundingClientRect().bottom > 120); return el ? Number(el.dataset.l) : 0; };
+$('words-text').addEventListener('click', () => {
+  if (openWord) closeField();
+  const line = topLine(), lines = linesText(song.words).split('\n');
+  song.writing = true;
+  wordsInput.value = lines.join('\n');
+  $('words-note').textContent = '';
+  showView();
+  const at = lines.slice(0, line).reduce((n, l) => n + l.length + 1, 0);
+  wordsInput.focus({ preventScroll: true });
+  wordsInput.setSelectionRange(at, at);
+  wordsInput.scrollTop = Math.max(0, (wordsInput.scrollHeight / lines.length) * line - 40);
+  $('words-box').scrollIntoView({ block: 'nearest' });
+});
 wordsInput.addEventListener('input', () => { $('words-done').disabled = !!hearingWords || (!wordsInput.value.trim() && !song.words.length); });
 $('words-done').addEventListener('click', () => {
+  const line = wordsInput.value.slice(0, wordsInput.selectionStart).split('\n').filter((l) => l.trim()).length - 1, again = song.words.length > 0;
+  if (again) remember();
   const first = song.chords.find((c) => c.root !== null);
   song.words = wordsInput.value.trim() ? matchText(wordsInput.value, song.words.length ? song.words : song.heardWords || [], { seconds: song.seconds, from: first ? first.start : 0 }) : [];
   song.writing = false;
   if (!song.words.some((l) => l.words.length)) song.words = [];
   showView();
-  if (song.words.length) $('words-edit').focus({ preventScroll: true });
+  if (!song.words.length) return;
+  $('words-edit').focus({ preventScroll: true });
+  const el = again && wordsEl.querySelector(`[data-l="${line}"]`);
+  if (el) window.scrollBy({ top: el.getBoundingClientRect().top - window.innerHeight * 0.3, behavior: 'auto' });
 });
 // Heard: the vocals are taken out of the song first (clearer words), then listened to.
 $('words-hear').addEventListener('click', async () => {
@@ -545,13 +725,13 @@ $('words-hear').addEventListener('click', async () => {
     bar(0);
     const began = performance.now();
     let downloading = false;
-    const { lines } = await hearWords(mine.vocals || mine.buffer, {
+    const { lines, lang } = await hearWords(mine.vocals || mine.buffer, {
       signal: stop.signal,
       onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { downloading = true; note.textContent = tf('wordsDownload', { size: HEAR_SIZE }); bar(p); } else if (p >= 1) { downloading = false; bar(0); } },
       onProgress: (p) => { if (downloading) return; bar(p); note.textContent = tf('wordsHearing', { p: Math.round(p * 100) }); },
     });
     if (song === mine && !stop.signal.aborted) {
-      if (lines.length) { mine.heardWords = lines; wordsInput.value = linesText(lines); mine.words = []; note.textContent = t('wordsCheck'); } else error = 'wordsNone';
+      if (lines.length) { mine.heardWords = lines; mine.wordsLang = lang; wordsInput.value = linesText(lines); mine.words = []; note.textContent = t('wordsCheck'); } else error = 'wordsNone';
     }
   } catch (e) { if (e.message !== 'cancelled') { console.error(e); error = e.message === 'download' ? 'splitOffline' : 'wordsFailed'; } }
   if (hearingWords !== stop) return;
@@ -737,7 +917,7 @@ document.addEventListener('visibilitychange', () => {
 // opened (from), so trying a few never joins or loses its neighbours, and one
 // Undo takes the whole window back.
 let editing = -1, draft = null, allTypes = false, from = null, choices = [];
-const remember = () => song.history.push({ chords: song.chords, fixed: new Set(song.fixed), anchors: song.anchors });
+const remember = () => song.history.push({ words: song.words, chords: song.chords, fixed: new Set(song.fixed), anchors: song.anchors });
 const rootNames = () => {
   // The 12 notes spelled as chords in this key would be.
   const out = [];
@@ -857,7 +1037,7 @@ $('edit-done').addEventListener('click', () => {
 });
 $('undo-btn').addEventListener('click', () => {
   if (!song || !song.history.length) return;
-  ({ chords: song.chords, fixed: song.fixed, anchors: song.anchors } = song.history.pop());
+  ({ words: song.words, chords: song.chords, fixed: song.fixed, anchors: song.anchors } = song.history.pop());
   renderSheet();
 });
 

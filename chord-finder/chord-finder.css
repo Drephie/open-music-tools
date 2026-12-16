@@ -179,14 +179,27 @@
 .words-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .words-actions .btn { flex: 1 1 180px; }
 @media (min-width: 820px) { .words-actions .btn { flex: 0 0 auto; } }
+.words-wrap { position: relative; }
+/* Changing the words where they stand: the sheet stays as it is. */
+.word-field { position: absolute; box-sizing: border-box; margin: 0; padding: 0 4px; border: 0; border-radius: 5px; font: inherit; font-size: 17px; line-height: 1.35; color: var(--color-text); background: var(--bg-select); outline: 2px solid var(--color-right); }
+.editing .w-text { position: relative; text-decoration: underline dotted color-mix(in srgb, var(--color-text) 55%, transparent) 1px; text-underline-offset: 4px; }
+.editing .w-text::before { content: ''; position: absolute; inset: -2px -3px -9px; }
+.editing .w-text.open { color: transparent; text-decoration-color: transparent; background: none; box-shadow: none; white-space: pre; }
+.hint-row.editing { position: sticky; top: 0; z-index: 3; flex-wrap: wrap; justify-content: flex-end; margin: 0 -6px; padding: 8px 6px; border-radius: 0 0 8px 8px; background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); }
+.hint-row.editing .hint { flex: 1 1 260px; }
 .song-words { font-size: 17px; line-height: 1.35; }
 .w-heading { margin: var(--space-4) 0 0; font-size: 15px; font-weight: 700; color: var(--color-right); }
 .w-line { margin: 0; padding: 6px 6px 8px; border-radius: 8px; }
 .w-line.now { background: color-mix(in srgb, var(--color-left) 14%, transparent); }
 .w-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
-.w-cell { display: inline-flex; flex-direction: column; vertical-align: bottom; }
-.w-chords { display: flex; gap: 6px; min-height: 26px; align-items: flex-end; }
-.w-line:not(:has(.w-chord)) .w-chords { min-height: 0; }
+.w-line { line-height: 26px; }
+/* A chord: no width of its own, standing on the first letter of its syllable. */
+.w-at { display: inline-block; position: relative; width: 0; height: 43px; }
+.w-at .w-chord { position: absolute; left: 0; top: 0; }
+.w-alone { white-space: nowrap; }
+.w-ghost { visibility: hidden; font: var(--title-weight) 17px/26px var(--font-display); }
+.w-ghost .acc { font-size: 0.72em; width: auto; height: auto; }
+.w-dash { display: inline-block; text-align: center; opacity: 0.55; }
 .w-chord { position: relative; padding: 0 3px 0 0; border: 0; background: none; font: var(--title-weight) 17px/26px var(--font-display); color: var(--color-right); cursor: pointer; white-space: nowrap; touch-action: manipulation; }
 .w-chord::before { content: ''; position: absolute; inset: -8px -2px; }
 .w-chord.held { opacity: 0.6; }
@@ -194,10 +207,8 @@
 .w-chord.fixed:not(.now) { text-decoration: underline dotted var(--color-right) 2px; text-underline-offset: 3px; }
 .w-chord:focus-visible { outline: 2px solid var(--color-right); outline-offset: 1px; }
 .w-chord .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; width: auto; height: auto; }
-.w-text { cursor: pointer; border-radius: 4px; }
+.w-text { cursor: pointer; border-radius: 4px; white-space: nowrap; }
 .w-text.on { background: color-mix(in srgb, var(--color-left) 45%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-left) 45%, transparent); }
-.w-cell.empty { min-width: 14px; min-height: 1.35em; justify-content: flex-start; align-self: flex-start; }
-.w-cell.empty::after { content: '\00a0'; }
 
 /* The player stays at the bottom of the screen while the chart scrolls. */
 .player-bar {

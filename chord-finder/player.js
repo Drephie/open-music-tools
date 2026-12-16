@@ -20,7 +20,7 @@
 const LEAD = 0.08, FADE = 0.015;
 
 export function createSongPlayer() {
-  let ctx = null, out = null, parts = [], semitones = 0, run = 0;
+  let ctx = null, out = null, limited = null, parts = [], semitones = 0, run = 0;
   let live = null; // while playing: { from, at (context time), delay, moved }
   const off = new Set();
 
@@ -28,9 +28,23 @@ export function createSongPlayer() {
     if (!ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       ctx = new Ctx({ latencyHint: 'playback' });
-      // Two loud parts can't clip: at the song's own level they add up to the song.
       out = ctx.createGain();
       out.connect(ctx.destination);
+      // A part by itself, or a song in another key, can peak well above the song
+      // (1.8 measured on a loud one): a limiter holds it, and a soft curve takes
+      // what is too quick for the limiter. The song itself goes past both, untouched.
+      const hold = ctx.createDynamicsCompressor(), soft = ctx.createWaveShaper(), trim = ctx.createGain();
+      hold.threshold.value = -1; hold.knee.value = 0; hold.ratio.value = 20; hold.attack.value = 0.001; hold.release.value = 0.12;
+      trim.gain.value = 10 ** (-1 * (1 - 1 / 20) * 0.6 / 20); // a compressor turns its sound up by itself by this much
+      const STRAIGHT = 0.8, TOP = 4;
+      soft.curve = Float32Array.from({ length: 8193 }, (_, i) => {
+        const x = (i / 4096 - 1) * TOP, a = Math.abs(x);
+        return Math.sign(x) * (a < STRAIGHT ? a : STRAIGHT + (0.98 - STRAIGHT) * Math.tanh((a - STRAIGHT) / (0.98 - STRAIGHT)));
+      });
+      limited = ctx.createGain();
+      const into = ctx.createGain();
+      into.gain.value = 1 / TOP;
+      limited.connect(hold).connect(trim).connect(into).connect(soft).connect(ctx.destination);
     }
     return ctx;
   }
@@ -62,7 +76,10 @@ export function createSongPlayer() {
   }
   async function start(at) {
     const my = ++run, moved = semitones !== 0;
-    for (const part of parts) if (!part.gain) { part.gain = ctx.createGain(); part.gain.gain.value = 0; part.gain.connect(out); }
+    for (const part of parts) {
+      if (!part.gain) { part.gain = ctx.createGain(); part.gain.gain.value = 0; } else part.gain.disconnect();
+      part.gain.connect(moved || (parts.length > 1 && !part.whole) ? limited : out);
+    }
     const heard = moved && parts.length > 1 ? parts.filter((p) => !p.whole) : parts;
     const shifts = moved ? await Promise.all(heard.map(shifter)) : [];
     if (my !== run) return false;
@@ -77,8 +94,6 @@ export function createSongPlayer() {
       g.setValueAtTime(0, begin + delay - FADE);
       g.linearRampToValueAtTime(level(part), begin + delay);
     });
-    // Moving the key can push a loud song's peaks a little higher: leave them room.
-    out.gain.setValueAtTime(moved ? 0.85 : 1, begin);
     live = { from: at, at: begin, delay, moved };
     return true;
   }

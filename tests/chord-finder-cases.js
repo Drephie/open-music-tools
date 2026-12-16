@@ -71,7 +71,7 @@ export function makeHeard(chords, { hop = 512 / 22050, split = [] } = {}) {
   return { hop, frames, probs };
 }
 
-export function checkRules(R, N, B, S, W, P) {
+export function checkRules(R, N, B, S, W, P, Y) {
   const rows = [];
   const section = (name, fn) => {
     const row = { section: name, checked: 0, failed: 0, examples: [] };
@@ -89,10 +89,10 @@ export function checkRules(R, N, B, S, W, P) {
       [{ root: 8, type: '7' }, E, false, 'G#7'], [{ root: 1, type: 'maj' }, E, false, 'C#'], [{ root: 8, type: 'maj' }, Eb, false, 'Ab'],
       [{ root: 0, type: 'min' }, Eb, false, 'Cm'], [{ root: 10, type: 'maj7' }, C, false, 'Bbmaj7'], [{ root: 0, type: 'maj', bass: 4 }, C, false, 'C/E'],
       [{ root: 7, type: '7', bass: 5 }, C, false, 'G7/F'], [{ root: 3, type: 'maj', bass: 7 }, Eb, false, 'Eb/G'], [{ root: 9, type: 'min', bass: 4 }, C, false, 'Am/E'], [{ root: 3, type: 'maj', bass: 7 }, { tonic: 11, mode: 'maj' }, false, 'D#/G'], [{ root: 1, type: 'min', bass: 4 }, Eb, false, 'Dbm/E'], [{ root: 5, type: 'maj' }, { tonic: 11, mode: 'maj' }, false, 'F'], [{ root: 11, type: 'maj' }, { tonic: 5, mode: 'maj' }, false, 'B'],
-      [{ root: 9, type: 'm7' }, C, true, 'La m7'], [{ root: 10, type: 'maj' }, C, true, 'Sib'], [{ root: 0, type: 'maj', bass: 4 }, C, true, 'Do/Mi'],
+      [{ root: 9, type: 'm7' }, C, true, 'Lam7'], [{ root: 10, type: 'maj' }, C, true, 'Sib'], [{ root: 0, type: 'maj', bass: 4 }, C, true, 'Do/Mi'],
       [{ root: null, type: null }, C, false, 'N.C.'], [{ root: 1, type: 'maj' }, null, false, 'C#'], [{ root: 3, type: 'min' }, null, false, 'Ebm'],
       [{ root: 6, type: 'maj' }, null, false, 'F#'], [{ root: 10, type: 'maj' }, null, true, 'Sib'], [{ root: 7, type: 'sus4' }, C, false, 'Gsus4'],
-      [{ root: 11, type: 'm7b5' }, C, false, 'Bm7♭5'], [{ root: 2, type: '9' }, C, true, 'Re 9'], [{ root: 6, type: '7sus4' }, { tonic: 11, mode: 'maj' }, false, 'F#7sus4'], [{ root: 8, type: 'dim7' }, Am, false, 'G#dim7'],
+      [{ root: 11, type: 'm7b5' }, C, false, 'Bm7♭5'], [{ root: 2, type: '9' }, C, true, 'Re9'], [{ root: 6, type: '7sus4' }, { tonic: 11, mode: 'maj' }, false, 'F#7sus4'], [{ root: 8, type: 'dim7' }, Am, false, 'G#dim7'],
     ];
     for (const [c, k, sol, want] of cases) { const got = R.chordName(c, k, sol).text; check(got === want, `${JSON.stringify(c)} -> ${got}, want ${want}`); }
   });
@@ -322,18 +322,46 @@ export function checkRules(R, N, B, S, W, P) {
     const all = W.matchText('a\nb c d e f\ng', [{ words: [{ text: 'c', start: 5, end: 5.2 }] }], { seconds: 10 }).flatMap((l) => l.words);
     check(all.every((w, i) => w.start >= 0 && w.end <= 10.001 && w.end >= w.start && (!i || w.start >= all[i - 1].start)), 'times always go forward');
     check(W.matchText('', heard, o).length === 0 && W.matchText(' \n\n ', heard, o).length === 0, 'no text, no words');
+    const at = (lines) => lines.map((l) => l.words.map((w) => `${w.text}@${Math.round(w.start * 100) / 100}`).join(' ')).join(' / ');
+    const one = W.setWord(heard, 0, 3, 'road,');
+    check(at(one.lines) === 'walking@10 down@10.5 the@11 road,@11.5 / singing@14 my@14.5 song@15' && one.word.text === 'road,' && at(heard).includes('rode'), `one word changed where it stands: ${at(one.lines)}`);
+    const two = W.setWord(heard, 1, 1, ' my  own ');
+    check(at(two.lines).endsWith('singing@14 my@14.5 own@14.66 song@15') && two.word.text === 'own' && Math.abs(two.word.end - 14.9) < 1e-9, `two words share its time: ${at(two.lines)}`);
+    const gone = W.setWord(heard, 0, 1, '  ');
+    check(at(gone.lines) === 'walking@10 the@11 rode@11.5 / singing@14 my@14.5 song@15' && gone.word === null, 'no text takes the word out');
+    check(W.setWord([say('oh', 1), say('my', 3)], 0, 0, '').lines.length === 1 && W.setWord(heard, 0, 0, 'walking').lines === heard, 'a line with no words left goes; the same text changes nothing');
     const song = (list, end) => list.map(([root, start], i) => ({ root, type: 'maj', bass: null, start, end: i + 1 < list.length ? list[i + 1][1] : end }));
     const chords = song([[0, 0], [5, 4], [7, 10.4], [0, 11.6], [5, 14.1], [7, 20], [0, 24], [5, 28]], 40);
     const rows = W.layWords({ lines: heard, chords, seconds: 40 }), name = (i) => 'CFGCFGCF'[i];
     check(rows.length === 4 && rows[0].chords.join() === '0,1' && rows[3].chords.join() === '5,6,7', `music before and after the words: ${JSON.stringify(rows.map((r) => r.chords || 'words'))}`);
     check(W.rowText(rows[1], name).join('|') === 'F       G        C|walking down the rode', W.rowText(rows[1], name).join('|'));
+    const where = (lines) => W.layWords({ lines, chords, seconds: 40 }).map((q) => (q.words ? q.words.filter((w) => w.chords.length).map((w) => w.chords.map((c) => c.i)).join() : q.chords.join())).join('|');
+    check(where(one.lines) === where(heard) && where(two.lines) === where(heard), `the chords stay where they are: ${where(two.lines)}`);
     const used = rows.flatMap((r) => r.chords || r.words.flatMap((w) => w.chords.filter((c) => !c.held).map((c) => c.i)));
     check(used.join() === '0,1,2,3,4,5,6,7', `every chord once, in order: ${used}`);
     check(rows.every((r, i) => r.end >= r.start && (!i || Math.abs(r.start - rows[i - 1].end) < 1e-6)), 'the rows follow each other');
     check(W.wordAt(rows, 10.6).join() === '1,1' && W.wordAt(rows, 2).join() === '0,-1' && W.wordAt(rows, 11.55)[1] === 3, 'the word being sung');
-    const close = W.rowText({ words: [{ text: 'a', chords: [{ i: 0 }] }, { text: 'b', chords: [{ i: 1 }] }] }, () => 'Cmaj7');
+    const close = W.rowText({ words: [{ text: 'a', chords: [{ i: 0, at: 0 }] }, { text: 'b', chords: [{ i: 1, at: 0 }] }] }, () => 'Cmaj7');
     check(close[0] === 'Cmaj7 Cmaj7' && close[1] === 'a     b', `long names push the words apart: ${close.join('|')}`);
+    const split = W.rowText({ words: [{ text: 'morning', chords: [{ i: 0, at: 0 }, { i: 1, at: 3 }] }, { text: 'light', chords: [{ i: 1, at: 0 }] }] }, (i) => ['Am', 'Gsus4'][i]);
+    check(split.join('|') === 'Am Gsus4 Gsus4|morning  light', `a chord over the second syllable: ${split.join('|')}`);
+    const tight = W.rowText({ words: [{ text: 'amore', chords: [{ i: 0, at: 0 }, { i: 0, at: 1 }, { i: 0, at: 3 }] }] }, () => 'Do7');
+    check(tight.join('|') === 'Do7 Do7 Do7|a---mo--re', `no room: hyphens inside the word: ${tight.join('|')}`);
+    const lay = (list, lang) => W.layWords({ lines: [{ words: [{ text: 'amore', start: 10, end: 11.2 }, { text: 'mio', start: 14, end: 14.4 }] }], chords: song(list.map((t, i) => [i, t]), 20), seconds: 20, lang }).flatMap((q) => q.words || []).map((w) => `${w.text}${w.chords.map((x) => (x.held ? '' : `(${x.at})`)).join('')}`).join(' ');
+    check(lay([0, 10.45, 10.75], 'it').includes('amore(1)(3)'), `each chord over its syllable: ${lay([0, 10.45, 10.75], 'it')}`);
+    check(lay([0, 10.05, 12.5, 13.9], 'it').includes('amore(0) (0) mio(0)'), `a chord while nobody sings stands alone: ${lay([0, 10.05, 12.5, 13.9], 'it')}`);
     check(W.songText({ rows, name }).split('\n')[0] === 'C  F', 'the whole sheet as text');
+  });
+  if (Y) section('Syllables', (check) => {
+    const cut = (w, l) => { const at = Y.syllables(w, l); return at.map((a, i) => w.slice(a, at[i + 1])).join('-'); };
+    const want = {
+      it: "a-mo-re cuo-re que-sto per-ché so-gna-re fi-glia cie-lo pas-sa-to sem-pre in-con-tra-re stel-la l'a-ni-ma guar-da pia-no ac-qua mon-do, can-ta-re, bel-lis-si-ma na-scon-de-re die-tro stra-da più po-e-ta li-ber-tà giu-sto ma-gia quel-lo lon-ta-no at-tra-ver-so ab-brac-cia-mi",
+      es: 'a-mor co-ra-zón que-rer gue-rra ca-lle llu-via dí-a ma-ña-na can-ción siem-pre tam-bién no-che tie-rra a-le-grí-a vi-da pa-la-bras gui-ta-rra hoy muy a-ho-ra es-tre-lla cie-lo ins-tan-te',
+      en: "love some-thing run-ning sing-ing ta-ble beau-ti-ful ra-di-o to-night hap-py walked love-ly cry-ing a-way be-gin-ning me-lo-dy let-ters through world o-ver un-der cre-ate peo-ple qui-et fire na-tion al-ways don't dreams sto-ries",
+    };
+    for (const [lang, list] of Object.entries(want)) for (const w of list.split(' ')) { const got = cut(w.replace(/-/g, ''), lang); check(got === w, `${lang}: ${got}, want ${w}`); }
+    check(Y.syllables('', 'it').join() === '0' && Y.syllables('…', 'en').join() === '0' && Y.syllables('日本', 'ja').join() === '0', 'what has no syllables is one');
+    check(Y.guessLang('non so che cosa sia') === 'it' && Y.guessLang('yo no sé qué es') === 'es' && Y.guessLang('I know what the night is') === 'en' && Y.guessLang('la la la la') !== 'en' && Y.guessLang('') === null, 'the language by its small words');
   });
   if (P) section('PDFs', (check) => {
     const str = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return s; };

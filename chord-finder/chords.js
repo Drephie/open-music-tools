@@ -34,7 +34,7 @@
  *     spelled for the key (spellOnLetter): bVII in C is Bb, V in A minor is E,
  *     #IV is F#; no key: C# Eb F# Ab Bb; never E#, B#, Cb, Fb or double
  *     signs (those are plain notes). No chord: text 'N.C.'.
- *     text: 'Bbmaj7/D', in solfege 'Sib maj7/Re'.
+ *     text: 'Bbmaj7/D', in solfege 'Sibmaj7/Re'.
  *   inKey(key) -> the 12 note classes, true for the key's notes (minor also
  *     has the raised 7th)
  *   setChord(chords, i, { root, type, bass }) -> new list (equal neighbours joined);
@@ -363,7 +363,7 @@ export function chordName(chord, key = null, solfege = false) {
     // and Dbm/Fb read D#/G and Dbm/E): then the bass is spelled as the key would.
     if (awkward(bass, chord.bass)) bass = plainNote(chord.bass, key, solfege);
   }
-  const text = root + (suffix ? (solfege ? ' ' : '') + suffix : '') + (bass ? '/' + bass : '');
+  const text = root + suffix + (bass ? '/' + bass : '');
   return { root, suffix, bass, text };
 }
 

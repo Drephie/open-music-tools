@@ -184,8 +184,9 @@
           </div>
           <div class="hint-row">
             <p id="sheet-hint" class="hint"></p>
-            <button id="words-edit" class="btn small-btn" data-i18n="editWords" hidden>Edit the words</button>
+            <button id="words-text" class="btn small-btn" data-i18n="wordsAsText" hidden>Edit as text</button>
             <button id="undo-btn" class="btn small-btn" data-i18n="undo" hidden>Undo</button>
+            <button id="words-edit" class="btn small-btn" aria-pressed="false" hidden>Edit the words</button>
           </div>
           <p id="no-beat-note" class="hint" data-i18n="noSteadyBeat" hidden>No steady beat found, so each slash is half a second.</p>
           <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
@@ -202,7 +203,10 @@
               <button id="words-done" class="btn btn-primary" data-i18n="wordsDone">Put them under the chords</button>
             </div>
           </div>
-          <div id="song-words" class="song-words" data-i18n-aria="viewWords" aria-label="Words" hidden></div>
+          <div id="words-wrap" class="words-wrap" hidden>
+            <div id="song-words" class="song-words" data-i18n-aria="viewWords" aria-label="Words"></div>
+            <input id="word-field" class="word-field" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="next" data-i18n-aria="wordAria" aria-label="This word" hidden>
+          </div>
         </div>
       </section>
       <section id="player-box" class="player-bar">

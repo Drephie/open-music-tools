@@ -12,11 +12,12 @@ import * as bars from '../../chord-finder/bars.js';
 import * as snake from '../../chord-finder/snake.js';
 import * as words from '../../chord-finder/words.js';
 import * as pdf from '../../chord-finder/pdf.js';
+import * as syllables from '../../chord-finder/syllables.js';
 import * as notes from '../../shared/cqt.js';
 import { checkRules } from '../chord-finder-cases.js';
 
 let failed = 0;
-for (const row of checkRules(rules, notes, bars, snake, words, pdf)) {
+for (const row of checkRules(rules, notes, bars, snake, words, pdf, syllables)) {
   print(`${row.failed ? 'FAIL' : 'pass'}  ${row.section}: ${row.checked} checked, ${row.failed} failed`);
   row.examples.forEach(e => print('      ' + e));
   if (row.failed) failed++;

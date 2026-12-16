@@ -10,17 +10,26 @@
  *     singing but kept: { heading: 'Chorus', words: [] }.
  *     With no words heard yet (lines: []), the lines are spread over the song
  *     from `from` (the first chord) to seconds.
- *   layWords({ lines, chords, seconds }) -> rows, the whole song in order:
+ *   setWord(lines, line, word, text) -> { lines, word }   one word changed where it
+ *     stands; everything else keeps its time, so the chords stay where they are.
+ *     Several words share its time, no text takes the word out (and a line with
+ *     no words left). word: the last of the new words, null when there are none.
+ *   layWords({ lines, chords, seconds, lang }) -> rows, the whole song in order:
  *     { heading } | { chords: [i, ...], start, end }  a stretch nobody sings
- *     | { start, end, words: [{ text, start, end, chords: [{ i, held }] }] }
- *     a word's chords are those that start while it is sung (or in the quiet
- *     after it: text '' holds chords with no word). held: the chord that was
- *     already sounding when the line begins.
+ *     | { start, end, words: [{ text, start, end, chords: [{ i, at, held }] }] }
+ *     at: the letter the chord stands over, the first of the syllable that
+ *     begins nearest to it (./syllables.js, in lang). A chord that comes while
+ *     a syllable is held, or while nobody sings, stands by itself, in a word
+ *     with the text ''. held: the chord that was already sounding when the line begins.
  *   rowText(row, name) -> [chords line, words line] of the same letter spacing,
- *     each chord over its word, as chord sheets are typed (name(i): chord i's name)
+ *     each chord over its syllable, as chord sheets are typed (name(i): chord i's
+ *     name). Where two names would touch, the words make room, with hyphens
+ *     inside a word.
  *   songText({ rows, name }) -> the whole chord sheet as text
  *   wordAt(rows, time) -> [row, word] being sung, or the row's last word before it; [-1, -1]
  */
+import { syllables } from './syllables.js';
+
 const plain = (w) => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9À-￿]/g, '');
 const HEADING = /^\s*[[(]([^\])]{1,40})[\])]\s*:?\s*$/;
 
@@ -80,10 +89,25 @@ export function matchText(text, lines, { seconds, from = 0 }) {
   return out;
 }
 
-const EARLY = 0.18; // a chord this little before a word is played with that word
+export function setWord(lines, line, word, text) {
+  const was = lines[line].words[word], parts = text.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1 && parts[0] === was.text) return { lines, word: was };
+  const letters = parts.join('').length, each = (was.end - was.start) / (letters || 1);
+  let at = was.start;
+  const now = parts.map((p) => { const start = at; at += p.length * each; return { text: p, start, end: at }; });
+  if (now.length) now[now.length - 1].end = was.end;
+  const words = [...lines[line].words.slice(0, word), ...now, ...lines[line].words.slice(word + 1)];
+  const out = lines.slice();
+  if (words.length) out[line] = { ...lines[line], words }; else out.splice(line, 1);
+  return { lines: out, word: now[now.length - 1] || null };
+}
+
+const EARLY = 0.25; // a chord this little before the first word is played with it
+const NEAR = 0.3;    // a chord further than this from any syllable's start stands by itself
+const SYLLABLE = 0.45; // a syllable rarely lasts longer, but for a word's last
 const QUIET = 4;    // a stretch without words this long gets a row of its own, if chords change in it
 
-export function layWords({ lines, chords, seconds }) {
+export function layWords({ lines, chords, seconds, lang }) {
   const rows = [], sung = lines.filter((l) => l.words.length);
   let c = 0, done = 0;
   const quiet = (from, to) => {
@@ -97,25 +121,29 @@ export function layWords({ lines, chords, seconds }) {
     // Music before the line: its own row when it is long; else its chords open the line.
     if (first - done >= QUIET && chords.some((x, i) => i >= c && x.start < first - 1.2)) quiet(done, first - 0.6);
     const row = { start: first, end: next, words: [] };
-    const opening = c - 1;
-    const add = (text, w) => { const cell = { text, start: w.start, end: w.end, chords: [] }; row.words.push(cell); return cell; };
-    line.words.forEach((w, q) => {
-      const last = q === line.words.length - 1, end = last ? Math.min(next, w.end + 1.2) : line.words[q + 1].start;
-      // Chords before the first word stand on their own.
-      if (q === 0) while (c < chords.length && chords[c].start < w.start - EARLY) { const x = chords[c]; add('', { start: x.start, end: w.start }).chords.push({ i: c++ }); }
-      const cell = add(w.text, w);
-      // A chord that comes just before a word is that word's, not the one's before it.
-      const until = last ? end : end - EARLY;
-      let gap = null;
-      while (c < chords.length && chords[c].start < until) {
-        const x = chords[c];
-        if (!cell.chords.length && x.start < w.end + 0.1) cell.chords.push({ i: c });
-        else { gap = add('', { start: x.start, end }); gap.chords.push({ i: c }); }
-        c++;
-      }
+    const opening = c - 1, cells = line.words.map((w) => ({ text: w.text, start: w.start, end: w.end, chords: [], after: [] }));
+    // Where each syllable begins: the word's time shared out, its last one the longest.
+    const starts = cells.flatMap((cell) => {
+      const letters = syllables(cell.text, lang), each = Math.min(SYLLABLE, (cell.end - cell.start) / letters.length);
+      return letters.map((at, k) => ({ cell, at, time: cell.start + k * each }));
     });
+    const before = [], until = Math.min(next, cells[cells.length - 1].end + 1.2);
+    const alone = (x) => ({ text: '', start: chords[x].start, end: chords[x].end, chords: [{ i: x, at: 0 }] });
+    let taken = -1; // no chord goes back before the one before it
+    while (c < chords.length && chords[c].start < until) {
+      const time = chords[c].start;
+      let k = taken + 1;
+      for (let q = k; q < starts.length; q++) if (Math.abs(starts[q].time - time) < Math.abs(starts[k].time - time)) k = q;
+      const s = starts[k], passed = starts.filter((x) => x.time <= time).length - 1;
+      if (s && Math.abs(s.time - time) <= (k ? NEAR : Math.max(EARLY, time > s.time ? NEAR : 0))) { s.cell.chords.push({ i: c, at: s.at }); taken = k; }
+      else if (passed < 0 && taken < 0) before.push(alone(c));
+      else { const on = starts[Math.max(passed, taken)]; on.cell.after.push(alone(c)); taken = Math.max(taken, starts.length - 1 - [...starts].reverse().findIndex((x) => x.cell === on.cell)); }
+      c++;
+    }
+    row.words.push(...before);
+    for (const { after, ...cell } of cells) row.words.push(cell, ...after);
     const start = row.words[0];
-    if (!start.chords.length && opening >= 0) start.chords.push({ i: opening, held: true });
+    if (!(start.chords.length && start.chords[0].at === 0) && opening >= 0) start.chords.unshift({ i: opening, at: 0, held: true });
     if (first < row.start) row.start = first;
     row.start = Math.min(row.start, start.start);
     rows.push(row);
@@ -135,13 +163,16 @@ export function rowText(row, name) {
   if (!row.words) return [row.chords.map(name).join('  '), ''];
   let top = '', low = '';
   row.words.forEach((w, k) => {
-    if (w.chords.length) {
+    if (k && (w.text || row.words[k - 1].text)) low += ' ';
+    let done = 0;
+    for (const x of w.chords) {
+      low += w.text.slice(done, x.at); done = x.at;
       // Room for the chord before: the words move apart if they must.
-      while (top && top.length >= low.length) low += ' ';
-      top = top.padEnd(low.length) + w.chords.map((x) => name(x.i)).join(' ');
+      while (top && top.length >= low.length) low += x.at ? '-' : ' ';
+      top = top.padEnd(low.length) + name(x.i);
     }
-    low += w.text;
-    if (k < row.words.length - 1 && (w.text || row.words[k + 1].text)) low += ' ';
+    low += w.text.slice(done);
+    if (!w.text) low = low.padEnd(top.length); // the next word isn't sung on this chord
   });
   return [top, low.trimEnd()];
 }
