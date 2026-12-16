@@ -30,30 +30,15 @@
  */
 import { halve, FRAME_SECONDS, BINS } from './cqt.js';
 import { beatPieces, beatPiece, joinBeatPieces, pickBeats } from './beat-rules.js';
+import { download } from './model-files.js';
 
 export const MODELS = 5, OUTPUTS = 100;
 const PIECE = 1000, AROUND = 100;
-const FILES = ['onnxruntime/ort-wasm-simd-threaded.wasm', ...Array.from({ length: MODELS }, (_, i) => `lv-chordia/chords-${i + 1}.onnx`), 'beat-this/beats.onnx'];
-const SIZES = [14848852, 958747, 958747, 958747, 958747, 958747, 4720195];
+const FILES = [['onnxruntime/ort-wasm-simd-threaded.wasm', 14848852], ...Array.from({ length: MODELS }, (_, i) => [`lv-chordia/chords-${i + 1}.onnx`, 958747]), ['beat-this/beats.onnx', 4720195]];
 
 export const canUseModel = () => typeof Worker !== 'undefined' && typeof WebAssembly === 'object'
   // SIMD (2021 and later), which the engine needs: a tiny module with one SIMD instruction.
   && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
-
-async function download(onDownload, signal) {
-  const got = SIZES.map(() => 0), total = SIZES.reduce((a, b) => a + b, 0);
-  const tell = () => { if (onDownload) onDownload(Math.min(1, got.reduce((a, b) => a + b, 0) / total)); };
-  return Promise.all(FILES.map(async (file, i) => {
-    try {
-      const res = await fetch(new URL('./vendor/' + file, import.meta.url), { signal });
-      if (!res.ok) throw new Error(String(res.status));
-      if (!res.body) { const all = await res.arrayBuffer(); got[i] = SIZES[i]; tell(); return all; }
-      const reader = res.body.getReader(), parts = [];
-      for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got[i] += value.length; tell(); }
-      return new Blob(parts).arrayBuffer();
-    } catch (e) { throw new Error(signal && signal.aborted ? 'cancelled' : 'download'); }
-  }));
-}
 
 // Phones get two workers (less memory and heat), computers up to five.
 function workerCount() {
@@ -63,7 +48,7 @@ function workerCount() {
 }
 
 export async function hearChords(samples, { onDownload, onProgress, signal, workers = workerCount() } = {}) {
-  const [wasm, ...models] = await download(onDownload, signal);
+  const [wasm, ...models] = await download(FILES, onDownload, signal);
   if (signal && signal.aborted) throw new Error('cancelled');
   let nextId = 1, fail;
   const waiting = new Map(), pool = [];

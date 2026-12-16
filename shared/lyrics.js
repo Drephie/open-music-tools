@@ -4,6 +4,7 @@
  * of them to be wrong (./vendor/whisper/README.md), so always let the person check and change them.
  *
  *   canHearWords()  false where the browser is too old for it
+ *   wordFiles(model)  the files it needs, for fetchAhead (./model-files.js)
  *   await hearWords(buffer, { model, onDownload(0..1), onProgress(0..1), signal }) -> { lines, lang }
  *     buffer: an AudioBuffer; the vocals alone (shared/stems.js) are heard
  *       much better than the whole song
@@ -21,7 +22,7 @@
  */
 import { toLines } from './lyrics-rules.js';
 import { canUseModel } from './chord-model.js';
-import { download } from './stems.js';
+import { download } from './model-files.js';
 
 const ENGINE = ['onnxruntime/ort-wasm-simd-threaded.wasm', 14848852], TOKENS = ['whisper/tokens.json', 546698];
 // layers, heads: the decoder's shape; looks: the parts of it that follow the
@@ -34,6 +35,7 @@ const MODELS = {
 };
 const filesOf = ({ encoder, decoder }) => [ENGINE, TOKENS, encoder, ...decoder];
 export const canHearWords = canUseModel;
+export const wordFiles = (model = 'usual') => filesOf(MODELS[model]);
 
 export async function hearWords(buffer, { model = 'usual', onDownload, onProgress, signal } = {}) {
   const { shape } = MODELS[model], [wasm, tokens, encoder, ...parts] = await download(filesOf(MODELS[model]), onDownload, signal);

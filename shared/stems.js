@@ -5,6 +5,7 @@
  *
  *   canSplit()  false where the browser is too old for it
  *   await splitIsHere()  true when the model is already on the device: no download
+ *   await splitFiles()  the files it needs here, for fetchAhead (./model-files.js)
  *   await splitSong(buffer, { onDownload(0..1), onProgress(0..1), signal, engine }) -> { vocals, instrumental, engine }
  *     buffer: the song, an AudioBuffer (shared/analysis.js decodeFile)
  *     vocals, instrumental: AudioBuffers, stereo, the song's length and sample
@@ -25,6 +26,7 @@
  */
 import { RATE, PIECE, pieces, fade } from './stems-rules.js';
 import { canUseModel } from './chord-model.js';
+import { download, isHere } from './model-files.js';
 
 const MODEL = ['sc-former/vocals.onnx', 32275043];
 const ENGINES = {
@@ -33,26 +35,9 @@ const ENGINES = {
 };
 export const canSplit = canUseModel;
 let used = false;
-export async function splitIsHere() {
-  if (used || !canSplit()) return used;
-  try { return !!await caches.match(new URL(`./vendor/${MODEL[0]}`, import.meta.url)); } catch { return false; }
-}
+export const splitIsHere = async () => used || (canSplit() && await isHere(MODEL));
 
-// files: [[path in ./vendor/, its size]]. Also used by ./lyrics.js.
-export async function download(files, onDownload, signal) {
-  const got = files.map(() => 0), total = files.reduce((n, [, size]) => n + size, 0);
-  const tell = () => { if (onDownload) onDownload(Math.min(1, got.reduce((a, b) => a + b, 0) / total)); };
-  return Promise.all(files.map(async ([file, size], i) => {
-    try {
-      const res = await fetch(new URL('./vendor/' + file, import.meta.url), { signal });
-      if (!res.ok) throw new Error(String(res.status));
-      if (!res.body) { const all = await res.arrayBuffer(); got[i] = size; tell(); return all; }
-      const reader = res.body.getReader(), parts = [];
-      for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got[i] += value.length; tell(); }
-      return new Blob(parts).arrayBuffer();
-    } catch { throw new Error(signal && signal.aborted ? 'cancelled' : 'download'); }
-  }));
-}
+export const splitFiles = async () => [ENGINES[await bestEngine()], MODEL];
 
 async function bestEngine() {
   try { return navigator.gpu && await navigator.gpu.requestAdapter() ? 'webgpu' : 'wasm'; } catch { return 'wasm'; }

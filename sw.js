@@ -12,9 +12,12 @@
  * (CDN_CACHE) that survives CACHE_NAME bumps: about 20 MB not downloaded again
  * at each release. The chord models and the engine that runs them (our own
  * files, MODEL_FILES, about 8 MB to download), the vocals splitter's (about
- * 35 MB) and the words' (about 77 MB, or 250 MB for the bigger model) work the same way in MODEL_CACHE, kept only once they are used in the
- * Chord Finder. If the app shell can't be fully cached, the new worker doesn't
- * install and the old one keeps working.
+ * 35 MB) and the words' (about 77 MB, or 250 MB for the bigger
+ * model) work the same way in MODEL_CACHE. The Chord Finder fetches them all
+ * while it hears the first song (shared/model-files.js, which also keeps them
+ * itself until this worker runs); the bigger words model only when it is chosen.
+ * If the app shell can't be fully cached, the new worker doesn't install and the
+ * old one keeps working.
  *
  * Bump CACHE_NAME whenever a cached file changes. Add each new tool's files
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
@@ -45,6 +48,7 @@ const APP_SHELL = [
   'shared/beat-rules.js',
   'shared/chord-model.js',
   'shared/chord-model-worker.js',
+  'shared/model-files.js',
   'shared/cqt.js',
   'shared/stems.js',
   'shared/stems-rules.js',
