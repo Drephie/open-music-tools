@@ -79,7 +79,7 @@ In this browser: hands, Simple chords, Play the chords too, names, speed, volume
 ## Built on
 
 Only after the Chord Finder session's work is committed, and with its tests still passing:
-- **Moved from `chord-finder/` to `shared/`, unchanged:** `chords.js`, `bars.js`, `player.js`. The recipe that joins them (now inside `chord-finder.js`) becomes a shared module, so both tools read a song the same way. The project file's reader is shared too; its format is the Chord Finder session's to define.
+- **Moved from `chord-finder/` to `shared/`, unchanged:** `chords.js`, `bars.js`, `player.js`, `project.js`. The recipe that joins them (now inside `chord-finder.js`) becomes a shared module, so both tools read a song the same way. The project file (.omt) is opened with `shared/project-file.js`, already there, and `project.js`.
 - **`player.js` gains** a speed at the same pitch and a loop (Signalsmith Stretch already does both in the Key & Speed Changer).
 - **New:** the shapes and fingers (pure rules, tested); a small keyboard drawing in `shared/ui/` (the Piano's is part of its page); the chord listener, in a background audio worklet as `pitch.js` does.
 - As they are: `chord-model.js`, `analysis.js`, `theory.js` (`closeVoicings`, `spellOnLetter`), `sound.js`, `offline.js`, `ui/`.
