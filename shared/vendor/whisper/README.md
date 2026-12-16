@@ -35,3 +35,14 @@ The same rules and the same 8-bit files as the page, listening to the vocals. It
 | **Whisper small (the choice)** | **27% wrong (23%)** | **40% wrong (35%)** | 88 s |
 
 Both pick the right language in all 16 songs. Other languages aren't measured. The small model looks at each word about 0.12 s early. If these numbers change, change `wrongShare` in `chord-finder/chord-finder.js`, which tells people how many words to expect wrong.
+
+### Words you already have (measured 2026-12-16)
+
+When the right words are pasted, the decoder reads them along with the sound instead of guessing (`readAlong` in `shared/lyrics-worker.js`), and each syllable moves onto the nearest moment where the voice starts a sound (`pickAttacks`, `fitWords`). In the browser, with the 8-bit base files, the true words of the same nine songs (2,432 words); how far off each word starts:
+
+| | Middle word | Within 0.1 s | Within 0.5 s | Within 1 s |
+|---|---|---|---|---|
+| Matched to the heard words only | 0.12 s | 43% | 82% | 89% |
+| **Read along, on the voice's attacks** | **0.06 s** | **62%** | **93%** | **96%** |
+
+It takes 4 to 13 seconds a song on an M1 Pro.

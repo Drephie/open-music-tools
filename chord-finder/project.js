@@ -12,7 +12,7 @@ import { CHORD_TYPES } from './chords.js';
 
 const VERSION = 1, MOST = 20000, LONG_TEXT = 200;
 const round = (x) => Math.round(x * 1000) / 1000;
-const lines = (list) => (list || []).map((l) => (l.heading ? { heading: l.heading } : { words: l.words.map((w) => [w.text, round(w.start), round(w.end), w.known ? 1 : 0]) }));
+const lines = (list) => (list || []).map((l) => (l.heading ? { heading: l.heading } : { words: l.words.map((w) => [w.text, round(w.start), round(w.end), w.known ? 1 : 0, ...(w.at ? [w.at.map(round)] : [])]) }));
 
 export function songData(song) {
   return {
@@ -41,7 +41,7 @@ export function readSong(data, seconds) {
   if (!keys.length || keys[0].time !== 0 || keys.slice(1).some((k) => !k.key)) return null;
   const read = (x) => list(x).map((l) => (l && typeof l.heading === 'string' ? { heading: l.heading.slice(0, 40), words: [] }
     : { words: list(l && l.words).filter((w) => Array.isArray(w) && typeof w[0] === 'string' && w[0].trim() && !/\s/.test(w[0].trim()) && time(w[1]) && time(w[2]) && w[2] >= w[1])
-      .map(([text, start, end, known]) => ({ text: text.trim().slice(0, LONG_TEXT), start, end, ...(known ? { known: true } : {}) })) })).filter((l) => l.heading || l.words.length);
+      .map(([text, start, end, known, at]) => ({ text: text.trim().slice(0, LONG_TEXT), start, end, ...(known ? { known: true } : {}), ...(at && rising(at).length === list(at).length && at.length ? { at: rising(at) } : {}) })) })).filter((l) => l.heading || l.words.length);
   const words = read(data.words), heard = read(data.heardWords);
   return {
     title: String(data.title ?? '').slice(0, 120), seconds, key: keys[0].key, keys, chords, words, beats: rising(data.beats), fixed: new Set(list(data.fixed).filter(time)), anchors: list(data.anchors).filter(time),

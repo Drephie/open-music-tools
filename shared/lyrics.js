@@ -5,17 +5,25 @@
  *
  *   canHearWords()  false where the browser is too old for it
  *   wordFiles(model)  the files it needs, for fetchAhead (./model-files.js)
- *   await hearWords(buffer, { model, onDownload(0..1), onProgress(0..1), signal }) -> { lines, lang }
+ *   await hearWords(buffer, { model, onDownload(0..1), onProgress(0..1), signal }) -> { lines, lang, sound }
  *     buffer: an AudioBuffer; the vocals alone (shared/stems.js) are heard
  *       much better than the whole song
  *     model: 'usual', or 'big' (Whisper small): more words right, but a big
  *       download, slower, and it needs a computer's memory
  *     lines: [{ words: [{ text, start, end }] }], seconds; [] when nobody sings
  *     lang: the language it heard ('en', 'es', 'it', ...), or null
+ *     sound: what placeWords needs (some 30 MB a song, so only kept while it is open), and
+ *       sound.attacks: [[time, strength]], where the voice attacks a syllable; null when nobody sings
  *     onDownload: the model and the engine, the first time; then the browser
  *       keeps them (sw.js MODEL_CACHE) and it is called with 1 at once
  *     Rejects with Error('cancelled'), Error('download') when the files can't
  *     be fetched, or the engine's own message when it can't run.
+ *
+ *   await placeWords(lines, sound, { onProgress(0..1), signal }) -> lines | null
+ *     the person's own words, put exactly where they are sung: the model reads them along
+ *     with the voice. lines: with about the right times already and known: true on the words
+ *     that were heard (chord-finder/words.js matchText); it needs some of those to hold on
+ *     to. null when it found no way. Rejects like hearWords.
  *
  * It listens only where somebody sings, up to 28 s at a time, and finds when
  * each word is sung from where the model looked while writing it.
@@ -37,21 +45,34 @@ const filesOf = ({ encoder, decoder }) => [ENGINE, TOKENS, encoder, ...decoder];
 export const canHearWords = canUseModel;
 export const wordFiles = (model = 'usual') => filesOf(MODELS[model]);
 
+function inWorker(message, send, { onProgress, signal }) {
+  const w = new Worker(new URL('./lyrics-worker.js', import.meta.url), { type: 'module' });
+  return new Promise((resolve, reject) => {
+    if (signal) signal.addEventListener('abort', () => reject(new Error('cancelled')));
+    w.onmessage = ({ data }) => { if (data.error) reject(new Error(data.error)); else if (data.progress === undefined) resolve(data); else if (onProgress) onProgress(data.progress); };
+    w.onerror = (e) => reject(new Error(e.message || 'worker'));
+    w.postMessage(message, send);
+  }).finally(() => w.terminate());
+}
+const whole = (parts) => (parts.length > 1 ? new Blob(parts).arrayBuffer() : parts[0]);
+const check = (signal) => { if (signal && signal.aborted) throw new Error('cancelled'); };
+
 export async function hearWords(buffer, { model = 'usual', onDownload, onProgress, signal } = {}) {
-  const { shape } = MODELS[model], [wasm, tokens, encoder, ...parts] = await download(filesOf(MODELS[model]), onDownload, signal);
-  const decoder = parts.length > 1 ? await new Blob(parts).arrayBuffer() : parts[0];
-  if (signal && signal.aborted) throw new Error('cancelled');
+  const { shape } = MODELS[model], [wasm, tokens, encoder, ...parts] = await download(filesOf(MODELS[model]), onDownload, signal), decoder = await whole(parts);
+  check(signal);
   const samples = buffer.getChannelData(0).slice();
   for (let c = 1; c < buffer.numberOfChannels; c++) { const x = buffer.getChannelData(c); for (let i = 0; i < samples.length; i++) samples[i] += x[i]; }
   if (buffer.numberOfChannels > 1) for (let i = 0; i < samples.length; i++) samples[i] /= buffer.numberOfChannels;
-  const w = new Worker(new URL('./lyrics-worker.js', import.meta.url), { type: 'module' });
-  try {
-    const { words, lang } = await new Promise((resolve, reject) => {
-      if (signal) signal.addEventListener('abort', () => reject(new Error('cancelled')));
-      w.onmessage = ({ data }) => { if (data.error) reject(new Error(data.error)); else if (data.words) resolve(data); else if (onProgress) onProgress(data.progress); };
-      w.onerror = (e) => reject(new Error(e.message || 'worker'));
-      w.postMessage({ wasm, encoder, decoder, tokens, shape, samples, rate: buffer.sampleRate }, [wasm, encoder, decoder, tokens, samples.buffer]);
-    });
-    return { lines: toLines(words), lang };
-  } finally { w.terminate(); }
+  const { words, lang, sound } = await inWorker({ wasm, encoder, decoder, tokens, shape, samples, rate: buffer.sampleRate }, [wasm, encoder, decoder, tokens, samples.buffer], { onProgress, signal });
+  return { lines: toLines(words), lang, sound: sound && { ...sound, model } };
+}
+
+export async function placeWords(lines, sound, { onProgress, signal } = {}) {
+  const { shape, decoder: files } = MODELS[sound.model], [wasm, tokens, ...parts] = await download([ENGINE, TOKENS, ...files], null, signal), decoder = await whole(parts);
+  check(signal);
+  const sung = lines.filter((l) => l.words.length), words = sung.flatMap((l) => l.words.map(({ text, start, known }) => ({ text, start, known: !!known })));
+  const { times } = await inWorker({ wasm, decoder, tokens, shape, sound, words, lines: sung.map((l) => l.words.length) }, [wasm, decoder, tokens], { onProgress, signal });
+  if (!times) return null;
+  let k = 0;
+  return lines.map((l) => ({ ...l, words: l.words.map((w) => { const [start, end] = times[k++]; return { text: w.text, start, end, known: true }; }) }));
 }

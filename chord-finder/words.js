@@ -1,19 +1,25 @@
 /* chord-finder/words.js: the song's words and where its chords fall on them
  * (spec: specs/chord-finder.md). Pure: no DOM. Tested by tests/chord-finder.html (and jsc).
  *
- * Words are kept as lines: [{ words: [{ text, start, end, known }] }], times in
- * seconds; known: true when the word was heard then, not guessed.
+ * Words are kept as lines: [{ words: [{ text, start, end, known, at }] }], times in
+ * seconds; known: true when the word was heard then, not guessed; at: when each of
+ * its syllables begins, once fitWords has found them.
  *   linesText(lines) -> the plain text, a line each
  *   matchText(text, lines, { seconds, from, lang }) -> lines   text as a person wrote
  *     or pasted it, with times: a word that was already there (or nearly: "singin",
  *     "singing") keeps its time; misheard ones are sung while the wrong words were,
  *     and those nobody heard get the time between, by their syllables. Which chorus
  *     is which: the words in between need time to be sung. On nine songs with known
- *     times, true words pasted over the heard ones: 76% within 0.3 s, 91% within 1 s.
+ *     times, true words pasted over the heard ones: 91% within 1 s. Rough places,
+ *     then: placeWords (shared/lyrics.js) and fitWords put each where it is sung.
  *     Empty lines and [Chorus]-like headings are left out of the
  *     singing but kept: { heading: 'Chorus', words: [] }.
  *     With no words heard yet (lines: []), the lines are spread over the song
  *     from `from` (the first chord) to seconds.
+ *   fitWords(lines, attacks, lang) -> lines   every syllable moved onto the voice's own
+ *     attack near it (attacks: shared/lyrics.js sound.attacks, of the vocals alone), all
+ *     of them together, so they keep their order and their pace. Words that have their
+ *     syllables' times already keep them.
  *   knownShare(lines) -> 0..1   how many of the words were heard
  *   allTimes(lines, heard) -> [{ words }]   every known time: the words as they are now,
  *     and the heard ones where none of these is
@@ -22,14 +28,19 @@
  *     Several words share its time, no text takes the word out (and a line with
  *     no words left). word: the last of the new words, null when there are none.
  *   syllableTimes(word, lang) -> [{ at, time }]   each syllable's first letter and when it is sung
- *   layWords({ lines, chords, seconds, lang }) -> rows, the whole song in order:
+ *   layWords({ lines, chords, seconds, lang, beat }) -> rows, the whole song in order:
+ *     (beat: how long one lasts in seconds, if the song keeps a pulse)
  *     { heading } | { chords: [i, ...], start, end }  a stretch nobody sings
  *     | { start, end, until, words: [{ text, start, end, chords: [{ i, at, held }] }] }
  *     (until: when its last word ends)
  *     at: the letter the chord stands over, the first of the syllable that
- *     begins nearest to it (./syllables.js, in lang). A chord that comes while
- *     a syllable is held, or while nobody sings, stands by itself, in a word
+ *     begins nearest to it (./syllables.js, in lang): sung on the chord, a moment
+ *     after it, or up to half a beat before it (a word that comes early, on the
+ *     upbeat, and is held over the chord). A chord that comes clearly before its
+ *     word, while a word is held, or while nobody sings, stands by itself, in a word
  *     with the text ''. held: the chord that was already sounding when the line begins.
+ *     On nine songs with known times, the right words pasted: 66% of the chords
+ *     stand on exactly the right syllable (55% before 2026-12-16), 96% within a word.
  *   rowText(row, name) -> [chords line, words line] of the same letter spacing,
  *     each chord over its syllable, as chord sheets are typed (name(i): chord i's
  *     name). Where two names would touch, the words make room, with hyphens
@@ -105,7 +116,7 @@ export function matchText(text, lines, { seconds, from = 0, lang }) {
   const near = (i) => [1, 2].some((d) => [i - d, i + d].some((k) => of[k] >= 0 && Math.abs(of[k] - of[i]) <= d + 1));
   const lone = of.map((j, i) => j >= 0 && W[i].length < 5 && m > 1 && n > 1 && !near(i));
   lone.forEach((yes, i) => { if (yes) of[i] = -1; });
-  want.forEach((w, i) => { if (of[i] >= 0) { w.start = have[of[i]].start; w.end = have[of[i]].end; if (have[of[i]].known) w.known = true; } });
+  want.forEach((w, i) => { const h = have[of[i]]; if (h) { w.start = h.start; w.end = h.end; if (h.known) w.known = true; if (h.at) w.at = h.at; } });
 
   // The words without a time.
   const total = (i, z) => before[z] - before[i];
@@ -173,16 +184,63 @@ export function setWord(lines, line, word, text) {
   return { lines: out, word: now[now.length - 1] || null };
 }
 
-const EARLY = 0.25; // a chord this little before the first word is played with it
-const NEAR = 0.3;    // a chord further than this from any syllable's start stands by itself
 const SYLLABLE = 0.45; // a syllable rarely lasts longer, but for a word's last
 const QUIET = 4;    // a stretch without words this long gets a row of its own, if chords change in it
 
 export function syllableTimes(word, lang) {
   const letters = syllables(word.text, lang), each = Math.min(SYLLABLE, (word.end - word.start) / letters.length);
+  if (word.at && word.at.length === letters.length) return letters.map((at, k) => ({ at, time: word.at[k] }));
   return letters.map((at, k) => ({ at, time: word.start + k * each }));
 }
-export function layWords({ lines, chords, seconds, lang }) {
+
+// How far (s) a syllable may be from an attack: a heard word's, one inside a word, a guessed one's.
+const HEARD = 0.16, INSIDE = 0.12, GUESSED = 0.25, REACH = 0.5;
+const FAR = 0.3, PACE = 0.05, LEAST = 0.06; // the costs of moving it and of changing the pace; syllables are never closer (s)
+export function fitWords(lines, attacks, lang) {
+  const list = lines.flatMap((l) => l.words.flatMap((w) => {
+    const times = syllableTimes(w, lang), set = w.at && w.at.length === times.length;
+    return times.map(({ time }, k) => ({ w, time, reach: set ? 0 : k ? INSIDE : w.known ? HEARD : GUESSED }));
+  }));
+  if (!list.length || !attacks.length) return lines;
+  // Where each could be: where it is, or on an attack near it.
+  let from = 0;
+  const places = list.map(({ time, reach }) => {
+    const far = Math.min(REACH, 3 * reach), out = [[time, 0]];
+    while (from && attacks[from - 1][0] > time - far) from--;
+    while (from < attacks.length && attacks[from][0] < time - far) from++;
+    for (let j = from; reach && j < attacks.length && attacks[j][0] <= time + far; j++) out.push([attacks[j][0], attacks[j][1] - FAR * ((attacks[j][0] - time) / reach) ** 2]);
+    return out;
+  });
+  let before = [];
+  const back = places.map((here, i) => {
+    const score = [], came = [];
+    for (const [time, worth] of here) {
+      let best = i ? -Infinity : 0, way = 0;
+      if (i) {
+        const gap = list[i].time - list[i - 1].time, usual = Math.max(0.12, Math.min(gap, 0.5));
+        places[i - 1].forEach(([last], e) => {
+          const now = time - last, q = before[e] - (now <= 0 ? 50 : now < LEAST ? 3 : 0) - PACE * Math.min(4, ((now - gap) / usual) ** 2);
+          if (q > best) { best = q; way = e; }
+        });
+      }
+      score.push(worth + best); came.push(way);
+    }
+    before = score;
+    return came;
+  });
+  const at = new Map();
+  for (let i = list.length - 1, e = before.indexOf(Math.max(...before)); i >= 0; i--) { at.set(list[i].w, [places[i][e][0], ...(at.get(list[i].w) || [])]); e = back[i][e]; }
+  const out = lines.map((l) => ({ ...l, words: l.words.map((w) => { const t = at.get(w); return { ...w, start: t[0], end: Math.max(t[t.length - 1] + 0.05, w.end), at: t }; }) }));
+  // A word ends when the next one begins, at the latest.
+  const all = out.flatMap((l) => l.words);
+  all.forEach((w, i) => { if (i + 1 < all.length) w.end = Math.max(w.at[w.at.length - 1] + 0.03, Math.min(w.end, all[i + 1].start)); });
+  return out;
+}
+
+const between = (low, x, high) => Math.max(low, Math.min(high, x));
+export function layWords({ lines, chords, seconds, lang, beat = 0.5 }) {
+  // Sung a moment after the chord (up to a third of a beat), or before it and held over it (half a beat).
+  const AFTER = between(0.12, 0.35 * beat, 0.25), BEFORE = between(0.2, 0.6 * beat, 0.42);
   const rows = [], sung = lines.filter((l) => l.words.length);
   let c = 0, done = 0;
   const quiet = (from, to) => {
@@ -198,7 +256,7 @@ export function layWords({ lines, chords, seconds, lang }) {
     const row = { start: first, end: next, words: [] };
     const opening = c - 1, cells = line.words.map((w) => ({ text: w.text, start: w.start, end: w.end, chords: [], after: [] }));
     // Where each syllable begins: the word's time shared out, its last one the longest.
-    const starts = cells.flatMap((cell) => syllableTimes(cell, lang).map((s) => ({ cell, ...s })));
+    const starts = cells.flatMap((cell, n) => syllableTimes(line.words[n], lang).map((s, q) => ({ cell, inside: q > 0, ...s })));
     const before = [], until = Math.min(next, cells[cells.length - 1].end + 1.2);
     const alone = (x) => ({ text: '', start: chords[x].start, end: chords[x].end, chords: [{ i: x, at: 0 }] });
     let taken = -1; // no chord goes back before the one before it
@@ -207,7 +265,9 @@ export function layWords({ lines, chords, seconds, lang }) {
       let k = taken + 1;
       for (let q = k; q < starts.length; q++) if (Math.abs(starts[q].time - time) < Math.abs(starts[k].time - time)) k = q;
       const s = starts[k], passed = starts.filter((x) => x.time <= time).length - 1;
-      if (s && Math.abs(s.time - time) <= (k ? NEAR : Math.max(EARLY, time > s.time ? NEAR : 0))) { s.cell.chords.push({ i: c, at: s.at }); taken = k; }
+      // Between two syllables of a word there is no room: it goes over one of them.
+      const inWord = passed >= 0 && starts[passed + 1] && starts[passed + 1].inside;
+      if (s && (inWord || (s.time > time ? s.time - time <= AFTER : time - s.time <= BEFORE))) { s.cell.chords.push({ i: c, at: s.at }); taken = k; }
       else if (passed < 0 && taken < 0) before.push(alone(c));
       else { const on = starts[Math.max(passed, taken)]; on.cell.after.push(alone(c)); taken = Math.max(taken, starts.length - 1 - [...starts].reverse().findIndex((x) => x.cell === on.cell)); }
       c++;

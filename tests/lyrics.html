@@ -38,7 +38,9 @@
     rows.appendChild(tr);
     if (bad) failed++;
   };
-  checkLyrics(L).forEach(show);
+  const sums = checkLyrics(L);
+  sums.forEach(show);
+  for (const run of sums.later) show(await run());
 
   try {
     const rate = 44100, quiet = new AudioBuffer({ numberOfChannels: 2, length: rate * 12, sampleRate: rate });

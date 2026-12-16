@@ -2,12 +2,15 @@
  * shared/lyrics.js. Pure: no DOM, no model. Tested by tests/lyrics.html (and jsc).
  *
  *   RATE  16000: the model's sample rate. x below is always mono at RATE.
- *   findSinging(x) -> { pieces: [[from, to]], voiced(from, to), sounds(time) }  seconds. The
+ *   findSinging(x) -> { pieces: [[from, to]], on, voiced(from, to), sounds(time) }  seconds. The
  *     stretches where somebody sings, joined into pieces of at most 28 s (the
  *     model hears 30 s at a time) and cut where the voice is quietest.
  *     voiced(from, to): when the voice last sounds between two times. sounds(time): does it then?
+ *     on: 1 for each 20 ms it sounds; singingFrom(on) -> { voiced, sounds } again from that
  *   toMel(x) -> Float32Array(80 * 3000)  30 s of sound as the model wants it
  *     (Whisper's log-mel picture; x shorter than 30 s is filled with silence)
+ *   attackCurve(mel, frames) -> Float32Array(frames)  how much the voice changes at each 10 ms:
+ *     a new syllable begins at a top. pickAttacks(curve) -> [[time, strength 0.15..2]] those tops
  *   loopLength(tokens) -> how many tokens go round and round at the end (0: none)
  *   wordStarts(rows, frames) -> { starts: [frame], map }  for each token (a row: how much the
  *     model looked at each 20 ms while writing it), when it starts: the best
@@ -17,6 +20,14 @@
  *     the wait before a word to the word itself (the first word of a line would
  *     start when the line before ends): such a word starts where the model
  *     looked for it, and not before the voice comes back. sounds(frame), late: frames.
+ *   toTokens(word, ids) -> [token number]  a written word in the model's pieces, the longest
+ *     that fit (ids: Map of piece -> number)
+ *   await shareOut({ pieces, words, lines, look }) -> [{ from, to, looks }] | null  which of a
+ *     text's words are sung in which piece. words: [{ start, known }], about when each is
+ *     sung; lines: how many words each line has. look(k, from, to): the model reads words
+ *     from..to along with piece k -> { said: [how likely the first 0, 1, 2... words are
+ *     (logarithms)], stops: [and that the singing then ends], looks }. Pieces end where
+ *     lines do, near where the known words say, at the likeliest place. null: no way found.
  *   joinTokens(list, starts) -> [{ text, start, end }]  tokens into words
  *   decodeTokens(list) -> text  (GPT-2's letters for bytes)
  *   toLines(words) -> [{ words }]  sung lines: at breaths, and where a new
@@ -54,10 +65,14 @@ export function findSinging(x) {
     const last = joined[joined.length - 1];
     if (last && (b - last[0]) * SEC <= MAX && (a - last[1]) * SEC < 2.5) last[1] = b; else joined.push([a, b]);
   }
+  const heard = Uint8Array.from({ length: n }, (_, i) => (on(i) ? 1 : 0));
+  return { pieces: joined.map(([a, b]) => [Math.max(0, a * SEC - 0.2), Math.min(x.length / RATE, b * SEC + 0.3)]), on: heard, ...singingFrom(heard) };
+}
+export function singingFrom(on) {
+  const n = on.length, SEC = HOP / RATE;
   return {
-    pieces: joined.map(([a, b]) => [Math.max(0, a * SEC - 0.2), Math.min(x.length / RATE, b * SEC + 0.3)]),
-    voiced(from, to) { let i = Math.min(n, Math.ceil(to / SEC)); const first = Math.floor(from / SEC); while (i > first + 1 && !on(i - 1)) i--; return Math.min(to, i * SEC); },
-    sounds: (time) => { const i = Math.round(time / SEC); return i >= 0 && i < n && on(i); },
+    voiced(from, to) { let i = Math.min(n, Math.ceil(to / SEC)); const first = Math.floor(from / SEC); while (i > first + 1 && !on[i - 1]) i--; return Math.min(to, i * SEC); },
+    sounds: (time) => !!on[Math.round(time / SEC)],
   };
 }
 
@@ -99,6 +114,27 @@ export function toMel(x) {
   }
   for (let i = 0; i < out.length; i++) out[i] = (Math.max(out[i], top - 8) + 4) / 4;
   return out;
+}
+
+const SIDE = 3; // frames looked at before and after
+export function attackCurve(mel, frames) {
+  const out = new Float32Array(frames), n = Math.min(frames, FRAMES);
+  for (let f = SIDE; f < n - SIDE; f++) {
+    let sum = 0;
+    for (let m = 0; m < MELS; m++) {
+      let rise = 0;
+      for (let j = 0; j < SIDE; j++) rise += mel[m * FRAMES + f + j] - mel[m * FRAMES + f - 1 - j];
+      if (rise > 0) sum += rise;
+    }
+    out[f] = sum / SIDE / MELS;
+  }
+  return out;
+}
+export function pickAttacks(curve) {
+  const tops = [];
+  for (let f = 2; f < curve.length - 2; f++) if (curve[f] > 0 && curve[f] >= curve[f - 1] && curve[f] >= curve[f - 2] && curve[f] > curve[f + 1] && curve[f] > curve[f + 2]) tops.push([f / 100, curve[f]]);
+  const strong = tops.map((x) => x[1]).sort((a, b) => a - b)[Math.floor(tops.length * 0.75)] || 1;
+  return tops.map(([t, v]) => [t, Math.min(2, v / strong)]).filter((x) => x[1] > 0.15);
 }
 
 export function loopLength(tokens) {
@@ -166,13 +202,60 @@ export function afterGaps(list, { starts, map }, frames, sounds, late = 0) {
   return out;
 }
 
-let bytes = null;
-export function decodeTokens(list) {
-  if (!bytes) {
-    bytes = new Map();
-    let extra = 0;
-    for (let b = 0; b < 256; b++) bytes.set(String.fromCharCode((b >= 33 && b <= 126) || (b >= 161 && b <= 172) || b >= 174 ? b : 256 + extra++), b);
+let bytes = null, letters = null;
+function makeBytes() {
+  bytes = new Map(); letters = [];
+  let extra = 0;
+  for (let b = 0; b < 256; b++) { const ch = String.fromCharCode((b >= 33 && b <= 126) || (b >= 161 && b <= 172) || b >= 174 ? b : 256 + extra++); bytes.set(ch, b); letters.push(ch); }
+}
+const LONGEST = 24;
+export function toTokens(word, ids) {
+  if (!bytes) makeBytes();
+  // UTF-8 by hand: the terminal tests have no TextEncoder.
+  let left = unescape(encodeURIComponent(` ${word}`)).split('').map((c) => letters[c.charCodeAt(0)]).join('');
+  const out = [];
+  while (left) {
+    let n = Math.min(left.length, LONGEST);
+    while (n > 1 && !ids.has(left.slice(0, n))) n--;
+    if (ids.has(left.slice(0, n))) out.push(ids.get(left.slice(0, n)));
+    left = left.slice(n);
   }
+  return out;
+}
+
+const AROUND = 14, WAYS = 4, OFF_LINE = 2; // words looked at around a cut, ways kept, the cost of cutting inside a line
+export async function shareOut({ pieces, words, lines, look }) {
+  const n = words.length, ends = new Set([0]);
+  lines.reduce((sum, k) => { ends.add(sum + k); return sum + k; }, 0);
+  const cuts = pieces.map(([, b], k) => {
+    if (k === pieces.length - 1) return [[n, 0]];
+    const middle = (b + pieces[k + 1][0]) / 2, at = words.filter((w) => w.start < middle).length;
+    // A word heard on one side stays there.
+    let low = 0, high = n;
+    words.forEach((w, i) => { if (!w.known) return; if (i <= at && w.start < middle - 0.2) low = i + 1; if (i >= at - 1 && i < high && w.start > middle + 0.2) high = i; });
+    const list = [];
+    for (let j = Math.max(low, at - AROUND); j <= Math.min(high, at + AROUND); j++) if (ends.has(j) || Math.abs(j - at) <= 2) list.push([j, ends.has(j) ? 0 : OFF_LINE]);
+    return list.length ? list : [[at, 0]];
+  });
+  let ways = new Map([[0, { score: 0, path: [] }]]);
+  for (let k = 0; k < pieces.length; k++) {
+    const next = new Map(), top = cuts[k][cuts[k].length - 1][0];
+    for (const [from, way] of [...ways].sort((p, q) => q[1].score - p[1].score).slice(0, WAYS)) {
+      if (from > top) continue;
+      const { said, stops, looks } = await look(k, from, top);
+      for (const [to, cost] of cuts[k]) {
+        if (to < from || said[to - from] === undefined) continue;
+        const score = way.score - cost + said[to - from] + stops[to - from];
+        if (!next.has(to) || score > next.get(to).score) next.set(to, { score, path: [...way.path, { from, to, looks }] });
+      }
+    }
+    ways = next;
+  }
+  return ways.has(n) ? ways.get(n).path : null;
+}
+
+export function decodeTokens(list) {
+  if (!bytes) makeBytes();
   const out = [];
   for (const token of list) for (const ch of token) if (bytes.has(ch)) out.push(bytes.get(ch));
   // UTF-8 by hand: the terminal tests have no TextDecoder.

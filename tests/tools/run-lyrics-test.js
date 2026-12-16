@@ -9,7 +9,9 @@ import * as L from '../../shared/lyrics-rules.js';
 import { checkLyrics } from '../lyrics-cases.js';
 
 let failed = 0;
-for (const row of checkLyrics(L)) {
+const rows = checkLyrics(L);
+for (const run of rows.later) rows.push(await run());
+for (const row of rows) {
   print(`${row.failed ? 'FAIL' : 'pass'}  ${row.name}: ${row.checked} checked, ${row.failed} failed`);
   row.notes.forEach((n) => print('      ' + n));
   if (row.failed) failed++;

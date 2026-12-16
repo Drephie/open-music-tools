@@ -16,8 +16,9 @@ export function compareWords(truth, heard) {
 }
 export const plainWord = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '').replace(/^'+|'+$/g, '');
 
+// The checks that wait for answers come last: await each of out.later.
 export function checkLyrics(L) {
-  const out = [];
+  const out = [], shares = [];
   const section = (name, run) => {
     const row = { name, checked: 0, failed: 0, notes: [] };
     run((ok, note) => { row.checked++; if (!ok) { row.failed++; if (row.notes.length < 6) row.notes.push(note); } });
@@ -63,6 +64,30 @@ export function checkLyrics(L) {
     const middle = L.afterGaps(['Ġa', 'Ġb', 'Ġc'], { starts: [0, 20, 140, 160], map: Float32Array.from({ length: 4 * N }, (_, q) => { const i = Math.floor(q / N), j = q % N; return bump(j, [5, 125, 145, 165][i]); }) }, N, () => true, 7);
     check(middle[0] === 0 && middle[1] >= 115 && middle[1] <= 125 && middle[2] === 140, `a word in the middle ${middle}`);
   });
+  section('Where the voice attacks', (check) => {
+    const x = new Float32Array(L.RATE * 6);
+    for (const [at, f] of [[1, 300], [1.5, 420], [2.4, 350], [4, 500]]) for (let i = 0; i < L.RATE * 0.4; i++) { const t = i / L.RATE; x[Math.round(at * L.RATE) + i] += 0.3 * Math.min(1, t / 0.01) * Math.exp(-16 * t) * (Math.sin(2 * Math.PI * f * t) + 0.5 * Math.sin(4 * Math.PI * f * t)); }
+    const got = L.pickAttacks(L.attackCurve(L.toMel(x), 600)).filter((a) => a[1] > 0.6);
+    check(got.length === 4 && [1, 1.5, 2.4, 4].every((t, i) => Math.abs(got[i][0] - t) < 0.04), `attacks at ${got.map((a) => a[0])}`);
+    check(L.pickAttacks(L.attackCurve(L.toMel(new Float32Array(L.RATE)), 100)).length === 0, 'silence has none');
+  });
+  section('Written words as the model writes', (check) => {
+    const ids = new Map(['Ġ', 'l', 'o', 'v', 'e', 'Ġlov', 'Ġlove', 'r', 'Ã', '¨', 'Ã¨', 'Ġc'].map((t, i) => [t, i]));
+    check(L.toTokens('lover', ids).join() === '6,7' && L.toTokens('cè', ids).join() === '11,10' && L.toTokens('x', ids).join() === '0', `${L.toTokens('lover', ids)} | ${L.toTokens('cè', ids)}`);
+  });
+  shares.push(async () => {
+    const row = { name: 'Which words are sung in which piece', checked: 0, failed: 0, notes: [] }, check = (ok, note) => { row.checked++; if (!ok) { row.failed++; row.notes.push(note); } };
+    // Three pieces; the rough times put a line on the wrong side, the model knows better.
+    const sung = [8, 20, 24], words = Array.from({ length: 24 }, (_, i) => ({ start: i < 12 ? 1 + i * 0.6 : 12 + (i - 12) * 0.8, known: i === 1 || i === 22 })), starts = [0, 8, 20];
+    const look = async (k, from, to) => { const said = [0], stops = []; for (let i = from; i <= to; i++) { if (i < to) said.push(said[i - from] - (i >= starts[k] && i < sung[k] ? 0.5 : 6)); stops.push(i === sung[k] ? -0.2 : -5); } return { said, stops, looks: k }; };
+    const got = await L.shareOut({ pieces: [[0, 8], [9, 18], [19, 25]], words, lines: [4, 4, 4, 4, 4, 4], look });
+    check(got && got.map((p) => `${p.from}-${p.to}`).join() === '0-8,8-20,20-24', `shared out: ${got && got.map((p) => `${p.from}-${p.to}`)}`);
+    const one = await L.shareOut({ pieces: [[0, 8]], words: words.slice(0, 5), lines: [5], look: async () => ({ said: [0, -1, -2, -3, -4, -5], stops: [0, 0, 0, 0, 0, 0], looks: 1 }) });
+    check(one.length === 1 && one[0].to === 5, 'one piece has them all');
+    const none = await L.shareOut({ pieces: [[0, 8]], words, lines: [24], look: async () => ({ said: [0], stops: [0] }) });
+    check(none === null, 'no way through is told');
+    return row;
+  });
   section('Words into lines', (check) => {
     const say = (text, start, each = 0.4, gaps = {}) => text.split(' ').map((w, i) => { const s = start + i * each + (gaps[i] || 0); return { text: w, start: s, end: s + 0.35 }; });
     const show = (lines) => lines.map((l) => l.words.map((w) => w.text).join(' ')).join(' / ');
@@ -72,5 +97,6 @@ export function checkLyrics(L) {
     check(long.every((l) => l.words.length <= 11) && long.flatMap((l) => l.words).length === 20, show(long));
     check(L.toLines([]).length === 0, 'no words');
   });
+  out.later = shares;
   return out;
 }
