@@ -298,27 +298,39 @@ export function checkRules(R, N, B, S, W, P, Y, T, J) {
     check(R.placeKeyChanges([], C, song).length === 0 && R.placeKeyChanges(undefined, C, song).length === 0, 'no changes');
   });
   section('Snake', (check) => {
-    const g = S.newGame({ cols: 8, rows: 6, random: () => 0 });
-    check(g.snake.length === 3 && g.food.join() === '0,0' && !g.over, 'a new game');
+    const g = S.newGame({ cols: 8, rows: 6, random: () => 0, notesOf: () => 1 }), food = (q) => `${q.foods[0].x},${q.foods[0].y}`;
+    check(g.snake.length === 3 && food(g) === '0,0' && !g.over, 'a new game');
     S.turn(g, 'left'); S.step(g);
     check(g.snake[0].join() === '3,3', 'straight back is ignored');
     S.turn(g, 'up'); S.turn(g, 'left'); S.turn(g, 'down'); S.step(g); S.step(g);
     check(g.snake[0].join() === '2,2' && g.dir === 'left', 'two quick turns are kept, a third is not');
     S.turn(g, 'up'); S.step(g); S.step(g); S.turn(g, 'left'); S.step(g);
     const ate = S.step(g);
-    check(ate && g.score === 1 && g.snake.length === 4 && g.snake[0].join() === '0,0', 'eats and grows');
-    check(!g.snake.some((p) => p.join() === g.food.join()), 'food is never on the snake');
+    check(ate && ate.note === 0 && ate.chord && g.score === 1 && g.chords === 1 && g.snake.length === 4 && g.snake[0].join() === '0,0', 'eats and grows');
+    check(!g.snake.some((p) => p.join() === food(g)), 'food is never on the snake');
     check(S.blocked(g), 'it sees a wall coming');
     S.turn(g, 'down'); check(!S.blocked(g), 'and that a turn saves it'); g.turns = [];
     S.step(g);
     check(g.over && !S.step(g) && g.score === 1, 'the wall ends it');
-    const full = S.newGame({ cols: 4, rows: 1, random: () => 0.99 });
-    full.snake = [[2, 0], [1, 0], [0, 0]]; full.food = [3, 0];
-    check(S.step(full) && full.over && full.food === null, 'a full board ends it');
+    const full = S.newGame({ cols: 4, rows: 1, random: () => 0.99, notesOf: () => 1 });
+    full.snake = [[2, 0], [1, 0], [0, 0]]; full.foods = [{ x: 3, y: 0, note: 0 }];
+    check(S.step(full) && full.over && !full.foods.length, 'a full board ends it');
     // Following its own tail is allowed.
     const tail = S.newGame({ cols: 5, rows: 5, random: () => 0.99 });
-    tail.snake = [[1, 1], [1, 2], [2, 2], [2, 1]]; tail.dir = 'up'; tail.food = [4, 4]; S.turn(tail, 'right'); S.step(tail);
+    tail.snake = [[1, 1], [1, 2], [2, 2], [2, 1]]; tail.dir = 'up'; tail.foods = [{ x: 4, y: 4, note: 0 }]; S.turn(tail, 'right'); S.step(tail);
     check(!tail.over && tail.snake[0].join() === '2,1', 'the tail moves out of the way');
+    // Three notes make a chord, in any order; then the next chord's are there.
+    const c = S.newGame({ cols: 12, rows: 5 });
+    check(c.foods.map((f) => f.note).join() === '0,1,2' && new Set(c.foods.map((f) => `${f.x},${f.y}`)).size === 3, 'three notes on three squares');
+    check(c.foods.every((f) => Math.abs(f.x - c.snake[0][0]) + Math.abs(f.y - c.snake[0][1]) > 2), 'none right in front of it');
+    c.foods = [{ x: 4, y: 2, note: 2 }, { x: 5, y: 2, note: 0 }, { x: 6, y: 2, note: 1 }];
+    const got = [S.step(c), S.step(c), S.step(c)];
+    check(got.map((e) => `${e.note}${e.chord ? '!' : ''}`).join() === '2,0,1!' && c.chords === 1 && c.score === 3 && c.foods.length === 3, `a chord is complete: ${JSON.stringify(got)}`);
+    // By itself it eats a good deal before it is stuck.
+    let seed = 7, most = 0;
+    const by = S.newGame({ cols: 19, rows: 11, random: () => (seed = seed * 16807 % 2147483647) / 2147483647 });
+    for (let k = 0; k < 400 && !by.over; k++) { const dir = S.wander(by); if (dir !== by.dir) by.turns = [dir]; S.step(by); most = by.score; }
+    check(most >= 12, `playing by itself it eats ${most}`);
   });
   if (T) section('The beat model: the sound and its answers', (check) => {
     const x = new Float32Array(22050 * 3);
@@ -412,6 +424,28 @@ export function checkRules(R, N, B, S, W, P, Y, T, J) {
     check(lay([0, 10.45, 10.75], 'it').includes('amore(1)(3)'), `each chord over its syllable: ${lay([0, 10.45, 10.75], 'it')}`);
     check(lay([0, 10.05, 12.5, 13.9], 'it').includes('amore(0) (0) mio(0)'), `a chord while nobody sings stands alone: ${lay([0, 10.05, 12.5, 13.9], 'it')}`);
     check(W.songText({ rows, name }).split('\n')[0] === 'C  F', 'the whole sheet as text');
+    // At 100 beats a minute: on the beat, a word that comes just after the chord, one that waits
+    // for half a beat (the chord stands before it), one that comes half a beat early and is held.
+    const beatLay = (t, beat) => W.layWords({ lines: [say('one two six', 10, 1.2)], chords: song([[0, 0], [1, t]], 20), seconds: 20, lang: 'en', beat }).flatMap((q) => q.words || []).map((w) => `${w.text}${w.chords.map((x) => (x.held ? '' : '*')).join('')}`).join(' ');
+    check(beatLay(11.2, 0.6) === 'one two* six' && beatLay(11.05, 0.6) === 'one two* six', `on the beat: ${beatLay(11.2, 0.6)}`);
+    check(beatLay(10.9, 0.6) === 'one * two six', `a chord half a beat before its word stands before it: ${beatLay(10.9, 0.6)}`);
+    check(beatLay(11.5, 0.6) === 'one two* six', `a word half a beat early, held over the chord: ${beatLay(11.5, 0.6)}`);
+    check(beatLay(11.8, 0.6) === 'one two * six', `a chord long after its word stands after it: ${beatLay(11.8, 0.6)}`);
+    const inside = W.layWords({ lines: [{ words: [{ text: 'amore', start: 10, end: 13, at: [10, 11, 12] }] }], chords: song([[0, 0], [1, 10.45], [2, 11.6], [3, 12.9]], 20), seconds: 20, lang: 'it' })[1].words;
+    check(inside[0].chords.filter((x) => !x.held).map((x) => x.at).join() === '0,3' && inside[1].text === '' && inside[1].chords[0].i === 3, `between two syllables a chord goes over the nearer one: ${JSON.stringify(inside)}`);
+  });
+  if (W) section('Syllables on the voice', (check) => {
+    const line = (list, known = true) => [{ words: list.map(([text, start, end]) => ({ text, start, end, ...(known ? { known } : {}) })) }], times = (l) => l.flatMap((q) => q.words).map((w) => w.at.map((t) => t.toFixed(2)).join('+')).join(' ');
+    const attacks = [[9.6, 0.3], [10.08, 1], [10.3, 1.2], [10.62, 1], [11.1, 0.2], [11.45, 1.1], [12, 1]];
+    const fit = W.fitWords(line([['sole', 10, 10.5], ['mio', 10.7, 11], ['va', 11.4, 11.9]]), attacks, 'it');
+    check(times(fit) === '10.08+10.30 10.62 11.45' && fit[0].words[0].start === 10.08, `each syllable goes to its attack: ${times(fit)}`);
+    check(JSON.stringify(W.fitWords(fit, attacks, 'it')) === JSON.stringify(fit), 'a second time changes nothing');
+    check(times(W.fitWords(line([['va', 10, 10.2], ['va', 10.2, 10.4]]), [[10.1, 1]], 'it')).split(' ').every((t, i, a) => !i || t > a[0]), 'two words never share an attack');
+    check(W.fitWords(line([['va', 10, 10.2]]), [], 'it')[0].words[0].at === undefined && times(W.fitWords(line([['va', 10, 10.2]]), [[14, 2]], 'it')) === '10.00', 'no attack near: it stays');
+    const many = W.fitWords(line(Array.from({ length: 300 }, (_, i) => ['mare', i * 0.5, i * 0.5 + 0.45]), false), Array.from({ length: 900 }, (_, i) => [i * 0.17 + 0.03, 1]), 'it').flatMap((l) => l.words).flatMap((w) => w.at);
+    check(many.length === 600 && many.every((t, i) => !i || t > many[i - 1]), 'a long song keeps its order');
+    const told = W.matchText('sole mio va', fit, { seconds: 20, lang: 'it' });
+    check(told[0].words[0].at.join() === '10.08,10.3' && W.setWord(fit, 0, 0, 'mare').lines[0].words[0].at === undefined, 'a word keeps its syllables until it is changed');
   });
   if (Y) section('Syllables', (check) => {
     const cut = (w, l) => { const at = Y.syllables(w, l); return at.map((a, i) => w.slice(a, at[i + 1])).join('-'); };

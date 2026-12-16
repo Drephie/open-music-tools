@@ -21,12 +21,12 @@ import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { hearChords, canUseModel } from '../shared/chord-model.js';
 import { canSplit, splitSong, splitIsHere, splitFiles } from '../shared/stems.js';
 import { fetchAhead } from '../shared/model-files.js';
-import { canHearWords, hearWords, wordFiles } from '../shared/lyrics.js';
+import { canHearWords, hearWords, placeWords, wordFiles } from '../shared/lyrics.js';
 import { CHORD_TYPES, readHeard, readChords, onBeats, chordName, setChord, setEverywhere, splitAt, joinNext, moveStart, roomFor, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
 import { createSongPlayer } from './player.js';
 import { layOut, bestBeats, steadyBeats, beatAt, chordBeats, chartText } from './bars.js';
 import { songData, readSong } from './project.js';
-import { linesText, matchText, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from './words.js';
+import { linesText, matchText, fitWords, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from './words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from './syllables.js';
 import { createSnake } from './snake.js';
@@ -53,7 +53,8 @@ function readSettings() {
   const s = loadSettings(SETTINGS_KEY);
   return {
     sounds: typeof s.sounds === 'boolean' ? s.sounds : false,
-    snakeBest: Number.isInteger(s.snakeBest) && s.snakeBest > 0 ? s.snakeBest : 0,
+    chordSnakeBest: Number.isInteger(s.chordSnakeBest) && s.chordSnakeBest > 0 ? s.chordSnakeBest : 0,
+    gameSound: typeof s.gameSound === 'boolean' ? s.gameSound : true,
     mixOpen: typeof s.mixOpen === 'boolean' ? s.mixOpen : true, // the key and the volumes are shown in the player
     check: typeof s.check === 'boolean' ? s.check : false, // show which chords are less sure
     bigWords: typeof s.bigWords === 'boolean' ? s.bigWords : false, // hear the words with the bigger model
@@ -85,6 +86,7 @@ function show(view) {
   $('yt-view').classList.toggle('listening', view === 'busy');
   if (view === 'result') ytCommand('pauseVideo');
   if (view !== 'result') stopPlaying();
+  if (view === 'busy') snake.demo(); // once it can be measured
 }
 
 // --- THE SONG ---
@@ -93,7 +95,7 @@ function show(view) {
 //   split: the vocals are out (two parts), vocals: their sound,
 //   view: 'bars' or 'words', words: the lines (words.js), rows: them laid under the chords, writing: their text is open, beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
 //   source: the sound file itself, for the project file; changed: something isn't in a project file yet,
-//   heardWords, heardModel: what the tool found and with which model,
+//   heardWords, heardModel: what the tool found and with which model, sound: what it made of the voice (lyrics.js), to place other words,
 //   chording: the chords are being changed (a tap opens one, over the words they can be dragged),
 //   adding: the next tap says where a new chord starts,
 //   editing: the words are being changed where they stand, history: [{ words, chords, fixed, anchors, keys }], fixed: Set of start times }
@@ -107,7 +109,10 @@ function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
   $('level-row').hidden = !live;
   $('mic-off').hidden = !live;
   $('busy-bar').parentElement.hidden = false;
-  $('cancel-btn').hidden = false; $('ready-btn').hidden = true; $('ready-btn').dataset.on = 'false';
+  $('cancel-btn').hidden = false;
+  stage = ''; showStage(); $('busy-bar').parentElement.style.visibility = '';
+  hush = live;
+  $('game-sound').hidden = hush;
   $('stop-early-btn').hidden = !live;
   $('stop-early-btn').disabled = true;
 }
@@ -167,27 +172,45 @@ async function useBuffer(buffer, name, my, source) {
   openSong({ title: name, seconds: buffer.duration, key, keys: [{ time: 0, key }, ...(key ? placeKeyChanges(result.key.changes, key, chords) : [])], shift: 0, view: 'bars', words: [], reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], fixed: new Set() }, buffer, source);
   position = 0; shownIndex = -2;
   busy = false;
-  // In the middle of a game, or with tools still on their way: you choose when.
-  if (!$('game').hidden || (ahead && !result.reason)) { songReady(); return; }
-  openResult();
+  if (result.reason) openResult(); else songReady();
 }
-// While the first song is heard, what the vocals and the words need is fetched
-// too, so nothing is left to wait for later. Without it the chords work just the same.
+// What the vocals and the words need is fetched on this screen too, the first
+// time, so nothing is left to wait for later. Without it the chords work just the same.
 let ahead = null; // { p: 0..1, stop }, while it is on its way
 async function loadAhead() {
   if (ahead || !canSplit() || (navigator.connection && navigator.connection.saveData)) return;
   const mine = ahead = { p: 0, stop: new AbortController() };
-  try { await fetchAhead([...await splitFiles(), ...wordFiles(wordsModel())], { signal: mine.stop.signal, onDownload: (p) => { mine.p = p; showAhead(); } }); } catch (e) { console.warn('tools for later:', e.message); }
-  if (ahead === mine) ahead = null;
-  showAhead();
+  try { await fetchAhead([...await splitFiles(), ...wordFiles(wordsModel())], { signal: mine.stop.signal, onDownload: (p) => { mine.p = p; showStage(); } }); } catch (e) { console.warn('tools for later:', e.message); }
+  if (ahead !== mine) return;
+  ahead = null;
+  if (stage === 'tools') allReady();
 }
-// Only once the chords are there: until then the bar is the chords'.
-function showAhead() {
-  if ($('ready-btn').dataset.on !== 'true') return;
-  $('busy-bar').parentElement.hidden = !ahead;
-  $('busy-tip').textContent = ahead ? t('loadingMore') : '';
-  if (ahead) $('busy-bar').style.width = `${Math.round(ahead.p * 100)}%`;
-  else if ($('game').hidden) openResult();
+// stage: '' while the chords are being found, 'tools' when they are and the rest
+// is still being fetched, 'all' when there is nothing left to wait for.
+let stage = '';
+function showStage() {
+  $('ready-btn').hidden = !stage || (stage === 'all' && snake.paused);
+  if (!stage) return;
+  $('cancel-btn').hidden = $('mic-off').hidden = $('level-row').hidden = true;
+  $('ready-btn').textContent = t(stage === 'all' ? 'seeChords' : 'seeNow');
+  $('ready-btn').classList.toggle('btn-primary', stage === 'all');
+  $('busy-bar').parentElement.classList.remove('waiting');
+  $('busy-bar').parentElement.style.visibility = stage === 'all' ? 'hidden' : ''; // the board stays where it is
+  $('busy-bar').style.width = `${Math.round((ahead ? ahead.p : 1) * 100)}%`;
+  $('busy-title').textContent = stage === 'all' ? t('chordsReady') : tf('loadingMore', { p: Math.round((ahead ? ahead.p : 1) * 100) });
+  $('busy-tip').textContent = '';
+}
+function songReady() {
+  if (!ahead) { allReady(); return; }
+  stage = 'tools'; showStage();
+}
+// The page goes on by itself, but never in the middle of a game: that stops
+// where it is, so nothing is lost by looking up.
+function allReady() {
+  if (!snake.running) { openResult(); return; }
+  stage = 'all';
+  snake.pause(); showStage();
+  $('game-see').focus({ preventScroll: true });
 }
 // fields: a song just heard, or from a project file.
 function openSong(fields, buffer, source) {
@@ -204,41 +227,76 @@ function openResult() {
   (playBtn.offsetParent ? playBtn : $('again-btn')).focus({ preventScroll: true });
 }
 
-// --- SNAKE WHILE YOU WAIT ---
+// --- CHORD SNAKE WHILE YOU WAIT ---
+// The chords to collect go round like a song's: four at a time, then another key.
+const GAME_KEYS = [0, 7, 5, 2], GAME_ROUNDS = [[[0, 'maj'], [9, 'min'], [5, 'maj'], [7, 'maj']], [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj']], [[9, 'min'], [5, 'maj'], [0, 'maj'], [7, 'maj']]];
+let tour = 0, hush = false; // hush: a video's sound is being recorded, so the game is silent
+const gameChords = new Map();
+function gameChord(k) {
+  const id = `${k} ${settings.names}`;
+  if (!gameChords.has(id)) {
+    const round = (k >> 2) + tour, key = { tonic: GAME_KEYS[round % GAME_KEYS.length], mode: 'maj' }, [up, type] = GAME_ROUNDS[round % GAME_ROUNDS.length][k % 4], root = (key.tonic + up) % 12;
+    const tones = chordNotes({ root, type, bass: null }).slice(1).map((m) => m + 12);
+    gameChords.set(id, { name: prettyChord(chordName({ root, type, bass: null }, key, solfege()).text), midi: tones, notes: tones.map((m) => prettyName(chordName({ root: m % 12, type: 'maj', bass: null }, key, solfege()).text)) });
+  }
+  return gameChords.get(id);
+}
+let gameAudio = null;
+function pluck(midi, after = 0, loud = 0.16, long = 0.9) {
+  if (hush || !settings.gameSound || !gameAudio) return;
+  const now = gameAudio.currentTime + 0.005 + after, f = midiToFreq(midi);
+  for (const [times, level, ring] of [[1, 1, long], [2, 0.28, long * 0.5], [3.98, 0.1, 0.09]]) { // a small kalimba
+    const osc = gameAudio.createOscillator(), gain = gameAudio.createGain();
+    osc.frequency.value = f * times;
+    gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(loud * level, now + 0.004); gain.gain.exponentialRampToValueAtTime(0.0004, now + ring);
+    osc.connect(gain).connect(gameAudio.destination);
+    osc.start(now); osc.stop(now + ring + 0.02);
+  }
+}
 const snake = createSnake($('game-canvas'), {
-  best: settings.snakeBest, area: $('game'),
-  onChange: ({ score, best, over, running, paused }) => {
-    const ready = $('ready-btn').dataset.on === 'true';
-    $('game-box').classList.toggle('still', paused || over);
+  best: settings.chordSnakeBest, area: $('game'), chordAt: gameChord,
+  onEat: ({ note, chord, goal }) => {
+    const { midi } = gameChord(goal);
+    pluck(midi[note]);
+    if (chord) [midi[0] - 12, ...midi].forEach((m, i) => pluck(m, 0.13 + i * 0.045, 0.11, 1.5));
+  },
+  onChange: ({ goal, got, score, chords, best, record, over, running, paused }) => {
+    $('game').classList.toggle('on', running && !paused);
+    $('game-start').hidden = running || over;
+    $('game-end').hidden = !over || running;
     $('game-pause').hidden = !paused;
-    $('game-why').hidden = ready; // the title above says it
-    $('game-see').hidden = !ready;
-    // One "See the chords" at a time: in the game while it waits, else above it.
-    $('ready-btn').hidden = !ready || paused;
+    $('game-why').hidden = stage === 'all'; // the title above says it
+    $('game-see').hidden = stage !== 'all';
+    $('goal-name').textContent = goal.name;
+    $('goal-notes').innerHTML = goal.notes.map((n, i) => `<span class="goal-note${got[i] ? ' got' : ''}">${n}</span>`).join('');
     $('game-score').textContent = score; $('game-best').textContent = best;
-    $('game-again').hidden = running || !over;
-    if (best !== settings.snakeBest) { settings.snakeBest = best; save(); }
+    if (over) { $('game-result').textContent = tf('gameResult', { n: score, c: chords }); $('game-record').hidden = !record; pluck(43, 0, 0.14, 0.5); pluck(38, 0.12, 0.14, 0.7); }
+    showStage();
+    if (best !== settings.chordSnakeBest) { settings.chordSnakeBest = best; save(); }
   },
 });
-function openGame() {
-  if (!$('game').hidden) return;
-  $('game').hidden = false; $('game-btn').hidden = true;
+function playGame() {
+  if (!hush && settings.gameSound) {
+    try { gameAudio = gameAudio || new AudioContext(); gameAudio.resume(); } catch { gameAudio = null; }
+  }
+  tour = Math.floor(Math.random() * 12); gameChords.clear();
   snake.start();
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); // the arrow keys are the snake's
   $('game').scrollIntoView({ block: 'nearest' });
 }
-function closeGame() { $('ready-btn').dataset.on = 'false'; snake.stop(); $('game').hidden = true; $('game-btn').hidden = false; }
-function songReady() {
-  $('busy-title').textContent = t('chordsReady');
-  $('mic-off').hidden = true; $('level-row').hidden = true;
-  $('busy-bar').parentElement.classList.remove('waiting');
-  $('cancel-btn').hidden = true; $('ready-btn').hidden = false; $('ready-btn').dataset.on = 'true';
-  // The game stops where it is, so nothing is lost by looking up.
-  if (snake.running) { snake.pause(); $('game-see').focus({ preventScroll: true }); } else $('ready-btn').focus({ preventScroll: true });
-  showAhead();
+function closeGame() {
+  stage = ''; hush = false;
+  snake.stop();
+  if (gameAudio) { const old = gameAudio; gameAudio = null; setTimeout(() => old.close(), 1500); } // the last note rings out
 }
-$('game-btn').addEventListener('click', openGame);
-$('game-again').addEventListener('click', () => { snake.start(); $('game-again').blur(); });
+function showGameSound() { $('game-sound').setAttribute('aria-pressed', String(settings.gameSound)); }
+$('game-sound').addEventListener('click', () => {
+  settings.gameSound = !settings.gameSound; save(); showGameSound();
+  if (settings.gameSound && snake.running) { try { gameAudio = gameAudio || new AudioContext(); gameAudio.resume(); } catch { gameAudio = null; } }
+  $('game-sound').blur();
+});
+$('game-play').addEventListener('click', playGame);
+$('game-again').addEventListener('click', playGame);
 $('ready-btn').addEventListener('click', openResult);
 $('game-see').addEventListener('click', openResult);
 $('game-on').addEventListener('click', () => { snake.resume(); $('game-on').blur(); });
@@ -274,7 +332,10 @@ async function openProject(file, my) {
   dropSong();
   position = 0; shownIndex = -2;
   openSong(fields, buffer, source);
-  openResult();
+  loadAhead();
+  // Nearly always the tools are here already, which takes a moment to see.
+  for (let k = 0; ahead && k < 8; k++) await new Promise((done) => { setTimeout(done, 50); });
+  if (my === job) songReady();
 }
 function download(blob, name) {
   const a = document.createElement('a'), url = URL.createObjectURL(blob);
@@ -609,7 +670,7 @@ function showView() {
   showWordsBox();
   $('copy-btn').textContent = t(words && !writing ? 'copyWords' : 'copyChords');
   if (!words) $('no-beat-note').hidden = !song.chart || song.chart.steady; else $('no-beat-note').hidden = true;
-  song.rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds, lang: wordsLang() }) : [];
+  song.rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds, lang: wordsLang(), beat: song.chart && song.chart.steady ? 60 / song.chart.bpm : undefined }) : [];
   drawChart();
 }
 // The box's buttons say what can be done with what is in it.
@@ -1010,27 +1071,54 @@ $('words-back').addEventListener('click', () => {
   wordsInput.focus({ preventScroll: true });
 });
 // The text in the box becomes the song's words: each one heard in the song
-// stands where it is sung, the others between them.
+// stands where it is sung, the others between them, on the voice's attacks.
+const onVoice = (lines, lang) => (song.sound ? fitWords(lines, song.sound.attacks, lang) : lines);
 function placeText() {
   const text = wordsInput.value.trim();
   if (!text || hearingWords || !(song.writing || !song.words.length)) return;
   if (song.words.length) remember();
   const first = song.chords.find((c) => c.root !== null), lang = guessLang(text) || song.wordsLang || settings.lang;
-  song.words = matchText(wordsInput.value, allTimes(song.words, song.heardWords), { seconds: song.seconds, from: first ? first.start : 0, lang });
+  song.words = onVoice(matchText(wordsInput.value, allTimes(song.words, song.heardWords), { seconds: song.seconds, from: first ? first.start : 0, lang }), lang);
   song.writing = false; song.swapping = false; song.changed = true;
   if (!song.words.some((l) => l.words.length)) song.words = [];
   showView();
 }
+// Then the model reads the person's words along with the voice, so the ones it
+// had misheard stand where they are sung too. With another song's words (the two
+// share under an eighth, the right ones over a fifth) there is nothing to read.
+const OTHER_SONG = 0.17, ALL_HEARD = 0.98;
+async function placeExactly() {
+  const mine = song, share = knownShare(mine.words);
+  if (!mine.sound || hearingWords || share < OTHER_SONG || share > ALL_HEARD) return;
+  const stop = hearingWords = new AbortController(), words = mine.words, track = $('words-bar').parentElement, lang = wordsLang();
+  track.classList.add('waiting'); $('words-bar').style.width = '';
+  song.writing = true;
+  wordsNote(tf('wordsPlacing', { p: 0 }));
+  showView();
+  $('words-cancel').focus({ preventScroll: true });
+  let placed = null;
+  try {
+    placed = await placeWords(words, mine.sound, { signal: stop.signal, onProgress: (p) => { track.classList.remove('waiting'); $('words-bar').style.width = `${Math.round(p * 100)}%`; wordsNote(tf('wordsPlacing', { p: Math.round(p * 100) }), true); } });
+  } catch (e) { if (e.message !== 'cancelled') console.warn('placing the words:', e.message); } // they stay about where they are sung
+  if (hearingWords !== stop || song !== mine) return;
+  hearingWords = null;
+  if (placed) song.words = onVoice(placed, lang);
+  song.writing = false;
+  wordsNote('');
+  showView();
+}
 // After pasting: how well it went, when their words aren't just what was found.
-function tellMatch() {
-  const share = knownShare(song.words);
+function tellMatch(share) {
   if (song.heardWords && song.words.length && share >= ROUGH && linesText(song.words) !== linesText(song.heardWords)) tell(tf('wordsMatched', { p: Math.round(share * 100) }));
 }
-$('words-done').addEventListener('click', () => {
+$('words-done').addEventListener('click', async () => {
   const line = wordsInput.value.slice(0, wordsInput.selectionStart).split('\n').filter((l) => l.trim()).length - 1, again = song.words.length > 0;
   if (wordsInput.value.trim()) placeText(); else { remember(); song.words = []; song.writing = false; showView(); }
   if (!song.words.length) return;
-  tellMatch();
+  const mine = song, share = knownShare(song.words);
+  await placeExactly();
+  if (song !== mine || song.writing) return;
+  tellMatch(share);
   $('words-edit').focus({ preventScroll: true });
   const el = again && wordsEl.querySelector(`[data-l="${line}"]`);
   if (el) window.scrollBy({ top: el.getBoundingClientRect().top - window.innerHeight * 0.3, behavior: 'auto' });
@@ -1044,7 +1132,7 @@ function showWordsModel() {
   $('big-row').hidden = $('big-hint').hidden = !canBigWords;
   $('big-switch').setAttribute('aria-checked', String(settings.bigWords));
 }
-$('big-switch').addEventListener('click', () => { settings.bigWords = !settings.bigWords; save(); showWordsModel(); showWordsBox(); });
+$('big-switch').addEventListener('click', () => { settings.bigWords = !settings.bigWords; save(); showWordsModel(); showWordsBox(); if (settings.bigWords) loadAhead(); });
 // Found: the vocals are taken out of the song first (clearer words), then listened
 // to. Words the person gave stay as they are, and only take their times from it.
 async function findWords() {
@@ -1074,7 +1162,7 @@ async function findWords() {
     wordsNote(t('wordsStart'));
     const began = performance.now();
     let downloading = false;
-    const { lines, lang } = await hearWords(mine.vocals || mine.buffer, {
+    const { lines, lang, sound } = await hearWords(mine.vocals || mine.buffer, {
       model,
       signal: stop.signal,
       onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { downloading = true; track.classList.remove('waiting'); wordsNote(t('wordsDownload'), p > 0.02); bar(p); } else if (p >= 1) downloading = false; },
@@ -1083,7 +1171,9 @@ async function findWords() {
     if (song === mine && !stop.signal.aborted) {
       if (lines.length) {
         lines.forEach((l) => l.words.forEach((w) => { w.known = true; }));
-        mine.heardWords = lines; mine.heardModel = model; mine.wordsLang = lang; mine.changed = true;
+        // With the instruments in it, the attacks are the drums' as well.
+        mine.sound = sound && { ...sound, attacks: mine.vocals ? sound.attacks : [] };
+        mine.heardWords = onVoice(lines, lang); mine.heardModel = model; mine.wordsLang = lang; mine.changed = true;
         if (!given) { if (mine.words.length) { remember(); mine.words = []; } wordsInput.value = linesText(lines); wordsNote(tf('wordsCheck', { share: t(wrongShare(model, lang)) })); }
       } else error = 'wordsNone';
     }
@@ -1097,7 +1187,11 @@ async function findWords() {
   const inside = $('words-busy').contains(document.activeElement);
   if (given && !error && !stop.signal.aborted) {
     wordsNote('');
-    placeText(); tellMatch();
+    placeText();
+    const share = knownShare(song.words);
+    await placeExactly();
+    if (song !== mine || song.writing) return;
+    tellMatch(share);
     if (inside) $('words-edit').focus({ preventScroll: true });
     return;
   }
@@ -1631,7 +1725,7 @@ $('pdf-btn').addEventListener('click', () => {
   if (openWord) closeField();
   placeText();
   // With words, the PDF always has them: alone, or after the bars when those are on the screen.
-  const rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds, lang: wordsLang() }) : null;
+  const rows = song.words.length ? layWords({ lines: song.words, chords: song.chords, seconds: song.seconds, lang: wordsLang(), beat: song.chart && song.chart.steady ? 60 / song.chart.bpm : undefined }) : null;
   const bytes = rows && song.view === 'words' ? wordsPdf({ title, facts, rows, name: shortOf }) : barsPdf({ title, facts, chart: song.chart, name: shortOf, keys, rows });
   download(new Blob([bytes], { type: 'application/pdf' }), `${fileTitle()}.pdf`);
   tell(t('pdfSaved'));
@@ -1761,7 +1855,7 @@ const modals = createModalManager({
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 // Listening or playing counts as use, so the Patreon window never interrupts it.
-const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || busy || !!splitting || !!hearingWords });
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || busy || !views.busy.hidden || !!splitting || !!hearingWords });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
 $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
 
@@ -1781,6 +1875,8 @@ function applyLanguage() {
   if (song) showWordsBox();
   wordsInput.placeholder = t('wordsPlaceholder');
   showPlaying();
+  showGameSound();
+  showStage(); snake.redraw();
   showYtHow();
   if (song) showResult();
   setupCustomSelects();
@@ -1799,11 +1895,11 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   const inSelect = !!(el && el.closest && el.closest('.custom-select'));
   if (inSelect || (el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type !== 'range')))) return;
-  // Snake: arrows or WASD turn, Space starts again.
-  if (!views.busy.hidden && !$('game').hidden) {
+  // Chord Snake: arrows or WASD turn, Space starts and pauses.
+  if (!views.busy.hidden) {
     const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
-    if (dir) { e.preventDefault(); snake.turn(dir); return; }
-    if (e.key === ' ' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); if (!snake.running) snake.start(); else if (snake.paused) snake.resume(); else snake.pause(); return; }
+    if (dir && snake.running) { e.preventDefault(); snake.turn(dir); return; }
+    if (e.key === ' ' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); if (!snake.running) playGame(); else if (snake.paused) snake.resume(); else snake.pause(); return; }
   }
   const onResult = !views.result.hidden && song;
   // A button reached with the keyboard is pressed by Space, and arrows move inside
