@@ -1,4 +1,4 @@
-/* tests/chord-finder-cases.js: checks of chord-finder/chords.js, shared by
+/* tests/chord-finder-cases.js: checks of shared/chords.js, shared by
  * tests/chord-finder.html and tests/tools/run-chord-finder-test.js (jsc).
  * checkRules(rules, notes, bars, snake) -> [{ section, checked, failed, examples }]
  *   (rules: chords.js; notes: shared/cqt.js; bars: bars.js; snake: snake.js)

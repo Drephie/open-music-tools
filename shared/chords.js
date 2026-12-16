@@ -1,4 +1,5 @@
-/* chord-finder/chords.js: the Chord Finder's rules (spec: specs/chord-finder.md).
+/* shared/chords.js: a song's chords: reading, naming and changing them (made for the
+ * Chord Finder, spec: specs/chord-finder.md; also used by Learn a Song).
  * Pure: no sound, no DOM, no worker. Tested by tests/chord-finder.html (and jsc).
  * A key is shared/analysis-rules.js's { tonic: 0..11, mode: 'maj' | 'min' }.
  * A chord is { start, end, root: 0..11 | null (no chord), type, bass: 0..11 | null }
@@ -58,7 +59,7 @@
  *   chordNotes(chord) -> MIDI notes to hear it: bass around C2-B2, the
  *     chord above from C3, or [] for no chord
  */
-import { LETTERS, spellOnLetter, keyRootName, keyUsesSharps, FLAT_LETTERS, FLAT_SOLFEGE, SHARP_LETTERS, SHARP_SOLFEGE } from '../shared/theory.js';
+import { LETTERS, spellOnLetter, keyRootName, keyUsesSharps, FLAT_LETTERS, FLAT_SOLFEGE, SHARP_LETTERS, SHARP_SOLFEGE } from './theory.js';
 
 export const CHORD_TYPES = [
   { id: 'maj', iv: [0, 4, 7], suffix: '' },

@@ -7,7 +7,7 @@
  * Prints one line per check and exits non-zero on failure.
  */
 import * as shapes from '../../learn-a-song/shapes.js';
-import { CHORD_TYPES } from '../../chord-finder/chords.js';
+import { CHORD_TYPES } from '../../shared/chords.js';
 import { checkShapes } from '../learn-a-song-cases.js';
 import * as rules from '../../shared/chord-ear-rules.js';
 import { checkEar, checkQuiet, madeUpPiano, ROOMS } from '../chord-ear-trial.js';

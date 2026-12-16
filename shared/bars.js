@@ -1,4 +1,4 @@
-/* chord-finder/bars.js: a song's chords laid out in bars and beats, like a tab
+/* shared/bars.js: a song's chords laid out in bars and beats, like a tab
  * (spec: specs/chord-finder.md). Pure: no DOM. Tested by tests/chord-finder.html (and jsc).
  *
  *   layOut({ chords, beats, seconds, per, speed, anchors }) -> chart

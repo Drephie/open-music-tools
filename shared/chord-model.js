@@ -2,7 +2,7 @@
  * lv-chordia's five small models (Jiang, Chen, Li and Xia, ISMIR 2019; MIT;
  * ./vendor/lv-chordia/), the beats with Beat This!'s small model (Foscarin,
  * Schlüter and Widmer, ISMIR 2024; MIT; ./vendor/beat-this/), run by ONNX Runtime (MIT; ./vendor/onnxruntime/).
- * Nothing is uploaded. Turning the numbers into chords: chord-finder/chords.js.
+ * Nothing is uploaded. Turning the numbers into chords: shared/chords.js.
  *
  *   canUseModel()  false where the browser is too old for it
  *   await hearChords(samples, { onDownload(0..1), onProgress(0..1), signal, workers }) -> heard

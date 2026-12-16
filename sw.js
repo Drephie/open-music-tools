@@ -23,7 +23,7 @@
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
  * and MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v134';
+const CACHE_NAME = 'open-music-tools-v135';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
@@ -39,6 +39,10 @@ const APP_SHELL = [
   'shared/transport.js',
   'shared/offline.js',
   'shared/pitch.js',
+  'shared/chords.js',
+  'shared/bars.js',
+  'shared/project.js',
+  'shared/song-reader.js',
   'shared/chord-ear.js',
   'shared/chord-ear-rules.js',
   'shared/media-errors.js',
@@ -146,14 +150,11 @@ const APP_SHELL = [
   'chord-finder/index.html',
   'chord-finder/chord-finder.css',
   'chord-finder/chord-finder.js',
-  'chord-finder/chords.js',
-  'chord-finder/bars.js',
   'chord-finder/snake.js',
   'chord-finder/player.js',
   'chord-finder/words.js',
   'chord-finder/syllables.js',
   'chord-finder/pdf.js',
-  'chord-finder/project.js',
   'chord-finder/strings.js',
   'chord-finder/favicon.svg',
   'learn-a-song/shapes.js',

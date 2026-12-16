@@ -1,4 +1,4 @@
-/* chord-finder/project.js: a song's chords, words and settings as plain data for
+/* shared/project.js: a Chord Finder song's chords, words and settings as plain data for
  * a project file (shared/project-file.js), and back. Pure: no DOM.
  * Tested by tests/chord-finder.html (and jsc).
  *

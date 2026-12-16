@@ -1,7 +1,7 @@
 /* learn-a-song/shapes.js: which keys each hand plays for a song's chords, and
  * with which fingers (spec: specs/learn-a-song.md). Pure: no DOM, no sound.
  * Tested by tests/learn-a-song.html (and jsc).
- * A chord is chord-finder/chords.js's { root: 0..11 | null (no chord), type, bass }.
+ * A chord is shared/chords.js's { root: 0..11 | null (no chord), type, bass }.
  *
  *   simpleChord(chord) -> the three-note version, no bass note: Cmaj7 and C9 -> C,
  *     Dm7/G -> Dm, Bm7b5 -> Bdim, G7sus4 and G11 -> Gsus4
@@ -34,7 +34,7 @@
  *     shape whose lowest note is fixed may go higher: one the person picked (up
  *     to E5), or a chord like C/E for the right hand only (up to Eb5). The left hand: C2..B2.
  */
-import { CHORD_TYPES, chordName } from '../chord-finder/chords.js';
+import { CHORD_TYPES, chordName } from '../shared/chords.js';
 import { closeVoicings, voicingDistance, spellOnLetter, pc, LETTERS } from '../shared/theory.js';
 
 export const LOW = 53, HIGH = 71, LEFT_LOW = 36;

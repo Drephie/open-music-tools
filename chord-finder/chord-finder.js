@@ -1,10 +1,10 @@
 /* chord-finder/chord-finder.js: the Chord Finder (spec: specs/chord-finder.md).
- * The chords are heard by shared/chord-model.js (five small models in
- * workers), the key and the beats by shared/analysis.js (Essentia.js in a
- * worker); the chord rules are ./chords.js. If the models can't be loaded
+ * The chords, the key and the beats are found by shared/song-reader.js (five
+ * small models in workers, Essentia.js in another); the chord rules are
+ * shared/chords.js. If the models can't be loaded
  * (offline the first time, an old browser), the chords come from Essentia's
  * notes over time instead (chords: true), and the page says so. The bars and
- * beats the chords are drawn in are worked out by ./bars.js. The song plays
+ * beats the chords are drawn in are worked out by shared/bars.js. The song plays
  * through ./player.js, in its own key or another, whole or as vocals and
  * instrumental (shared/stems.js takes them apart). The words are typed, pasted
  * or heard (shared/lyrics.js), and laid under the chords by ./words.js; ./pdf.js
@@ -13,19 +13,19 @@
  * from this tab), the chord now and next, the chord sheet, fixing a chord,
  * playing the song (with the chords on a piano if wanted), settings and windows.
  * The song, its chords, its words and your fixes are never stored here: only the
- * settings are. A project file (./project.js, shared/project-file.js) has them all.
+ * settings are. A project file (shared/project.js, shared/project-file.js) has them all.
  */
 import { projectBlob, isProject, readProject } from '../shared/project-file.js';
-import { decodeFile, toMono, analyse, listen, canListenToTab } from '../shared/analysis.js';
+import { decodeFile, listen, canListenToTab } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
-import { hearChords, canUseModel } from '../shared/chord-model.js';
+import { readSongSound } from '../shared/song-reader.js';
 import { canSplit, splitSong, splitIsHere, splitFiles } from '../shared/stems.js';
 import { fetchAhead } from '../shared/model-files.js';
 import { canHearWords, hearWords, placeWords, wordFiles } from '../shared/lyrics.js';
-import { CHORD_TYPES, readHeard, readChords, onBeats, chordName, setChord, setEverywhere, splitAt, joinNext, moveStart, roomFor, chordAt, chordNotes, moveChord, moveKey, keyAt, placeKeyChanges } from './chords.js';
+import { CHORD_TYPES, chordName, setChord, setEverywhere, splitAt, joinNext, moveStart, roomFor, chordAt, chordNotes, moveChord, moveKey, keyAt } from '../shared/chords.js';
 import { createSongPlayer } from './player.js';
-import { layOut, bestBeats, steadyBeats, beatAt, chordBeats, chartText } from './bars.js';
-import { songData, readSong } from './project.js';
+import { layOut, beatAt, chordBeats, chartText } from '../shared/bars.js';
+import { songData, readSong } from '../shared/project.js';
 import { linesText, matchText, fitWords, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from './words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from './syllables.js';
@@ -137,42 +137,21 @@ function tell(text) {
 
 async function useBuffer(buffer, name, my, source) {
   setBusy('loadingEngine', { progress: 0 });
-  const samples = await toMono(buffer);
-  if (my !== job) return;
-  const bar = (p) => { if (my === job) $('busy-bar').style.width = `${Math.round(p * 100)}%`; };
-  const title = (key) => { if (my === job) $('busy-title').textContent = t(key); };
-  // The models hear the chords while Essentia finds the key and the beats.
-  let heard = null, result;
-  if (canUseModel()) {
-    const stop = stopHearing = new AbortController(), began = performance.now();
-    let arrived = false, shown = false;
-    const hearing = hearChords(samples, {
-      signal: stop.signal,
-      // Only worth a word when it really downloads (the browser keeps the files).
-      onDownload: (p) => { if (!arrived && performance.now() - began > 400) { if (!shown && p < 1) { shown = true; title('downloadFirst'); $('busy-tip').textContent = t('loadingWhy'); } if (shown) bar(p); } if (p >= 1) { arrived = true; if (my === job) loadAhead(); title('listening'); if (shown && my === job) $('busy-tip').textContent = ''; } },
-      onProgress: (p) => { arrived = true; bar(p * 0.97); },
-    }).catch((e) => { if (my === job) console.warn('chord models:', e.message); return null; });
-    title('listening');
-    result = await analyse(samples);
-    if (result.reason) stop.abort();
-    heard = await hearing;
-    stopHearing = null;
-    if (my !== job) return;
-  }
-  const simple = !heard && !(result && result.reason);
-  if (simple) { title('listening'); result = await analyse(samples, { chords: true, onProgress: bar }); }
-  if (my !== job) return;
+  const mine = (f) => (...args) => { if (my === job) f(...args); };
+  const stop = stopHearing = new AbortController();
+  const fields = await readSongSound(buffer, {
+    signal: stop.signal,
+    onStage: mine((stage) => { $('busy-title').textContent = t(stage === 'download' ? 'downloadFirst' : 'listening'); $('busy-tip').textContent = stage === 'download' ? t('loadingWhy') : ''; }),
+    onProgress: mine((p) => { $('busy-bar').style.width = `${Math.round(p * 100)}%`; }),
+    onArrived: mine(loadAhead),
+  });
+  if (my !== job || !fields) return;
+  stopHearing = null;
   dropSong();
-  const key = result.key ? result.key.key : null, found = bestBeats((heard && heard.beats) || [], result.beat ? result.beat.beats : []);
-  // The chords as heard help to put the beats on an even pulse; then the chords go on the beats.
-  const rough = heard && !result.reason ? readHeard({ heard, beats: [], seconds: result.seconds }) : [];
-  const beats = steadyBeats(found, result.seconds, rough.slice(1).map((c) => c.start));
-  const chords = result.reason ? [] : heard ? onBeats(rough, beats)
-    : result.chroma ? readChords({ chroma: result.chroma, beats, seconds: result.seconds, key }) : [];
-  openSong({ title: name, seconds: buffer.duration, key, keys: [{ time: 0, key }, ...(key ? placeKeyChanges(result.key.changes, key, chords) : [])], shift: 0, view: 'bars', words: [], reason: result.reason, chords, simple: simple && !result.reason, beats, per: null, speed: 1, anchors: [], fixed: new Set() }, buffer, source);
+  openSong({ ...fields, title: name, shift: 0, view: 'bars', words: [], per: null, speed: 1, anchors: [], fixed: new Set() }, buffer, source);
   position = 0; shownIndex = -2;
   busy = false;
-  if (result.reason) openResult(); else songReady();
+  if (fields.reason) openResult(); else songReady();
 }
 // What the vocals and the words need is fetched on this screen too, the first
 // time, so nothing is left to wait for later. Without it the chords work just the same.

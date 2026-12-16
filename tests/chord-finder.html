@@ -22,18 +22,18 @@
     <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <p>The rules (<code>chord-finder/chords.js</code> and <code>bars.js</code>; also from the terminal: <code>tools/run-chord-finder-test.js</code>), then the whole engine on a made-up piano-like chord loop: the five chord models (<code>shared/chord-model.js</code>) and the simpler backup reader (<code>shared/analysis.js</code> with <code>chords: true</code>). Then, only where they are on this computer, the trial songs with known chords in <code>tests/analysis-songs/</code> (never published): a chord counts when its root and major/minor are right (7 and maj7 count as major, m7 as minor), sampled every 0.1 s, as in the trial (Essentia's own chords: 69%). The models must reach at least 92% there, and the backup reader 75%.</p>
+  <p>The rules (<code>shared/chords.js</code> and <code>bars.js</code>; also from the terminal: <code>tools/run-chord-finder-test.js</code>), then the whole engine on a made-up piano-like chord loop: the five chord models (<code>shared/chord-model.js</code>) and the simpler backup reader (<code>shared/analysis.js</code> with <code>chords: true</code>). Then, only where they are on this computer, the trial songs with known chords in <code>tests/analysis-songs/</code> (never published): a chord counts when its root and major/minor are right (7 and maj7 count as major, m7 as minor), sampled every 0.1 s, as in the trial (Essentia's own chords: 69%). The models must reach at least 92% there, and the backup reader 75%.</p>
 
 <script type="module">
-  import * as R from '../chord-finder/chords.js';
-  import * as B from '../chord-finder/bars.js';
+  import * as R from '../shared/chords.js';
+  import * as B from '../shared/bars.js';
   import * as S from '../chord-finder/snake.js';
   import * as W from '../chord-finder/words.js';
   import * as P from '../chord-finder/pdf.js';
   import * as syllables from '../chord-finder/syllables.js';
   import * as N from '../shared/cqt.js';
   import * as T from '../shared/beat-rules.js';
-  import * as J from '../chord-finder/project.js';
+  import * as J from '../shared/project.js';
   import { projectBlob, readProject, isProject } from '../shared/project-file.js';
   import { analyse } from '../shared/analysis.js';
   import { hearChords, canUseModel } from '../shared/chord-model.js';
