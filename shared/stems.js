@@ -21,8 +21,9 @@
  *     Rejects with Error('download') when the files can't be fetched, and with
  *     the engine's own message when it can't run.
  *
- * The song is read in pieces of 8 s that fade into each other, so a long song
- * never needs more memory than its own sound. The worker is closed at the end.
+ * The song is read in pieces of 8 s that fade into each other. A song at 44100 Hz
+ * needs no memory but its own sound and the two parts; at another rate, about
+ * twice that, for the copies at the model's rate. The worker is closed at the end.
  */
 import { RATE, PIECE, pieces, fade } from './stems-rules.js';
 import { canUseModel } from './chord-model.js';
@@ -84,11 +85,15 @@ async function split(buffer, { onDownload, onProgress, signal, engine }) {
     await Promise.race([stopped, isReady]);
     used = true;
     const rate = buffer.sampleRate, sides = [0, Math.min(1, buffer.numberOfChannels - 1)];
-    const change = async (x, from, to) => (from === to ? x : (await ask({ resample: x, from, to }, [x.buffer])).out);
+    const same = rate === RATE; // no copies needed: the parts are put together in place
+    const change = async (x, from, to) => (await ask({ resample: x, from, to }, [x.buffer])).out;
     const song = [];
-    for (const side of sides) song.push(await change(buffer.getChannelData(side).slice(), rate, RATE));
+    for (const side of sides) { const x = buffer.getChannelData(side); song.push(same ? x : await change(x.slice(), rate, RATE)); }
+    const make = () => new AudioBuffer({ numberOfChannels: 2, length: buffer.length, sampleRate: rate });
+    const vocals = make(), instrumental = make();
     const total = song[0].length, starts = pieces(total);
-    const sung = [new Float32Array(total), new Float32Array(total)], extra = [new Float32Array(total), new Float32Array(total)];
+    const both = (part) => [0, 1].map((side) => (same ? part.getChannelData(side) : new Float32Array(total)));
+    const sung = both(vocals), extra = both(instrumental);
     for (let k = 0; k < starts.length; k++) {
       const at = starts[k], end = Math.min(total, at + PIECE);
       const [left, right] = song.map((x) => { const part = new Float32Array(PIECE); part.set(x.subarray(at, end)); return part; });
@@ -101,13 +106,14 @@ async function split(buffer, { onDownload, onProgress, signal, engine }) {
       tell((k + 1) / starts.length);
     }
     cancelled();
-    const make = () => new AudioBuffer({ numberOfChannels: 2, length: buffer.length, sampleRate: rate });
-    const vocals = make(), instrumental = make();
     for (const side of [0, 1]) {
-      const voice = await change(sung[side], RATE, rate), more = await change(extra[side], RATE, rate), whole = buffer.getChannelData(sides[side]);
-      const v = vocals.getChannelData(side), rest = instrumental.getChannelData(side);
-      v.set(voice.subarray(0, Math.min(voice.length, v.length)));
-      for (let i = 0; i < rest.length; i++) rest[i] = whole[i] - v[i] + (more[i] || 0);
+      const whole = buffer.getChannelData(sides[side]), v = vocals.getChannelData(side), rest = instrumental.getChannelData(side);
+      if (!same) {
+        const voice = await change(sung[side], RATE, rate), more = await change(extra[side], RATE, rate);
+        v.set(voice.subarray(0, Math.min(voice.length, v.length)));
+        rest.set(more.subarray(0, Math.min(more.length, rest.length)));
+      }
+      for (let i = 0; i < rest.length; i++) rest[i] += whole[i] - v[i];
     }
     return { vocals, instrumental, engine };
   } finally {

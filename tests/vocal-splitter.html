@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vocal Splitter tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Vocal Splitter tests</h1>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>The rules (<code>vocal-splitter/rules.js</code>; also from the terminal: <code>tools/run-vocal-splitter-test.js</code>), then real files made by <code>files.js</code> and its worker, decoded back by the browser and compared with what went in. The splitting itself is tested by <a href="stems.html">stems.html</a>.</p>
+
+<script type="module">
+  import * as R from '../vocal-splitter/rules.js';
+  import { makeFile } from '../vocal-splitter/files.js';
+  import { readWavInfo, readMp3Info } from '../key-speed-changer/rules.js';
+  import { checkSplitter } from './vocal-splitter-cases.js';
+
+  let failed = 0;
+  const show = ({ name, checked, failed: bad, notes = [] }) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${name}${notes.length ? `<pre>${notes.join('\n')}</pre>` : ''}</td><td>${checked}</td><td class="${bad ? 'fail' : 'pass'}">${bad ? bad + ' failed' : 'pass'}</td>`;
+    document.getElementById('rows').appendChild(tr);
+    if (bad) failed++;
+  };
+  checkSplitter(R).forEach(show);
+
+  const tone = (hz, level, rate, seconds) => Float32Array.from({ length: Math.round(rate * seconds) }, (_, i) => level * Math.sin(2 * Math.PI * hz * i / rate));
+  // How much of a tone is in a sound: its level.
+  const levelOf = (x, hz, rate) => { let re = 0, im = 0; for (let i = 0; i < x.length; i++) { re += x[i] * Math.cos(2 * Math.PI * hz * i / rate); im += x[i] * Math.sin(2 * Math.PI * hz * i / rate); } return 2 * Math.hypot(re, im) / x.length; };
+  for (const [kind, rate] of [['wav', 44100], ['wav', 48000], ['mp3', 44100], ['mp3', 48000]]) {
+    const notes = [], ok = (test, note) => { if (!test) notes.push(note); };
+    try {
+      const seconds = 13; // more than two stretches
+      const voice = { channels: [tone(440, 0.8, rate, seconds), tone(440, 0.4, rate, seconds)], gain: R.gainOf(50) };
+      const music = { channels: [tone(1000, 0.9, rate, seconds), tone(1500, 0.9, rate, seconds)], gain: 1 };
+      const parts = [voice, music], scale = R.scaleFor(R.loudest(parts)), seen = [];
+      const blob = await makeFile(parts, { scale, sampleRate: rate, kind, onProgress: (p) => seen.push(p) });
+      const bytes = await blob.arrayBuffer(), head = new Uint8Array(bytes.slice(0, 65536)), info = kind === 'wav' ? readWavInfo(head) : readMp3Info(head);
+      ok(info && info.sampleRate === rate && info.channels === 2, `head ${JSON.stringify(info)}`);
+      ok(kind === 'wav' ? info.bits === R.WAV_BITS : info.bitrate === R.MP3_KBPS, `quality ${JSON.stringify(info)}`);
+      ok(seen.length === 3 && seen[2] === 1, `progress ${seen}`);
+      const back = await new OfflineAudioContext(2, 1, rate).decodeAudioData(bytes);
+      ok(back.duration >= seconds - 0.01 && back.duration < seconds + 0.12, `lasts ${back.duration}`);
+      for (const [c, hz, want] of [[0, 440, 0.2], [1, 440, 0.1], [0, 1000, 0.9], [1, 1500, 0.9], [0, 1500, 0], [1, 1000, 0]]) {
+        const got = levelOf(back.getChannelData(c).subarray(rate, rate * 12), hz, rate);
+        ok(Math.abs(got - want * scale) < (kind === 'wav' ? 1e-4 : 0.01), `side ${c}, ${hz} Hz: ${got.toFixed(4)}, want ${(want * scale).toFixed(4)}`);
+      }
+      if (kind === 'wav') { const x = back.getChannelData(0), [y] = R.slice(parts, scale, 0, x.length); let off = 0; for (let i = 0; i < x.length; i++) off = Math.max(off, Math.abs(x[i] - y[i])); ok(off < 1e-6, `differs by ${off}`); }
+    } catch (e) { notes.push(String(e)); }
+    show({ name: `A mix of both parts as ${kind.toUpperCase()}, ${rate} Hz`, checked: 10, failed: notes.length, notes });
+  }
+  const stop = new AbortController(), long = [{ channels: [tone(440, 0.5, 44100, 60), tone(440, 0.5, 44100, 60)], gain: 1 }];
+  setTimeout(() => stop.abort(), 100);
+  const why = await makeFile(long, { scale: 1, sampleRate: 44100, kind: 'mp3', signal: stop.signal }).then(() => 'finished', (e) => e.message);
+  show({ name: 'Cancel while a file is made', checked: 1, failed: why === 'cancelled' ? 0 : 1, notes: why === 'cancelled' ? [] : [why] });
+
+  const summary = document.getElementById('summary');
+  summary.textContent = failed ? `${failed} checks failed` : 'All checks pass';
+  summary.className = failed ? 'fail' : 'pass';
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Vocal Splitter – Free Vocal Remover, Get the Instrumental and the Voice | Open Music Tools</title>
+  <meta name="description" content="Take the vocals out of a song, free, on your device. Open a sound or video file and get the instrumental and the voice as two files, MP3 or WAV. Hear both with their own volume first. Nothing is uploaded.">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/vocal-splitter/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/vocal-splitter/?lang=es">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/vocal-splitter/?lang=it">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/vocal-splitter/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Vocal Splitter – Free Vocal Remover, Get the Instrumental and the Voice | Open Music Tools">
+  <meta property="og:description" content="Take the vocals out of a song, free, on your device. Open a sound or video file and get the instrumental and the voice as two files, MP3 or WAV. Hear both with their own volume first. Nothing is uploaded.">
+  <meta property="og:url" content="https://openmusictools.org/vocal-splitter/">
+  <meta property="og:image" content="https://openmusictools.org/vocal-splitter/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Vocal Splitter", "url": "https://openmusictools.org/vocal-splitter/", "description": "Split a song into its voice and its instrumental on your own device: open a sound or video file, hear each part with its own volume, and download the voice, the instrumental or your own mix as MP3 or WAV.", "image": "https://openmusictools.org/vocal-splitter/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../shared/ui/themes.css">
+  <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/page.css">
+  <link rel="stylesheet" href="vocal-splitter.css">
+</head>
+<body data-theme="liquid">
+<script src="../shared/ui/look-early.js"></script>
+<script src="../shared/ui/bug-report.js"></script>
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: all the tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+      </a>
+      <h1 class="tool-title" data-i18n="title">Vocal Splitter</h1>
+      <p id="seo-about" class="visually-hidden">Split a song into its voice and its instrumental on your own device: open a sound or video file, hear each part with its own volume, and download the voice, the instrumental or your own mix as MP3 or WAV.</p>
+      <div class="header-actions">
+        <button id="about-btn" class="icon-btn" data-i18n-aria="about" aria-label="About">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. Add a song: drop it or Upload (it only opens in the browser) -->
+    <main id="start-view" class="vs">
+      <section id="drop-zone" class="panel pick">
+        <svg class="pick-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 24h9c7 0 7-10 14-10M14 24c7 0 7 10 14 10M34 19V9M41 17v-6M34 39V29M41 37v-6"/></svg>
+        <p class="pick-title computer-only" data-i18n="dropHere">Drop a song here</p>
+        <button id="upload-btn" class="btn btn-primary pick-main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>
+          <span data-i18n="upload">Upload</span>
+        </button>
+        <p class="hint" data-i18n="uploadHint">A sound or video file from your device</p>
+        <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.mp4,.mov" hidden>
+        <p class="pick-privacy" data-i18n="privacyLine">Nothing leaves your device: the song is split right here.</p>
+        <p class="hint" data-i18n="downloadNote">The first time, some tools are downloaded into your browser. We suggest using Wi-Fi.</p>
+        <p id="opening" class="opening" role="status" hidden></p>
+        <p id="start-error" class="error-msg" role="alert" hidden></p>
+      </section>
+    </main>
+
+    <!-- 2. The tools are fetched (the first time), then the song is split -->
+    <main id="split-view" class="vs" hidden>
+      <section class="panel split">
+        <p id="split-name" class="file-name"></p>
+        <div id="split-work" class="split-work">
+          <canvas id="stage" class="stage" aria-hidden="true"></canvas>
+          <p id="split-text" class="split-text"></p>
+          <div id="split-track" class="track" role="progressbar" aria-labelledby="split-text" aria-valuemin="0" aria-valuemax="100"><div id="split-bar" class="bar"></div></div>
+          <p id="split-why" class="hint center" role="status"></p>
+          <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
+        </div>
+        <div id="split-failed" class="split-work" hidden>
+          <p id="split-error" class="error-msg" role="alert"></p>
+          <button id="retry-btn" class="btn btn-primary" data-i18n="tryAgain">Try again</button>
+          <button id="back-btn" class="link-btn" data-i18n="anotherSong">Another song</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3. Hear the two parts, then download them -->
+    <main id="song-view" class="vs has-song" hidden>
+      <section class="panel listen">
+        <div class="file-row"><p id="file-name" class="file-name"></p><button id="again-btn" class="link-btn" data-i18n="anotherSong">Another song</button></div>
+        <div class="parts">
+        <div class="part" data-part="voice">
+          <button id="voice-mute" class="icon-btn mute-btn" type="button" aria-pressed="false" data-i18n-aria="muteVoice" aria-label="Silence the voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+          <h2 class="part-name" data-i18n="voice">Voice</h2>
+          <input id="voice-volume" class="range" type="range" min="0" max="100" step="1" value="100" data-i18n-aria="voiceVolume" aria-label="Voice volume">
+          <output id="voice-now" class="part-now" for="voice-volume" aria-hidden="true">100</output>
+          <canvas id="voice-wave" class="part-wave" aria-hidden="true"></canvas>
+        </div>
+        <div class="part" data-part="music">
+          <button id="music-mute" class="icon-btn mute-btn" type="button" aria-pressed="false" data-i18n-aria="muteMusic" aria-label="Silence the instrumental"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+          <h2 class="part-name" data-i18n="music">Instrumental</h2>
+          <input id="music-volume" class="range" type="range" min="0" max="100" step="1" value="100" data-i18n-aria="musicVolume" aria-label="Instrumental volume">
+          <output id="music-now" class="part-now" for="music-volume" aria-hidden="true">100</output>
+          <canvas id="music-wave" class="part-wave" aria-hidden="true"></canvas>
+        </div>
+        </div>
+        <div class="player">
+          <button id="play-btn" class="btn play-btn" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+            <span id="play-label" data-i18n="play">Play</span>
+          </button>
+          <div class="pos">
+            <input id="pos-slider" class="range" type="range" min="0" max="100" step="0.1" value="0" data-i18n-aria="positionAria" aria-label="Position in the song">
+            <span id="times" class="times">0:00 / 0:00</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel save">
+        <p id="said" class="visually-hidden" role="status"></p>
+        <div class="save-top">
+          <h2 class="part-name" data-i18n="downloads">Download</h2>
+          <div id="kind-seg" class="seg" role="group" data-i18n-aria="fileKind" aria-label="Kind of file">
+            <button type="button" data-kind="mp3">MP3</button>
+            <button type="button" data-kind="wav">WAV</button>
+          </div>
+        </div>
+        <div class="save-btns">
+          <button id="save-voice" class="btn btn-primary save-btn" data-save="voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span data-i18n="voice">Voice</span></button>
+          <button id="save-music" class="btn btn-primary save-btn" data-save="music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span data-i18n="music">Instrumental</span></button>
+          <button id="save-mix" class="btn save-btn" data-save="mix" aria-describedby="save-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span data-i18n="mix">My mix</span></button>
+        </div>
+        <p id="save-note" class="hint center save-note" role="status"></p>
+        <p id="save-error" class="error-msg" role="alert" hidden></p>
+      </section>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Terms</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Designed by</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Settings</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group">
+        <label for="theme-select" data-i18n="theme">Theme</label>
+        <div class="custom-select"><select id="theme-select"></select></div>
+      </div>
+      <div class="control-group">
+        <label for="lang-select" data-i18n="lang">Language</label>
+        <div class="custom-select"><select id="lang-select"></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">About the Vocal Splitter</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <p class="about-text" data-i18n="aboutBody"></p>
+    <p class="about-small" data-i18n="aboutCredits"></p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+    <p class="about-small computer-only" data-i18n="aboutKeys"></p>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Close" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Support the Vocal Splitter</h2>
+      <p id="support-body" data-i18n="supportBody"></p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="vocal-splitter.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Vocal Splitter: spec
+
+**Status:** first version, built 2026-12-17 without a round of questions: Drephie asked to get a version ready to publish on the engine that exists (`shared/stems.js`, from the Chord Finder) and to improve the splitting after that.
+Items marked *(Claude's pick)* were not asked: say if you want them changed.
+
+## What it is for
+
+Open a song and get its voice and its instrumental as two separate files. For a singer who wants a backing track to sing over, or the voice alone to study it.
+
+## What it does
+
+- **Add a song:** drop a sound or video file onto the page, or tap **Upload**. Nothing is sent anywhere. Up to 10 minutes *(Claude's pick, as in the other song tools)*.
+- **Splitting starts by itself.** The first time, a loading screen fetches everything the tool needs, so nothing is downloaded later. Then the song's wave splits in two on the screen, with the % done and Cancel.
+- **Listen first:** Play / Pause, and a wave for each part (tap a wave to go there). **Voice** and **Instrumental** each have a volume slider and a button that silences that part.
+- **Download:** **Voice**, **Instrumental**, and **My mix** *(Claude's pick)*: the song with the two volumes as they are set, for example the music with a quiet guide voice. It waits until a volume is moved, because with both full it is simply the song.
+- **MP3 or WAV** *(Claude's pick)*: a small switch, on MP3 at first (small, easy to send). MP3s are 256 kbps, WAVs 24 bits.
+- **File names** *(Claude's pick, like the Key & Speed Changer)*: `Song_Voice.mp3`, `Song_Instrumental.mp3`, `Song_Mix.mp3`, the same in every language.
+- Where a part would be too loud for a file, the voice and the instrumental are both turned down by the same amount, so they still fit together.
+- **Another song:** back to the start. Keyboard, on computers: Space plays or pauses, O opens a song.
+
+## Not in this version
+
+YouTube links and recording another tab. Changing key or speed (the Key & Speed Changer opens the downloaded instrumental). Drums, bass and other instruments on their own. Lead and backing voices apart. A slower "best quality" choice: it comes with the improvements, if one measures better.
+
+## Layout
+
+**Phone (375 × 667):** header; before a song, the drop area with Upload. After: the song's name and Another song; the two parts (name, wave, volume); Play with the position; MP3 / WAV and the three downloads. One screen.
+**Computer:** the same in two panels side by side (listen, then download).
+
+## Remembered
+
+In this browser only: MP3 or WAV, theme and language. Never the song, its parts or the volumes.
+
+## Built on
+
+`shared/stems.js` (the splitting; it now needs about half the memory for a song at 44100 Hz), `chord-finder/player.js` (playing the two parts), the file rules of the Key & Speed Changer (`key-speed-changer/rules.js`), lamejs for the MP3s, `shared/ui/`.
+
+## Privacy and credits
+
+Everything stays on the device. Credits in About: SC-Former (Roman Solovyev, MIT), ONNX Runtime (Microsoft, MIT), lamejs / LAME (LGPL-3.0).
+
+## How we check it
+
+**Claude:** `tests/vocal-splitter.html` and `run-vocal-splitter-test.js` (names, volumes, levels, files decoded back and compared), `tests/stems.html` (the splitting, on clips with known voices), every theme and language at phone and computer size.
+**Drephie, listening:** one song on the phone and one on the computer: does Instrumental still sound muffled? Is any voice left in it? Do the files open in another app? Does My mix sound like what you heard?

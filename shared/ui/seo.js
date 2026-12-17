@@ -183,6 +183,23 @@ export const SEO = {
       "about": "Cambia la tonalità e la velocità di una canzone sul tuo dispositivo: apri un MP3 o WAV, alzala o abbassala di semitoni, rendila più lenta o più veloce senza cambiare l'intonazione, ascoltala e scaricala nello stesso tipo di file."
     }
   },
+  "vocal-splitter": {
+    "en": {
+      "title": "Vocal Splitter – Free Vocal Remover, Get the Instrumental and the Voice | Open Music Tools",
+      "desc": "Take the vocals out of a song, free, on your device. Open a sound or video file and get the instrumental and the voice as two files, MP3 or WAV. Hear both with their own volume first. Nothing is uploaded.",
+      "about": "Split a song into its voice and its instrumental on your own device: open a sound or video file, hear each part with its own volume, and download the voice, the instrumental or your own mix as MP3 or WAV."
+    },
+    "es": {
+      "title": "Separa voz y música – Quita la voz de una canción gratis | Open Music Tools",
+      "desc": "Quita gratis la voz de una canción, en tu dispositivo. Abre un archivo de sonido o vídeo y consigue el instrumental y la voz en dos archivos, MP3 o WAV. Antes, escucha cada parte con su propio volumen. No se sube nada.",
+      "about": "Separa una canción en su voz y su instrumental en tu propio dispositivo: abre un archivo de sonido o vídeo, escucha cada parte con su volumen y descarga la voz, el instrumental o tu propia mezcla en MP3 o WAV."
+    },
+    "it": {
+      "title": "Separa voce e base – Togli la voce da una canzone gratis | Open Music Tools",
+      "desc": "Togli gratis la voce da una canzone, sul tuo dispositivo. Apri un file audio o video e ottieni la base e la voce in due file, MP3 o WAV. Prima ascolta ogni parte con il suo volume. Niente viene caricato.",
+      "about": "Separa una canzone nella sua voce e nella sua base sul tuo dispositivo: apri un file audio o video, ascolta ogni parte con il suo volume e scarica la voce, la base o il tuo mix in MP3 o WAV."
+    }
+  },
   "metronome": {
     "en": {
       "title": "Online Metronome – Free, with Tap Tempo | Open Music Tools",

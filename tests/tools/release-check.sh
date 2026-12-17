@@ -23,7 +23,7 @@ SITE=$(git ls-files | grep -vE '^(tests|specs|inbox|\.claude|\.github)/|\.md$|^(
 TEXT=$(echo "$SITE" | grep -E '\.(html|js|css|json|svg)$' | grep -v '^shared/vendor/')
 
 echo "== Tests (JavaScriptCore)"
-for t in theory ear-trainer pitch instrument-tuner pitch-detector pitch-training hands intervle jam-machine bpm-key-finder harmony-trainer music-theory key-speed-changer chord-finder learn-a-song stems lyrics strings; do
+for t in theory ear-trainer pitch instrument-tuner pitch-detector pitch-training hands intervle jam-machine bpm-key-finder harmony-trainer music-theory key-speed-changer vocal-splitter chord-finder learn-a-song stems lyrics strings; do
   case $t in strings) f=tests/tools/run-strings-check.js ;; *) f=tests/tools/run-$t-test.js ;; esac
   if out=$("$JSC" -m "$f" 2>&1); then pass "$f"; else fail "$f: $(echo "$out" | grep -E 'FAIL|Error' | head -5 | tr '\n' ' ')"; fi
 done
