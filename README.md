@@ -20,6 +20,7 @@ Made by Drephie ([Instagram](https://instagram.com/drephie), [TikTok](https://ww
 - **Jam Machine**: a backing band (chords, drums and bass) in eight styles to play and sing over
 - **BPM & Key Finder**: the speed and the key of a song file, or of what the microphone or another tab plays
 - **Chord Finder**: the chords of a song, bar by bar, as it plays
+- **Learn a Song**: the chords of a song you like, taught on the piano step by step
 
 Coming later: Practice Player.
 
@@ -43,13 +44,13 @@ Other people's work used here, under their own licenses:
 - Jam Machine's acoustic drums: [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (six hits, trimmed, in `jam-machine/drums/`)
 - [Tone.js](https://tonejs.github.io/) 14.8.49, MIT License
 - [MediaPipe](https://ai.google.dev/edge/mediapipe) tasks-vision 0.10.3 and its hand and face models, Apache License 2.0
-- [Essentia.js](https://essentia.upf.edu/) 0.1.3 by the Music Technology Group, Universitat Pompeu Fabra, AGPL-3.0 (a copy in `shared/vendor/essentia/`, used by the BPM & Key Finder and the Chord Finder)
-- [lv-chordia](https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition) 1.1.0 by Junyan Jiang, Ke Chen, Wei Li and Gus Xia ("Large-Vocabulary Chord Transcription via Chord Structure Decomposition", ISMIR 2019), MIT License (its five models, turned into ONNX files, in `shared/vendor/lv-chordia/`, used by the Chord Finder)
-- [Beat This!](https://github.com/CPJKU/beat_this) by Francesco Foscarin, Jan Schlüter and Gerhard Widmer ("Beat this! Accurate beat tracking without DBN postprocessing", ISMIR 2024), MIT License (its small model, turned into an ONNX file, in `shared/vendor/beat-this/`, used by the Chord Finder)
+- [Essentia.js](https://essentia.upf.edu/) 0.1.3 by the Music Technology Group, Universitat Pompeu Fabra, AGPL-3.0 (a copy in `shared/vendor/essentia/`, used by the BPM & Key Finder, the Chord Finder and Learn a Song)
+- [lv-chordia](https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition) 1.1.0 by Junyan Jiang, Ke Chen, Wei Li and Gus Xia ("Large-Vocabulary Chord Transcription via Chord Structure Decomposition", ISMIR 2019), MIT License (its five models, turned into ONNX files, in `shared/vendor/lv-chordia/`, used by the Chord Finder and Learn a Song)
+- [Beat This!](https://github.com/CPJKU/beat_this) by Francesco Foscarin, Jan Schlüter and Gerhard Widmer ("Beat this! Accurate beat tracking without DBN postprocessing", ISMIR 2024), MIT License (its small model, turned into an ONNX file, in `shared/vendor/beat-this/`, used by the Chord Finder and Learn a Song)
 - [ONNX Runtime](https://onnxruntime.ai) Web 1.31.1 by Microsoft, MIT License (a copy in `shared/vendor/onnxruntime/`, runs those models and the next two)
 - [SC-Former Small](https://github.com/ZFTurbo/Music-Source-Separation-Training) by Roman Solovyev (ZFTurbo), MIT License (its vocals part, turned into an ONNX file, in `shared/vendor/sc-former/`, takes the vocals out of a song in the Vocal Splitter and the Chord Finder)
 - [Whisper](https://github.com/openai/whisper) base and small by OpenAI, MIT License (small ONNX files of it in `shared/vendor/whisper/`, hears the words of a song in the Chord Finder)
-- [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) 1.3.2 by Geraint Luff / Signalsmith Audio, MIT License (a copy in `shared/vendor/signalsmith-stretch/`, used by the Key & Speed Changer and the Chord Finder)
+- [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) 1.3.2 by Geraint Luff / Signalsmith Audio, MIT License (a copy in `shared/vendor/signalsmith-stretch/`, used by the Key & Speed Changer, the Chord Finder and Learn a Song)
 - [lamejs](https://github.com/zhuker/lamejs) 1.2.7 (`@breezystack/lamejs`), from the LAME MP3 encoder, LGPL-3.0 (a copy in `shared/vendor/lamejs/`, used by the Key & Speed Changer and the Vocal Splitter)
 - Fonts: Familjen Grotesk, Rajdhani, Sora, Roundo, Nunito, Archivo, Azeret Mono, JetBrains Mono, Literata, Epilogue, Red Hat Display and Asap, from Fontshare's open-source shelf, SIL Open Font License 1.1 (`shared/fonts/`)
 

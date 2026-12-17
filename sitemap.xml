@@ -232,6 +232,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/vocal-splitter/"/>
   </url>
   <url>
+    <loc>https://openmusictools.org/learn-a-song/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/learn-a-song/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/learn-a-song/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/learn-a-song/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/learn-a-song/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/learn-a-song/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/learn-a-song/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/learn-a-song/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/learn-a-song/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/learn-a-song/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/learn-a-song/?lang=it</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/learn-a-song/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/learn-a-song/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/learn-a-song/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/learn-a-song/"/>
+  </url>
+  <url>
     <loc>https://openmusictools.org/metronome/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/metronome/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/metronome/?lang=es"/>

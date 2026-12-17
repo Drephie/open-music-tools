@@ -23,6 +23,7 @@ import { JAM_STRINGS } from '../../jam-machine/strings.js';
 import { CHORDIGITS_STRINGS } from '../../chordigits/strings.js';
 import { INTERVLE_STRINGS } from '../../intervle/strings.js';
 import { HARMONY_STRINGS } from '../../harmony-trainer/strings.js';
+import { LEARN_STRINGS } from '../../learn-a-song/strings.js';
 import { SPLITTER_STRINGS } from '../../vocal-splitter/strings.js';
 
 const PAGES = [
@@ -39,6 +40,7 @@ const PAGES = [
   ['intervle/index.html', INTERVLE_STRINGS],
   ['harmony-trainer/index.html', HARMONY_STRINGS],
   ['vocal-splitter/index.html', SPLITTER_STRINGS],
+  ['learn-a-song/index.html', LEARN_STRINGS],
   ['privacy/index.html', LEGAL_STRINGS],
   ['terms/index.html', LEGAL_STRINGS],
 ];

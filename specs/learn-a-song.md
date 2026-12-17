@@ -1,6 +1,6 @@
 # Learn a Song: spec
 
-**Status:** approved by Drephie, 2026-12-16. Being built: the shapes and fingers (`learn-a-song/shapes.js`), the keyboard drawing (`shared/ui/keyboard.js`) and the chord listener (`shared/chord-ear.js`) are done; there is no page yet.
+**Status:** approved by Drephie, 2026-12-16. Built 2026-12-17 (`learn-a-song/`), on the home page as Beta. Still open: Drephie's test at the end of this page.
 Drephie's answers of 2026-12-16 are marked *(Drephie)*. Everything else is *(Claude's pick)*: say what to change.
 
 ## What it is for
@@ -11,12 +11,12 @@ You give it a song you like; it finds the chords and shows your hands how to pla
 
 **1. Give it a song.** One of:
 - **A song file** (MP3, WAV, or anything the browser plays). Its chords, key, beats and bars are found on the device exactly as the Chord Finder does, so both tools always say the same.
-- **A project file from the Chord Finder** (the song with its chords, words and settings, once the Chord Finder can save one). It opens at once, with your fixes and your key, and no new listening.
+- **A project file from the Chord Finder** (the song with its chords, words and settings). It opens at once, with your fixes and your key, and no new listening.
 - **A YouTube song or a wrong chord:** the page sends you to the Chord Finder: fix it there, save the project, open it here. No second chord editor.
 
 **2. Four steps**, as tabs. They are in order, but nothing is locked.
 1. **Chords:** each different chord of the song once, the most used first ("These 4 chords are 90% of the song"). See it on the keys, hear it, play it.
-2. **Changes:** going from one chord to the next and back, the most common changes first. Keys that stay are marked "stay"; the others show where they move.
+2. **Changes:** going from one chord to the next and back, the most common changes first. Keys that stay have a small = ; a dashed outline shows where the others go, and a line says it in notes ("= Do: stays, Mi → Fa"). Listen to me asks for the first chord, the second, and the first again.
 3. **Slowly:** a few bars in a loop (4 to start; 2 or 8), at 60% speed at the same pitch, with a bar of clicks first. Previous and next piece; the speed goes from 40 to 100%.
 4. **With the song:** the whole song, the chord to play now big, the next one beside it with the beats left. The same speed control, at 100% to start.
 
@@ -64,7 +64,7 @@ Guitar, ukulele and other instruments. MIDI keyboards. Listening to you while th
 
 ## Layout
 
-**Phone, upright, 375 × 667, one screen, no scrolling:** header · the four steps · the chords of this step as a row of small buttons (learned ones ticked) · the chord's name, big, and its shape · the right hand's keys (11 white keys, about 31 px each) · the left hand's keys (one octave, smaller), with the words "two octaves lower" · Hear it and Listen to me · **Got it**, full width. In steps 3 and 4 the bottom rows are the piece, the speed and **Play**. Hands, Simple chords and Play the chords too are in Options.
+**Phone, upright, 375 × 667, one screen, no scrolling:** header · the four steps · the chords of this step as a row of small buttons (learned ones ticked) · the chord's name, big, and its shape · the right hand's keys (11 white keys, about 31 px each) · the left hand's keys (one octave, smaller), with the words "2 octaves lower" · Hear it and Listen to me · **Got it**, full width. In steps 3 and 4 the bottom rows are the piece (or the place in the song), the speed and **Play**. A phone held sideways scrolls. Hands, Simple chords and Play the chords too are in Options.
 **Computer and tablet:** one long keyboard with both hands in their real places; the chords on top, the controls below.
 **Computer keys:** Space hear or play/stop, Enter Got it, ← → previous/next, 1 to 4 the steps, M Listen to me, O open a song.
 
@@ -78,10 +78,9 @@ In this browser: hands, Simple chords, Play the chords too, names, speed, volume
 
 ## Built on
 
-Only after the Chord Finder session's work is committed, and with its tests still passing:
-- **Moved from `chord-finder/` to `shared/`, unchanged:** `chords.js`, `bars.js`, `player.js`, `project.js`. The recipe that joins them (now inside `chord-finder.js`) becomes a shared module, so both tools read a song the same way. The project file (.omt) is opened with `shared/project-file.js`, already there, and `project.js`.
-- **`player.js` gains** a speed at the same pitch and a loop (Signalsmith Stretch already does both in the Key & Speed Changer).
-- **New:** the shapes and fingers (pure rules, tested); a small keyboard drawing in `shared/ui/` (the Piano's is part of its page); the chord listener, in a background audio worklet as `pitch.js` does.
+- **Moved from `chord-finder/` to `shared/`, unchanged:** `chords.js`, `bars.js`, `project.js`. The recipe that joins them is `shared/song-reader.js`, so both tools read a song the same way. The project file (.omt) is opened with `shared/project-file.js`, already there, and `project.js`.
+- **Its own player** (`practice-player.js`): the song at any speed at the same pitch, in a loop, with the clicks before it (Signalsmith Stretch, as in the Key & Speed Changer). The Chord Finder's `player.js` stays where it is: it mixes voice and instrumental, which this tool doesn't have.
+- **New:** the shapes and fingers (`shapes.js`) and what there is to learn in a song (`lesson.js`), pure rules, tested; a small keyboard drawing, `shared/ui/keyboard.js` (the Piano's is part of its page); the chord listener, `shared/chord-ear.js`, on `pitch.js`'s microphone.
 - As they are: `chord-model.js`, `analysis.js`, `theory.js` (`closeVoicings`, `spellOnLetter`), `sound.js`, `offline.js`, `ui/`.
 
 ## Privacy and credits

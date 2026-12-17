@@ -183,6 +183,23 @@ export const SEO = {
       "about": "Cambia la tonalità e la velocità di una canzone sul tuo dispositivo: apri un MP3 o WAV, alzala o abbassala di semitoni, rendila più lenta o più veloce senza cambiare l'intonazione, ascoltala e scaricala nello stesso tipo di file."
     }
   },
+  "learn-a-song": {
+    "en": {
+      "title": "Learn a Song on the Piano – Chords Step by Step | Open Music Tools",
+      "desc": "Give it a song you like: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.",
+      "about": "Learn to play a song you like on the piano: choose an MP3 or another song file, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right."
+    },
+    "es": {
+      "title": "Aprende una canción al piano – Los acordes paso a paso | Open Music Tools",
+      "desc": "Dale una canción que te guste: encuentra los acordes y enseña a tus manos a tocarlos en un piano, despacio y luego con la canción. Gratis, para principiantes. No se sube nada.",
+      "about": "Aprende a tocar al piano una canción que te gusta: elige un MP3 u otro archivo, mira con qué teclas y dedos se toca cada acorde, practica los cambios, toca unos compases despacio en bucle y luego toca con toda la canción."
+    },
+    "it": {
+      "title": "Impara una canzone al pianoforte – Gli accordi un passo alla volta | Open Music Tools",
+      "desc": "Dai una canzone che ti piace: trova gli accordi e mostra alle tue mani come suonarli sul pianoforte, lentamente e poi con la canzone. Gratis, per principianti. Niente viene caricato.",
+      "about": "Impara a suonare al pianoforte una canzone che ti piace: scegli un MP3 o un altro file, guarda con quali tasti e dita si suona ogni accordo, esercitati sui cambi, suona qualche battuta lentamente in loop e poi suona con tutta la canzone."
+    }
+  },
   "vocal-splitter": {
     "en": {
       "title": "Vocal Splitter – Free Vocal Remover, Get the Instrumental and the Voice | Open Music Tools",
