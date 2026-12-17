@@ -16,7 +16,7 @@
  * settings are. A project file (shared/project.js, shared/project-file.js) has them all.
  */
 import { projectBlob, isProject, readProject } from '../shared/project-file.js';
-import { decodeFile, listen, canListenToTab } from '../shared/analysis.js';
+import { decodeFile, listen, canListenToTab, canListenSilently } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { readSongSound } from '../shared/song-reader.js';
 import { canSplit, splitSong, splitIsHere, splitFiles } from '../shared/stems.js';
@@ -30,6 +30,7 @@ import { linesText, matchText, fitWords, knownShare, allTimes, setWord, syllable
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from './syllables.js';
 import { createSnake } from './snake.js';
+import { followVideo } from './video-song.js';
 import { midiToFreq } from '../shared/theory.js';
 import { startAudio, createRack } from '../shared/sound.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
@@ -53,6 +54,7 @@ function readSettings() {
   const s = loadSettings(SETTINGS_KEY);
   return {
     sounds: typeof s.sounds === 'boolean' ? s.sounds : false,
+    ytSilent: typeof s.ytSilent === 'boolean' ? s.ytSilent : false,
     chordSnakeBest: Number.isInteger(s.chordSnakeBest) && s.chordSnakeBest > 0 ? s.chordSnakeBest : 0,
     gameSound: typeof s.gameSound === 'boolean' ? s.gameSound : true,
     mixOpen: typeof s.mixOpen === 'boolean' ? s.mixOpen : true, // the key and the volumes are shown in the player
@@ -335,7 +337,9 @@ function saveProject() {
 }
 
 // A YouTube video is heard from this same tab (the video plays in the page).
-async function listenToVideo(total) {
+// The video starts when the tab is really being heard, and only the song is
+// recorded: ads, loading and pauses are left out (./video-song.js). from: s.
+async function listenToVideo(total, from) {
   const my = ++job;
   busy = true;
   $('start-error').hidden = true;
@@ -343,9 +347,15 @@ async function listenToVideo(total) {
   setBusy('listening', { progress: 0, tip: t('ytBusyTip'), live: true });
   const heardText = (s) => (total > 60 ? tf('listeningLong', { now: formatTime(s), total: formatTime(total) }) : tf('listeningFor', { s: Math.floor(s), total }));
   $('busy-title').textContent = heardText(0);
+  let tip = '';
+  const waits = (on) => { $('busy-title').textContent = on ? t('ytWaiting') : heardText(0); $('busy-tip').textContent = on ? t('ytAdTip') : tip; };
   listener = listen('tab', {
     seconds: total,
     currentTab: true,
+    silent: settings.ytSilent && canListenSilently(),
+    hold: true,
+    onStart: ({ silent }) => { if (my !== job) return; tip = t(silent ? 'ytSilentTip' : 'ytBusyTip'); $('busy-tip').textContent = tip; followSong(from, waits); },
+    onStop: () => ytCommand('pauseVideo'),
     onLevel: (v) => { $('level-bar').style.width = `${Math.round(v * 100)}%`; },
     onTime: (s) => {
       if (my !== job) return;
@@ -1758,19 +1768,43 @@ $('yt-form').addEventListener('submit', (e) => {
 });
 // The whole song: from the start, until the video ends (or 10 minutes).
 $('yt-find').addEventListener('click', () => {
-  ytEnded = false;
-  ytCommand('seekTo', [0, true]); ytCommand('playVideo');
-  listenToVideo(Math.min(WHOLE_SONG_MAX, ytDuration > 0 ? Math.ceil(ytDuration) + 2 : WHOLE_SONG_MAX));
+  listenToVideo(Math.min(WHOLE_SONG_MAX, ytDuration > 0 ? Math.ceil(ytDuration) + 2 : WHOLE_SONG_MAX), 0);
 });
 // Or 30 seconds from where the video is.
-$('yt-short').addEventListener('click', () => { ytCommand('playVideo'); listenToVideo(LISTEN_SECONDS); });
+$('yt-short').addEventListener('click', () => listenToVideo(LISTEN_SECONDS, ytDuration && ytAt > ytDuration - 3 ? 0 : ytAt));
+let following = null; // { tell(info) } while a video is being heard
+function followSong(from, waits) {
+  const mine = listener, video = followVideo({ id: ytId, duration: ytDuration, from });
+  const back = () => { ytCommand('pauseVideo'); ytCommand('seekTo', [video.at, true]); };
+  // It never said a word: no way to know what plays, so all of it is recorded.
+  if (!ytDuration) { mine.begin(); ytCommand('seekTo', [from, true]); ytCommand('playVideo'); return; }
+  let waiting = false, quiet = performance.now();
+  const wait = (on) => { if (on !== waiting) { waiting = on; waits(on); } };
+  const tell = (info) => {
+    const now = performance.now(), todo = video.feed(info, now);
+    if (todo === 'start' || todo === 'again') { back(); setTimeout(() => { if (listener !== mine) return; if (todo === 'start') mine.begin(); else mine.resume(); ytCommand('playVideo'); }, 350); }
+    if (todo === 'pause') mine.pause();
+    if (todo === 'resume') mine.resume();
+    if (todo === 'end') mine.stop();
+    if (video.phase === 'on') quiet = now;
+    wait(now - quiet > 1500);
+  };
+  const timer = setInterval(() => { if (listener !== mine) { clearInterval(timer); if (following === me) following = null; } else tell({}); }, 250), me = { tell };
+  following = me;
+  ytCommand('seekTo', [from, true]); ytCommand('playVideo');
+}
+// Heard by the tool, not by you: the browser keeps this tab out of the speakers.
+$('yt-silent-row').hidden = !canListenSilently();
+const showYtSilent = () => $('yt-silent').setAttribute('aria-checked', String(settings.ytSilent));
+$('yt-silent').addEventListener('click', () => { settings.ytSilent = !settings.ytSilent; showYtSilent(); save(); });
+showYtSilent();
 // How long it will take, as soon as the player says how long the video is.
 function showYtHow() {
   $('yt-whole-hint').textContent = ytDuration > 0 && ytDuration <= WHOLE_SONG_MAX ? tf('ytHowLong', { time: formatTime(ytDuration) }) : t('ytHow');
 }
-let ytDuration = 0, ytEnded = false, ytTitle = '';
+let ytDuration = 0, ytAt = 0, ytTitle = '';
 $('yt-frame').addEventListener('load', () => {
-  ytDuration = 0; ytTitle = ''; showYtHow();
+  ytDuration = ytAt = 0; ytTitle = ''; showYtHow();
   const f = $('yt-frame');
   if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), 'https://www.youtube-nocookie.com');
 });
@@ -1779,10 +1813,12 @@ window.addEventListener('message', (e) => {
   let data; try { data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const info = data && data.info;
   if (!info || typeof info !== 'object') return;
-  if (typeof info.duration === 'number' && info.duration > 0 && info.duration !== ytDuration) { ytDuration = info.duration; showYtHow(); }
-  if (info.videoData && typeof info.videoData.title === 'string') ytTitle = info.videoData.title.slice(0, 120);
-  if (info.playerState === 0 && !ytEnded) { ytEnded = true; if (listener) listener.stop(); }
-  if (info.playerState === 1) ytEnded = false;
+  // An ad may tell its own name and length while it plays.
+  const mine = !info.videoData || !info.videoData.video_id || info.videoData.video_id === ytId;
+  if (following) { following.tell(info); return; }
+  if (mine && typeof info.duration === 'number' && info.duration > 0 && (!ytDuration || Math.abs(info.duration - ytDuration) < 2) && info.duration !== ytDuration) { ytDuration = info.duration; showYtHow(); }
+  if (mine && typeof info.currentTime === 'number') ytAt = info.currentTime;
+  if (mine && info.videoData && typeof info.videoData.title === 'string') ytTitle = info.videoData.title.slice(0, 120);
 });
 $('yt-close').addEventListener('click', () => {
   ytId = ''; $('yt-frame').src = 'about:blank'; $('yt-view').hidden = true; $('yt-input').value = '';

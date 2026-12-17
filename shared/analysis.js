@@ -25,16 +25,23 @@
  *     automatic volume off) or 'tab' (getDisplayMedia: the person picks a tab
  *     and ticks "Share tab audio"). Records until seconds or stop().
  *     currentTab: true offers this same tab first (a video embedded in the page).
+ *     silent: true keeps a shared tab out of the speakers while it is heard, where
+ *       canListenSilently(). onStart({ silent }): it can hear now (silent: the browser
+ *       really does that); onStop(): just before the tab is let go and can be
+ *       heard again, the moment to pause what plays in it.
  *       listener.done: Promise<AudioBuffer>, rejects with Error(reason):
  *         'unsupported' (no way to listen in this browser), 'denied'
  *         (permission refused or picking cancelled), 'no-mic' (no microphone
  *         found), 'busy' (another app is using the microphone), 'no-audio' (a tab shared
  *         without its sound), 'too-short' (stopped before 3 s)
  *       listener.stop()  stop now and keep what was heard
+ *       hold: true waits for listener.begin() to start recording; listener.pause()
+ *       and resume() leave a part out. Only what is recorded counts as seconds.
  *       listener.cancel()  stop and keep nothing (done rejects 'cancelled')
  *     Every track (microphone, the shared tab) is stopped when it ends.
  *   canListenToTab()  true where tab sharing with sound is offered (Chrome and
  *     Edge on computers): getDisplayMedia exists and the screen isn't a touch one
+ *   canListenSilently()  true where a shared tab can be kept out of the speakers
  */
 import { SAMPLE_RATE, MIN_SECONDS, soundLevel, isSilent, parseKey, halfDouble, tempoRange, readBeat, readKey, keyChanges, keyAgreement, openingKey, sameKey, relativeOf, relativeShare } from './analysis-rules.js';
 import { mediaErrorReason } from './media-errors.js';
@@ -103,10 +110,15 @@ export async function analyse(samples, { onProgress, chords = false } = {}) {
 export const canListenToTab = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
   && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
-export function listen(source, { seconds = 30, onLevel, onTime, currentTab = false } = {}) {
-  let stream = null, recorder = null, timer = null, ctx = null, cancelled = false, started = 0;
+export const canListenSilently = () => canListenToTab() && !!(navigator.mediaDevices.getSupportedConstraints && navigator.mediaDevices.getSupportedConstraints().suppressLocalAudioPlayback);
+
+export function listen(source, { seconds = 30, onLevel, onTime, onStart, onStop, currentTab = false, silent = false, hold = false } = {}) {
+  let stream = null, recorder = null, timer = null, ctx = null, cancelled = false, before = 0, since = 0, giveUp = null;
   const chunks = [];
   let recording = null;
+  const time = () => (before + (since ? performance.now() - since : 0)) / 1000;
+  const begin = () => { if (recorder && recorder.state === 'inactive' && !since) { recorder.start(1000); since = performance.now(); } };
+  const end = () => { if (recorder && recorder.state !== 'inactive') recorder.stop(); else if (giveUp) giveUp(); };
   const stopTracks = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); if (ctx) ctx.close().catch(() => {}); clearInterval(timer); };
   const done = (async () => {
     const md = navigator.mediaDevices;
@@ -114,7 +126,7 @@ export function listen(source, { seconds = 30, onLevel, onTime, currentTab = fal
     try {
       stream = source === 'mic'
         ? await md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-        : await md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: currentTab, selfBrowserSurface: currentTab ? 'include' : 'exclude', systemAudio: 'include' });
+        : await md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...(silent ? { suppressLocalAudioPlayback: true } : {}) }, preferCurrentTab: currentTab, selfBrowserSurface: currentTab ? 'include' : 'exclude', systemAudio: 'include' });
     } catch (e) {
       // The right fix for each: a missing or busy microphone is not a blocked one (shared/media-errors.js).
       const reason = mediaErrorReason(e);
@@ -132,21 +144,22 @@ export function listen(source, { seconds = 30, onLevel, onTime, currentTab = fal
     const buf = new Float32Array(analyser.fftSize);
     recorder = new MediaRecorder(new MediaStream(audio));
     recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-    const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+    const stopped = new Promise((resolve) => { recorder.onstop = giveUp = resolve; });
     // A tab whose sharing is ended from the browser's own bar stops the recording.
-    audio[0].addEventListener('ended', () => { if (recorder.state === 'recording') recorder.stop(); });
-    recorder.start(1000);
-    started = performance.now();
+    audio[0].addEventListener('ended', end);
+    if (!hold) begin();
+    if (onStart) onStart({ silent: !!(audio[0].getSettings && audio[0].getSettings().suppressLocalAudioPlayback) });
     timer = setInterval(() => {
-      const t = (performance.now() - started) / 1000;
+      const t = time();
       analyser.getFloatTimeDomainData(buf);
       let peak = 0; for (const x of buf) peak = Math.max(peak, Math.abs(x));
       if (onLevel) onLevel(Math.min(1, peak * 1.5));
-      if (onTime) onTime(Math.min(seconds, t));
-      if (t >= seconds && recorder.state === 'recording') recorder.stop();
+      if (onTime && since) onTime(Math.min(seconds, t));
+      if (t >= seconds) end();
     }, 100);
     await stopped;
-    const heard = (performance.now() - started) / 1000;
+    const heard = time();
+    if (onStop) { onStop(); await new Promise((resolve) => { setTimeout(resolve, 250); }); }
     stopTracks();
     if (cancelled) throw new Error('cancelled');
     if (heard < 3) throw new Error('too-short');
@@ -157,7 +170,9 @@ export function listen(source, { seconds = 30, onLevel, onTime, currentTab = fal
   return {
     done,
     get recording() { return recording; },
-    stop() { if (recorder && recorder.state === 'recording') recorder.stop(); },
-    cancel() { cancelled = true; if (recorder && recorder.state === 'recording') recorder.stop(); else stopTracks(); },
+    begin, stop: end,
+    pause() { if (recorder && recorder.state === 'recording') { recorder.pause(); before += performance.now() - since; since = 0; } },
+    resume() { if (recorder && recorder.state === 'paused') { recorder.resume(); since = performance.now(); } },
+    cancel() { cancelled = true; if (giveUp) end(); else stopTracks(); },
   };
 }

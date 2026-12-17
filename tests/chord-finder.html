@@ -28,6 +28,7 @@
   import * as R from '../shared/chords.js';
   import * as B from '../shared/bars.js';
   import * as S from '../chord-finder/snake.js';
+  import * as V from '../chord-finder/video-song.js';
   import * as W from '../chord-finder/words.js';
   import * as P from '../chord-finder/pdf.js';
   import * as syllables from '../chord-finder/syllables.js';
@@ -48,7 +49,7 @@
     rows.appendChild(tr);
     if (row.failed) failed++;
   };
-  checkRules(R, N, B, S, W, P, syllables, T, J).forEach(show);
+  checkRules(R, N, B, S, W, P, syllables, T, J, V).forEach(show);
 
   const SR = 44100;
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

@@ -71,7 +71,7 @@ export function makeHeard(chords, { hop = 512 / 22050, split = [] } = {}) {
   return { hop, frames, probs };
 }
 
-export function checkRules(R, N, B, S, W, P, Y, T, J) {
+export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
   const rows = [];
   const section = (name, fn) => {
     const row = { section: name, checked: 0, failed: 0, examples: [] };
@@ -331,6 +331,36 @@ export function checkRules(R, N, B, S, W, P, Y, T, J) {
     const by = S.newGame({ cols: 19, rows: 11, random: () => (seed = seed * 16807 % 2147483647) / 2147483647 });
     for (let k = 0; k < 400 && !by.over; k++) { const dir = S.wander(by); if (dir !== by.dir) by.turns = [dir]; S.step(by); most = by.score; }
     check(most >= 12, `playing by itself it eats ${most}`);
+  });
+  if (V) section('Videos: only the song is recorded', (check) => {
+    // A player told step by step: [ms, info]. Gives what to do and when.
+    const run = (list, options = {}) => { const v = V.followVideo({ id: 'song', duration: 200, from: 0, ...options }), out = []; let now = 0; for (const [t, info] of list) { while (now + 250 < t) { now += 250; const a = v.feed({}, now); if (a) out.push(`${now} ${a}`); } now = t; const a = v.feed(info, now); if (a) out.push(`${now} ${a} ${v.at.toFixed(1)}`); } return out; };
+    const clock = (from, to, at, more = {}) => { const list = []; for (let t = from; t < to; t += 270) list.push([t, { currentTime: at + (t - from) / 1000, ...more }]); return list; };
+    const on = (t, at) => [[t, { playerState: 3, currentTime: at, duration: 200, videoData: { video_id: 'song' } }], [t + 300, { playerState: 1, currentTime: at, duration: 199.6, videoData: { video_id: 'song' } }]];
+    const back = (t, at) => [[t, { playerState: 2, currentTime: at }], [t + 100, { playerState: 3, currentTime: at }], [t + 200, { playerState: 1, currentTime: at }]];
+    const said = (out) => out.map((x) => x.split(' ')[1]).join();
+    const plain = run([...on(100, 0), ...clock(450, 1200, 0.05), ...back(1250, 0), ...clock(1500, 20000, 0.05)]);
+    check(said(plain) === 'start', `no ads: it starts once (${plain})`);
+    const start = [...back(0, 0), ...clock(250, 8000, 0.05)].map(([t, i]) => [t, i]);
+    // The three ways an ad can show: not playing, a clock that stands still, its own length and name.
+    const ads = {
+      'not playing': [[100, { playerState: -1, currentTime: 0, duration: 200 }]],
+      'standing clock': [[100, { playerState: 1, currentTime: 0, duration: 200 }], ...clock(370, 15000, 0).map(([t]) => [t, { currentTime: 0 }])],
+      'its own length': [[100, { playerState: 1, currentTime: 0, duration: 15 }], ...clock(370, 15000, 0.1)],
+      'its own name': [[100, { playerState: 1, currentTime: 0, duration: 200, videoData: { video_id: 'advert' } }], ...clock(370, 15000, 0.1)],
+    };
+    for (const [name, ad] of Object.entries(ads)) {
+      const first = run([...ad, ...on(15100, 0), ...clock(15450, 16200, 0.05), ...start.map(([t, i]) => [t + 16250, i])]);
+      check(said(first) === 'start' && parseInt(first[0]) > 15400, `an ad first, ${name}: ${first}`);
+      // In the middle, at 100 s.
+      const song = [...on(100, 0), ...clock(450, 1100, 0.05), ...back(1150, 0), ...clock(1400, 5000, 0.05), [5100, { currentTime: 3.8 }]];
+      const mid = run([...song, ...ad.map(([t, i]) => [t + 5100, i.currentTime === 0 && name !== 'its own length' && name !== 'its own name' ? { ...i, currentTime: 3.8 } : i]), ...on(20200, 3.8), ...clock(20550, 21300, 3.85), ...back(21350, 3.8), ...clock(21600, 26000, 3.85)]);
+      check(said(mid) === 'start,pause,again' && Math.abs(parseFloat(mid[2].split(' ')[2]) - 3.8) < 0.3 && parseInt(mid[1]) < 6700, `an ad in the middle, ${name}: ${mid}`);
+    }
+    const slow = run([...on(100, 0), ...clock(450, 1100, 0.05), ...back(1150, 0), ...clock(1400, 5000, 0.05), [5100, { playerState: 3 }], [8000, { playerState: 1, currentTime: 3.7 }], ...clock(8100, 12000, 3.8)]);
+    check(slow.map((x) => x.split(' ').slice(0, 2).join(' ')).slice(1).join() === '5100 pause,8000 resume', `loading is left out: ${slow}`);
+    const end = run([...on(100, 190), ...clock(450, 1100, 190.05), ...back(1150, 190), ...clock(1400, 12000, 190.05), [12100, { playerState: 0 }]], { from: 190 });
+    check(said(end).startsWith('start,end'), `it ends with the song: ${end}`);
   });
   if (T) section('The beat model: the sound and its answers', (check) => {
     const x = new Float32Array(22050 * 3);
