@@ -103,3 +103,58 @@ export function checkShapes(shapes, chordTypes) {
   });
   return rows;
 }
+
+// What there is to learn in a song: learn-a-song/lesson.js.
+export function checkLesson(lesson, shapes, layOut) {
+  const rows = [];
+  const section = (name, run) => {
+    const row = { section: name, checked: 0, failed: 0, examples: [] };
+    run((got, want, text) => { row.checked++; if (JSON.stringify(got) !== JSON.stringify(want)) { row.failed++; row.examples.push(`${text}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); } });
+    rows.push(row);
+  };
+  const { playedChords, chordCards, mainChords, changeCards, stepsBetween, songPieces, beatsLeft } = lesson;
+  const at = (chord, start, end) => ({ ...chord, start, end }), none = { root: null, type: 'maj', bass: null };
+  const plan = (played, opts = {}) => shapes.planShapes(played, { hands: 'both', ...opts });
+  // C F C F C G7, a silence, C, C/E
+  const song = [at(C(0), 0, 2), at(C(5), 2, 4), at(C(0), 4, 6), at(C(5), 6, 8), at(C(0), 8, 10), at(C(7, '7'), 10, 11), at(none, 11, 12), at(C(0), 12, 14), at(C(0, 'maj', 4), 14, 15)];
+  section('the chords as they are played', (same) => {
+    const brief = (l) => l.map((c) => [c.root, c.type, c.bass, c.start, c.end]);
+    same(brief(playedChords(song)), brief(song), 'as in the song');
+    same(brief(playedChords(song, { simple: true }).slice(-2)), [[null, 'maj', null, 11, 12], [0, 'maj', null, 12, 15]], 'simple: C and C/E are one');
+    same(brief(playedChords(song, { shift: 2 }))[8], [2, 'maj', 6, 14, 15], 'two half steps up: D/F#');
+    same(song[8].root, 0, 'the song itself stays');
+  });
+  section('the chords to learn, the longest heard first', (same) => {
+    const cards = chordCards(song, plan(song));
+    same(cards.map((c) => [c.chord.root, c.chord.type, c.chord.bass, c.seconds]), [[0, 'maj', null, 8], [5, 'maj', null, 4], [7, '7', null, 1], [0, 'maj', 4, 1]], 'cards');
+    same(mainChords(cards), { n: 2, percent: 86 }, '80% of the song');
+    same(mainChords(cards.slice(0, 1)), { n: 1, percent: 100 }, 'one chord');
+    same(mainChords([]), { n: 0, percent: 0 }, 'no chords');
+    same(chordCards([song[6]], plan([song[6]])), [], 'a silence is no chord');
+  });
+  section('the changes to learn, the most common first', (same) => {
+    const cards = changeCards(song, plan(song));
+    same(cards.map((c) => [c.from.chord.root, c.to.chord.root, c.times]), [[0, 5, 4], [0, 7, 1], [0, 0, 1]], 'both ways are one, and no change over a silence');
+    same(changeCards([song[0]], plan([song[0]])), [], 'one chord has no change');
+  });
+  section('what the fingers do in a change', (same) => {
+    const hand = (right, left = null) => ({ right, left });
+    same(stepsBetween(hand([60, 64, 67], 36), hand([60, 65, 69], 41)), { stays: [60], moves: [[36, 41], [64, 65], [67, 69]] }, 'C to F');
+    same(stepsBetween(hand([60, 64, 67]), hand([59, 62, 65, 67])), { stays: [67], moves: [[60, 59], [64, 65], [null, 62]] }, 'a fourth finger comes in');
+    same(stepsBetween(hand([59, 62, 65, 67]), hand([60, 64, 67])), { stays: [67], moves: [[59, 60], [65, 64], [62, null]] }, 'and goes');
+    same(stepsBetween(hand([60, 64, 67]), hand([60, 64, 67])), { stays: [60, 64, 67], moves: [] }, 'the same chord');
+  });
+  section('pieces and beats', (same) => {
+    const beats = Array.from({ length: 41 }, (_, i) => i * 0.5);
+    const chart = { per: 4, beats, bars: Array.from({ length: 10 }, (_, i) => ({ first: i * 4, count: 4, segs: [] })) };
+    same(songPieces(chart, 4), [{ first: 0, count: 16, start: 0, end: 8 }, { first: 16, count: 16, start: 8, end: 16 }, { first: 32, count: 8, start: 16, end: 20 }], '10 bars in fours');
+    const early = { ...chart, bars: [{ first: 0, count: 1, segs: [] }, ...Array.from({ length: 4 }, (_, i) => ({ first: 1 + i * 4, count: 4, segs: [] }))] };
+    same(songPieces(early, 2).map((p) => [p.first, p.count]), [[0, 9], [9, 8]], 'a short first bar goes with the first piece');
+    same([0, 0.4, 0.6, 1.9].map((t) => beatsLeft(chart, t, 2)), [4, 4, 3, 1], 'beats left until 2 s');
+    same(beatsLeft(chart, 0, 1.97), 4, 'a chord a hair before its beat');
+    same(beatsLeft(chart, 1.99, 2), 1, 'never 0');
+    const real = layOut({ chords: song, beats: Array.from({ length: 31 }, (_, i) => i * 0.5), seconds: 15, per: 4, speed: 1, anchors: [] });
+    for (const n of [2, 4, 8]) { const p = songPieces(real, n); same(p.slice(1).every((x, i) => x.start === p[i].end) && p[0].start === real.beats[0], true, `no gaps between pieces of ${n}`); same(p.reduce((s, x) => s + x.count, 0), real.bars.reduce((s, b) => s + b.count, 0), `every beat is in a piece of ${n}`); }
+  });
+  return rows;
+}

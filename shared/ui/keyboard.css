@@ -23,12 +23,18 @@
 .kb-finger { display: none; width: 22px; height: 22px; place-items: center; font: 700 14px/1 var(--font-num, var(--font-main)); background: var(--ink); color: var(--fill); }
 .kb-key.right .kb-finger { display: grid; border-radius: 50%; }
 .kb-key.left .kb-finger { display: grid; border-radius: 4px; }
+/* On short keys the number may stand over the edge of a black key, never under it. */
+.kb-key.white .kb-finger { position: relative; z-index: 3; }
 .kb-finger:empty { display: none !important; }
 .kb-key.black .kb-finger { width: 18px; height: 18px; font-size: 12px; }
 .kb-name { white-space: nowrap; }
 .kb-name .acc { width: 0.4em; height: 0.64em; vertical-align: 0.3em; margin-left: 0.05em; }
 /* On a phone a black key is too narrow for a name, unless it is one to play. */
 @container (max-width: 480px) { .kb-key.black:not(.right, .left) .kb-name { display: none; } }
+/* Changes: a finger that stays (=), and where the others come from. */
+.kb-key.stays::before { content: '='; font: 700 15px/1 var(--font-main); }
+.kb-key.black.stays::before { font-size: 12px; margin-bottom: -2px; }
+.kb-key.from::before { content: ''; position: absolute; inset: auto 3px 3px; height: 34%; border: 2px dashed currentColor; border-radius: 4px; opacity: 0.75; }
 /* Heard by the microphone: a thick frame. Missing: a dashed one. */
 .kb-key.heard { box-shadow: inset 0 0 0 3px var(--ink); }
 .kb-key.missing { outline: 3px dashed var(--ink); outline-offset: -5px; }

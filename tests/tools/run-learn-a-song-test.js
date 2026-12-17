@@ -8,14 +8,16 @@
  */
 import * as shapes from '../../learn-a-song/shapes.js';
 import { CHORD_TYPES } from '../../shared/chords.js';
-import { checkShapes } from '../learn-a-song-cases.js';
+import { layOut } from '../../shared/bars.js';
+import * as lesson from '../../learn-a-song/lesson.js';
+import { checkShapes, checkLesson } from '../learn-a-song-cases.js';
 import * as rules from '../../shared/chord-ear-rules.js';
 import { checkEar, checkQuiet, madeUpPiano, ROOMS } from '../chord-ear-trial.js';
 
 let failed = 0;
 const rate = 44100;
 const ear = () => [...checkQuiet(rules, rate), ...checkEar({ rules, piano: madeUpPiano(rate), rate, shapes, chordTypes: CHORD_TYPES, count: 10, rooms: { room: ROOMS.room } })];
-for (const row of [...checkShapes(shapes, CHORD_TYPES), ...ear()]) {
+for (const row of [...checkShapes(shapes, CHORD_TYPES), ...checkLesson(lesson, shapes, layOut), ...ear()]) {
   print(`${row.failed ? 'FAIL' : 'pass'}  ${row.section}: ${row.checked} checked, ${row.failed} failed`);
   row.examples.forEach((e) => print('      ' + e));
   if (row.failed) failed++;

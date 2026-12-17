@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Learn a Song on the Piano – Chords Step by Step | Open Music Tools</title>
+  <meta name="description" content="Give it a song you like: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/learn-a-song/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/learn-a-song/?lang=es">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/learn-a-song/?lang=it">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/learn-a-song/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Learn a Song on the Piano – Chords Step by Step | Open Music Tools">
+  <meta property="og:description" content="Give it a song you like: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.">
+  <meta property="og:url" content="https://openmusictools.org/learn-a-song/">
+  <meta property="og:image" content="https://openmusictools.org/learn-a-song/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Learn a Song", "url": "https://openmusictools.org/learn-a-song/", "description": "Learn to play a song you like on the piano: choose an MP3 or another song file, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right.", "image": "https://openmusictools.org/learn-a-song/share.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../shared/ui/themes.css">
+  <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/page.css">
+  <link rel="stylesheet" href="../shared/ui/keyboard.css">
+  <link rel="stylesheet" href="learn-a-song.css">
+</head>
+<body data-theme="liquid">
+<script src="../shared/ui/look-early.js"></script>
+<script src="../shared/ui/bug-report.js"></script>
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: all the tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+      </a>
+      <h1 class="tool-title" data-i18n="title">Learn a Song</h1>
+      <p id="seo-about" class="visually-hidden">Learn to play a song you like on the piano: choose an MP3 or another song file, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right.</p>
+      <div class="header-actions">
+        <button id="about-btn" class="icon-btn" data-i18n-aria="about" aria-label="About">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. Give it a song -->
+    <main id="start-view" class="las narrow">
+      <section id="drop-zone" class="panel pick">
+        <svg class="pick-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M8.8 12.5V19M15.2 12.5V19"/><path d="M6.8 5h4v7.5h-4zM13.2 5h4v7.5h-4z" fill="currentColor"/></svg>
+        <p id="choose-hint" class="pick-lead" data-i18n="chooseHint">It finds the chords and shows your hands how to play them on a piano.</p>
+        <button id="choose-btn" class="btn btn-primary pick-main" aria-describedby="choose-hint" data-i18n="chooseSong">Choose a song</button>
+        <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm,.mp4,.mov,.omt" hidden>
+        <button id="open-project" class="btn small-btn" data-i18n="openProject">Open a saved project</button>
+        <input id="project-input" type="file" hidden>
+        <p id="start-error" class="start-error" role="alert" hidden></p>
+        <p class="pick-privacy" data-i18n="privacyLine">Nothing is uploaded: the song stays on your device.</p>
+        <p class="pick-tip" data-i18n="fromFinder"></p>
+        <p class="pick-tip" data-i18n="downloadNote"></p>
+        <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
+      </section>
+    </main>
+
+    <!-- 2. Finding the chords -->
+    <main id="busy-view" class="las narrow" hidden>
+      <section class="panel busy" aria-live="polite">
+        <p id="busy-title" class="busy-title"></p>
+        <div class="progress" aria-hidden="true"><div id="busy-bar" class="progress-bar"></div></div>
+        <p id="busy-tip" class="pick-tip"></p>
+        <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
+      </section>
+    </main>
+
+    <!-- 3. The lesson -->
+    <main id="lesson-view" class="las" hidden>
+      <div class="song-bar">
+        <p id="song-name" class="song-name"></p>
+        <button id="options-btn" class="btn small-btn" data-i18n="options">Options</button>
+        <button id="again-btn" class="btn small-btn" data-i18n="anotherSong">Another song</button>
+      </div>
+      <nav id="steps" class="steps" data-i18n-aria="stepsAria" aria-label="Steps">
+        <button class="step" data-step="1"><span class="step-n" aria-hidden="true">1</span><span data-i18n="stepChords">Chords</span></button>
+        <button class="step" data-step="2"><span class="step-n" aria-hidden="true">2</span><span data-i18n="stepChanges">Changes</span></button>
+        <button class="step" data-step="3"><span class="step-n" aria-hidden="true">3</span><span data-i18n="stepSlow">Slowly</span></button>
+        <button class="step" data-step="4"><span class="step-n" aria-hidden="true">4</span><span data-i18n="stepSong">With the song</span></button>
+      </nav>
+      <section class="panel lesson">
+        <p id="simple-note" class="note" data-i18n="simpleReading" hidden></p>
+        <div id="cards" class="cards" role="group"></div>
+        <div class="now">
+          <div id="now-names" class="now-names"></div>
+          <div id="shape-box" class="shape-box control-group">
+            <label for="shape-select" class="visually-hidden" data-i18n="shape">Shape</label>
+            <div class="custom-select"><select id="shape-select"></select></div>
+          </div>
+          <p id="next-box" class="next-box" hidden></p>
+        </div>
+        <p id="say" class="say" role="status"></p>
+        <div id="also" class="also"></div>
+        <div class="hands">
+          <p id="main-label" class="hand-label"><span class="hand-mark right" aria-hidden="true"></span><span id="main-label-text"></span></p>
+          <div id="kb-main"></div>
+          <div id="left-block" class="left-block">
+            <p class="hand-label"><span class="hand-mark left" aria-hidden="true"></span><span data-i18n="leftHand">Left hand, 2 octaves lower</span></p>
+            <div id="kb-left"></div>
+          </div>
+          <p class="hands-hint"><span id="middle-hint"></span> <span data-i18n="fingersHint">The fingers are a suggestion.</span></p>
+        </div>
+        <div id="learn-row" class="learn-row">
+          <button id="hear-btn" class="btn" data-i18n="hear">Hear it</button>
+          <button id="listen-btn" class="btn listen-btn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span id="listen-label" data-i18n="listen">Listen to me</span></button>
+          <button id="got-btn" class="btn btn-primary" data-i18n="gotIt">Got it</button>
+        </div>
+        <div id="play-box" class="play-box" hidden>
+          <div id="piece-row" class="piece-row">
+            <button id="prev-piece" class="icon-btn" data-i18n-aria="prevPiece" aria-label="Previous piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+            <p class="piece-name"><strong id="piece-bars"></strong> <span id="piece-of"></span></p>
+            <button id="next-piece" class="icon-btn" data-i18n-aria="nextPiece" aria-label="Next piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+          </div>
+          <div id="pos-row" class="slide-row">
+            <input id="pos-slider" class="range" type="range" min="0" max="1" step="0.1" value="0" data-i18n-aria="positionAria" aria-label="Position in the song">
+            <output id="pos-out" class="slide-out"></output>
+          </div>
+          <div class="slide-row">
+            <label for="speed-slider" data-i18n="speed">Speed</label>
+            <input id="speed-slider" class="range" type="range" min="40" max="100" step="5" value="60">
+            <output id="speed-out" class="slide-out" for="speed-slider"></output>
+          </div>
+          <button id="play-btn" class="btn btn-primary play-btn" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+            <span id="play-label" data-i18n="play">Play</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Terms</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Designed by</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <div id="options-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="options-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="options-title" data-i18n="options">Options</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <div class="option">
+      <span id="hands-label" class="setting-label" data-i18n="hands">Hands</span>
+      <div id="hands-seg" class="seg" role="group" aria-labelledby="hands-label">
+        <button data-v="both" data-i18n="handsBoth">Both hands</button><button data-v="right" data-i18n="handsRight">Right hand only</button>
+      </div>
+    </div>
+    <div class="option line">
+      <span><span id="simple-label" class="setting-label" data-i18n="simple">Simple chords</span><span id="simple-hint" class="option-hint" data-i18n="simpleHint"></span></span>
+      <button id="simple-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="simple-label" aria-describedby="simple-hint"></button>
+    </div>
+    <div class="option">
+      <span id="piece-label" class="setting-label" data-i18n="piece">Piece to practise</span>
+      <div id="piece-seg" class="seg" role="group" aria-labelledby="piece-label"><button data-v="2"></button><button data-v="4"></button><button data-v="8"></button></div>
+    </div>
+    <div class="option line">
+      <span id="sounds-label" class="setting-label" data-i18n="chordSounds">Play the chords too</span>
+      <button id="sounds-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="sounds-label"></button>
+    </div>
+    <div class="option line">
+      <span id="keynames-label" class="setting-label" data-i18n="keyNames">Names on the keys</span>
+      <button id="keynames-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="keynames-label"></button>
+    </div>
+    <div class="option slide-row">
+      <label for="volume-slider" data-i18n="volume">Volume</label>
+      <input id="volume-slider" class="range" type="range" min="0" max="100" step="5" value="100">
+      <output id="volume-out" class="slide-out" for="volume-slider"></output>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Settings</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group"><label for="theme-select" data-i18n="theme">Theme</label><div class="custom-select"><select id="theme-select"></select></div></div>
+      <div class="control-group"><label for="lang-select" data-i18n="lang">Language</label><div class="custom-select"><select id="lang-select"></select></div></div>
+    </div>
+    <div class="control-group">
+      <label for="names-select" data-i18n="names">Note names</label>
+      <div class="custom-select"><select id="names-select"><option value="letters" data-i18n="namesLetters">C D E</option><option value="solfege" data-i18n="namesSolfege">Do Re Mi</option></select></div>
+    </div>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">About Learn a Song</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <div id="about-body" class="about-sections"></div>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+    <p class="about-small computer-only" data-i18n="aboutKeys"></p>
+    <p class="about-small" data-i18n="aboutCredits"></p>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Close" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Support Learn a Song</h2>
+      <p id="support-body" data-i18n="supportBody"></p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="learn-a-song.js"></script>
+</body>
+</html>

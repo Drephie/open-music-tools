@@ -5,12 +5,15 @@
  *     el: an empty element; lo, hi: MIDI notes, both white keys. label: what a
  *     screen reader calls it. onPress: a key tapped, clicked or pressed with
  *     Enter or Space; the arrow keys move along the keys (one Tab stop).
- *     middle: the words for middle C's little mark, read by screen readers
+ *     middle: the words for middle C's little mark, read by screen readers (or a
+ *     function that gives them)
  *   keyboard.show(keys, nameOf)
  *     keys: [{ midi, hand: 'right' | 'left', finger, stays, heard, missing }]
  *       finger: the number on the key, round for the right hand and square for
  *       the left, so colour is never the only sign. stays: the finger was
- *       already there. heard: the microphone heard it. missing: it didn't.
+ *       already there (a small = on the key). heard: the microphone heard it.
+ *       missing: it didn't. from: true, with no hand: where a finger comes from
+ *       or goes to (a dashed outline).
  *     nameOf(midi) -> 'Sib' | '': the name written on a key (shared/theory.js names)
  *   keyboard.range(lo, hi)   other keys
  *   keyboard.flash(midi)     lights a key for a moment, as when it is heard
@@ -55,12 +58,12 @@ export function createKeyboard(el, { lo, hi, label = '', onPress = () => {}, mid
     keys.forEach((b, midi) => {
       const k = on.get(midi), name = names(midi);
       for (const c of ['right', 'left']) b.classList.toggle(c, !!k && k.hand === c);
-      for (const c of ['stays', 'heard', 'missing']) b.classList.toggle(c, !!(k && k[c]));
+      for (const c of ['stays', 'heard', 'missing', 'from']) b.classList.toggle(c, !!(k && k[c]));
       b.children[0].textContent = k && k.finger ? k.finger : '';
       b.children[1].innerHTML = name ? accidentalHtml(name) : '';
-      b.setAttribute('aria-label', [name && prettyName(name), midi === 60 && middle, k && k.finger].filter(Boolean).join(', ') || String(midi));
+      b.setAttribute('aria-label', [name && prettyName(name), midi === 60 && (typeof middle === 'function' ? middle() : middle), k && k.finger].filter(Boolean).join(', ') || String(midi));
       b.tabIndex = -1;
-      if (k && stop === null) stop = b;
+      if (k && k.hand && stop === null) stop = b;
     });
     (stop || keys.get(60) || keys.values().next().value).tabIndex = 0;
   }

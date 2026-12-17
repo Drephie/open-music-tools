@@ -19,13 +19,15 @@
   <h1>Learn a Song tests</h1>
   <p id="summary">Running…</p>
   <table><thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
-  <p>The hand shapes against known answers, then the chord listener (<code>shared/chord-ear-rules.js</code>) on chords mixed here from the Salamander piano's real notes: right ones and wrong ones, through a room and a small microphone. The goal (spec): at least 95% of right chords accepted, at most 5% of wrong ones; a missing 5th is counted apart. Forgotten notes don't reach it yet (the numbers are in <code>shared/chord-ear-rules.js</code>); the limits here only show a change for the worse. <code>?count=200</code> tries more chords.</p>
+  <p>The hand shapes and what there is to learn in a song against known answers, then the chord listener (<code>shared/chord-ear-rules.js</code>) on chords mixed here from the Salamander piano's real notes: right ones and wrong ones, through a room and a small microphone. The goal (spec): at least 95% of right chords accepted, at most 5% of wrong ones; a missing 5th is counted apart. Forgotten notes don't reach it yet (the numbers are in <code>shared/chord-ear-rules.js</code>); the limits here only show a change for the worse. <code>?count=200</code> tries more chords.</p>
 
 <script type="module">
   import * as shapes from '../learn-a-song/shapes.js';
   import * as rules from '../shared/chord-ear-rules.js';
   import { CHORD_TYPES } from '../shared/chords.js';
-  import { checkShapes } from './learn-a-song-cases.js';
+  import { layOut } from '../shared/bars.js';
+  import * as lesson from '../learn-a-song/lesson.js';
+  import { checkShapes, checkLesson } from './learn-a-song-cases.js';
   import * as trial from './chord-ear-trial.js';
 
   let failed = 0, total = 0;
@@ -54,7 +56,7 @@
   window.trialTools = { shapes, rules, trial, CHORD_TYPES, loadPiano };
 
   async function run() {
-    for (const row of checkShapes(shapes, CHORD_TYPES)) show(row);
+    for (const row of [...checkShapes(shapes, CHORD_TYPES), ...checkLesson(lesson, shapes, layOut)]) show(row);
     const params = new URLSearchParams(location.search), count = Number(params.get('count')) || 12;
     if (params.has('shapes')) return;
     const rate = 44100, piano = await loadPiano(rate);
