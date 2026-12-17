@@ -5,8 +5,9 @@
  * ½ / ×2, playing the song with clicks, Tap, settings and windows.
  * The song and its results are never stored: only the settings are.
  */
-import { decodeFile, toMono, analyse, listen, canListenToTab } from '../shared/analysis.js';
+import { decodeFile, toMono, analyse, listen, canListenToTab, canListenSilently } from '../shared/analysis.js';
 import { keyLabel, evenBeats, scaleBeats, formatTime } from '../shared/analysis-rules.js';
+import { recordSong } from '../shared/video-song.js';
 import { CLICK_SOUNDS, createClicks, tempoMarking, clampBpm } from '../shared/transport.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
@@ -31,6 +32,7 @@ function readSettings() {
     clicks: typeof s.clicks === 'boolean' ? s.clicks : true,
     sound: CLICK_SOUNDS.includes(s.sound) ? s.sound : 'wood',
     volume: Number.isFinite(vol) && vol >= 0 && vol <= 200 ? vol : 100,
+    ytSilent: s.ytSilent === true,
     names: s.names === 'solfege' ? 'solfege' : s.names === 'letters' ? 'letters' : null,
   };
 }
@@ -59,6 +61,7 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), suppor
 function show(view) {
   for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
   $('yt-view').hidden = !ytId || view === 'result';
+  $('yt-view').classList.toggle('listening', view === 'busy');
   if (view === 'result') ytCommand('pauseVideo');
   if (view !== 'result') stopPlaying();
 }
@@ -123,7 +126,11 @@ async function openFile(file) {
   try { await useBuffer(buffer, file.name, my); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
-async function startListening(source, fromVideo = false, total = LISTEN_SECONDS) {
+// from: where in the YouTube video to start (s); null: no video. The video starts
+// when the tab is really being heard, and only the song is recorded: ads, loading
+// and pauses are left out (shared/video-song.js).
+async function startListening(source, from = null, total = LISTEN_SECONDS) {
+  const fromVideo = from !== null;
   const my = ++job;
   busy = true;
   $('start-error').hidden = true;
@@ -131,10 +138,24 @@ async function startListening(source, fromVideo = false, total = LISTEN_SECONDS)
   setBusy('listening', { progress: 0, tip: t(source === 'mic' ? 'micTip' : 'tabTip'), live: true });
   const heardText = (s) => (total > 60 ? tf('listeningLong', { now: formatTime(s), total: formatTime(total) }) : tf('listeningFor', { s: Math.floor(s), total }));
   $('busy-title').textContent = heardText(0);
-  if (fromVideo) $('busy-tip').textContent = t('ytBusyTip');
+  let tip = t('ytBusyTip');
+  tellSong = null;
+  if (fromVideo) $('busy-tip').textContent = tip;
   listener = listen(source, {
     seconds: total,
     currentTab: fromVideo,
+    hold: fromVideo,
+    silent: fromVideo && settings.ytSilent && canListenSilently(),
+    onStart: ({ silent }) => {
+      if (my !== job || !fromVideo) return;
+      if (silent) $('busy-tip').textContent = tip = t('ytSilentTip');
+      const mine = listener;
+      tellSong = recordSong({
+        listener: mine, command: ytCommand, id: ytId, duration: ytDuration, from, alive: () => listener === mine,
+        onWait: (on) => { $('busy-title').textContent = on ? t('ytWaiting') : heardText(0); $('busy-tip').textContent = on ? t('ytAdTip') : tip; },
+      });
+    },
+    onStop: () => { if (fromVideo) ytCommand('pauseVideo'); },
     onLevel: (v) => { $('level-bar').style.width = `${Math.round(v * 100)}%`; },
     onTime: (s) => {
       if (my !== job) return;
@@ -485,18 +506,18 @@ $('yt-form').addEventListener('submit', (e) => {
   $('yt-view').hidden = false;
   $('yt-find').focus();
 });
-$('yt-find').addEventListener('click', () => { ytCommand('playVideo'); startListening('tab', true); });
+// 30 seconds from where the video is.
+$('yt-find').addEventListener('click', () => startListening('tab', ytDuration && ytAt > ytDuration - 3 ? 0 : ytAt));
 // The whole song: from the start, until the video ends (or 10 minutes).
 $('yt-whole').addEventListener('click', () => {
-  ytEnded = false;
-  ytCommand('seekTo', [0, true]); ytCommand('playVideo');
-  startListening('tab', true, Math.min(WHOLE_SONG_MAX, ytDuration > 0 ? Math.ceil(ytDuration) + 2 : WHOLE_SONG_MAX));
+  startListening('tab', 0, Math.min(WHOLE_SONG_MAX, ytDuration > 0 ? Math.ceil(ytDuration) + 2 : WHOLE_SONG_MAX));
 });
 // The player says how long the video is and when it ends (YouTube's iframe
 // messages; asked for with a 'listening' event once it has loaded).
-let ytDuration = 0, ytEnded = false;
+let ytDuration = 0, ytAt = 0;
+let tellSong = null; // what the player says goes here while a video is being heard
 $('yt-frame').addEventListener('load', () => {
-  ytDuration = 0;
+  ytDuration = ytAt = 0;
   const f = $('yt-frame');
   if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), 'https://www.youtube-nocookie.com');
 });
@@ -505,10 +526,17 @@ window.addEventListener('message', (e) => {
   let data; try { data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const info = data && data.info;
   if (!info || typeof info !== 'object') return;
-  if (typeof info.duration === 'number' && info.duration > 0) ytDuration = info.duration;
-  if (info.playerState === 0 && !ytEnded) { ytEnded = true; if (listener) listener.stop(); }
-  if (info.playerState === 1) ytEnded = false;
+  if (listener && tellSong) { tellSong(info); return; }
+  // An ad may tell its own name and length while it plays.
+  if (info.videoData && info.videoData.video_id && info.videoData.video_id !== ytId) return;
+  if (typeof info.duration === 'number' && info.duration > 0 && (!ytDuration || Math.abs(info.duration - ytDuration) < 2)) ytDuration = info.duration;
+  if (typeof info.currentTime === 'number') ytAt = info.currentTime;
 });
+// Heard by the tool, not by you: the browser keeps this tab out of the speakers.
+$('yt-silent-row').hidden = !canListenSilently();
+const showYtSilent = () => $('yt-silent').setAttribute('aria-checked', String(settings.ytSilent));
+$('yt-silent').addEventListener('click', () => { settings.ytSilent = !settings.ytSilent; showYtSilent(); save(); });
+showYtSilent();
 $('yt-close').addEventListener('click', () => {
   ytId = ''; $('yt-frame').src = 'about:blank'; $('yt-view').hidden = true; $('yt-input').value = '';
   if (listener) cancelBusy();

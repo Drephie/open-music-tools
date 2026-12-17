@@ -15,7 +15,7 @@ import * as pdf from '../../chord-finder/pdf.js';
 import * as syllables from '../../chord-finder/syllables.js';
 import * as notes from '../../shared/cqt.js';
 import * as beats from '../../shared/beat-rules.js';
-import * as video from '../../chord-finder/video-song.js';
+import * as video from '../../shared/video-song.js';
 import * as project from '../../shared/project.js';
 import { checkRules } from '../chord-finder-cases.js';
 

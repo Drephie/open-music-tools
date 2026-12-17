@@ -23,7 +23,7 @@
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
  * and MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v138';
+const CACHE_NAME = 'open-music-tools-v139';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
@@ -48,6 +48,7 @@ const APP_SHELL = [
   'shared/media-errors.js',
   'shared/pitch-worklet.js',
   'shared/analysis.js',
+  'shared/video-song.js',
   'shared/analysis-rules.js',
   'shared/analysis-worker.js',
   'shared/project-file.js',
@@ -151,7 +152,6 @@ const APP_SHELL = [
   'chord-finder/chord-finder.css',
   'chord-finder/chord-finder.js',
   'chord-finder/snake.js',
-  'chord-finder/video-song.js',
   'chord-finder/player.js',
   'chord-finder/words.js',
   'chord-finder/syllables.js',

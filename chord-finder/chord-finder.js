@@ -30,7 +30,7 @@ import { linesText, matchText, fitWords, knownShare, allTimes, setWord, syllable
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from './syllables.js';
 import { createSnake } from './snake.js';
-import { followVideo } from './video-song.js';
+import { recordSong } from '../shared/video-song.js';
 import { midiToFreq } from '../shared/theory.js';
 import { startAudio, createRack } from '../shared/sound.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
@@ -338,7 +338,7 @@ function saveProject() {
 
 // A YouTube video is heard from this same tab (the video plays in the page).
 // The video starts when the tab is really being heard, and only the song is
-// recorded: ads, loading and pauses are left out (./video-song.js). from: s.
+// recorded: ads, loading and pauses are left out (shared/video-song.js). from: s.
 async function listenToVideo(total, from) {
   const my = ++job;
   busy = true;
@@ -348,6 +348,7 @@ async function listenToVideo(total, from) {
   const heardText = (s) => (total > 60 ? tf('listeningLong', { now: formatTime(s), total: formatTime(total) }) : tf('listeningFor', { s: Math.floor(s), total }));
   $('busy-title').textContent = heardText(0);
   let tip = '';
+  tellSong = null;
   const waits = (on) => { $('busy-title').textContent = on ? t('ytWaiting') : heardText(0); $('busy-tip').textContent = on ? t('ytAdTip') : tip; };
   listener = listen('tab', {
     seconds: total,
@@ -1772,26 +1773,10 @@ $('yt-find').addEventListener('click', () => {
 });
 // Or 30 seconds from where the video is.
 $('yt-short').addEventListener('click', () => listenToVideo(LISTEN_SECONDS, ytDuration && ytAt > ytDuration - 3 ? 0 : ytAt));
-let following = null; // { tell(info) } while a video is being heard
-function followSong(from, waits) {
-  const mine = listener, video = followVideo({ id: ytId, duration: ytDuration, from });
-  const back = () => { ytCommand('pauseVideo'); ytCommand('seekTo', [video.at, true]); };
-  // It never said a word: no way to know what plays, so all of it is recorded.
-  if (!ytDuration) { mine.begin(); ytCommand('seekTo', [from, true]); ytCommand('playVideo'); return; }
-  let waiting = false, quiet = performance.now();
-  const wait = (on) => { if (on !== waiting) { waiting = on; waits(on); } };
-  const tell = (info) => {
-    const now = performance.now(), todo = video.feed(info, now);
-    if (todo === 'start' || todo === 'again') { back(); setTimeout(() => { if (listener !== mine) return; if (todo === 'start') mine.begin(); else mine.resume(); ytCommand('playVideo'); }, 350); }
-    if (todo === 'pause') mine.pause();
-    if (todo === 'resume') mine.resume();
-    if (todo === 'end') mine.stop();
-    if (video.phase === 'on') quiet = now;
-    wait(now - quiet > 1500);
-  };
-  const timer = setInterval(() => { if (listener !== mine) { clearInterval(timer); if (following === me) following = null; } else tell({}); }, 250), me = { tell };
-  following = me;
-  ytCommand('seekTo', [from, true]); ytCommand('playVideo');
+let tellSong = null; // what the player says goes here while a video is being heard
+function followSong(from, onWait) {
+  const mine = listener;
+  tellSong = recordSong({ listener: mine, command: ytCommand, id: ytId, duration: ytDuration, from, onWait, alive: () => listener === mine });
 }
 // Heard by the tool, not by you: the browser keeps this tab out of the speakers.
 $('yt-silent-row').hidden = !canListenSilently();
@@ -1815,7 +1800,7 @@ window.addEventListener('message', (e) => {
   if (!info || typeof info !== 'object') return;
   // An ad may tell its own name and length while it plays.
   const mine = !info.videoData || !info.videoData.video_id || info.videoData.video_id === ytId;
-  if (following) { following.tell(info); return; }
+  if (listener && tellSong) { tellSong(info); return; }
   if (mine && typeof info.duration === 'number' && info.duration > 0 && (!ytDuration || Math.abs(info.duration - ytDuration) < 2) && info.duration !== ytDuration) { ytDuration = info.duration; showYtHow(); }
   if (mine && typeof info.currentTime === 'number') ytAt = info.currentTime;
   if (mine && info.videoData && typeof info.videoData.title === 'string') ytTitle = info.videoData.title.slice(0, 120);

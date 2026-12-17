@@ -1,6 +1,16 @@
-/* chord-finder/video-song.js: which moments of a YouTube video are the song, so
- * that ads, loading and pauses stay out of what is recorded. Pure rules (tested by
- * tests/chord-finder.html and jsc); chord-finder.js gives it what the player says.
+/* shared/video-song.js: which moments of a YouTube video are the song, so
+ * that ads, loading and pauses stay out of what is recorded (the Chord Finder and
+ * the BPM & Key Finder). followVideo is pure rules, tested by tests/chord-finder.html
+ * and jsc; recordSong puts them to work on a listener of shared/analysis.js.
+ *
+ *   recordSong({ listener, command, id, duration, from, alive, onWait }) -> tell(info)
+ *     Call it when the listener can hear (its onStart; made with hold: true): it
+ *     starts the video at `from` and records only the song, until it ends or the
+ *     listener has its seconds.
+ *     command(func, args): sends one to the player; alive(): false once this
+ *       listening is over; onWait(on): true while something else than the song plays.
+ *     tell(info): pass on everything the player sends, as long as alive().
+ *     A player that doesn't say a word for 6 s: all of it is recorded, from `from`.
  *
  *   followVideo({ id, duration, from }) -> { feed(info, now), phase, at }
  *     id, duration: the video's (0: unknown); from: where the song should start (s)
@@ -59,4 +69,35 @@ export function followVideo({ id = '', duration = 0, from = 0 } = {}) {
     return 'again';
   }
   return me;
+}
+
+export function recordSong({ listener, command, id, duration, from, alive, onWait }) {
+  const play = () => { command('seekTo', [from, true]); command('playVideo'); };
+  const video = followVideo({ id, duration, from });
+  const began = performance.now();
+  let waiting = false, quiet = began, spoke = false, blind = false;
+  function tell(info) {
+    const now = performance.now();
+    if (info.playerState !== undefined || info.currentTime !== undefined) spoke = true;
+    if (!spoke && !blind && now - began > 6000) { blind = true; onWait(false); listener.begin(); play(); }
+    if (blind) { if (info.playerState === ENDED) listener.stop(); return; }
+    const todo = video.feed(info, now);
+    if (todo === 'start' || todo === 'again') {
+      command('pauseVideo'); command('seekTo', [video.at, true]);
+      setTimeout(() => {
+        if (!alive()) return;
+        if (todo === 'start') listener.begin(); else listener.resume();
+        command('playVideo');
+      }, 350);
+    }
+    if (todo === 'pause') listener.pause();
+    if (todo === 'resume') listener.resume();
+    if (todo === 'end') listener.stop();
+    if (video.phase === 'on') quiet = now;
+    const wait = now - quiet > 1500;
+    if (wait !== waiting) { waiting = wait; onWait(wait); }
+  }
+  const timer = setInterval(() => { if (alive()) tell({}); else clearInterval(timer); }, 250);
+  play();
+  return tell;
 }
