@@ -3,7 +3,7 @@
  * A module worker: new Worker(url, { type: 'module' }).
  *
  *   post { channels: [Float32Array] (transferred), sampleRate, semitones,
- *          rate, natural, kind: 'wav' | 'mp3', bits (wav: 16 | 24),
+ *          rate, kind: 'wav' | 'mp3', bits (wav: 16 | 24),
  *          bitrate (mp3, kbps) }
  *   receives { progress: 0..1 } now and then, then
  *            { blob, seconds, channels } (the song's channels handed back,
@@ -18,7 +18,7 @@ import { wavHeader, pcmBytes, toInt16 } from './rules.js';
 let core = null;
 
 self.onmessage = async ({ data }) => {
-  const { channels, sampleRate, semitones, rate, natural, kind, bits, bitrate } = data;
+  const { channels, sampleRate, semitones, rate, kind, bits, bitrate } = data;
   try {
     if (!core) core = await loadStretch();
     const parts = [];
@@ -29,7 +29,7 @@ self.onmessage = async ({ data }) => {
     }
     let shown = -1;
     const length = stretchSong(core, channels, sampleRate, {
-      semitones, rate, natural,
+      semitones, rate,
       onBlock(out, count, done) {
         if (encoder) {
           const left = toInt16(out[0], 0, count);

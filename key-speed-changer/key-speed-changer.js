@@ -23,7 +23,6 @@ import {
   KEY_MIN, KEY_MAX, SPEED_MIN, SPEED_MAX, SPEED_STEP, MAX_SECONDS, clampKey, clampSpeed, outputSeconds,
   fileKind, readWavInfo, readMp3Info, mp3Bitrate, wavBits, outputName, peaks,
 } from './rules.js';
-import { VOICE_BASE_HZ } from './engine.js';
 import { CHANGER_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,7 +31,7 @@ const SETTINGS_KEY = 'key-speed-changer.settings.v1';
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
 
 // --- SETTINGS (never the song, its key or speed, or the file made) ---
-const settings = { natural: loadSettings(SETTINGS_KEY).natural === true };
+const settings = {};
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
 const save = () => saveSettings(SETTINGS_KEY, settings);
 
@@ -47,7 +46,7 @@ const views = { start: $('start-view'), song: $('song-view') };
 const keyOut = $('key-out'), speedSlider = $('speed-slider'), speedOut = $('speed-out');
 const playBtn = $('play-btn'), playLabel = $('play-label'), posSlider = $('pos-slider'), timesEl = $('times');
 const changeBtn = $('change-btn'), cancelBtn = $('cancel-btn'), downloadBtn = $('download-btn'), againLink = $('download-again');
-const stage = $('stage'), stageText = $('stage-text'), naturalSwitch = $('natural-switch');
+const stage = $('stage'), stageText = $('stage-text');
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
 
@@ -142,7 +141,6 @@ function showControls() {
   $('speed-reset').hidden = speed === 100;
   $('speed-down').disabled = speed <= SPEED_MIN;
   $('speed-up').disabled = speed >= SPEED_MAX;
-  naturalSwitch.setAttribute('aria-checked', String(settings.natural));
 
   const nothing = semitones === 0 && speed === 100;
   changeBtn.disabled = nothing || making;
@@ -166,13 +164,6 @@ $('speed-down').addEventListener('click', () => setKeySpeed(semitones, speed - S
 $('speed-up').addEventListener('click', () => setKeySpeed(semitones, speed + SPEED_STEP));
 $('speed-reset').addEventListener('click', () => { setKeySpeed(semitones, 100); speedSlider.focus(); });
 speedSlider.addEventListener('input', () => setKeySpeed(semitones, Number(speedSlider.value)));
-naturalSwitch.addEventListener('click', () => {
-  if (making) return;
-  settings.natural = !settings.natural; save();
-  showMade();
-  showControls();
-  if (playing) sendLive();
-});
 
 // --- TRYING IT: the library's own AudioWorklet node, live ---
 let preview = null, playing = false, position = 0, startingPlay = 0;
@@ -192,7 +183,7 @@ async function channelsAt(rate) {
 }
 
 function liveParams() {
-  return { rate: speed / 100, semitones, formantCompensation: settings.natural, formantSemitones: 0, formantBaseHz: VOICE_BASE_HZ };
+  return { rate: speed / 100, semitones, formantCompensation: false, formantSemitones: 0 };
 }
 function sendLive() { if (preview && preview.node) preview.node.schedule(liveParams()); }
 
@@ -320,7 +311,7 @@ async function makeIt() {
   lockControls(true);
   startStage();
   keepScreenAwake(true);
-  const job = { semitones, speed, natural: settings.natural, song };
+  const job = { semitones, speed, song };
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   const w = worker;
   const channels = song.channels.map((c) => c.slice());
@@ -333,7 +324,7 @@ async function makeIt() {
   };
   w.onerror = (e) => { if (w !== worker) return; console.error(e.message || e); w.terminate(); worker = null; finishMaking(null); };
   w.postMessage({
-    channels, sampleRate: song.sampleRate, semitones, rate: speed / 100, natural: settings.natural,
+    channels, sampleRate: song.sampleRate, semitones, rate: speed / 100,
     kind: song.kind, bits: song.bits, bitrate: song.bitrate,
   }, channels.map((c) => c.buffer));
 }
@@ -352,7 +343,7 @@ function finishMaking(result) {
   }
   progress = 1;
   dropMade();
-  made = { blob: result.blob, url: '', name: outputName(song.name, result.semitones, result.speed), semitones: result.semitones, speed: result.speed, natural: result.natural };
+  made = { blob: result.blob, url: '', name: outputName(song.name, result.semitones, result.speed), semitones: result.semitones, speed: result.speed };
   // A long song name is shortened in the middle, so what changed and the kind of file still show.
   const base = song.name.replace(/\.[^.]*$/, '');
   const short = base.length > 18 ? base.slice(0, 14).trimEnd() + '…' + made.name.slice(base.length) : made.name;
@@ -385,7 +376,7 @@ cancelBtn.addEventListener('click', () => { cancelMaking(); changeBtn.focus(); }
 // made or another song is opened. With its own key and speed on screen it is
 // the big Download button; with others, a link under Change the song.
 function showMade(justMade = false) {
-  const same = !!made && made.semitones === semitones && made.speed === speed && made.natural === settings.natural;
+  const same = !!made && made.semitones === semitones && made.speed === speed;
   downloadBtn.hidden = making || !same;
   againLink.hidden = making || !made || same;
   changeBtn.hidden = making || same;
@@ -409,7 +400,7 @@ function dropMade() {
 
 function lockControls(on) {
   for (const id of ['key-down', 'key-up', 'key-reset', 'speed-down', 'speed-up', 'speed-reset']) $(id).disabled = on;
-  speedSlider.disabled = on; naturalSwitch.disabled = on;
+  speedSlider.disabled = on;
   if (!on) showControls();
 }
 

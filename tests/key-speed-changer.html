@@ -75,7 +75,7 @@
       [44100, 2, 16, 2, 80], [48000, 1, 24, -5, 125], [22050, 2, 16, 12, 50],
     ], async ([sr, ch, bits, k, pct]) => {
       const chans = Array.from({ length: ch }, () => tone(440, 4, sr));
-      const r = await make(chans, sr, { semitones: k, rate: pct / 100, natural: false, kind: 'wav', bits });
+      const r = await make(chans, sr, { semitones: k, rate: pct / 100, kind: 'wav', bits });
       if (r.channels.length !== ch || r.channels[0].length !== chans[0].length) return 'the song was not handed back';
       if (r.blob.type !== 'audio/wav' || !r.progressed) return `type ${r.blob.type}, ${r.progressed} progress messages`;
       const { ab, buf } = await decode(r.blob, sr);
@@ -90,7 +90,7 @@
       [44100, 2, 192, 2, 80], [48000, 1, 128, -3, 130], [32000, 2, 96, 7, 100],
     ], async ([sr, ch, kbps, k, pct]) => {
       const chans = Array.from({ length: ch }, () => tone(330, 5, sr));
-      const r = await make(chans, sr, { semitones: k, rate: pct / 100, natural: true, kind: 'mp3', bitrate: kbps });
+      const r = await make(chans, sr, { semitones: k, rate: pct / 100, kind: 'mp3', bitrate: kbps });
       if (r.blob.type !== 'audio/mpeg') return `type ${r.blob.type}`;
       const { ab, buf } = await decode(r.blob, sr);
       const info = rules.readMp3Info(new Uint8Array(ab, 0, Math.min(ab.byteLength, 65536)));

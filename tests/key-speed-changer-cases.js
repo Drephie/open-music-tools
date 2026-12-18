@@ -7,7 +7,7 @@
  *     tones whose answers are known, measured with shared/pitch-worklet.js
  *     (pitch: its exports): the pitch after a key change (within 5 cents),
  *     the length after a speed change, the start lined up, stereo kept apart,
- *     Keep voices natural, loud songs kept under full scale, stopping early.
+ *     loud songs kept under full scale, stopping early.
  * Each row: { section, checked, failed, examples }.
  */
 import { createLimiter, CEILING } from '../key-speed-changer/limiter.js';
@@ -233,12 +233,6 @@ export async function checkEngine(E, pitch) {
     return Math.abs(cents(f, want)) <= 5 ? null : `${sr} Hz ${k}: ${f.toFixed(2)}, want ${want.toFixed(2)}`;
   });
 
-  await check('Keep voices natural: the pitch still moves the same', [[5], [-5]], async ([k]) => {
-    const { out: [o] } = run(E, core, [tone(220, 3)], { semitones: k, rate: 1, natural: true });
-    const f = measure(pitch, o, 0.8, 2.5), want = 220 * 2 ** (k / 12);
-    return Math.abs(cents(f, want)) <= 5 ? null : `${k}: ${f.toFixed(2)}, want ${want.toFixed(2)}`;
-  });
-
   await check('Silence stays silent, no sound past the end, nothing over full scale', [[1]], async () => {
     const { out: [s] } = run(E, core, [new Float32Array(SR * 2)], { semitones: 3, rate: 0.8 });
     if (s.some((x) => Math.abs(x) > 1e-4)) return 'silence made a sound';
@@ -247,7 +241,7 @@ export async function checkEngine(E, pitch) {
     return top <= 1.05 ? null : `peak ${top.toFixed(3)}`;
   });
 
-  await check('Loud songs: peaks stay under full scale, with no chopping (key and voices switch)', [[-9, true], [-9, false], [5, true], [2, false]], async ([k, natural]) => {
+  await check('Loud songs: peaks stay under full scale, with no chopping', [[-9], [-4], [2], [5]], async ([k]) => {
     // A loud master: many notes and hits, squashed flat against full scale.
     const x = new Float32Array(SR * 3);
     for (let i = 0; i < x.length; i++) {
@@ -256,7 +250,7 @@ export async function checkEngine(E, pitch) {
       v += 6 * Math.sin(2 * Math.PI * 1800 * i / SR) * Math.exp(-(i % 11025) / 900);
       x[i] = Math.max(-1, Math.min(1, v * 0.5));
     }
-    const { out: [o] } = run(E, core, [x], { semitones: k, rate: 1, natural });
+    const { out: [o] } = run(E, core, [x], { semitones: k, rate: 1 });
     let top = 0, e = 0; for (const v of o) { top = Math.max(top, Math.abs(v)); e += v * v; }
     if (top > 0.951) return `${k}: peak ${top.toFixed(3)}`;
     return Math.sqrt(e / o.length) > 0.25 ? null : `${k}: too quiet, ${Math.sqrt(e / o.length).toFixed(3)}`;
