@@ -1,0 +1,48 @@
+/* falls-flat/falls-flat.css: Falls Flat's own parts: a column for each note of
+ * the chord (too high, the note, too low) and the Check / Compare row. The rest
+ * of the page is shared/ui/page.css and shared/ui/daily.css (the daily games);
+ * colours and fonts only from the theme.
+ */
+.chord-name { margin: 0; text-align: center; font: var(--title-weight) clamp(22px, 3.6dvh, 30px)/1.15 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); text-wrap: balance; }
+.prompt { min-height: 0; font-size: 16px; color: var(--color-text); }
+.prompt[hidden] { display: none; }
+
+.notes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 84px); justify-content: center; gap: 8px; }
+.note-col { display: flex; flex-direction: column; gap: 6px; }
+.note-col button {
+  width: 100%; border: 0; border-radius: var(--radius-control); cursor: pointer; display: grid; place-items: center; padding: 2px;
+  background: var(--color-panel); color: var(--color-left); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-panel) 70%, transparent);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  transition: background 0.15s ease-out, color 0.15s ease-out, opacity 0.2s ease-out, box-shadow 0.15s ease-out;
+}
+.note-col button:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.mark { min-height: 44px; }
+.mark svg { width: 20px; height: 20px; transition: transform 0.15s ease-out; }
+.mark:active:not(:disabled) svg { transform: scale(0.85); }
+.mark:disabled { cursor: default; opacity: 0.35; }
+.mark[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); box-shadow: none; }
+.mark.bad { color: var(--color-bad); }
+.mark.good { background: var(--color-good); color: var(--color-good-text); box-shadow: none; opacity: 1; }
+.note-col .note { min-height: clamp(52px, calc(24dvh - 106px), 96px); font: 700 22px/1 var(--font-display); }
+.note.sounding { box-shadow: inset 0 0 0 3px var(--color-right); }
+.note-col .note.good { background: var(--color-good); color: var(--color-good-text); }
+/* Once it's solved, the wrong note sits as far up or down as it was off, and slides into line as you hear it. */
+.note { transform: translateY(calc(var(--off, 0) * 1px)); }
+.notes.tuned .note { transform: none; }
+.notes.sliding .note { transition: transform 0.9s cubic-bezier(0.4, 0, 0.3, 1); }
+
+.action { min-height: 52px; display: grid; }
+.action > * { grid-area: 1 / 1; }
+.action [hidden] { display: none; }
+.check-btn { font-size: 18px; font-weight: 700; touch-action: manipulation; }
+.action .seg button { min-height: 50px; font-size: 16px; font-weight: 700; }
+.play-btn { min-height: 48px; }
+.feedback { min-height: 54px; }
+.fb-main { font-size: 17px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .note-col button:hover:not(:disabled):not([aria-pressed="true"]):not(.good) { background: var(--color-hover); color: var(--color-hover-text); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notes.sliding .note { transition: none; }
+}

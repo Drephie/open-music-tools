@@ -127,6 +127,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/intervle/"/>
   </url>
   <url>
+    <loc>https://openmusictools.org/falls-flat/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/falls-flat/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/falls-flat/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/falls-flat/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/falls-flat/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/falls-flat/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/falls-flat/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/falls-flat/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/falls-flat/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/falls-flat/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/falls-flat/?lang=it</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/falls-flat/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/falls-flat/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/falls-flat/?lang=it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/falls-flat/"/>
+  </url>
+  <url>
     <loc>https://openmusictools.org/jam-machine/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/jam-machine/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/jam-machine/?lang=es"/>

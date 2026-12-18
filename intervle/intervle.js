@@ -13,6 +13,8 @@ import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettin
 import { registerHubWorker } from '../shared/offline.js';
 import { MODES, ANSWERS, TYPES, TRIES, dayNumber, dateOf, puzzle, parseAnswer, status } from './game.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
+import { daysInARow, bestDaysInARow } from '../shared/daily.js';
+import { icon, copyText, fillPastGames } from '../shared/ui/daily.js';
 import { INTERVLE_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -73,20 +75,10 @@ function answerSub(mode, a) {
   return '';
 }
 
-// Streak: days in a row solved on their own day, up to today (or yesterday while today is still open).
-function liveWon(n, mode) { const r = settings.results[n]?.[mode]; return !!r && r.l === 1 && resultOf(n, mode) === 'won'; }
-function streak(mode) {
-  let n = today;
-  if (!liveWon(n, mode)) { if (resultOf(n, mode) === 'lost') return 0; n--; }
-  let s = 0;
-  while (n >= 1 && liveWon(n, mode)) { s++; n--; }
-  return s;
-}
-function bestStreak(mode) {
-  let best = 0, run = 0;
-  for (let n = 1; n <= today; n++) { run = liveWon(n, mode) ? run + 1 : 0; best = Math.max(best, run); }
-  return best;
-}
+// Streak: only days solved on their own day count.
+const liveResult = (mode) => (n) => { const r = resultOf(n, mode); return r === 'won' && settings.results[n][mode].l !== 1 ? 'late' : r; };
+const streak = (mode) => daysInARow(today, liveResult(mode));
+const bestStreak = (mode) => bestDaysInARow(today, liveResult(mode));
 
 // --- SOUND: the grand piano; notes go on the Transport so Play can restart them ---
 let rack = null, rackLoading = null, soundEnd = 0, endTimer = null;
@@ -183,7 +175,6 @@ hintBtn.addEventListener('click', () => playEvents(puzzle('hard', day).hint));
 const tabs = [...document.querySelectorAll('.tab')];
 const answersEl = $('answers'), typeBox = $('type-box'), triesEl = $('tries');
 const fbMain = $('fb-main'), fbDetail = $('fb-detail'), copyBtn = $('copy-btn'), copiedEl = $('copied');
-const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const dateText = (n, opts) => dateOf(n).toLocaleDateString(settings.lang, opts);
 
 function render() {
@@ -345,40 +336,17 @@ copyBtn.addEventListener('click', async () => {
     return `${t(m)} ${r === 'won' ? tries(day, m).length : 'X'}/${TRIES}`;
   });
   const line = `Intervle #${day} · ${parts.join(' · ')}`;
-  let ok = false;
-  try { await navigator.clipboard.writeText(line); ok = true; } catch { /* no clipboard API on plain http */ }
-  if (!ok) {   // the older way, which also works on the http test link
-    const ta = document.createElement('textarea');
-    ta.value = line;
-    ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { ok = document.execCommand('copy'); } catch { /* not allowed */ }
-    ta.remove();
-  }
+  const ok = await copyText(line);
   copiedEl.textContent = t(ok ? 'copied' : 'copyFailed');
   setTimeout(() => { copiedEl.textContent = ''; }, 2500);
 });
 
 // --- PAST GAMES ---
 const pastModal = $('past-modal'), pastList = $('past-list');
-function renderPast() {
-  pastList.innerHTML = '';
-  for (let n = today; n >= 1; n--) {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'past-row' + (n === day ? ' current' : '');
-    const marks = MODES.map((m) => { const r = resultOf(n, m); return `<span class="past-mark" data-result="${r}">${r === 'won' ? icon('check') : r === 'lost' ? icon('cross') : ''}</span>`; }).join('');
-    b.innerHTML = `<span class="past-num">#${n}</span><span class="past-date"></span><span class="past-marks" aria-hidden="true">${marks}</span>`;
-    b.querySelector('.past-date').textContent = dateText(n, { weekday: 'short', day: 'numeric', month: 'short' });
-    b.setAttribute('aria-label', `#${n}, ${dateText(n, { weekday: 'long', day: 'numeric', month: 'long' })}: ` +
-      MODES.map((m) => `${t(m)} ${({ won: '✓', lost: '✗', open: t('notPlayed') })[resultOf(n, m)]}`).join(', '));
-    b.addEventListener('click', () => { stopPlay(); day = n; modals.hideAll(false); render(); });
-    li.appendChild(b);
-    pastList.appendChild(li);
-  }
-}
+const renderPast = () => fillPastGames(pastList, {
+  today, day, modes: MODES, resultOf, dateText, t,
+  onPick: (n) => { stopPlay(); day = n; modals.hideAll(false); render(); },
+});
 $('past-btn').addEventListener('click', (e) => { renderPast(); modals.open(pastModal, e.currentTarget); });
 
 // A new day while the page is open (or coming back to it the next morning).

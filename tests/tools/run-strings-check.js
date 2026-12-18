@@ -22,6 +22,7 @@ import { LEGAL_STRINGS } from '../../legal/strings.js';
 import { JAM_STRINGS } from '../../jam-machine/strings.js';
 import { CHORDIGITS_STRINGS } from '../../chordigits/strings.js';
 import { INTERVLE_STRINGS } from '../../intervle/strings.js';
+import { FALLS_FLAT_STRINGS } from '../../falls-flat/strings.js';
 import { HARMONY_STRINGS } from '../../harmony-trainer/strings.js';
 import { LEARN_STRINGS } from '../../learn-a-song/strings.js';
 import { SPLITTER_STRINGS } from '../../vocal-splitter/strings.js';
@@ -38,6 +39,7 @@ const PAGES = [
   ['jam-machine/index.html', JAM_STRINGS],
   ['chordigits/index.html', CHORDIGITS_STRINGS],
   ['intervle/index.html', INTERVLE_STRINGS],
+  ['falls-flat/index.html', FALLS_FLAT_STRINGS],
   ['harmony-trainer/index.html', HARMONY_STRINGS],
   ['vocal-splitter/index.html', SPLITTER_STRINGS],
   ['learn-a-song/index.html', LEARN_STRINGS],

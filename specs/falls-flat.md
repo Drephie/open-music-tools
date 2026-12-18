@@ -12,7 +12,7 @@ A daily ear puzzle: you hear a chord in which a note is out of tune, and find wh
 - **Three puzzles every day**, the same for everyone: one Easy, one Medium, one Hard (Drephie). **3 tries** each, as in Intervle *(Claude's pick)*.
 - **Play the chord**, hear that something is off, then **play its notes one by one** and work out which one it is (Drephie). Listen as often as you like *(Claude's pick)*. Each note played alone sounds exactly as in the chord, so the wrong one is wrong there too.
 - The chord and its notes are named ("C major 9th": C E G B D).
-- **Answer:** each note has an up arrow (too high, sharp) and a down arrow (too low, flat). Tap one, then **Check**. Check is there so a slip of the finger doesn't cost a try *(Claude's pick)*. A wrong answer fades.
+- **Answer:** each note has an up arrow (too high, sharp) and a down arrow (too low, flat). Tap one, then **Check**. Check is there so a slip of the finger doesn't cost a try *(Claude's pick)*. A wrong answer fades. On two-note days, a wrong try says when one of the two is right *(at build time)*.
 - **How it gets harder.** A cent is 1/100 of a half step, the step from one piano key to the next.
 
 | | Chord | How far off |
@@ -23,12 +23,13 @@ A daily ear puzzle: you hear a chord in which a note is out of tune, and find wh
 
 - **Two wrong notes in Hard on some days** (Drephie), about two a week. The game says "Two notes are off today", and you mark both before Check.
 - **Grand piano only**, as in Intervle (Drephie).
-- **After the answer** (right, or out of tries): the chord plays and the wrong note **slides into tune** while you listen. "The 5th, G, was 15 cents too high." **Off** and **In tune** buttons let you go back and forth *(Claude's pick)*.
+- **After the answer** (right, or out of tries): the chord plays and the wrong note **slides into tune** while you listen. "G (5th) was 15 cents too high." **Off** and **In tune** buttons let you go back and forth *(Claude's pick)*.
 - **As in Intervle:** a new day at the player's own midnight, #1 five days before the game goes up, past games (no streak for them), a streak for each level, **Copy result** ("Falls Flat #12 · Easy 1/3 · Medium 2/3 · Hard X"). Nothing is sent anywhere.
 
 ## What "in tune" means
 
-- In tune is the piano's tuning (equal temperament: every half step the same size), the tuning of all the hub's sounds.
+- The piano's recordings are themselves up to 11 cents off, as real pianos are. Falls Flat corrects each one, so only the puzzle's note is wrong *(at build time)*.
+- In tune is a piano's ideal tuning (equal temperament: every half step the same size), the tuning of all the hub's sounds.
 - Choirs often sing some notes a little away from that, because the chord then rings purer: a major 3rd about 14 cents lower, a minor 3rd about 16 higher. A "wrong" note that lands there would sound **better**, not worse. So no puzzle uses it: a wrong note is always at least 10 cents from every such pure spot as well. Where 15 cents would land on one, the note moves further, or goes the other way.
 - Always more notes in tune than out, so "this one is too high" can't also be read as "the others are too low".
 
@@ -42,7 +43,7 @@ Level tabs (Easy, Medium, Hard); Play / Stop; the note buttons; an up and a down
 
 ## Layout
 
-**Phone, upright,** one screen at 375 × 667: header (house, Falls Flat, About, Settings) · "#12", the date, the streak, Past games · the three tabs · the chord's name and **Play** · a column for each note, low to high: up arrow, the note (tap to hear it), down arrow · the three tries and the result line · **Check**.
+**Phone, upright,** one screen at 375 × 667: header (house, Falls Flat, About, Settings) · "#12", the date, the streak, Past games · the three tabs · the chord's name and **Play** · a column for each note, low to high: up arrow, the note (tap to hear it), down arrow · the three tries and the result line · **Check** (after the answer: Off / In tune). Solved, the wrong note's tile sits a little high or low, and moves into line as you hear it slide *(at build time)*.
 **Computer:** the same in a centered column. Keys: Space = Play, 1 to 5 = hear a note, left and right = choose a note, up and down = too high or too low, Enter = Check.
 
 ## Wording (English)

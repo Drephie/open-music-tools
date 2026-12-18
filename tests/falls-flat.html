@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Falls Flat tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Falls Flat tests</h1>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>Every puzzle of three years is checked against the rules, and the piano is rendered and its pitch measured (needs the internet for the piano). The rules also run from the terminal: <code>tools/run-falls-flat-test.js</code>.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous"></script>
+<script type="module">
+  import * as theory from '../shared/theory.js';
+  import * as daily from '../shared/daily.js';
+  import * as game from '../falls-flat/game.js';
+  import { createRack, pianoFreq } from '../shared/sound.js';
+  import { checkGame } from './falls-flat-cases.js';
+
+  const rows = document.getElementById('rows');
+  const summary = document.getElementById('summary');
+  let failed = 0, total = 0;
+  function show(row) {
+    total++;
+    if (row.failed) failed++;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.section}</td><td>${row.checked}</td><td class="${row.failed ? 'fail' : 'pass'}">${row.failed ? `FAIL (${row.failed})` : 'pass'}</td>`;
+    if (row.examples.length) {
+      const pre = document.createElement('pre');
+      pre.textContent = row.examples.join('\n');
+      tr.children[0].appendChild(pre);
+    }
+    rows.appendChild(tr);
+  }
+
+  // How far a rendered sound is from a frequency, in cents: its first three partials, weighted by loudness.
+  function centsOff(x, sr, from, seconds, f0) {
+    const s = Math.round(from * sr), N = Math.round(seconds * sr);
+    const size = (f) => {
+      let re = 0, im = 0;
+      for (let k = 0; k < N; k++) {
+        const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * k / N), a = 2 * Math.PI * f * k / sr;
+        re += w * x[s + k] * Math.cos(a); im += w * x[s + k] * Math.sin(a);
+      }
+      return Math.hypot(re, im);
+    };
+    let sum = 0, weight = 0;
+    for (const h of [1, 2, 3]) {
+      let best = 0, at = 0;
+      const look = (c) => { const v = size(f0 * h * 2 ** (c / 1200)); if (v > best) { best = v; at = c; } };
+      for (let c = -60; c <= 60; c += 6) look(c);
+      for (let c = at - 5, end = at + 5; c <= end; c++) look(c);
+      sum += best * at; weight += best;
+    }
+    return sum / weight;
+  }
+  const render = async (seconds, play) => (await Tone.Offline(async () => { play(await createRack()); }, seconds, 1, 22050)).getChannelData(0);
+
+  async function checkSound() {
+    const tune = { section: 'Piano: every note of the game sounds where it should, within 3 cents', checked: 0, failed: 0, examples: [] };
+    for (let midi = 48; midi <= 73; midi++) {
+      const want = [0, 40, -25, 15, -15][midi % 5];
+      const x = await render(1.6, (rack) => rack.instruments.piano.triggerAttack(pianoFreq(midi, want), 0.05));
+      const got = centsOff(x, 22050, 0.25, 1.2, theory.midiToFreq(midi));
+      tune.checked++;
+      if (Math.abs(got - want) > 3) { tune.failed++; tune.examples.push(`${midi}: ${got.toFixed(1)} cents, want ${want}`); }
+    }
+    show(tune);
+    const slide = { section: 'Piano: the slide starts off, ends in tune, and leaves the other notes alone', checked: 0, failed: 0, examples: [] };
+    for (const [midi, cents] of [[55, 15], [60, -40], [64, 25], [52, 0]]) {
+      const x = await render(4, (rack) => rack.slidePiano([pianoFreq(midi, cents)], [pianoFreq(midi)], 0.05, { hold: 1.3, slide: 0.9, dur: 4 }));
+      const f = theory.midiToFreq(midi), a = centsOff(x, 22050, 0.2, 1.1, f), b = centsOff(x, 22050, 2.4, 1.3, f);
+      slide.checked++;
+      if (Math.abs(a - cents) > 4 || Math.abs(b) > 4) { slide.failed++; slide.examples.push(`${midi}: ${a.toFixed(1)} then ${b.toFixed(1)}, want ${cents} then 0`); }
+    }
+    show(slide);
+  }
+
+  try {
+    checkGame(game, theory, daily).forEach(show);
+    await checkSound();
+  } catch (err) {
+    failed++;
+    rows.innerHTML += `<tr><td colspan="3" class="fail"><pre></pre></td></tr>`;
+    rows.querySelector('tr:last-child pre').textContent = String(err && err.stack || err);
+  }
+  summary.className = failed ? 'fail' : 'pass';
+  summary.textContent = failed ? `FAIL: ${failed} of ${total} checks failed` : `PASS: all ${total} checks passed`;
+</script>
+</body>
+</html>

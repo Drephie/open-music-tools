@@ -19,6 +19,7 @@
  *     "Bb7", "Lasus4", "C maj7" (hard). names: extra { answer: [words] } from the page (translated names).
  *   status(tries, answer) -> 'open' | 'won' | 'lost'
  */
+import { createDays, TRIES, tryStatus } from '../shared/daily.js';
 import { EASY, MEDIUM, HARD } from './puzzles.js';
 
 export const MODES = ['easy', 'medium', 'hard'];
@@ -32,13 +33,10 @@ export const ANSWERS = {
 };
 export const TYPES = ['sus2', 'sus4', '7', 'maj7', 'm7', '6', '9'];
 ANSWERS.hard = ANSWERS.medium.flatMap((pc) => TYPES.map((type) => `${pc}:${type}`));
-export const TRIES = 3;
+export { TRIES, tryStatus as status };
 export const START = [2026, 10, 7];
 
-const DAY = 86400000;
-const utc = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());   // DST-proof day count
-export const dayNumber = (date) => Math.round((utc(date) - Date.UTC(...START)) / DAY) + 1;
-export const dateOf = (n) => new Date(START[0], START[1], START[2] + n - 1);
+export const { dayNumber, dateOf } = createDays(START);
 
 export function puzzle(mode, n) {
   const list = { easy: EASY, medium: MEDIUM, hard: HARD }[mode];
@@ -92,9 +90,4 @@ export function parseAnswer(mode, text, names = {}) {
   const pc = (LETTERS[m[1]] + (m[2] ? (m[2][0] === '#' ? m[2].length : -m[2].length) : 0) + 12) % 12;
   const type = m[3].replace(/^dom(inant)?/, '').replace(/^(min|-)7$/, 'm7').replace(/^(ma|Δ)7$/i, 'maj7').replace(/th$/, '');
   return TYPES.includes(type) ? `${pc}:${type}` : null;
-}
-
-export function status(tries, answer) {
-  if (tries.some((a) => a === answer)) return 'won';
-  return tries.length >= TRIES ? 'lost' : 'open';
 }

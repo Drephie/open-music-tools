@@ -8,6 +8,8 @@ Made by Drephie ([Instagram](https://instagram.com/drephie), [TikTok](https://ww
 
 - **Piano**: play, and see the name of the chord
 - **Ear Trainer**: lessons and a game to train your ear (intervals, chords, scale degrees)
+- **Intervle** (Beta): a daily ear puzzle: an interval, a note and a chord
+- **Falls Flat** (Beta): a daily ear puzzle: find the note of a chord that is out of tune
 - **Metronome**: a steady click to practise with, and tap tempo
 - **Vocal Tuner**: sing a note and see if it is too low, too high or in tune
 - **Instrument Tuner**: guitar, bass, ukulele, violin, viola and cello, string by string
@@ -47,8 +49,9 @@ Other people's work used here, under their own licenses:
 - [Essentia.js](https://essentia.upf.edu/) 0.1.3 by the Music Technology Group, Universitat Pompeu Fabra, AGPL-3.0 (a copy in `shared/vendor/essentia/`, used by the BPM & Key Finder, the Chord Finder and Learn a Song)
 - [lv-chordia](https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition) 1.1.0 by Junyan Jiang, Ke Chen, Wei Li and Gus Xia ("Large-Vocabulary Chord Transcription via Chord Structure Decomposition", ISMIR 2019), MIT License (its five models, turned into ONNX files, in `shared/vendor/lv-chordia/`, used by the Chord Finder and Learn a Song)
 - [Beat This!](https://github.com/CPJKU/beat_this) by Francesco Foscarin, Jan Schlüter and Gerhard Widmer ("Beat this! Accurate beat tracking without DBN postprocessing", ISMIR 2024), MIT License (its small model, turned into an ONNX file, in `shared/vendor/beat-this/`, used by the Chord Finder and Learn a Song)
-- [ONNX Runtime](https://onnxruntime.ai) Web 1.31.1 by Microsoft, MIT License (a copy in `shared/vendor/onnxruntime/`, runs those models and the next two)
+- [ONNX Runtime](https://onnxruntime.ai) Web 1.31.1 by Microsoft, MIT License (a copy in `shared/vendor/onnxruntime/`, runs those models and the next three)
 - [SC-Former Small](https://github.com/ZFTurbo/Music-Source-Separation-Training) by Roman Solovyev (ZFTurbo), MIT License (its vocals part, turned into an ONNX file, in `shared/vendor/sc-former/`, takes the vocals out of a song in the Vocal Splitter and the Chord Finder)
+- [BS PolarFormer](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.20) from the same collection by Roman Solovyev (ZFTurbo), MIT License (turned into an ONNX file, in `shared/vendor/bs-polarformer/`, the Vocal Splitter's Best quality)
 - [Whisper](https://github.com/openai/whisper) base and small by OpenAI, MIT License (small ONNX files of it in `shared/vendor/whisper/`, hears the words of a song in the Chord Finder)
 - [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) 1.3.2 by Geraint Luff / Signalsmith Audio, MIT License (a copy in `shared/vendor/signalsmith-stretch/`, used by the Key & Speed Changer, the Chord Finder and Learn a Song)
 - [lamejs](https://github.com/zhuker/lamejs) 1.2.7 (`@breezystack/lamejs`), from the LAME MP3 encoder, LGPL-3.0 (a copy in `shared/vendor/lamejs/`, used by the Key & Speed Changer and the Vocal Splitter)

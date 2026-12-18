@@ -115,6 +115,23 @@ export const SEO = {
       "about": "Intervle è un gioco quotidiano e gratuito per allenare l’orecchio: ogni giorno ci sono tre nuove sfide, un intervallo, una nota e un accordo da indovinare a orecchio. Condividi il risultato e mantieni la serie."
     }
   },
+  "falls-flat": {
+    "en": {
+      "title": "Falls Flat – Daily Pitch Game: Find the Wrong Note | Open Music Tools",
+      "desc": "Falls Flat is a free daily ear training game: three chords a day, each with a note out of tune. Find the wrong note, say if it is sharp or flat, and keep your streak.",
+      "about": "Falls Flat is a free daily ear training game: every day there are three chords with a note out of tune. Listen to the chord and to its notes one by one, and find which one is too sharp or too flat."
+    },
+    "es": {
+      "title": "Falls Flat – Juego diario de afinación | Open Music Tools",
+      "desc": "Falls Flat es un juego diario y gratis para entrenar el oído: tres acordes al día, cada uno con una nota desafinada. Encuentra cuál es, di si está alta o baja y mantén tu racha.",
+      "about": "Falls Flat es un juego diario y gratis para entrenar el oído: cada día hay tres acordes con una nota desafinada. Escucha el acorde y sus notas una a una, y encuentra cuál está demasiado alta o demasiado baja."
+    },
+    "it": {
+      "title": "Falls Flat – Gioco quotidiano: trova la nota stonata | Open Music Tools",
+      "desc": "Falls Flat è un gioco quotidiano e gratuito per allenare l’orecchio: tre accordi al giorno, ognuno con una nota stonata. Trova quale, di’ se è crescente o calante e mantieni la serie.",
+      "about": "Falls Flat è un gioco quotidiano e gratuito per allenare l’orecchio: ogni giorno ci sono tre accordi con una nota stonata. Ascolta l’accordo e le sue note una alla volta, e trova quale è troppo alta o troppo bassa."
+    }
+  },
   "jam-machine": {
     "en": {
       "title": "Jam Machine – Free Backing Tracks and Chord Progressions | Open Music Tools",

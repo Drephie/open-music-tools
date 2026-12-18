@@ -13,6 +13,11 @@
  *                       from the last chord's note in the same place (0.22 s);
  *                       after a silence they start fresh. Up to 6 notes.
  *     rack.releaseGlide(time)    lets the gliding chord fade out
+ *     rack.slidePiano(from, to, time, { hold, slide, dur })  a piano chord whose
+ *                       notes start at the frequencies `from`, and after `hold`
+ *                       seconds glide to `to` (same length) in `slide` seconds;
+ *                       let go `dur` seconds after the start (Falls Flat: a note
+ *                       sliding into tune). silence() cuts it like any note.
  *     rack.silence()    cuts every sound now, reverb tail included (fades in
  *                       about 25 ms, no click): for moving on to the next
  *                       question, so nothing carries over. releaseAll lets
@@ -24,6 +29,10 @@
  *     rack.dispose()
  *     If building fails, everything built so far is disposed and the error
  *     is rethrown, so calling createRack again is safe.
+ *   pianoFreq(midi, cents = 0)  the frequency to ask the piano for so that it
+ *                 sounds `cents` away from equal temperament: the recordings
+ *                 themselves are up to 11 cents off (PIANO_DRIFT), which most
+ *                 tools can ignore and a game about tuning can't. C2 to C6.
  *   INSTRUMENTS   the rack's ids in menu order
  *   LOOK_AHEAD    0.02 (seconds)
  *
@@ -35,6 +44,15 @@
  */
 
 export const INSTRUMENTS = ['piano', 'epiano', 'esynth', 'pad', 'organ', 'harp', 'dreamy'];
+
+// How far each piano recording is from equal temperament, in cents, C2 to C6 every
+// 3 half steps: the first three partials of 1.2 s of each, weighted by loudness
+// (measured 2026-12-18). A note is played by the nearest recording.
+export const PIANO_DRIFT = [-11, -8, -5, -4, -5, -3, -5, 1, 0, 0, -2, 2, 4, 4, 6, 9, 7];
+export function pianoFreq(midi, cents = 0) {
+  const i = Math.max(0, Math.min(PIANO_DRIFT.length - 1, Math.round((midi - 36) / 3)));
+  return 440 * 2 ** ((midi - 69 + (cents - PIANO_DRIFT[i]) / 100) / 12);
+}
 
 // Dreamy: a soft wave (the note and four quiet overtones), three copies 1.5
 // cents apart, a slow smooth fade-in and a long fade-out, through a soft
@@ -73,6 +91,19 @@ export async function createRack({ onSamplesLoading } = {}) {
           gliding[i] = true;
         } else if (gliding[i]) { v.triggerRelease(time); gliding[i] = false; }
       });
+    },
+    slidePiano(from, to, time, { hold = 1.2, slide = 0.9, dur = 4 } = {}) {
+      const piano = instruments.piano;
+      piano.triggerAttack(from, time);
+      from.forEach((f, i) => {
+        // Tone's Sampler has no pitch bend: turn the speed of the recording it just started.
+        const src = (piano._activeSources.get(Math.round(69 + 12 * Math.log2(f / 440))) || []).at(-1);
+        if (!src || to[i] === f) return;
+        const rate = src.playbackRate;
+        rate.setValueAtTime(rate.value, time + hold);
+        rate.exponentialRampToValueAtTime(rate.value * to[i] / f, time + hold + slide);
+      });
+      piano.triggerRelease(from, time + dur);
     },
     silence() {
       if (!duck) return;
