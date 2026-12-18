@@ -19,7 +19,8 @@ import { projectBlob, isProject, readProject } from '../shared/project-file.js';
 import { decodeFile, listen, canListenToTab, canListenSilently } from '../shared/analysis.js';
 import { keyLabel, formatTime } from '../shared/analysis-rules.js';
 import { readSongSound } from '../shared/song-reader.js';
-import { canSplit, splitSong, splitIsHere, splitFiles } from '../shared/stems.js';
+import { canSplit, splitSong, splitIsHere, splitFiles, joinVoice } from '../shared/stems.js';
+import { packVoice, unpackVoice, readVoiceInfo } from '../shared/voice-file.js';
 import { fetchAhead } from '../shared/model-files.js';
 import { canHearWords, hearWords, placeWords, wordFiles } from '../shared/lyrics.js';
 import { CHORD_TYPES, chordName, setChord, setEverywhere, splitAt, joinNext, moveStart, roomFor, chordAt, chordNotes, moveChord, moveKey, keyAt } from '../shared/chords.js';
@@ -59,6 +60,7 @@ function readSettings() {
     gameSound: typeof s.gameSound === 'boolean' ? s.gameSound : true,
     mixOpen: typeof s.mixOpen === 'boolean' ? s.mixOpen : true, // the key and the volumes are shown in the player
     check: typeof s.check === 'boolean' ? s.check : false, // show which chords are less sure
+    autoWords: s.autoWords !== false, // find the words of every new song, on the loading screen
     bigWords: typeof s.bigWords === 'boolean' ? s.bigWords : false, // hear the words with the bigger model
     names: s.names === 'solfege' ? 'solfege' : s.names === 'letters' ? 'letters' : null,
   };
@@ -95,10 +97,13 @@ function show(view) {
 // song: { title, buffer, seconds, key, chords, simple (read without the models),
 //   keys: [{ time: 0, key }, ...key changes], shift (half steps the key is moved),
 //   split: the vocals are out (two parts), vocals: their sound,
+//   voice: { blob, gain, rate } their file for the project, once made (making: on its way), stop: ends what is still being done for this song,
 //   view: 'bars' or 'words', words: the lines (words.js), rows: them laid under the chords, writing: their text is open, beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
 //   source: the sound file itself, for the project file; changed: something isn't in a project file yet,
 //   heardWords, heardModel: what the tool found and with which model, sound: what it made of the voice (lyrics.js), to place other words,
 //   chording: the chords are being changed (a tap opens one, over the words they can be dragged),
+//   unread: its words were found by themselves and nobody has looked them over,
+//   noWords: why none were found (a string's name), null when they were,
 //   adding: the next tap says where a new chord starts,
 //   editing: the words are being changed where they stand, history: [{ words, chords, fixed, anchors, keys }], fixed: Set of start times }
 let song = null, job = 0, stopHearing = null, listener = null, busy = false;
@@ -122,7 +127,7 @@ function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
 function startError(key) {
   closeGame();
   // The song that was open is still there.
-  if (song) { show('result'); tell(t(key)); return; }
+  if (song) { show('result'); showResult(); tell(t(key)); return; }
   const el = $('start-error');
   el.textContent = t(key);
   el.hidden = false;
@@ -153,19 +158,38 @@ async function useBuffer(buffer, name, my, source) {
   openSong({ ...fields, title: name, shift: 0, view: 'bars', words: [], per: null, speed: 1, anchors: [], fixed: new Set() }, buffer, source);
   position = 0; shownIndex = -2;
   busy = false;
-  if (fields.reason) openResult(); else songReady();
+  if (fields.reason) openResult(); else { if (settings.autoWords) wordsAhead(); songReady(); }
 }
 // What the vocals and the words need is fetched on this screen too, the first
 // time, so nothing is left to wait for later. Without it the chords work just the same.
 let ahead = null; // { p: 0..1, stop }, while it is on its way
-async function loadAhead() {
-  if (ahead || !canSplit() || (navigator.connection && navigator.connection.saveData)) return;
+async function loadAhead({ split = true, words = true } = {}) {
+  if (ahead || (!split && !words) || !canSplit() || (navigator.connection && navigator.connection.saveData)) return;
   const mine = ahead = { p: 0, stop: new AbortController() };
-  try { await fetchAhead([...await splitFiles(), ...wordFiles(wordsModel())], { signal: mine.stop.signal, onDownload: (p) => { mine.p = p; showStage(); } }); } catch (e) { console.warn('tools for later:', e.message); }
+  try { await fetchAhead([...(split ? await splitFiles() : []), ...(words ? wordFiles(wordsModel()) : [])], { signal: mine.stop.signal, onDownload: (p) => { mine.p = p; showStage(); } }); } catch (e) { console.warn('tools for later:', e.message); }
   if (ahead !== mine) return;
   ahead = null;
-  if (stage === 'tools') allReady();
+  if (stage === 'tools') songReady();
 }
+// The words are found here too, so they are there with the chords. A page that
+// runs out of memory is closed by the browser without a word (phones): the mark
+// is then still there the next time, and it isn't tried by itself again.
+const WORDS_MARK = 'chord-finder.finding-words';
+const markWords = (on) => { try { if (on) localStorage.setItem(WORDS_MARK, '1'); else localStorage.removeItem(WORDS_MARK); } catch { /* private window */ } };
+let wordsAt = 0; // 0..1, while they are being found
+async function wordsAhead() {
+  if (!canHearWords() || (navigator.connection && navigator.connection.saveData)) return;
+  wordsAt = 0;
+  findingAhead = true;
+  markWords(!document.hidden);
+  await findWords({ ahead: true });
+  if (!hearingWords) { findingAhead = false; markWords(false); }
+  if (stage === 'tools') songReady();
+}
+// Closed while it was out of sight: that can be anything, so it doesn't count.
+let findingAhead = false;
+document.addEventListener('visibilitychange', () => { if (findingAhead) markWords(!document.hidden); });
+window.addEventListener('pagehide', () => markWords(false));
 // stage: '' while the chords are being found, 'tools' when they are and the rest
 // is still being fetched, 'all' when there is nothing left to wait for.
 let stage = '';
@@ -177,12 +201,13 @@ function showStage() {
   $('ready-btn').classList.toggle('btn-primary', stage === 'all');
   $('busy-bar').parentElement.classList.remove('waiting');
   $('busy-bar').parentElement.style.visibility = stage === 'all' ? 'hidden' : ''; // the board stays where it is
-  $('busy-bar').style.width = `${Math.round((ahead ? ahead.p : 1) * 100)}%`;
-  $('busy-title').textContent = stage === 'all' ? t('chordsReady') : tf('loadingMore', { p: Math.round((ahead ? ahead.p : 1) * 100) });
+  const p = ahead ? ahead.p : hearingWords ? wordsAt : 1, done = Math.round(p * 100);
+  $('busy-bar').style.width = `${done}%`;
+  $('busy-title').textContent = stage === 'all' ? t('chordsReady') : tf(ahead || !hearingWords ? 'loadingMore' : 'findingWords', { p: done });
   $('busy-tip').textContent = '';
 }
 function songReady() {
-  if (!ahead) { allReady(); return; }
+  if (!ahead && !hearingWords) { allReady(); return; }
   stage = 'tools'; showStage();
 }
 // The page goes on by itself, but never in the middle of a game: that stops
@@ -195,7 +220,7 @@ function allReady() {
 }
 // fields: a song just heard, or from a project file.
 function openSong(fields, buffer, source) {
-  song = { ...fields, buffer, source, split: false, vocals: null, band: null, rows: [], writing: false, chart: null, history: [], changed: false };
+  song = { ...fields, buffer, source, split: false, vocals: null, band: null, voice: null, making: null, stop: new AbortController(), rows: [], writing: false, chart: null, history: [], changed: false };
   player.setParts([{ id: 'song', buffer }]);
   player.setSemitones(song.shift).catch((e) => console.error(e));
   wordsInput.value = ''; wordsNote('');
@@ -300,13 +325,19 @@ async function openFile(file) {
 // A project file: everything is in it, so nothing is heard again.
 async function openProject(file, my) {
   setBusy('openingProject');
-  let fields = null, buffer = null, source = null;
+  let fields = null, buffer = null, source = null, voice = null, vocals = null;
   try {
     const project = readProject(await file.arrayBuffer());
     if (project && project.kind === 'chord-finder' && project.audio.byteLength) {
       source = new Blob([project.audio], { type: String(project.data.audioType || '') });
-      buffer = await decodeFile(source);
+      const info = project.voice && readVoiceInfo(project.data.voice);
+      // The voice fits the song only at the sample rate it was taken out at.
+      buffer = await decodeFile(source, info ? info.rate : 0);
       fields = readSong(project.data, buffer.duration);
+      if (fields && info) {
+        voice = { blob: new Blob([project.voice], { type: 'audio/mpeg' }), ...info };
+        vocals = await unpackVoice(voice, buffer).catch(() => null);
+      }
     }
   } catch (e) { console.warn('project:', e.message); }
   if (my !== job) return;
@@ -315,7 +346,14 @@ async function openProject(file, my) {
   dropSong();
   position = 0; shownIndex = -2;
   openSong(fields, buffer, source);
-  loadAhead();
+  if (vocals) {
+    const parts = joinVoice(buffer, vocals, { signal: song.stop.signal });
+    parts.done.catch((e) => { if (e.message !== 'cancelled') console.warn('music under the voice:', e.message); });
+    song.voice = voice;
+    useParts(parts);
+  }
+  // Only what this project doesn't have already.
+  loadAhead({ split: !vocals, words: !fields.words.length });
   // Nearly always the tools are here already, which takes a moment to see.
   for (let k = 0; ahead && k < 8; k++) await new Promise((done) => { setTimeout(done, 50); });
   if (my === job) songReady();
@@ -330,12 +368,29 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 const fileTitle = () => (song.title.trim() || t('title')).replace(/[\\/:*?"<>|]+/g, ' ').trim();
-function saveProject() {
+// The separated voice as a file, made once: when the Save window opens, so it is
+// often there by the time the project is saved.
+function makeVoice() {
+  const mine = song;
+  if (!mine.vocals || mine.voice) return Promise.resolve(mine.voice);
+  mine.making = mine.making || packVoice(mine.vocals, { signal: mine.stop.signal, onProgress: (p) => { if (mine.saving) tell(tf('projectSaving', { p: Math.floor(p * 10) * 10 })); } })
+    .then((voice) => { mine.voice = voice; return voice; }, (e) => { mine.making = null; if (e.message !== 'cancelled') console.warn('the voice for the project:', e.message); return null; });
+  return mine.making;
+}
+async function saveProject() {
+  const mine = song;
+  if (mine.saving) return;
   if (openWord) closeField();
   placeText();
-  download(projectBlob({ kind: 'chord-finder', data: { ...songData(song), audioType: song.source.type } }, song.source), `${fileTitle()}.omt`);
+  mine.saving = true;
+  const voice = mine.vocals ? mine.voice || await makeVoice() : null;
+  mine.saving = false;
+  if (song !== mine) return;
+  if (openWord) closeField();
+  const data = { ...songData(song), audioType: song.source.type, ...(voice ? { voice: { gain: voice.gain, rate: voice.rate } } : {}) };
+  download(projectBlob({ kind: 'chord-finder', data }, song.source, voice && voice.blob), `${fileTitle()}.omt`);
   song.changed = false;
-  tell(t('projectSaved'));
+  tell(t(splitting || hearingWords ? 'projectSavedEarly' : 'projectSaved'));
 }
 
 // A YouTube video is heard from this same tab (the video plays in the page).
@@ -396,6 +451,7 @@ function cancelBusy() {
   if (stopHearing) { stopHearing.abort(); stopHearing = null; }
   closeGame();
   show(song ? 'result' : 'start'); // the song that was open is still there
+  if (song) showResult();
 }
 
 // --- THE CHORDS ---
@@ -493,10 +549,7 @@ async function separate(onStep = () => {}) {
       },
     });
     if (song === mine) {
-      song.split = true;
-      song.vocals = out.vocals; song.band = out.instrumental;
-      player.setParts([{ id: 'song', buffer: song.buffer, whole: true }, { id: 'band', buffer: out.instrumental }, { id: 'vocals', buffer: out.vocals, voice: true }]);
-      setPart('vocals', 100); setPart('band', 100);
+      useParts(out);
     }
   } catch (e) { if (e.message !== 'cancelled') { console.error(e); error = e.message === 'download' ? 'splitOffline' : 'splitFailed'; } }
   if (splitting !== stop) return;
@@ -506,6 +559,13 @@ async function separate(onStep = () => {}) {
   showSplit();
   if (error) splitNote(t(error)); else if (song.split) { splitNote(t('splitReady')); setTimeout(() => { if (song === mine && !splitting) splitNote(''); }, 8000); }
   if (inside) (song.split ? $('vocals-level') : $('split-btn')).focus();
+}
+// The song's two parts are here: just separated, or from a project file.
+function useParts({ vocals, instrumental }) {
+  song.split = true;
+  song.vocals = vocals; song.band = instrumental;
+  player.setParts([{ id: 'song', buffer: song.buffer, whole: true }, { id: 'band', buffer: instrumental }, { id: 'vocals', buffer: vocals, voice: true }]);
+  setPart('vocals', 100); setPart('band', 100);
 }
 $('split-btn').addEventListener('click', () => { separate(); if (splitting) $('split-cancel').focus(); });
 $('split-cancel').addEventListener('click', () => { if (splitting) splitting.abort(); });
@@ -521,6 +581,7 @@ function setPart(id, n) {
 for (const id of ['vocals', 'band']) $(`${id}-level`).addEventListener('input', (e) => setPart(id, Number(e.target.value)));
 // The song is let go of: its sound, and a splitting still going on.
 function dropSong() {
+  if (song) song.stop.abort();
   if (splitting) { splitting.abort(); splitting = null; }
   if (hearingWords) { hearingWords.abort(); hearingWords = null; }
   player.clear();
@@ -629,6 +690,7 @@ new ResizeObserver(() => {
 }).observe(wordsEl);
 let hearingWords = null;
 function showView() {
+  if (views.result.hidden) return; // drawn when it opens
   const words = song.view === 'words', writing = words && (song.writing || !song.words.length);
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.view === song.view)));
   oneStop(document.querySelector('.view-row'));
@@ -686,9 +748,11 @@ function wordsNote(text, quiet = false) { const el = $('words-note'); el.setAttr
 const ROUGH = 0.3;
 function showRough(here) {
   const rough = here && song.words.length > 0 && knownShare(song.words) < ROUGH;
-  $('rough-note').hidden = !rough || (!song.heardWords && !canHearWords());
-  $('rough-text').textContent = t(song.heardWords ? 'wordsPoor' : 'wordsRough');
+  const unread = here && !rough && song.unread; // found by itself, and not looked over yet
+  $('rough-note').hidden = !unread && (!rough || (!song.heardWords && !canHearWords()));
+  $('rough-text').textContent = unread ? tf('wordsCheck', { share: t(wrongShare(song.heardModel, song.wordsLang)) }) : t(song.heardWords ? 'wordsPoor' : 'wordsRough');
   $('rough-match').hidden = !!song.heardWords;
+  $('rough-close').hidden = !unread;
 }
 // The words' own language, for where their syllables begin.
 const wordsLang = () => guessLang(linesText(song.words)) || song.wordsLang || settings.lang;
@@ -796,7 +860,7 @@ wordsEl.addEventListener('click', (e) => {
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
   if (song.view === b.dataset.view) return;
   song.view = b.dataset.view;
-  if (song.view === 'words' && !song.words.length && !wordsInput.value) wordsNote('');
+  if (song.view === 'words' && !song.words.length && !wordsInput.value) wordsNote(song.noWords && !hearingWords ? t(song.noWords) : '');
   showView();
 }));
 // Changing the words: each one where it stands, so the chords and the place on
@@ -886,6 +950,7 @@ $('words-edit').addEventListener('click', (e) => {
   const line = topLine(), place = () => { const el = wordsEl.querySelector(`[data-l="${line}"]`); return el ? el.getBoundingClientRect().top : 0; };
   const was = place();
   song.editing = !song.editing;
+  song.unread = false;
   showView();
   window.scrollBy({ top: place() - was, behavior: 'auto' });
   // With a keyboard, start on the word being sung.
@@ -1046,7 +1111,7 @@ $('words-text').addEventListener('click', () => {
 wordsInput.addEventListener('input', showWordsBox);
 // Their own words in place of the found ones: an empty box to paste into.
 function swapWords() {
-  song.writing = true; song.swapping = true;
+  song.writing = true; song.swapping = true; song.unread = false;
   wordsInput.value = '';
   wordsNote('');
   showView();
@@ -1123,20 +1188,25 @@ const wrongShare = (model, lang) => ({ en: ['shareThird', 'shareQuarter'], es: [
 function showWordsModel() {
   $('big-row').hidden = $('big-hint').hidden = !canBigWords;
   $('big-switch').setAttribute('aria-checked', String(settings.bigWords));
+  $('auto-row').hidden = !canHearWords();
+  $('auto-switch').setAttribute('aria-checked', String(settings.autoWords));
 }
+$('auto-switch').addEventListener('click', () => { settings.autoWords = !settings.autoWords; save(); showWordsModel(); });
 $('big-switch').addEventListener('click', () => { settings.bigWords = !settings.bigWords; save(); showWordsModel(); showWordsBox(); if (settings.bigWords) loadAhead(); });
 // Found: the vocals are taken out of the song first (clearer words), then listened
 // to. Words the person gave stay as they are, and only take their times from it.
-async function findWords() {
+// ahead: true on the loading screen: they go under the chords right away.
+async function findWords({ ahead: early = false } = {}) {
   if (!song || hearingWords) return;
   const mine = song, model = wordsModel(), stop = hearingWords = new AbortController(), track = $('words-bar').parentElement;
   const given = wordsInput.value.trim() && wordsInput.value.trim() !== linesText(mine.heardWords || []).trim();
-  const bar = (p) => { $('words-bar').style.width = `${Math.round(p * 100)}%`; };
+  let part = 0; // separating the vocals, then finding the words
+  const bar = (p) => { $('words-bar').style.width = `${Math.round(p * 100)}%`; if (early) { wordsAt = (part + p) / 2; if (stage === 'tools') showStage(); } };
   bar(0);
   track.classList.add('waiting'); $('words-bar').style.width = '';
   wordsNote(t('wordsStart'));
   showView();
-  $('words-cancel').focus();
+  if (!early) $('words-cancel').focus();
   let error = null;
   try {
     if (!song.split && canSplit()) {
@@ -1145,11 +1215,12 @@ async function findWords() {
       else {
         const halt = () => { if (splitting) splitting.abort(); };
         stop.signal.addEventListener('abort', halt);
-        await separate((p, downloading) => { track.classList.remove('waiting'); bar(p); wordsNote(downloading ? t('splitDownload') : tf('wordsFirst', { p: Math.round(p * 100) }), p > 0); });
+        await separate((p, downloading) => { track.classList.remove('waiting'); if (!early || !downloading) bar(p); wordsNote(downloading ? t('splitDownload') : tf('wordsFirst', { p: Math.round(p * 100) }), p > 0); });
         stop.signal.removeEventListener('abort', halt);
       }
     }
     if (stop.signal.aborted || song !== mine) throw new Error('cancelled');
+    part = 1;
     track.classList.add('waiting'); $('words-bar').style.width = '';
     wordsNote(t('wordsStart'));
     const began = performance.now();
@@ -1157,7 +1228,7 @@ async function findWords() {
     const { lines, lang, sound } = await hearWords(mine.vocals || mine.buffer, {
       model,
       signal: stop.signal,
-      onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { downloading = true; track.classList.remove('waiting'); wordsNote(t('wordsDownload'), p > 0.02); bar(p); } else if (p >= 1) downloading = false; },
+      onDownload: (p) => { if (p < 1 && performance.now() - began > 400) { downloading = true; track.classList.remove('waiting'); wordsNote(t('wordsDownload'), p > 0.02); if (!early) bar(p); } else if (p >= 1) downloading = false; },
       onProgress: (p) => { if (downloading) return; track.classList.remove('waiting'); bar(p); wordsNote(tf('wordsHearing', { p: Math.round(p * 100) }), p > 0.02); },
     });
     if (song === mine && !stop.signal.aborted) {
@@ -1165,7 +1236,7 @@ async function findWords() {
         lines.forEach((l) => l.words.forEach((w) => { w.known = true; }));
         // With the instruments in it, the attacks are the drums' as well.
         mine.sound = sound && { ...sound, attacks: mine.vocals ? sound.attacks : [] };
-        mine.heardWords = onVoice(lines, lang); mine.heardModel = model; mine.wordsLang = lang; mine.changed = true;
+        mine.heardWords = onVoice(lines, lang); mine.heardModel = model; mine.wordsLang = lang; if (!early) mine.changed = true;
         if (!given) { if (mine.words.length) { remember(); mine.words = []; } wordsInput.value = linesText(lines); wordsNote(tf('wordsCheck', { share: t(wrongShare(model, lang)) })); }
       } else error = 'wordsNone';
     }
@@ -1173,10 +1244,20 @@ async function findWords() {
   if (hearingWords !== stop) return;
   hearingWords = null;
   if (song !== mine) return;
-  song.writing = true;
+  song.writing = true; song.noWords = error;
   if (stop.signal.aborted) wordsNote('');
   if (error) wordsNote(t(error));
   const inside = $('words-busy').contains(document.activeElement);
+  if (early && !error && !stop.signal.aborted) {
+    const was = song.changed;
+    wordsNote('');
+    placeText();
+    song.changed = was; // nothing of the person's own to lose
+    song.unread = song.words.length > 0;
+    showView();
+    if (!views.result.hidden && song.view !== 'words') tell(t('wordsReady'));
+    return;
+  }
   if (given && !error && !stop.signal.aborted) {
     wordsNote('');
     placeText();
@@ -1190,7 +1271,8 @@ async function findWords() {
   showView();
   if (inside) (wordsInput.value && song.heardWords ? $('words-done') : $('words-hear')).focus({ preventScroll: true });
 }
-$('words-hear').addEventListener('click', findWords);
+$('words-hear').addEventListener('click', () => findWords());
+$('rough-close').addEventListener('click', () => { song.unread = false; showView(); $('words-edit').focus({ preventScroll: true }); });
 $('rough-match').addEventListener('click', () => {
   song.writing = true;
   wordsInput.value = linesText(song.words);
@@ -1209,7 +1291,7 @@ function showSave(on) {
   $('save-panel').hidden = !on;
   $('save-btn').setAttribute('aria-expanded', String(on));
 }
-$('save-btn').addEventListener('click', () => { showOptions(false); showSave($('save-panel').hidden); });
+$('save-btn').addEventListener('click', () => { showOptions(false); showSave($('save-panel').hidden); if (!$('save-panel').hidden) makeVoice(); });
 $('project-btn').addEventListener('click', saveProject);
 
 // How the bars are counted.
@@ -1943,6 +2025,9 @@ langSelect.value = settings.lang;
 namesSelect.value = settings.names;
 soundsSwitch.setAttribute('aria-checked', String(settings.sounds));
 $('check-switch').setAttribute('aria-checked', String(settings.check));
+try {
+  if (localStorage.getItem(WORDS_MARK)) { settings.autoWords = false; save(); markWords(false); $('start-error').textContent = t('wordsCrashed'); $('start-error').hidden = false; }
+} catch { /* private window */ }
 applyLanguage();
 show('start');
 registerHubWorker('../');

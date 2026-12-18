@@ -232,6 +232,7 @@
           <div id="rough-note" class="notice rough" hidden>
             <p id="rough-text"></p>
             <button id="rough-match" class="btn btn-primary small-btn" data-i18n="matchWords">Match them to the song</button>
+            <button id="rough-close" class="close-btn" type="button" data-i18n-aria="closeAria" aria-label="Close" hidden>×</button>
           </div>
           <div id="words-wrap" class="words-wrap" hidden>
             <div id="drop-mark" class="drop-mark" aria-hidden="true" hidden></div>
@@ -369,6 +370,11 @@
         <option value="letters" data-i18n="namesLetters">C D E</option>
         <option value="solfege" data-i18n="namesSolfege">Do Re Mi</option>
       </select></div>
+    </div>
+    <div id="auto-row" class="setting-row auto-words">
+      <span id="auto-label" class="setting-label" data-i18n="autoWords">Find the words too</span>
+      <button id="auto-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="auto-label" aria-describedby="auto-hint"></button>
+      <p id="auto-hint" class="hint" data-i18n="autoWordsHint">With every new song, on the loading screen. Without them the chords come sooner.</p>
     </div>
   </div>
 

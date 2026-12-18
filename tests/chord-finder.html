@@ -110,10 +110,13 @@
 
   // One file with the sound and the data, and broken ones.
   {
-    const sound = new Uint8Array(5000).map((_, i) => i * 7), row = { section: 'Project files: one file', checked: 5, failed: 0, examples: [] };
+    const sound = new Uint8Array(5000).map((_, i) => i * 7), row = { section: 'Project files: one file', checked: 9, failed: 0, examples: [] };
+    const voice = new Uint8Array(700).map((_, i) => i * 3), both = await projectBlob({ kind: 'chord-finder', data: { title: 'Two' } }, new Blob([sound]), new Blob([voice])).arrayBuffer(), two = readProject(both);
     const bytes = await projectBlob({ kind: 'chord-finder', data: { title: 'Così è ♯' } }, new Blob([sound])).arrayBuffer(), back = readProject(bytes);
     const want = [back && back.kind === 'chord-finder' && back.data.title === 'Così è ♯', back && new Uint8Array(back.audio).every((v, i) => v === sound[i]) && back.audio.byteLength === 5000,
-      readProject(bytes.slice(0, 20)) === null, readProject(new TextEncoder().encode('{"omt":2,"style":"pop"}').buffer) === null && !isProject(new Uint8Array(3)), (() => { const b = bytes.slice(0); new DataView(b).setUint32(8, 4e9, true); return readProject(b) === null; })()];
+      readProject(bytes.slice(0, 20)) === null, readProject(new TextEncoder().encode('{"omt":2,"style":"pop"}').buffer) === null && !isProject(new Uint8Array(3)), (() => { const b = bytes.slice(0); new DataView(b).setUint32(8, 4e9, true); return readProject(b) === null; })(),
+      back && back.voice === null, two && two.data.title === 'Two' && two.audio.byteLength === 5000 && new Uint8Array(two.audio).every((v, i) => v === sound[i]), two && two.voice && two.voice.byteLength === 700 && new Uint8Array(two.voice).every((v, i) => v === voice[i]),
+      readProject(both.slice(0, 3000)) === null && isProject(new Uint8Array(both))];
     want.forEach((ok, i) => { if (!ok) { row.failed++; row.examples.push(`check ${i + 1}`); } });
     show(row);
   }

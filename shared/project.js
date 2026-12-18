@@ -18,7 +18,7 @@ export function songData(song) {
   return {
     version: VERSION, title: song.title, seconds: round(song.seconds), keys: song.keys, shift: song.shift, simple: !!song.simple, beats: song.beats.map(round),
     chords: song.chords.map((c) => ({ ...c, start: round(c.start), end: round(c.end) })), fixed: [...song.fixed].map(round), anchors: song.anchors.map(round), per: song.per, speed: song.speed,
-    view: song.view, words: lines(song.words), heardWords: lines(song.heardWords), heardModel: song.heardModel || null, wordsLang: song.wordsLang || null,
+    view: song.view, words: lines(song.words), heardWords: lines(song.heardWords), heardModel: song.heardModel || null, wordsLang: song.wordsLang || null, unread: !!song.unread,
   };
 }
 
@@ -46,7 +46,7 @@ export function readSong(data, seconds) {
   return {
     title: String(data.title ?? '').slice(0, 120), seconds, key: keys[0].key, keys, chords, words, beats: rising(data.beats), fixed: new Set(list(data.fixed).filter(time)), anchors: list(data.anchors).filter(time),
     shift: Number.isInteger(data.shift) && Math.abs(data.shift) <= 12 ? data.shift : 0, per: data.per === 3 || data.per === 4 ? data.per : null, speed: [0.5, 1, 2].includes(data.speed) ? data.speed : 1,
-    simple: data.simple === true, view: data.view === 'words' ? 'words' : 'bars', ...(heard.length ? { heardWords: heard, heardModel: data.heardModel === 'big' ? 'big' : 'usual' } : {}),
+    simple: data.simple === true, view: data.view === 'words' ? 'words' : 'bars', ...(heard.length ? { heardWords: heard, heardModel: data.heardModel === 'big' ? 'big' : 'usual', unread: data.unread === true } : {}),
     wordsLang: typeof data.wordsLang === 'string' && /^[a-z]{2,3}$/.test(data.wordsLang) ? data.wordsLang : null,
   };
 }
