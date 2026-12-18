@@ -1,0 +1,69 @@
+# Falls Flat: spec
+
+**Status:** approved by Drephie, 2026-12-18.
+Items marked *(Claude's pick)* weren't answered: say if you want them changed.
+
+## What it is for
+
+A daily ear puzzle: you hear a chord in which a note is out of tune, and find which note it is and which way it is off. For singers and anyone else, a few minutes a day, like Intervle.
+
+## What it does
+
+- **Three puzzles every day**, the same for everyone: one Easy, one Medium, one Hard (Drephie). **3 tries** each, as in Intervle *(Claude's pick)*.
+- **Play the chord**, hear that something is off, then **play its notes one by one** and work out which one it is (Drephie). Listen as often as you like *(Claude's pick)*. Each note played alone sounds exactly as in the chord, so the wrong one is wrong there too.
+- The chord and its notes are named ("C major 9th": C E G B D).
+- **Answer:** each note has an up arrow (too high, sharp) and a down arrow (too low, flat). Tap one, then **Check**. Check is there so a slip of the finger doesn't cost a try *(Claude's pick)*. A wrong answer fades.
+- **How it gets harder.** A cent is 1/100 of a half step, the step from one piano key to the next.
+
+| | Chord | How far off |
+|---|---|---|
+| Easy | 3 notes: major, minor | about 40 cents |
+| Medium | 4 notes: 7, maj7, m7, 6 | about 25 cents |
+| Hard | 5 notes: maj9, m9, 9 | about 15 cents |
+
+- **Two wrong notes in Hard on some days** (Drephie), about two a week. The game says "Two notes are off today", and you mark both before Check.
+- **Grand piano only**, as in Intervle (Drephie).
+- **After the answer** (right, or out of tries): the chord plays and the wrong note **slides into tune** while you listen. "The 5th, G, was 15 cents too high." **Off** and **In tune** buttons let you go back and forth *(Claude's pick)*.
+- **As in Intervle:** a new day at the player's own midnight, #1 five days before the game goes up, past games (no streak for them), a streak for each level, **Copy result** ("Falls Flat #12 · Easy 1/3 · Medium 2/3 · Hard X"). Nothing is sent anywhere.
+
+## What "in tune" means
+
+- In tune is the piano's tuning (equal temperament: every half step the same size), the tuning of all the hub's sounds.
+- Choirs often sing some notes a little away from that, because the chord then rings purer: a major 3rd about 14 cents lower, a minor 3rd about 16 higher. A "wrong" note that lands there would sound **better**, not worse. So no puzzle uses it: a wrong note is always at least 10 cents from every such pure spot as well. Where 15 cents would land on one, the note moves further, or goes the other way.
+- Always more notes in tune than out, so "this one is too high" can't also be read as "the others are too low".
+
+## Not in this version
+
+An endless mode, lives, or levels; other kinds of chord (dim, aug, sus, inversions); voices as the sound; dragging the note into tune; a hint; singing the answer; a leaderboard.
+
+## Controls
+
+Level tabs (Easy, Medium, Hard); Play / Stop; the note buttons; an up and a down arrow for each note; Check; Off / In tune after the answer; Copy result; Past games. Settings: theme, language, note names.
+
+## Layout
+
+**Phone, upright,** one screen at 375 × 667: header (house, Falls Flat, About, Settings) · "#12", the date, the streak, Past games · the three tabs · the chord's name and **Play** · a column for each note, low to high: up arrow, the note (tap to hear it), down arrow · the three tries and the result line · **Check**.
+**Computer:** the same in a centered column. Keys: Space = Play, 1 to 5 = hear a note, left and right = choose a note, up and down = too high or too low, Enter = Check.
+
+## Wording (English)
+
+Falls Flat (the same name in Spanish and Italian); Which note is off?; Too high, Too low; Check; Right!; Not quite; Off, In tune; the rest as in Intervle.
+
+## Remembered
+
+In this browser only: the result of each day played, streaks and best streaks, the last level. Clearing the browser's data starts it over.
+
+## Built on
+
+- `shared/sound.js`: gets a way to slide one sounding piano note into tune. The other tools' sounds stay as they are.
+- `shared/theory.js` (chord shapes, note names), `shared/ui/`. Day numbers and streaks are Intervle's (`intervle/game.js`), moved to `shared/` so both games use the same code.
+- The day's puzzles are worked out from the day number, so no list of puzzles runs out. Tests: `tests/falls-flat.html` and `jsc`.
+
+## Privacy and credits
+
+Nothing is recorded or uploaded; no microphone. Salamander Grand Piano by Alexander Holm (CC BY 3.0), credited in About.
+
+## How we check it
+
+**Claude:** years of puzzles against the rules above; the pitch of every note played, measured; whether the piano's own recordings are in tune enough for Hard; 7 themes, 3 languages, phone 375 × 667 and desktop, keyboard, streaks, past games.
+**Drephie, by ear:** is Easy easy and Hard fair; is the wrong note clear in the chord and alone; does the slide into tune sound satisfying; the Spanish and Italian.
