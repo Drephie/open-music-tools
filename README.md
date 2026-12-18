@@ -6,14 +6,15 @@ Made by Drephie ([Instagram](https://instagram.com/drephie), [TikTok](https://ww
 
 ## The tools
 
+The home page sorts them into five sections, top to bottom: Daily games, Instruments, Courses, Tools and Tuners.
+
 - **Piano**: play, and see the name of the chord
 - **Ear Trainer**: lessons and a game to train your ear (intervals, chords, scale degrees)
 - **Intervle** (Beta): a daily ear puzzle: an interval, a note and a chord
 - **Falls Flat** (Beta): a daily ear puzzle: find the note of a chord that is out of tune
 - **Metronome**: a steady click to practise with, and tap tempo
-- **Vocal Tuner**: sing a note and see if it is too low, too high or in tune
+- **Pitch Detection** (the Vocal Tuner and the Pitch Detector in one): a Tuner view (sing a note and see if it is too low, too high or in tune, with a 3D ball of your voice) and a Graph view (the line your voice draws as you sing, with piano keys to tap)
 - **Instrument Tuner**: guitar, bass, ukulele, violin, viola and cello, string by string
-- **Pitch Detector**: the line your voice draws as you sing
 - **Pitch Training**: warm-ups to hear, sing back and see the notes you sang in tune
 - **Harmony Trainer** (Beta): a course in singing harmony: hear a melody and its chords, sing the second part and see your voice over it
 - **Choordination**: play chords with your hands in front of the camera

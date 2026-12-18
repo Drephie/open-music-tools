@@ -19,7 +19,7 @@ export const SEO = {
   "": {
     "en": {
       "title": "Open Music Tools – Free Online Music Tools by Drephie",
-      "desc": "Free, open-source music tools by singer and vocal coach Drephie: online piano, ear trainer, metronome, vocal tuner, guitar tuner, pitch detector and Choordination. No ads, nothing uploaded."
+      "desc": "Free, open-source music tools by singer and vocal coach Drephie: online piano, ear trainer, metronome, pitch detection and vocal tuner, guitar tuner and Choordination. No ads, nothing uploaded."
     },
     "es": {
       "title": "Open Music Tools – Herramientas musicales gratis de Drephie",
@@ -253,19 +253,19 @@ export const SEO = {
   },
   "vocal-tuner": {
     "en": {
-      "title": "Vocal Tuner – Check if You Sing in Tune, Free | Open Music Tools",
-      "desc": "A free online vocal tuner: sing a note into your microphone and see right away if it is too low, too high or in tune. Nothing is recorded or uploaded.",
-      "about": "A free online vocal tuner: sing into your microphone and see the note you sing and whether you are flat, sharp or in tune. Your voice never leaves your device."
+      "title": "Pitch Detection – Free Vocal Tuner and Pitch Graph | Open Music Tools",
+      "desc": "Free online pitch detection and vocal tuner: sing into your microphone and see your note, if you are in tune, and a graph of your pitch over time. Nothing is recorded or uploaded.",
+      "about": "A free online pitch detector and vocal tuner: sing into your microphone and see the note you sing and whether you are flat, sharp or in tune, or watch your pitch as a moving line over the notes to check vibrato, slides and held notes. Your voice never leaves your device."
     },
     "es": {
-      "title": "Afinador de voz – Comprueba si cantas afinado, gratis | Open Music Tools",
-      "desc": "Un afinador de voz online y gratis: canta una nota al micrófono y mira al momento si está baja, alta o afinada. Nada se graba ni se sube.",
-      "about": "Un afinador de voz online y gratis: canta al micrófono y mira la nota que cantas y si cantas bajo, alto o afinado. Tu voz nunca sale de tu dispositivo."
+      "title": "Detección de tono – Afinador vocal y gráfico de tu voz | Open Music Tools",
+      "desc": "Detección de tono y afinador vocal online y gratis: canta y mira tu nota, si estás afinado y un gráfico de tu tono en el tiempo. Nada se graba ni se sube.",
+      "about": "Un detector de tono y afinador vocal online y gratis: canta al micrófono y mira la nota que cantas y si cantas bajo, alto o afinado, o mira tu tono como una línea que se mueve sobre las notas para comprobar el vibrato, los deslizamientos y las notas largas. Tu voz nunca sale de tu dispositivo."
     },
     "it": {
-      "title": "Accordatore per voce – Scopri se sei intonato, gratis | Open Music Tools",
-      "desc": "Un accordatore per voce online e gratuito: canta una nota nel microfono e vedi subito se è calante, crescente o intonata. Niente viene registrato o caricato.",
-      "about": "Un accordatore per voce online e gratuito: canta nel microfono e vedi la nota che canti e se sei calante, crescente o intonato. Tutto avviene sul tuo dispositivo."
+      "title": "Rilevamento dell’intonazione – Accordatore vocale e grafico | Open Music Tools",
+      "desc": "Rilevamento dell’intonazione e accordatore vocale online e gratuito: canta e vedi la tua nota, se sei intonato e un grafico della tua voce nel tempo. Niente viene registrato né caricato.",
+      "about": "Un rilevatore di intonazione e accordatore vocale online e gratuito: canta nel microfono e vedi la nota che canti e se sei calante, crescente o intonato, oppure guarda la tua intonazione come una linea che si muove sulle note, per controllare il vibrato, i glissati e le note lunghe. La tua voce non lascia mai il tuo dispositivo."
     }
   },
   "instrument-tuner": {
@@ -283,23 +283,6 @@ export const SEO = {
       "title": "Accordatore online per chitarra, basso, ukulele, violino | Open Music Tools",
       "desc": "Un accordatore online gratuito per chitarra, basso, ukulele, violino, viola e violoncello: suona una corda e vedi da che parte girare la chiavetta. Usa il microfono; niente viene registrato o caricato.",
       "about": "Un accordatore online gratuito: suona una corda della chitarra, del basso, dell’ukulele, del violino, della viola o del violoncello vicino al microfono e ti mostra la corda, se è calante o crescente e da che parte girare la chiavetta."
-    }
-  },
-  "pitch-detector": {
-    "en": {
-      "title": "Pitch Detector – See the Notes You Sing, Live | Open Music Tools",
-      "desc": "A free online pitch detector for singers: sing and watch the line your pitch draws over time, with the note names and piano keys to hear any note. Nothing is recorded or uploaded.",
-      "about": "A free online pitch detector and pitch monitor: sing or play into the microphone and see your pitch as a moving line over the notes, to check vibrato, slides and whether you hold a note in tune."
-    },
-    "es": {
-      "title": "Detector de tono – Mira las notas que cantas en directo | Open Music Tools",
-      "desc": "Un detector de tono online y gratis para cantantes: canta y mira la línea que dibuja tu tono en el tiempo, con los nombres de las notas y un teclado para oír cualquier nota. Nada se graba.",
-      "about": "Un detector de tono online y gratis: canta o toca al micrófono y mira tu tono como una línea que se mueve sobre las notas, para comprobar el vibrato, los deslizamientos y si mantienes una nota afinada."
-    },
-    "it": {
-      "title": "Rilevatore di intonazione – Vedi le note che canti dal vivo | Open Music Tools",
-      "desc": "Un rilevatore di intonazione online e gratuito per cantanti: canta e guarda la linea che disegna la tua voce nel tempo, con i nomi delle note e una tastiera per sentire ogni nota. Niente viene registrato.",
-      "about": "Un rilevatore di intonazione online e gratuito: canta o suona nel microfono e vedi la tua intonazione come una linea che si muove sulle note, per controllare il vibrato, i glissati e se tieni una nota intonata."
     }
   },
   "music-theory": {

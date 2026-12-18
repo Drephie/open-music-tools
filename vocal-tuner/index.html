@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
-  <title>Vocal Tuner – Check if You Sing in Tune, Free | Open Music Tools</title>
-  <meta name="description" content="A free online vocal tuner: sing a note into your microphone and see right away if it is too low, too high or in tune. Nothing is recorded or uploaded.">
+  <title>Pitch Detection – Free Vocal Tuner and Pitch Graph | Open Music Tools</title>
+  <meta name="description" content="Free online pitch detection and vocal tuner: sing into your microphone and see your note, if you are in tune, and a graph of your pitch over time. Nothing is recorded or uploaded.">
   <link rel="alternate" hreflang="en" href="https://openmusictools.org/vocal-tuner/">
   <link rel="alternate" hreflang="es" href="https://openmusictools.org/vocal-tuner/?lang=es">
   <link rel="alternate" hreflang="it" href="https://openmusictools.org/vocal-tuner/?lang=it">
   <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/vocal-tuner/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Open Music Tools">
-  <meta property="og:title" content="Vocal Tuner – Check if You Sing in Tune, Free | Open Music Tools">
-  <meta property="og:description" content="A free online vocal tuner: sing a note into your microphone and see right away if it is too low, too high or in tune. Nothing is recorded or uploaded.">
+  <meta property="og:title" content="Pitch Detection – Free Vocal Tuner and Pitch Graph | Open Music Tools">
+  <meta property="og:description" content="Free online pitch detection and vocal tuner: sing into your microphone and see your note, if you are in tune, and a graph of your pitch over time. Nothing is recorded or uploaded.">
   <meta property="og:url" content="https://openmusictools.org/vocal-tuner/">
   <meta property="og:image" content="https://openmusictools.org/vocal-tuner/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,26 +22,28 @@
   <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:locale:alternate" content="it_IT">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Vocal Tuner", "url": "https://openmusictools.org/vocal-tuner/", "description": "A free online vocal tuner: sing into your microphone and see the note you sing and whether you are flat, sharp or in tune. Your voice never leaves your device.", "image": "https://openmusictools.org/vocal-tuner/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pitch Detection", "url": "https://openmusictools.org/vocal-tuner/", "description": "A free online pitch detector and vocal tuner: sing into your microphone and see the note you sing and whether you are flat, sharp or in tune, or watch your pitch as a moving line over the notes to check vibrato, slides and held notes. Your voice never leaves your device.", "image": "https://openmusictools.org/vocal-tuner/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
   <meta name="theme-color" content="#0f1419">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="vocal-tuner.css">
 </head>
-<body data-theme="liquid">
+<body data-theme="liquid" data-view="tuner">
 <script src="../shared/ui/look-early.js"></script>
 <script src="../shared/ui/bug-report.js"></script>
+<script src="view-early.js"></script>
   <div id="theme-frame" aria-hidden="true"></div>
   <div class="page">
     <header class="tool-header">
       <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: all the tools">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
       </a>
-      <h1 class="tool-title" data-i18n="title">Vocal Tuner</h1>
-      <p id="seo-about" class="visually-hidden">A free online vocal tuner: sing into your microphone and see the note you sing and whether you are flat, sharp or in tune. Your voice never leaves your device.</p>
+      <h1 class="tool-title" data-i18n="title">Pitch Detection</h1>
+      <p id="seo-about" class="visually-hidden">A free online pitch detector and vocal tuner: sing into your microphone and see the note you sing and whether you are flat, sharp or in tune, or watch your pitch as a moving line over the notes to check vibrato, slides and held notes. Your voice never leaves your device.</p>
       <div class="header-actions">
         <button id="about-btn" class="icon-btn" data-i18n-aria="about" aria-label="About">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg>
@@ -52,22 +54,46 @@
       </div>
     </header>
 
-    <main class="tuner">
-      <canvas id="ball" class="ball" aria-hidden="true"></canvas>
-      <div class="stage">
-        <p id="note" class="note" aria-hidden="true"><span id="note-name"></span><span id="note-oct" class="oct"></span></p>
-        <p id="prompt" class="prompt" aria-hidden="true" data-i18n="idle">Tap to start, then sing</p>
+    <!-- Two views of one microphone: the Tuner (the note, the cents, the wave ball) and the Graph
+         (the line of your pitch over time, with piano keys). The views share Start/Stop, the
+         note names and the saved settings; body[data-view] decides what shows (vocal-tuner.css). -->
+    <div class="view-bar">
+      <div id="view-seg" class="seg" role="group" data-i18n-aria="viewLabel" aria-label="View">
+        <button type="button" data-view="tuner" data-i18n="viewTuner">Tuner</button>
+        <button type="button" data-view="graph" data-i18n="viewGraph">Graph</button>
       </div>
-      <div class="readout" aria-hidden="true">
-        <p id="say" class="say"></p>
-        <div class="line"><span class="zone"></span><span class="notch"></span><span id="dot" class="dot"></span></div>
+    </div>
+
+    <main class="pitch-main">
+      <div id="tuner-view" class="tuner-view t-only">
+        <canvas id="ball" class="ball" aria-hidden="true"></canvas>
+        <div class="stage">
+          <p id="note" class="note" aria-hidden="true"><span id="note-name"></span><span id="note-oct" class="oct"></span></p>
+          <p id="prompt" class="prompt" aria-hidden="true" data-i18n="idle">Tap to start, then sing</p>
+        </div>
+        <div class="readout" aria-hidden="true">
+          <p id="say" class="say"></p>
+          <div class="line"><span class="zone"></span><span class="notch"></span><span id="dot" class="dot"></span></div>
+        </div>
+      </div>
+      <p class="g-readout g-only" aria-hidden="true">
+        <span id="g-note" class="g-note"><span id="g-note-name"></span><span id="g-note-oct" class="oct"></span></span><span id="g-cents" class="g-cents"></span><span id="g-prompt" class="g-prompt" data-i18n="idle">Tap to start, then sing</span>
+      </p>
+      <div id="graph" class="graph g-only">
+        <canvas id="graph-canvas" role="img" data-i18n-aria="graphAria" aria-label="Graph of your pitch over time"></canvas>
       </div>
       <p id="status" class="visually-hidden" aria-live="polite"></p>
-      <button id="listen-btn" class="btn btn-primary listen-btn" aria-pressed="false">
-        <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
-        <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>
-        <span id="listen-label" data-i18n="start">Start listening</span>
-      </button>
+      <div class="controls">
+        <button id="listen-btn" class="btn btn-primary listen-btn" aria-pressed="false">
+          <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
+          <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>
+          <span id="listen-label" data-i18n="start">Start listening</span>
+        </button>
+        <button id="pause-btn" class="btn pause-btn g-only" aria-pressed="false" data-i18n-aria="pause" aria-label="Pause" hidden>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="13.5" y="6" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+        </button>
+      </div>
     </main>
 
     <footer class="tool-footer">
@@ -99,7 +125,7 @@
         <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
       </div>
     </div>
-    <div class="control-group">
+    <div class="control-group t-only">
       <span id="tolerance-label" class="group-label" data-i18n="tolerance">In tune within</span>
       <div id="tolerance-seg" class="seg" role="group" aria-labelledby="tolerance-label">
         <button type="button" data-hard="false" data-i18n="tolNormal">10 cents</button>
@@ -107,21 +133,36 @@
       </div>
       <p class="about-small" data-i18n="centHint">A cent is a hundredth of a half step.</p>
     </div>
-    <div class="control-group">
+    <div class="control-group t-only">
       <span id="movement-label" class="group-label" data-i18n="movement">Movement</span>
       <div id="movement-seg" class="seg" role="group" aria-labelledby="movement-label">
         <button type="button" data-speed="calm" data-i18n="calm">Calm</button>
         <button type="button" data-speed="quick" data-i18n="quick">Quick (shows vibrato)</button>
       </div>
     </div>
+    <div class="control-group g-only">
+      <label for="key-select" data-i18n="keyLabel">Highlight a key</label>
+      <div class="custom-select"><select id="key-select"></select></div>
+    </div>
+    <div class="control-group g-only">
+      <span id="sens-label" class="group-label" data-i18n="sens">Microphone sensitivity</span>
+      <div id="sens-seg" class="seg" role="group" aria-labelledby="sens-label">
+        <button type="button" data-sens="low" data-i18n="sensLow">Low</button>
+        <button type="button" data-sens="normal" data-i18n="sensNormal">Normal</button>
+        <button type="button" data-sens="high" data-i18n="sensHigh">High</button>
+      </div>
+      <div id="level" class="level" aria-hidden="true"><span id="level-fill" class="level-fill"></span><span id="level-mark" class="level-mark"></span></div>
+      <p class="sens-hint" data-i18n="sensHint">Lower it in noisy places. The bar is what the microphone hears now: sounds left of the mark are left out.</p>
+    </div>
   </div>
 
   <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
     <div class="modal-header">
-      <h2 id="about-title" data-i18n="aboutTitle">About the Vocal Tuner</h2>
+      <h2 id="about-title" data-i18n="aboutTitle">About Pitch Detection</h2>
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
     <p class="about-text" data-i18n="aboutBody"></p>
+    <p class="about-small" data-i18n="aboutCredits"></p>
     <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
     <p class="about-small computer-only" data-i18n="aboutKeys"></p>
   </div>
@@ -129,7 +170,7 @@
   <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
     <div class="centered-modal support-card">
       <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Close" hidden>×</button>
-      <h2 id="support-title" data-i18n="supportTitle">Support the Vocal Tuner</h2>
+      <h2 id="support-title" data-i18n="supportTitle">Support Pitch Detection</h2>
       <p id="support-body" data-i18n="supportBody"></p>
       <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
       <button class="btn support-continue" disabled></button>

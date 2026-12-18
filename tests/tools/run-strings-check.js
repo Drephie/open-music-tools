@@ -16,7 +16,6 @@ import { PIANO_STRINGS } from '../../piano/strings.js';
 import { EAR_STRINGS } from '../../ear-trainer/strings.js';
 import { TUNER_STRINGS as VOCAL_STRINGS } from '../../vocal-tuner/strings.js';
 import { TUNER_STRINGS as INSTRUMENT_STRINGS } from '../../instrument-tuner/strings.js';
-import { DETECTOR_STRINGS } from '../../pitch-detector/strings.js';
 import { TRAINING_STRINGS } from '../../pitch-training/strings.js';
 import { LEGAL_STRINGS } from '../../legal/strings.js';
 import { JAM_STRINGS } from '../../jam-machine/strings.js';
@@ -34,7 +33,6 @@ const PAGES = [
   ['ear-trainer/index.html', EAR_STRINGS],
   ['vocal-tuner/index.html', VOCAL_STRINGS],
   ['instrument-tuner/index.html', INSTRUMENT_STRINGS],
-  ['pitch-detector/index.html', DETECTOR_STRINGS],
   ['pitch-training/index.html', TRAINING_STRINGS],
   ['jam-machine/index.html', JAM_STRINGS],
   ['chordigits/index.html', CHORDIGITS_STRINGS],

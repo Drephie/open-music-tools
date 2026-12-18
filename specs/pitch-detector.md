@@ -1,5 +1,7 @@
 # Pitch Detector: spec
 
+**Merged 2026-12-18:** the Pitch Detector is now the **Graph view** of Pitch Detection (`specs/pitch-detection.md`), at `/vocal-tuner/?view=graph`; `/pitch-detector/` redirects there. This page still describes the Graph view.
+
 **Status:** approved by Drephie, 2026-10-30. Drephie's choices from the questions and an animated prototype: time flows sideways, the view follows the voice (later: fits the notes on screen), a one-colour line, the note and its cents shown plainly at the top, and three extras: pause and look back, highlight a key, and tap a piano key to hear a short piano note.
 **Built 2026-10-30**, with one change by Drephie while building: the view fits the notes on screen instead of following the voice at a fixed size. **Drephie's phone test (2026-10-30, on a train, over the iPhone's hotspot): passed.** It asked for two changes, now made and checked on the phone: octave slips on held notes, and a microphone sensitivity setting for noisy places. Some background sound still came through on the train, where Drephie couldn't sing out fully; Drephie asked to treat the test as passed.
 Items marked *(Claude's pick)* weren't asked: say if you want them changed. *(At build time)* marks details settled while building.

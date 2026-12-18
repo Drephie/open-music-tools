@@ -2,10 +2,10 @@
  * Theme variables only. On computers every tool is a square card of the same
  * size; hub.js shrinks the names until every word fits (--name-size) and makes
  * all cards as tall as the tallest one when a description needs more than a
- * square (--card-h). The tools come in groups, each under a .hub-section-title:
- * Play with your hands first (the flagships, Drephie 2026-12-07), then Sing,
- * Train your ear, Play and practise, Tune and analyse. The flagships (li.featured:
- * Choordination, Chordigits) are bigger: two columns by two rows each. On phones
+ * square (--card-h). The tools come in five groups, each under a .hub-section-title
+ * (Drephie, 2026-12-18): Daily games, Instruments, Courses, Tools, Tuners. The flagships
+ * (li.featured: Choordination, Chordigits, the first row of Instruments) are bigger:
+ * two columns by two rows each. On phones
  * they are full-width cards with their art (.camera-grid) and every other group is
  * one list (rows split by thin lines), so names and descriptions stay readable. .beta-badge: a "Beta" (or "Alpha") tag on a card.
  * The home page is a document that scrolls, so it keeps the phone's
@@ -107,6 +107,8 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 
 /* The flagship: two columns by two rows, bigger drawing and name, accent border. */
 .tool-grid > li.featured { grid-column: span 2; grid-row: span 2; }
+/* Instruments has two lists: the flagships, then Piano and Jam Machine. */
+.camera-grid + .tool-grid { margin-top: var(--space-4); }
 .featured .tool-card { aspect-ratio: auto; min-height: 0; justify-content: flex-end; gap: var(--space-3); padding: 32px; border-color: var(--color-right); }
 .featured .tool-icon { width: 64px; height: 64px; margin-bottom: auto; }
 .featured .tool-name { font-size: calc(1.8 * var(--name-size, var(--text-xl))); line-height: 1; }
