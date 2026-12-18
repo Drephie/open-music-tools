@@ -29,7 +29,7 @@
   import * as engine from '../key-speed-changer/engine.js';
   import * as pitch from '../shared/pitch-worklet.js';
   import { Mp3Encoder } from '../shared/vendor/lamejs/lamejs.js';
-  import { checkRules, checkEngine, makeChecker } from './key-speed-changer-cases.js';
+  import { checkRules, checkEngine, makeChecker, crossings } from './key-speed-changer-cases.js';
 
   const rows = document.getElementById('rows');
   let failed = 0;
@@ -110,7 +110,7 @@
       const node = await SignalsmithStretch(off, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
       await node.addBuffers([long.slice()]);
       node.connect(off.destination);
-      node.schedule({ active: true, input: 0, output: 0, formantCompensation: false, formantSemitones: 0, ...first });
+      node.schedule({ active: true, input: 0, output: 0, tonalityHz: 0, formantCompensation: false, formantSemitones: 0, ...first });
       for (const [at, params] of later) off.suspend(at).then(() => { node.schedule(params); off.resume(); });
       return (await off.startRendering()).getChannelData(0);
     };
@@ -137,6 +137,16 @@
       if (errors.length) return errors[0];
       if (quiet > 0.01) return `still sounding while paused (${quiet.toFixed(3)})`;
       return Math.abs(1200 * Math.log2(f / fw)) <= 5 ? null : `after Play again: ${f.toFixed(2)} Hz, want ${fw.toFixed(2)}`;
+    });
+    await check('Try it: the highest sounds move with the key too (10 kHz, −9 and −4)', [[-9], [-4]], async ([k]) => {
+      const off = new OfflineAudioContext(2, SR * 3, SR);
+      const node = await SignalsmithStretch(off, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      await node.addBuffers([Float32Array.from({ length: SR * 4 }, (_, i) => 0.3 * Math.sin(2 * Math.PI * 10000 * i / SR))]);
+      node.connect(off.destination);
+      node.schedule({ active: true, input: 0, output: 0, rate: 1, semitones: k, tonalityHz: 0, formantCompensation: false, formantSemitones: 0 });
+      const o = (await off.startRendering()).getChannelData(0);
+      const f = crossings(o, SR, SR * 2) , want = 10000 * 2 ** (k / 12);
+      return Math.abs(1200 * Math.log2(f / want)) <= 10 ? null : `${k}: ${f.toFixed(0)} Hz, want ${want.toFixed(0)}`;
     });
     await check('Try it: the limiter node keeps a loud sound under full scale', [[1]], async () => {
       const off = new OfflineAudioContext(2, SR, SR);

@@ -183,7 +183,7 @@ async function channelsAt(rate) {
 }
 
 function liveParams() {
-  return { rate: speed / 100, semitones, formantCompensation: false, formantSemitones: 0 };
+  return { rate: speed / 100, semitones, tonalityHz: 0, formantCompensation: false, formantSemitones: 0 };
 }
 function sendLive() { if (preview && preview.node) preview.node.schedule(liveParams()); }
 

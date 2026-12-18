@@ -24,7 +24,7 @@ import { createLimiter } from './limiter.js';
 
 // Relative to this file (dynamic import resolves it so, in the page, the worker and jsc).
 const LIB_URL = '../shared/vendor/signalsmith-stretch/SignalsmithStretch.mjs';
-const BLOCK = 2048, TONALITY_HZ = 8000;
+const BLOCK = 2048;
 
 // In a browser the file is loaded under its own address (?core), so this
 // stand-in copy never replaces the page's normal one (the live node) when both
@@ -65,7 +65,9 @@ export function stretchSong(W, channels, sampleRate, { semitones = 0, rate = 1, 
   const memory = () => (W.HEAP8 ? W.HEAP8.buffer : W.exports.memory.buffer);
   const inBufs = () => channels.map((_, c) => new Float32Array(memory(), ptr + size * 4 * c, size));
   const outBufs = () => channels.map((_, c) => new Float32Array(memory(), ptr + size * 4 * (c + C), size));
-  W._setTransposeSemitones(semitones, TONALITY_HZ / sampleRate);
+  // 0: every frequency moves. The library's usual 8 kHz limit leaves the sounds
+  // above it partly where they were, out of tune with the rest: piercing.
+  W._setTransposeSemitones(semitones, 0);
   W._setFormantSemitones(0, false);
 
   const fill = (bufs, from, count) => {

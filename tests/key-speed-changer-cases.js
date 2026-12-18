@@ -12,6 +12,16 @@
  */
 import { createLimiter, CEILING } from '../key-speed-changer/limiter.js';
 
+// A steady high tone's frequency, by counting how often it crosses zero
+// (the pitch detector is for voices and stops well below these).
+export function crossings(x, from, to, sampleRate = 44100) {
+  let n = 0, first = 0, last = 0;
+  for (let i = from + 1; i < to; i++) {
+    if (x[i - 1] < 0 && x[i] >= 0) { const at = i - x[i] / (x[i] - x[i - 1]); if (!n) first = at; last = at; n++; }
+  }
+  return n > 1 ? (n - 1) * sampleRate / (last - first) : 0;
+}
+
 export function makeChecker(out) {
   return async (section, items, fn) => {
     const row = { section, checked: 0, failed: 0, examples: [] };
@@ -231,6 +241,12 @@ export async function checkEngine(E, pitch) {
     const { out: [o] } = run(E, core, [tone(440, 3, { sampleRate: sr })], { semitones: k, rate: 1 }, sr);
     const f = measure(pitch, o, 0.8, 2.5, sr), want = 440 * 2 ** (k / 12);
     return Math.abs(cents(f, want)) <= 5 ? null : `${sr} Hz ${k}: ${f.toFixed(2)}, want ${want.toFixed(2)}`;
+  });
+
+  await check('The highest sounds move with the key too, not left behind out of tune (9, 10 and 12 kHz)', [[9000, -9], [10000, -4], [12000, -9], [10000, 4]], async ([hz, k]) => {
+    const { out: [o] } = run(E, core, [Float32Array.from({ length: SR * 3 }, (_, i) => 0.3 * Math.sin(2 * Math.PI * hz * i / SR))], { semitones: k, rate: 1 });
+    const f = crossings(o, SR, SR * 2), want = hz * 2 ** (k / 12);
+    return Math.abs(1200 * Math.log2(f / want)) <= 10 ? null : `${hz} Hz ${k}: ${f.toFixed(0)}, want ${want.toFixed(0)}`;
   });
 
   await check('Silence stays silent, no sound past the end, nothing over full scale', [[1]], async () => {

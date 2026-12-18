@@ -56,6 +56,7 @@ In this browser only: theme and language. Never the song, its key or speed, or t
 - The file is made on the device, in the background, so the page never freezes.
 - Measured (2026-12-11): every key and speed within 5 cents on test tones; low notes under 150 Hz come out up to 8 cents sharp (the library's default blocks keep drums crisp; longer blocks smear them), so Drephie's listening check includes the bass.
 - Since 2026-12-18, peaks are kept under full scale by a limiter (`limiter.js`, in the file and in Try it; before, a loud song was chopped in up to 55% of moments).
+- Every frequency moves with the key (the library's 8 kHz tonality limit is off, in the file and in Try it, 2026-12-18). With it, the sounds above it stayed partly where they were: at −9 the loudest moments at 8.5–12 kHz were 8 dB over a clean reference, a piercing sound Drephie heard. The voices blind test below was made with the limit still on, which hurt "on" more (23 dB).
 - **Keep voices natural was removed** (Drephie, 2026-12-18). It tried to keep a voice's colour when the key moves. In a blind test (Adele, each key twice) off won at −6, −4, −2 and +2, +4 was split, and only +6 was on both times; correcting only the separated voice lost to off too, at −9. Don't add it again without asking.
 - The file made stays, to download again, until a new one is made or another song is opened.
 
