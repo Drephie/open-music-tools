@@ -68,8 +68,8 @@
 
     <main class="hub-main">
       <!-- Tools in five sections, top to bottom (Drephie, 2026-12-18): Daily games, Instruments,
-           Courses, Tools, Tuners. Pitch Detection (the old Vocal Tuner and Pitch Detector in one)
-           is a Tuner. A finished tool is a
+           Courses, Tools (the tuners are in Tools; Drephie, 2026-12-18). Pitch Detection (the old Vocal Tuner and Pitch Detector in one).
+           A card with class "wide" (the daily games, Piano, Jam Machine) is twice as wide, same height. A finished tool is a
            link (<a class="tool-card">); a planned one is a greyed <div class="tool-card soon">
            under "Coming soon". Choordination and Chordigits are the flagships of Instruments
            (<li class="featured">): big on computers, stacked full-width cards on phones.
@@ -77,13 +77,13 @@
       <section aria-labelledby="group-daily">
         <h2 id="group-daily" class="hub-section-title" data-i18n="groupDaily">Daily games</h2>
         <ul class="tool-grid">
-          <li><a class="tool-card" href="intervle/">
+          <li class="wide"><a class="tool-card" href="intervle/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="9" cy="16" r="1.6"/><circle cx="15" cy="13.5" r="1.6"/></svg>
             <span class="tool-name" data-i18n="intervle">Intervle</span>
             <span class="tool-desc" data-i18n="intervleDesc">A daily ear puzzle: an interval, a note and a chord</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
-          <li><a class="tool-card" href="falls-flat/">
+          <li class="wide"><a class="tool-card" href="falls-flat/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5h19" stroke-dasharray="2 2.6"/><circle cx="5.5" cy="13.5" r="2.4" class="fill"/><circle cx="18.5" cy="13.5" r="2.4" class="fill"/><circle cx="12" cy="18.5" r="2.4" class="fill"/><path d="M12 3.5v7.5M9 8.2l3 3 3-3"/></svg>
             <span class="tool-name" data-i18n="fallsFlat">Falls Flat</span>
             <span class="tool-desc" data-i18n="fallsFlatDesc">A daily ear puzzle: find the note that is out of tune</span>
@@ -116,12 +116,12 @@
           </a></li>
         </ul>
         <ul class="tool-grid">
-          <li><a class="tool-card" href="piano/">
+          <li class="wide"><a class="tool-card" href="piano/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 13v6M15 13v6"/><rect x="7.5" y="5" width="3" height="8" class="fill"/><rect x="13.5" y="5" width="3" height="8" class="fill"/></svg>
             <span class="tool-name" data-i18n="piano">Piano</span>
             <span class="tool-desc" data-i18n="pianoDesc">Play, and see the name of the chord</span>
           </a></li>
-          <li><a class="tool-card" href="jam-machine/">
+          <li class="wide"><a class="tool-card" href="jam-machine/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7.5" height="9" rx="2" class="fill"/><rect x="13.5" y="5" width="7.5" height="9" rx="2"/><path d="M3.5 18.5h3.5M10 18.5h3.5M17 18.5h3.5"/></svg>
             <span class="tool-name" data-i18n="jam">Jam Machine</span>
             <span class="tool-desc" data-i18n="jamDesc">Chord progressions in many styles to play and sing over</span>
@@ -197,12 +197,6 @@
             <span class="tool-name" data-i18n="met">Metronome</span>
             <span class="tool-desc" data-i18n="metDesc">A steady click to practise with, and tap tempo</span>
           </a></li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="group-tuners">
-        <h2 id="group-tuners" class="hub-section-title" data-i18n="groupTuners">Tuners</h2>
-        <ul class="tool-grid">
           <li><a class="tool-card" href="vocal-tuner/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12c1.4-1.3 2.8 1.3 4.2 0s2.8-1.3 4.3 0 2.8 1.3 4.3 0 2.8-1.3 4.2 0"/></svg>
             <span class="tool-name" data-i18n="pitchDet">Pitch Detection</span>

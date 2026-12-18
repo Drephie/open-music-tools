@@ -58,7 +58,7 @@ fi
 
 echo "== Home page and old addresses"
 # The five sections, top to bottom (Drephie, 2026-12-18), then Coming soon.
-check "home page sections: Daily games, Instruments, Courses, Tools, Tuners, Coming soon" "$( [ "$(grep -o -E '<h2 id="(group-[a-z]+|soon-heading)"' index.html | sed -E 's/<h2 id="//; s/"//' | tr '\n' ' ')" = 'group-daily group-instruments group-courses group-tools group-tuners soon-heading ' ] || echo 'wrong sections or order')"
+check "home page sections: Daily games, Instruments, Courses, Tools, Coming soon" "$( [ "$(grep -o -E '<h2 id="(group-[a-z]+|soon-heading)"' index.html | sed -E 's/<h2 id="//; s/"//' | tr '\n' ' ')" = 'group-daily group-instruments group-courses group-tools soon-heading ' ] || echo 'wrong sections or order')"
 CARDS=$(grep -o -E '<a class="tool-card" href="[^"]+"' index.html | sed -E 's/.*href="//; s/"//; s#/$##' | sort)
 # Every tool page has one card, and no card is there twice; /pitch-detector/ is only a redirect to Pitch Detection's Graph view.
 TOOL_DIRS=$(echo "$SITE" | grep -E '^[a-z-]+/index\.html$' | cut -d/ -f1 | grep -v -x -E 'privacy|terms|pitch-detector' | sort)

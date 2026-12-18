@@ -3,7 +3,7 @@
  * size; hub.js shrinks the names until every word fits (--name-size) and makes
  * all cards as tall as the tallest one when a description needs more than a
  * square (--card-h). The tools come in five groups, each under a .hub-section-title
- * (Drephie, 2026-12-18): Daily games, Instruments, Courses, Tools, Tuners. The flagships
+ * (Drephie, 2026-12-18): Daily games, Instruments, Courses, Tools (tuners included). The flagships
  * (li.featured: Choordination, Chordigits, the first row of Instruments) are bigger:
  * two columns by two rows each. On phones
  * they are full-width cards with their art (.camera-grid) and every other group is
@@ -107,6 +107,9 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 
 /* The flagship: two columns by two rows, bigger drawing and name, accent border. */
 .tool-grid > li.featured { grid-column: span 2; grid-row: span 2; }
+/* Wide cards (the daily games, Piano, Jam Machine): twice as wide, same height, a bigger drawing. */
+.tool-grid > li.wide { grid-column: span 2; }
+.wide .tool-icon { width: 56px; height: 56px; }
 /* Instruments has two lists: the flagships, then Piano and Jam Machine. */
 .camera-grid + .tool-grid { margin-top: var(--space-4); }
 .featured .tool-card { aspect-ratio: auto; min-height: 0; justify-content: flex-end; gap: var(--space-3); padding: 32px; border-color: var(--color-right); }
@@ -207,6 +210,8 @@ body[data-theme="rouge"] .tool-card:not(.soon) { box-shadow: inset 0 0 40px rgba
     border-right: 2px solid var(--color-text-inactive); border-bottom: 2px solid var(--color-text-inactive); transform: rotate(-45deg);
   }
   .featured-art { top: 18px; right: 18px; width: min(42%, 170px); }
+  .tool-grid > li.wide > a.tool-card { grid-template-columns: 44px minmax(0, 1fr) 12px; }
+  .tool-grid > li.wide .tool-icon { width: 40px; height: 40px; }
   .tool-grid > li:not(.featured) .tool-name { font-size: var(--text-lg); }
   .tool-grid > li:not(.featured) .tool-desc { font-size: var(--text-sm); line-height: 1.35; }
   .tool-grid > li:not(.featured) .beta-badge { position: static; grid-column: 2; justify-self: start; order: 3; margin-top: var(--space-1); padding: 1px 8px; }
