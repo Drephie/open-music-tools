@@ -20,6 +20,12 @@
  *       processor: every browser); leave it out and the best one that works is used
  *     Rejects with Error('download') when the files can't be fetched, and with
  *     the engine's own message when it can't run.
+ *   joinVoice(buffer, vocals, { signal }) -> { vocals, instrumental, done }
+ *     when the vocals are known already (a project file: ./voice-file.js): the
+ *     instrumental at once, with no model and nothing to fetch. done: a Promise,
+ *     when the music hidden under the voice is made up for too (some seconds
+ *     later, in the same AudioBuffer). It rejects when signal is aborted or it
+ *     can't be done; the instrumental works all the same.
  *
  * The song is read in pieces of 8 s that fade into each other. A song at 44100 Hz
  * needs no memory but its own sound and the two parts; at another rate, about
@@ -58,27 +64,7 @@ async function split(buffer, { onDownload, onProgress, signal, engine }) {
   const [wasm, model] = await download([ENGINES[engine], MODEL], onDownload, signal);
   const cancelled = () => { if (signal && signal.aborted) throw new Error('cancelled'); };
   cancelled();
-  let nextId = 1, fail, ready;
-  const waiting = new Map();
-  const stopped = new Promise((_, reject) => { fail = reject; });
-  stopped.catch(() => {});
-  const abort = () => fail(new Error('cancelled'));
-  if (signal) signal.addEventListener('abort', abort);
-  const isReady = new Promise((resolve) => { ready = resolve; });
-  const w = new Worker(new URL('./stems-worker.js', import.meta.url), { type: 'module' });
-  w.onmessage = ({ data }) => {
-    if (data.ready) { ready(); return; }
-    const job = waiting.get(data.id);
-    if (!job) { if (data.error) fail(new Error(data.error)); return; }
-    waiting.delete(data.id);
-    if (data.error) job.reject(new Error(data.error)); else job.resolve(data);
-  };
-  w.onerror = (e) => fail(new Error(e.message || 'worker'));
-  const ask = (message, transfer) => Promise.race([stopped, new Promise((resolve, reject) => {
-    const id = nextId++;
-    waiting.set(id, { resolve, reject });
-    w.postMessage({ id, ...message }, transfer);
-  })]);
+  const { w, ask, stopped, isReady, close } = openWorker(signal);
   const tell = (p) => { if (onProgress) onProgress(p); };
   try {
     w.postMessage({ setup: { engine, wasm, model } }, [wasm, model]);
@@ -117,7 +103,63 @@ async function split(buffer, { onDownload, onProgress, signal, engine }) {
     }
     return { vocals, instrumental, engine };
   } finally {
-    if (signal) signal.removeEventListener('abort', abort);
-    w.terminate();
+    close();
   }
+}
+
+export function joinVoice(buffer, vocals, { signal } = {}) {
+  const sides = [0, Math.min(1, buffer.numberOfChannels - 1)], instrumental = new AudioBuffer({ numberOfChannels: 2, length: buffer.length, sampleRate: buffer.sampleRate });
+  for (const side of [0, 1]) {
+    const whole = buffer.getChannelData(sides[side]), v = vocals.getChannelData(side), rest = instrumental.getChannelData(side);
+    for (let i = 0; i < rest.length; i++) rest[i] = whole[i] - v[i];
+  }
+  return { vocals, instrumental, done: fillIn(buffer, vocals, instrumental, sides, signal) };
+}
+async function fillIn(buffer, vocals, instrumental, sides, signal) {
+  const { ask, close } = openWorker(signal);
+  try {
+    const rate = buffer.sampleRate, same = rate === RATE;
+    const at44 = async (x) => (same ? x : (await ask({ resample: x.slice(), from: rate, to: RATE })).out);
+    const song = [], voice = [];
+    for (const side of [0, 1]) { song.push(await at44(buffer.getChannelData(sides[side]))); voice.push(await at44(vocals.getChannelData(side))); }
+    const total = song[0].length, extra = [0, 1].map((side) => (same ? instrumental.getChannelData(side) : new Float32Array(total)));
+    for (const at of pieces(total)) {
+      const end = Math.min(total, at + PIECE), cut = (x) => { const part = new Float32Array(PIECE); part.set(x.subarray(at, end)); return part; };
+      const sung = voice.map(cut);
+      if (!sung.some((x) => x.some((v) => Math.abs(v) > 1e-4))) continue; // nothing was hidden here
+      const [left, right] = song.map(cut), { more } = await ask({ left, right, voice: sung }, [left.buffer, right.buffer, ...sung.map((x) => x.buffer)]), gain = fade(at, total);
+      for (const side of [0, 1]) for (let i = at; i < end; i++) extra[side][i] += more[side][i - at] * gain[i - at];
+    }
+    if (!same) for (const side of [0, 1]) {
+      const { out } = await ask({ resample: extra[side], from: RATE, to: rate }, [extra[side].buffer]), rest = instrumental.getChannelData(side);
+      for (let i = 0; i < Math.min(out.length, rest.length); i++) rest[i] += out[i];
+    }
+  } finally { close(); }
+}
+
+// A worker that answers one question at a time, until close() or the signal.
+function openWorker(signal) {
+  let nextId = 1, fail, ready;
+  const waiting = new Map();
+  const stopped = new Promise((_, reject) => { fail = reject; });
+  stopped.catch(() => {});
+  const abort = () => fail(new Error('cancelled'));
+  if (signal) signal.addEventListener('abort', abort);
+  const isReady = new Promise((resolve) => { ready = resolve; });
+  const w = new Worker(new URL('./stems-worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = ({ data }) => {
+    if (data.ready) { ready(); return; }
+    const job = waiting.get(data.id);
+    if (!job) { if (data.error) fail(new Error(data.error)); return; }
+    waiting.delete(data.id);
+    if (data.error) job.reject(new Error(data.error)); else job.resolve(data);
+  };
+  w.onerror = (e) => fail(new Error(e.message || 'worker'));
+  const ask = (message, transfer) => Promise.race([stopped, new Promise((resolve, reject) => {
+    const id = nextId++;
+    waiting.set(id, { resolve, reject });
+    w.postMessage({ id, ...message }, transfer);
+  })]);
+  const close = () => { if (signal) signal.removeEventListener('abort', abort); w.terminate(); };
+  return { w, ask, stopped, isReady, close };
 }

@@ -1,7 +1,7 @@
 /* vocal-splitter/worker.js: writes one part as an MP3 or WAV file in the
  * background, a stretch at a time, so a long song needs no second copy.
  * A module worker, used by ./files.js only.
- *   { start: { kind: 'mp3' | 'wav', sampleRate } } -> { ok }
+ *   { start: { kind: 'mp3' | 'wav', sampleRate, kbps } } -> { ok }
  *   { add: [left, right] } (transferred)           -> { ok }
  *   { end: true }                                  -> { blob }
  *   anything going wrong                           -> { error }
@@ -19,7 +19,7 @@ self.onmessage = async ({ data }) => {
       rate = data.start.sampleRate;
       if (data.start.kind === 'mp3') {
         const { Mp3Encoder } = await import('../shared/vendor/lamejs/lamejs.js');
-        encoder = new Mp3Encoder(2, rate, MP3_KBPS);
+        encoder = new Mp3Encoder(2, rate, data.start.kbps || MP3_KBPS);
       }
     } else if (data.add) {
       const [left, right] = data.add, n = left.length;

@@ -4,8 +4,8 @@
  * loaded only on the first analyse(); the rules are in ./analysis-rules.js.
  * Nothing is uploaded or kept.
  *
- *   await decodeFile(file) -> AudioBuffer   any song or video the browser can
- *       play. Throws Error('decode') when it can't.
+ *   await decodeFile(file, rate) -> AudioBuffer   any song or video the browser
+ *       can play, at that sample rate (left out: this device's own). Throws Error('decode') when it can't.
  *   toMono(audioBuffer) -> Promise<Float32Array> at 44100 Hz (both channels mixed)
  *   await analyse(samples, { onProgress(0..1), solfege }) -> result
  *     samples: mono 44100 Hz (toMono). result:
@@ -63,10 +63,10 @@ function getWorker() {
   return worker;
 }
 
-export async function decodeFile(file) {
+export async function decodeFile(file, rate = 0) {
   const data = await file.arrayBuffer();
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  const ctx = new Ctx();
+  const ctx = rate ? new OfflineAudioContext(1, 1, rate) : new Ctx();
   try {
     return await new Promise((resolve, reject) => {
       const p = ctx.decodeAudioData(data, resolve, () => reject(new Error('decode')));

@@ -9,12 +9,23 @@
  *       parts of the left, then of the right channel (what the model takes)
  *   toSound(spectrum, mask) -> [left, right]   the spectrum times the model's mask,
  *       turned back into PIECE samples. A mask of 1 gives the piece back.
- *   refill(spectrum, mask) -> another mask: what to add to the music left over.
+ *   refill(spectrum, mask, fromFile) -> another mask: what to add to the music left over.
  *       Taking a voice out takes some of the music under it too, the more the
  *       louder the voice is there (every splitter does this: it sounds muffled
  *       and "pumping"). How much is missing on average was measured on 50 clips
  *       whose real music is known (MISSING); most of it is put back by making
  *       what is left louder there (the numbers are in vendor/sc-former/README.md).
+ *       fromFile: the voice was kept as an MP3 (./voice-file.js), so what is left
+ *       has its noise in it, a ghost of the voice where nothing else plays. It is
+ *       held back by as much as such a file makes (NOISE).
+ *   voiceMask(spectrum, voiceSpectrum) -> the mask that leaves that voice of that
+ *       sound: what the model would have said, when its answer is already here
+ *   findLag(song, voice, reach) -> { lag, share }   where a voice taken out of a
+ *       song (Float32Arrays, one side of each) begins, when its file was read
+ *       with some silence before it, as MP3s are: voice[i + lag] belongs to
+ *       song[i]. Looks `reach` samples either way. share: how much of the voice
+ *       really is in the song, about 1 (0: a different song); lag and share are
+ *       null when the voice is silent.
  *   resample(x, from, to) -> Float32Array   another sample rate, without the dull
  *       top end of the browser's own quick way
  */
@@ -100,6 +111,9 @@ const MISSING = [
   [0, 0.5, 0.7, 1.0, 1.3, 1.7, 2.3, 3.0, 3.9, 4.9, 6.4],
 ];
 const AT_HZ = [100, 350, 800, 2000, 4600, 10000], AT_DB = [-13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5, 13.5, 17.5];
+// How loud an MP3's noise is against the voice in it, by pitch (192 kbps, measured
+// on songs where nothing else plays, with 2 dB to spare).
+const NOISE_HZ = [3000, 6000, 9000, 14000, 18000, 20000].map(Math.log), NOISE = [-26, -22, -11, -8, -2, 0];
 const PUT_BACK = 0.75; // more brings the voice back as well
 const between = (list, x) => { // the place of x in a list, with decimals
   if (x <= list[0]) return 0;
@@ -121,7 +135,7 @@ function around(x) {
   }
   return out;
 }
-export function refill(spec, mask) {
+export function refill(spec, mask, fromFile = false) {
   const size = BINS * FRAMES, out = new Float32Array(4 * size), logs = AT_HZ.map(Math.log);
   for (const at of [0, 2 * size]) {
     const voice = new Float32Array(size), rest = new Float32Array(size);
@@ -132,17 +146,55 @@ export function refill(spec, mask) {
     const v = around(voice), m = around(rest);
     for (let b = 0; b < BINS; b++) {
       const y = between(logs, Math.log(Math.max(1, b * RATE / N))), lo = Math.min(AT_HZ.length - 2, Math.floor(y)), up = y - lo;
+      const z = between(NOISE_HZ, Math.log(Math.max(1, b * RATE / N))), zl = Math.min(NOISE.length - 2, Math.floor(z));
+      const noise = fromFile ? 10 ** ((NOISE[zl] + (z - zl) * (NOISE[zl + 1] - NOISE[zl])) / 10) : 0;
       for (let f = 0; f < FRAMES; f++) {
-        const k = b * FRAMES + f, x = between(AT_DB, 10 * Math.log10((v[k] + 1e-12) / (m[k] + 1e-9)));
-        if (!x) continue;
+        const k = b * FRAMES + f, real = Math.max(0, m[k] - noise * v[k]), held = noise ? real / (m[k] + 1e-12) : 1;
+        const x = between(AT_DB, 10 * Math.log10((v[k] + 1e-12) / (real + 1e-9)));
+        if (!x && held === 1) continue;
         const j = Math.min(AT_DB.length - 2, Math.floor(x)), u = x - j;
         const db = (1 - up) * ((1 - u) * MISSING[lo][j] + u * MISSING[lo][j + 1]) + up * ((1 - u) * MISSING[lo + 1][j] + u * MISSING[lo + 1][j + 1]);
-        const more = 10 ** (db * PUT_BACK / 20) - 1;
+        const more = held * 10 ** (db * PUT_BACK / 20) - 1;
         out[at + k] = (1 - mask[at + k]) * more; out[at + size + k] = -mask[at + size + k] * more;
       }
     }
   }
   return out;
+}
+
+export function voiceMask(spec, voice) {
+  const size = BINS * FRAMES, mask = new Float32Array(4 * size);
+  for (const at of [0, 2 * size]) for (let k = at; k < at + size; k++) {
+    const a = spec[k], b = spec[k + size], x = voice[k], y = voice[k + size], all = a * a + b * b + 1e-12;
+    mask[k] = (x * a + y * b) / all; mask[k + size] = (y * a - x * b) / all;
+  }
+  return mask;
+}
+
+export function findLag(song, voice, reach = 4000) {
+  const total = Math.min(song.length, voice.length);
+  let n = 1 << 17;
+  while (n > total && n > 1024) n /= 2;
+  // Where the voice is loudest.
+  let at = 0, top = 0;
+  for (let from = 0; from + n <= total; from += n / 2) {
+    let sum = 0;
+    for (let i = from; i < from + n; i += 7) sum += voice[i] * voice[i];
+    if (sum > top) { top = sum; at = from; }
+  }
+  if (top * 7 / n < 1e-9) return { lag: null, share: null };
+  const size = 2 * n, sr = new Float64Array(size), si = new Float64Array(size), vr = new Float64Array(size), vi = new Float64Array(size);
+  for (let i = 0; i < n; i++) { sr[i] = song[at + i] || 0; vr[i] = voice[at + i] || 0; }
+  fft(sr, si); fft(vr, vi);
+  // How alike they are for every lag at once: the spectra multiplied, and turned back.
+  for (let k = 0; k < size; k++) { const re = sr[k] * vr[k] + si[k] * vi[k], im = sr[k] * vi[k] - si[k] * vr[k]; sr[k] = re; si[k] = -im; }
+  fft(sr, si);
+  let lag = 0;
+  reach = Math.min(reach, n - 1);
+  for (let d = -reach; d <= reach; d++) if (sr[(d + size) % size] > sr[(lag + size) % size]) lag = d;
+  let both = 0, own = 1e-12;
+  for (let i = at; i < at + n; i++) { const v = voice[i + lag] || 0; both += (song[i] || 0) * v; own += v * v; }
+  return { lag, share: both / own };
 }
 
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);

@@ -73,5 +73,35 @@ export function checkStems(R) {
     const x = tone(1000, 440);
     check(R.resample(x, 44100, 44100) === x, 'the same rate changes nothing');
   });
+
+  section('A voice kept in a project', (check) => {
+    // A gliding voice over other notes, and the voice again with a wait before it.
+    const n = 200000, voice = new Float32Array(n), song = new Float32Array(n);
+    for (let i = 0, a = 0; i < n; i++) { a += 2 * Math.PI * (220 + 60 * Math.sin(i / 9000) + 8 * Math.sin(i / 1300)) / 44100; voice[i] = i > 40000 ? 0.2 * (Math.sin(a) + 0.5 * Math.sin(2 * a) + 0.3 * Math.sin(5 * a)) : 0; song[i] = voice[i] + 0.25 * Math.sin(i * 0.0157) + 0.2 * Math.sin(i * 0.0311) + 0.1 * Math.sin(i * 0.21); }
+    const later = (d, g = 1) => Float32Array.from({ length: n }, (_, i) => (voice[i - d] || 0) * g);
+    for (const [d, g] of [[0, 1], [1105, 1], [1105, 0.7], [-37, 1], [2257, 0.9]]) {
+      const { lag, share } = R.findLag(song, later(d, g));
+      check(lag === d && Math.abs(share * g - 1) < 0.1, `${d} samples late: ${lag}, ${share}`);
+    }
+    let seed = 3;
+    const other = Float32Array.from({ length: n }, () => ((seed = seed * 16807 % 2147483647) / 2147483647 - 0.5) * 0.5);
+    check(Math.abs(R.findLag(song, other).share) < 0.2, 'another song is not taken for this one');
+    check(R.findLag(song, new Float32Array(n)).share === null, 'silence has no place');
+    check(R.findLag(song.subarray(0, 3000), later(0).subarray(0, 3000)).share === null, 'a very short one is no trouble');
+    // The mask that was used comes back from what it made.
+    const left = new Float32Array(R.PIECE), right = new Float32Array(R.PIECE);
+    for (let i = 0; i < R.PIECE; i++) { left[i] = song[i % n]; right[i] = song[(i + 77) % n] * 0.5; }
+    const spec = R.toSpectrum(left, right), mask = R.voiceMask(spec, spec.map((v) => v * 0.6));
+    let off = 0; const size = R.BINS * R.FRAMES;
+    for (let k = 0; k < size; k += 11) if (spec[k] ** 2 + spec[k + size] ** 2 > 1e-3) off = Math.max(off, Math.abs(mask[k] - 0.6), Math.abs(mask[k + size]));
+    check(off < 1e-3, `the mask is found again (${off})`);
+    // An MP3's noise, where only the voice sings, is held back; music is not.
+    const noisy = new Float32Array(4 * size), busy = new Float32Array(4 * size), sung = spec.map((v) => Math.abs(v) < 1e-3 ? 0 : v);
+    for (let k = 0; k < 4 * size; k++) { noisy[k] = sung[k] * 0.97; busy[k] = sung[k] * 0.5; }
+    const held = R.refill(sung, R.voiceMask(sung, noisy), true), kept = R.refill(sung, R.voiceMask(sung, busy), true), plain = R.refill(sung, R.voiceMask(sung, busy));
+    const rest = (add, share) => { let e = 0, p = 1e-9; for (let k = 0; k < size; k++) { const g = sung[k] ** 2 + sung[k + size] ** 2; e += g * (share + add[k]) ** 2; p += g; } return e / p; };
+    check(rest(held, 0.03) < 1e-4, `the noise goes (${rest(held, 0.03)})`);
+    check(Math.abs(rest(kept, 0.5) / rest(plain, 0.5) - 1) < 0.03, 'the music stays');
+  });
   return rows;
 }

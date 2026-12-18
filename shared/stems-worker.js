@@ -4,9 +4,11 @@
  *   { id, resample: Float32Array, from, to }  -> { id, out }
  *   { id, left, right }  one piece of the song -> { id, left, right, more: [left, right] }
  *       its vocals, and what to add to the music left over (refill in stems-rules.js)
+ *   { id, left, right, voice: [left, right] }  a piece whose vocals are known
+ *       already -> { id, more }, with no model and no setup
  *   anything going wrong                       -> { id, error }
  */
-import { toSpectrum, toSound, refill, resample, BINS, FRAMES } from './stems-rules.js';
+import { toSpectrum, toSound, refill, voiceMask, resample, BINS, FRAMES } from './stems-rules.js';
 
 let ort = null, session = null;
 self.onmessage = async ({ data: m }) => {
@@ -23,6 +25,9 @@ self.onmessage = async ({ data: m }) => {
     } else if (m.resample) {
       const out = resample(m.resample, m.from, m.to);
       self.postMessage({ id: m.id, out }, [out.buffer]);
+    } else if (m.voice) {
+      const spec = toSpectrum(m.left, m.right), more = toSound(spec, refill(spec, voiceMask(spec, toSpectrum(...m.voice)), true));
+      self.postMessage({ id: m.id, more }, [more[0].buffer, more[1].buffer]);
     } else {
       const spec = toSpectrum(m.left, m.right);
       const { mask } = await session.run({ spec: new ort.Tensor('float32', spec, [1, 4, BINS, FRAMES]) });
