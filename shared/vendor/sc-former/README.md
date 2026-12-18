@@ -21,7 +21,7 @@ Each tool split the same 50 clips of 7 seconds (the MUSDB18 test songs, whose re
 | SCNet Small | 9.85 | 14.18 | 42 MB | Yes, MIT |
 | Demucs v4 (htdemucs) | 8.70 | 13.47 | 84 MB | Yes, MIT |
 
-Not measured here, by their own published numbers: SCNet XL and BS-PolarFormer are cleaner but far too slow for a browser; Mel-Band RoFormer (Kim) is the cleanest and 464 MB; Open-Unmix's good model may not be used commercially; Spleeter is older and well below these.
+Not measured here: SCNet XL (by its own published numbers cleaner, 214 MB); Open-Unmix's good model may not be used commercially; Spleeter is older and well below these.
 
 ## The music under the voice, put back (measured 2026-12-16)
 
@@ -34,3 +34,20 @@ Drephie's ear: "the leftover instrumental is a bit odd and muffled". The cause, 
 | Kim's model (half of the clips) | -1.7 dB | 19% | 3% | -24.8 dB | 17.9 |
 
 Tried and left out: splitting two or three times and averaging (no change), the louder of "song minus vocals" and the model's own drums + bass + other (fewer holes, but needs all of the model, and muffled in other places).
+
+## Looking for something better (measured 2026-12-17 and 18, the same 50 clips)
+
+| What | Vocals, middle clip | Vocals, average | Instrumental, middle clip | Voice left over | Size |
+|---|---|---|---|---|---|
+| SC-Former Small, as used now (before the refill) | 10.97 | 10.30 | 15.33 | -21.3 dB | 32 MB |
+| The average of both SC-Formers | 11.09 | 10.42 | 15.28 | -20.8 dB | 64 MB |
+| SC-Former + SCNet Small | 11.02 | 10.15 | 15.35 | -20.8 dB | 74 MB |
+| All three | 11.00 | 10.31 | 15.50 | -20.3 dB | 106 MB |
+| **BS PolarFormer** (same project, release v1.0.20, MIT) | **11.80** | **11.29** | **16.05** | **-23.0 dB** | 102 MB |
+| Mel-Band RoFormer by Kim (its license is not clear) | 11.78 | 11.45 | 16.48 | -23.0 dB | 913 MB, 464 in half precision |
+
+- Mixing small models is not worth twice the work.
+- BS PolarFormer is better on 45 of the 50 clips, by 1 dB on average. It makes the same holes under the voice (-1.65 dB there), so it needs the refill too. In PyTorch on an M1 Pro it took about 3 s for 8 s of sound (SC-Former 0.7 s). Whether a browser can run it is not known yet; `tests/tools/export-polarformer.py` (not tried yet) is to turn it into an ONNX file.
+- Windowed RoFormer by Smule Labs (MIT) was not downloaded: its paper says it keeps 92% of the score of Kim's model, which would be about today's level.
+- Pieces that overlap more: not measured yet (the clips are shorter than one piece, so it needs the clip several times in a row).
+- PyTorch on Apple's graphics chip gives a wrong shape when the attention's queries are wider than its values (BS PolarFormer): pad the values with zeros and cut the answer.
