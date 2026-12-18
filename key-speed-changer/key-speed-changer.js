@@ -23,6 +23,7 @@ import {
   KEY_MIN, KEY_MAX, SPEED_MIN, SPEED_MAX, SPEED_STEP, MAX_SECONDS, clampKey, clampSpeed, outputSeconds,
   fileKind, readWavInfo, readMp3Info, mp3Bitrate, wavBits, outputName, peaks,
 } from './rules.js';
+import { VOICE_BASE_HZ } from './engine.js';
 import { CHANGER_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -45,7 +46,7 @@ const { t, tf } = i18n;
 const views = { start: $('start-view'), song: $('song-view') };
 const keyOut = $('key-out'), speedSlider = $('speed-slider'), speedOut = $('speed-out');
 const playBtn = $('play-btn'), playLabel = $('play-label'), posSlider = $('pos-slider'), timesEl = $('times');
-const changeBtn = $('change-btn'), cancelBtn = $('cancel-btn'), downloadBtn = $('download-btn');
+const changeBtn = $('change-btn'), cancelBtn = $('cancel-btn'), downloadBtn = $('download-btn'), againLink = $('download-again');
 const stage = $('stage'), stageText = $('stage-text'), naturalSwitch = $('natural-switch');
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
@@ -106,7 +107,7 @@ async function openFile(file) {
   $('file-name').title = file.name;
   show('song');
   showControls();
-  resetMade();
+  showMade();
   updatePosition();
   $('key-up').focus({ preventScroll: true });
 }
@@ -114,7 +115,7 @@ async function openFile(file) {
 function forgetSong() {
   stopPlaying();
   cancelMaking();
-  resetMade();
+  dropMade();
   if (preview) { try { preview.node.disconnect(); preview.ctx.close(); } catch { /* closed */ } preview = null; }
   song = null;
 }
@@ -154,7 +155,7 @@ function setKeySpeed(k, s) {
   const nk = clampKey(k), ns = clampSpeed(s);
   if (nk === semitones && ns === speed) return;
   semitones = nk; speed = ns;
-  resetMade();
+  showMade();
   showControls();
   if (playing) sendLive();
 }
@@ -168,7 +169,7 @@ speedSlider.addEventListener('input', () => setKeySpeed(semitones, Number(speedS
 naturalSwitch.addEventListener('click', () => {
   if (making) return;
   settings.natural = !settings.natural; save();
-  resetMade();
+  showMade();
   showControls();
   if (playing) sendLive();
 });
@@ -191,7 +192,7 @@ async function channelsAt(rate) {
 }
 
 function liveParams() {
-  return { rate: speed / 100, semitones, formantCompensation: settings.natural, formantSemitones: 0 };
+  return { rate: speed / 100, semitones, formantCompensation: settings.natural, formantSemitones: 0, formantBaseHz: VOICE_BASE_HZ };
 }
 function sendLive() { if (preview && preview.node) preview.node.schedule(liveParams()); }
 
@@ -217,7 +218,14 @@ async function play() {
         const chans = await channelsAt(p.ctx.sampleRate);
         await node.addBuffers(chans, chans.map((c) => c.buffer));
         node.setUpdateInterval(0.05, (time) => { if (preview === p && playing) onTime(time); });
-        node.connect(p.ctx.destination);
+        // The same limiter as the file's, so loud songs don't crackle.
+        let end = p.ctx.destination;
+        try {
+          await p.ctx.audioWorklet.addModule(new URL('./limiter-worklet.js', import.meta.url));
+          end = new AudioWorkletNode(p.ctx, 'ksc-limiter', { outputChannelCount: [2] });
+          end.connect(p.ctx.destination);
+        } catch (e) { console.error(e); end = p.ctx.destination; }
+        node.connect(end);
         p.node = node;
       })();
     }
@@ -302,11 +310,11 @@ let worker = null, making = false, made = null, progress = 0;
 async function makeIt() {
   if (!song || making || (semitones === 0 && speed === 100)) return;
   stopPlaying();
-  resetMade();
   making = true;
+  showMade();
   progress = 0;
   $('make-error').hidden = true;
-  changeBtn.hidden = true; $('change-hint').hidden = true;
+  $('change-hint').hidden = true;
   cancelBtn.hidden = false;
   showControls(); showPlaying();
   lockControls(true);
@@ -337,21 +345,23 @@ function finishMaking(result) {
   lockControls(false);
   keepScreenAwake(false);
   if (!result || result.song !== song) {
-    stopStage();
-    changeBtn.hidden = false;
+    showMade();
     if (!result) { $('make-error').textContent = t('makeFailed'); $('make-error').hidden = false; }
     showControls(); showPlaying();
     return;
   }
   progress = 1;
-  made = { url: URL.createObjectURL(result.blob), name: outputName(song.name, result.semitones, result.speed) };
-  downloadBtn.href = made.url;
-  downloadBtn.download = made.name;
-  downloadBtn.hidden = false;
+  dropMade();
+  made = { blob: result.blob, url: '', name: outputName(song.name, result.semitones, result.speed), semitones: result.semitones, speed: result.speed, natural: result.natural };
   // A long song name is shortened in the middle, so what changed and the kind of file still show.
   const base = song.name.replace(/\.[^.]*$/, '');
-  $('download-name').textContent = base.length > 18 ? base.slice(0, 14).trimEnd() + '…' + made.name.slice(base.length) : made.name;
-  downloadBtn.title = made.name;
+  const short = base.length > 18 ? base.slice(0, 14).trimEnd() + '…' + made.name.slice(base.length) : made.name;
+  for (const [link, label] of [[downloadBtn, $('download-name')], [againLink, $('download-again-name')]]) {
+    link.download = link.title = made.name;
+    label.textContent = short;
+  }
+  freshUrl();
+  showMade(true);
   stageText.textContent = t('ready');
   settleStage();
   showControls(); showPlaying();
@@ -364,20 +374,37 @@ function cancelMaking() {
   if (worker) { worker.terminate(); worker = null; }
   making = false;
   cancelBtn.hidden = true;
-  changeBtn.hidden = false;
   lockControls(false);
-  stopStage();
+  showMade();
   keepScreenAwake(false);
   showControls(); showPlaying();
 }
 cancelBtn.addEventListener('click', () => { cancelMaking(); changeBtn.focus(); });
 
-// A new key or speed: the old file is gone, Change the song comes back.
-function resetMade() {
-  if (made) { URL.revokeObjectURL(made.url); made = null; }
-  downloadBtn.hidden = true; downloadBtn.removeAttribute('href');
+// The file made stays, to download as often as wanted, until a new one is
+// made or another song is opened. With its own key and speed on screen it is
+// the big Download button; with others, a link under Change the song.
+function showMade(justMade = false) {
+  const same = !!made && made.semitones === semitones && made.speed === speed && made.natural === settings.natural;
+  downloadBtn.hidden = making || !same;
+  againLink.hidden = making || !made || same;
+  changeBtn.hidden = making || same;
+  $('change-row').hidden = making || same;
   $('make-error').hidden = true;
-  if (!making) { changeBtn.hidden = false; stopStage(); }
+  if (!making && !justMade) stopStage();
+}
+// Each download gets its own address: some browsers ignore a second click on
+// the same one. The old address lives a minute more, for a download under way.
+function freshUrl() {
+  const old = made.url;
+  made.url = URL.createObjectURL(made.blob);
+  downloadBtn.href = againLink.href = made.url;
+  if (old) setTimeout(() => URL.revokeObjectURL(old), 60000);
+}
+for (const link of [downloadBtn, againLink]) link.addEventListener('click', () => { if (made) freshUrl(); });
+function dropMade() {
+  if (made) { const old = made.url; setTimeout(() => URL.revokeObjectURL(old), 60000); made = null; }
+  for (const link of [downloadBtn, againLink]) { link.hidden = true; link.removeAttribute('href'); }
 }
 
 function lockControls(on) {

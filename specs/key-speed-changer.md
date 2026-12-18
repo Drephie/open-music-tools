@@ -57,6 +57,7 @@ In this browser only: Keep voices natural, theme and language. Never the song, i
 - The browser's own decoder, at the song's own sample rate (opening the song); reading the MP3's bitrate and the WAV's bits from the file's first bytes, `shared/ui/` (page, strings, i18n). A small WAV writer of our own.
 - The file is made on the device, in the background, so the page never freezes.
 - Measured (2026-12-11): every key and speed within 5 cents on test tones; low notes under 150 Hz come out up to 8 cents sharp (the library's default blocks keep drums crisp; longer blocks smear them), so Drephie's listening check includes the bass.
+- Since 2026-12-18 (Drephie: −9 with Keep voices natural sounded warped): peaks are kept under full scale by a limiter (`limiter.js`, in the file and in Try it; before, a loud song was chopped in up to 55% of moments), and the voices correction uses a fixed 200 Hz base instead of guessing. It still works on the whole mix, voice and band together. The file made stays, to download again, until a new one is made or another song is opened.
 
 ## Privacy and credits
 

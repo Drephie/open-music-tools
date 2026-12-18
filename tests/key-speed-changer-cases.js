@@ -7,9 +7,11 @@
  *     tones whose answers are known, measured with shared/pitch-worklet.js
  *     (pitch: its exports): the pitch after a key change (within 5 cents),
  *     the length after a speed change, the start lined up, stereo kept apart,
- *     Keep voices natural, stopping early.
+ *     Keep voices natural, loud songs kept under full scale, stopping early.
  * Each row: { section, checked, failed, examples }.
  */
+import { createLimiter, CEILING } from '../key-speed-changer/limiter.js';
+
 export function makeChecker(out) {
   return async (section, items, fn) => {
     const row = { section, checked: 0, failed: 0, examples: [] };
@@ -243,6 +245,34 @@ export async function checkEngine(E, pitch) {
     const { out: [o] } = run(E, core, [tone(440, 3, { gain: 0.9 })], { semitones: -7, rate: 1.2 });
     let top = 0; for (const x of o) top = Math.max(top, Math.abs(x));
     return top <= 1.05 ? null : `peak ${top.toFixed(3)}`;
+  });
+
+  await check('Loud songs: peaks stay under full scale, with no chopping (key and voices switch)', [[-9, true], [-9, false], [5, true], [2, false]], async ([k, natural]) => {
+    // A loud master: many notes and hits, squashed flat against full scale.
+    const x = new Float32Array(SR * 3);
+    for (let i = 0; i < x.length; i++) {
+      let v = 0;
+      for (const f of [82, 165, 247, 330, 415, 554, 1109, 2217, 3729]) v += Math.sin(2 * Math.PI * f * i / SR + f);
+      v += 6 * Math.sin(2 * Math.PI * 1800 * i / SR) * Math.exp(-(i % 11025) / 900);
+      x[i] = Math.max(-1, Math.min(1, v * 0.5));
+    }
+    const { out: [o] } = run(E, core, [x], { semitones: k, rate: 1, natural });
+    let top = 0, e = 0; for (const v of o) { top = Math.max(top, Math.abs(v)); e += v * v; }
+    if (top > 0.951) return `${k}: peak ${top.toFixed(3)}`;
+    return Math.sqrt(e / o.length) > 0.25 ? null : `${k}: too quiet, ${Math.sqrt(e / o.length).toFixed(3)}`;
+  });
+
+  await check('The limiter: quiet sound untouched, one peak turned down around itself only', [[1]], async () => {
+    const L = createLimiter(1, SR), x = tone(440, 1, { gain: 0.5 });
+    const loud = x.slice(); for (let i = 20000; i < 20020; i++) loud[i] = 1.8;
+    const a = x.slice(), b = loud.slice();
+    for (let i = 0; i < a.length; i += 100) L.process([a.subarray(i, i + 100)], Math.min(100, a.length - i));
+    for (let i = L.delay; i < a.length; i++) if (Math.abs(a[i] - x[i - L.delay]) > 1e-6) return `quiet sound changed at ${i}`;
+    createLimiter(1, SR).process([b], b.length);
+    let top = 0; for (const v of b) top = Math.max(top, Math.abs(v));
+    if (top > CEILING + 1e-4) return `peak ${top}`;
+    for (const i of [19000, 43000]) if (Math.abs(b[i + L.delay] - loud[i]) > 1e-3) return `still turned down at ${i}`;
+    return null;
   });
 
   await check('Stopping early (Cancel) stops at once', [[1]], async () => {

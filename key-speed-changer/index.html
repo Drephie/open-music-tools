@@ -124,7 +124,13 @@
           </div>
         </div>
 
-        <button id="change-btn" class="btn btn-primary big-btn" data-i18n="changeSong">Change the song</button>
+        <div id="change-row" class="change-row">
+          <button id="change-btn" class="btn btn-primary big-btn" data-i18n="changeSong">Change the song</button>
+          <a id="download-again" class="link-btn download-again" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
+            <span class="again-text"><span data-i18n="downloadAgain">Download again:</span> <span id="download-again-name"></span></span>
+          </a>
+        </div>
         <p id="change-hint" class="hint center" data-i18n="changeHint">Move the key or the speed first.</p>
         <a id="download-btn" class="btn btn-primary big-btn download-btn" hidden>
           <span class="dl-main">

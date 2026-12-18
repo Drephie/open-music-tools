@@ -17,11 +17,17 @@
  *     `count` new samples per channel, reused for the next block: copy what
  *     you keep), lined up with the original's start (the library's delay
  *     taken out), length round(input / rate). shouldStop() true: stops early
- *     and returns -1.
+ *     and returns -1. Peaks are kept under full scale (./limiter.js).
+ *   VOICE_BASE_HZ: the fixed voice pitch the natural-voices correction works
+ *     with. Left to itself the library guesses it again every moment, and in a
+ *     whole song (voice and band together) the guess jumps and warps the voice.
  */
+
+import { createLimiter } from './limiter.js';
 
 // Relative to this file (dynamic import resolves it so, in the page, the worker and jsc).
 const LIB_URL = '../shared/vendor/signalsmith-stretch/SignalsmithStretch.mjs';
+export const VOICE_BASE_HZ = 200;
 const BLOCK = 2048, TONALITY_HZ = 8000;
 
 // In a browser the file is loaded under its own address (?core), so this
@@ -56,7 +62,8 @@ export async function loadStretch(url = DEFAULT_URL) {
 export function stretchSong(W, channels, sampleRate, { semitones = 0, rate = 1, natural = false, onBlock, shouldStop } = {}) {
   const C = channels.length, inLength = channels[0].length;
   W._presetDefault(C, sampleRate);
-  const inLat = W._inputLatency(), outLat = W._outputLatency();
+  const limiter = createLimiter(C, sampleRate);
+  const inLat = W._inputLatency(), outLat = W._outputLatency() + limiter.delay;
   const size = Math.max(BLOCK, Math.ceil(BLOCK * rate) + 16, inLat);
   const ptr = W._setBuffers(C, size);
   const memory = () => (W.HEAP8 ? W.HEAP8.buffer : W.exports.memory.buffer);
@@ -64,7 +71,7 @@ export function stretchSong(W, channels, sampleRate, { semitones = 0, rate = 1, 
   const outBufs = () => channels.map((_, c) => new Float32Array(memory(), ptr + size * 4 * (c + C), size));
   W._setTransposeSemitones(semitones, TONALITY_HZ / sampleRate);
   W._setFormantSemitones(0, !!natural);
-  W._setFormantBase(0);
+  W._setFormantBase(VOICE_BASE_HZ / sampleRate);
 
   const fill = (bufs, from, count) => {
     bufs.forEach((b, c) => {
@@ -90,6 +97,7 @@ export function stretchSong(W, channels, sampleRate, { semitones = 0, rate = 1, 
     fill(inBufs(), inPos, nIn);
     W._process(nIn, BLOCK);
     const out = outBufs();
+    limiter.process(out, BLOCK);
     // This block covers output samples [made, nextMade); the song's are [outLat, outLat + outLength).
     const from = Math.max(made, outLat), to = Math.min(nextMade, outLat + outLength);
     if (to > from) {

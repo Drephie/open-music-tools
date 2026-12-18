@@ -70,6 +70,13 @@
 .download-btn { flex-direction: column; gap: 2px; padding: 8px 16px; }
 .dl-main { display: inline-flex; align-items: center; gap: 10px; }
 .dl-name { max-width: 100%; font-size: 13px; font-weight: 500; line-height: 1.3; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The last file made, while the key or speed on screen is another one */
+.change-row { display: flex; flex-direction: column; gap: var(--space-2); }
+.change-row[hidden] { display: none; }
+.download-again { align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 4px 8px; max-width: 100%; overflow-wrap: anywhere; }
+.download-again[hidden] { display: none; }
+.download-again svg { flex: none; width: 18px; height: 18px; }
+.again-text { min-width: 0; }
 
 /* The loading animation */
 .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-2) 0 0; }
@@ -110,6 +117,12 @@ body[data-theme="pink"] .link-btn { color: var(--color-left); }
   .stage.done .wave { height: 0; transition: height 0.5s ease 0.9s; }
   .stage.done { gap: 0; padding: 0; margin-bottom: calc(-1 * var(--space-2)); }
   .natural-row { min-height: 44px; }
+  /* no room for another line: a square download button beside Change the song */
+  .change-row { flex-direction: row; }
+  .change-row .big-btn { flex: 1; min-width: 0; }
+  .download-again { align-self: stretch; flex: none; width: 56px; border: 2px solid currentColor; border-radius: var(--radius-control); }
+  .download-again svg { width: 24px; height: 24px; }
+  .again-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

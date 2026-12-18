@@ -23,7 +23,7 @@
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
  * and MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v139';
+const CACHE_NAME = 'open-music-tools-v140';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
@@ -173,6 +173,8 @@ const APP_SHELL = [
   'key-speed-changer/key-speed-changer.js',
   'key-speed-changer/rules.js',
   'key-speed-changer/engine.js',
+  'key-speed-changer/limiter.js',
+  'key-speed-changer/limiter-worklet.js',
   'key-speed-changer/worker.js',
   'key-speed-changer/strings.js',
   'key-speed-changer/favicon.svg',
