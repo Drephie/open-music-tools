@@ -47,7 +47,7 @@ Tried and left out: splitting two or three times and averaging (no change), the 
 | Mel-Band RoFormer by Kim (its license is not clear) | 11.78 | 11.45 | 16.48 | -23.0 dB | 913 MB, 464 in half precision |
 
 - Mixing small models is not worth twice the work.
-- BS PolarFormer is better on 45 of the 50 clips, by 1 dB on average. It makes the same holes under the voice (-1.65 dB there), so it needs the refill too. In PyTorch on an M1 Pro it took about 3 s for 8 s of sound (SC-Former 0.7 s). Whether a browser can run it is not known yet; `tests/tools/export-polarformer.py` (not tried yet) is to turn it into an ONNX file.
+- BS PolarFormer is better on 45 of the 50 clips, by 1 dB on average. It makes the same holes under the voice (-1.65 dB there), so it needs the refill too. In PyTorch on an M1 Pro it took about 3 s for 8 s of sound (SC-Former 0.7 s). Browsers can run it on the graphics chip: it is the Vocal Splitter's Best (`../bs-polarformer/`, with what was measured after this).
 - Windowed RoFormer by Smule Labs (MIT) was not downloaded: its paper says it keeps 92% of the score of Kim's model, which would be about today's level.
 - Pieces that overlap more: not measured yet (the clips are shorter than one piece, so it needs the clip several times in a row).
 - PyTorch on Apple's graphics chip gives a wrong shape when the attention's queries are wider than its values (BS PolarFormer): pad the values with zeros and cut the answer.
