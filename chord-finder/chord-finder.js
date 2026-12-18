@@ -289,10 +289,12 @@ async function openFile(file) {
   $('start-error').hidden = true;
   show('busy');
   setBusy('reading');
-  let buffer;
+  let buffer, source;
   if (/\.omt$/i.test(file.name) || isProject(new Uint8Array(await file.slice(0, 12).arrayBuffer()))) { openProject(file, my); return; }
-  try { buffer = await decodeFile(file); } catch { if (my === job) { busy = false; startError('badFile'); } return; }
-  try { await useBuffer(buffer, file.name.replace(/\.[a-z0-9]{2,4}$/i, ''), my, file); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
+  // Its own copy of the sound, for the project file: the one on the disk may be
+  // moved or deleted before the project is saved.
+  try { source = new Blob([await file.arrayBuffer()], { type: file.type }); buffer = await decodeFile(source); } catch { if (my === job) { busy = false; startError('badFile'); } return; }
+  try { await useBuffer(buffer, file.name.replace(/\.[a-z0-9]{2,4}$/i, ''), my, source); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
 // A project file: everything is in it, so nothing is heard again.

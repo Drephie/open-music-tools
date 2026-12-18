@@ -11,7 +11,8 @@
  *   turn(game, dir)   'up' | 'down' | 'left' | 'right'; up to two turns wait for
  *     the next steps; turning straight back is ignored
  *   step(game) -> null, or { note, chord } when it ate (chord: that was the last
- *     one of its chord). Walls and its own body end the game.
+ *     one of its chord). Through a wall it comes out on the other side, as in
+ *     Pac-Man (Drephie, 2026-12-18); only its own body ends the game.
  *   blocked(game) -> true when the next step would be a crash
  *   wander(game) -> the way a snake that plays by itself would go
  * The screen:
@@ -30,6 +31,10 @@
 const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, DIRS = Object.keys(STEP);
 const WIDE = [19, 11], TALL = [13, 12], NARROW = 440; // the board's squares; below this width (px) the tall one
 
+// A place past the edge is on the other side; the way from one place to another is
+// the short one, which may go through a wall.
+const wrap = (v, n) => ((v % n) + n) % n, way = (d, n) => wrap(d + n / 2, n) - n / 2;
+
 export function newGame({ cols = WIDE[0], rows = WIDE[1], random = Math.random, notesOf = () => 3 } = {}) {
   const y = rows >> 1, x = cols >> 2;
   const game = { cols, rows, random, notesOf, snake: [[x, y], [x - 1, y], [x - 2, y]], dir: 'right', turns: [], foods: [], score: 0, chords: 0, over: false };
@@ -41,7 +46,7 @@ function placeFoods(game) {
   const taken = new Set(game.snake.map(([x, y]) => y * game.cols + x)), [hx, hy] = game.snake[0];
   let free = [];
   for (let k = 0; k < game.cols * game.rows; k++) if (!taken.has(k)) free.push(k);
-  const count = game.notesOf(game.chords), far = free.filter((k) => Math.abs(k % game.cols - hx) + Math.abs(Math.floor(k / game.cols) - hy) > 2);
+  const count = game.notesOf(game.chords), far = free.filter((k) => Math.abs(way(k % game.cols - hx, game.cols)) + Math.abs(way(Math.floor(k / game.cols) - hy, game.rows)) > 2);
   if (far.length >= count) free = far;
   if (!free.length) { game.over = true; return; }
   for (let note = 0; note < count && free.length; note++) {
@@ -56,11 +61,11 @@ export function turn(game, dir) {
   game.turns.push(dir);
 }
 function ahead(game, dir) {
-  const head = [game.snake[0][0] + STEP[dir][0], game.snake[0][1] + STEP[dir][1]];
+  const head = [wrap(game.snake[0][0] + STEP[dir][0], game.cols), wrap(game.snake[0][1] + STEP[dir][1], game.rows)];
   const food = game.foods.findIndex((f) => f.x === head[0] && f.y === head[1]);
   // The tail moves out of the way, unless it just ate.
   const body = food >= 0 ? game.snake : game.snake.slice(0, -1);
-  return { head, food, body, crash: head[0] < 0 || head[1] < 0 || head[0] >= game.cols || head[1] >= game.rows || body.some(([x, y]) => x === head[0] && y === head[1]) };
+  return { head, food, body, crash: body.some(([x, y]) => x === head[0] && y === head[1]) };
 }
 export const blocked = (game) => ahead(game, game.turns[0] || game.dir).crash;
 export function step(game) {
@@ -83,8 +88,8 @@ export function wander(game) {
     if (dir === back) continue;
     const { head, crash } = ahead(game, dir);
     if (crash) continue;
-    const room = DIRS.filter((d) => { const x = head[0] + STEP[d][0], y = head[1] + STEP[d][1]; return x >= 0 && y >= 0 && x < game.cols && y < game.rows && !game.snake.some((p) => p[0] === x && p[1] === y); }).length;
-    const near = Math.min(...game.foods.map((f) => Math.abs(f.x - head[0]) + Math.abs(f.y - head[1])));
+    const room = DIRS.filter((d) => { const x = wrap(head[0] + STEP[d][0], game.cols), y = wrap(head[1] + STEP[d][1], game.rows); return !game.snake.some((p) => p[0] === x && p[1] === y); }).length;
+    const near = Math.min(...game.foods.map((f) => Math.abs(way(f.x - head[0], game.cols)) + Math.abs(way(f.y - head[1], game.rows))));
     const score = (room ? 0 : -100) - near + (dir === game.dir ? 0.5 : 0);
     if (score > top) { top = score; best = dir; }
   }
@@ -204,7 +209,10 @@ export function createSnake(canvas, { best = 0, area = canvas, chordAt = (k) => 
       if (grown > 0.6) { ctx.fillStyle = look.onNote; write(names[f.note], x, y, cell * 0.62, r * 1.62); }
     }
     // Between two squares: the head leaves the last one, the tail follows.
-    const p = game.snake === was || waited ? 1 : Math.max(0, Math.min(1, clock / beat())), between = ([a, b], [c, d]) => [a + (c - a) * p, b + (d - b) * p];
+    const p = game.snake === was || waited ? 1 : Math.max(0, Math.min(1, clock / beat())), part = ([a, b], [c, d], q) => [a + way(c - a, game.cols) * q, b + way(d - b, game.rows) * q], between = (a, b) => part(a, b, p);
+    // A place near an edge, and the same one past the other edge: half the snake on each side.
+    const sides = (v, n) => { const u = wrap(v + 0.5, n) - 0.5; return u < 0.5 ? [u, u + n] : u > n - 1.5 ? [u, u - n] : [u]; };
+    const places = ([a, b]) => sides(a, game.cols).flatMap((x) => sides(b, game.rows).map((y) => [at(x), at(y)]));
     const head = game.snake === was ? was[0] : between(was[0], game.snake[0]);
     const line = game.snake === was ? was.slice(1) : was.slice(), n = line.length;
     if (game.snake !== was && game.snake.length === was.length) line[n - 1] = n > 1 ? between(was[n - 1], was[n - 2]) : head;
@@ -214,22 +222,26 @@ export function createSnake(canvas, { best = 0, area = canvas, chordAt = (k) => 
     const thick = (i) => cell * (0.74 - 0.34 * (i / body.length) ** 1.4 + Math.max(0, ...eaten.map((v) => 0.24 * Math.max(0, 1 - Math.abs(v - i) / 1.4))));
     ctx.strokeStyle = ctx.fillStyle = look.snake; ctx.lineCap = ctx.lineJoin = 'round';
     ctx.globalAlpha = game.over && crashed ? 0.45 : 1;
-    if (ctx.globalAlpha < 1) { ctx.lineWidth = cell * 0.6; ctx.beginPath(); body.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](at(x), at(y))); ctx.stroke(); }
-    else for (let i = body.length - 1; i > 0; i--) {
-      for (let k = 8; k >= 0; k--) { const q = k / 8; ctx.beginPath(); ctx.arc(at(body[i - 1][0] + (body[i][0] - body[i - 1][0]) * q), at(body[i - 1][1] + (body[i][1] - body[i - 1][1]) * q), thick(i - 1 + q) / 2, 0, 7); ctx.fill(); }
+    ctx.beginPath();
+    for (let i = body.length - 1; i > 0; i--) {
+      for (let k = 8; k >= 0; k--) for (const [x, y] of places(part(body[i - 1], body[i], k / 8))) { const r = thick(i - 1 + k / 8) / 2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 2 * Math.PI); }
     }
+    ctx.fill();
     // The head opens its mouth for a note, and looks at the nearest one.
-    const [dx, dy] = STEP[game.dir], x = at(head[0]), y = at(head[1]), r = cell * 0.47;
-    const target = game.foods.reduce((b, f) => { const d = Math.hypot(f.x - head[0], f.y - head[1]); return !b || d < b.d ? { d, x: f.x - head[0], y: f.y - head[1] } : b; }, null);
+    const [dx, dy] = STEP[game.dir], r = cell * 0.47;
+    const target = game.foods.reduce((b, f) => { const x = way(f.x - head[0], game.cols), y = way(f.y - head[1], game.rows), d = Math.hypot(x, y); return !b || d < b.d ? { d, x, y } : b; }, null);
     const facing = target && (target.x * dx + target.y * dy) > 0 && Math.abs(target.x * dy + target.y * dx) < 0.6;
-    const open = facing && !game.over ? 0.75 * smooth((2.4 - target.d) / 1.4) : 0, way = Math.atan2(dy, dx);
-    ctx.beginPath(); ctx.moveTo(x - dx * r * 0.35, y - dy * r * 0.35); ctx.arc(x, y, r, way + open, way - open + 2 * Math.PI); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 1; ctx.fillStyle = look.onSnake; ctx.strokeStyle = look.onSnake;
-    for (const side of [-1, 1]) {
-      const ex = x + (-dx * 0.06 - dy * 0.23 * side) * cell, ey = y + (-dy * 0.06 + dx * 0.23 * side) * cell;
-      if (game.over && crashed) { ctx.lineWidth = cell * 0.05; const q = cell * 0.08; ctx.beginPath(); ctx.moveTo(ex - q, ey - q); ctx.lineTo(ex + q, ey + q); ctx.moveTo(ex + q, ey - q); ctx.lineTo(ex - q, ey + q); ctx.stroke(); continue; }
-      const gaze = target && target.d ? [target.x / target.d * cell * 0.04, target.y / target.d * cell * 0.04] : [0, 0];
-      ctx.beginPath(); ctx.arc(ex + gaze[0], ey + gaze[1], cell * 0.085, 0, 7); ctx.fill();
+    const open = facing && !game.over ? 0.75 * smooth((2.4 - target.d) / 1.4) : 0, angle = Math.atan2(dy, dx), dim = ctx.globalAlpha;
+    for (const [x, y] of places(head)) {
+      ctx.globalAlpha = dim; ctx.fillStyle = look.snake;
+      ctx.beginPath(); ctx.moveTo(x - dx * r * 0.35, y - dy * r * 0.35); ctx.arc(x, y, r, angle + open, angle - open + 2 * Math.PI); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = look.onSnake; ctx.strokeStyle = look.onSnake;
+      for (const side of [-1, 1]) {
+        const ex = x + (-dx * 0.06 - dy * 0.23 * side) * cell, ey = y + (-dy * 0.06 + dx * 0.23 * side) * cell;
+        if (game.over && crashed) { ctx.lineWidth = cell * 0.05; const q = cell * 0.08; ctx.beginPath(); ctx.moveTo(ex - q, ey - q); ctx.lineTo(ex + q, ey + q); ctx.moveTo(ex + q, ey - q); ctx.lineTo(ex - q, ey + q); ctx.stroke(); continue; }
+        const gaze = target && target.d ? [target.x / target.d * cell * 0.04, target.y / target.d * cell * 0.04] : [0, 0];
+        ctx.beginPath(); ctx.arc(ex + gaze[0], ey + gaze[1], cell * 0.085, 0, 7); ctx.fill();
+      }
     }
     ctx.fillStyle = look.note;
     for (const b of bits) { const q = (now - b.at) / 480; if (q < 1) { const go = 1 - (1 - q) ** 2; ctx.globalAlpha = 1 - q; ctx.beginPath(); ctx.arc((b.x + b.vx * go * 0.55) * cell, (b.y + b.vy * go * 0.55) * cell, b.r * cell * (1 - q * 0.5), 0, 7); ctx.fill(); } }

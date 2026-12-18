@@ -10,7 +10,8 @@
  *     command(func, args): sends one to the player; alive(): false once this
  *       listening is over; onWait(on): true while something else than the song plays.
  *     tell(info): pass on everything the player sends, as long as alive().
- *     A player that doesn't say a word for 6 s: all of it is recorded, from `from`.
+ *     A player that doesn't say a word for 15 s (it is asked to play again
+ *     and again, in case it was still loading): all of it is recorded, from `from`.
  *
  *   followVideo({ id, duration, from }) -> { feed(info, now), phase, at }
  *     id, duration: the video's (0: unknown); from: where the song should start (s)
@@ -75,11 +76,12 @@ export function recordSong({ listener, command, id, duration, from, alive, onWai
   const play = () => { command('seekTo', [from, true]); command('playVideo'); };
   const video = followVideo({ id, duration, from });
   const began = performance.now();
-  let waiting = false, quiet = began, spoke = false, blind = false;
+  let waiting = false, quiet = began, spoke = false, blind = false, asked = began;
   function tell(info) {
     const now = performance.now();
     if (info.playerState !== undefined || info.currentTime !== undefined) spoke = true;
-    if (!spoke && !blind && now - began > 6000) { blind = true; onWait(false); listener.begin(); play(); }
+    if (!spoke && !blind && now - asked > 2000) { asked = now; play(); }
+    if (!spoke && !blind && now - began > 15000) { blind = true; onWait(false); listener.begin(); play(); }
     if (blind) { if (info.playerState === ENDED) listener.stop(); return; }
     const todo = video.feed(info, now);
     if (todo === 'start' || todo === 'again') {

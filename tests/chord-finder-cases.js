@@ -308,10 +308,19 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
     const ate = S.step(g);
     check(ate && ate.note === 0 && ate.chord && g.score === 1 && g.chords === 1 && g.snake.length === 4 && g.snake[0].join() === '0,0', 'eats and grows');
     check(!g.snake.some((p) => p.join() === food(g)), 'food is never on the snake');
-    check(S.blocked(g), 'it sees a wall coming');
-    S.turn(g, 'down'); check(!S.blocked(g), 'and that a turn saves it'); g.turns = [];
-    S.step(g);
-    check(g.over && !S.step(g) && g.score === 1, 'the wall ends it');
+    // Through every wall, out on the other side.
+    for (const [dir, x, y, to] of [['left', 0, 2, '7,2'], ['right', 7, 2, '0,2'], ['up', 3, 0, '3,5'], ['down', 3, 5, '3,0']]) {
+      const w = S.newGame({ cols: 8, rows: 6, random: () => 0 });
+      w.snake = [[x, y]]; w.dir = dir; w.foods = [{ x: 5, y: 3, note: 0 }];
+      check(!S.blocked(w) && !S.step(w) && !w.over && w.snake[0].join() === to, `${dir} through the wall: ${w.snake[0]}`);
+    }
+    const eat = S.newGame({ cols: 8, rows: 6 }); eat.snake = [[7, 2], [6, 2], [5, 2]]; eat.foods = [{ x: 0, y: 2, note: 1 }, { x: 4, y: 4, note: 0 }];
+    check(S.step(eat).note === 1 && eat.snake.map(String).join(' ') === '0,2 7,2 6,2 5,2', 'it eats a note behind the wall');
+    // Its own body is still a crash, also through a wall.
+    const own = S.newGame({ cols: 8, rows: 6 }); own.snake = [[0, 2], [0, 3], [7, 3], [7, 2], [7, 1], [6, 1]]; own.dir = 'up'; own.foods = [{ x: 4, y: 4, note: 0 }]; S.turn(own, 'left');
+    check(S.blocked(own), 'it sees a crash coming'); own.turns = [];
+    check(!S.blocked(own), 'and that going on saves it'); S.turn(own, 'left'); S.step(own);
+    check(own.over && !S.step(own) && own.score === 0, 'its own body ends it');
     const full = S.newGame({ cols: 4, rows: 1, random: () => 0.99, notesOf: () => 1 });
     full.snake = [[2, 0], [1, 0], [0, 0]]; full.foods = [{ x: 3, y: 0, note: 0 }];
     check(S.step(full) && full.over && !full.foods.length, 'a full board ends it');
