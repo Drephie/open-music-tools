@@ -6,10 +6,13 @@
  *   - Listening: chord-finder/player.js. With both volumes full it plays the
  *     song itself.
  *   - Files: ./files.js (and ./worker.js), from the rules in ./rules.js.
- * The song and its parts are never stored: only MP3 or WAV is remembered.
+ *   - Best or Quick: two models. Best is offered where the graphics chip can do it,
+ *     and chosen at first on computers; on phones Quick is.
+ * The song and its parts are never stored: only MP3 or WAV, and Best or Quick, are
+ * remembered.
  */
 import { formatTime } from '../shared/analysis-rules.js';
-import { canSplit, splitSong } from '../shared/stems.js';
+import { canSplit, canSplitBest, splitSong } from '../shared/stems.js';
 import { createSongPlayer } from '../chord-finder/player.js';
 import { fileKind, readWavInfo, readMp3Info, MAX_SECONDS } from '../key-speed-changer/rules.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
@@ -29,7 +32,10 @@ const PARTS = ['voice', 'music'];
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
 
 // --- SETTINGS (never the song, its parts or the volumes) ---
-const settings = { kind: loadSettings(SETTINGS_KEY).kind === 'wav' ? 'wav' : 'mp3' };
+const settings = {
+  kind: loadSettings(SETTINGS_KEY).kind === 'wav' ? 'wav' : 'mp3',
+  quality: ['best', 'quick'].includes(loadSettings(SETTINGS_KEY).quality) ? loadSettings(SETTINGS_KEY).quality : null, // null: not chosen yet
+};
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
 const save = () => saveSettings(SETTINGS_KEY, settings);
 
@@ -48,6 +54,17 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), suppor
 let view = 'start';
 function show(name) { view = name; for (const [key, el] of Object.entries(views)) el.hidden = key !== name; }
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// --- BEST OR QUICK ---
+let canBest = false;
+const bestReady = canSplitBest().then((can) => { canBest = can; $('quality').hidden = !can; showQuality(); });
+const quality = () => (!canBest ? 'quick' : settings.quality || (window.matchMedia('(pointer: coarse)').matches ? 'quick' : 'best'));
+function showQuality() {
+  const now = quality();
+  for (const b of $('quality-seg').children) b.setAttribute('aria-pressed', String(b.dataset.quality === now));
+  $('quality-hint').textContent = t(now === 'best' ? 'bestHint' : 'quickHint');
+}
+for (const b of $('quality-seg').children) b.addEventListener('click', () => { settings.quality = b.dataset.quality; save(); showQuality(); });
 
 // --- OPENING A SONG ---
 // song: { name, buffer, wave, voice, music (AudioBuffers, once split), waves, scale }
@@ -138,9 +155,12 @@ async function splitIt() {
   $('cancel-btn').focus({ preventScroll: true });
   // The MP3 maker too, so that nothing is downloaded after this screen.
   const mp3 = import('../shared/vendor/lamejs/lamejs.js').catch(() => {});
-  let out = null;
+  let out = null, asBest = false;
   try {
+    await bestReady;
+    asBest = quality() === 'best';
     out = await splitSong(mine.buffer, {
+      quality: quality(),
       signal: job.stop.signal,
       onDownload(p) {
         // Already here: it says 1 at once, and there is nothing to show.
@@ -172,6 +192,9 @@ async function splitIt() {
     $('retry-btn').focus();
     return;
   }
+  // Best didn't work on this device: not tried again by itself.
+  mine.fellBack = asBest && out.quality !== 'best';
+  if (mine.fellBack) { settings.quality = 'quick'; save(); showQuality(); }
   ready(out.vocals, out.instrumental);
 }
 $('cancel-btn').addEventListener('click', () => { if (splitting) splitting.stop.abort(); });
@@ -188,6 +211,7 @@ function ready(voice, music) {
   show('song');
   showVolumes();
   showSaving();
+  if (song.fellBack) saveNote(() => t('fellBack'));
   updatePosition();
   $('said').textContent = '';
   setTimeout(() => { $('said').textContent = t('ready'); }, 100);
@@ -470,6 +494,7 @@ function redraw() { drawParts(); setTimeout(drawParts, 600); }
 
 function applyLanguage() {
   i18n.apply();
+  showQuality();
   showPlaying();
   showSplitting();
   showSaving();

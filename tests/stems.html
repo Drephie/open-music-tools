@@ -22,11 +22,13 @@
     <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <p>The sums (<code>shared/stems-rules.js</code>; also from the terminal: <code>tools/run-stems-test.js</code>), then the whole engine (<code>shared/stems.js</code>) on made-up chords without a singer: the instrumental must be the song nearly unchanged, and the vocals must stay quiet. Then, only where they are on this computer, short clips of real songs with their own vocals known (<code>tests/analysis-songs/stems/</code>, from MUSDB18, never published): how clean the vocals are in decibels (SDR), which must be within 0.5 dB of the original Python model, and the instrumental with the music under the voice put back, which must match the same sums in Python. Add <code>?engine=wasm</code> to the address to test the processor instead of the graphics chip.</p>
+  <p>The sums (<code>shared/stems-rules.js</code> and <code>stems-levels.js</code>; also from the terminal: <code>tools/run-stems-test.js</code>), then the whole engine (<code>shared/stems.js</code>) on made-up chords without a singer: the instrumental must be the song nearly unchanged, and the vocals must stay quiet. Then, only where they are on this computer, short clips of real songs with their own vocals known (<code>tests/analysis-songs/stems/</code>, from MUSDB18, never published): how clean the vocals are in decibels (SDR), which must be within 0.5 dB of the original Python model, and the instrumental with the music under the voice put back, which must match the same sums in Python. Then the same clips in the Vocal Splitter's two qualities, Quick and Best (Best only where the graphics chip can do it), both parts within 0.3 dB of Python. Add <code>?engine=wasm</code> to the address to test the processor instead of the graphics chip.</p>
 
 <script type="module">
   import * as R from '../shared/stems-rules.js';
-  import { splitSong } from '../shared/stems.js';
+  import * as levels from '../shared/stems-levels.js';
+  import { LEVELS } from '../shared/stems-levels-data.js';
+  import { splitSong, canSplitBest } from '../shared/stems.js';
   import { decodeFile } from '../shared/analysis.js';
   import { checkStems } from './stems-cases.js';
 
@@ -38,7 +40,7 @@
     rows.appendChild(tr);
     if (bad) failed++;
   };
-  checkStems(R).forEach(show);
+  checkStems(R, levels, LEVELS).forEach(show);
 
   const engine = new URLSearchParams(location.search).get('engine') || undefined;
   const energy = (x) => { let e = 0; for (const v of x) e += v * v; return e; };
@@ -86,6 +88,22 @@
       } catch (e) { bad++; notes.push(`${name}: ${e}`); }
     }
     show({ name: `Real songs, vocals on average ${(sum / list.length).toFixed(2)} dB`, checked: list.length, failed: bad, notes });
+    for (const quality of ['quick', 'best']) {
+      if (quality === 'best' && (engine === 'wasm' || !await canSplitBest())) { show({ name: 'Real songs, Best (this graphics chip can\'t)', checked: 0, failed: 0, skip: true }); continue; }
+      const notes = []; let bad = 0;
+      for (const clip of list) {
+        try {
+          const [mix, want] = await Promise.all(['mix', 'vocals'].map(async (p) => decodeFile(await (await fetch(`./analysis-songs/stems/${clip.name}-${p}.wav`)).blob(), R.RATE)));
+          const out = await splitSong(mix, { engine, quality });
+          let all = 0, err = 0, music = 0, off = 0;
+          for (const c of [0, 1]) { const m = mix.getChannelData(c), a = want.getChannelData(c), v = out.vocals.getChannelData(c), b = out.instrumental.getChannelData(c); for (let i = 0; i < a.length; i++) { all += a[i] ** 2; err += (a[i] - v[i]) ** 2; music += (m[i] - a[i]) ** 2; off += (m[i] - a[i] - b[i]) ** 2; } }
+          const got = [10 * Math.log10(all / err), 10 * Math.log10(music / off)];
+          if (out.quality !== quality || got.some((v, i) => Math.abs(v - clip[quality][i]) > 0.3)) bad++;
+          notes.push(`${clip.name}: vocals ${got[0].toFixed(2)} dB, instrumental ${got[1].toFixed(2)} dB (Python ${clip[quality].join(' and ')})${out.quality === quality ? '' : ': done as ' + out.quality}`);
+        } catch (e) { bad++; notes.push(`${clip.name}: ${e}`); }
+      }
+      show({ name: `Real songs, ${quality === 'best' ? 'Best' : 'Quick'}`, checked: list.length, failed: bad, notes });
+    }
   }
   const summary = document.getElementById('summary');
   summary.textContent = failed ? `${failed} checks failed` : 'All checks pass';

@@ -1,13 +1,16 @@
 /* shared/stems-rules.js: the sums around the vocals model (shared/stems.js).
  * Pure: no DOM, no worker. Tested by tests/stems.html (and jsc).
  *
- *   RATE 44100, PIECE (samples the model hears at once, 8 s), BINS, FRAMES
+ *   RATE 44100, PIECE (samples a model hears at once, 8 s), BINS, FRAMES
+ *   SHAPES { quick, best }: how each model wants its spectrum, for toSpectrum and
+ *       toSound: n (samples in one transform), hop, lead (how far the first one
+ *       starts before the piece), bins, frames. Without one: quick.
  *   pieces(total) -> [start, …]   where each piece begins; neighbours share a quarter
  *   fade(start, total) -> Float32Array(PIECE)   how loud each sample of that piece
  *       counts; the fades of all the pieces add up to 1 everywhere
- *   toSpectrum(left, right) -> Float32Array(4 * BINS * FRAMES): real and imaginary
+ *   toSpectrum(left, right, shape) -> Float32Array(4 * bins * frames): real and imaginary
  *       parts of the left, then of the right channel (what the model takes)
- *   toSound(spectrum, mask) -> [left, right]   the spectrum times the model's mask,
+ *   toSound(spectrum, mask, shape) -> [left, right]   the spectrum times the model's mask,
  *       turned back into PIECE samples. A mask of 1 gives the piece back.
  *   refill(spectrum, mask, fromFile) -> another mask: what to add to the music left over.
  *       Taking a voice out takes some of the music under it too, the more the
@@ -32,9 +35,13 @@
 import { fft } from './cqt.js';
 
 export const RATE = 44100, PIECE = 352800, BINS = 2048, FRAMES = 348;
-const N = 4096, HOP = 1024, LEAD = N - HOP, STEP = PIECE * 3 / 4;
-// The window the model was trained with.
-const win = Float64Array.from({ length: N }, (_, i) => 0.5 * (1 - Math.cos(2 * Math.PI * (i + 1) / (N + 1))));
+const N = 4096, STEP = PIECE * 3 / 4;
+// The windows are the ones each model was trained with.
+const hann = (n, round) => Float64Array.from({ length: n }, (_, i) => 0.5 * (1 - Math.cos(2 * Math.PI * (round ? i / n : (i + 1) / (n + 1)))));
+export const SHAPES = {
+  quick: { n: N, hop: 1024, lead: 3072, bins: BINS, frames: FRAMES, win: hann(N, false) },
+  best: { n: 2048, hop: 512, lead: 1024, bins: 1025, frames: 690, win: hann(2048, true) },
+};
 
 export function pieces(total) {
   const starts = [0];
@@ -51,19 +58,19 @@ export function fade(start, total) {
   return out;
 }
 
-export function toSpectrum(left, right) {
-  const out = new Float32Array(4 * BINS * FRAMES), size = BINS * FRAMES;
-  const re = new Float64Array(N), im = new Float64Array(N);
-  for (let f = 0; f < FRAMES; f++) {
-    const at = f * HOP - LEAD;
+export function toSpectrum(left, right, { n, hop, lead, bins, frames, win } = SHAPES.quick) {
+  const size = bins * frames, out = new Float32Array(4 * size);
+  const re = new Float64Array(n), im = new Float64Array(n);
+  for (let f = 0; f < frames; f++) {
+    const at = f * hop - lead;
     // Both channels in one transform: the left as the real part, the right as the imaginary.
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < n; i++) {
       const j = at + i, w = j >= 0 && j < PIECE ? win[i] : 0;
       re[i] = w ? left[j] * w : 0; im[i] = w ? right[j] * w : 0;
     }
     fft(re, im);
-    for (let b = 0; b < BINS; b++) {
-      const c = (N - b) % N, k = b * FRAMES + f;
+    for (let b = 0; b < bins; b++) {
+      const c = (n - b) % n, k = b * frames + f;
       out[k] = (re[b] + re[c]) / 2;
       out[size + k] = (im[b] - im[c]) / 2;
       out[2 * size + k] = (im[b] + im[c]) / 2;
@@ -73,26 +80,26 @@ export function toSpectrum(left, right) {
   return out;
 }
 
-export function toSound(spec, mask) {
+export function toSound(spec, mask, { n, hop, lead, bins, frames, win } = SHAPES.quick) {
   const left = new Float32Array(PIECE), right = new Float32Array(PIECE), weight = new Float32Array(PIECE);
-  const size = BINS * FRAMES, re = new Float64Array(N), im = new Float64Array(N);
-  for (let f = 0; f < FRAMES; f++) {
+  const size = bins * frames, re = new Float64Array(n), im = new Float64Array(n);
+  for (let f = 0; f < frames; f++) {
     re.fill(0); im.fill(0);
-    for (let b = 0; b < BINS; b++) {
-      const k = b * FRAMES + f;
+    for (let b = 0; b < bins; b++) {
+      const k = b * frames + f;
       const lr = spec[k] * mask[k] - spec[size + k] * mask[size + k], li = spec[k] * mask[size + k] + spec[size + k] * mask[k];
       const p = 2 * size + k, q = 3 * size + k;
       const rr = spec[p] * mask[p] - spec[q] * mask[q], ri = spec[p] * mask[q] + spec[q] * mask[p];
       // left + i * right, for this note and its mirror; conjugated, so the forward transform turns it back.
-      if (b === 0) { re[0] = lr; im[0] = -rr; continue; }
+      if (b === 0 || 2 * b === n) { re[b] = lr; im[b] = -rr; continue; }
       re[b] = lr - ri; im[b] = -(li + rr);
-      re[N - b] = lr + ri; im[N - b] = -(rr - li);
+      re[n - b] = lr + ri; im[n - b] = -(rr - li);
     }
     fft(re, im);
-    const at = f * HOP - LEAD;
-    for (let i = Math.max(0, -at); i < N && at + i < PIECE; i++) {
-      left[at + i] += re[i] / N * win[i];
-      right[at + i] -= im[i] / N * win[i];
+    const at = f * hop - lead;
+    for (let i = Math.max(0, -at); i < n && at + i < PIECE; i++) {
+      left[at + i] += re[i] / n * win[i];
+      right[at + i] -= im[i] / n * win[i];
       weight[at + i] += win[i] * win[i];
     }
   }

@@ -1,6 +1,6 @@
 # Vocal Splitter: spec
 
-**Status:** first version, built 2026-12-17 without a round of questions: Drephie asked to get a version ready to publish on the engine that exists (`shared/stems.js`, from the Chord Finder) and to improve the splitting after that.
+**Status:** second version, 2026-12-18 (Drephie: make both parts sound good on their own, also moved to -3): Best and Quick, and the levels of both parts set. First version, built 2026-12-17 without a round of questions: Drephie asked to get a version ready to publish on the engine that exists (`shared/stems.js`, from the Chord Finder) and to improve the splitting after that.
 Items marked *(Claude's pick)* were not asked: say if you want them changed.
 
 ## What it is for
@@ -11,6 +11,8 @@ Open a song and get its voice and its instrumental as two separate files. For a 
 
 - **Add a song:** drop a sound or video file onto the page, or tap **Upload**. Nothing is sent anywhere. Up to 10 minutes *(Claude's pick, as in the other song tools)*.
 - **Splitting starts by itself.** The first time, a loading screen fetches everything the tool needs, so nothing is downloaded later. Then the song's wave splits in two on the screen, with the % done and Cancel.
+- **Best or Quick** *(Claude's pick)*: a small switch under Upload. Best uses a bigger model: cleaner, fuller and slower. It is there only where the graphics chip can do it, and chosen at first on computers; on phones Quick is. If Best turns out not to work, the song is split with Quick and the tool says so.
+- **Fuller parts:** both qualities give the voice back its highs and the instrumental its middle and highs, as measured on songs whose real parts are known (`shared/vendor/bs-polarformer/README.md`). Only levels change: no sound is made up.
 - **Listen first:** Play / Pause, and a wave for each part (tap a wave to go there). **Voice** and **Instrumental** each have a volume slider and a button that silences that part.
 - **Download:** **Voice**, **Instrumental**, and **My mix** *(Claude's pick)*: the song with the two volumes as they are set, for example the music with a quiet guide voice. It waits until a volume is moved, because with both full it is simply the song.
 - **MP3 or WAV** *(Claude's pick)*: a small switch, on MP3 at first (small, easy to send). MP3s are 256 kbps, WAVs 24 bits.
@@ -20,7 +22,7 @@ Open a song and get its voice and its instrumental as two separate files. For a 
 
 ## Not in this version
 
-YouTube links and recording another tab. Changing key or speed (the Key & Speed Changer opens the downloaded instrumental). Drums, bass and other instruments on their own. Lead and backing voices apart. A slower "best quality" choice: it comes with the improvements, if one measures better.
+YouTube links and recording another tab. Changing key or speed (the Key & Speed Changer opens the downloaded instrumental). Drums, bass and other instruments on their own. Lead and backing voices apart.
 
 ## Layout
 
@@ -29,7 +31,7 @@ YouTube links and recording another tab. Changing key or speed (the Key & Speed 
 
 ## Remembered
 
-In this browser only: MP3 or WAV, theme and language. Never the song, its parts or the volumes.
+In this browser only: MP3 or WAV, Best or Quick, theme and language. Never the song, its parts or the volumes.
 
 ## Built on
 
@@ -37,7 +39,7 @@ In this browser only: MP3 or WAV, theme and language. Never the song, its parts 
 
 ## Privacy and credits
 
-Everything stays on the device. Credits in About: SC-Former (Roman Solovyev, MIT), ONNX Runtime (Microsoft, MIT), lamejs / LAME (LGPL-3.0).
+Everything stays on the device. Credits in About: BS PolarFormer and SC-Former (Roman Solovyev, MIT), ONNX Runtime (Microsoft, MIT), lamejs / LAME (LGPL-3.0).
 
 ## How we check it
 

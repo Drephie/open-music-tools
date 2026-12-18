@@ -1,6 +1,13 @@
 /* tests/stems-cases.js: checks of the vocals splitter's sums (shared/stems-rules.js),
- * run by tests/stems.html and tests/tools/run-stems-test.js (jsc). */
-export function checkStems(R) {
+ * run and the levels of the two parts (shared/stems-levels.js), run by tests/stems.html
+ * and tests/tools/run-stems-test.js (jsc). */
+// [note, moment, the voice's level, the music's], from tests/tools/learn-levels.py check
+const LEVELS_IN_PYTHON = {
+  quick: [[5, 0, 0.9994, 0.9914], [60, 100, 1.3794, 1.0153], [300, 174, 2.7254, 1.0180], [900, 347, 1.2322, 1.1002]],
+  best: [[5, 0, 1.0074, 0.9970], [60, 100, 1.5419, 1.0001], [300, 345, 1.4209, 1.0389], [900, 689, 1.0525, 1.0578]],
+};
+
+export function checkStems(R, L, LEVELS) {
   const rows = [];
   const section = (name, body) => {
     const row = { name, checked: 0, failed: 0, notes: [] };
@@ -102,6 +109,40 @@ export function checkStems(R) {
     const rest = (add, share) => { let e = 0, p = 1e-9; for (let k = 0; k < size; k++) { const g = sung[k] ** 2 + sung[k + size] ** 2; e += g * (share + add[k]) ** 2; p += g; } return e / p; };
     check(rest(held, 0.03) < 1e-4, `the noise goes (${rest(held, 0.03)})`);
     check(Math.abs(rest(kept, 0.5) / rest(plain, 0.5) - 1) < 0.03, 'the music stays');
+  });
+
+  section('The better model\'s spectrum, and back', (check) => {
+    const best = R.SHAPES.best, part = best.bins * best.frames, left = tone(PIECE, 440), right = tone(PIECE, 3000);
+    const spec = R.toSpectrum(left, right, best), keep = new Float32Array(4 * part);
+    check(spec.length === 4 * part, 'size');
+    const f = 300, b = 20, at = f * 512 - 1024;
+    let re = 0, im = 0;
+    for (let i = 0; i < 2048; i++) { const w = 0.5 * (1 - Math.cos(2 * Math.PI * i / 2048)); re += left[at + i] * w * Math.cos(2 * Math.PI * b * i / 2048); im -= left[at + i] * w * Math.sin(2 * Math.PI * b * i / 2048); }
+    check(Math.abs(spec[b * best.frames + f] - re) < 0.01 && Math.abs(spec[part + b * best.frames + f] - im) < 0.01, 'the left channel\'s spectrum');
+    keep.fill(1, 0, part); keep.fill(1, 2 * part, 3 * part);
+    const [l, r] = R.toSound(spec, keep, best);
+    check(worst(l, left, 8, PIECE - 8) < 1e-3 && worst(r, right, 8, PIECE - 8) < 1e-3, `both come back (${worst(l, left, 8, PIECE - 8)}, ${worst(r, right, 8, PIECE - 8)})`);
+  });
+
+  section('The levels of the two parts', (check) => {
+    for (const [name, want] of Object.entries(LEVELS_IN_PYTHON)) {
+      const shape = R.SHAPES[name], { bins, frames } = shape, part = bins * frames, net = L.readLevels(LEVELS[name]);
+      // A made-up sound, the same as in tests/tools/learn-levels.py.
+      const spec = new Float32Array(4 * part), mask = new Float32Array(4 * part);
+      for (let c = 0; c < 4; c++) for (let b = 0; b < bins; b++) for (let f = 0; f < frames; f++) {
+        const k = c * part + b * frames + f;
+        spec[k] = 40 / (1 + b / 30) * Math.sin(b * 0.7 + f * 0.13 + c) * (1 + Math.sin(f * 0.05));
+        mask[k] = c % 2 ? 0 : 0.5 + 0.45 * Math.sin(b * 0.02 + f * 0.03);
+      }
+      const { voice, more } = L.setLevels(spec, mask, shape, net);
+      want.forEach(([b, f, gv, gm]) => {
+        const k = b * frames + f, v = voice[k] / mask[k], m = (1 - voice[k] + more[k]) / (1 - mask[k]);
+        check(Math.abs(v - gv) < 2e-3 && Math.abs(m - gm) < 2e-3, `${name}, note ${b}, moment ${f}: ${v.toFixed(4)} and ${m.toFixed(4)}, in Python ${gv} and ${gm}`);
+      });
+      // No sound: nothing breaks.
+      const none = L.setLevels(new Float32Array(4 * part), mask, shape, net);
+      check(none.voice.every(Number.isFinite) && none.more.every(Number.isFinite), `${name}: silence`);
+    }
   });
   return rows;
 }

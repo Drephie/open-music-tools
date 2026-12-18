@@ -12,7 +12,7 @@
  * (CDN_CACHE) that survives CACHE_NAME bumps: about 20 MB not downloaded again
  * at each release. The chord models and the engine that runs them (our own
  * files, MODEL_FILES, about 8 MB to download), the vocals splitter's (about
- * 35 MB) and the words' (about 77 MB, or 250 MB for the bigger
+ * 35 MB; the Vocal Splitter's Best 54 MB more) and the words' (about 77 MB, or 250 MB for the bigger
  * model) work the same way in MODEL_CACHE. The Chord Finder fetches them all
  * while it hears the first song (shared/model-files.js, which also keeps them
  * itself until this worker runs); the bigger words model only when it is chosen.
@@ -23,10 +23,10 @@
  * to APP_SHELL. Bump CDN_CACHE only when a pinned CDN version changes,
  * and MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v142';
+const CACHE_NAME = 'open-music-tools-v143';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
-const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
+const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
 const APP_SHELL = [
   './',
   'index.html',
@@ -63,6 +63,8 @@ const APP_SHELL = [
   'shared/stems.js',
   'shared/stems-rules.js',
   'shared/stems-worker.js',
+  'shared/stems-levels.js',
+  'shared/stems-levels-data.js',
   'shared/voice-file.js',
   'shared/lyrics.js',
   'shared/lyrics-rules.js',

@@ -5,8 +5,9 @@
  *
  *   canSplit()  false where the browser is too old for it
  *   await splitIsHere()  true when the model is already on the device: no download
+ *   await canSplitBest()  true where quality 'best' can run (below)
  *   await splitFiles()  the files it needs here, for fetchAhead (./model-files.js)
- *   await splitSong(buffer, { onDownload(0..1), onProgress(0..1), signal, engine }) -> { vocals, instrumental, engine }
+ *   await splitSong(buffer, { onDownload(0..1), onProgress(0..1), signal, engine, quality }) -> { vocals, instrumental, engine, quality }
  *     buffer: the song, an AudioBuffer (shared/analysis.js decodeFile)
  *     vocals, instrumental: AudioBuffers, stereo, the song's length and sample
  *       rate. The instrumental is the song without the vocals, with the music that
@@ -18,6 +19,13 @@
  *     signal: an AbortSignal; stops the work (rejects with Error('cancelled'))
  *     engine: 'webgpu' (the graphics chip, many times faster) or 'wasm' (the
  *       processor: every browser); leave it out and the best one that works is used
+ *     quality: leave it out for the plain vocals (what joinVoice and ./voice-file.js
+ *       count on). 'quick' and 'best' also set the levels of both parts (./stems-levels.js:
+ *       fuller highs in the voice, fuller middle and highs in the music), so the song
+ *       minus the voice is no longer the instrumental. 'best' is a cleaner and slower
+ *       model too (BS PolarFormer, MIT; ./vendor/bs-polarformer/). It needs a graphics
+ *       chip that counts in half precision; when it can't run, 'quick' is done instead
+ *       (the answer's quality says which).
  *     Rejects with Error('download') when the files can't be fetched, and with
  *     the engine's own message when it can't run.
  *   joinVoice(buffer, vocals, { signal }) -> { vocals, instrumental, done }
@@ -36,6 +44,7 @@ import { canUseModel } from './chord-model.js';
 import { download, isHere } from './model-files.js';
 
 const MODEL = ['sc-former/vocals.onnx', 32275043];
+const BEST = ['bs-polarformer/vocals.onnx', 53524313];
 const ENGINES = {
   webgpu: ['onnxruntime/ort-wasm-simd-threaded.asyncify.wasm', 28747738],
   wasm: ['onnxruntime/ort-wasm-simd-threaded.wasm', 14848852],
@@ -46,11 +55,24 @@ export const splitIsHere = async () => used || (canSplit() && await isHere(MODEL
 
 export const splitFiles = async () => [ENGINES[await bestEngine()], MODEL];
 
+export async function canSplitBest() {
+  try { const chip = canSplit() && navigator.gpu && await navigator.gpu.requestAdapter(); return !!chip && chip.features.has('shader-f16'); } catch { return false; }
+}
+
 async function bestEngine() {
   try { return navigator.gpu && await navigator.gpu.requestAdapter() ? 'webgpu' : 'wasm'; } catch { return 'wasm'; }
 }
 
 export async function splitSong(buffer, options = {}) {
+  if (options.quality === 'best') {
+    try {
+      if (await canSplitBest()) return await split(buffer, { ...options, engine: 'webgpu' });
+    } catch (e) {
+      if (e.message === 'cancelled' || e.message === 'download') throw e;
+      console.warn('stems, the best model:', e.message);
+    }
+    return splitSong(buffer, { ...options, quality: 'quick' });
+  }
   const engine = options.engine || await bestEngine();
   try { return await split(buffer, { ...options, engine }); } catch (e) {
     // A graphics chip that can't do it after all: the processor can.
@@ -60,16 +82,16 @@ export async function splitSong(buffer, options = {}) {
   }
 }
 
-async function split(buffer, { onDownload, onProgress, signal, engine }) {
-  const [wasm, model] = await download([ENGINES[engine], MODEL], onDownload, signal);
+async function split(buffer, { onDownload, onProgress, signal, engine, quality }) {
+  const [wasm, model] = await download([ENGINES[engine], quality === 'best' ? BEST : MODEL], onDownload, signal);
   const cancelled = () => { if (signal && signal.aborted) throw new Error('cancelled'); };
   cancelled();
   const { w, ask, stopped, isReady, close } = openWorker(signal);
   const tell = (p) => { if (onProgress) onProgress(p); };
   try {
-    w.postMessage({ setup: { engine, wasm, model } }, [wasm, model]);
+    w.postMessage({ setup: { engine, wasm, model, quality } }, [wasm, model]);
     await Promise.race([stopped, isReady]);
-    used = true;
+    if (quality !== 'best') used = true;
     const rate = buffer.sampleRate, sides = [0, Math.min(1, buffer.numberOfChannels - 1)];
     const same = rate === RATE; // no copies needed: the parts are put together in place
     const change = async (x, from, to) => (await ask({ resample: x, from, to }, [x.buffer])).out;
@@ -101,7 +123,7 @@ async function split(buffer, { onDownload, onProgress, signal, engine }) {
       }
       for (let i = 0; i < rest.length; i++) rest[i] += whole[i] - v[i];
     }
-    return { vocals, instrumental, engine };
+    return { vocals, instrumental, engine, quality };
   } finally {
     close();
   }

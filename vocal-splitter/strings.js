@@ -6,7 +6,7 @@
  * and Italian.
  */
 const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
-const SC = link('https://github.com/ZFTurbo/Music-Source-Separation-Training', 'SC-Former'), ORT = link('https://onnxruntime.ai', 'ONNX Runtime'), LAME = link('https://lame.sourceforge.io/', 'LAME');
+const SC = link('https://github.com/ZFTurbo/Music-Source-Separation-Training', 'SC-Former'), POLAR = link('https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.20', 'BS PolarFormer'), ORT = link('https://onnxruntime.ai', 'ONNX Runtime'), LAME = link('https://lame.sourceforge.io/', 'LAME');
 const ours = (words) => link('{repo}', words), DRE = link('{instagram}', 'Drephie');
 
 export const SPLITTER_STRINGS = {
@@ -14,7 +14,7 @@ export const SPLITTER_STRINGS = {
     title: "Vocal Splitter",
     aboutTitle: "About the Vocal Splitter",
     aboutBody: `Free, ${ours('open-source')} music tools by ${DRE}. No ads, no trackers, nothing uploaded: everything runs in your browser.<br><br>Open a song and get two files: the <strong>voice</strong> alone, and the <strong>instrumental</strong> (the music without the voice) to sing over. Slide the volumes to hear each part. <strong>My mix</strong> saves the song with the volumes as you set them, for example with a quiet guide voice. No splitter is perfect: a little of one part can stay in the other. "Upload" only opens the song in your browser: it is never sent anywhere or kept.`,
-    aboutCredits: `The voice is separated by ${SC} (Roman Solovyev, MIT licence), run by ${ORT} (Microsoft, MIT licence); MP3s made by ${LAME} in JavaScript (lamejs, LGPL-3.0).`,
+    aboutCredits: `The voice is separated by ${POLAR} (Best) or ${SC} (Quick), both from Roman Solovyev's collection, MIT licence, run by ${ORT} (Microsoft, MIT licence); MP3s made by ${LAME} in JavaScript (lamejs, LGPL-3.0).`,
     aboutKeys: "On a computer: Space plays or pauses, O opens a song.",
     supportTitle: "Support the Vocal Splitter",
     supportBody: "Got your backing track? Help keep these music tools free, ad-free and growing!",
@@ -22,6 +22,9 @@ export const SPLITTER_STRINGS = {
     upload: "Upload", uploadHint: "A sound or video file from your device",
     privacyLine: "Nothing leaves your device: the song is split right here.",
     downloadNote: "The first time, some tools are downloaded into your browser. We suggest using Wi-Fi.",
+    quality: "Sound quality", best: "Best", quick: "Quick",
+    bestHint: "Fuller and cleaner sound. Takes longer.", quickHint: "Faster. The sound is a little less clean.",
+    fellBack: "Best didn't work on this device, so this is Quick.",
     opening: "Opening the song…",
     tooLong: "This song is too long: up to {max} minutes.",
     badFile: "Couldn't open this file. Is it a whole song or video?",
@@ -44,7 +47,7 @@ export const SPLITTER_STRINGS = {
     title: "Separa voz y música",
     aboutTitle: "Acerca de Separa voz y música",
     aboutBody: `Herramientas musicales gratis y de ${ours('código abierto')} de ${DRE}. Sin anuncios, sin rastreadores, sin subir nada: todo funciona en tu navegador.<br><br>Abre una canción y consigue dos archivos: la <strong>voz</strong> sola y el <strong>instrumental</strong> (la música sin la voz) para cantar encima. Mueve los volúmenes para oír cada parte. <strong>Mi mezcla</strong> guarda la canción con los volúmenes como los has puesto, por ejemplo con una voz guía bajita. Ningún separador es perfecto: puede quedar un poco de una parte en la otra. «Subir» solo abre la canción en tu navegador: nunca se envía a ningún sitio ni se guarda.`,
-    aboutCredits: `La voz la separa ${SC} (Roman Solovyev, licencia MIT), con ${ORT} (Microsoft, licencia MIT); los MP3 los hace ${LAME} en JavaScript (lamejs, LGPL-3.0).`,
+    aboutCredits: `La voz la separa ${POLAR} (Mejor) o ${SC} (Rápida), los dos de la colección de Roman Solovyev, licencia MIT, con ${ORT} (Microsoft, licencia MIT); los MP3 los hace ${LAME} en JavaScript (lamejs, LGPL-3.0).`,
     aboutKeys: "En el ordenador: Espacio reproduce o pausa, O abre una canción.",
     supportTitle: "Apoya Separa voz y música",
     supportBody: "¿Ya tienes tu base para cantar? ¡Ayuda a que estas herramientas sigan gratis, sin anuncios y creciendo!",
@@ -52,6 +55,9 @@ export const SPLITTER_STRINGS = {
     upload: "Subir", uploadHint: "Un archivo de sonido o vídeo de tu dispositivo",
     privacyLine: "Nada sale de tu dispositivo: la canción se separa aquí mismo.",
     downloadNote: "La primera vez se descargan algunas herramientas en tu navegador. Te recomendamos usar wifi.",
+    quality: "Calidad del sonido", best: "Mejor", quick: "Rápida",
+    bestHint: "Sonido más lleno y limpio. Tarda más.", quickHint: "Va más deprisa. El sonido es un poco menos limpio.",
+    fellBack: "La calidad Mejor no ha funcionado en este dispositivo: esta es la Rápida.",
     opening: "Abriendo la canción…",
     tooLong: "Esta canción es demasiado larga: hasta {max} minutos.",
     badFile: "No se pudo abrir este archivo. ¿Es una canción o un vídeo completo?",
@@ -74,7 +80,7 @@ export const SPLITTER_STRINGS = {
     title: "Separa voce e base",
     aboutTitle: "Info su Separa voce e base",
     aboutBody: `Strumenti musicali gratuiti e ${ours('open source')} di ${DRE}. Niente pubblicità, niente tracciamento, niente caricato: tutto funziona nel tuo browser.<br><br>Apri una canzone e ottieni due file: la <strong>voce</strong> da sola e la <strong>base</strong> (la musica senza la voce) per cantarci sopra. Sposta i volumi per sentire ogni parte. <strong>Il mio mix</strong> salva la canzone con i volumi come li hai messi, per esempio con una voce guida bassa. Nessun separatore è perfetto: un po' di una parte può restare nell'altra. «Carica» apre la canzone solo nel tuo browser: non viene mai inviata da nessuna parte né conservata.`,
-    aboutCredits: `La voce la separa ${SC} (Roman Solovyev, licenza MIT), con ${ORT} (Microsoft, licenza MIT); gli MP3 li crea ${LAME} in JavaScript (lamejs, LGPL-3.0).`,
+    aboutCredits: `La voce la separa ${POLAR} (Migliore) o ${SC} (Veloce), tutti e due dalla raccolta di Roman Solovyev, licenza MIT, con ${ORT} (Microsoft, licenza MIT); gli MP3 li crea ${LAME} in JavaScript (lamejs, LGPL-3.0).`,
     aboutKeys: "Sul computer: Spazio avvia o mette in pausa, O apre una canzone.",
     supportTitle: "Sostieni Separa voce e base",
     supportBody: "Hai la tua base per cantare? Aiuta questi strumenti a restare gratuiti, senza pubblicità e a crescere!",
@@ -82,6 +88,9 @@ export const SPLITTER_STRINGS = {
     upload: "Carica", uploadHint: "Un file audio o video dal tuo dispositivo",
     privacyLine: "Niente lascia il tuo dispositivo: la canzone si separa proprio qui.",
     downloadNote: "La prima volta alcuni strumenti vengono scaricati nel browser. Ti consigliamo di usare il Wi-Fi.",
+    quality: "Qualità del suono", best: "Migliore", quick: "Veloce",
+    bestHint: "Suono più pieno e pulito. Ci mette di più.", quickHint: "Fa prima. Il suono è un po' meno pulito.",
+    fellBack: "La qualità Migliore non ha funzionato su questo dispositivo: questa è la Veloce.",
     opening: "Apro la canzone…",
     tooLong: "Questa canzone è troppo lunga: al massimo {max} minuti.",
     badFile: "Non riesco ad aprire questo file. È una canzone o un video intero?",
