@@ -57,7 +57,7 @@ Songs and public-domain tunes (Drephie: patterns); your own or teacher-made line
 **Phone, upright, 375 × 667 and 390 × 664**, every theme and language.
 - **Course:** header (⌂ Harmony Trainer (i) (⚙)), the streak and goal bar, then the path drawn like the Ear Trainer course's (rehearsal letters A–H, a staff per unit, three notes for its lessons, stars under them), Continue at the bottom *(Claude's pick)*.
 - **Lesson:** × and the lesson's progress; the exercise name and the round ("3rd above · Round 2: shown"); voice type and − Key +; the chord names (I IV V I) over the graph; the graph (Pitch Training's: piano keys down the side, the melody as faint bars, your part as bars that fill, your voice's line, a sweeping line); the step (Listen, 1 2 3 4, Your turn); Listen back and Next.
-- **Computer:** the same in a centred column, the graph wider.
+- **Computer:** the course as in the Ear Trainer (the side with Start, the path in two columns); singing as wide as the header *(2026-12-20)*.
 - **Settings:** Theme and Language, Note names, Hearing (headphones / speaker), Melody sound, Chords underneath (on), In tune within (25 / 10 cents), Daily goal, Sounds for right and wrong, Microphone sensitivity with the level bar, Start over (asks first). **About:** the hub text, how a round goes, the privacy line, credits, Patreon.
 
 ## Wording (English)

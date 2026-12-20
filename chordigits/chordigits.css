@@ -71,6 +71,8 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 /* The name, big and in capitals: it shows in the videos people share. A tap on
    it opens About, as Choordination's name does. */
 .title-btn { all: unset; cursor: pointer; display: inline-block; transition: transform 0.2s ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.title-btn { position: relative; }
+.title-btn::after { content: ''; position: absolute; inset: -8px 0; }
 .title-btn:active { transform: scale(0.98); transition-duration: 0.1s; }
 @media (hover: hover) and (pointer: fine) { .title-btn:hover { transform: scale(1.03); } }
 .title-btn:focus-visible { outline: 2px solid var(--color-right); outline-offset: 4px; border-radius: 6px; }
@@ -149,9 +151,13 @@ body.compact .cdg-numbers { gap: 4px; }
 body.compact .num-btn { min-height: 36px; padding: 2px; font-size: 10px; }
 body.compact .num-btn b { font-size: 15px; }
 body.compact .chip { min-height: 30px; padding: 2px 9px; font-size: 12px; }
-body.compact .tool-header .icon-btn { width: 36px; height: 36px; }
+body.compact .tool-header .icon-btn { position: relative; width: 36px; height: 36px; }
+/* Small on a short stage, with a 44 px touch area each. */
+body.compact :is(.tool-header .icon-btn, .chip, .num-btn)::after { content: ''; position: absolute; inset: calc(-4px - var(--border-width)); }
+body.compact .chip { position: relative; } body.compact .chip::after { inset: -7px -2px; }
+body.compact .num-btn { position: relative; } body.compact .num-btn::after { inset: -4px -2px; }
 body.compact .tool-header .icon-btn svg { width: 18px; height: 18px; }
-body.compact .header-actions { gap: 6px; }
+body.compact .header-actions { gap: 8px; }
 body.compact .cdg-chord { padding: 2px 14px; }
 body.compact .tool-footer { font-size: 11px; }
 /* How to play on a short stage: small enough to read whole, its button always in view. */

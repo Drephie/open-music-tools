@@ -222,7 +222,7 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 .tool-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm); font-weight: 600; line-height: 1.3; color: var(--color-text-inactive); }
 /* The links' touch area is 44 px tall (an invisible layer), without making the footer taller. */
 .tool-footer a { position: relative; text-decoration: none; font-weight: 700; text-underline-offset: 3px; }
-.tool-footer a::after { content: ''; position: absolute; inset: -19px -5px -12px; }
+.tool-footer a::after { content: ''; position: absolute; inset: -20px -6px -12px; }
 .tool-footer a:active { opacity: 0.7; }
 @media (hover: hover) and (pointer: fine) { .tool-footer a:hover { text-decoration: underline; } }
 .support-link { color: var(--color-right); }
@@ -231,11 +231,14 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 .legal-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .legal-links a { color: var(--color-right); }
 
-/* Theme touches: depth and lettering that belong to each world. */
+/* Theme touches: depth and lettering that belong to each world. Glows are kept only where the
+ * thing imitated glows: Retro's phosphor screen and Y2K's neon (titles, frame, a faint one under
+ * Y2K's panels); Rouge's panels are darker at the edges, like candlelight. The other themes have
+ * plain soft shadows. */
 body[data-theme="y2k"] :is(.tool-title, .modal-header h2) { text-shadow: 0 0 14px color-mix(in srgb, var(--color-left) 55%, transparent); }
 body[data-theme="y2k"] .panel { box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--color-left) 55%, transparent); }
 body[data-theme="retro"] :is(.tool-title, .modal-header h2) { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, var(--color-left) 60%, transparent); }
-body[data-theme="pink"] .panel { box-shadow: 0 6px 0 -2px var(--border-panel); }
+body[data-theme="pink"] .panel { box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--color-primary) 55%, transparent); }
 body[data-theme="pink"] :is(.btn:not(.btn-primary):not(.patreon-btn), .icon-btn, .round-btn) { background: var(--bg-select); }
 body[data-theme="bw"] .tool-title { font-stretch: 115%; }
 body[data-theme="bw"] .panel { backdrop-filter: none; -webkit-backdrop-filter: none; }

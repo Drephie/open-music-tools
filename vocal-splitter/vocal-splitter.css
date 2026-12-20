@@ -67,7 +67,7 @@
 
 /* Download */
 .save-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.seg { display: flex; flex: none; box-sizing: border-box; height: 44px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
+.seg { display: flex; flex: none; box-sizing: border-box; height: 46px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button { height: 100%; min-width: 64px; padding: 0 14px; font: 600 var(--text-sm)/1.15 var(--font-main); color: var(--color-btn-text); background: var(--color-panel); border: 0; cursor: pointer; transition: background 0.15s, color 0.15s; }
 .seg button + button { border-left: 1px solid var(--border-panel); }
 .seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
@@ -100,7 +100,8 @@ body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--co
   .save-btn { min-height: 48px; }
   #save-mix { min-height: 44px; }
   .hint { font-size: var(--text-xs); }
-  .file-row .link-btn { min-height: 36px; }
+  .file-row .link-btn { min-height: 36px; position: relative; }
+  .file-row .link-btn::after { content: ''; position: absolute; inset: -4px 0; }
   /* Retro's wide letters put the long Spanish name on three lines */
   body[data-theme="retro"] .tool-title { font-size: calc(var(--text-2xl) * 0.72); }
 }

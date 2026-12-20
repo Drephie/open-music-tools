@@ -53,7 +53,7 @@ Playing the strings' notes to tune by ear (Drephie: later); changing A from 440;
  Support on Patreon   Designed by @drephie
 ```
 
-**Computer:** the same, centred, with taller strings.
+**Computer:** the same, centred, with longer strings further apart and bigger circles *(2026-12-20)*.
 The Spanish and Italian titles take two lines on phones in the wide fonts (Liquid Glass, Y2K, Monochrome, Soft Pink) *(at build time)*.
 **Settings (⚙):** Theme, Language, Note names (Do Re Mi / C D E; follows the language until you choose), In tune within: 5 cents / 2 cents (hard).
 **About (i):** the short hub text, the privacy line, the Patreon button, the keyboard tip on computers only.

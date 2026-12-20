@@ -141,6 +141,7 @@
         transform-origin: top left;
         pointer-events: auto; cursor: pointer;
     }
+    #choordination-watermark::after { content: ''; position: absolute; inset: -11px 0; }   /* an easy touch area */
     #choordination-watermark:focus-visible { opacity: 1; transform: scale(1.04); }
     @media (hover: hover) and (pointer: fine) { #choordination-watermark:hover { opacity: 1; transform: scale(1.04); } }
     body:is([data-theme="pink"], [data-theme="snap"]) #choordination-watermark { color: var(--color-title); opacity: 1; }
@@ -292,7 +293,7 @@
 
     /* Patreon Overlay — follows the active theme; only the Patreon button keeps
        its own warm color so it stays the inviting, actionable element. */
-    #patreon-nag { background: var(--color-panel); backdrop-filter: blur(25px); border: 2px solid var(--color-right); box-shadow: 0 0 50px rgba(0, 0, 0, 0.45); text-align: center; }
+    #patreon-nag { background: var(--color-panel); backdrop-filter: blur(25px); border: 2px solid var(--color-right); box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55); text-align: center; }
     #patreon-nag h2 { border: none; font-family: var(--font-display); font-size: 28px; padding-bottom: 5px; color: var(--color-title); }
     #patreon-nag .nag-body { font-size: 16px; margin-top: 0; color: var(--color-text); }
     #nag-close { position: absolute; top: 10px; right: 14px; z-index: 2; }
@@ -385,10 +386,10 @@
       #ui-edit-hint { font-size: 10px; min-width: 140px; }
       #patreon-link, #designer-credit { display: none; }
       #chord-banner .cb-name { font-size: 20px; }
-      .pad { min-height: 40px; font-size: 14px; border-radius: 10px; }
+      .pad { min-height: 44px; font-size: 14px; border-radius: 10px; }
       #touch-bottom { padding: 6px 10px calc(6px + env(safe-area-inset-bottom) + var(--frame-bottom)); }
-      #sustain-latch { min-height: 42px; font-size: 13px; }
-      #touch-record-btn, #touch-settings-btn, #touch-home-btn { min-width: 46px; min-height: 42px; font-size: 16px; }
+      #sustain-latch { min-height: 44px; font-size: 13px; }
+      #touch-record-btn, #touch-settings-btn, #touch-home-btn { min-width: 46px; min-height: 44px; font-size: 16px; }
     }
   </style>
 </head>

@@ -34,7 +34,7 @@ Mode tabs (Easy, Medium, Hard); Play; the answer tiles (Easy 12, Medium 12, Hard
 
 **Phone, upright,** one screen at 375 × 667.
 Header (house, Intervle, About, Settings) · a top row: the big day number "#12" and the date, the mode's streak flame, a copy button once the day's three are done, Past games (calendar) · the three mode tabs with ✓ or ✗ once done · the question · a **Play** button (▶ Play, ■ Stop while playing) with one dot per sound, lit as it plays · answer tiles, 3 or 4 per row, the one tapped turns over · a bar of three tries and the result line. *(Redesigned 2026-11-12 after Drephie's first look: "daily game" style.)*
-**Computer:** the same in a centered column. Keys: Space = Play, 1 to 9, 0, -, = for the buttons, or type the answer.
+**Computer:** bigger tiles, four to a row in Easy, with the past games beside the game *(2026-12-20)*. Keys: Space = Play, 1 to 9, 0, -, = for the buttons, or type the answer.
 
 ## Wording (English)
 

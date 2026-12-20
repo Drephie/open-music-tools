@@ -45,7 +45,7 @@ Level tabs (Easy, Medium, Hard); Play / Stop; the notes: tap to hear, drag up or
 ## Layout
 
 **Phone, upright,** one screen at 375 × 667: header (house, Falls Flat, About, Settings) · "#12", the date, the streak, Past games · the three tabs · the chord's name and **Play** · the board: a tile for each note, low to high, on the in-tune line, with a row above (Too high) and one under it (Too low) · the three tries and the result line · **Check** (after the answer: Off / In tune). Solved, the wrong note's tile sits in its row, and moves onto the line as you hear it slide *(at build time)*.
-**Computer:** the same in a centered column. Keys: Space = Play, 1 to 5 = hear a note, left and right = choose a note, up and down = move it above or under the line, Enter = Check.
+**Computer:** a bigger board with the past games beside it *(2026-12-20)*. Keys: Space = Play, 1 to 5 = hear a note, left and right = choose a note, up and down = move it above or under the line, Enter = Check.
 
 ## Wording (English)
 

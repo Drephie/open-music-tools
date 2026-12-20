@@ -73,7 +73,7 @@ svg.star.on { color: var(--color-star); }
 .note.locked .note-head { background: transparent; border: 1.5px solid var(--staff-line); }
 .note:active:not(.locked) .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(0.88); }
 .lyric { position: absolute; left: 0; right: 0; top: 62px; font-size: var(--text-sm); line-height: 1.2; color: var(--color-text-inactive); text-align: center; }
-.note.locked .lyric { opacity: 0.6; }
+.note.locked .lyric { opacity: 0.8; }
 .note.done .lyric { color: var(--color-text); }
 .note.next .lyric { color: var(--color-right); font-weight: 700; }
 .note-stars { position: absolute; left: 0; right: 0; top: 79px; display: flex; justify-content: center; gap: 1px; }

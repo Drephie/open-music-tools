@@ -48,7 +48,7 @@ Hearts or failing a lesson; points (XP) and leaderboards; building an interval o
 - **Course:** a thin bar on top: the flame with the streak, the goal as small marks ("1 / 2"), and **Review** when there are mistakes to review. Then the path, drawn like a score *(changed 2026-11-22: Drephie found the round-button path too generic)*: each section a rehearsal letter (A, B, C…) and its name; each unit a short staff with its three lessons as three rising notes (filled when done, an open note in the accent colour for the next one, faint when locked), the lesson names under them like lyrics and the stars below; the Checkpoint a whole note before the final double bar line. A **Continue** button with the next lesson's name stays at the bottom. It opens scrolled to your next lesson.
 - **Practice:** the three topics (Intervals, Chords, Scale steps), each with the Streak game ("Best 23") and Free practice cards; Review on top when there is something to review.
 - **Lesson screen:** as today (× back, the bar "3 / 8", the question, Hear again, the answers, Compare, Next). A Learn card is its own screen before the first question: title, the sentence, the sound buttons, **Got it**.
-- **Computer:** the same in a centred column. Keyboard as today, plus Enter = Got it / Continue.
+- **Computer:** the streak, today's goal and Start stay at the side while the path scrolls beside them in two columns; lessons are wider, with bigger answers *(2026-12-20)*. Keyboard as today, plus Enter = Got it / Continue.
 - **Settings:** Theme, Language, Note names, **Try the new course (Beta)** (off by default), **Daily goal**, **Sounds for right and wrong**, Start over (asks first).
 
 ## Wording (English, main labels)

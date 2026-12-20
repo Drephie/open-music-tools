@@ -38,7 +38,7 @@ Looping a part, A to B (Drephie: not now; it belongs to the Practice Player). Sh
 ## Layout
 
 **Phone (375 × 667 and up):** header (house, "Key & Speed Changer", About, Settings). Before a song: a big drop area ("Drop an MP3 or WAV here") with the **Upload** button (main button) and the "nothing leaves your device" line. After: the file name; **Key** (− +2 +) and its words; **Speed** (−, slider, +) and its words; the player (bar, times, **Play**); **Change the song** (main button), which turns into the loading animation, then **Download**; **Another song**. Fits one screen (built): Another song and Cancel are small links, the file name sits inside Download, and on short phones the finished wave folds away.
-**Computer:** the same, in two panels side by side (the controls, then the player and Download).
+**Computer:** the same, in two panels side by side of the same height (the controls, then the player and Download), as wide as the header *(2026-12-20)*.
 
 ## Wording (English)
 

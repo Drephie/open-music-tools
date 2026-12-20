@@ -56,7 +56,7 @@ Playing a note to tune to (Drephie: no sound in this version); instrument string
  Support on Patreon   Designed by @drephie
 ```
 
-**Computer:** the same, centred, with a bigger ball.
+**Computer:** the same, centred, with a bigger ball, words and cents line *(2026-12-20)*.
 **Settings (⚙):** Theme, Language, Note names (Do Re Mi / C D E; follows the language until you choose, as in the Piano), In tune within: 10 cents / 5 cents (hard) *(phone test)*, Movement: Calm / Quick (shows vibrato).
 **About (i):** the short hub text, the privacy line (below), the Patreon button, the keyboard tip on computers only.
 

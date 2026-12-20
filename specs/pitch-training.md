@@ -60,7 +60,7 @@ Teacher-made exercises and sharing them by link (Drephie: later); clicks while y
  Support on Patreon   Designed by @drephie
 ```
 
-**Computer:** the same, wider; the controls keep a comfortable width above the wide graph *(at build time)*. Before you start, the line under the prompt says how many rounds there are ("11 rounds: 5 half steps up, then back down") *(at build time)*. **Settings (⚙):** Theme and Language side by side, Note names (Do Re Mi / C D E) beside View (Whole / Scroll), Hearing (Listen, then sing / Sing along with headphones), In tune within (25 cents / 10 cents) beside How far up (3 / 5 / 7 / 12 half steps), Microphone sensitivity with the level bar; set in pairs so the window fits a phone screen in every theme and language *(at build time)*. **About (i):** the short hub text, how a round goes in one sentence, the privacy line, the piano's credit, the Patreon button, the keyboard tips on computers only.
+**Computer:** the exercise, the voice and the speed in one row as wide as the graph *(2026-12-20)*. Before you start, the line under the prompt says how many rounds there are ("11 rounds: 5 half steps up, then back down") *(at build time)*. **Settings (⚙):** Theme and Language side by side, Note names (Do Re Mi / C D E) beside View (Whole / Scroll), Hearing (Listen, then sing / Sing along with headphones), In tune within (25 cents / 10 cents) beside How far up (3 / 5 / 7 / 12 half steps), Microphone sensitivity with the level bar; set in pairs so the window fits a phone screen in every theme and language *(at build time)*. **About (i):** the short hub text, how a round goes in one sentence, the privacy line, the piano's credit, the Patreon button, the keyboard tips on computers only.
 
 ## Wording (English)
 

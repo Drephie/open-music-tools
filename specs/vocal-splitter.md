@@ -27,7 +27,7 @@ YouTube links and recording another tab. Changing key or speed (the Key & Speed 
 ## Layout
 
 **Phone (375 × 667):** header; before a song, the drop area with Upload. After: the song's name and Another song; the two parts (name, wave, volume); Play with the position; MP3 / WAV and the three downloads. One screen.
-**Computer:** the same in two panels side by side (listen, then download).
+**Computer:** before a song, the drop area beside Best or Quick; after it, two panels side by side of the same height (listen, then download) *(2026-12-20)*.
 
 ## Remembered
 

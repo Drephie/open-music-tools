@@ -66,7 +66,7 @@ Levels 3–5; moving the Harmony Trainer in; links to other tools ("Go try it", 
 - **The path**, drawn like a score (`shared/ui/course-path`): rehearsal letters for sections, three rising notes per unit, the Checkpoint as a whole note. **Continue** with the next lesson's name stays at the bottom.
 - **Lesson:** × back, the bar "6 / 15", the question, the staff and/or keyboard, the answers, then a big **Next**. A Learn card is its own screen: title, one or two sentences, sound buttons, **Got it**.
 - **End of lesson:** stars, "13 of 15 at first try", the flame, the goal ring, a new card or musician if won, **Continue**.
-- **Computer:** the same in a centred column. Keys: 1–4 for answers, Enter = Next / Got it / Continue, the computer keyboard plays the on-screen keys (as in the Piano).
+- **Computer:** the streak, the stage, the levels and Start stay at the side while the path scrolls beside them in two columns; lessons are wider, with bigger keys, staves and answers *(2026-12-20)*. Keys: 1–4 for answers, Enter = Next / Got it / Continue, the computer keyboard plays the on-screen keys (as in the Piano).
 - **Settings:** Theme, Language, Note names (letters or Do Re Mi), Daily goal, Sounds (on/off), Start over (asks first).
 
 ## Wording (English, main labels)

@@ -370,7 +370,7 @@ body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:no
   .stem output { grid-area: now; }
   #edit-modal .modal-header { margin-bottom: 0; }
   .edit-label { margin-top: var(--space-1); }
-  .choice { min-height: 40px; font-size: 14px; }
+  .choice { min-height: 44px; font-size: 14px; }
   #edit-modal { gap: 6px; padding-top: 12px; padding-bottom: 12px; }
   #edit-modal .edit-label { margin: 2px 0 0; line-height: 1.2; }
   .types .choice { font-size: 13px; letter-spacing: -0.02em; }

@@ -44,7 +44,7 @@ Chords (Chord Finder: the trial found them 69% of the time). Slowing down or loo
 ## Layout
 
 **Phone (375 × 667 and up):** header (house, "BPM & Key Finder", About, Settings). Before a song: one panel with **Choose a song** (main button), **Listen with the microphone** and, on computers, **Listen to another tab**; the "nothing is uploaded" line and the YouTube tip. After: the file name, then side by side the BPM (with ½ and ×2 under it) and the key; then the player (beat dot, position bar, times, **Play** and **Tap**), Clicks, Click sound and Click volume, **Open in Metronome** and **Another song**. The page may scroll after a song (it shows more than the Metronome).
-**Computer:** the answers on the left, the player and click settings on the right.
+**Computer:** before a song, a drop area with Choose a song beside the other ways in. After it, the answers on the left, the player and click settings on the right, the same height, as wide as the header *(2026-12-20)*.
 
 ## Wording (English)
 

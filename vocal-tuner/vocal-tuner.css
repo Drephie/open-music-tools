@@ -146,7 +146,7 @@ body.looking .graph canvas { cursor: grab; }
 
 /* Wide windows: the ball, the words and the cents line grow with the room there is. */
 @media (min-width: 1000px) and (min-height: 700px) and (hover: hover) and (pointer: fine) {
-  body[data-view="tuner"] .page > main.pitch-main { flex: 1 1 auto; height: auto; max-height: 760px; }
+  body[data-view="tuner"] .page > main.pitch-main { flex: 1 1 auto; height: auto; max-height: min(760px, calc(100dvh - 250px)); }
   .prompt { font-size: 22px; }
   .say { font-size: 20px; }
   .line { width: 420px; height: 2px; }
@@ -168,10 +168,9 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone) { border-radius: 0; }
   .g-cents { font-size: 15px; }
   .listen-btn { min-height: 46px; margin-bottom: 4px; }
   .view-bar { padding-bottom: 6px; }
-  .view-bar .seg button { min-height: 40px; }
   #about-modal .about-text { font-size: 14px; line-height: 1.4; }
   /* Soft Pink's tall font: Settings still fits one screen. */
-  body[data-theme="pink"] #settings-modal .seg button { min-height: 40px; }
+  body[data-theme="pink"] #settings-modal .seg button { min-height: 42px; }
   body[data-theme="pink"] .sens-hint { line-height: 1.12; }
   .level { margin-top: 8px; }
 }

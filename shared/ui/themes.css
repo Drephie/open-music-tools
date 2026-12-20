@@ -44,7 +44,7 @@
  *   its lines, and the accent it lights up in when a note is in tune (not
  *   green: green vanishes in Retro CRT).
  * Every text color passes contrast on its background (4.5:1 for text, 3:1 for
- * big text and controls). Theme-specific decoration (frames, shadows) stays in
+ * big text and controls); --color-text-inactive is mostly small, so it has 6:1 or more. Theme-specific decoration (frames, shadows) stays in
  * page.css and each tool.
  * Load it before the tool's own styles, after the fonts it names, which are served
  *   from our own site (no font service sees the visitors):
@@ -89,7 +89,7 @@
   --color-primary: #8ad4ff;
   --color-primary-text: #08202f;
   --color-btn-text: #f1f5f9;
-  --color-text-inactive: rgba(241, 245, 249, 0.58);
+  --color-text-inactive: rgba(241, 245, 249, 0.68);
   --color-panel: rgba(255, 255, 255, 0.07);
   --border-panel: rgba(255, 255, 255, 0.18);
   --shadow-blur: 14px;
@@ -156,7 +156,7 @@ body[data-theme="y2k"] {
   --color-primary: #ff5fb0;
   --color-primary-text: #1a0010;
   --color-btn-text: #eaf6ff;
-  --color-text-inactive: #8b93b8;
+  --color-text-inactive: #9ea6ca;
   --color-panel: rgba(0, 240, 255, 0.05);
   --border-panel: rgba(0, 240, 255, 0.35);
   --shadow-blur: 20px;
@@ -204,7 +204,7 @@ body[data-theme="pink"] {
   --color-primary: #8e1f6a;
   --color-primary-text: #ffffff;
   --color-btn-text: #461132;
-  --color-text-inactive: #8a2f6f;
+  --color-text-inactive: #7d2462;
   --color-panel: rgba(255, 246, 251, 0.94);
   --border-panel: #e987cf;
   --shadow-blur: 18px;
@@ -255,7 +255,7 @@ body[data-theme="bw"] {
   --color-primary: #ffffff;
   --color-primary-text: #000000;
   --color-btn-text: #ffffff;
-  --color-text-inactive: #8a8a8a;
+  --color-text-inactive: #a3a3a3;
   --color-panel: rgba(0, 0, 0, 0.9);
   --border-panel: #ffffff;
   --shadow-blur: 0px;
@@ -300,7 +300,7 @@ body[data-theme="retro"] {
   --color-primary: #5dff86;
   --color-primary-text: #021002;
   --color-btn-text: #5dff86;
-  --color-text-inactive: #2fa552;
+  --color-text-inactive: #45c069;
   --color-panel: rgba(0, 30, 0, 0.6);
   --border-panel: #1fbf4a;
   --shadow-blur: 8px;
@@ -399,7 +399,7 @@ body[data-theme="snap"] {
   --color-primary: #004777;
   --color-primary-text: #fffcf2;
   --color-btn-text: #003a62;
-  --color-text-inactive: #4a5d6b;
+  --color-text-inactive: #384b59;
   --color-panel: #fffcf2;
   --border-panel: #d9b56a;
   --shadow-blur: 10px;

@@ -44,7 +44,7 @@ Minor keys for scale degrees; chord inversions; intervals wider than an octave; 
 - **Question screen** (lessons, game and practice): on phones the title bar is hidden, as in the mock-up, so the question has the whole screen *(at build time)*; top bar with × (back) and the bar "4 / 10" (in the game: hearts and the flame with the score); "Which interval is it?"; a big **Hear again**; the answer buttons (2 or 3 per row); the answer line; **Compare** and **Next**.
 - **End of a lesson:** stars, "Lesson 5 done!", **Next lesson** and **Back**. **End of a game:** score, best, **Play again** and **Back**.
 - **Free practice window:** the answers to tick, how they are played, **Start**.
-- **Computer:** the same in a centered column, answer buttons up to 4 per row.
+- **Computer:** as wide as the header: the lessons, with the game and free practice beside them; questions in a wider column *(2026-12-20)*, answer buttons up to 4 per row.
 - **Settings (⚙):** Theme, Language, Note names (Do Re Mi / C D E), Start the lessons over (asks first) *(Claude's pick)*.
 - **About (i):** the short hub text, what intervals, chords and scale degrees are, the Salamander credit, the Patreon button, keyboard tips on computers only.
 

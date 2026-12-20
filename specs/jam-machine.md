@@ -61,7 +61,7 @@ Copy chords, Save to a file, Open a file: three small buttons by the key's name.
 
 **Phone, upright,** one screen at 375 × 667 with up to 4 chords; more chords, or Advanced open, scroll a little (two bars a row, so a chord's width shows its length). Mock-up: `specs/mockups/jam-machine.html`.
 Header (house, Jam Machine, About, Settings) · the 8 styles as buttons, 4 per row · the key and speed as text ("C major · 100 BPM") with three small buttons: Copy chords, Save to a file, Open a file · the chords, 4 per row: a big name (Am), its number in the key under it (vi), the bar number in the corner, a lock mark when locked; the one playing is filled, with 4 beat lines that light up · **Add a bar** (a dashed row) · New chords and Sounds side by side · **Play** full width (the main button, turns into Stop) · **Advanced** (a row that opens): Key, Major/Minor, speed − 100 + Tap with the tempo word (Andante).
-**Computer:** two columns: styles, Advanced and the Sounds mixer always open on the left; the chords, New chords and Play on the right. Keys: Space = Play/Stop, N = New chords *(Claude's pick)*.
+**Computer:** two columns: styles and Advanced on the left; the chords, New chords, Play and the Sounds mixer (always open) under them on the right *(2026-12-20)*. Keys: Space = Play/Stop, N = New chords *(Claude's pick)*.
 
 ## Wording (English)
 

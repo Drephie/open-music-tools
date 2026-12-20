@@ -117,7 +117,7 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
 
 /* Wide windows: longer strings further apart, bigger circles, words and cents line. */
 @media (min-width: 1000px) and (min-height: 700px) and (hover: hover) and (pointer: fine) {
-  .page > main.tuner { flex: 1 1 auto; height: auto; max-height: 760px; }
+  .page > main.tuner { flex: 1 1 auto; height: auto; max-height: min(760px, calc(100dvh - 200px)); }
   .string-btns { gap: 48px; }
   .string-btn { width: 56px; height: 56px; font-size: 21px; }
   .prompt { font-size: 22px; }
@@ -134,8 +134,7 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone, .tuning-select .select-selec
 /* Phones: everything on one screen; line heights pinned (theme fonts differ a lot in height). */
 /* Very small phones (320 px): six strings still fit without sideways scrolling. */
 @media (max-width: 360px) {
-  .string-btns { gap: 5px; }
-  .string-btn { width: 40px; height: 40px; }
+  .string-btns { gap: 4px; }
 }
 
 @media (max-width: 600px) {

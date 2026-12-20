@@ -201,7 +201,7 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 /* --- The course (Beta): Course | Practice tabs and the Review button; the streak and goal bar and the path are shared/ui/course-path.css --- */
 .mode-tabs[hidden] { display: none; }
 .review-btn {
-  margin-left: auto; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: var(--radius-control);
+  margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: var(--radius-control);
   border: var(--border-width) solid var(--border-panel); background: transparent; color: var(--color-text); font: 700 14px var(--font-main); cursor: pointer;
 }
 .review-btn[hidden] { display: none; }
@@ -223,7 +223,7 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 .answers[data-ex="numbers"] .answer { min-height: 54px; font-family: var(--font-num); font-size: 22px; font-weight: 700; }
 .answers[data-ex="words"] .answer { min-height: 58px; font-size: 17px; }
 .fb-main .slot { display: inline-block; min-width: 1.4em; padding: 0 4px; border-bottom: 2px solid var(--border-panel); font-family: var(--font-num); font-size: 22px; }
-.undo-btn { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; background: none; color: var(--color-right); font: 700 15px var(--font-main); cursor: pointer; }
+.undo-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; background: none; color: var(--color-right); font: 700 15px var(--font-main); cursor: pointer; }
 .undo-btn svg { width: 16px; height: 16px; transform: scaleX(-1) rotate(-30deg); }
 .combo { margin-left: 6px; padding: 2px 8px; border-radius: 12px; background: color-mix(in srgb, var(--color-star) 22%, transparent); color: var(--color-text); font-size: 14px; }
 .done-stats { display: flex; gap: 10px; width: 100%; max-width: 360px; }

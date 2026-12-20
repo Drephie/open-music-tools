@@ -26,7 +26,7 @@ A piano in the browser for anyone: play notes and chords, hear a real grand pian
   - Spelled for the chord: B♭ in B♭m, A♯ in F♯. Each chord takes the spelling with the fewest sharps and flats (C♯m, not D♭m; A♭, not G♯).
   - About 40 chord types from Diapason's list: major, minor, diminished, augmented, sus, 6ths, 7ths, 9ths, 11ths, 13ths, add9 and the altered ones.
 - **Note names**, in Settings *(moved off the bar, 2026-11-04)*: **Note names** C D E or Do Re Mi, and **Names on the keys** Show or Hide. Starts on Do Re Mi in Italian and Spanish, C D E in English. Black keys show the sharp name (Do♯), or while pressed the chord's spelling (Re♭). C keys show their octave (Do4); middle C has a mark.
-- **Computer keys, on computers only:** A W S E D F T G Y H U J K play an octave from C (small letters on those keys show which), Z and X move it down or up an octave, and holding Space lets notes ring *(Claude's pick)*. Phones and tablets show none of this.
+- **Computer keys, on computers only:** A W S E D F T G Y H U J K play an octave from C (small keycaps on those keys show which), Z and X move it down or up an octave, and holding Space lets notes ring *(Claude's pick)*. Phones and tablets show none of this.
 - **Patreon window**, as in the Metronome. While any note sounds (held, ringing or drone) the page counts as in use, so the window never interrupts.
 - Keeps the phone screen awake while a drone sounds (on the real https site) *(Claude's pick, at build time)*.
 - On iPhone the very first touch may sound a moment late: browsers allow sound only once a finger has lifted after a tap.
@@ -42,7 +42,7 @@ MIDI keyboard input (Drephie, 2026-10-23: computer keys only; MIDI wouldn't work
 2. The keys, filling the rest.
 3. The scroll bar, with "Patreon" and "@drephie" small at its two ends *(Claude's pick)*.
 
-**Computer:** title, About and Settings at the top; the chord name bigger, with the same two rows of controls on the right; the keys as tall as fits (up to about 380 px); scroll bar; footer.
+**Computer:** title, About and Settings at the top; the chord name bigger, with the same two rows of controls on the right; the keys as tall as fits (up to about 560 px on a tall window); scroll bar; footer.
 
 **Settings (⚙):** one row each (two columns on a sideways phone, so it never scrolls): Theme, Language, Note names, Names on the keys, Keys on screen, Volume (0–100%, starts at 100%; *Claude's pick*), and Turn the piano around on an upright phone.
 **About (i):** short text as in the Metronome, the Salamander credit, the Patreon button, keyboard tips on computers only.

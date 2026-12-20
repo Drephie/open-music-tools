@@ -57,6 +57,7 @@ body[data-theme="christmas"].compact .piano-page { padding-top: calc(var(--fy-to
 .chord-lines { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .chord-lines > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .chord-words { font-size: 18px; font-weight: 700; }
+.chord-lines > .chord-words:has(+ .chord-notes:empty) { white-space: normal; text-wrap: balance; }   /* one key: its frequency may go on a second line */
 .chord-notes { font-size: 15px; letter-spacing: 0.02em; color: color-mix(in srgb, var(--color-text) 82%, transparent); }
 .chord-also { font-size: 14px; color: var(--color-right); }
 
@@ -70,7 +71,7 @@ body[data-theme="christmas"].compact .piano-page { padding-top: calc(var(--fy-to
 a.icon-btn { box-sizing: border-box; }
 
 /* A segmented switch (the mode, and the name settings): 44 px tall, its border included. */
-.seg { display: flex; box-sizing: border-box; height: 44px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
+.seg { display: flex; box-sizing: border-box; height: calc(44px + 2 * var(--border-width)); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button {
   font-family: var(--font-main); font-weight: 600; font-size: 14px; line-height: 1.15;
   height: 100%; padding: 0 14px; color: var(--color-btn-text); background: var(--color-panel); border: 0; cursor: pointer;
@@ -146,13 +147,14 @@ a.icon-btn { box-sizing: border-box; }
 }
 .tick { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--color-text-inactive); pointer-events: none; }
 .tick.here { color: var(--color-text); }
-.scrub-link { display: none; padding-block: 15px; margin-block: -15px; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; line-height: 1.2; }
+.scrub-link { display: none; padding: 17px 3px; margin: -17px -3px; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; line-height: 1.2; }
 .designer-link { color: var(--color-right); }
 
 /* Settings: one row per setting, the label on the left; two columns on short
    screens (sideways phones), so the window never needs scrolling. */
 #settings-modal .setting-row.control-group { flex-direction: row; align-items: center; gap: 12px; }
 .settings-grid { display: flex; flex-direction: column; }
+.settings-grid > .pair { padding-bottom: var(--space-3); }
 #settings-modal .setting-row .custom-select { width: 190px; min-width: 0; }
 .stepper { display: flex; align-items: center; gap: 8px; }
 .stepper output { min-width: 2ch; text-align: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; }
@@ -189,7 +191,7 @@ body.compact .chord-lines > div { line-height: 1.2; }
 body.compact .chord-words { font-size: 13px; }
 body.compact .chord-notes { font-size: 12px; letter-spacing: 0.02em; }
 body.compact .chord-also { display: none; }
-body.compact .sound-group { width: 132px; }
+body.compact .sound-group { width: 124px; }
 body.compact .sound-group .custom-select { font-size: 12px; }
 /* The mode hint shows for a moment over the top of the keys (piano.js), and
    never catches a tap. */
@@ -205,7 +207,7 @@ body.compact .mode-hint.show { opacity: 1; transform: translate(-50%, 0); }
 body.compact .sound-group .select-selected { padding: 0 30px 0 10px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
 body.compact .icon-btn { width: 44px; height: 44px; }
 body.compact .icon-btn svg { width: 18px; height: 18px; }
-body.compact .seg button { padding: 0 10px; font-size: 13px; }
+body.compact .seg button { min-width: 45px; padding: 0 8px; font-size: 13px; }
 body.compact .keys-wrap { max-height: none; min-height: 90px; }
 body.compact .scrub-row { height: 36px; gap: 8px; }
 body.tight .scrub-row { height: 44px; }
@@ -215,7 +217,9 @@ body.compact .tick { font-size: 10px; }
 body.compact #settings-modal { width: min(680px, calc(100cqw - 32px)); padding: 12px 20px; gap: 2px; }
 body.compact .settings-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
 body.compact .settings-grid > .setting-row { border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
-body.compact .settings-grid > .setting-row:nth-child(-n+2) { border-top: 0; }
+body.compact .settings-grid > .season-note { grid-column: 1 / -1; margin: 4px 0; }
+body.compact .settings-grid > .pair { grid-column: 1 / -1; gap: 28px; padding: 0; }
+body.compact .settings-grid > .pair .control-group { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
 body.compact #settings-modal .modal-header { padding-bottom: 6px; }
 body.compact #settings-modal .setting-row { min-height: 44px; }
 body.compact #settings-modal .round-btn.small { width: 44px; height: 44px; }
