@@ -171,6 +171,16 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
   .screen:not(.sing) { max-width: 560px; width: 100%; margin: 0 auto; }
   .screen.sing { grid-template-rows: auto auto auto minmax(300px, 1fr) auto auto; }
 }
+/* Wide windows: singing is as wide as the header, the other screens wider and bigger (the course page: course-path.css). */
+@media (min-width: 1000px) {
+  body[data-screen="sing"] .harmony { max-width: none; }
+  .sing-row .voice-group { flex: 0 1 320px; }
+  .screen:not(.sing, .course) { max-width: 720px; }
+  .screen.course { max-width: none; }
+  .setup-panel, .learn-panel, .quiz-panel { gap: 16px; padding: 28px 36px; }
+  .prompt { font-size: 24px; }
+  .answer { min-height: 60px; font-size: 18px; }
+}
 body[data-theme="retro"] .status-main { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, currentColor 55%, transparent); }
 body[data-theme="bw"] :is(.seg, .go-btn, .stepper, .bar, .chip, .answer) { border-radius: 0; }
 body[data-theme="bw"] .flame, body[data-theme="bw"] .star.on { color: var(--color-text); }

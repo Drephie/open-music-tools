@@ -246,6 +246,27 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
   .answers { grid-template-columns: repeat(var(--cols-wide, 3), minmax(0, 1fr)); }
   .chips[data-ex="chords"], .chips[data-ex="intervals"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* Computers: the practice screen uses the width of the header, lessons are wider and bigger
+   (the course page: course-path.css). The Course and Practice tabs stay in one place. */
+@media (min-width: 1000px) {
+  .ear { max-width: 720px; }
+  body[data-screen="home"] .ear { max-width: none; }
+  #mode-tabs { width: 440px; align-self: center; margin-bottom: 8px; }
+  .home:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px clamp(24px, 3vw, 40px); align-items: start; }
+  .home > .tabs { grid-column: 1 / -1; }
+  .home:has(> .home-panel[hidden]) { width: min(100%, 720px); align-self: center; grid-template-columns: minmax(0, 1fr); }
+  .home:has(> .home-panel[hidden]) .cards { grid-template-columns: 1fr 1fr; }
+  .home-panel { padding: 28px 36px; gap: 18px; }
+  .path { gap: 12px 6px; }
+  .step-circle { width: 60px; height: 60px; font-size: 21px; }
+  .start-btn { width: min(100%, 420px); align-self: center; }
+  .home:not(:has(> .home-panel[hidden])) .cards { grid-template-columns: 1fr; }
+  .cards { gap: 16px; }
+  .card-btn { min-height: 92px; padding: 16px 20px; }
+  .quiz-panel { gap: 16px; padding: 28px 36px; }
+  .prompt { font-size: 24px; }
+  .answer { min-height: 60px; font-size: 18px; }
+}
 
 /* Pills don't suit buttons whose names can take two lines. */
 body[data-theme="pink"] :is(.answer, .chip) { border-radius: 18px; }

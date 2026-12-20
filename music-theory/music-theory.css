@@ -18,7 +18,7 @@
 /* --- The course: bar buttons, the stage, the level --- */
 .bar-actions { margin-left: auto; display: inline-flex; gap: 6px; }
 .pill-btn {
-  min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: var(--radius-control);
+  min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: var(--radius-control);
   border: var(--border-width) solid var(--border-panel); background: transparent; color: var(--color-text); font: 700 14px var(--font-main); cursor: pointer;
   transition: background 0.15s ease-out, transform 0.1s ease-out;
 }
@@ -369,6 +369,24 @@ body[data-theme="bw"] .answer.bad .ans-word { text-decoration: line-through; }
   .fb-detail { font-size: 15px; line-height: 1.25; }
   .next-btn { min-height: 48px; }
   .card-name { font-size: 13px; }
+}
+
+/* Computers: lessons wider, with bigger staves, keys and answers (the course page: course-path.css). */
+@media (min-width: 1000px) {
+  .theory { max-width: 720px; }
+  .stage { margin-top: 0; }
+  .quiz { padding-top: clamp(0px, calc(20dvh - 150px), 80px); }   /* not centred: questions differ in height */
+  .band-note { font-size: 14px; }
+  .levels { margin: 0; }
+  .quiz-panel, .learn-panel { gap: 16px; padding: 28px 36px; }
+  .prompt { font-size: 24px; min-height: 1.6em; }
+  .keys { max-width: 600px; }
+  .answer { min-height: 60px; font-size: 18px; }
+  .answers { gap: 10px; }
+  .ans-staff .staff-svg { height: 84px; }
+  .learn-title { font-size: 32px; }
+  .learn-text { font-size: 18px; }
+  .card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

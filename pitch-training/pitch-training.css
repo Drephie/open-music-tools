@@ -23,6 +23,12 @@
 .setup-row { display: flex; gap: 6px; align-items: stretch; }
 /* Computers: the controls keep a comfortable width, centred above the wide graph. */
 @media (min-width: 700px) { .setup { width: min(100%, 560px); justify-self: center; } }
+/* Wide windows: one row as wide as the graph, so the graph gets the height. */
+@media (min-width: 1000px) {
+  .trainer { gap: 12px; }
+  .setup { width: 100%; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: center; }
+  .setup .select-selected, .setup .seg button { min-height: 48px; }
+}
 .voice-group { flex: 1 1 auto; min-width: 0; }
 .stepper { flex: none; display: flex; align-items: stretch; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; background: var(--bg-select); }
 .stepper button {

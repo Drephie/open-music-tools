@@ -1,7 +1,10 @@
 /* shared/ui/course-path.css: a course's streak and goal bar and its path,
  * drawn like a score (shared/ui/course-path.js; moved from the Ear Trainer
  * for the Harmony Trainer). Put the bar and the path inside an element with
- * class "course" (it sets --staff-line). Stars use --color-star, the goal's
+ * class "course" (it sets --staff-line): first a .course-side with the bar,
+ * anything of the tool's own and the Start button (.course-next-bar), then the
+ * .course-path. On a phone they are one column with Start kept at the bottom of
+ * the screen; on a computer the side stays in view beside a two-column path. Stars use --color-star, the goal's
  * marks --color-good (shared/ui/themes.css).
  */
 .course-bar {
@@ -87,6 +90,24 @@ svg.star.on { color: var(--color-star); }
 @media (hover: hover) and (pointer: fine) {
   .note:not(.locked):hover .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(1.15); }
   .note.whole:not(.locked):hover .note-head { transform: translate(-50%, -50%) scale(1.15); }
+}
+
+/* The side: on a phone its parts are laid out as if it weren't there, with Start
+   after the path. */
+.course-side { display: contents; }
+.course-next-bar { order: 1; }
+@media (min-width: 1000px) {
+  body[data-screen="course"] main { max-width: none; }
+  body:is([data-screen="learn"], [data-screen="setup"], [data-screen="done"]) main { justify-content: center; }
+  .course:not([hidden]) { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 0 clamp(36px, 5vw, 64px); align-items: start; }
+  .course-side { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .course-next-bar { position: static; padding: 0; }
+  .course-next { min-height: 64px; }
+  .course-bar { padding-top: 0; }
+  .course-path { padding-bottom: 0; }
+  .sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(24px, 3vw, 40px); margin-top: 26px; }
+  .sec:first-child { margin-top: 8px; }
+  .sec-head { grid-column: 1 / -1; }
 }
 
 /* Reduce motion (a phone or computer setting): the note heads keep their slant
