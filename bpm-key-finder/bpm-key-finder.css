@@ -124,6 +124,17 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
   body[data-theme="retro"] .big-btn { font-size: 15px; letter-spacing: -0.02em; }
 }
 
+/* Computers: the answer and the player as wide as the header, the same height, in the middle of the page. */
+@media (min-width: 1000px) {
+  .page > .bkf.has-song { max-width: none; align-content: center; align-items: stretch; gap: 20px; }
+  .answer { padding: 28px; }
+  .answers { flex: 1; align-items: center; }
+  .bpm-num { font-size: 112px; }
+  .key-big { font-size: 60px; }
+  .tempo-name, .small-note { font-size: 15px; }
+  .player { padding: 24px 28px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beat-dot.lit, #tap-btn.tapped { animation: none; }
   .progress.waiting .progress-bar { animation: none; width: 100%; opacity: 0.4; }

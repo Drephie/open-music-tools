@@ -144,6 +144,16 @@ body.looking .graph canvas { cursor: grab; }
   .listen-btn:hover, .pause-btn:hover { background: color-mix(in srgb, var(--color-text) 12%, transparent); color: var(--color-text); }
 }
 
+/* Wide windows: the ball, the words and the cents line grow with the room there is. */
+@media (min-width: 1000px) and (min-height: 700px) and (hover: hover) and (pointer: fine) {
+  body[data-view="tuner"] .page > main.pitch-main { flex: 1 1 auto; height: auto; max-height: 760px; }
+  .prompt { font-size: 22px; }
+  .say { font-size: 20px; }
+  .line { width: 420px; height: 2px; }
+  .view-bar .seg { width: 300px; }
+  .listen-btn { min-width: 300px; min-height: 54px; font-size: 18px; }
+}
+
 /* Themes */
 body[data-theme="retro"] :is(.note, .g-note) { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, currentColor 55%, transparent); }
 body[data-theme="y2k"] :is(.note, .g-note) { text-shadow: 0 0 14px color-mix(in srgb, currentColor 55%, transparent); }

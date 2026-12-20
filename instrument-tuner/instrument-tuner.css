@@ -115,6 +115,17 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
   .string-btn:hover:not(.tuned) { background: color-mix(in srgb, var(--color-text) 12%, transparent); }
 }
 
+/* Wide windows: longer strings further apart, bigger circles, words and cents line. */
+@media (min-width: 1000px) and (min-height: 700px) and (hover: hover) and (pointer: fine) {
+  .page > main.tuner { flex: 1 1 auto; height: auto; max-height: 760px; }
+  .string-btns { gap: 48px; }
+  .string-btn { width: 56px; height: 56px; font-size: 21px; }
+  .prompt { font-size: 22px; }
+  .say { font-size: 20px; }
+  .line { width: 420px; height: 2px; }
+  .listen-btn { min-width: 300px; min-height: 54px; font-size: 18px; }
+}
+
 /* Themes */
 body[data-theme="retro"] .note { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, currentColor 55%, transparent); }
 body[data-theme="y2k"] .note { text-shadow: 0 0 14px color-mix(in srgb, currentColor 55%, transparent); }

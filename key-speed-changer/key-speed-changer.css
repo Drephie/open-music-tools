@@ -116,3 +116,12 @@ body[data-theme="pink"] .link-btn { color: var(--color-left); }
   .wave { transition: none; }
   .opening::before { animation: none; }
 }
+
+/* Computers: both panels as wide as the header together, the same height, in the middle of the page. */
+@media (min-width: 1000px) {
+  .page > .ksc.has-song { max-width: none; align-content: center; align-items: stretch; gap: 20px; }
+  .controls, .make { padding: 28px; min-height: 400px; box-sizing: border-box; }
+  .control { flex: 1; justify-content: center; }
+  .key-out { font-size: 92px; }
+  .make { justify-content: center; }
+}

@@ -106,6 +106,20 @@
   .volume-mark-label { top: 14px; font-size: 12px; line-height: 1; }
 }
 
+/* Computers: two panels of the same height, with a bigger number, dots and buttons. */
+@media (min-width: 1000px) and (min-height: 640px) {
+  .met { align-items: stretch; gap: 20px; }
+  .met-main { gap: clamp(12px, 2.4dvh, 20px); padding: clamp(20px, 3.4dvh, 32px) 32px; justify-content: center; }
+  .beat-dots { max-width: calc(var(--cols, 4) * 64px - 4px); }
+  .beat-dot { max-width: 60px; }
+  .beat-dot::before { width: 28px; height: 28px; }
+  .beat-dot[data-level="strong"]::before { width: 40px; height: 40px; }
+  .bpm-input { font-size: clamp(120px, 20dvh, 176px); }
+  .tempo-name { font-size: 18px; }
+  .tempo-row, .big-row { max-width: 520px; }
+  .met-settings { display: flex; flex-direction: column; justify-content: space-evenly; padding: 20px 28px; }
+}
+
 body[data-theme="pink"] .beat-dot[data-level="strong"]:not(.lit)::before { box-shadow: 0 2px 8px color-mix(in srgb, var(--color-left) 50%, transparent); }
 
 /* Reduce motion: the beat still lights up, without the pop. */

@@ -2,8 +2,8 @@
  * windows, footer, buttons) come from shared/ui/page.css; colours and fonts
  * only from the theme (shared/ui/themes.css).
  * Phone: one column (the two .col wrappers are display: contents and the parts
- * are put in order). Computer (900 px and up): styles, Advanced and the mixer
- * on the left, the chords on the right.
+ * are put in order). Computer (900 px and up): styles and Advanced on the left,
+ * the chords and the mixer under them on the right.
  */
 .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
 :is(.sec, .bar, .add-bar, .key-btn, .choice, .seg button, .switch, .round-btn) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
@@ -252,6 +252,17 @@ body[data-theme="pink"] :is(.sec, .choice, .seg button):not([aria-pressed="true"
   .bars.few .bar.narrow .bar-name { font-size: 34px; }
   .actions .btn { min-height: 60px; font-size: 18px; }
   .col-main { gap: var(--space-5); }
+  .mixer-panel { padding: var(--space-4) var(--space-5); }
+}
+/* Wide enough for the mixer's two halves side by side. */
+@media (min-width: 1000px) {
+  .mixer-panel .mixer { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 var(--space-6); }
+  .mixer-panel .mix-row { grid-template-columns: 84px auto minmax(0, 1fr) 4ch; }
+  .mixer-panel .mixer > .control-group { grid-column: 1; grid-row: 1 / span 3; }
+  .mixer-panel .mixer > .control-group + .control-group { grid-row: 4 / span 3; }
+  .mixer-panel .mixer > .mix-row { grid-column: 2; grid-row: 1 / span 2; }
+  .mixer-panel .mixer > .mix-row + .mix-row { grid-row: 3 / span 2; }
+  .mixer-panel .mixer > .mix-row + .mix-row + .mix-row { grid-row: 5 / span 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bar, .sec, .switch::after, .chev { transition: none; }
