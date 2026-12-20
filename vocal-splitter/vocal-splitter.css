@@ -67,7 +67,7 @@
 
 /* Download */
 .save-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.seg { display: flex; flex: none; box-sizing: border-box; height: 46px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
+.seg { display: flex; flex: none; box-sizing: border-box; height: calc(44px + 2 * var(--border-width)); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button { height: 100%; min-width: 64px; padding: 0 14px; font: 600 var(--text-sm)/1.15 var(--font-main); color: var(--color-btn-text); background: var(--color-panel); border: 0; cursor: pointer; transition: background 0.15s, color 0.15s; }
 .seg button + button { border-left: 1px solid var(--border-panel); }
 .seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }

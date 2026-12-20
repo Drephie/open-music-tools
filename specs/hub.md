@@ -55,7 +55,7 @@ COMING SOON
 Support on Patreon      Designed by @drephie
 ```
 
-**Computer:** the same in a centered column, four cards per row (fewer on a narrow window). Keyboard: Tab goes through the finished cards, Enter opens one.
+**Computer:** the same, centred, four cards per row (fewer on a narrow window). Keyboard: Tab goes through the finished cards, Enter opens one.
 
 **Settings (⚙):** Theme and Language, with a small note "Used by every tool". **About (i):** the hub text (free and open source, by Drephie, the tools help you make your own music, no AI-made music, the privacy line) and the Patreon button.
 

@@ -25,8 +25,8 @@
 /* Retro CRT */
 @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(jetbrains-mono.woff2) format('woff2'); }
 
-/* Rouge: titles, text */
-@font-face { font-family: 'Literata'; font-style: normal; font-weight: 200 900; font-display: swap; src: url(literata.woff2) format('woff2'); }
+/* Rouge: titles, text. Literata draws # as a small ornament, so "#44" takes its # from the next font. */
+@font-face { font-family: 'Literata'; font-style: normal; font-weight: 200 900; font-display: swap; src: url(literata.woff2) format('woff2'); unicode-range: U+0-22, U+24-10FFFF; }
 @font-face { font-family: 'Epilogue'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(epilogue.woff2) format('woff2'); }
 
 /* Retrosnap: titles, text */
