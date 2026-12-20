@@ -88,7 +88,7 @@ Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salam
 ## Changes made while building (2026-12-07)
 
 - The band's drums and bass are Tone.js synths, not the Jam Machine's drum files: nothing extra to download.
-- Keyboard questions accept the right key in any octave (the on-screen keyboard shows one octave, Do4–Si4).
+- "Tap Re" shows one octave (Do4–Si4) and accepts that key. "Play this note on the keyboard" shows the notes' real place (Drephie, 2026-12-20): from middle C up to Do5, Fa5 or Sol5, as high as the exercise goes, or from Fa2 up to middle C for the bass staff, with middle C marked. The keyboard depends on the exercise and the staff, never on the note, so it doesn't give the answer away. The right letter in another octave is not a mistake: it says so and you try again.
 - High and low (Drephie, after trying it): "tap the marked key that sounds higher" is gone, since it was always the key on the right. In its place, by ear: "which marked key did you hear?" (2 keys far apart, then 3) and "which way did the tune go?" (up, down, up then down, down then up).
 - Answers make no sound of their own any more (see "Answers light up").
 - "Which marked key did you hear?" plays every marked key first, left to right, each lighting up, then one again: you match it by ear, no perfect pitch needed (Drephie). A "?" over the keyboard lights up when that last note plays, so it is clear which one to find (Drephie).

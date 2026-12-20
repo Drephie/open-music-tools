@@ -69,6 +69,7 @@ export const THEORY_STRINGS = {
     // Questions
     askHL: "Was the second note higher or lower?", askHearKey: "Listen to the marked keys, then one again: which was it?", askContour: "Which way did the tune go?", contour_up: "Up", contour_down: "Down", contour_upDown: "Up, then down", contour_downUp: "Down, then up", askKeyName: "What is this key called?",
     askFindKey: "Tap {note}", askStaffName: "What is this note?", askStaffPick: "Which one is {note}?",
+    middleC: "Middle {note}", octaveUp: "That is {note} too, but a lower one. Try the {note} further right.", octaveDown: "That is {note} too, but a higher one. Try the {note} further left.",
     askStaffPlay: "Play this note on the keyboard", askStepSkip: "How far apart are these two notes?", askStaffHigher: "Which note sounds higher?", firstNote: "The first", secondNote: "The second", askIsG: "Is this note {note}?", ansYes: "Yes", ansNo: "No", askNoteBeats: "How many beats does this last?",
     askRestBeats: "How many beats of silence is this rest?", askLonger: "Which one lasts longer?", askNoteRest: "A note or a rest?",
     askTimeSig: "How many beats are in each bar?", askBarFill: "Which note fills up the bar?", askTap: "Hear it, then tap the rhythm",
@@ -177,6 +178,7 @@ export const THEORY_STRINGS = {
     demoWaltz: "3 pulsos por compás", demoFour: "4 pulsos por compás", demoBoth: "De grave a agudo",
     askHL: "¿La segunda nota era más aguda o más grave?", askHearKey: "Escucha las teclas marcadas y luego una otra vez: ¿cuál era?", askContour: "¿Hacia dónde fue la melodía?", contour_up: "Sube", contour_down: "Baja", contour_upDown: "Sube y luego baja", contour_downUp: "Baja y luego sube", askKeyName: "¿Cómo se llama esta tecla?",
     askFindKey: "Toca {note}", askStaffName: "¿Qué nota es?", askStaffPick: "¿Cuál es {note}?",
+    middleC: "{note} central", octaveUp: "También es {note}, pero más grave. Prueba el {note} que está más a la derecha.", octaveDown: "También es {note}, pero más agudo. Prueba el {note} que está más a la izquierda.",
     askStaffPlay: "Toca esta nota en el teclado", askStepSkip: "¿Qué distancia hay entre estas dos notas?", askStaffHigher: "¿Qué nota suena más aguda?", firstNote: "La primera", secondNote: "La segunda", askIsG: "¿Esta nota es {note}?", ansYes: "Sí", ansNo: "No", askNoteBeats: "¿Cuántos pulsos dura?",
     askRestBeats: "¿Cuántos pulsos de silencio es este silencio?", askLonger: "¿Cuál dura más?", askNoteRest: "¿Una nota o un silencio?",
     askTimeSig: "¿Cuántos pulsos hay en cada compás?", askBarFill: "¿Qué nota completa el compás?", askTap: "Escúchalo y luego marca el ritmo",
@@ -286,6 +288,7 @@ export const THEORY_STRINGS = {
     demoWaltz: "3 movimenti a battuta", demoFour: "4 movimenti a battuta", demoBoth: "Dal grave all'acuto",
     askHL: "La seconda nota era più acuta o più grave?", askHearKey: "Ascolta i tasti segnati, poi uno di nuovo: quale era?", askContour: "Dove è andata la melodia?", contour_up: "Sale", contour_down: "Scende", contour_upDown: "Sale, poi scende", contour_downUp: "Scende, poi sale", askKeyName: "Come si chiama questo tasto?",
     askFindKey: "Tocca {note}", askStaffName: "Che nota è?", askStaffPick: "Qual è {note}?",
+    middleC: "{note} centrale", octaveUp: "Anche questo è {note}, ma più grave. Prova il {note} più a destra.", octaveDown: "Anche questo è {note}, ma più acuto. Prova il {note} più a sinistra.",
     askStaffPlay: "Suona questa nota sulla tastiera", askStepSkip: "Quanto sono distanti queste due note?", askStaffHigher: "Quale nota suona più acuta?", firstNote: "La prima", secondNote: "La seconda", askIsG: "Questa nota è {note}?", ansYes: "Sì", ansNo: "No", askNoteBeats: "Quanti movimenti dura?",
     askRestBeats: "Quanti movimenti di silenzio è questa pausa?", askLonger: "Quale dura di più?", askNoteRest: "Una nota o una pausa?",
     askTimeSig: "Quanti movimenti ci sono in ogni battuta?", askBarFill: "Quale nota completa la battuta?", askTap: "Ascoltalo, poi batti il ritmo",

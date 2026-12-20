@@ -22,7 +22,8 @@
  *              { t: key } a word)
  *     view     what is shown: { type: 'staff', staff: staffSvg options } |
  *              { type: 'keys', lo, hi, marks: [midi] } | { type: 'sign', acc } |
- *              { type: 'both', staff, keys } (a staff over a keyboard)
+ *              { type: 'both', staff, keys } (a staff over a keyboard; keys: { lo, hi,
+ *              marks, middle: true to mark middle C })
  *     sound    [{ notes: [midi], at, dur }] (Hear); auto: played at the start.
  *              An event may light things as it sounds: show: midi (a key),
  *              choice: id (its button), mystery: true (the "?")
@@ -34,6 +35,7 @@
  *     after    sound played once answered (the note that was shown)
  *   isRight(q, entered)   entered: a choice id, a MIDI number (keys) or the tap
  *                         times in seconds (tap)
+ *   sameLetter(q, midi)   on a keyboard question: the right note in another octave
  *   rhythmOk(beats, taps) true when the taps' gaps follow the lengths (generous:
  *                         35% or a quarter of a beat)
  *   createRun(pools, { random, length })  one lesson being played: run.next()
@@ -60,6 +62,7 @@
  *                    closest card not won yet (or null)
  *   noteMistake(list, q) -> the list with q first (at most 30, no doubles);
  *   reviewRun(list, { random }) -> a run of the kept questions (null under REVIEW_MIN)
+ *   repairQuestion(q) -> q as it is asked now (a question kept by an older version)
  *   REVIEW_MIN       5
  *   GOALS, dayKey, recordDay, streakNow, addToGoal, goalToday (shared/streak.js)
  */
@@ -89,6 +92,14 @@ const flatOf = (n) => N((n.l + 1) % 7, n.l === 6 ? n.o + 1 : n.o, 'b');   // C# 
 const KEYS_LO = 60, KEYS_HI = 71;   // the keyboard: one octave from middle C
 // One octave that starts on the note given (on the white key below it when it is black), so "above" is to its right.
 const keysFrom = (n) => { const lo = midiOf(n) - (n.a ? 1 : 0); return { type: 'keys', lo, hi: lo + 12, marks: [midiOf(n)] }; };
+// The keyboard under a note on the staff: the note's real place, from middle C up to the highest note the exercise
+// can ask, or from F2 up to middle C for the bass staff. It follows the exercise, never the note: one octave chosen
+// for each note would give it away. middle: true marks middle C, so it is clear which octave is shown.
+const keysUnder = (n, o = {}) => {
+  const bass = o.clef === 'bass' || (o.clef === 'grand' && dia(n) < 28);
+  const top = o.range ? o.range[1] : 39;
+  return { lo: bass ? 41 : 60, hi: bass ? 60 : midiOf(N(top % 7, Math.floor(top / 7))), marks: [], middle: true };
+};
 const WIDE_HI = 76;                 // up to E5, to show an interval or a chord
 
 // --- small helpers (random is a function like Math.random) ---
@@ -255,12 +266,12 @@ const MAKERS = {
     const { choices, answer } = choicesOf(n, o.range ? TREBLE_IN : pool, 3, r, (x) => ({ staff: { clef, notes: [whole(x)] } }));
     return { prompt: { key: 'askStaffPick', vars: { note: n } }, view: null, sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n))] };
   },
-  // A note on the staff: play it on the keyboard (any octave counts).
+  // A note on the staff: play that very key (the same letter in another octave isn't it: see sameLetter).
   staffPlay(o, r) {
     const clef = o.clef || 'treble';
     const n = pick(rangeOf(o) || (clef === 'grand' ? GRAND_ALL : clef === 'bass' ? BASS_ALL : TREBLE_ALL), r);
-    return { prompt: { key: 'askStaffPlay' }, view: { type: 'both', staff: { clef, notes: [whole(n)] }, keys: { lo: KEYS_LO, hi: KEYS_HI, marks: [] } },
-      sound: null, auto: false, input: 'keys', choices: null, answer: { pc: pcOf(n) }, after: [one(midiOf(n))] };
+    return { prompt: { key: 'askStaffPlay' }, view: { type: 'both', staff: { clef, notes: [whole(n)] }, keys: keysUnder(n, o) },
+      sound: null, auto: false, input: 'keys', choices: null, answer: { midi: midiOf(n), note: n }, after: [one(midiOf(n))] };
   },
   // Two notes: next door (a step), one between (a skip), or the same?
   stepSkip(o, r) {
@@ -571,6 +582,8 @@ export function isRight(q, entered) {
   return String(entered) === String(q.answer);
 }
 
+export const sameLetter = (q, midi) => q.input === 'keys' && q.answer.midi !== undefined && midi !== q.answer.midi && (midi - q.answer.midi) % 12 === 0;
+
 // --- the course ---
 const U = (id, kinds, learn) => ({ id, kinds, learn });
 const S = (id, units) => ({ id, units });
@@ -812,6 +825,12 @@ export function noteMistake(list, q) {
   return [clean, ...list.filter((x) => !sameQuestion(x, clean))].slice(0, 30);
 }
 export const forgetMistake = (list, q) => list.filter((x) => !sameQuestion(x, q));
+// "Play this note" was kept with a keyboard of one octave, where a high C was the middle one (until 2026-12-20): drawn again.
+export const repairQuestion = (q) => {
+  if (q.kind !== 'staffPlay' || q.answer.midi !== undefined) return q;
+  const s = q.view.staff.notes[0], n = N(s.letter, s.octave, s.acc || '');
+  return { ...q, view: { ...q.view, keys: keysUnder(n, { clef: q.view.staff.clef }) }, answer: { midi: midiOf(n), note: n } };
+};
 export const validQuestion = (q) => !!q && typeof q === 'object' && KINDS.includes(q.kind) && ['choice', 'keys', 'tap'].includes(q.input)
   && q.prompt && typeof q.prompt.key === 'string' && q.answer !== undefined && (q.input !== 'choice' || Array.isArray(q.choices));
 export function reviewRun(list, { random = Math.random } = {}) {

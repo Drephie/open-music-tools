@@ -49,7 +49,7 @@ function readSettings() {
     flawlessRun: int(s.flawlessRun, 0, 999999, 0),
     lessons: int(s.lessons, 0, 999999, 0),
     cards: (Array.isArray(s.cards) ? s.cards : []).filter((c) => cardIds.includes(c)),
-    mistakes: (Array.isArray(s.mistakes) ? s.mistakes : []).filter(C.validQuestion).slice(0, 30),
+    mistakes: (Array.isArray(s.mistakes) ? s.mistakes : []).filter(C.validQuestion).slice(0, 30).map(C.repairQuestion),
     sound: s.sound !== false,
     solfege: typeof s.solfege === 'boolean' ? s.solfege : null,   // null: follows the language
   };
@@ -184,7 +184,7 @@ function keyboardEl(view, { onPress = null, labels = false } = {}) {
   wrap.className = 'keys';
   const whites = [], blacks = [];
   for (let m = view.lo; m <= view.hi; m++) ([1, 3, 6, 8, 10].includes(m % 12) ? blacks : whites).push(m);
-  const W = whites.length;
+  const W = whites.length, wide = view.hi - view.lo >= 12;   // more than an octave: two keys can have the same name
   const btn = (m, black) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -192,7 +192,8 @@ function keyboardEl(view, { onPress = null, labels = false } = {}) {
     b.dataset.midi = m;
     const pc = m % 12, letter = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][pc];
     const name = spellOnLetter(letter, pc, solfege());
-    b.setAttribute('aria-label', prettyName(name));
+    b.setAttribute('aria-label', prettyName(name) + (wide ? ` ${Math.floor(m / 12) - 1}` : ''));
+    if (view.middle && m === 60) b.classList.add('middle');
     if (labels && !black) b.innerHTML = `<span class="key-name">${accidentalHtml(name)}</span>`;
     if ((view.marks || []).includes(m)) b.classList.add('mark');
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (onPress) onPress(m, b); else playNow(m); });
@@ -229,6 +230,7 @@ function renderView(el, view, opts = {}) {
   if (view.type === 'keys' || view.type === 'both') {
     keys = keyboardEl(view.type === 'both' ? view.keys : view, opts);
     el.appendChild(keys);
+    if (view.type === 'both' && view.keys.middle) el.insertAdjacentHTML('beforeend', `<p class="middle-hint"><i aria-hidden="true"></i><span>${tf('middleC', { note: noteHtml({ l: 0, o: 4 }) })}</span></p>`);
   }
   return keys;
 }
@@ -479,6 +481,14 @@ function pressKey(m, el) {
   const s = session;
   playNow(m);
   if (!s || s.answered) return;
+  // The right letter in another octave: not a mistake yet, a hint and another go.
+  if (C.sameLetter(s.q, m)) {
+    const { note, midi } = s.q.answer;
+    pop(el, 'shake');
+    fbDetail.innerHTML = tf(m < midi ? 'octaveUp' : 'octaveDown', { note: noteHtml(note) });
+    return;
+  }
+  fbDetail.textContent = '';
   const ok = C.isRight(s.q, m);
   el.classList.add(ok ? 'good' : 'bad');
   if (!ok) {
@@ -904,10 +914,13 @@ function applyLanguage() {
 
 // --- KEYBOARD: 1–4 answer, Enter next, Space hear (or tap), letters play the keyboard, Escape back ---
 // The computer's keys as a piano: A S D F… are the white keys from the left, the row above them the black ones.
-function midiOfKey(ch, lo) {
+// By place, not by letter (e.code), so it is the same row on every keyboard: Spanish and Italian ones have ñ or ò after the L.
+const WHITE_ROW = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Backslash'];
+const BLACK_ROW = ['KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'BracketRight'];
+function midiOfKey(code, lo) {
   const whites = [];
-  for (let m = lo; whites.length < 10; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) whites.push(m);
-  const w = 'asdfghjkl;'.indexOf(ch), b = 'wertyuiop'.indexOf(ch);
+  for (let m = lo; whites.length < WHITE_ROW.length; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) whites.push(m);
+  const w = WHITE_ROW.indexOf(code), b = BLACK_ROW.indexOf(code);
   if (w >= 0) return whites[w];
   return b >= 0 && whites[b + 1] - whites[b] === 2 ? whites[b] + 1 : undefined;
 }
@@ -937,7 +950,7 @@ document.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const n = Number(e.key);
   if (q.input === 'choice' && n >= 1 && n <= q.choices.length) { e.preventDefault(); answer(q.choices[n - 1].id); return; }
-  const midi = session.keys && e.key.length === 1 ? midiOfKey(e.key.toLowerCase(), q.view && q.view.lo ? q.view.lo : 60) : undefined;
+  const midi = session.keys ? midiOfKey(e.code, (q.view.keys || q.view).lo) : undefined;
   if (midi !== undefined) {
     const k = session.keys.querySelector(`.key[data-midi="${midi}"]`);
     if (k) { e.preventDefault(); pop(k, 'pressed'); if (q.input === 'keys') pressKey(midi, k); else playNow(midi); }

@@ -101,9 +101,41 @@ export function checkCourse(C, staff, theory) {
     if (![0, dir > 0 ? 1 : 6].includes(dl)) return `letter ${from.l} -> ${to.l}`;
     if (step === 2 && dl === 0) return `a whole step on the same letter: ${JSON.stringify(to)}`;
   });
-  check('Keyboard answers: the key asked for (any octave)', ofKind('findKey', 'findSharp', 'staffPlay'), (q) => {
-    const n = q.kind === 'staffPlay' ? noteOf(q.view.staff.notes[0]) : q.prompt.vars.note;
+  check('Tap the named key: the key asked for', ofKind('findKey', 'findSharp'), (q) => {
+    const n = q.prompt.vars.note;
     if (q.answer.pc !== pc(C.midiOf(n))) return `${q.kind}: ${JSON.stringify(n)} answer ${q.answer.pc}`;
+  });
+  check('Play the note on the staff: its very key, in its own octave; the same letter elsewhere is a hint, not the answer', ofKind('staffPlay'), (q) => {
+    const want = C.midiOf(noteOf(q.view.staff.notes[0])), { lo, hi } = q.view.keys;
+    if (q.answer.midi !== want || q.after[0].notes[0] !== want) return `${want}: answer ${q.answer.midi}, then ${q.after[0].notes[0]}`;
+    if (want < lo || want > hi) return `${want} outside the keyboard ${lo}-${hi}`;
+    for (let m = lo; m <= hi; m++) if (C.sameLetter(q, m) !== (m !== want && pc(m) === pc(want))) return `${want}: the key ${m} gives the wrong hint`;
+    if (!q.view.keys.middle || lo > 60 || hi < 60) return 'middle C is not marked';
+    if ([1, 3, 6, 8, 10].includes(pc(lo)) || [1, 3, 6, 8, 10].includes(pc(hi))) return `the keyboard ends on a black key: ${lo}-${hi}`;
+  });
+  // Meet and Practise ask enough of them to tell; Mix and the Checkpoints must use the same keyboards.
+  const keyboards = new Set(), keysOf = (q) => `${q.view.keys.lo}-${q.view.keys.hi}`;
+  check('Play the note on the staff: the keyboard never gives the note away (one for each exercise and staff)', C.LESSONS.filter((l) => /-(meet|practise)$/.test(l.id)), (l) => {
+    const seen = new Map();
+    for (const { q } of asked.filter((a) => a.lesson === l.id && a.q.kind === 'staffPlay')) seen.set(keysOf(q), (seen.get(keysOf(q)) || new Set()).add(q.answer.midi));
+    for (const [keys, notes] of seen) { keyboards.add(keys); if (notes.size < 3) return `${l.id}: the keyboard ${keys} only ever means ${[...notes]}`; }
+    if (seen.size > (l.id.startsWith('grandStaff') ? 2 : 1)) return `${l.id}: ${seen.size} keyboards`;
+  });
+  check('Play the note on the staff: Mix and Checkpoint show the same keyboards', ofKind('staffPlay'), (q) => (keyboards.has(keysOf(q)) ? null : `${keysOf(q)} is new`));
+  check('Every note that sounds on a keyboard question is a key you can see', asked.filter((a) => a.q.view && ['keys', 'both'].includes(a.q.view.type)), ({ q }) => {
+    const { lo, hi } = q.view.keys || q.view;
+    const out = [...(q.sound || []), ...(q.after || [])].flatMap((e) => e.notes).find((m) => m < lo || m > hi);
+    if (out !== undefined) return `${q.kind}: ${out} sounds, the keyboard shows ${lo}-${hi}`;
+  });
+  check('Review: "Play this note" kept by an older version is asked with the real keyboard', [[5, 'treble', 72, 60, 79], [5, 'grand', 72, 60, 79], [2, 'grand', 43, 41, 60]], ([o, clef, midi, lo, hi]) => {
+    const letter = midi === 43 ? 4 : 0;
+    const old = { kind: 'staffPlay', prompt: { key: 'askStaffPlay' }, view: { type: 'both', staff: { clef, notes: [{ letter, octave: o, acc: '', dur: 'w' }] }, keys: { lo: 60, hi: 71, marks: [] } },
+      sound: null, auto: false, input: 'keys', choices: null, answer: { pc: pc(midi) }, after: [{ notes: [midi], at: 0, dur: 0.9 }] };
+    const q = C.repairQuestion(old);
+    if (!C.validQuestion(q) || q.answer.midi !== midi || q.view.keys.lo !== lo || q.view.keys.hi !== hi) return JSON.stringify(q);
+    if (C.repairQuestion(q) !== q) return 'repaired twice';
+    const other = C.makeQuestion('findKey', {}, seeded(1));
+    if (C.repairQuestion(other) !== other) return 'another kind was changed';
   });
   check('Higher or lower: the answer follows the two notes', ofKind('hearHL'), (q) => {
     const [a, b] = q.sound.map((e) => e.notes[0]);

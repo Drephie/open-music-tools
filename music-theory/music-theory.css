@@ -93,7 +93,7 @@
 .st-note.is-bad { color: var(--color-text); }
 @keyframes note-in { from { transform: translateY(-14px) scale(0.85); opacity: 0; } }
 
-/* The keyboard: one octave, white keys in a row, black keys over them. */
+/* The keyboard: an octave or two, white keys in a row, black keys over them. */
 .keys {
   position: relative; width: 100%; max-width: 460px; height: clamp(116px, 22dvh, 180px); display: flex;
   border-radius: 10px; overflow: hidden; border: var(--border-width) solid var(--border-panel); touch-action: manipulation;
@@ -111,6 +111,12 @@
 .key.black.mark::after { bottom: 12%; }
 .key.good { background: var(--color-good) !important; animation: pop 0.3s ease-out; }
 .key.bad.shake { animation: shake 0.35s ease-in-out; }
+/* Middle C: a small bar on the key (as in the Piano) and its name under the keyboard. */
+.key.middle::before { content: ''; position: absolute; bottom: 7px; left: 50%; width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: currentColor; }
+.middle-hint { margin: -4px 0 0; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.middle-hint i { width: 14px; height: 4px; border-radius: 2px; background: currentColor; }
+/* A keyboard of an octave and a half: a little wider than the panel's text, so its keys are too. */
+@media (max-width: 480px) { .view-both .keys { width: calc(100% + 20px); } }
 /* The mystery note's "?" (Which marked key did you hear?): faint, then lit while and after it plays. */
 .mystery {
   width: 40px; height: 40px; margin: 0 auto 8px; display: grid; place-items: center; border-radius: 50%;
