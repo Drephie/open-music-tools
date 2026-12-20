@@ -149,7 +149,10 @@ def test_leave():
             page.until("(() => { const b = document.querySelector('#play-btn'); return b && b.offsetParent && !b.disabled; })()", 60)
         time.sleep(0.6)
         press(page, *buttons)
-        check(f'{folder} plays', sounds(page, 20), page.js('states()'))
+        heard = sounds(page, 10)
+        if not heard:   # a key pressed before the piano was there makes no sound
+            press(page, buttons[-1])
+        check(f'{folder} plays', heard or sounds(page, 10), page.js('states()'))
         if goes_on:
             page.js("turn('hidden')")
             time.sleep(2.5)

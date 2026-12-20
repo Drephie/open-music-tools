@@ -101,19 +101,21 @@ function check() {
   if (++quiet >= QUIET_CHECKS) letGo();
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'hidden') { wake(); return; }
-  clearInterval(timer);
-  quiet = 0;
-  timer = setInterval(check, CHECK_MS);
-});
-window.addEventListener('pagehide', (e) => {
-  try { stopAll(); } catch (err) { console.error(err); }
-  letGo();
-  // Not kept in the browser's memory for the Back button: nothing will need it again.
-  if (!e.persisted) for (const ctx of all()) ctx.close().catch(() => {});
-});
-window.addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
-['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, () => {
-  if (away) wake(); else resumeAll();
-}, true));
+if (typeof document !== 'undefined') {   // not in the terminal's tests, which have no page
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden') { wake(); return; }
+    clearInterval(timer);
+    quiet = 0;
+    timer = setInterval(check, CHECK_MS);
+  });
+  window.addEventListener('pagehide', (e) => {
+    try { stopAll(); } catch (err) { console.error(err); }
+    letGo();
+    // Not kept in the browser's memory for the Back button: nothing will need it again.
+    if (!e.persisted) for (const ctx of all()) ctx.close().catch(() => {});
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, () => {
+    if (away) wake(); else resumeAll();
+  }, true));
+}
