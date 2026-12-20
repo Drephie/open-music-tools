@@ -20,6 +20,14 @@
  *                   level to show first; triesOf(n, mode): how many tries were used;
  *                   the rest as in fillPastGames. Fill it again for a new language:
  *                   it keeps the level. It fits any width, from about 280 px
+ *   pastBeside({ modal, aside, show, close }) -> { refresh(key) }
+ *                   on a computer the past games sit beside the game, always in
+ *                   view: in a wide window (WIDE, the same in daily.css) the
+ *                   contents of the Past games window `modal` move to `aside`
+ *                   (an empty, hidden .past-side), and back when it gets narrow.
+ *                   show() fills them, close() closes the window if it is open.
+ *                   refresh(key): while they are beside the game, fills them again when
+ *                   key (the day, the level, the answers, the language) has changed
  *   icon(id)        the page's <symbol id="i-…"> as an svg string
  */
 import { pastResults } from '../daily.js';
@@ -69,7 +77,23 @@ export async function copyText(text) {
   return ok;
 }
 
+export const WIDE = '(min-width: 1000px) and (min-height: 600px)';
+export function pastBeside({ modal, aside, show, close }) {
+  const wide = matchMedia(WIDE), parts = [...modal.children].filter((el) => !el.matches('.modal-header'));
+  const place = () => {
+    if (wide.matches) close();
+    (wide.matches ? aside : modal).append(...parts);
+    aside.hidden = !wide.matches;
+    if (wide.matches) show();
+  };
+  let shown = '';
+  wide.addEventListener('change', place);
+  place();
+  return { refresh(key) { if (key === shown) return; shown = key; if (wide.matches) show(); } };
+}
+
 export function fillPastGames(list, { today, day, modes, resultOf, dateText, t, onPick }) {
+  const hadFocus = list.contains(document.activeElement), at = list.scrollTop;   // filled again while it is in use
   list.innerHTML = '';
   for (let n = today; n >= 1; n--) {
     const li = document.createElement('li');
@@ -85,6 +109,8 @@ export function fillPastGames(list, { today, day, modes, resultOf, dateText, t, 
     li.appendChild(b);
     list.appendChild(li);
   }
+  list.scrollTop = at;
+  if (hadFocus) list.querySelector('.current')?.focus({ preventScroll: true });
 }
 
 const COL = 18, ROW = 26, LINE = ROW * 3 + 4, DATES = 16;   // the graph's columns and rows, in px

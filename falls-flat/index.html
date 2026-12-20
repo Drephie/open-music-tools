@@ -84,47 +84,53 @@
     </header>
 
     <main class="daily">
-      <div class="day-line">
-        <span id="day-num" class="day-num"></span>
-        <span class="day-text"><span id="day-date" class="day-date"></span><button id="today-btn" class="today-btn" data-i18n="backToday" hidden>Back to today</button></span>
-        <span id="streak" class="streak" role="img"></span>
-        <button id="copy-btn" class="icon-btn share-btn" data-i18n-aria="copy" aria-label="Copy result" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
-        <span id="copied" class="copied" role="status"></span>
-        <button id="past-btn" class="icon-btn past-btn" data-i18n-aria="past" aria-label="Past games"><svg aria-hidden="true"><use href="#i-calendar"/></svg></button>
-      </div>
-      <div class="tabs" role="tablist" data-i18n-aria="modesAria" aria-label="Modes">
-        <button role="tab" class="tab" data-mode="easy" id="tab-easy" aria-controls="panel"><span data-i18n="easy">Easy</span><span class="tab-mark"></span></button>
-        <button role="tab" class="tab" data-mode="medium" id="tab-medium" aria-controls="panel"><span data-i18n="medium">Medium</span><span class="tab-mark"></span></button>
-        <button role="tab" class="tab" data-mode="hard" id="tab-hard" aria-controls="panel"><span data-i18n="hard">Hard</span><span class="tab-mark"></span></button>
-      </div>
-      <div id="panel" class="play-panel" role="tabpanel">
-        <h2 id="chord-name" class="chord-name"></h2>
-        <p id="prompt" class="prompt"></p>
-        <div class="play-row">
-          <button id="play-btn" class="btn btn-primary play-btn">
-            <svg aria-hidden="true"><use href="#i-play"/></svg><span class="play-label">Play the chord</span>
-          </button>
+      <div class="game">
+        <div class="day-line">
+          <span id="day-num" class="day-num"></span>
+          <span class="day-text"><span id="day-date" class="day-date"></span><button id="today-btn" class="today-btn" data-i18n="backToday" hidden>Back to today</button></span>
+          <span id="streak" class="streak" role="img"></span>
+          <button id="copy-btn" class="icon-btn share-btn" data-i18n-aria="copy" aria-label="Copy result" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+          <span id="copied" class="copied" role="status"></span>
+          <button id="past-btn" class="icon-btn past-btn" data-i18n-aria="past" aria-label="Past games"><svg aria-hidden="true"><use href="#i-calendar"/></svg></button>
         </div>
-        <p id="loading" class="loading" role="status" hidden></p>
+        <div class="tabs" role="tablist" data-i18n-aria="modesAria" aria-label="Modes">
+          <button role="tab" class="tab" data-mode="easy" id="tab-easy" aria-controls="panel"><span data-i18n="easy">Easy</span><span class="tab-mark"></span></button>
+          <button role="tab" class="tab" data-mode="medium" id="tab-medium" aria-controls="panel"><span data-i18n="medium">Medium</span><span class="tab-mark"></span></button>
+          <button role="tab" class="tab" data-mode="hard" id="tab-hard" aria-controls="panel"><span data-i18n="hard">Hard</span><span class="tab-mark"></span></button>
+        </div>
+        <div id="panel" class="play-panel" role="tabpanel">
+          <h2 id="chord-name" class="chord-name"></h2>
+          <p id="prompt" class="prompt"></p>
+          <div class="play-row">
+            <button id="play-btn" class="btn btn-primary play-btn">
+              <svg aria-hidden="true"><use href="#i-play"/></svg><span class="play-label">Play the chord</span>
+            </button>
+          </div>
+          <p id="loading" class="loading" role="status" hidden></p>
 
-        <div class="board">
-          <p class="band high" aria-hidden="true" data-i18n="bandHigh">Too high</p>
-          <div id="notes" class="notes" role="group" data-i18n-aria="notesAria" aria-label="The chord's notes"></div>
-          <p class="band low" aria-hidden="true" data-i18n="bandLow">Too low</p>
-        </div>
-        <div id="feedback" class="feedback" aria-live="polite">
-          <div id="tries" class="tries" role="img"></div>
-          <p id="fb-main" class="fb-main"></p>
-          <p id="fb-detail" class="fb-detail"></p>
-        </div>
-        <div class="action">
-          <button id="check-btn" class="btn btn-primary check-btn" data-i18n="check">Check</button>
-          <div id="compare" class="seg" role="group" data-i18n-aria="compareAria" aria-label="Compare" hidden>
-            <button type="button" data-tuned="off" data-i18n="off">Off</button>
-            <button type="button" data-tuned="on" data-i18n="inTune">In tune</button>
+          <div class="board">
+            <p class="band high" aria-hidden="true" data-i18n="bandHigh">Too high</p>
+            <div id="notes" class="notes" role="group" data-i18n-aria="notesAria" aria-label="The chord's notes"></div>
+            <p class="band low" aria-hidden="true" data-i18n="bandLow">Too low</p>
+          </div>
+          <div id="feedback" class="feedback" aria-live="polite">
+            <div id="tries" class="tries" role="img"></div>
+            <p id="fb-main" class="fb-main"></p>
+            <p id="fb-detail" class="fb-detail"></p>
+          </div>
+          <div class="action">
+            <button id="check-btn" class="btn btn-primary check-btn" data-i18n="check">Check</button>
+            <div id="compare" class="seg" role="group" data-i18n-aria="compareAria" aria-label="Compare" hidden>
+              <button type="button" data-tuned="off" data-i18n="off">Off</button>
+              <button type="button" data-tuned="on" data-i18n="inTune">In tune</button>
+            </div>
           </div>
         </div>
       </div>
+      <!-- In a wide window the Past games window's contents sit here (pastBeside, shared/ui/daily.js). -->
+      <aside class="panel past-side" aria-labelledby="past-side-title" hidden>
+        <h2 id="past-side-title" class="side-title" data-i18n="past">Past games</h2>
+      </aside>
     </main>
 
     <footer class="tool-footer">

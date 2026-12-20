@@ -24,7 +24,7 @@ A daily ear puzzle: you hear a chord in which a note is out of tune, and find wh
 - **Two wrong notes in Hard on some days** (Drephie), about two a week. The game says "Two notes are off today", and you mark both before Check.
 - **Grand piano only**, as in Intervle (Drephie).
 - **After the answer** (right, or out of tries): the chord plays and the wrong note **slides into tune** while you listen. "G (5th) was 15 cents too high." **Off** and **In tune** buttons let you go back and forth *(Claude's pick)*.
-- **As in Intervle:** a new day at the player's own midnight, #1 five days before the game goes up, past games (no streak for them), a streak for each level, **Copy result** ("Falls Flat #12 · Easy 1/3 · Medium 2/3 · Hard X"). Nothing is sent anywhere.
+- **As in Intervle:** a new day at the player's own midnight, #1 five days before the game goes up, past games (no streak for them), a streak for each level, **Copy result** ("Falls Flat #12 · Easy 1/3 · Medium 2/3 · Hard X"). Nothing is sent anywhere. In a wide window the past games sit beside the game (2026-12-20).
 - **A graph of your own games** (Drephie, 2026-12-20) sits over the list in Past games: a level at a time, a column for each day, taller for fewer tries, a cross under the line when it wasn't solved, nothing on a day not played, and how many of each. It is drawn from the results already in this browser; nothing is sent and nobody is compared.
 
 ## What "in tune" means

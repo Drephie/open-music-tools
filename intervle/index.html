@@ -83,40 +83,46 @@
     </header>
 
     <main class="daily">
-      <div class="day-line">
-        <span id="day-num" class="day-num"></span>
-        <span class="day-text"><span id="day-date" class="day-date"></span><button id="today-btn" class="today-btn" data-i18n="backToday" hidden>Back to today</button></span>
-        <span id="streak" class="streak" role="img"></span>
-        <button id="copy-btn" class="icon-btn share-btn" data-i18n-aria="copy" aria-label="Copy result" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
-        <span id="copied" class="copied" role="status"></span>
-        <button id="past-btn" class="icon-btn past-btn" data-i18n-aria="past" aria-label="Past games"><svg aria-hidden="true"><use href="#i-calendar"/></svg></button>
-      </div>
-      <div class="tabs" role="tablist" data-i18n-aria="modesAria" aria-label="Modes">
-        <button role="tab" class="tab" data-mode="easy" id="tab-easy" aria-controls="panel"><span data-i18n="easy">Easy</span><span class="tab-mark"></span></button>
-        <button role="tab" class="tab" data-mode="medium" id="tab-medium" aria-controls="panel"><span data-i18n="medium">Medium</span><span class="tab-mark"></span></button>
-        <button role="tab" class="tab" data-mode="hard" id="tab-hard" aria-controls="panel"><span data-i18n="hard">Hard</span><span class="tab-mark"></span></button>
-      </div>
-      <div id="panel" class="play-panel" role="tabpanel">
-        <p id="prompt" class="prompt"></p>
-        <div class="play-row">
-          <div class="play-buttons">
-            <button id="play-btn" class="btn btn-primary play-btn">
-              <svg aria-hidden="true"><use href="#i-play"/></svg><span class="play-label">Play</span>
-            </button>
-            <button id="hint-btn" class="btn hint-btn" data-i18n="hint" hidden>Hint</button>
+      <div class="game">
+        <div class="day-line">
+          <span id="day-num" class="day-num"></span>
+          <span class="day-text"><span id="day-date" class="day-date"></span><button id="today-btn" class="today-btn" data-i18n="backToday" hidden>Back to today</button></span>
+          <span id="streak" class="streak" role="img"></span>
+          <button id="copy-btn" class="icon-btn share-btn" data-i18n-aria="copy" aria-label="Copy result" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+          <span id="copied" class="copied" role="status"></span>
+          <button id="past-btn" class="icon-btn past-btn" data-i18n-aria="past" aria-label="Past games"><svg aria-hidden="true"><use href="#i-calendar"/></svg></button>
+        </div>
+        <div class="tabs" role="tablist" data-i18n-aria="modesAria" aria-label="Modes">
+          <button role="tab" class="tab" data-mode="easy" id="tab-easy" aria-controls="panel"><span data-i18n="easy">Easy</span><span class="tab-mark"></span></button>
+          <button role="tab" class="tab" data-mode="medium" id="tab-medium" aria-controls="panel"><span data-i18n="medium">Medium</span><span class="tab-mark"></span></button>
+          <button role="tab" class="tab" data-mode="hard" id="tab-hard" aria-controls="panel"><span data-i18n="hard">Hard</span><span class="tab-mark"></span></button>
+        </div>
+        <div id="panel" class="play-panel" role="tabpanel">
+          <p id="prompt" class="prompt"></p>
+          <div class="play-row">
+            <div class="play-buttons">
+              <button id="play-btn" class="btn btn-primary play-btn">
+                <svg aria-hidden="true"><use href="#i-play"/></svg><span class="play-label">Play</span>
+              </button>
+              <button id="hint-btn" class="btn hint-btn" data-i18n="hint" hidden>Hint</button>
+            </div>
+            <div id="note-dots" class="note-dots" aria-hidden="true"></div>
           </div>
-          <div id="note-dots" class="note-dots" aria-hidden="true"></div>
-        </div>
-        <p id="loading" class="loading" role="status" hidden></p>
+          <p id="loading" class="loading" role="status" hidden></p>
 
-        <div id="answers" class="answers" role="group" aria-labelledby="prompt"></div>
-        <input id="type-box" class="type-box computer-only" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-i18n-aria="typeAria" placeholder="Or type your answer, then Enter">
-        <div id="feedback" class="feedback" aria-live="polite">
-          <div id="tries" class="tries" role="img"></div>
-          <p id="fb-main" class="fb-main"></p>
-          <p id="fb-detail" class="fb-detail"></p>
+          <div id="answers" class="answers" role="group" aria-labelledby="prompt"></div>
+          <input id="type-box" class="type-box computer-only" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-i18n-aria="typeAria" placeholder="Or type your answer, then Enter">
+          <div id="feedback" class="feedback" aria-live="polite">
+            <div id="tries" class="tries" role="img"></div>
+            <p id="fb-main" class="fb-main"></p>
+            <p id="fb-detail" class="fb-detail"></p>
+          </div>
         </div>
       </div>
+      <!-- In a wide window the Past games window's contents sit here (pastBeside, shared/ui/daily.js). -->
+      <aside class="panel past-side" aria-labelledby="past-side-title" hidden>
+        <h2 id="past-side-title" class="side-title" data-i18n="past">Past games</h2>
+      </aside>
     </main>
 
     <footer class="tool-footer">

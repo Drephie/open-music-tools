@@ -15,7 +15,7 @@ import { pageSound } from '../shared/audio-session.js';
 import { MODES, ANSWERS, TYPES, TRIES, dayNumber, dateOf, puzzle, parseAnswer, status } from './game.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
 import { daysInARow, bestDaysInARow } from '../shared/daily.js';
-import { icon, copyText, fillPastGames, fillPastGraph } from '../shared/ui/daily.js';
+import { icon, copyText, fillPastGames, fillPastGraph, pastBeside } from '../shared/ui/daily.js';
 import { INTERVLE_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -235,6 +235,7 @@ function render() {
   $('streak').innerHTML = `<svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg><span class="streak-num">${st0}</span>`;
   $('streak').setAttribute('aria-label', tf('streak', { name: t(mode), n: st0 }) + ', ' + best);
   $('streak').title = best;
+  beside.refresh([day, today, mode, settings.lang, JSON.stringify(settings.results[day])].join());
   showMatch();
 }
 
@@ -376,6 +377,8 @@ const modals = createModalManager({
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
+// In a wide window the past games sit beside the game, and follow every answer.
+const beside = pastBeside({ modal: pastModal, aside: document.querySelector('.past-side'), show: () => { delete pastGraph.dataset.mode; renderPast(); }, close: () => { if (modals.current() === pastModal) modals.hideAll(); } });
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: isPlaying });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
@@ -416,7 +419,7 @@ function applyLanguage() {
 document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const el = document.activeElement;
-  if (el === typeBox || (el && el.closest && el.closest('.custom-select'))) return;
+  if (el === typeBox || (el && el.closest && el.closest('.custom-select, .past-side'))) return;   // their own keys
   if (e.key === ' ') { e.preventDefault(); if (!e.repeat) playPuzzle(); return; }
   const i = settings.mode === 'hard' ? -1 : ANSWER_KEYS.indexOf(e.key);   // Hard has two rows: type instead
   const btn = i >= 0 ? answersEl.children[i] : null;

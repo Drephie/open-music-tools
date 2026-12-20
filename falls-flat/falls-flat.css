@@ -67,3 +67,22 @@
 @media (prefers-reduced-motion: reduce) {
   .note-col button, .notes.sliding .note { transition: none; }
 }
+
+/* Computers (the same width as in shared/ui/daily.css): a bigger board. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .chord-name { font-size: clamp(26px, 4dvh, 40px); }
+  .prompt { font-size: var(--text-lg); min-height: 0; }
+  .board { --place: clamp(44px, calc(12dvh - 49px), 92px); --row-gap: 6px; gap: 2px; }
+  .notes { grid-auto-columns: minmax(0, 124px); gap: 14px; }
+  .note-col .note { font-size: 26px; }
+  .band { font-size: var(--text-md); }
+  .play-btn { min-height: 52px; }
+  .check-btn { min-height: 54px; }
+  .fb-main { font-size: 21px; }
+  .action { width: min(100%, 420px); margin: 0 auto; }
+}
+@media (min-width: 1000px) and (min-height: 600px) and (max-height: 820px) {
+  .board { --place: 44px; --row-gap: 4px; gap: 0; }
+  .prompt { font-size: var(--text-md); }
+  .play-btn, .check-btn { min-height: 46px; }
+}
