@@ -79,23 +79,27 @@
     <!-- 1. Add a song: drop it or Upload (it only opens in the browser) -->
     <main id="start-view" class="vs">
       <section id="drop-zone" class="panel pick">
-        <svg class="pick-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 24h9c7 0 7-10 14-10M14 24c7 0 7 10 14 10M34 19V9M41 17v-6M34 39V29M41 37v-6"/></svg>
-        <p class="pick-title computer-only" data-i18n="dropHere">Drop a song here</p>
-        <button id="upload-btn" class="btn btn-primary pick-main">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>
-          <span data-i18n="upload">Upload</span>
-        </button>
-        <p class="hint" data-i18n="uploadHint">A sound or video file from your device</p>
-        <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.mp4,.mov" hidden>
-        <div id="quality" class="quality" hidden>
-          <div id="quality-seg" class="seg" role="group" data-i18n-aria="quality" aria-label="Sound quality">
-            <button type="button" data-quality="best" data-i18n="best">Best</button>
-            <button type="button" data-quality="quick" data-i18n="quick">Quick</button>
-          </div>
-          <p id="quality-hint" class="hint" role="status"></p>
+        <div class="pick-do">
+          <svg class="pick-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 24h9c7 0 7-10 14-10M14 24c7 0 7 10 14 10M34 19V9M41 17v-6M34 39V29M41 37v-6"/></svg>
+          <p class="pick-title computer-only" data-i18n="dropHere">Drop a song here</p>
+          <button id="upload-btn" class="btn btn-primary pick-main">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>
+            <span data-i18n="upload">Upload</span>
+          </button>
+          <p class="hint" data-i18n="uploadHint">A sound or video file from your device</p>
+          <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.mp4,.mov" hidden>
         </div>
-        <p class="pick-privacy" data-i18n="privacyLine">Nothing leaves your device: the song is split right here.</p>
-        <p class="hint" data-i18n="downloadNote">The first time, some tools are downloaded into your browser. We suggest using Wi-Fi.</p>
+        <div class="pick-about">
+          <div id="quality" class="quality" hidden>
+            <div id="quality-seg" class="seg" role="group" data-i18n-aria="quality" aria-label="Sound quality">
+              <button type="button" data-quality="best" data-i18n="best">Best</button>
+              <button type="button" data-quality="quick" data-i18n="quick">Quick</button>
+            </div>
+            <p id="quality-hint" class="hint" role="status"></p>
+          </div>
+          <p class="pick-privacy" data-i18n="privacyLine">Nothing leaves your device: the song is split right here.</p>
+          <p class="hint" data-i18n="downloadNote">The first time, some tools are downloaded into your browser. We suggest using Wi-Fi.</p>
+        </div>
         <p id="opening" class="opening" role="status" hidden></p>
         <p id="start-error" class="error-msg" role="alert" hidden></p>
       </section>

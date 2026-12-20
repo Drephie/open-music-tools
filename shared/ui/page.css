@@ -307,3 +307,24 @@ body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main)::before { backgrou
 
 /* A drawn sharp or flat (shared/ui/accidentals.js): strokes in the text colour. */
 svg.acc { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; overflow: visible; }
+
+/* --- The song tools' first screen: a .panel.pick with .pick-do (add a song) and .pick-about
+ * (other ways in, what stays on the device). One column on phones, as if the two weren't
+ * there; on computers two halves side by side, the first a drop area, in the middle of the page. */
+.pick-do, .pick-about { display: contents; }
+@media (min-width: 1000px) {
+  .page > main:has(> :is(.pick, .busy, .split)) { align-content: center; justify-content: center; grid-template-columns: minmax(0, 1fr); }
+  .page > main:has(> .pick) { max-width: 640px; }
+  .page > main:has(> .pick > .pick-do) { max-width: 920px; }
+  main > .pick { min-height: min(440px, 56dvh); box-sizing: border-box; justify-content: center; }
+  main > .pick:has(.pick-do) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 20px; align-items: stretch; border: var(--border-width) solid var(--border-panel); }
+  .pick-do, .pick-about { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); min-width: 0; }
+  .pick-do { padding: var(--space-5) var(--space-4); border: 2px dashed color-mix(in srgb, var(--color-text) 28%, transparent); border-radius: calc(var(--radius-panel) * 0.7); }
+  main > .pick:has(.pick-do).dropping { outline: none; }
+  .pick.dropping .pick-do { border-color: var(--color-right); background: color-mix(in srgb, var(--color-right) 10%, transparent); }
+  .pick-about { padding: var(--space-4) var(--space-5); }
+  .pick-about > * { max-width: 100%; }
+  .pick-about .pick-privacy { font-size: var(--text-md); }
+  .pick-about :is(.pick-tip, .hint) { font-size: var(--text-sm); line-height: 1.45; text-wrap: pretty; }
+  .pick > :not(.pick-do, .pick-about) { grid-column: 1 / -1; }
+}

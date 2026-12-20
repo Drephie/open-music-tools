@@ -96,17 +96,21 @@
     <!-- 1. Give it a song -->
     <main id="start-view" class="las narrow">
       <section id="drop-zone" class="panel pick">
-        <svg class="pick-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M8.8 12.5V19M15.2 12.5V19"/><path d="M6.8 5h4v7.5h-4zM13.2 5h4v7.5h-4z" fill="currentColor"/></svg>
-        <p id="choose-hint" class="pick-lead" data-i18n="chooseHint">It finds the chords and shows your hands how to play them on a piano.</p>
-        <button id="choose-btn" class="btn btn-primary pick-main" aria-describedby="choose-hint" data-i18n="chooseSong">Choose a song</button>
-        <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm,.mp4,.mov,.omt" hidden>
-        <button id="open-project" class="btn small-btn" data-i18n="openProject">Open a saved project</button>
-        <input id="project-input" type="file" hidden>
-        <p id="start-error" class="start-error" role="alert" hidden></p>
-        <p class="pick-privacy" data-i18n="privacyLine">Nothing is uploaded: the song stays on your device.</p>
-        <p class="pick-tip" data-i18n="fromFinder"></p>
-        <p class="pick-tip" data-i18n="downloadNote"></p>
-        <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
+        <div class="pick-do">
+          <svg class="pick-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M8.8 12.5V19M15.2 12.5V19"/><path d="M6.8 5h4v7.5h-4zM13.2 5h4v7.5h-4z" fill="currentColor"/></svg>
+          <p id="choose-hint" class="pick-lead" data-i18n="chooseHint">It finds the chords and shows your hands how to play them on a piano.</p>
+          <button id="choose-btn" class="btn btn-primary pick-main" aria-describedby="choose-hint" data-i18n="chooseSong">Choose a song</button>
+          <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm,.mp4,.mov,.omt" hidden>
+          <button id="open-project" class="btn small-btn" data-i18n="openProject">Open a saved project</button>
+          <input id="project-input" type="file" hidden>
+          <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
+          <p id="start-error" class="start-error" role="alert" hidden></p>
+        </div>
+        <div class="pick-about">
+          <p class="pick-privacy" data-i18n="privacyLine">Nothing is uploaded: the song stays on your device.</p>
+          <p class="pick-tip" data-i18n="fromFinder"></p>
+          <p class="pick-tip" data-i18n="downloadNote"></p>
+        </div>
       </section>
     </main>
 
