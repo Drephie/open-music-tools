@@ -107,7 +107,11 @@
         </div>
         <p id="loading" class="loading" role="status" hidden></p>
 
-        <div id="notes" class="notes" role="group" data-i18n-aria="notesAria" aria-label="The chord's notes"></div>
+        <div class="board">
+          <p class="band high" aria-hidden="true" data-i18n="bandHigh">Too high</p>
+          <div id="notes" class="notes" role="group" data-i18n-aria="notesAria" aria-label="The chord's notes"></div>
+          <p class="band low" aria-hidden="true" data-i18n="bandLow">Too low</p>
+        </div>
         <div id="feedback" class="feedback" aria-live="polite">
           <div id="tries" class="tries" role="img"></div>
           <p id="fb-main" class="fb-main"></p>

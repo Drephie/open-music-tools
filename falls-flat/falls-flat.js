@@ -16,7 +16,7 @@ import { pageSound } from '../shared/audio-session.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
 import { daysInARow, bestDaysInARow } from '../shared/daily.js';
 import { icon, copyText, fillPastGames } from '../shared/ui/daily.js';
-import { MODES, CHORDS, TRIES, dayNumber, dateOf, puzzle, status, answerOf, marksOf, validAnswer, rightMarks } from './game.js';
+import { MODES, CHORDS, TRIES, dayNumber, dateOf, puzzle, status, answerOf, marksOf, validAnswer, rightMarks, nearest } from './game.js';
 import { FALLS_FLAT_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -162,6 +162,8 @@ const triesEl = $('tries'), fbMain = $('fb-main'), fbDetail = $('fb-detail'), co
 const checkBtn = $('check-btn');
 const dateText = (n, opts) => dateOf(n).toLocaleDateString(settings.lang, opts);
 
+// Each note is a tile on the "in tune" line, with a place above it (too high) and one under it (too low).
+// Dragging the tile, tapping a place and the up and down keys all do the same: move(i, 1 | 0 | -1).
 let cols = [], colsFor = '';
 let marks = {}, marked = [];   // marks: { note index: 1 | -1 }; marked: the same notes, oldest first
 // The columns are built once for each puzzle and then only updated, so the keyboard keeps its place.
@@ -170,6 +172,7 @@ function buildNotes(p) {
   if (key === colsFor) return;
   if (!colsFor.startsWith(`${day},${settings.mode},`)) { marks = {}; marked = []; setTuned(done()); }
   colsFor = key;
+  drag = null;   // its tile is gone
   notesEl.classList.remove('sliding');
   notesEl.innerHTML = '';
   cols = noteNames(p).map((name, i) => {
@@ -185,13 +188,71 @@ function buildNotes(p) {
       col.appendChild(b);
       return b;
     };
-    const up = button('mark', 'tooHigh', icon('up'), () => mark(i, 1));
-    const note = button('note', 'playNote', '', () => playNote(i));
-    note.textContent = name;
-    const down = button('mark', 'tooLow', icon('down'), () => mark(i, -1));
+    const up = button('place', 'tooHigh', '', () => move(i, marks[i] === 1 ? 0 : 1));
+    const mid = button('place mid', 'noteInTune', '', () => { move(i, 0); note.focus(); });
+    const note = button('note', 'playNote', '<span></span>', () => { if (!justDragged) playNote(i); });
+    note.firstChild.textContent = name;
+    const down = button('place', 'tooLow', '', () => move(i, marks[i] === -1 ? 0 : -1));
+    makeDraggable(note, i);
     notesEl.appendChild(col);
-    return { up, note, down };
+    return { up, mid, note, down };
   });
+}
+const canMove = (i, to) => !done() && (to === 0 || !(to > 0 ? cols[i].up : cols[i].down).disabled);
+// Puts a tile above the line (1), on it (0) or under it (-1). One note too many sends the oldest back to the line.
+function move(i, to) {
+  if ((marks[i] || 0) === to || !canMove(i, to)) return;
+  delete marks[i];
+  marked = marked.filter((k) => k !== i);
+  if (to) {
+    marks[i] = to;
+    marked.push(i);
+    if (marked.length > now().count) delete marks[marked.shift()];
+  }
+  render();
+}
+// A tile follows the finger or the mouse up and down, and settles in the nearest place; a tap still plays it.
+// Only the tiles keep the page from scrolling under the finger (touch-action in falls-flat.css).
+let drag = null, justDragged = false;
+function makeDraggable(tile, i) {
+  tile.addEventListener('pointerdown', (e) => {
+    justDragged = false;
+    if (drag || done() || e.button) return;
+    const step = tile.offsetTop - cols[i].up.offsetTop;
+    drag = { id: e.pointerId, i, tile, step, from: marks[i] || 0, y: e.clientY, moved: false, at: 0 };
+  });
+  tile.addEventListener('pointermove', (e) => {
+    if (!drag || drag.id !== e.pointerId || drag.tile !== tile) return;
+    const dy = drag.y - e.clientY;   // up is positive, like the marks
+    if (!drag.moved) {
+      if (Math.abs(dy) < 6) return;
+      drag.moved = true;
+      tile.setPointerCapture(e.pointerId);
+      tile.classList.add('dragging');
+    }
+    // In places, from 1 (above) to -1 (under). Towards a place already crossed out the tile gives a little, no more.
+    const limit = (dir) => (canMove(i, dir) ? 1 : 0.2);
+    drag.at = Math.max(-limit(-1), Math.min(limit(1), drag.from + dy / drag.step));
+    tile.style.setProperty('--at', drag.at);
+    const over = nearest(drag.at, drag.from);
+    cols[i].up.classList.toggle('over', over === 1);
+    cols[i].down.classList.toggle('over', over === -1);
+  });
+  const end = (e) => {
+    if (!drag || drag.id !== e.pointerId || drag.tile !== tile) return;
+    const { moved, at, from } = drag;
+    drag = null;
+    if (!moved) return;
+    justDragged = true;   // the click that follows a drag isn't a tap
+    setTimeout(() => { justDragged = false; }, 60);
+    tile.classList.remove('dragging');
+    cols[i].up.classList.remove('over');
+    cols[i].down.classList.remove('over');
+    if (e.type === 'pointerup') move(i, nearest(at, from));
+    tile.style.setProperty('--at', marks[i] || 0);
+  };
+  tile.addEventListener('pointerup', end);
+  tile.addEventListener('pointercancel', end);
 }
 
 function render() {
@@ -217,16 +278,20 @@ function render() {
   // Marks known to be wrong: every one-note try, and both of a pair when neither was right.
   const wrong = new Set(tr.filter((a) => rightMarks(a, p.answer) === 0).flatMap((a) => a.split(',')));
   const right = marksOf(p.answer);
+  notesEl.classList.toggle('solved', !open);
   cols.forEach((c, i) => {
     for (const [b, dir] of [[c.up, 1], [c.down, -1]]) {
       const good = !open && right[i] === dir, bad = wrong.has(answerOf({ [i]: dir }));
       b.classList.toggle('good', good);
       b.classList.toggle('bad', bad);
+      b.innerHTML = icon(bad ? 'cross' : dir > 0 ? 'up' : 'down');
       b.disabled = !open || bad;
       b.setAttribute('aria-pressed', String(open && marks[i] === dir));
     }
+    c.mid.hidden = !open || !marks[i];
     c.note.classList.toggle('good', !open && !!right[i]);
-    c.note.style.setProperty('--off', open ? 0 : -p.cents[i] * 0.5);
+    c.note.classList.toggle('moved', open && !!marks[i]);
+    c.note.style.setProperty('--at', (open ? marks[i] : right[i]) || 0);
   });
 
   const ready = marked.length === p.count;
@@ -240,7 +305,7 @@ function render() {
   if (open) {
     const half = p.count === 2 && tr.length && rightMarks(tr[tr.length - 1], p.answer) === 1;
     fbMain.textContent = tr.length ? t(half ? 'oneRight' : 'wrong') : '';
-    fbDetail.textContent = ready ? marked.slice().sort((a, b) => a - b).map((i) => tf(marks[i] > 0 ? 'tooHigh' : 'tooLow', { note: names[i] })).join(' · ') : t(marked.length ? 'markOne' : 'markHow');
+    fbDetail.textContent = ready ? marked.slice().sort((a, b) => a - b).map((i) => tf(marks[i] > 0 ? 'tooHigh' : 'tooLow', { note: names[i] })).join(' · ') : marked.length ? t('markOne') : tr.length ? '' : t('markHow');
   } else {
     fbMain.textContent = st === 'lost' ? t('lost') : tr.length === 1 ? t('right1') : tf('rightN', { n: tr.length });
     fbDetail.innerHTML = Object.keys(right).map((i) => tf(p.cents[i] > 0 ? 'wasHigh' : 'wasLow',
@@ -254,20 +319,6 @@ function render() {
   $('streak').title = best;
 }
 
-// Tap an arrow to mark a note, again to take it back; one mark too many replaces the oldest.
-function mark(i, dir) {
-  const b = dir > 0 ? cols[i].up : cols[i].down;
-  if (done() || b.disabled) return;
-  const same = marks[i] === dir;
-  delete marks[i];
-  marked = marked.filter((k) => k !== i);
-  if (!same) {
-    marks[i] = dir;
-    marked.push(i);
-    if (marked.length > now().count) delete marks[marked.shift()];
-  }
-  render();
-}
 function check() {
   if (checkBtn.disabled || done()) return;
   const mode = settings.mode, hadFocus = document.activeElement === checkBtn;
@@ -364,12 +415,12 @@ function applyLanguage() {
   setupCustomSelects();
 }
 
-// --- KEYBOARD: Space = the chord, 1–5 = a note, arrows = choose and mark, Enter = Check ---
+// --- KEYBOARD: Space = the chord, 1–5 = a note, arrows = choose a note and move it, Enter = Check ---
 document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const el = document.activeElement;
   if (el && el.closest && el.closest('.custom-select')) return;
-  const at = cols.findIndex((c) => c.up === el || c.note === el || c.down === el);
+  const at = cols.findIndex((c) => Object.values(c).includes(el));
   if (e.key === ' ') { e.preventDefault(); if (!e.repeat) playMain(); return; }
   if (/^[1-5]$/.test(e.key) && cols[e.key - 1]) {
     e.preventDefault();
@@ -380,7 +431,7 @@ document.addEventListener('keydown', (e) => {
     cols[at < 0 ? (d > 0 ? 0 : cols.length - 1) : (at + d + cols.length) % cols.length].note.focus();
   } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && at >= 0) {
     e.preventDefault();
-    if (!e.repeat) { cols[at].note.focus(); mark(at, e.key === 'ArrowUp' ? 1 : -1); }
+    if (!e.repeat) { cols[at].note.focus(); move(at, Math.max(-1, Math.min(1, (marks[at] || 0) + (e.key === 'ArrowUp' ? 1 : -1)))); }
   } else if (e.key === 'Enter' && !checkBtn.disabled && !done() && (!el || el === document.body || cols.some((c) => c.note === el))) {
     e.preventDefault();   // on any other button, Enter presses that button
     check();

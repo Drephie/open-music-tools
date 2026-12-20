@@ -81,6 +81,9 @@ export function checkGame(game, theory, daily) {
   check('Tries, marks and saved answers', [
     () => game.status([], '1+') === 'open' && game.status(['0+', '1+'], '1+') === 'won' && game.status(['0+', '1-', '2+'], '1+') === 'lost',
     () => game.answerOf({ 3: 1, 1: -1 }) === '1-,3+',
+    // A dragged note: a third of the way to a place is enough, a shaky finger isn't; it can cross the line in one go.
+    () => [[0, 0, 0], [0.3, 0, 0], [0.4, 0, 1], [1, 0, 1], [-0.3, 0, 0], [-0.4, 0, -1], [1, 1, 1], [0.7, 1, 1], [0.6, 1, 0], [-0.3, 1, 0], [-0.4, 1, -1], [-0.7, -1, -1], [-0.6, -1, 0], [0.3, -1, 0], [0.4, -1, 1]]
+      .every(([at, from, want]) => game.nearest(at, from) === want),
     () => game.rightMarks('1-,3+', '1-,2+') === 1 && game.rightMarks('1+,3+', '1-,2+') === 0 && game.rightMarks('1-,2+', '1-,2+') === 2,
     () => game.validAnswer('2-', 'easy') && !game.validAnswer('3-', 'easy') && game.validAnswer('0+,4-', 'hard') && !game.validAnswer('x', 'hard') && !game.validAnswer(3, 'hard'),
   ], (f) => (f() ? '' : String(f)));

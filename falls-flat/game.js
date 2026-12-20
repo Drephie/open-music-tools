@@ -14,6 +14,8 @@
  *   answerOf(marks) -> '2+' or '1-,3+'   marks: { [note index]: 1 | -1 }
  *   marksOf(answer) -> marks; validAnswer(text, mode)   one that could be given
  *   rightMarks(tried, answer)   how many of the notes marked are right
+ *   nearest(at, from)   where a dragged note settles: at from 1 (too high) to -1
+ *     (too low), from: the place it left -> 1 | 0 | -1. A good third of the way is enough
  *   safeCents(semitones, dir, base)   the distance used for a note that many
  *     semitones above the root: the nearest to `base` cents that is at least
  *     PURE_GAP away from every pure tuning of that note, where it would sound
@@ -88,4 +90,6 @@ export const answerOf = (marks) => Object.keys(marks).map(Number).sort((a, b) =>
 export const marksOf = (answer) => Object.fromEntries(answer.split(',').map((p) => [parseInt(p, 10), p.endsWith('+') ? 1 : -1]));
 export const validAnswer = (text, mode) => typeof text === 'string' && /^\d[+-](,\d[+-])?$/.test(text) &&
   text.split(',').every((p) => parseInt(p, 10) < CHORDS[TYPES[mode][0]].length);
+const ENOUGH = 0.35;
+export const nearest = (at, from = 0) => (Math.abs(at - from) < ENOUGH ? from : from === 0 || at * from < -ENOUGH ? Math.sign(at) : 0);
 export const rightMarks = (tried, answer) => tried.split(',').filter((p) => answer.split(',').includes(p)).length;

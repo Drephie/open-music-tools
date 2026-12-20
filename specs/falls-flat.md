@@ -12,7 +12,7 @@ A daily ear puzzle: you hear a chord in which a note is out of tune, and find wh
 - **Three puzzles every day**, the same for everyone: one Easy, one Medium, one Hard (Drephie). **3 tries** each, as in Intervle *(Claude's pick)*.
 - **Play the chord**, hear that something is off, then **play its notes one by one** and work out which one it is (Drephie). Listen as often as you like *(Claude's pick)*. Each note played alone sounds exactly as in the chord, so the wrong one is wrong there too.
 - The chord and its notes are named ("C major 9th": C E G B D).
-- **Answer:** each note has an up arrow (too high, sharp) and a down arrow (too low, flat). Tap one, then **Check**. Check is there so a slip of the finger doesn't cost a try *(Claude's pick)*. A wrong answer fades. On two-note days, a wrong try says when one of the two is right *(at build time)*.
+- **Answer:** the notes sit on a line, the in-tune line. Drag a note above it if it sounds too high (sharp), under it if it sounds too low (flat), then **Check**. Tapping the place above or under a note does the same, and so do the up and down keys; moving a note back to the line takes it back. The rows are named "Too high" and "Too low" (2026-12-20: Drephie found the first version's up and down arrows unnatural. An arrow could mean "it is too high" or "move it up"; a place can only mean where the note is). Check is there so a slip of the finger doesn't cost a try *(Claude's pick)*. A wrong answer is crossed out. On two-note days, a wrong try says when one of the two is right *(at build time)*.
 - **How it gets harder.** A cent is 1/100 of a half step, the step from one piano key to the next.
 
 | | Chord | How far off |
@@ -35,16 +35,16 @@ A daily ear puzzle: you hear a chord in which a note is out of tune, and find wh
 
 ## Not in this version
 
-An endless mode, lives, or levels; other kinds of chord (dim, aug, sus, inversions); voices as the sound; dragging the note into tune; a hint; singing the answer; a leaderboard.
+An endless mode, lives, or levels; other kinds of chord (dim, aug, sus, inversions); voices as the sound; tuning the note yourself by ear; a hint; singing the answer; a leaderboard.
 
 ## Controls
 
-Level tabs (Easy, Medium, Hard); Play / Stop; the note buttons; an up and a down arrow for each note; Check; Off / In tune after the answer; Copy result; Past games. Settings: theme, language, note names.
+Level tabs (Easy, Medium, Hard); Play / Stop; the notes: tap to hear, drag up or down (or tap the place above or under one); Check; Off / In tune after the answer; Copy result; Past games. Settings: theme, language, note names.
 
 ## Layout
 
-**Phone, upright,** one screen at 375 × 667: header (house, Falls Flat, About, Settings) · "#12", the date, the streak, Past games · the three tabs · the chord's name and **Play** · a column for each note, low to high: up arrow, the note (tap to hear it), down arrow · the three tries and the result line · **Check** (after the answer: Off / In tune). Solved, the wrong note's tile sits a little high or low, and moves into line as you hear it slide *(at build time)*.
-**Computer:** the same in a centered column. Keys: Space = Play, 1 to 5 = hear a note, left and right = choose a note, up and down = too high or too low, Enter = Check.
+**Phone, upright,** one screen at 375 × 667: header (house, Falls Flat, About, Settings) · "#12", the date, the streak, Past games · the three tabs · the chord's name and **Play** · the board: a tile for each note, low to high, on the in-tune line, with a row above (Too high) and one under it (Too low) · the three tries and the result line · **Check** (after the answer: Off / In tune). Solved, the wrong note's tile sits in its row, and moves onto the line as you hear it slide *(at build time)*.
+**Computer:** the same in a centered column. Keys: Space = Play, 1 to 5 = hear a note, left and right = choose a note, up and down = move it above or under the line, Enter = Check.
 
 ## Wording (English)
 
