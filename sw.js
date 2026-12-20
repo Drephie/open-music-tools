@@ -42,10 +42,10 @@ const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '376a020f1f',
-  'hub/hub.css': '432061d99f',
-  'hub/hub.js': 'd696a25ac6',
-  'hub/strings.js': 'ccbb3a35ae',
+  'index.html': '15dd4de195',
+  'hub/hub.css': 'ffb5ee77d7',
+  'hub/hub.js': '7724016be6',
+  'hub/strings.js': '8dc4f3323d',
   'hub/favicon.svg': '8d21447715',
   'shared/theory.js': 'd936cdb735',
   'shared/sound.js': '02325545bc',
@@ -100,9 +100,9 @@ const APP_SHELL = {
   'shared/ui/i18n.js': '6e8e9c4d3f',
   'shared/ui/seo.js': 'c8cd2f966c',
   'shared/ui/strings.js': 'fe8d3d27b8',
-  'shared/ui/page.css': '7d04ec5d5d',
+  'shared/ui/page.css': '535c97e708',
   'shared/ui/page.js': '3444a88897',
-  'shared/ui/xmas-lights.js': '25e04d6b6f',
+  'shared/ui/xmas-lights.js': 'bb54ab6ed9',
   'shared/ui/look-early.js': '26a2139a3b',
   'shared/ui/bug-report.js': '6275fbb6e2',
   'shared/ui/hearing.js': 'edf140896c',

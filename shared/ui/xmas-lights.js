@@ -181,7 +181,7 @@ export function mountPageLights() {
     const range = document.createRange();
     range.selectNodeContents(title);
     const [header, words, ...things] = place([document.querySelector('.hub-top, .tool-header').getBoundingClientRect(), range.getBoundingClientRect(),
-      ...[...document.querySelectorAll('.hub-logo, .home-btn, .header-actions')].map((e) => e.getBoundingClientRect())]);
+      ...[...document.querySelectorAll('.hub-logo, .lang-pick, .home-btn, .header-actions')].map((e) => e.getBoundingClientRect())]);
     // Room on both sides: a pin slides up to half a bulb gap (23k) to sit between bulbs.
     const room = 23 * k + 28, span = (r) => [r.x0 - room, r.x1 + room];
     const tight = things.filter((r) => r.x1 > r.x0).map(span);

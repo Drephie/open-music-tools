@@ -1,241 +1,247 @@
 /* hub/hub.css: the home page (spec: specs/hub.md). Loads after shared/ui/page.css.
- * Theme variables only. On computers every tool is a square card of the same
- * size; hub.js shrinks the names until every word fits (--name-size) and makes
- * all cards as tall as the tallest one when a description needs more than a
- * square (--card-h). The tools come in five groups, each under a .hub-section-title
- * (Drephie, 2026-12-18): Daily games, Instruments, Courses, Tools (tuners included). The flagships
- * (li.featured: Choordination, Chordigits, the first row of Instruments) are bigger:
- * two columns by two rows each. On phones
- * they are full-width cards with their art (.camera-grid) and every other group is
- * one list (rows split by thin lines), so names and descriptions stay readable. .beta-badge: a "Beta" (or "Alpha") tag on a card.
+ * Theme variables only. Everything is centred (Drephie, 2026-12-20): the logo, the
+ * name, the headings, and on every card the tool's picture, name and description.
+ *   Computers: four cards to a row; li.wide (the daily games, Piano, Jam Machine) and
+ *     li.featured (the flagships Choordination and Chordigits) two to a row.
+ *   Phones: the daily games, Piano and Jam Machine side by side, the flagships across
+ *     the screen, all with their pictures; Courses and Tools are lists (small drawing,
+ *     name, description, arrow), so their names and descriptions stay easy to read.
+ * .card-art, the pictures: .s / .so quiet fill / stroke, .l / .lo the light accent
+ *   (--color-right), .k / .ko the strong one (--color-left), .ivory / .ebony piano
+ *   keys, .t text, .on text on a lit shape.
  * The home page is a document that scrolls, so it keeps the phone's
  * pull-to-refresh and bounce (page.css turns them off for the tools).
  */
 html, body { overscroll-behavior: auto; }
-/* Language flag, top right, and its little menu. */
-.lang-pick { position: relative; }
+.hub-page { max-width: 1168px; }
+
+/* ---- The top: language left, About and Settings right (as in every tool), the rest centred */
+.hub-top { position: relative; }
+.lang-pick { position: absolute; top: 0; left: 0; z-index: 20; }
+.hub-top > .header-actions { position: absolute; top: 0; right: 0; }
+.hub-hero { display: flex; flex-direction: column; align-items: center; padding: var(--space-5) 0 var(--space-6); text-align: center; }
+.hub-logo { width: 96px; height: auto; color: var(--color-right); }
+body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color-left); }
+.hub-name {
+  margin: var(--space-4) 0 0; font-family: var(--font-display); font-size: 56px; line-height: 1.02; font-weight: var(--title-weight);
+  text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title); text-wrap: balance;
+}
+.hub-tagline { margin: var(--space-4) 0 0; max-width: 34em; font-size: var(--text-lg); line-height: 1.45; text-wrap: balance; }
+.hub-privacy { margin: var(--space-1) 0 0; max-width: 44em; font-size: var(--text-md); line-height: 1.45; color: var(--color-text-inactive); text-wrap: balance; }
+
+/* The language flag and its little menu. */
 .flag-btn .flag { width: 26px; height: 18px; }
 .flag { display: block; border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text) 25%, transparent); }
 .lang-menu {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 168px; padding: 6px;
+  position: absolute; left: 0; top: calc(100% + 6px); min-width: 168px; padding: 6px;
   display: flex; flex-direction: column; gap: 2px;
-  background: var(--bg-select); border: 1px solid var(--border-panel); border-radius: var(--radius-control);
+  background: var(--bg-select); border: 1px solid var(--border-panel); border-radius: min(var(--radius-control), 18px);
   box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.5);
 }
 .lang-menu[hidden] { display: none; }
-/* Opens gently from the flag button: a quick fade and a few pixels' slide. */
-.lang-menu { transform-origin: top right; transition: opacity 0.15s ease-out, transform 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
-@starting-style { .lang-menu { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+/* Opens from the flag button with a few pixels' slide. */
+.lang-menu { transform-origin: top left; transition: transform 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
+@starting-style { .lang-menu { transform: translateY(-4px) scale(0.98); } }
 @media (prefers-reduced-motion: reduce) { @starting-style { .lang-menu { transform: none; } } }
 .lang-menu button {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; cursor: pointer; text-align: left;
-  border: 0; border-radius: calc(var(--radius-control) - 4px); background: transparent;
+  border: 0; border-radius: min(var(--radius-control), 12px); background: transparent;
   color: var(--color-select-text); font-family: var(--font-main); font-size: var(--text-md); font-weight: 600;
 }
 .lang-menu .flag { width: 24px; height: 16px; flex: none; }
 .lang-menu button:active, .lang-menu button[aria-checked="true"] { background: var(--color-select-hover); }
 @media (hover: hover) and (pointer: fine) { .lang-menu button:hover { background: var(--color-select-hover); } }
 .lang-menu button:focus-visible { outline: 2px solid var(--color-right); outline-offset: -2px; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-.hub-top { position: relative; }
-.hub-top > .header-actions { position: absolute; top: 0; right: 0; }
-.hub-hero { display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-2) 0 var(--space-5); }
-.hub-logo { width: 84px; height: auto; color: var(--color-right); }
-body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color-left); }
-.hub-name {
-  margin: var(--space-3) 0 0; font-family: var(--font-display); font-size: var(--text-4xl); line-height: 1.02; font-weight: var(--title-weight);
-  text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title); text-wrap: balance;
+/* ---- Sections: 56 px between two, 20 px from a heading to its cards */
+.hub-main { display: flex; flex-direction: column; gap: 56px; }
+.hub-section-title {
+  margin: 0 0 20px; text-align: center; text-wrap: balance; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--title-weight); line-height: 1.2;
+  text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title);
 }
-.hub-tagline { margin: var(--space-3) 0 0; max-width: 34em; font-size: var(--text-lg); line-height: 1.45; text-wrap: pretty; }
-.hub-privacy { margin: var(--space-2) 0 0; max-width: 44em; font-size: var(--text-sm); line-height: 1.45; color: var(--color-text-inactive); text-wrap: pretty; }
+.tool-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.tool-grid > li { display: flex; min-width: 0; }
+.tool-grid > li:is(.wide, .featured) { grid-column: span 2; }
+.camera-grid + .tool-grid { margin-top: var(--space-4); }
 
-/* One rhythm: 40 px between groups, 12 px from a heading to its cards. */
-.hub-main { display: flex; flex-direction: column; gap: calc(var(--space-6) + var(--space-2)); }
-.hub-section-title { margin: 0 0 var(--space-3); font-size: var(--text-lg); font-weight: 700; line-height: 1.3; color: var(--color-text); }
-/* Coming soon and the About headings stay quiet: they're not tools. */
-:is(#soon-heading, .hub-about .hub-section-title) { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-inactive); }
-/* About and questions at the bottom, folded into one panel as wide as the cards
-   (Drephie, 2026-12-05: "hide it under an about section, margins justified").
-   Closed, the text is still in the page for screen readers' find and search engines. */
-.hub-about-box {
-  background: var(--color-panel); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+/* ---- A card */
+.tool-card {
+  --soft: color-mix(in srgb, var(--color-text) 20%, transparent);
+  position: relative; box-sizing: border-box; flex: 1; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 20px 24px; text-align: center; text-decoration: none;
+  background: var(--color-panel); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); color: var(--color-text);
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  transition: border-color 0.15s ease-out, transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.15s ease-out, box-shadow 0.2s ease-out;
 }
+.tool-icon { width: 30px; height: 30px; flex: none; fill: none; stroke: var(--color-right); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tool-icon .fill { fill: var(--color-right); stroke: none; }
+.tool-grid:not(.tool-list, .soon-list) .tool-icon, .tool-list .tool-icon { display: none; }
+.tool-name {
+  max-width: 100%; font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--title-weight); line-height: 1.15;
+  text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title); text-wrap: balance; overflow-wrap: break-word;
+}
+.tool-desc { max-width: 30em; font-size: var(--text-sm); line-height: 1.45; color: color-mix(in srgb, var(--color-text) 84%, transparent); text-wrap: balance; }
+.wide .tool-name { font-size: var(--text-2xl); }
+.wide .tool-desc, .featured .tool-desc { font-size: var(--text-md); }
+.featured .tool-name { font-size: var(--text-3xl); line-height: 1.05; }
+.featured .tool-card { padding: 36px 24px 32px; }
+/* "Beta": a tool still being tried out. Quiet: most tools have it. */
+.beta-badge { position: absolute; top: 12px; right: 14px; font-size: var(--text-xs); font-weight: 600; line-height: 1.3; color: var(--color-text-inactive); }
+
+/* ---- The pictures */
+.card-art { display: block; flex: none; width: min(100%, 196px); height: auto; margin-bottom: var(--space-3); overflow: visible; pointer-events: none; }
+.wide .card-art { width: min(100%, 232px); }
+.featured .card-art { width: min(100%, 340px); margin-bottom: var(--space-4); }
+.card-art .s { fill: var(--soft); }
+.card-art .l { fill: var(--color-right); }
+.card-art .k { fill: var(--color-left); }
+.card-art :is(.so, .lo, .ko) { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.card-art .so { stroke: color-mix(in srgb, var(--color-text) 36%, transparent); stroke-width: 2.5; }
+.card-art .lo { stroke: var(--color-right); }
+.card-art .ko { stroke: var(--color-left); }
+.card-art .w { stroke-width: 4; }
+.card-art .dash { stroke-dasharray: 5 6; }
+.card-art .ear path { stroke-width: 0.9; }
+.card-art .ivory { fill: var(--key-white); stroke: var(--key-edge); }
+.card-art .ebony { fill: var(--key-black); stroke: var(--key-black-edge); }
+.card-art text { font-family: var(--font-display); font-size: 17px; font-weight: 700; text-anchor: middle; }
+.card-art .t { fill: var(--color-text); }
+.card-art .on { fill: var(--bg-page); }
+/* Choordination's two chord wheels, as in the tool. */
+.wheels circle { fill: none; stroke-width: 22; }
+.wheels .wheel { stroke: color-mix(in srgb, var(--color-text) 14%, transparent); }
+.wheels .wheel-on.left { stroke: var(--color-left); }
+.wheels .wheel-on.right { stroke: var(--color-right); }
+/* Chordigits: three hands counting, each over the chord it plays; the raised fingers are lit. */
+.hands .palm { fill: var(--soft); }
+.hands .finger { fill: none; stroke: color-mix(in srgb, var(--color-text) 34%, transparent); stroke-width: 8; stroke-linecap: round; }
+.hands .finger.up { stroke: var(--color-right); }
+.card-art.hands text { fill: var(--color-title); font-size: 26px; }
+/* Lit piano keys beside white ones: an accent that is nearly white doesn't show. */
+body[data-theme="bw"] .card-art .ivory { fill: #8a8a8a; }
+body[data-theme="bw"] .card-art .l { fill: var(--color-left); }
+
+/* ---- Pointing, pressing, focus. A card is a control: a long press doesn't select its words, a quick second tap doesn't zoom. */
+a.tool-card { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) {
+  a.tool-card:hover { border-color: var(--color-right); background-color: color-mix(in srgb, var(--color-right) 10%, var(--color-panel)); transform: translateY(-3px); box-shadow: 0 16px 28px -18px rgba(0, 0, 0, 0.6); }
+}
+a.tool-card:active { transform: scale(0.985); }
+a.tool-card:focus-visible { outline: 3px solid var(--color-right); outline-offset: 3px; }
+
+/* ---- Coming soon: greyed out, not links */
+#soon-heading { font-size: var(--text-md); font-weight: 600; font-family: var(--font-main); text-transform: none; letter-spacing: 0; color: var(--color-text-inactive); margin-bottom: var(--space-3); }
+.soon-list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+.soon-list > li { flex: 0 1 420px; }
+.tool-card.soon { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px var(--space-3); align-items: center; padding: 14px 18px; text-align: left; background: transparent; border-style: dashed; box-shadow: none; color: var(--color-text-inactive); }
+.tool-card.soon .tool-icon { grid-row: span 2; width: 26px; height: 26px; stroke: var(--color-text-inactive); }
+.tool-card.soon :is(.tool-name, .tool-desc) { color: var(--color-text-inactive); text-wrap: pretty; }
+.tool-card.soon .tool-name { font-size: var(--text-md); }
+
+/* ---- The mission: plain words on the page itself, no box */
+.hub-mission { text-align: center; padding: var(--space-4) 0; }
+.hub-mission h2 {
+  margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.12; font-weight: var(--title-weight); text-wrap: balance;
+  text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title);
+}
+.hub-mission p { margin: var(--space-4) auto 0; max-width: 36em; font-size: var(--text-lg); line-height: 1.5; text-wrap: balance; }
+.hub-mission p + p { margin-top: var(--space-2); font-weight: 700; }
+
+/* ---- About and questions, folded into one panel as wide as the cards (Drephie, 2026-12-05:
+   "hide it under an about section, margins justified"). Closed, the text is
+   still in the page for screen readers' find and search engines. */
+.hub-about-box { background: var(--color-panel); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); }
 .hub-about-box > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  min-height: 44px; padding: 10px 20px; cursor: pointer; list-style: none; border-radius: var(--radius-panel);
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 52px; box-sizing: border-box; padding: 10px 48px; cursor: pointer; list-style: none; border-radius: var(--radius-panel);
   -webkit-tap-highlight-color: transparent;
 }
 .hub-about-box > summary::-webkit-details-marker { display: none; }
 .hub-about-box > summary::after {
-  content: ""; flex: none; width: 9px; height: 9px; margin-top: -4px;
+  content: ""; position: absolute; right: 22px; top: 50%; width: 9px; height: 9px; margin-top: -8px;
   border-right: 2px solid var(--color-text-inactive); border-bottom: 2px solid var(--color-text-inactive);
   transform: rotate(45deg); transition: transform 0.15s ease-out;
 }
-.hub-about-box[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
-.hub-about-box > summary .hub-section-title { margin: 0; }
-.hub-about-body { padding: 0 20px 20px; }
+.hub-about-box[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
+@media (hover: hover) and (pointer: fine) { .hub-about-box > summary:hover { background: var(--color-hover); } }
+.hub-about-box > summary:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
+.hub-about .hub-section-title { margin: 0; font-family: var(--font-main); font-size: var(--text-md); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--color-text); }
+.hub-about h3.hub-section-title { margin: var(--space-5) 0 var(--space-3); text-align: left; }
+.hub-about-body { max-width: 46em; margin: 0 auto; padding: var(--space-3) 20px var(--space-5); }
 .hub-about-body :is(p, dd) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-.hub-about p { margin: 0 0 var(--space-3); font-size: var(--text-md); line-height: 1.55; color: color-mix(in srgb, var(--color-text) 88%, transparent); text-wrap: pretty; }
+.hub-about p { margin: 0 0 var(--space-3); font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
 .hub-about a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
-.hub-about h3 { margin-top: var(--space-5); }
 .hub-faq { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.hub-faq dt { font-size: var(--text-md); font-weight: 700; line-height: 1.4; color: var(--color-text); }
-.hub-faq dd { margin: 2px 0 0; font-size: var(--text-md); line-height: 1.55; color: color-mix(in srgb, var(--color-text) 82%, transparent); text-wrap: pretty; }
-.tool-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
-.tool-grid > li { display: flex; min-width: 0; }
+.hub-faq dt { font-size: var(--text-md); font-weight: 700; line-height: 1.4; }
+.hub-faq dd { margin: 2px 0 0; font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
 
-.tool-card {
-  /* min-width 0: otherwise min-height would widen the square past its column. */
-  box-sizing: border-box; flex: 1; min-width: 0; min-height: max(170px, var(--card-h, 0px));
-  display: flex; flex-direction: column; gap: var(--space-2); padding: 20px;
-  background: var(--color-panel); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  color: var(--color-text); text-decoration: none;
-  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
-  transition: border-color 0.15s ease-out, transform 0.15s ease-out, background 0.15s ease-out, box-shadow 0.2s ease-out;
-}
-.tool-icon { width: 34px; height: 34px; flex: none; margin-bottom: var(--space-1); fill: none; stroke: var(--color-right); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tool-icon .fill { fill: var(--color-right); stroke: none; }
-.tool-icon .dots { stroke-width: 3; }
-.tool-name {
-  font-family: var(--font-display); font-size: var(--name-size, var(--text-xl)); font-weight: var(--title-weight); line-height: 1.12;
-  text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title); overflow-wrap: normal; hyphens: none;
-}
-.tool-desc { font-size: var(--text-sm); line-height: 1.45; color: color-mix(in srgb, var(--color-text) 82%, transparent); text-wrap: pretty; }
-
-/* The flagship: two columns by two rows, bigger drawing and name, accent border. */
-.tool-grid > li.featured { grid-column: span 2; grid-row: span 2; }
-/* Wide cards (the daily games, Piano, Jam Machine): twice as wide, same height, a bigger drawing. */
-.tool-grid > li.wide { grid-column: span 2; }
-.wide .tool-icon { width: 56px; height: 56px; }
-/* Instruments has two lists: the flagships, then Piano and Jam Machine. */
-.camera-grid + .tool-grid { margin-top: var(--space-4); }
-.featured .tool-card { aspect-ratio: auto; min-height: 0; justify-content: flex-end; gap: var(--space-3); padding: 32px; border-color: var(--color-right); }
-.featured .tool-icon { width: 64px; height: 64px; margin-bottom: auto; }
-.featured .tool-name { font-size: calc(1.8 * var(--name-size, var(--text-xl))); line-height: 1; }
-.featured .tool-desc { font-size: var(--text-lg); max-width: 24em; }
-/* The flagship's two chord wheels, as in the tool (computers and tablets). */
-.featured-art { position: absolute; top: 56px; right: 32px; width: min(46%, 260px); height: auto; pointer-events: none; }
-.featured-art circle { fill: none; stroke-width: 22; }
-.featured-art .wheel { stroke: color-mix(in srgb, var(--color-text) 14%, transparent); }
-.featured-art .wheel-on.left { stroke: var(--color-left); }
-.featured-art .wheel-on.right { stroke: var(--color-right); }
-/* Chordigits: three hands counting, each over the chord it plays; the raised fingers are lit. */
-.hands .palm { fill: color-mix(in srgb, var(--color-text) 20%, transparent); }
-.hands .finger { fill: none; stroke: color-mix(in srgb, var(--color-text) 34%, transparent); stroke-width: 8; stroke-linecap: round; }
-.hands .finger.up { stroke: var(--color-right); }
-.hands text { fill: var(--color-title); font: 700 26px/1 var(--font-display); text-anchor: middle; }
-
-/* Name and description at the foot of each card, the drawing at the top. */
-.tool-grid > li:not(.featured) .tool-icon { margin-bottom: auto; }
-
-/* Side by side, the flagships set their own height: room for the art above the name. */
-@media (min-width: 601px) {
-  .featured .tool-card { min-height: 340px; }
-  /* Room for three lines of description in every card, so the names of a row
-     line up even when one description is longer. */
-  .tool-grid > li:not(.featured) .tool-desc { min-height: calc(3 * 1.45em); }
-}
-/* Planned tools: compact rows, lighter than the real ones. */
-.tool-card.soon { min-height: 0; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--space-3); row-gap: 2px; align-items: center; padding: 14px 16px; }
-.tool-card.soon .tool-icon { grid-row: span 2; width: 26px; height: 26px; margin: 0; }
-.tool-card.soon .tool-name { font-size: var(--text-md); }
-.tool-card.soon .tool-desc { font-size: var(--text-xs); line-height: 1.35; }
-
-/* "Beta": a tool still being tried out. */
-.tool-card { position: relative; }
-.beta-badge {
-  position: absolute; top: 14px; right: 14px;
-  padding: 3px 10px; border: 1px solid var(--color-right); border-radius: 999px;
-  font-size: var(--text-xs); font-weight: 700; line-height: 1.3; color: var(--color-right);
-}
-
-/* A card is a control: a long press doesn't select its words, a quick second tap doesn't zoom. */
-a.tool-card { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-a.tool-card:active { transform: scale(0.98); }
-@media (hover: hover) and (pointer: fine) {
-  a.tool-card:hover { border-color: var(--color-right); background: color-mix(in srgb, var(--color-right) 12%, var(--color-panel)); transform: translateY(-2px); box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.55); }
-}
-a.tool-card:focus-visible { outline: 3px solid var(--color-right); outline-offset: 3px; }
-
-/* Planned tools: greyed out, not links. */
-.tool-card.soon { background: transparent; border-style: dashed; color: var(--color-text-inactive); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
-.tool-card.soon :is(.tool-name, .tool-desc) { color: var(--color-text-inactive); }
-.tool-card.soon .tool-icon { stroke: var(--color-text-inactive); }
-
-/* Theme touches */
-body[data-theme="pink"] .tool-card:not(.soon) { box-shadow: 0 6px 0 -2px var(--border-panel); }
-body[data-theme="bw"] .beta-badge { border-radius: 0; }
+/* ---- Theme touches */
+body[data-theme="pink"] .tool-card:not(.soon) { box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--color-primary) 55%, transparent); }
 body[data-theme="bw"] .hub-name { font-stretch: 115%; }
-body[data-theme="y2k"] .hub-name { text-shadow: 0 0 16px color-mix(in srgb, var(--color-left) 55%, transparent); }
+body[data-theme="y2k"] .hub-name { text-shadow: 0 0 16px color-mix(in srgb, var(--color-left) 45%, transparent); }
 body[data-theme="retro"] .hub-name { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, var(--color-left) 60%, transparent); }
-body[data-theme="y2k"] .hub-logo { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-left) 60%, transparent)); }
-body[data-theme="retro"] .hub-logo { filter: drop-shadow(0 0 var(--shadow-blur) color-mix(in srgb, var(--color-left) 60%, transparent)); }
-body[data-theme="snap"] .tool-card:not(.soon) { border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 1px 0 rgba(75, 48, 0, 0.08), 0 10px 22px -12px rgba(75, 48, 0, 0.5); }
-body[data-theme="snap"] .featured .tool-card { border-color: transparent; }
-body[data-theme="rouge"] .tool-card:not(.soon) { box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.25); }
+body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box-shadow: 0 1px 0 rgba(75, 48, 0, 0.08), 0 10px 22px -12px rgba(75, 48, 0, 0.5); }
 
-@media (max-width: 860px) {
+/* ---- Tablets and narrow windows: two cards to a row */
+@media (max-width: 900px) {
   .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tool-grid > li:is(.wide, .featured) { grid-column: auto; }
+  .featured .tool-name { font-size: var(--text-2xl); }
+  .wide .tool-name { font-size: var(--text-xl); }
 }
 
-/* Phones: the flagship card, then each section as one grouped list; the page scrolls. */
 @media (max-width: 600px) {
-  .hub-hero { padding: var(--space-1) 0 var(--space-4); }
-  .hub-logo { width: 60px; }
-  .hub-name { margin-top: var(--space-3); font-size: var(--text-3xl); }
+  .hub-hero { padding: var(--space-2) 0 var(--space-4); }
+  .hub-logo { width: 72px; }
+  .hub-name { margin-top: var(--space-3); font-size: 34px; }
   .hub-tagline { margin-top: var(--space-2); font-size: var(--text-md); line-height: 1.4; }
-  .hub-privacy { margin-top: var(--space-2); font-size: var(--text-sm); line-height: 1.4; }
-  .hub-main { gap: var(--space-6); }
-  .hub-section-title { margin-bottom: var(--space-2); font-size: var(--text-md); }
+  .hub-privacy { font-size: var(--text-sm); }
+  .hub-main { gap: 40px; }
+  .hub-section-title { margin-bottom: var(--space-3); font-size: var(--text-xl); }
+  .tool-grid, .soon-list { gap: 10px; }
+  .camera-grid + .tool-grid { margin-top: 10px; }
+  .tool-card { padding: 18px 12px 16px; }
+  .wide .tool-name { font-size: var(--text-lg); }
+  .wide .tool-desc, .featured .tool-desc { font-size: var(--text-sm); line-height: 1.35; }
+  .wide .card-art { margin-bottom: var(--space-2); }
+  .camera-grid { grid-template-columns: minmax(0, 1fr); }
+  .featured .tool-card { padding: 22px 16px 18px; }
+  .featured .card-art { width: 208px; margin-bottom: var(--space-2); }
+  .beta-badge { top: 7px; right: 10px; }
 
-  .tool-grid { display: flex; flex-direction: column; gap: 0; }
-  /* The two camera tools, the main ones: full-width cards, one under the other,
-     each with its art at the top right (Drephie, 2026-12-07). */
-  .tool-grid.camera-grid { display: flex; flex-direction: column; gap: var(--space-3); }
-  .camera-grid > li.featured { grid-column: auto; grid-row: auto; }
-  .tool-grid > li:not(.featured) > .tool-card {
-    aspect-ratio: auto; min-height: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--space-4); row-gap: 2px;
-    align-items: center; padding: 14px var(--space-4); border-radius: 0; border-top-width: 0;
+  /* Courses and Tools: one list, rows split by a thin line. */
+  .tool-list { display: flex; flex-direction: column; gap: 0; }
+  .tool-list .card-art { display: none; }
+  .tool-list .tool-card {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 12px; gap: 2px var(--space-3); align-items: center;
+    padding: 14px var(--space-4); text-align: left; border-radius: 0; border-top-width: 0; transform: none;
   }
-  .tool-grid > li:not(.featured):first-child > .tool-card { border-top-width: var(--border-width); border-top-left-radius: var(--radius-panel); border-top-right-radius: var(--radius-panel); }
-  .tool-grid > li:last-child > .tool-card { border-bottom-left-radius: var(--radius-panel); border-bottom-right-radius: var(--radius-panel); }
-  .tool-grid > li:not(.featured) + li > .tool-card { border-top: 1px solid color-mix(in srgb, var(--border-panel) 55%, transparent); }
-  .tool-grid > li:not(.featured) .tool-icon { grid-row: span 2; width: 30px; height: 30px; margin: 0; }
+  .tool-list .tool-icon { display: block; grid-column: 1; grid-row: 1 / span 2; }
+  .tool-list .tool-name { grid-column: 2; grid-row: 1; }
+  .tool-list .tool-desc { grid-column: 2 / span 2; grid-row: 2; line-height: 1.35; text-wrap: pretty; }
+  .tool-list .beta-badge { position: static; grid-column: 3; grid-row: 1; align-self: start; padding-top: 3px; }
   /* A small arrow says each row opens a tool. */
-  .tool-grid > li:not(.featured) > a.tool-card { grid-template-columns: 32px minmax(0, 1fr) 12px; }
-  .tool-grid > li:not(.featured) > a.tool-card::after {
-    content: ''; grid-column: 3; grid-row: 1 / span 2; width: 8px; height: 8px; justify-self: end;
+  .tool-list .tool-card::after {
+    content: ''; grid-column: 4; grid-row: 1 / span 2; width: 8px; height: 8px; justify-self: end;
     border-right: 2px solid var(--color-text-inactive); border-bottom: 2px solid var(--color-text-inactive); transform: rotate(-45deg);
   }
-  .featured-art { top: 18px; right: 18px; width: min(42%, 170px); }
-  .featured-art.hands { top: 14px; right: 68px; width: 124px; }   /* beside the Beta tag, over the name */
-  .tool-grid > li.wide > a.tool-card { grid-template-columns: 44px minmax(0, 1fr) 12px; }
-  .tool-grid > li.wide .tool-icon { width: 40px; height: 40px; }
-  .tool-grid > li:not(.featured) .tool-name { font-size: var(--text-lg); }
-  .tool-grid > li:not(.featured) .tool-desc { font-size: var(--text-sm); line-height: 1.35; }
-  .tool-grid > li:not(.featured) .beta-badge { position: static; grid-column: 2; justify-self: start; order: 3; margin-top: var(--space-1); padding: 1px 8px; }
-  .tool-grid > li .tool-card.soon { border-style: dashed; }
-  .tool-grid > li:not(.featured) + li > .tool-card.soon { border-top-style: dashed; }
-  a.tool-card:active { transform: none; background: color-mix(in srgb, var(--color-right) 12%, var(--color-panel)); }
-
-  .featured .tool-card { justify-content: flex-end; gap: var(--space-1); padding: 18px; min-height: 168px; }
-  .featured .tool-icon { width: 40px; height: 40px; margin-bottom: auto; }
-  .featured .tool-name { font-size: var(--text-2xl); line-height: 1.1; }
-  .featured .tool-desc { font-size: var(--text-sm); line-height: 1.35; max-width: 30em; }
-  .beta-badge { top: 12px; right: 12px; padding: 2px 9px; }
-
-  /* Paper and shadows look odd stacked in one list: one sheet instead. */
-  body[data-theme="snap"] .tool-grid > li:not(.featured) > .tool-card:not(.soon) { box-shadow: none; }
-  body[data-theme="pink"] .tool-grid > li:not(.featured) > .tool-card:not(.soon) { box-shadow: none; }
+  .tool-list > li + li > .tool-card { border-top: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent); }
+  .tool-list > li:first-child > .tool-card { border-top-width: var(--border-width); border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+  .tool-list > li:last-child > .tool-card { border-radius: 0 0 var(--radius-panel) var(--radius-panel); }
   /* Rouge's corners are two sizes (4px 22px): give each corner its own. */
-  body[data-theme="rouge"] .tool-grid > li:not(.featured):first-child > .tool-card { border-top-left-radius: 4px; border-top-right-radius: 22px; }
-  body[data-theme="rouge"] .tool-grid > li:last-child > .tool-card { border-bottom-left-radius: 22px; border-bottom-right-radius: 4px; }
-  /* The page scrolls here, so the footer may wrap. */
-  .tool-footer { padding-top: var(--space-2); }
+  body[data-theme="rouge"] .tool-list > li:first-child > .tool-card { border-radius: 4px 22px 0 0; }
+  body[data-theme="rouge"] .tool-list > li:last-child > .tool-card { border-radius: 0 0 4px 22px; }
+  .tool-list a.tool-card:active { transform: none; background-color: color-mix(in srgb, var(--color-right) 12%, var(--color-panel)); }
+  /* Shadows look odd between the rows of one list. */
+  body:is([data-theme="snap"], [data-theme="pink"]) .tool-list .tool-card { box-shadow: none; }
+
+  .hub-mission { padding: var(--space-2) 0; }
+  .hub-mission h2 { font-size: var(--text-2xl); }
+  .hub-mission p { margin-top: var(--space-3); font-size: var(--text-md); }
+  .tool-footer { padding-top: var(--space-2); }   /* the page scrolls here, so it may wrap */
 }
+/* Small phones, and long words: the pair of cards keeps its words whole. */
+@media (max-width: 360px) { .wide .tool-name { font-size: var(--text-md); } }
 
 /* Reduce motion: cards light up without lifting. */
 @media (prefers-reduced-motion: reduce) {

@@ -46,8 +46,12 @@
 <script src="shared/ui/look-early.js"></script>
 <script src="shared/ui/bug-report.js"></script>
   <div id="theme-frame" aria-hidden="true"></div>
-  <div class="page">
+  <div class="page hub-page">
     <header class="hub-top">
+      <div class="lang-pick">
+        <button id="lang-btn" class="icon-btn flag-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="Language"></button>
+        <div id="lang-menu" class="lang-menu" role="menu" hidden></div>
+      </div>
       <div class="hub-hero">
         <svg class="hub-logo" viewBox="0 0 100 100" aria-hidden="true">
           <defs><clipPath id="hub-logo-inside"><circle cx="50" cy="50" r="41.5"/></clipPath></defs>
@@ -64,10 +68,6 @@
         <p class="hub-privacy" data-i18n="privacy">Everything runs on your device: nothing is uploaded, no ads, no trackers.</p>
       </div>
       <div class="header-actions">
-        <div class="lang-pick">
-          <button id="lang-btn" class="icon-btn flag-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="Language"></button>
-          <div id="lang-menu" class="lang-menu" role="menu" hidden></div>
-        </div>
         <button id="about-btn" class="icon-btn" data-i18n-aria="about" aria-label="About">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg>
         </button>
@@ -78,24 +78,27 @@
     </header>
 
     <main class="hub-main">
-      <!-- Tools in five sections, top to bottom (Drephie, 2026-12-18): Daily games, Instruments,
-           Courses, Tools (the tuners are in Tools; Drephie, 2026-12-18). Pitch Detection (the old Vocal Tuner and Pitch Detector in one).
-           A card with class "wide" (the daily games, Piano, Jam Machine) is twice as wide, same height. A finished tool is a
-           link (<a class="tool-card">); a planned one is a greyed <div class="tool-card soon">
-           under "Coming soon". Choordination and Chordigits are the flagships of Instruments
-           (<li class="featured">): big on computers, stacked full-width cards on phones.
+      <!-- Tools in four sections, top to bottom (Drephie, 2026-12-18): Daily games, Instruments,
+           Courses, Tools (the tuners are in Tools). A finished tool is a link (<a class="tool-card">);
+           a planned one is a greyed <div class="tool-card soon"> under "Coming soon".
+           Every card has a picture of what the tool does (.card-art, viewBox 0 0 240 120; its
+           colour classes are in hub/hub.css) and a small drawing (.tool-icon): the picture shows
+           on the big cards, the drawing in the phone's lists (Courses and Tools).
+           li.wide: two to a row. li.featured: the flagships, two to a row with a bigger picture.
            A tool still being tried out has a "Beta" tag (.beta-badge) in its corner. -->
       <section aria-labelledby="group-daily">
         <h2 id="group-daily" class="hub-section-title" data-i18n="groupDaily">Daily games</h2>
         <ul class="tool-grid">
           <li class="wide"><a class="tool-card" href="intervle/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="9" cy="16" r="1.6"/><circle cx="15" cy="13.5" r="1.6"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so" d="M20 28H220 M20 44H220 M20 60H220 M20 76H220 M20 92H220"/><ellipse class="k" cx="46" cy="76" rx="8.5" ry="6.5" transform="rotate(-20 46 76)"/><ellipse class="k" cx="82" cy="44" rx="8.5" ry="6.5" transform="rotate(-20 82 44)"/><path class="lo" d="M44 62Q50 34 70 34"/><ellipse class="k" cx="134" cy="60" rx="8.5" ry="6.5" transform="rotate(-20 134 60)"/><ellipse class="l" cx="192" cy="84" rx="8.5" ry="6.5" transform="rotate(-20 192 84)"/><ellipse class="l" cx="192" cy="68" rx="8.5" ry="6.5" transform="rotate(-20 192 68)"/><ellipse class="l" cx="192" cy="52" rx="8.5" ry="6.5" transform="rotate(-20 192 52)"/></svg>
             <span class="tool-name" data-i18n="intervle">Intervle</span>
             <span class="tool-desc" data-i18n="intervleDesc">A daily ear puzzle: an interval, a note and a chord</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li class="wide"><a class="tool-card" href="falls-flat/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5h19" stroke-dasharray="2 2.6"/><circle cx="5.5" cy="13.5" r="2.4" class="fill"/><circle cx="18.5" cy="13.5" r="2.4" class="fill"/><circle cx="12" cy="18.5" r="2.4" class="fill"/><path d="M12 3.5v7.5M9 8.2l3 3 3-3"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so" d="M20 52H98M142 52H220"/><circle class="s" cx="62" cy="52" r="15"/><circle class="s" cx="178" cy="52" r="15"/><circle class="so dash" cx="120" cy="52" r="15"/><circle class="l" cx="120" cy="90" r="15"/><path class="lo" d="M120 60V70M115.5 66L120 70.5L124.5 66"/></svg>
             <span class="tool-name" data-i18n="fallsFlat">Falls Flat</span>
             <span class="tool-desc" data-i18n="fallsFlatDesc">A daily ear puzzle: find the note that is out of tune</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
@@ -107,8 +110,7 @@
         <h2 id="group-instruments" class="hub-section-title" data-i18n="groupInstruments">Instruments</h2>
         <ul class="tool-grid camera-grid">
           <li class="featured"><a class="tool-card" href="choordination/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/><path d="M12 9.5l2.5 2.5-2.5 2.5-2.5-2.5z" class="fill"/></svg>
-            <svg class="featured-art" viewBox="0 0 220 110" aria-hidden="true">
+            <svg class="card-art wheels" viewBox="0 0 220 110" aria-hidden="true">
               <circle cx="55" cy="55" r="40" class="wheel" stroke-dasharray="58.8 4"/>
               <circle cx="55" cy="55" r="40" class="wheel-on left" stroke-dasharray="58.8 192.5"/>
               <circle cx="165" cy="55" r="40" class="wheel" stroke-dasharray="31.9 4"/>
@@ -119,8 +121,7 @@
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li class="featured"><a class="tool-card" href="chordigits/">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.60" y="4.60" width="3.6" height="14.80" rx="1.8"/><rect x="13.60" y="4.18" width="3.6" height="15.22" rx="1.8" transform="rotate(-15.5 15.4 17.6)"/><rect x="13.60" y="4.18" width="3.6" height="15.22" rx="1.8" transform="rotate(15.5 15.4 17.6)"/><circle cx="6.4" cy="6.4" r="0.9" class="fill"/><circle cx="12.3" cy="6.4" r="0.9" class="fill"/><circle cx="18.5" cy="6.4" r="0.9" class="fill"/><path d="M15.4 15.6l1.9 1.9-1.9 1.9-1.9-1.9z" class="fill"/></svg>
-            <svg class="featured-art hands" viewBox="0 0 220 110" aria-hidden="true">
+            <svg class="card-art hands" viewBox="0 0 220 110" aria-hidden="true">
               <!-- What it does: one finger is chord I, four are IV, the open hand is V (shared/hands.js). Your right hand as the camera shows it, like a mirror. -->
               <g transform="translate(38 0)"><rect class="palm" x="-17.5" y="46" width="35" height="32" rx="10"/><path class="finger" d="M-15 60l9 4 M-4.5 48v-4 M4.5 48v-4 M13 50v-4"/><path class="finger up" d="M-13 50L-17 19"/><text y="105">I</text></g>
               <g transform="translate(112 0)"><rect class="palm" x="-17.5" y="46" width="35" height="32" rx="10"/><path class="finger" d="M-15 60l9 4"/><path class="finger up" d="M-13 50L-17 19 M-4.5 48L-6 11 M4.5 48L6 14 M13 50L17 25"/><text y="105">IV</text></g>
@@ -134,11 +135,13 @@
         <ul class="tool-grid">
           <li class="wide"><a class="tool-card" href="piano/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 13v6M15 13v6"/><rect x="7.5" y="5" width="3" height="8" class="fill"/><rect x="13.5" y="5" width="3" height="8" class="fill"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><rect class="ivory" x="21" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="41" y="20" width="18" height="84" rx="4"/><rect class="l" x="61" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="81" y="20" width="18" height="84" rx="4"/><rect class="l" x="101" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="121" y="20" width="18" height="84" rx="4"/><rect class="l" x="141" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="161" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="181" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="201" y="20" width="18" height="84" rx="4"/><rect class="ebony" x="34.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="54.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="94.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="114.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="134.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="174.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="194.5" y="19" width="11" height="50" rx="3"/></svg>
             <span class="tool-name" data-i18n="piano">Piano</span>
             <span class="tool-desc" data-i18n="pianoDesc">Play, and see the name of the chord</span>
           </a></li>
           <li class="wide"><a class="tool-card" href="jam-machine/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7.5" height="9" rx="2" class="fill"/><rect x="13.5" y="5" width="7.5" height="9" rx="2"/><path d="M3.5 18.5h3.5M10 18.5h3.5M17 18.5h3.5"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><rect class="s" x="20" y="18" width="44" height="50" rx="7"/><text class="t" x="42" y="50.0">I</text><rect class="l" x="72" y="18" width="44" height="50" rx="7"/><text class="on" x="94" y="50.0">V</text><rect class="s" x="124" y="18" width="44" height="50" rx="7"/><text class="t" x="146" y="50.0">vi</text><rect class="s" x="176" y="18" width="44" height="50" rx="7"/><text class="t" x="198" y="50.0">IV</text><circle class="k" cx="26" cy="86" r="4.2"/><circle class="s" cx="43.1" cy="86" r="4.2"/><circle class="s" cx="60.2" cy="86" r="4.2"/><circle class="s" cx="77.3" cy="86" r="4.2"/><circle class="k" cx="94.4" cy="86" r="4.2"/><circle class="s" cx="111.5" cy="86" r="4.2"/><circle class="s" cx="128.6" cy="86" r="4.2"/><circle class="s" cx="145.7" cy="86" r="4.2"/><circle class="k" cx="162.8" cy="86" r="4.2"/><circle class="s" cx="179.9" cy="86" r="4.2"/><circle class="s" cx="197" cy="86" r="4.2"/><circle class="s" cx="214.1" cy="86" r="4.2"/><circle class="s" cx="26" cy="102" r="4.2"/><circle class="s" cx="43.1" cy="102" r="4.2"/><circle class="k" cx="60.2" cy="102" r="4.2"/><circle class="s" cx="77.3" cy="102" r="4.2"/><circle class="s" cx="94.4" cy="102" r="4.2"/><circle class="s" cx="111.5" cy="102" r="4.2"/><circle class="k" cx="128.6" cy="102" r="4.2"/><circle class="s" cx="145.7" cy="102" r="4.2"/><circle class="s" cx="162.8" cy="102" r="4.2"/><circle class="s" cx="179.9" cy="102" r="4.2"/><circle class="k" cx="197" cy="102" r="4.2"/><circle class="s" cx="214.1" cy="102" r="4.2"/></svg>
             <span class="tool-name" data-i18n="jam">Jam Machine</span>
             <span class="tool-desc" data-i18n="jamDesc">Chord progressions in many styles to play and sing over</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
@@ -148,26 +151,30 @@
 
       <section aria-labelledby="group-courses">
         <h2 id="group-courses" class="hub-section-title" data-i18n="groupCourses">Courses</h2>
-        <ul class="tool-grid">
+        <ul class="tool-grid tool-list">
           <li><a class="tool-card" href="music-theory/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20M2 11h20M2 15h20M2 19h20"/><ellipse cx="9" cy="17" rx="2.6" ry="2" transform="rotate(-20 9 17)" class="fill"/><path d="M11.4 16.2V4.5"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so" d="M20 28H220 M20 44H220 M20 60H220 M20 76H220 M20 92H220"/><ellipse class="k" cx="48" cy="92" rx="8.5" ry="6.5" transform="rotate(-20 48 92)"/><path class="ko" d="M55.5 90V54"/><ellipse class="k" cx="96" cy="76" rx="8.5" ry="6.5" transform="rotate(-20 96 76)"/><path class="ko" d="M103.5 74V38"/><ellipse class="k" cx="144" cy="68" rx="8.5" ry="6.5" transform="rotate(-20 144 68)"/><path class="ko" d="M151.5 66V30"/><ellipse class="l" cx="192" cy="60" rx="8.5" ry="6.5" transform="rotate(-20 192 60)"/><path class="lo" d="M199.5 58V22"/></svg>
             <span class="tool-name" data-i18n="theory">Music Theory</span>
             <span class="tool-desc" data-i18n="theoryDesc">A course from zero: read music, feel the beat, 5 minutes a day</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li><a class="tool-card" href="ear-trainer/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 3.5-3.5 4.5-3.5 8a2.5 2.5 0 0 1-5 0"/><path d="M9.5 10.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2.2-2.5 4"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><g transform="translate(122 12) scale(4)" class="ear"><path class="ko" d="M6 10a6 6 0 0 1 12 0c0 3.5-3.5 4.5-3.5 8a2.5 2.5 0 0 1-5 0"/><path class="ko" d="M9.5 10.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2.2-2.5 4"/></g><path class="lo" d="M112 38Q98 60 112 82M90 28Q70 60 90 92M68 18Q42 60 68 102"/></svg>
             <span class="tool-name" data-i18n="ear">Ear Trainer</span>
             <span class="tool-desc" data-i18n="earDesc">Lessons and a game to train your ear</span>
           </a></li>
           <li><a class="tool-card" href="harmony-trainer/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="14" width="7" height="3" rx="1.5"/><rect x="11" y="10" width="7" height="3" rx="1.5"/><rect x="5" y="7" width="7" height="3" rx="1.5"/><rect x="13" y="3" width="7" height="3" rx="1.5"/><path d="M3 21h18"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><rect class="s" x="20" y="86" width="30" height="11" rx="5.5"/><rect class="l" x="20" y="56" width="30" height="11" rx="5.5"/><rect class="s" x="54" y="74" width="30" height="11" rx="5.5"/><rect class="l" x="54" y="44" width="30" height="11" rx="5.5"/><rect class="s" x="88" y="62" width="30" height="11" rx="5.5"/><rect class="l" x="88" y="32" width="30" height="11" rx="5.5"/><rect class="s" x="122" y="74" width="30" height="11" rx="5.5"/><rect class="l" x="122" y="44" width="30" height="11" rx="5.5"/><rect class="s" x="156" y="50" width="30" height="11" rx="5.5"/><rect class="l" x="156" y="20" width="30" height="11" rx="5.5"/><rect class="s" x="190" y="62" width="30" height="11" rx="5.5"/><rect class="l" x="190" y="32" width="30" height="11" rx="5.5"/></svg>
             <span class="tool-name" data-i18n="harmonyTrain">Harmony Trainer</span>
             <span class="tool-desc" data-i18n="harmonyTrainDesc">A course in singing harmony: hear the melody, sing the second part</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li><a class="tool-card" href="pitch-training/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><rect class="s" x="20" y="80" width="34" height="20" rx="5"/><rect class="s" x="61" y="56" width="34" height="20" rx="5"/><rect class="s" x="102" y="32" width="34" height="20" rx="5"/><rect class="s" x="143" y="56" width="34" height="20" rx="5"/><rect class="s" x="184" y="80" width="34" height="20" rx="5"/><path class="lo" d="M22 104C28 92 32 88 38 91S50 92 54 88C62 80 62 64 72 66S88 69 94 64C104 56 102 40 112 42S128 45 134 41C142 36 142 62 152 65S168 68 174 66C184 64 182 88 194 90S212 92 218 89"/></svg>
             <span class="tool-name" data-i18n="pitchTrain">Pitch Training</span>
             <span class="tool-desc" data-i18n="pitchTrainDesc">Warm-ups: hear them, sing them back, see the notes in tune</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
@@ -177,49 +184,57 @@
 
       <section aria-labelledby="group-tools">
         <h2 id="group-tools" class="hub-section-title" data-i18n="groupTools">Tools</h2>
-        <ul class="tool-grid">
+        <ul class="tool-grid tool-list">
           <li><a class="tool-card" href="bpm-key-finder/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so w" d="M24 32.7V63.3M30 37.5V58.5M36 36.2V59.8M42 38.6V57.4M48 24V72M54 35.8V60.2M60 20.2V75.8M66 35.2V60.8M72 36.6V59.4M78 34.9V61.1M84 32.6V63.4M90 34.4V61.6M96 38.5V57.5M102 39.9V56.1M108 36.3V59.7M114 21.2V74.8M120 36V60M126 25.4V70.6M132 37.7V58.3M138 29.8V66.2M144 34.4V61.6M150 31.3V64.7M156 37.3V58.7M162 41V55M168 35.9V60.1M174 33.4V62.6M180 22V74M186 34.3V61.7M192 33.2V62.8M198 37.3V58.7M204 24V72M210 35.7V60.3M216 32.2V63.8"/><path class="ko" d="M39 10V86"/><circle class="k" cx="39" cy="102" r="6.5"/><path class="lo" d="M93 10V86"/><circle class="l" cx="93" cy="102" r="5"/><path class="lo" d="M147 10V86"/><circle class="l" cx="147" cy="102" r="5"/><path class="lo" d="M201 10V86"/><circle class="l" cx="201" cy="102" r="5"/></svg>
             <span class="tool-name" data-i18n="bpm">BPM &amp; Key Finder</span>
             <span class="tool-desc" data-i18n="bpmDesc">Find the speed (BPM) and the key of a song</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li><a class="tool-card" href="key-speed-changer/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2M7 16V8M11 14v-4"/><path d="M17 19V5M13.5 8.5 17 5l3.5 3.5"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so w" d="M22 81.5V86.5M27.6 77.9V90.1M33.3 75.7V92.3M38.9 77.4V90.6M44.5 67.9V100.1M50.2 76.1V91.9M55.8 66V102M61.5 75.6V92.4M67.1 76.2V91.8M72.7 75.1V92.9M78.4 75.2V92.8M84 81.5V86.5"/><path class="lo w" d="M114 41.5V46.5M123.5 35.1V52.9M132.9 32V56M142.4 34.4V53.6M151.8 20.6V67.4M161.3 32.5V55.5M170.7 18V70M180.2 31.8V56.2M189.6 32.7V55.3M199.1 31.1V56.9M208.5 31.2V56.8M218 41.5V46.5"/><path class="ko" d="M84 58L104 40M92 39H105V52"/></svg>
             <span class="tool-name" data-i18n="ksc">Key &amp; Speed Changer</span>
             <span class="tool-desc" data-i18n="kscDesc">Move a song into your key, slower or faster, and download it</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li><a class="tool-card" href="chord-finder/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l5.5 5.5M7.5 8h5M7.5 12h5"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so w" d="M24 35.5V40.5M30 34.4V41.6M36 33V43M42 33.9V42.1M48 27.5V48.5M54 32.5V43.5M60 24.5V51.5M66 31V45M72 30.5V45.5M78 27.4V48.6M84 22.9V53.1M90 23.1V52.9M96 27.7V48.3M102 30.3V45.7M108 28.4V47.6M114 18.8V57.2M120 30.1V45.9M126 23.4V52.6M132 31V45M138 24.4V51.6M144 26.3V49.7M150 21.5V54.5M156 26.6V49.4M162 31V45M168 27.8V48.2M174 28.1V47.9M180 23.8V52.2M186 31.8V44.2M192 32.1V43.9M198 34.1V41.9M204 30.1V45.9M210 34.6V41.4M216 35.5V40.5"/><rect class="s" x="20" y="68" width="44" height="38" rx="7"/><text class="t" x="42" y="94.0">Am</text><rect class="s" x="72" y="68" width="44" height="38" rx="7"/><text class="t" x="94" y="94.0">F</text><rect class="l" x="124" y="68" width="44" height="38" rx="7"/><text class="on" x="146" y="94.0">C</text><rect class="s" x="176" y="68" width="44" height="38" rx="7"/><text class="t" x="198" y="94.0">G</text><path class="ko" d="M146 10V62"/></svg>
             <span class="tool-name" data-i18n="chordFind">Chord Finder</span>
             <span class="tool-desc" data-i18n="chordFindDesc">See the chords of a song as it plays, and fix them by hand</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li><a class="tool-card" href="vocal-splitter/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4c4 0 4-5 8-5M7 12c4 0 4 5 8 5"/><path d="M18 9.5v-5M21 8.3V5.7M18 19.5v-5M21 18.3v-2.6"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so w" d="M22 57.5V62.5M28 50.7V69.3M34 47.5V72.5M40 50.1V69.9M46 36.1V83.9M52 48.4V71.6M58 34.5V85.5M64 48.5V71.5M70 50.1V69.9M76 50.3V69.7M82 57.5V62.5"/><path class="ko" d="M96 60H106C120 60 118 32 134 32M106 60C120 60 118 88 134 88"/><path class="lo w" d="M148 29.5V34.5M153.8 27.2V36.8M159.7 23.8V40.2M165.5 23.6V40.4M171.3 25.9V38.1M177.2 24.1V39.9M183 23.3V40.7M188.8 21.3V42.7M194.7 17.9V46.1M200.5 26.6V37.4M206.3 19.9V44.1M212.2 24.9V39.1M218 29.5V34.5"/><path class="so w" d="M148 85.5V90.5M153.8 83.3V92.7M159.7 79.3V96.7M165.5 79.1V96.9M171.3 76.7V99.3M177.2 79.3V96.7M183 81.6V94.4M188.8 72.4V103.6M194.7 81.2V94.8M200.5 75.7V100.3M206.3 79.6V96.4M212.2 83.8V92.2M218 85.5V90.5"/></svg>
             <span class="tool-name" data-i18n="splitter">Vocal Splitter</span>
             <span class="tool-desc" data-i18n="splitterDesc">Take the voice out of a song: get the instrumental and the voice</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li><a class="tool-card" href="learn-a-song/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.3 5v7M14.7 5v7M9.3 15v4M14.7 15v4"/><path d="M6.7 15.5h.01M12 15.5h.01M17.3 15.5h.01"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><rect class="l" x="21" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="41" y="20" width="18" height="84" rx="4"/><rect class="l" x="61" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="81" y="20" width="18" height="84" rx="4"/><rect class="l" x="101" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="121" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="141" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="161" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="181" y="20" width="18" height="84" rx="4"/><rect class="ivory" x="201" y="20" width="18" height="84" rx="4"/><rect class="ebony" x="34.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="54.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="94.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="114.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="134.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="174.5" y="19" width="11" height="50" rx="3"/><rect class="ebony" x="194.5" y="19" width="11" height="50" rx="3"/><text class="on" x="30" y="94">1</text><text class="on" x="70" y="94">3</text><text class="on" x="110" y="94">5</text></svg>
             <span class="tool-name" data-i18n="learnSong">Learn a Song</span>
             <span class="tool-desc" data-i18n="learnSongDesc">See how to play the chords of a song you like on the piano, step by step</span>
             <span class="beta-badge" data-i18n="beta">Beta</span>
           </a></li>
           <li><a class="tool-card" href="metronome/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5z"/><path d="M6 17h12"/><path d="M12 16l5-10"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so" d="M98 14H142L164 106H76Z"/><path class="so" d="M84 78H156"/><path class="lo" d="M120 78L166 12"/><rect class="l" x="143" y="25" width="17" height="13" rx="3" transform="rotate(35 151.5 31.5)"/><path class="so" d="M74 12Q62 18 56 30M178 34Q184 42 186 54"/><circle class="k" cx="120" cy="78" r="5"/></svg>
             <span class="tool-name" data-i18n="met">Metronome</span>
             <span class="tool-desc" data-i18n="metDesc">A steady click to practise with, and tap tempo</span>
           </a></li>
           <li><a class="tool-card" href="vocal-tuner/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12c1.4-1.3 2.8 1.3 4.2 0s2.8-1.3 4.3 0 2.8 1.3 4.3 0 2.8-1.3 4.2 0"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so" d="M20 60H56M184 60H220"/><ellipse class="so" cx="120" cy="9.8" rx="13.5" ry="1.6"/><ellipse class="so" cx="120" cy="15" rx="26" ry="3.1"/><ellipse class="so" cx="120" cy="23.2" rx="36.8" ry="4.4"/><ellipse class="so" cx="120" cy="34" rx="45" ry="5.4"/><ellipse class="so" cx="120" cy="46.5" rx="50.2" ry="6"/><path class="lo" d="M68 60C88.8 44 104.4 44 120 60S151.2 76 172 60"/><ellipse class="so" cx="120" cy="73.5" rx="50.2" ry="6"/><ellipse class="so" cx="120" cy="86" rx="45" ry="5.4"/><ellipse class="so" cx="120" cy="96.8" rx="36.8" ry="4.4"/><ellipse class="so" cx="120" cy="105" rx="26" ry="3.1"/><ellipse class="so" cx="120" cy="110.2" rx="13.5" ry="1.6"/></svg>
             <span class="tool-name" data-i18n="pitchDet">Pitch Detection</span>
             <span class="tool-desc" data-i18n="pitchDetDesc">Sing a note: see if it is in tune, and watch your pitch move over time</span>
           </a></li>
           <li><a class="tool-card" href="instrument-tuner/">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M10 4v16M18 4v16"/><path d="M14 4c-1.6 1.5 1.6 2.5 0 4s1.6 2.5 0 4 1.6 2.5 0 4 1.6 2.5 0 4"/></svg>
+            <svg class="card-art" viewBox="0 0 240 120" aria-hidden="true"><path class="so" d="M45 8V88"/><circle class="s" cx="45" cy="100" r="9"/><path class="so" d="M75 8V88"/><circle class="s" cx="75" cy="100" r="9"/><path class="lo" d="M105 8C96 24 96 34 105 48S114 72 105 88"/><circle class="l" cx="105" cy="100" r="9"/><path class="so" d="M135 8V88"/><circle class="s" cx="135" cy="100" r="9"/><path class="so" d="M165 8V88"/><circle class="s" cx="165" cy="100" r="9"/><path class="so" d="M195 8V88"/><circle class="s" cx="195" cy="100" r="9"/></svg>
             <span class="tool-name" data-i18n="instTuner">Instrument Tuner</span>
             <span class="tool-desc" data-i18n="instTunerDesc">Tune your guitar, bass, ukulele or violin, string by string</span>
           </a></li>
@@ -228,13 +243,19 @@
 
       <section aria-labelledby="soon-heading">
         <h2 id="soon-heading" class="hub-section-title" data-i18n="soon">Coming soon</h2>
-        <ul class="tool-grid">
+        <ul class="tool-grid soon-list">
           <li><div class="tool-card soon">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/><path d="M10 9l5 3-5 3z"/></svg>
             <span class="tool-name" data-i18n="player">Practice Player</span>
             <span class="tool-desc" data-i18n="playerDesc">Slow a song down without changing its pitch, and loop a part</span>
           </div></li>
         </ul>
+      </section>
+
+      <section class="hub-mission" aria-labelledby="mission-heading">
+        <h2 id="mission-heading" data-i18n="missionHeading">Music is made by people</h2>
+        <p data-i18n="missionWhy"></p>
+        <p data-i18n="missionFree"></p>
       </section>
 
       <section class="hub-about" aria-labelledby="about-heading">
@@ -297,6 +318,7 @@
       <h2 id="about-title" data-i18n="aboutTitle">About Open Music Tools</h2>
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
+    <p class="about-text about-lead" data-i18n="missionWhy"></p>
     <p class="about-text" data-i18n="aboutBody"></p>
     <p class="about-small" data-i18n="aboutPrivacy"></p>
     <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>

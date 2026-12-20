@@ -25,48 +25,6 @@ const main = document.querySelector('.hub-main');
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal');
 
-// --- CARDS: every name fits its card, every card the same size ---
-// Names share one size: the largest at which no word sticks out of its card.
-// Then every card gets the height of the tallest, if any needs more than a square.
-// The flagships (li.featured) are sized by the grid, so they aren't measured;
-// on phones, where they are a narrow pair, their two names shrink together
-// until both fit (--pair-name-size).
-function fitCards() {
-  const names = [...main.querySelectorAll('li:not(.featured) .tool-name')];
-  const pair = [...main.querySelectorAll('li.featured .tool-name')];
-  const cards = [...main.querySelectorAll('li:not(.featured) > .tool-card')];
-  main.style.removeProperty('--name-size');
-  main.style.setProperty('--card-h', '0px');
-  let size = parseFloat(getComputedStyle(names[0]).fontSize);
-  const fits = () => names.every((n) => n.scrollWidth <= n.clientWidth + 0.5);
-  while (size > 10 && !fits()) {
-    size -= 0.5;
-    main.style.setProperty('--name-size', `${size}px`);
-  }
-  main.style.removeProperty('--pair-name-size');
-  if (matchMedia('(max-width: 600px)').matches && pair.length) {
-    let pairSize = parseFloat(getComputedStyle(pair[0]).fontSize);
-    while (pairSize > 12 && !pair.every((n) => n.scrollWidth <= n.clientWidth + 0.5)) {
-      pairSize -= 0.5;
-      main.style.setProperty('--pair-name-size', `${pairSize}px`);
-    }
-  }
-  const needed = (c) => c.scrollHeight + c.offsetHeight - c.clientHeight;   // plus the borders
-  main.style.setProperty('--card-h', `${Math.ceil(Math.max(...cards.map(needed)))}px`);
-}
-let fitQueued = false;
-function queueFit() {
-  if (fitQueued) return;
-  fitQueued = true;
-  requestAnimationFrame(() => { fitQueued = false; fitCards(); });
-}
-new ResizeObserver(queueFit).observe(main);
-// A theme's font loads the first time it is used: measure again once it has.
-if (document.fonts) {
-  document.fonts.ready.then(queueFit);
-  document.fonts.addEventListener('loadingdone', queueFit);
-}
-
 // --- A TOOL IS FETCHED WHEN ITS CARD IS POINTED AT, TOUCHED OR REACHED WITH TAB ---
 // Only on a first visit: later everything is on the device already (sw.js). It
 // fetches the page, its styles and its scripts, never a sound, a model or a font.
@@ -106,7 +64,6 @@ function setTheme(theme) {
   look.theme = theme;
   themeSelect.value = theme;
   applyTheme(theme);
-  queueFit();
 }
 // --- LANGUAGE FLAG (top right): the flag of the language in use, a tap opens the other two ---
 // Flags keep their own colours (like Patreon's red): they are pictures, not theme parts.
@@ -147,7 +104,6 @@ function setLanguage(lang) {
   showFlag();
   i18n.apply();
   setupCustomSelects();   // labels and option texts changed
-  queueFit();
 }
 
 // Chosen in a tool open in another tab, or before coming Back to this page.
