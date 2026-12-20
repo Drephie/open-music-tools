@@ -67,6 +67,29 @@ if (document.fonts) {
   document.fonts.addEventListener('loadingdone', queueFit);
 }
 
+// --- A TOOL IS FETCHED WHEN ITS CARD IS POINTED AT, TOUCHED OR REACHED WITH TAB ---
+// Only on a first visit: later everything is on the device already (sw.js). It
+// fetches the page, its styles and its scripts, never a sound, a model or a font.
+const fetched = new Set();
+async function fetchTool(url) {
+  if (fetched.has(url) || navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
+  fetched.add(url);
+  const page = new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html');
+  for (const el of page.querySelectorAll('link[rel="stylesheet"], link[rel="modulepreload"], script[src]')) {
+    fetch(new URL(el.getAttribute('href') || el.getAttribute('src'), url)).catch(() => {});
+  }
+}
+const toolOf = (e) => e.target.closest('a.tool-card')?.href;
+const fetchNow = (e) => { const url = toolOf(e); if (url) fetchTool(url).catch(() => { fetched.delete(url); }); };
+let pointed = 0;
+main.addEventListener('pointerover', (e) => {
+  clearTimeout(pointed);
+  // A mouse that only crosses a card on its way fetches nothing.
+  if (e.pointerType === 'mouse') pointed = setTimeout(() => fetchNow(e), 80); else fetchNow(e);
+});
+main.addEventListener('pointerleave', () => clearTimeout(pointed));
+main.addEventListener('focusin', fetchNow);
+
 // --- SETTINGS AND ABOUT WINDOWS ---
 const modals = createModalManager({ modals: [settingsModal, aboutModal] });
 closeOnBackdrop(modals);

@@ -43,7 +43,7 @@ const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-form
 const APP_SHELL = {
   'index.html': '4286d45a65',
   'hub/hub.css': '8fdff2e4e8',
-  'hub/hub.js': '7d1ebe624b',
+  'hub/hub.js': 'd696a25ac6',
   'hub/strings.js': 'ccbb3a35ae',
   'hub/favicon.svg': '8d21447715',
   'shared/theory.js': 'd936cdb735',
