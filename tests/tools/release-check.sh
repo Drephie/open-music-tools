@@ -71,10 +71,12 @@ check "no tracker or ad code" "$(echo "$TEXT" | xargs grep -n -i -E "$TRACKERS" 
 # www.youtube-nocookie.com: the BPM & Key Finder's player, only after a pasted link (Drephie, 2026-11-24).
 # bugs.openmusictools.workers.dev: our bug inbox (inbox/worker.js), only when someone presses Send (Drephie, 2026-12-15).
 LOADS='bugs.openmusictools.workers.dev|cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|www.youtube-nocookie.com'
+# tonejs.github.io: the Tone.js credit (Harmony Trainer), and sw.js moving recordings saved before v146.
 # Our own address and schema.org are names in the search tags (canonical, hreflang, share picture), never loaded.
-LINKS='patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org|signalsmith-audio.co.uk|lame.sourceforge.io|onnxruntime.ai'
+LINKS='patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org|signalsmith-audio.co.uk|lame.sourceforge.io|onnxruntime.ai|tonejs.github.io'
 HOSTS=$(echo "$TEXT" | xargs grep -h -o -E 'https?://[a-zA-Z0-9.-]+' 2>/dev/null | sed -E 's#https?://##' | sort -u)
 check "only known outside addresses ($LOADS; links: $LINKS)" "$(echo "$HOSTS" | grep -v -x -E "$LOADS|$LINKS|localhost")"
+check "the piano comes from our own copy" "$(echo "$TEXT" | grep -v '^sw\.js$' | xargs grep -n 'tonejs\.github\.io/audio' 2>/dev/null)"
 check "nothing loaded over plain http" "$(echo "$TEXT" | xargs grep -n -E 'http://' 2>/dev/null | grep -v -E 'http://www\.w3\.org/|http://localhost')"
 check "every outside <script src> has an SRI hash" "$(echo "$TEXT" | grep '\.html$' | xargs grep -n -E '<script[^>]+src="https' | grep -v 'integrity=')"
 check "no font service (fonts come from shared/fonts/)" "$(echo "$TEXT" | xargs grep -n -E 'fonts\.(googleapis|gstatic)|use\.typekit|fonts\.bunny' 2>/dev/null)"
