@@ -220,6 +220,7 @@ function makeDraggable(tile, i) {
     if (drag || done() || e.button) return;
     const step = tile.offsetTop - cols[i].up.offsetTop;
     drag = { id: e.pointerId, i, tile, step, from: marks[i] || 0, y: e.clientY, moved: false, at: 0 };
+    tile.setPointerCapture(e.pointerId);   // from the start: a mouse let go beside the tile still ends the drag
   });
   tile.addEventListener('pointermove', (e) => {
     if (!drag || drag.id !== e.pointerId || drag.tile !== tile) return;
@@ -227,7 +228,6 @@ function makeDraggable(tile, i) {
     if (!drag.moved) {
       if (Math.abs(dy) < 6) return;
       drag.moved = true;
-      tile.setPointerCapture(e.pointerId);
       tile.classList.add('dragging');
     }
     // In places, from 1 (above) to -1 (under). Towards a place already crossed out the tile gives a little, no more.

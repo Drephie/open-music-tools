@@ -159,7 +159,7 @@ const APP_SHELL = {
   'intervle/favicon.svg': '27b8758b73',
   'falls-flat/index.html': '3f35916ea8',
   'falls-flat/falls-flat.css': 'e449231c7d',
-  'falls-flat/falls-flat.js': '40e85dbcf4',
+  'falls-flat/falls-flat.js': '133efa1bf6',
   'falls-flat/game.js': 'ddb83a2994',
   'falls-flat/strings.js': '190ee7dc71',
   'falls-flat/favicon.svg': '022e6a5a96',
