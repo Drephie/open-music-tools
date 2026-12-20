@@ -69,7 +69,7 @@
     }
     return sum / weight;
   }
-  const render = async (seconds, play) => (await Tone.Offline(async () => { play(await createRack()); }, seconds, 1, 22050)).getChannelData(0);
+  const render = async (seconds, play) => (await Tone.Offline(async () => { play(await createRack({ wholePiano: true })); }, seconds, 1, 22050)).getChannelData(0);
 
   async function checkSound() {
     const tune = { section: 'Piano: every note of the game sounds where it should, within 3 cents', checked: 0, failed: 0, examples: [] };

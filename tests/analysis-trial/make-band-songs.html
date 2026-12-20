@@ -65,7 +65,7 @@
     document.getElementById('go').onclick = async () => {
       await startAudio();
       log('Loading sounds…');
-      const rack = await createRack();
+      const rack = await createRack({ wholePiano: true });
       const band = createBand(rack);
       await sleep(4000); // the acoustic kit
       const recorder = new Tone.Recorder();

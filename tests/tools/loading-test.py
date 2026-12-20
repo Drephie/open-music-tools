@@ -367,7 +367,87 @@ def test_prefetch():
     site.wrong = {}
 
 
-PARTS = {'worker': test_worker, 'page': test_page, 'prefetch': test_prefetch}
+# --- The piano plays with its first recordings (createRack in shared/sound.js) ---
+FIRST = ['Ds2', 'C3', 'A3', 'Fs4', 'Ds5']
+REST = [f'{note}{octave}' for octave in (2, 3, 4, 5) for note in ('C', 'Ds', 'Fs', 'A') if f'{note}{octave}' not in FIRST] + ['C6']
+NOTES = [f'*/salamander/{name}.mp3' for name in REST]
+# Everything that goes to the speakers goes through a meter too: window.loudest is the highest level so far.
+METER = """(() => { const connect = AudioNode.prototype.connect, meters = new Map(); window.loudest = 0;
+  AudioNode.prototype.connect = function (to, ...rest) {
+    if (to instanceof AudioDestinationNode && this.context instanceof AudioContext) {
+      if (!meters.has(this.context)) { const m = this.context.createAnalyser(), data = new Float32Array(2048); m.fftSize = 2048; meters.set(this.context, m);
+        setInterval(() => { m.getFloatTimeDomainData(data); for (const v of data) if (Math.abs(v) > loudest) loudest = Math.abs(v); }, 20); }
+      connect.call(this, meters.get(this.context)); }
+    return connect.call(this, to, ...rest); }; })()"""
+# What to press in each tool to hear the piano.
+PLAY = {
+    'ear-trainer/': ['#mode-practice', '#game-btn'], 'intervle/': ['#play-btn'], 'jam-machine/': ['#play-btn'], 'music-theory/': ['#course-next', '#learn-go', '#hear-btn'],
+    'harmony-trainer/': ['#course-next', '.chip', '.hear-choice', '#setup-go', '#learn-go', '#hear-btn'],
+    'pitch-training/': ['#start-note', '#go-btn'], 'piano/': ['.middle-c'], 'vocal-tuner/?view=graph': ['#graph-canvas'],
+}
+PRESS = """(() => { const el = document.querySelector('%s'); if (!el || !el.offsetParent) return null; el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const r = el.getBoundingClientRect(); return [r.x + (el.tagName === 'CANVAS' ? 16 : r.width / 2), r.y + r.height * 0.6]; })()"""
+
+
+def press(page, what):
+    at = page.js(PRESS % what)
+    if at:
+        for kind in ('mousePressed', 'mouseReleased'):
+            page.send('Input.dispatchMouseEvent', {'type': kind, 'x': at[0], 'y': at[1], 'button': 'left', 'clickCount': 1})
+        time.sleep(0.4)
+
+
+def test_piano():
+    print('== The piano plays with its first recordings (shared/sound.js)')
+    site.root, site.wrong = version(905), NO_WORKER
+    rack = "import('/shared/sound.js').then(async ({{ createRack }}) => {{ await Tone.start(); const t = performance.now(); window.rack = await createRack({0}); return Math.round(performance.now() - t); }})"
+    for name, options in (('the first 5 recordings', ''), ('all 17', '{ wholePiano: true }')):
+        chrome = Chrome()
+        page = chrome.page()
+        page.open(LIVE + 'metronome/')
+        page.network(latency=60, kbps=9000)
+        took = page.js(rack.format(options))
+        there = page.js('[...Array(128).keys()].filter((m) => rack.instruments.piano._buffers.has(m)).length')
+        check(f'ready with {name} on 4G (9 Mbit/s, 60 ms)', took and there >= (17 if options else 5), f'{took} ms, {there} there')
+        check('then the whole piano', page.js('rack.pianoWhole') and page.js('[...Array(128).keys()].filter((m) => rack.instruments.piano._buffers.has(m)).join()') == ','.join(str(m) for m in range(36, 85, 3)))
+        chrome.close()
+    chrome = Chrome()
+    page = chrome.page()
+    page.before(METER)
+    page.block(NOTES)
+    page.open(LIVE + 'metronome/')
+    check('with the other 12 blocked it is ready, and says so', page.js(rack.format('')) and page.js('rack.pianoWhole') is False)
+    check('every note from C2 to C6 plays in tune, at the right speed for its recording', page.js("""(() => { const piano = rack.instruments.piano;
+      return Array.from({ length: 49 }, (_, i) => i + 36).every((m) => { piano.triggerAttack(440 * 2 ** ((m - 69) / 12)); const src = piano._activeSources.get(m).at(-1);
+        const from = [39, 48, 57, 66, 75].find((r) => piano._buffers.get(r).get() === src.buffer.get()); piano.releaseAll();
+        return from && Math.abs(src.playbackRate.value - 2 ** ((m - from) / 12)) < 1e-3; }); })()"""))
+    check('a new rack after one was thrown away while loading', page.js("(async () => { rack.dispose(); return 1; })()") and page.js(rack.format('')))
+    refused = page.js("import('/shared/sound.js').then(({ createRack }) => createRack({ wholePiano: true })).then(() => 'ready', () => 'refused')")
+    check('wholePiano says so when a recording is missing', refused == 'refused', refused)
+    for folder, buttons in PLAY.items():
+        page.open(LIVE + folder)
+        time.sleep(1)
+        for button in buttons:
+            press(page, button)
+        check(f'{folder} makes sound with the first 5 only', page.until('window.loudest > 0.005', 8), round(page.js('window.loudest || 0'), 3))
+    # These need a song or a camera: here only their page's own piano.
+    for folder in ('chord-finder/', 'learn-a-song/', 'chordigits/', 'choordination/'):
+        page.open(LIVE + folder)
+        page.js(rack.format(''))
+        page.js("rack.instruments.piano.triggerAttackRelease([262, 330, 392], 1) && 1")
+        check(f"{folder}: a chord on its page sounds with the first 5 only", page.until('window.loudest > 0.005', 5), round(page.js('window.loudest || 0'), 3))
+    page.open(LIVE + 'falls-flat/')
+    press(page, '#play-btn')
+    check('Falls Flat makes none: it waits for all 17', not page.until('window.loudest > 0.0001', 3))
+    page.block([])
+    page.open(LIVE + 'falls-flat/')
+    press(page, '#play-btn')
+    check('and plays when they are there', page.until('window.loudest > 0.005', 15), round(page.js('window.loudest || 0'), 3))
+    chrome.close()
+    site.wrong = {}
+
+
+PARTS = {'worker': test_worker, 'page': test_page, 'prefetch': test_prefetch, 'piano': test_piano}
 
 if __name__ == '__main__':
     try:

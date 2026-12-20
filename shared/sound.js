@@ -2,9 +2,15 @@
  *
  *   await startAudio()   Tone.start() plus a 20 ms scheduling look-ahead.
  *                        Call it from a user gesture (click, tap, key).
- *   const rack = await createRack({ onSamplesLoading })
- *     Builds the chain and waits for the piano samples. onSamplesLoading()
- *     is called just before that wait (to show a loading message).
+ *   const rack = await createRack({ onSamplesLoading, wholePiano })
+ *     Builds the chain and waits for the piano's first 5 recordings (PIANO_FIRST),
+ *     so it can be played at once. The other 12 arrive in the background; until
+ *     then a note is played by the nearest recording there is (up to 5 half steps
+ *     away, instead of 1). With wholePiano: true it waits for all 17, which
+ *     pianoFreq needs. onSamplesLoading() is called just before that wait (to
+ *     show a loading message).
+ *     rack.pianoWhole   a promise: true when all 17 are there, false when one
+ *                       didn't load (the nearest one goes on playing its notes)
  *     rack.instruments  { piano, epiano, esynth, pad, organ, harp, dreamy }:
  *                       Tone instruments; play with triggerAttack(freqs, time),
  *                       triggerRelease(freqs, time), releaseAll(time).
@@ -32,7 +38,9 @@
  *   pianoFreq(midi, cents = 0)  the frequency to ask the piano for so that it
  *                 sounds `cents` away from equal temperament: the recordings
  *                 themselves are up to 11 cents off (PIANO_DRIFT), which most
- *                 tools can ignore and a game about tuning can't. C2 to C6.
+ *                 tools can ignore and a game about tuning can't. C2 to C6, and
+ *                 only with createRack({ wholePiano: true }): each recording has
+ *                 its own error.
  *   INSTRUMENTS   the rack's ids in menu order
  *   LOOK_AHEAD    0.02 (seconds)
  *
@@ -44,6 +52,13 @@
  */
 
 export const INSTRUMENTS = ['piano', 'epiano', 'esynth', 'pad', 'organ', 'harp', 'dreamy'];
+
+// The piano's recordings, C2 to C6 every 3 half steps, by MIDI number (17 files, 1.2 MB),
+// and the ones it starts with: 9 half steps apart, about 0.35 MB.
+const PIANO_URL = 'https://tonejs.github.io/audio/salamander/';
+const PIANO_NOTES = Array.from({ length: 17 }, (_, i) => 36 + 3 * i);
+const PIANO_FIRST = [39, 48, 57, 66, 75];
+const pianoFile = (midi) => `${['C', 'Ds', 'Fs', 'A'][(midi % 12) / 3]}${Math.floor(midi / 12) - 1}.mp3`;
 
 // How far each piano recording is from equal temperament, in cents, C2 to C6 every
 // 3 half steps: the first three partials of 1.2 s of each, weighted by loudness
@@ -72,7 +87,7 @@ export async function startAudio() {
   Tone.getContext().lookAhead = LOOK_AHEAD;
 }
 
-export async function createRack({ onSamplesLoading } = {}) {
+export async function createRack({ onSamplesLoading, wholePiano = false } = {}) {
   let instruments = {};
   let masterVolume = null, limiter = null, compressor = null, reverb = null;
   let padFilter = null, synthFilter = null, organVibrato = null, dreamyFilter = null;
@@ -178,22 +193,8 @@ export async function createRack({ onSamplesLoading } = {}) {
     synthFilter = new Tone.Filter(1700, 'lowpass').connect(reverb);
     dreamyFilter = new Tone.Filter({ frequency: 1200, type: 'lowpass', Q: 0.7 }).connect(reverb);
 
-    // Salamander grand, sampled every 3 semitones across C2-C6 (17 files, ~2 MB).
-    const pianoUrls = {};
-    for (const oct of [2, 3, 4, 5]) {
-      pianoUrls['C' + oct] = 'C' + oct + '.mp3';
-      pianoUrls['D#' + oct] = 'Ds' + oct + '.mp3';
-      pianoUrls['F#' + oct] = 'Fs' + oct + '.mp3';
-      pianoUrls['A' + oct] = 'A' + oct + '.mp3';
-    }
-    pianoUrls['C6'] = 'C6.mp3';
-
     instruments = {
-      piano: new Tone.Sampler({
-        urls: pianoUrls,
-        baseUrl: 'https://tonejs.github.io/audio/salamander/',
-        release: 1.2
-      }).connect(reverb),
+      piano: new Tone.Sampler({ urls: {}, release: 1.2 }).connect(reverb),
       // Rhodes-style FM electric piano
       epiano: new Tone.PolySynth(Tone.FMSynth, {
         harmonicity: 3,
@@ -248,8 +249,18 @@ export async function createRack({ onSamplesLoading } = {}) {
     glideVoices.forEach((v) => { v.volume.value = DREAMY_DB; });
 
     if (onSamplesLoading) onSamplesLoading();
+    // A recording joins the piano once it is there: the piano never picks one that isn't.
+    const record = (midi) => new Promise((done, failed) => {
+      const recording = new Tone.ToneAudioBuffer(PIANO_URL + pianoFile(midi), () => {
+        if (instruments.piano === piano) piano.add(midi, recording); else recording.dispose();
+        done();
+      }, failed);
+    });
     // The reverb tail is made while the piano files download, not before them.
-    await Promise.all([reverb.ready, Tone.loaded()]);
+    await Promise.all([reverb.ready, ...PIANO_FIRST.map(record)]);
+    const rest = Promise.all(PIANO_NOTES.filter((midi) => !PIANO_FIRST.includes(midi)).map(record));
+    if (wholePiano) await rest;
+    rack.pianoWhole = rest.then(() => true, () => false);
   } catch (err) {
     rack.dispose();
     throw err;

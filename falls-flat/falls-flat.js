@@ -73,7 +73,7 @@ let tuned = false;   // after the answer: the notes as they should be, or as the
 const loadingEl = $('loading'), playBtn = $('play-btn'), notesEl = $('notes');
 function loadRack() {
   if (!rackLoading) {
-    rackLoading = createRack()
+    rackLoading = createRack({ wholePiano: true })   // pianoFreq corrects each recording's own tuning
       .then((r) => { rack = r; loadingEl.hidden = true; })
       .catch(() => { rackLoading = null; loadingEl.textContent = t('loadFailed'); loadingEl.hidden = false; });
   }
