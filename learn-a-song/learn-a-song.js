@@ -28,14 +28,14 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { LEARN_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'learn-a-song.settings.v1';
 const LONGEST = 900; // seconds of song; more than that isn't one song
 
-function setAudioSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* not supported */ } }
-setAudioSession('playback');
+pageSound({ isPlaying: () => playing || !!ear, stop: () => { if (playing) stopPlaying(); stopEar(); } });
 
 // --- SETTINGS (never the song, its chords, your shapes or what you learned) ---
 const speedOr = (x, other) => (Number.isInteger(x) && x >= 40 && x <= 100 ? x : other);
@@ -440,7 +440,6 @@ function listenUi(on) {
 }
 async function startEar() {
   const my = ++earStarting;
-  setAudioSession('play-and-record');
   listenUi(true);
   try {
     const got = await startChordEar({ onState: heard, onEnd: () => { stopEar(); say(t('errEnded')); } });
@@ -460,7 +459,6 @@ function stopEar() {
   const was = ear;
   ear = null;
   if (was) { was.stop(); keepScreenAwake(false); }
-  setAudioSession('playback');
   listenUi(false);
   $('listen-btn').style.removeProperty('--level');
   if (lit && (lit.heard || lit.missing.length)) showKeys(lit.chord, lit.shape, { other: lit.other });
@@ -669,7 +667,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') hiddenTimer = setTimeout(() => { if (ear) { stopEar(); say(''); } }, 1000);
   else if (playing || ear) keepScreenAwake(true);
 });
-window.addEventListener('pagehide', () => stopEar());
 
 // --- GIVING IT A SONG ---
 const fileInput = $('file-input'), projectInput = $('project-input');

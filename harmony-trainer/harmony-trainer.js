@@ -21,6 +21,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb, laneNames } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { dayKey, recordDay, streakNow, addToGoal, goalToday, readDays, GOALS } from '../shared/streak.js';
@@ -89,8 +90,7 @@ function loadRack() {
 }
 const unlockAudio = () => { if (Tone.context.state !== 'running') startAudio(); };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, true));
-function setAudioSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* not supported */ } }
-setAudioSession('playback');
+pageSound({ isPlaying: () => !!queueTimer || !!listener, stop: () => { stopRound(); silence(); stopMic(); } });
 function outLatency() {
   const c = Tone.context.rawContext;
   return Math.min(0.3, Math.max(0, (c && (c.outputLatency || c.baseLatency)) || 0));
@@ -180,15 +180,13 @@ function onFrame(frame) {
 function ensureMic() {
   if (listener) return Promise.resolve(listener);
   if (micStarting) return micStarting;
-  setAudioSession('play-and-record');
   micStarting = startPitch({ onFrame, minFreq: MIN_FREQ, maxFreq: MAX_FREQ, keep: KEEP, onEnd: () => { stopMic(); micErr = 'errEnded'; stopRound(); render(); } })
     .then((l) => { listener = l; offset = Infinity; loudness.reset(); micErr = null; micStarting = null; keepScreenAwake(true); return l; })
-    .catch((err) => { micStarting = null; micErr = ERROR_KEYS[err.reason] || 'errFailed'; setAudioSession('playback'); return null; });
+    .catch((err) => { micStarting = null; micErr = ERROR_KEYS[err.reason] || 'errFailed'; return null; });
   return micStarting;
 }
 function stopMic() {
   if (listener) { listener.stop(); listener = null; }
-  setAudioSession('playback');
   keepScreenAwake(false);
 }
 let hiddenTimer = 0;
@@ -196,7 +194,6 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden') hiddenTimer = setTimeout(() => { stopRound(); silence(); stopMic(); render(); }, 1000);
 });
-window.addEventListener('pagehide', () => { stopRound(); stopMic(); });
 let wakeLock = null, wakeWanted = false;
 async function keepScreenAwake(on) {
   wakeWanted = on;

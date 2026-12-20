@@ -14,11 +14,12 @@ import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { mountCameraLook } from '../shared/camera-look.js';
 import { CHORDIGITS_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => isRecording || !!sounding, stop: () => { letGo(); if (rack) rack.silence(); } });
 
 // --- SETTINGS (only these are remembered; the rest starts fresh) ---
 const SETTINGS_KEY = 'chordigits.settings.v2';

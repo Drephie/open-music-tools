@@ -16,6 +16,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { STYLES, STYLE_IDS, METERS, METER_IDS, MAX_BEATS, chordBeats, styleMeter, MAX_BARS, MAX_SECTIONS, SECTION_TYPES, chordLabel, chordNotes, keyName, randomKey, newProgression, nextChord, suggestions, changeMode, moveChord, sameChord, toFile, fromFile, nextSectionType, sectionNumbers, duplicateSection, moveSection } from './jam.js';
 import { createBand } from './band.js';
 import { JAM_STRINGS } from './strings.js';
@@ -26,7 +27,7 @@ const PARTS = ['chords', 'drums', 'bass'];
 const PART_KEYS = { chords: 'partChords', drums: 'partDrums', bass: 'partBass' };
 const INST_KEYS = { piano: 'instPiano', epiano: 'instEpiano', esynth: 'instEsynth', pad: 'instPad', organ: 'instOrgan', harp: 'instHarp', dreamy: 'instDreamy' };
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => wantPlay, stop: () => { if (wantPlay) stop(); if (rack) rack.silence(); } });
 
 // --- SETTINGS (never the chords: those are people's work, kept only in a saved file) ---
 function readSettings() {

@@ -12,6 +12,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import {
   EXERCISES, ANSWERS, LESSONS, PLAYS, DEGREE_RANGES, LESSON_GOAL, LIVES,
   starsFor, lessonOpen, gameStage, makeQuestion, compareEvents, eventsLength,
@@ -28,7 +29,7 @@ const ASK_KEYS = { intervals: 'askIntervals', chords: 'askChords', degrees: 'ask
 const PLAY_KEYS = { up: 'playUp', down: 'playDown', together: 'playTogether', mixed: 'playMixed', octave: 'rangeOctave', wide: 'rangeWide' };
 
 // On iPhone, play even when the silent switch is on (Safari 16.4+; ignored elsewhere).
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => isPlaying(), stop: () => { if (isPlaying()) stopSound(); } });
 
 // --- SETTINGS (in this browser only: progress, best scores, choices; never people's work) ---
 function readSettings() {

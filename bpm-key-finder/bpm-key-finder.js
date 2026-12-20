@@ -16,13 +16,14 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { FINDER_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'bpm-key-finder.settings.v1';
 const LISTEN_SECONDS = 30, WHOLE_SONG_MAX = 600, EARLY_STOP = 15, TAPS_NEEDED = 4;
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => playing || !!listener, stop: () => { if (playing) stopPlaying(); } });
 
 // --- SETTINGS (never the song or its results) ---
 function readSettings() {

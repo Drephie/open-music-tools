@@ -15,6 +15,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { TUNINGS, tuningById, stringsOf, stringName, rangeOf, matchString, createTunedMarks } from './tunings.js';
 import { createStringsView } from './strings-view.js';
 import { TUNER_STRINGS } from './strings.js';
@@ -62,6 +63,7 @@ let match = null;           // { index, cents } of the shown pitch, or null
 let marks = createTunedMarks(strings.length, { tolerance: tolerance() });
 
 // --- LISTENING ---
+pageSound({ type: 'auto', isPlaying: () => wanted, stop: () => { if (wanted) stopListening(); } });
 let listener = null, wanted = false, errorKey = null;
 // Calm, and the reading stays a second after the string fades.
 const smoother = createPitchSmoother({ speed: 'calm', holdMs: 1000 });
@@ -143,7 +145,6 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden' && wanted) hiddenTimer = setTimeout(stopListening, 1000);
 });
-window.addEventListener('pagehide', () => { if (wanted) stopListening(); });
 
 // Keep the phone screen on while listening (where the browser allows it).
 let wakeLock = null;

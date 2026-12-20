@@ -41,6 +41,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound, keepContext } from '../shared/audio-session.js';
 import { CHORD_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -48,7 +49,7 @@ const SETTINGS_KEY = 'chord-finder.settings.v1';
 const LISTEN_SECONDS = 30, WHOLE_SONG_MAX = 600, EARLY_STOP = 15;
 const TYPE_KEYS = { maj: 'tMaj', min: 'tMin' }; // the other types read the same in every language: their suffix
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => playing || !!comparing || !!listener, stop: () => { if (playing) stopPlaying(); stopCompare(); } });
 
 // --- SETTINGS (never the song, its chords or your fixes) ---
 function readSettings() {
@@ -283,7 +284,7 @@ const snake = createSnake($('game-canvas'), {
 });
 function playGame() {
   if (!hush && settings.gameSound) {
-    try { gameAudio = gameAudio || new AudioContext(); gameAudio.resume(); } catch { gameAudio = null; }
+    try { gameAudio = gameAudio || keepContext(new AudioContext()); gameAudio.resume(); } catch { gameAudio = null; }
   }
   tour = Math.floor(Math.random() * 12); gameChords.clear();
   snake.start();
@@ -298,7 +299,7 @@ function closeGame() {
 function showGameSound() { $('game-sound').setAttribute('aria-pressed', String(settings.gameSound)); }
 $('game-sound').addEventListener('click', () => {
   settings.gameSound = !settings.gameSound; save(); showGameSound();
-  if (settings.gameSound && snake.running) { try { gameAudio = gameAudio || new AudioContext(); gameAudio.resume(); } catch { gameAudio = null; } }
+  if (settings.gameSound && snake.running) { try { gameAudio = gameAudio || keepContext(new AudioContext()); gameAudio.resume(); } catch { gameAudio = null; } }
   $('game-sound').blur();
 });
 $('game-play').addEventListener('click', playGame);

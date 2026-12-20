@@ -21,6 +21,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { openRate, partName, gainOf, loudest, scaleFor, shape } from './rules.js';
 import { makeFile } from './files.js';
 import { SPLITTER_STRINGS } from './strings.js';
@@ -29,7 +30,7 @@ const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'vocal-splitter.settings.v1';
 const PARTS = ['voice', 'music'];
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => playing, stop: () => stopPlaying() });
 
 // --- SETTINGS (never the song, its parts or the volumes) ---
 const settings = {

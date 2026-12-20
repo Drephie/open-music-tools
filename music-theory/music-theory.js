@@ -18,6 +18,7 @@ import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
 import { staffSvg } from '../shared/ui/staff.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { THEORY_STRINGS } from './strings.js';
 import * as C from './course.js';
 
@@ -26,7 +27,7 @@ const SETTINGS_KEY = 'music-theory.settings.v1';
 const SECTION_LETTER = (si) => String.fromCharCode(65 + si);
 
 // On iPhone, play even when the silent switch is on (Safari 16.4+; ignored elsewhere).
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => isPlaying(), stop: () => { if (isPlaying()) stopSound(); } });
 
 // --- SETTINGS (in this browser only: progress and choices; never people's work) ---
 function readSettings() {

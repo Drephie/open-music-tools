@@ -12,6 +12,7 @@ import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { prettyChord as pretty, prettyChordHtml as prettyHtml } from '../shared/ui/accidentals.js';
 import { PIANO_STRINGS } from './strings.js';
 
@@ -31,7 +32,7 @@ const KEYMAP = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, 
 const SETTINGS_KEY = 'piano.settings.v1';
 
 // On iPhone, play even when the silent switch is on (Safari 16.4+; ignored elsewhere).
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => sounding.size > 0, stop: () => { releaseEverything(); stopAll(); if (rack) rack.silence(); } });
 
 // --- SETTINGS (remembered in this browser only) ---
 function readSettings() {

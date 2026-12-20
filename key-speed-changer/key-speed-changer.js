@@ -19,6 +19,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound, keepContext } from '../shared/audio-session.js';
 import {
   KEY_MIN, KEY_MAX, SPEED_MIN, SPEED_MAX, SPEED_STEP, MAX_SECONDS, clampKey, clampSpeed, outputSeconds,
   fileKind, readWavInfo, readMp3Info, mp3Bitrate, wavBits, outputName, peaks,
@@ -28,7 +29,7 @@ import { CHANGER_STRINGS } from './strings.js';
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'key-speed-changer.settings.v1';
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => playing, stop: () => { if (playing) stopPlaying(); } });
 
 // --- SETTINGS (never the song, its key or speed, or the file made) ---
 const settings = {};
@@ -197,6 +198,7 @@ async function play() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     let ctx;
     try { ctx = new Ctx({ sampleRate: song.sampleRate, latencyHint: 'playback' }); } catch { ctx = new Ctx(); }
+    keepContext(ctx);
     preview = { ctx, node: null, ready: null, forSong: song };
   }
   const p = preview;

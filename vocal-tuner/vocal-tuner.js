@@ -18,6 +18,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound, soundType } from '../shared/audio-session.js';
 import { waveShape } from '../shared/wave.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { createHearing, showHearing } from '../shared/ui/hearing.js';
@@ -114,14 +115,10 @@ function onFrame(frame) {
   lineShown = lineSmoother.push(frame);
 }
 
-// The Graph's piano also plays with the iPhone's silent switch on, and while listening
-// the session also records. The Tuner makes no sound and leaves the session alone.
-function setAudioSession(type) {
-  try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* not supported */ }
-}
-function syncAudioSession() {
-  setAudioSession(curView === 'graph' ? (wanted ? 'play-and-record' : 'playback') : 'auto');
-}
+// The Graph's piano also plays with the iPhone's silent switch on. The Tuner makes
+// no sound and leaves the session alone. While listening, shared/pitch.js sees to it.
+const syncAudioSession = () => soundType(curView === 'graph' ? 'playback' : 'auto');
+pageSound({ type: 'auto', isPlaying: () => wanted, stop: () => { if (wanted) stopListening(); if (rack) rack.silence(); } });
 
 // Each start has a number: a microphone that arrives for an older start (Start,
 // Stop, Start again while the browser is asking) is stopped, never left running.
@@ -134,7 +131,6 @@ async function startListening() {
   paused = false;
   showButtons();
   render(true);
-  syncAudioSession();
   let l;
   try {
     // No await before this: the sound system must start inside the tap.
@@ -146,7 +142,6 @@ async function startListening() {
     if (id !== startId) return;
     wanted = false;
     errorKey = ERROR_KEYS[err.reason] || 'errFailed';
-    syncAudioSession();
     showButtons();
     render(true);
     return;
@@ -168,7 +163,6 @@ async function startListening() {
 function stopListening() {
   wanted = false;
   if (listener) { listener.stop(); listener = null; }
-  syncAudioSession();
   trace.break(nowS());
   if (!paused) frozenAt = viewEnd = nowS();
   paused = false;
@@ -218,7 +212,6 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden' && wanted) hiddenTimer = setTimeout(stopListening, 1000);
 });
-window.addEventListener('pagehide', () => { if (wanted) stopListening(); });
 
 // Keep the phone screen on while listening (where the browser allows it).
 let wakeLock = null;

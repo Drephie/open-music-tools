@@ -22,6 +22,8 @@
  */
 const FADE = 0.015, LEAD = 0.2;
 
+import { keepContext } from '../shared/audio-session.js';
+
 export function createPracticePlayer() {
   let ctx = null, out = null, buffer = null, semitones = 0, run = 0, volume = 1;
   let stretch = null, plain = null, clicks = null; // { node, gain }; { source, gain }; the clicks' gain
@@ -30,7 +32,7 @@ export function createPracticePlayer() {
   function context() {
     if (ctx) return ctx;
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    ctx = new Ctx({ latencyHint: 'playback' });
+    ctx = keepContext(new Ctx({ latencyHint: 'playback' }));
     out = ctx.createGain();
     out.gain.value = volume ** 2;
     // A slowed song can peak above the song itself.

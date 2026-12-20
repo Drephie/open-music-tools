@@ -18,6 +18,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { EXERCISES, LEVELS, exerciseById, digits, VOICES, SPEEDS, FAR_CHOICES, clampStart, startRange, roundStarts, roundPlan, keyNames, startName } from './exercises.js';
@@ -98,11 +99,7 @@ function loadRack() {
 const unlockAudio = () => { if (Tone.context.state !== 'running') startAudio(); };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, true));
 
-function setAudioSession(type) {
-  try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* not supported */ }
-}
-// The piano also plays with the iPhone's silent switch on; while listening, the session also records.
-setAudioSession('playback');
+pageSound({ isPlaying: () => wanted, stop: () => { if (wanted) stopRun(); else silence(); } });
 
 // How late the speakers are: sounds are started this much early, so they are
 // heard when the screen shows them.
@@ -247,7 +244,6 @@ async function startRun() {
   micErr = null;
   lastRun = null;
   startAudio();                 // inside the tap: the sound system may start
-  setAudioSession('play-and-record');
   showButtons();
   render(true);
   let l;
@@ -262,7 +258,6 @@ async function startRun() {
     // The exercise plays anyway, to sing along; why there is no microphone shows at the end.
     noMic = true;
     micErr = ERROR_KEYS[err.reason] || 'errFailed';
-    setAudioSession('playback');
   }
   if (!noMic) {
     if (!wanted || id !== startId) { l.stop(); return; }   // Stop (or Stop and Start) was tapped while the browser was asking
@@ -302,7 +297,6 @@ function stopRun(finished = false) {
   silence();
   if (listener) { listener.stop(); listener = null; }
   trace.break(nowS());
-  setAudioSession('playback');
   keepScreenAwake(false);
   if (pianoMsg === 'loading') pianoMsg = null;
   if (noMic) errorKey = micErr;   // now say why there was no microphone, and how to allow it
@@ -327,7 +321,6 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden' && wanted) hiddenTimer = setTimeout(() => stopRun(), 1000);
 });
-window.addEventListener('pagehide', () => { if (wanted) stopRun(); });
 
 // Keep the phone screen on while running (where the browser allows it).
 let wakeLock = null;

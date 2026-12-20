@@ -12,6 +12,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
 import { daysInARow, bestDaysInARow } from '../shared/daily.js';
 import { icon, copyText, fillPastGames } from '../shared/ui/daily.js';
@@ -21,7 +22,7 @@ import { FALLS_FLAT_STRINGS } from './strings.js';
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'falls-flat.settings.v1';
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => isPlaying(), stop: () => { if (isPlaying()) stopSound(); } });
 
 // --- SETTINGS: note names, last mode and each day's tries (game results, not people's work) ---
 function readSettings() {

@@ -10,6 +10,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { pageSound } from '../shared/audio-session.js';
 import { METRONOME_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,7 +20,7 @@ const LEVEL_KEYS = { strong: 'levelStrong', normal: 'levelNormal', silent: 'leve
 const SETTINGS_KEY = 'metronome.settings.v1';
 
 // On iPhone, play even when the silent switch is on (Safari 16.4+; ignored elsewhere).
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+pageSound({ isPlaying: () => playing, stop: () => { if (playing) stop(); } });
 
 // --- SETTINGS (everything is remembered in this browser only) ---
 function readSettings() {

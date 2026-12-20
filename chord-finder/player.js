@@ -20,6 +20,8 @@
  *     await player.setSemitones(n)   the key, up or down; also while it plays
  *     player.clear()          lets the song go
  */
+import { keepContext } from '../shared/audio-session.js';
+
 const LEAD = 0.08, FADE = 0.015;
 
 export function createSongPlayer() {
@@ -31,7 +33,7 @@ export function createSongPlayer() {
   function context() {
     if (!ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      ctx = new Ctx({ latencyHint: 'playback' });
+      ctx = keepContext(new Ctx({ latencyHint: 'playback' }));
       out = ctx.createGain();
       out.connect(ctx.destination);
       // A part by itself, or a song in another key, can peak well above the song
