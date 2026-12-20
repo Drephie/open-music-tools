@@ -17,7 +17,7 @@
  *     still opens offline. A file that isn't in the set comes from the network.
  * On this computer (localhost, or its Wi-Fi address for a phone) our files come
  * from the network first instead, so a change shows at once, and fingerprints
- * aren't checked. http://live.localhost:8000 behaves like the real site.
+ * aren't checked. The address live.localhost behaves like the real site.
  *
  * CDN files (Tone.js, MediaPipe WASM + .task models, the Salamander piano) are
  * pinned versions, so they are saved the first time they are used, in their own
