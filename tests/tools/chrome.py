@@ -91,7 +91,7 @@ class Chrome:
 
 class Page:
     def __init__(self, chrome, size, phone):
-        self.chrome, self.requests, self.errors = chrome, [], []
+        self.chrome, self.requests, self.errors, self.remembered = chrome, [], [], set()
         self.target = chrome.send('Target.createTarget', {'url': 'about:blank'})['targetId']
         self.session = chrome.send('Target.attachToTarget', {'targetId': self.target, 'flatten': True})['sessionId']
         chrome.listeners.append(self._heard)
@@ -106,9 +106,11 @@ class Page:
         if message['method'] == 'Runtime.exceptionThrown':
             details = params['exceptionDetails']
             self.errors.append(details.get('exception', {}).get('description', details.get('text'))[:300])
+        elif message['method'] == 'Network.requestServedFromCache':
+            self.remembered.add(params['requestId'])
         elif message['method'] == 'Network.responseReceived':
             answer = params['response']
-            source = 'worker' if answer.get('fromServiceWorker') else 'cache' if answer.get('fromDiskCache') else 'network'
+            source = 'worker' if answer.get('fromServiceWorker') else 'cache' if answer.get('fromDiskCache') or params['requestId'] in self.remembered else 'network'
             self.requests.append((answer['url'], source))
 
     def send(self, method, params=None, seconds=60):

@@ -1,4 +1,5 @@
-/* shared/ui/look-early.js: the saved theme before the first paint.
+/* shared/ui/look-early.js: the saved theme and language before the first paint,
+ * and the page shown only when it is ready.
  *
  * A plain (not module) script, loaded as the first thing inside <body>:
  *   <body data-theme="liquid">
@@ -14,6 +15,20 @@
  * colour at once, instead of when the module runs.
  * Keep THEMES and SEASONAL in step with page.js (tests/tools/run-theory-test.js
  * checks it).
+ *
+ * Then it keeps the page covered (its own background, nothing on it) until
+ *   - the page's module has run (DOMContentLoaded waits for it), so the texts are
+ *     in the right language and the buttons work, and
+ *   - the theme's fonts are there (at most FONT_MS after the module), as well as
+ *     anything a module adds to window.pageWaitsFor (a list of promises).
+ * After WAIT_MS without a page, moving bars show that it is coming. After LIMIT_MS
+ * the page is shown as it is, with "Still loading…" at the bottom until its module
+ * has run: nothing can keep a page covered for longer.
+ * When the page's code or styles didn't load (or stopped with an error while
+ * starting), or it hasn't run after GIVE_UP_MS, a card says so and offers Reload.
+ * These few texts are here and not in strings.js, because they must show when
+ * no module does.
+ * tests/tools/loading-test.py checks all of this.
  */
 (function () {
   var THEMES = ['liquid', 'rouge', 'bw', 'retro', 'snap', 'pink', 'y2k'];
@@ -37,4 +52,105 @@
     var page = getComputedStyle(body).getPropertyValue('--bg-page').trim();
     if (bar && page) bar.setAttribute('content', page);
   } catch (e) { /* keep the colour in the page */ }
+
+  // ---- The language, by the same rules as page.js's loadLook
+  var WORDS = {
+    en: { opening: 'Opening…', still: 'Still loading…', failed: 'This page didn’t load properly', hint: 'Check your connection, then reload it.', reload: 'Reload', close: 'Close' },
+    es: { opening: 'Abriendo…', still: 'Todavía cargando…', failed: 'Esta página no se ha cargado bien', hint: 'Comprueba tu conexión y vuelve a cargarla.', reload: 'Recargar', close: 'Cerrar' },
+    it: { opening: 'Apertura…', still: 'Ancora un momento…', failed: 'Questa pagina non si è caricata bene', hint: 'Controlla la connessione e ricaricala.', reload: 'Ricarica', close: 'Chiudi' },
+  };
+  var root = document.documentElement, wanted = [];
+  try { wanted.push(new URLSearchParams(location.search).get('lang')); } catch (e) { /* the saved one */ }
+  try { wanted.push((JSON.parse(localStorage.getItem('open-music-tools.look.v1')) || {}).lang); } catch (e) { /* the browser's */ }
+  wanted = wanted.concat([].slice.call(navigator.languages || [navigator.language]).map(function (l) { return String(l).slice(0, 2).toLowerCase(); }));
+  var lang = wanted.filter(function (l) { return WORDS.hasOwnProperty(l); })[0] || 'en', words = WORDS[lang];
+  root.lang = lang;
+
+  // ---- The page opens when it is ready
+  var WAIT_MS = 400, FONT_MS = 1000, LIMIT_MS = 4000, GIVE_UP_MS = 20000;
+  var style = document.createElement('style');
+  style.textContent = 'html.opening body > :not(#page-opening) { opacity: 0 !important; pointer-events: none !important; }'
+    + '#page-opening { position: fixed; z-index: 1000; color: var(--color-text); font: 600 16px/1.4 var(--font-main); text-align: center; }'
+    + '#page-opening.bars { inset: 0; display: flex; align-items: center; justify-content: center; gap: 7px; }'
+    + '#page-opening i { width: 7px; height: 44px; border-radius: min(var(--radius-control), 4px); background: var(--color-left); transform: scaleY(0.25); animation: page-opening 1s ease-in-out infinite alternate; }'
+    + '#page-opening i:nth-child(2) { animation-delay: -0.7s; background: var(--color-right); } #page-opening i:nth-child(3) { animation-delay: -0.3s; } #page-opening i:nth-child(4) { animation-delay: -1.2s; background: var(--color-right); } #page-opening i:nth-child(5) { animation-delay: -0.5s; }'
+    + '@keyframes page-opening { to { transform: scaleY(1); } }'
+    + '@media (prefers-reduced-motion: reduce) { #page-opening i { animation: none; transform: scaleY(0.6); } }'
+    + '#page-opening span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }'
+    + '#page-opening.still, #page-opening.failed { box-sizing: border-box; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); border: 1px solid var(--border-panel); background: var(--bg-select); color: var(--color-select-text); box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.6); }'
+    + '#page-opening.still { bottom: calc(24px + env(safe-area-inset-bottom)); padding: 10px 18px; border-radius: var(--radius-control); pointer-events: none; }'
+    + '#page-opening.failed { top: calc(24px + env(safe-area-inset-top)); width: 360px; padding: 24px; border-radius: var(--radius-panel); }'
+    + '#page-opening strong { display: block; padding: 0 28px; font: var(--title-weight) 19px/1.25 var(--font-display); }'
+    + '#page-opening p { margin: 8px 0 18px; font-weight: 400; }'
+    + '#page-opening button { min-width: 44px; min-height: 44px; border: 0; font: inherit; color: inherit; background: none; cursor: pointer; }'
+    + '#page-opening .again { min-height: 48px; padding: 10px 28px; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-primary-text); }'
+    + '#page-opening .close { position: absolute; top: 4px; right: 4px; font-size: 26px; line-height: 1; }'
+    + '#page-opening button:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }';
+  document.head.appendChild(style);
+  root.classList.add('opening');
+  window.pageWaitsFor = [];
+
+  var sign = null, ran = false, failed = false, shown = false;
+  function say(kind, html, role) {   // the bars, "Still loading…" or the card: one at a time
+    if (sign) sign.remove();
+    sign = null;
+    if (!kind) return;
+    sign = document.createElement('div');
+    sign.id = 'page-opening';
+    sign.className = kind;
+    sign.setAttribute('role', role);
+    sign.innerHTML = html;
+    body.appendChild(sign);
+  }
+  function show() {
+    if (shown) return;
+    shown = true;
+    root.classList.remove('opening');
+    if (!failed) say(ran ? '' : 'still', words.still, 'status');
+  }
+  function fail() {
+    if (failed) return;
+    failed = true;
+    show();
+    say('failed', '<strong>' + words.failed + '</strong><p>' + words.hint + '</p><button type="button" class="again">' + words.reload + '</button><button type="button" class="close" aria-label="' + words.close + '">×</button>', 'alert');
+    sign.querySelector('.again').addEventListener('click', function () { location.reload(); });
+    sign.querySelector('.close').addEventListener('click', function () { say(''); });
+  }
+  var wait = function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
+
+  var fonts = Promise.resolve();
+  try {
+    var css = getComputedStyle(body);
+    fonts = Promise.all(['--font-main', '--font-display', '--font-num'].map(function (name) {
+      return document.fonts.load('16px ' + css.getPropertyValue(name).split(',')[0]);
+    })).catch(function () { /* shown in the system's font */ });
+  } catch (e) { /* no font list: shown as soon as the module has run */ }
+
+  // What goes wrong while the page starts. A module that stops reports it here too.
+  var broken = false;
+  function wrong(e) {
+    var el = e.target;
+    if (el && el.tagName) { if (el.tagName === 'SCRIPT' || el.rel === 'stylesheet') broken = true; }
+    else if (e.error && String(e.filename).indexOf(location.origin) === 0) broken = true;
+  }
+  window.addEventListener('error', wrong, true);
+
+  setTimeout(function () { if (!shown) say('bars', '<i></i><i></i><i></i><i></i><i></i><span>' + words.opening + '</span>', 'status'); }, WAIT_MS);
+  setTimeout(show, LIMIT_MS);
+  setTimeout(function () { if (!ran) fail(); }, GIVE_UP_MS);
+  document.addEventListener('DOMContentLoaded', function () {
+    ran = true;
+    window.removeEventListener('error', wrong, true);
+    // Files in <head> may have failed before this script ran.
+    [].forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+      try { if (!link.sheet.cssRules.length) broken = true; } catch (e) { broken = true; }
+    });
+    if (document.querySelector('script[src*="/Tone.js"]') && !window.Tone) broken = true;
+    if (broken) { fail(); return; }
+    if (shown) { say(''); return; }
+    Promise.race([Promise.all([fonts].concat(window.pageWaitsFor)), wait(FONT_MS)]).then(function () {
+      // Two frames later the page has measured itself in its own font (the home page's cards).
+      Promise.race([new Promise(function (done) { requestAnimationFrame(function () { requestAnimationFrame(done); }); }), wait(100)]).then(show);
+    });
+  });
 })();

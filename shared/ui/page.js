@@ -97,7 +97,8 @@ if (typeof document !== 'undefined' && THEMES.some(([v]) => SEASONAL_THEMES.some
   // Christmas hangs its string of lights along the top of every page (Drephie,
   // 2026-12-15). A page with its own #xmas-lights (Choordination) hangs it itself.
   if (document.querySelector('.tool-header, .hub-top') && !document.getElementById('xmas-lights')) {
-    import('./xmas-lights.js').then((m) => m.mountPageLights()).catch(() => { /* only decoration */ });
+    const lights = import('./xmas-lights.js').then((m) => m.mountPageLights()).catch(() => { /* only decoration */ });
+    window.pageWaitsFor?.push(lights);   // the page opens with them (look-early.js)
   }
 }
 export const LANGUAGE_NAMES = { en: 'English', es: 'Español', it: 'Italiano' };

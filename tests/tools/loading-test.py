@@ -40,7 +40,7 @@ def check(name, ok, got=''):
 # --- A site that can change version, and spoil a file ---
 class Site(http.server.ThreadingHTTPServer):
     daemon_threads = True
-    root, wrong, posts = None, {}, 0
+    root, wrong, slow, posts = None, {}, {}, 0   # slow: { path: seconds before it answers }
 
     def handle_error(self, request, address):
         pass   # the browser hung up: a page was closed or the network cut
@@ -53,6 +53,7 @@ class Answer(http.server.BaseHTTPRequestHandler):
         path = self.path.split('?')[0].lstrip('/')
         if not path or path.endswith('/'):
             path += 'index.html'
+        time.sleep(self.server.slow.get(path, 0))
         file = self.server.root / path
         body = self.server.wrong.get(path) or (file.read_bytes() if file.is_file() else None)
         status = 200 if body is not None else 404
@@ -242,7 +243,131 @@ def test_worker():
     chrome.close()
 
 
-PARTS = {'worker': test_worker}
+# --- The page opens when it is ready (look-early.js) ---
+PAGES = sorted(str(p.parent.relative_to(ROOT)) + '/' for p in ROOT.glob('*/index.html') if p.parent.name not in ('pitch-detector', 'tests', 'docs'))
+PAGES = ['', *PAGES, 'vocal-tuner/?view=graph']
+# Notes what a person sees in the moment the page is uncovered.
+WATCH = """new MutationObserver((_, watch) => { const root = document.documentElement;
+    if (window.covered && !root.classList.contains('opening')) { watch.disconnect(); window.opened = { at: Math.round(performance.now()), text: seenText(), fonts: fontsThere() }; }
+    if (root.classList.contains('opening')) window.covered = true;
+  }).observe(document, { attributes: true, attributeFilter: ['class'], subtree: true });
+function seenText() { return [...document.querySelectorAll('[data-i18n]')].filter((el) => !el.closest('#bug-report')).map((el) => el.textContent).join('|').slice(0, 4000); }
+function fontsThere() { const css = getComputedStyle(document.body); return ['--font-main', '--font-display', '--font-num'].every((f) => document.fonts.check('16px ' + css.getPropertyValue(f).split(',')[0])); }"""
+SIGN = "(document.getElementById('page-opening') || {}).className || ''"
+
+
+NO_WORKER = {'sw.js': b'throw new Error("no worker in this test");'}
+
+
+def look(page, theme, lang):
+    page.js(f"localStorage.setItem('open-music-tools.look.v1', JSON.stringify({{ theme: '{theme}', lang: '{lang}' }}))")
+
+
+def test_page():
+    print('== A page opens when it is ready (look-early.js)')
+    site.root = version(903)
+    chrome = Chrome()
+    page = chrome.page(PHONE, phone=True)
+    page.before(WATCH)
+    page.open(LIVE + 'robots.txt')
+    titles = {}
+    for (size, phone), theme, lang in (((PHONE, True), 'liquid', 'it'), ((PHONE, True), 'retro', 'en'), ((COMPUTER, False), 'liquid', 'en'), ((COMPUTER, False), 'retro', 'it')):
+        page.resize(size, phone)
+        look(page, theme, lang)
+        bad, times = [], []
+        for folder in PAGES:
+            page.open(LIVE + folder)
+            if not page.until('window.opened', 8):
+                bad.append(f'{folder}: never opened')
+                continue
+            opened = page.js('window.opened')
+            times.append(opened['at'])
+            titles[folder, lang] = page.js("document.querySelector('[data-i18n]').closest('body').innerText.slice(0, 300)")
+            if opened['text'] != page.js('seenText()') or page.js('document.documentElement.lang') != lang:
+                bad.append(f'{folder}: the texts changed')
+            if not opened['fonts'] or page.js("document.body.dataset.theme") != theme:
+                bad.append(f'{folder}: the look changed')
+            if page.js(SIGN) or page.errors:
+                bad.append(f'{folder}: {page.js(SIGN)} {page.errors[:1]}')
+        check(f"{'phone' if phone else 'computer'}, {theme}, {lang}: {len(PAGES)} pages open once, in their own font and language", not bad, '; '.join(bad) or f'in {sorted(times)[len(times) // 2]} ms (middle one), {max(times)} ms at most')
+    same = [f for f in PAGES if titles.get((f, 'en')) == titles.get((f, 'it'))]
+    check('every page is really in Italian when Italian is chosen', not same, same or '')
+    page.js("localStorage.clear()")
+    page.open(LIVE + 'metronome/?lang=es')
+    check('an address with ?lang=es opens in Spanish', page.until('window.opened', 8) and page.js("document.documentElement.lang") == 'es' and page.js("window.opened.text === seenText()"))
+    chrome.close()
+
+    # Things that fail. No service worker here: every file comes from the network.
+    site.wrong = NO_WORKER
+
+    def visit(what, folder, seconds=8, block=(), slow=None, **network):
+        chrome = Chrome()
+        page = chrome.page(PHONE, phone=True)
+        page.before(WATCH)
+        page.block(list(block))
+        site.slow = slow or {}
+        page.network(**network)
+        page.open(LIVE + folder, wait=False)
+        opened = page.until('window.opened', seconds)
+        return chrome, page, opened, (page.js('window.opened') or {}).get('at')
+
+    for what, folder, block in (('a module', 'metronome/', '*/shared/ui/modal.js'), ("the page's own script", 'piano/', '*/piano.js'), ('a style sheet', 'intervle/', '*/intervle.css'), ('Tone.js', 'ear-trainer/', '*/Tone.js'), ("Choordination's sound module", 'choordination/', '*/shared/sound.js')):
+        chrome, page, opened, at = visit(what, folder, block=[block])
+        check(f"{what} doesn't load: the page shows, with the card", opened and page.until(f"({SIGN}) === 'failed'", 3), f'{at} ms')
+        if what == 'a module':
+            page.block([])
+            page.js("document.querySelector('#page-opening .again').click()")
+            check('its Reload button opens the page', page.until('window.opened', 8) and not page.js(SIGN))
+        chrome.close()
+    chrome, page, opened, at = visit('a font', 'metronome/', block=['*/familjen-grotesk.woff2'])
+    check("the font doesn't load: the page shows, no card", opened and page.js(SIGN) == '', f'{at} ms')
+    chrome.close()
+    chrome, page, opened, at = visit('a slow font', 'metronome/', slow={'shared/fonts/familjen-grotesk.woff2': 15})
+    check('the font hangs: the page shows a second after its module', opened and at < 3000 and page.js(SIGN) == '', f'{at} ms')
+    chrome.close()
+    chrome, page, opened, at = visit('a slow module', 'metronome/', slow={'shared/ui/modal.js': 6})
+    check('a module hangs: the page shows after 4 s and says it is still loading', opened and 3900 < at < 4600 and page.js(SIGN) == 'still', f'{at} ms')
+    check('and the note goes when the module has run', page.until(f"({SIGN}) === ''", 6) and page.js("document.documentElement.lang") == 'en')
+    chrome.close()
+    chrome, page, opened, at = visit('a dead module', 'metronome/', slow={'shared/ui/modal.js': 40})
+    check('a module that never comes: the card after 20 s', page.until(f"({SIGN}) === 'failed'", 22))
+    chrome.close()
+    chrome, page, opened, at = visit('the bars', 'piano/', latency=150, kbps=1600)
+    check('a first visit on a slow connection (1.6 Mbit/s, 150 ms) opens ready', opened and page.js('window.opened.text === seenText() && window.opened.fonts') and not page.js(SIGN), f'{at} ms')
+    chrome.close()
+    site.slow, site.wrong = {}, {}
+
+
+def test_prefetch():
+    print('== A tool is fetched when its card is pointed at (hub.js)')
+    site.root = version(904)
+    chrome = Chrome()
+    page = chrome.page()
+    site.wrong = NO_WORKER
+    page.open(LIVE)
+    page.until('!document.documentElement.classList.contains("opening")')
+
+    def over(folder, ms):
+        x, y = page.js(f"(() => {{ const el = document.querySelector('a.tool-card[href=\"{folder}\"]'); el.scrollIntoView({{ block: 'center', behavior: 'instant' }}); const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }})()")
+        page.requests.clear()
+        page.send('Input.dispatchMouseEvent', {'type': 'mouseMoved', 'x': x, 'y': y})
+        time.sleep(ms / 1000)
+        page.send('Input.dispatchMouseEvent', {'type': 'mouseMoved', 'x': 2, 'y': 2})
+        time.sleep(1.5)
+        return [address for address, _ in page.requests]
+    check('a mouse passing over a card fetches nothing', over('chord-finder/', 10) == [])
+    got = over('chord-finder/', 300)
+    check('a mouse resting on it fetches the page and its modules', any(a.endswith('/chord-finder.js') for a in got) and any(a.endswith('/shared/cqt.js') for a in got), f'{len(got)} files')
+    heavy = [a for a in got if re.search(r'\.(mp3|onnx|wasm|wav|woff2|task)$|/vendor/', a)]
+    check('but no models, sounds or fonts', got and not heavy, heavy or '')
+    page.open(LIVE + 'chord-finder/')
+    again = [a for a, source in page.requests if a.startswith(LIVE) and source == 'network' and a.endswith(('.js', '.css'))]
+    check('the tool then opens without fetching its scripts again', not [a for a in again if not a.endswith('/sw.js')], again or '')
+    chrome.close()
+    site.wrong = {}
+
+
+PARTS = {'worker': test_worker, 'page': test_page, 'prefetch': test_prefetch}
 
 if __name__ == '__main__':
     try:
