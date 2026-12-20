@@ -18,6 +18,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound, soundType } from '../shared/audio-session.js';
 import { waveShape } from '../shared/wave.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
@@ -37,7 +38,7 @@ const LOWEST = 33, HIGHEST = 95;         // the notes the graph can show (La1..S
 const RING_EVERY = 0.065;                // seconds between new rings of the ball
 const REF_SECONDS = 2;                   // a tapped piano key sounds this long
 const REF_QUIET = 0.35;                  // and the line waits this much longer (the room's echo)
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy', ended: 'errEnded' };
+const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy' };
 const nowS = () => performance.now() / 1000;
 
 // --- SETTINGS (remembered in this browser only; nothing sung is kept) ---
@@ -122,9 +123,11 @@ pageSound({ type: 'auto', isPlaying: () => wanted, stop: () => { if (wanted) sto
 
 // Each start has a number: a microphone that arrives for an older start (Start,
 // Stop, Start again while the browser is asking) is stopped, never left running.
+const micNotice = createMicNotice({ t, retry: () => startListening() });
 let startId = 0;
 async function startListening() {
   if (wanted) return;
+  micNotice.hide();
   wanted = true;
   const id = ++startId;
   errorKey = null;
@@ -136,12 +139,12 @@ async function startListening() {
     // No await before this: the sound system must start inside the tap.
     l = await startPitch({
       onFrame, minFreq: MIN_FREQ, maxFreq: MAX_FREQ, waveform: true,
-      onEnd: () => { stopListening(); errorKey = 'ended'; render(true); },
+      onEnd: (reason) => { stopListening(); micNotice.show(reason); },
     });
   } catch (err) {
     if (id !== startId) return;
     wanted = false;
-    errorKey = ERROR_KEYS[err.reason] || 'errFailed';
+    errorKey = micNotice.show(err.reason) ? null : ERROR_KEYS[err.reason] || 'errFailed';
     showButtons();
     render(true);
     return;

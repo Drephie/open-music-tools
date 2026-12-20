@@ -30,6 +30,12 @@ export const HUB_STRINGS = {
     // Camera picture (shared/camera-look.js, the camera tools)
     // While listening: nothing has come in for a while (shared/ui/hearing.js)
     micQuiet: "Can't hear anything yet. Is the microphone on and not muted?",
+    // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
+    micAgain: "Try again",
+    micSilent: "No sound is coming from the microphone. Another app or another page may be using it: close it, then try again.",
+    micNoAnswer: "The browser hasn't opened the microphone. If it's asking you about it, choose Allow. Then try again.",
+    micStopped: "The microphone stopped. Try again to go on.",
+    micNoVoice: "Your voice isn't being recorded: the microphone is blocked or sends no sound. The instruments are still recorded.",
     camLook: "Camera picture", camBrightness: "Brightness", camContrast: "Contrast", camSaturation: "Saturation", camHue: "Hue", camNoise: "Noise", camReset: "Reset the picture",
     // A camera that didn't start, other than refused (shared/media-errors.js cameraErrorKey; refused is the tool's own errCamera)
     camNone: "No camera was found. Connect one, then press Retry, or play without the camera.",
@@ -61,6 +67,12 @@ export const HUB_STRINGS = {
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
     metClick: "Clic", metBeep: "Bip", metWood: "Madera", metHat: "Hi-hat",
     micQuiet: "Todavía no se oye nada. ¿El micrófono está encendido y sin silenciar?",
+    // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
+    micAgain: "Volver a intentarlo",
+    micSilent: "El micrófono no envía ningún sonido. Puede que lo esté usando otra app u otra página: ciérrala y vuelve a intentarlo.",
+    micNoAnswer: "El navegador no ha abierto el micrófono. Si te está preguntando por él, elige Permitir. Después vuelve a intentarlo.",
+    micStopped: "El micrófono se detuvo. Vuelve a intentarlo para seguir.",
+    micNoVoice: "Tu voz no se está grabando: el micrófono está bloqueado o no envía sonido. Los instrumentos sí se graban.",
     camLook: "Imagen de la cámara", camBrightness: "Brillo", camContrast: "Contraste", camSaturation: "Saturación", camHue: "Matiz", camNoise: "Ruido", camReset: "Restablecer la imagen",
     camNone: "No se encontró ninguna cámara. Conecta una y pulsa Reintentar, o toca sin la cámara.",
     camBusy: "Otra app está usando la cámara (quizá una videollamada). Ciérrala y pulsa Reintentar.",
@@ -91,6 +103,12 @@ export const HUB_STRINGS = {
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
     metClick: "Clic", metBeep: "Bip", metWood: "Legno", metHat: "Hi-hat",
     micQuiet: "Non si sente ancora niente. Il microfono è acceso e non silenziato?",
+    // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
+    micAgain: "Riprova",
+    micSilent: "Dal microfono non arriva nessun suono. Forse lo sta usando un'altra app o un'altra pagina: chiudila, poi riprova.",
+    micNoAnswer: "Il browser non ha aperto il microfono. Se ti sta chiedendo il permesso, scegli Consenti. Poi riprova.",
+    micStopped: "Il microfono si è fermato. Riprova per continuare.",
+    micNoVoice: "La tua voce non viene registrata: il microfono è bloccato o non manda suono. Gli strumenti vengono registrati lo stesso.",
     camLook: "Immagine della fotocamera", camBrightness: "Luminosità", camContrast: "Contrasto", camSaturation: "Saturazione", camHue: "Tinta", camNoise: "Rumore", camReset: "Ripristina l'immagine",
     camNone: "Nessuna fotocamera trovata. Collegane una e premi Riprova, oppure suona senza fotocamera.",
     camBusy: "Un'altra app sta usando la fotocamera (forse una videochiamata). Chiudila, poi premi Riprova.",

@@ -18,6 +18,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
@@ -31,7 +32,7 @@ const MIN_FREQ = 50, MAX_FREQ = 2000;      // a little under La1 to above Si6
 const VIEW_LOW = 33, VIEW_HIGH = 95;        // the notes the graph can show (La1..Si6)
 const AHEAD = 0.12;                         // sounds are handed to the audio clock this far ahead (s)
 const LEAD = 0.5;                           // the first round starts this long after Start is ready
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy', ended: 'errEnded' };
+const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy' };
 const nowS = () => performance.now() / 1000;
 const pcOf = (m) => ((Math.round(m) % 12) + 12) % 12;
 
@@ -234,9 +235,11 @@ function tick() {
 
 // Each start has a number: a microphone that arrives for an older start (Start,
 // Stop, Start again while the browser is asking) is stopped, never left running.
+const micNotice = createMicNotice({ t, retry: () => startRun() });
 let startId = 0;
 async function startRun() {
   if (wanted) return;
+  micNotice.hide();
   wanted = true;
   const id = ++startId;
   errorKey = null;
@@ -251,10 +254,11 @@ async function startRun() {
     // No await before this: the microphone's sound system must start inside the tap.
     l = await startPitch({
       onFrame, minFreq: MIN_FREQ, maxFreq: MAX_FREQ,
-      onEnd: () => { stopRun(); errorKey = 'errEnded'; render(true); },
+      onEnd: (reason) => { stopRun(); micNotice.show(reason); },
     });
   } catch (err) {
     if (id !== startId) return;
+    if (micNotice.show(err.reason)) { stopRun(); return; }
     // The exercise plays anyway, to sing along; why there is no microphone shows at the end.
     noMic = true;
     micErr = ERROR_KEYS[err.reason] || 'errFailed';

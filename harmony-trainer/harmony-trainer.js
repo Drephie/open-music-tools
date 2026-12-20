@@ -21,6 +21,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb, laneNames } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
@@ -35,7 +36,7 @@ const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'harmony-trainer.settings.v1';
 const MIN_FREQ = 50, MAX_FREQ = 2000;
 const AHEAD = 0.12, LEAD = 0.5, KEEP = 45;
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy', ended: 'errEnded' };
+const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy' };
 const nowS = () => performance.now() / 1000;
 const pcOf = (m) => ((Math.round(m) % 12) + 12) % 12;
 const BLOOM_HOLD = 1.8;
@@ -177,12 +178,19 @@ function onFrame(frame) {
   trace.push(time, singing && freq > 0 ? toMidi(freq) : NaN);
 }
 // Asked inside the tap that starts the first round; kept for the lesson.
+const micNotice = createMicNotice({ t, retry: () => (document.body.dataset.screen === 'setup' ? $('find-go').click() : startRound()) });
 function ensureMic() {
   if (listener) return Promise.resolve(listener);
   if (micStarting) return micStarting;
-  micStarting = startPitch({ onFrame, minFreq: MIN_FREQ, maxFreq: MAX_FREQ, keep: KEEP, onEnd: () => { stopMic(); micErr = 'errEnded'; stopRound(); render(); } })
+  micNotice.hide();
+  micStarting = startPitch({ onFrame, minFreq: MIN_FREQ, maxFreq: MAX_FREQ, keep: KEEP, onEnd: (reason) => { stopMic(); stopRound(); stopFinding(); render(); micNotice.show(reason); } })
     .then((l) => { listener = l; offset = Infinity; loudness.reset(); micErr = null; micStarting = null; keepScreenAwake(true); return l; })
-    .catch((err) => { micStarting = null; micErr = ERROR_KEYS[err.reason] || 'errFailed'; return null; });
+    .catch((err) => {
+      micStarting = null;
+      // No answer: no round without the microphone either, the card says what to do.
+      if (micNotice.show(err.reason)) { micErr = null; stopRound(); render(); } else micErr = ERROR_KEYS[err.reason] || 'errFailed';
+      return null;
+    });
   return micStarting;
 }
 function stopMic() {
@@ -327,15 +335,23 @@ $('find-btn').addEventListener('click', () => {
   $('find-btn').setAttribute('aria-expanded', String(open));
   if (open) $('find-go').focus();
 });
+// The microphone stopped: Find my voice is ready for another try at once.
+function stopFinding() {
+  if (!finding) return;
+  finding = found = null;
+  $('find-go').disabled = false;
+  showFound();
+}
 $('find-go').addEventListener('click', async () => {
   if (finding) return;
   const go = $('find-go'), out = $('find-result');
   go.disabled = true; out.textContent = '';
   const l = await ensureMic();
-  if (!l) { go.disabled = false; found = { key: micErr || 'errFailed' }; showFound(); return; }
-  finding = { heard: [], frames: 0 };
+  if (!l) { go.disabled = false; found = micErr ? { key: micErr } : null; showFound(); return; }
+  const mine = finding = { heard: [], frames: 0 };
   const start = nowS();
   const tick = () => {
+    if (finding !== mine) return;
     const left = Math.ceil(FIND_SECONDS - (nowS() - start));
     if (left > 0) { go.textContent = tf('findListening', { n: left }); setTimeout(tick, 200); return; }
     const { heard, frames } = finding; finding = null;

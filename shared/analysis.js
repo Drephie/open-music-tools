@@ -33,7 +33,9 @@
  *         'unsupported' (no way to listen in this browser), 'denied'
  *         (permission refused or picking cancelled), 'no-mic' (no microphone
  *         found), 'busy' (another app is using the microphone), 'no-audio' (a tab shared
- *         without its sound), 'too-short' (stopped before 3 s)
+ *         without its sound), 'too-short' (stopped before 3 s),
+ *         'no-answer' (the browser never answered about the microphone), 'silent' (it
+ *         is open but no sound comes): shared/ui/mic-notice.js shows these two
  *       listener.stop()  stop now and keep what was heard
  *       hold: true waits for listener.begin() to start recording; listener.pause()
  *       and resume() leave a part out. Only what is recorded counts as seconds.
@@ -45,6 +47,8 @@
  */
 import { SAMPLE_RATE, MIN_SECONDS, soundLevel, isSilent, parseKey, halfDouble, tempoRange, readBeat, readKey, keyChanges, keyAgreement, openingKey, sameKey, relativeOf, relativeShare } from './analysis-rules.js';
 import { mediaErrorReason } from './media-errors.js';
+import { askMicrophone, createMicWatch } from './microphone.js';
+import { recordingSession } from './audio-session.js';
 
 let worker = null, nextId = 1;
 const pending = new Map();
@@ -113,22 +117,26 @@ export const canListenToTab = () => !!(navigator.mediaDevices && navigator.media
 export const canListenSilently = () => canListenToTab() && !!(navigator.mediaDevices.getSupportedConstraints && navigator.mediaDevices.getSupportedConstraints().suppressLocalAudioPlayback);
 
 export function listen(source, { seconds = 30, onLevel, onTime, onStart, onStop, currentTab = false, silent = false, hold = false } = {}) {
-  let stream = null, recorder = null, timer = null, ctx = null, cancelled = false, before = 0, since = 0, giveUp = null;
-  const chunks = [];
+  let stream = null, recorder = null, timer = null, ctx = null, trouble = null, cancelled = false, before = 0, since = 0, giveUp = null;
+  const chunks = [], watch = createMicWatch();
+  // Before asking: Safari refuses the microphone to a page whose session only plays.
+  const doneRecording = source === 'mic' ? recordingSession() : () => {};
   let recording = null;
   const time = () => (before + (since ? performance.now() - since : 0)) / 1000;
   const begin = () => { if (recorder && recorder.state === 'inactive' && !since) { recorder.start(1000); since = performance.now(); } };
   const end = () => { if (recorder && recorder.state !== 'inactive') recorder.stop(); else if (giveUp) giveUp(); };
-  const stopTracks = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); if (ctx) ctx.close().catch(() => {}); clearInterval(timer); };
+  const stopTracks = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); if (ctx) ctx.close().catch(() => {}); clearInterval(timer); doneRecording(); };
   const done = (async () => {
     const md = navigator.mediaDevices;
     if (!md || (source === 'mic' ? !md.getUserMedia : !md.getDisplayMedia) || typeof MediaRecorder === 'undefined') throw new Error('unsupported');
     try {
       stream = source === 'mic'
-        ? await md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+        ? await askMicrophone({ echoCancellation: false, noiseSuppression: false, autoGainControl: false })
         : await md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...(silent ? { suppressLocalAudioPlayback: true } : {}) }, preferCurrentTab: currentTab, selfBrowserSurface: currentTab ? 'include' : 'exclude', systemAudio: 'include' });
     } catch (e) {
       // The right fix for each: a missing or busy microphone is not a blocked one (shared/media-errors.js).
+      stopTracks();
+      if (e.reason === 'no-answer') throw new Error('no-answer');
       const reason = mediaErrorReason(e);
       if (reason === 'insecure') throw new Error('unsupported');
       if (reason === 'no-device') throw new Error(source === 'mic' ? 'no-mic' : 'unsupported');
@@ -154,6 +162,13 @@ export function listen(source, { seconds = 30, onLevel, onTime, onStart, onStop,
       analyser.getFloatTimeDomainData(buf);
       let peak = 0; for (const x of buf) peak = Math.max(peak, Math.abs(x));
       if (onLevel) onLevel(Math.min(1, peak * 1.5));
+      if (source === 'mic') {
+        // Open, but silent: say so now instead of after the whole recording.
+        const now = performance.now();
+        if (ctx.state === 'running') watch.frame(peak, now); else ctx.resume().catch(() => {});
+        if (document.visibilityState === 'hidden') watch.rest(now);
+        else if (watch.check(now, audio.some((tr) => tr.muted))) { trouble = 'silent'; end(); return; }
+      }
       if (onTime && since) onTime(Math.min(seconds, t));
       if (t >= seconds) end();
     }, 100);
@@ -162,6 +177,7 @@ export function listen(source, { seconds = 30, onLevel, onTime, onStart, onStop,
     if (onStop) { onStop(); await new Promise((resolve) => { setTimeout(resolve, 250); }); }
     stopTracks();
     if (cancelled) throw new Error('cancelled');
+    if (trouble) throw new Error(trouble);
     if (heard < 3) throw new Error('too-short');
     recording = new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || '' });
     return decodeFile(recording);

@@ -39,7 +39,6 @@ export const TUNER_STRINGS = {
     errNoMic: "No microphone was found. Connect one, then tap Start listening.",
     errBusy: "Another app is using the microphone. Close it, then tap Start listening.",
     errFailed: "The microphone couldn't start. Tap Start listening to try again.",
-    errEnded: "The microphone stopped. Tap Start listening to go on.",
   },
   es: {
     title: "Afinador de instrumentos",
@@ -71,7 +70,6 @@ export const TUNER_STRINGS = {
     errNoMic: "No se encontró ningún micrófono. Conecta uno y pulsa Empezar a escuchar.",
     errBusy: "Otra app está usando el micrófono. Ciérrala y pulsa Empezar a escuchar.",
     errFailed: "El micrófono no pudo empezar. Pulsa Empezar a escuchar para volver a intentarlo.",
-    errEnded: "El micrófono se detuvo. Pulsa Empezar a escuchar para seguir.",
   },
   it: {
     title: "Accordatore per strumenti",
@@ -103,6 +101,5 @@ export const TUNER_STRINGS = {
     errNoMic: "Nessun microfono trovato. Collegane uno, poi tocca Inizia ad ascoltare.",
     errBusy: "Un'altra app sta usando il microfono. Chiudila, poi tocca Inizia ad ascoltare.",
     errFailed: "Il microfono non è partito. Tocca Inizia ad ascoltare per riprovare.",
-    errEnded: "Il microfono si è fermato. Tocca Inizia ad ascoltare per continuare.",
   },
 };

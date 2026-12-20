@@ -28,6 +28,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { LEARN_STRINGS } from './strings.js';
 
@@ -438,11 +439,13 @@ function listenUi(on) {
   $('listen-btn').classList.toggle('on', on);
   $('listen-label').textContent = t(on ? 'listenOn' : 'listen');
 }
+const micNotice = createMicNotice({ t, retry: () => startEar() });
 async function startEar() {
   const my = ++earStarting;
+  micNotice.hide();
   listenUi(true);
   try {
-    const got = await startChordEar({ onState: heard, onEnd: () => { stopEar(); say(t('errEnded')); } });
+    const got = await startChordEar({ onState: heard, onEnd: (reason) => { stopEar(); say(''); micNotice.show(reason); } });
     if (my !== earStarting) { got.stop(); return; }
     ear = got;
     keepScreenAwake(true);
@@ -450,7 +453,7 @@ async function startEar() {
   } catch (e) {
     if (my !== earStarting) return;
     stopEar();
-    say(t(ERROR_KEYS[e.reason] || 'errFailed'));
+    say(micNotice.show(e.reason) ? '' : t(ERROR_KEYS[e.reason] || 'errFailed'));
   }
 }
 function stopEar() {

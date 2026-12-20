@@ -58,7 +58,6 @@ export const LEARN_STRINGS = {
     errNoMic: 'No microphone was found. Connect one, then tap Listen to me.',
     errBusy: 'Another app is using the microphone. Close it, then tap Listen to me.',
     errFailed: "The microphone couldn't start. Tap Listen to me to try again.",
-    errEnded: 'The microphone stopped. Tap Listen to me to go on.',
   },
   es: {
     ...shared('es'),
@@ -101,7 +100,6 @@ export const LEARN_STRINGS = {
     errNoMic: 'No se encontró ningún micrófono. Conecta uno y pulsa Escúchame.',
     errBusy: 'Otra app está usando el micrófono. Ciérrala y pulsa Escúchame.',
     errFailed: 'El micrófono no pudo empezar. Pulsa Escúchame para volver a intentarlo.',
-    errEnded: 'El micrófono se detuvo. Pulsa Escúchame para seguir.',
   },
   it: {
     ...shared('it'),
@@ -144,6 +142,5 @@ export const LEARN_STRINGS = {
     errNoMic: 'Nessun microfono trovato. Collegane uno, poi tocca Ascoltami.',
     errBusy: 'Un\'altra app sta usando il microfono. Chiudila, poi tocca Ascoltami.',
     errFailed: 'Il microfono non è partito. Tocca Ascoltami per riprovare.',
-    errEnded: 'Il microfono si è fermato. Tocca Ascoltami per continuare.',
   },
 };

@@ -9,6 +9,7 @@ after changing audio-session.js, pitch.js or how a tool starts and stops its sou
   leave   each tool plays, the page is hidden (what plays goes on, a silent page lets
           go), shown again, left and brought back by the Back button, and plays again
   mic     each tool that listens, with made-up microphones: what it says and its Try again
+  voice   the two tools that record your voice with the chords
 
 Chrome has no navigator.audioSession, so a stand-in follows Safari's rules: it keeps
 the type, and the microphone is refused while the type is 'playback'. This checks our
@@ -77,6 +78,10 @@ WHERE = """(() => { const el = [...document.querySelectorAll('%s')].find((e) => 
 
 def press(page, *buttons):
     for what in buttons:
+        if what.startswith('js:'):   # a button that isn't on the screen now
+            page.js(f"(document.querySelector('{what[3:]}').click(), true)")
+            time.sleep(0.4)
+            continue
         at = page.js(WHERE % what)
         if at:
             for kind in ('mousePressed', 'mouseReleased'):
@@ -195,8 +200,121 @@ def test_leave():
     chrome.close()
 
 
-PARTS = {'leave': test_leave}
-ONLY = [a for a in sys.argv[1:] if a not in PARTS]
+# Each tool that listens: what to press to make it listen, and to stop it.
+LISTENS = {
+    'vocal-tuner/': (['#listen-btn'], '#listen-btn'),
+    'vocal-tuner/?view=graph': (['#listen-btn'], '#listen-btn'),
+    'instrument-tuner/': (['#listen-btn'], '#listen-btn'),
+    'pitch-training/': (['#go-btn'], '#go-btn'),
+    'harmony-trainer/': (['#course-next', '.chip', '#find-btn', '#find-go'], None),
+    'bpm-key-finder/': (['#mic-btn'], '#cancel-btn'),
+    'learn-a-song/': (['js:#listen-btn'], 'js:#listen-btn'),   # on the song's page, which needs a song
+}
+CARD = "!!document.querySelector('#mic-notice')"
+WORDS = {'en': 'Try again', 'es': 'Volver a intentarlo', 'it': 'Riprova'}
+
+
+def mic_page(chrome, folder, microphones):
+    page = chrome.page((390, 844), phone=True)
+    page.before((ROOT / 'tests/fake-mic.js').read_text())
+    page.open(HOME + folder)
+    time.sleep(0.6)
+    page.js(f'(fakeMic.next = {microphones}, true)')
+    return page
+
+
+def test_mic():
+    print('== A microphone that hears nothing (shared/pitch.js, shared/ui/mic-notice.js)')
+    chrome = Chrome()
+    for folder, (buttons, stop) in LISTENS.items():
+        if ONLY and folder not in ONLY:
+            continue
+        rests = 'auto' if folder in ('vocal-tuner/', 'instrument-tuner/') else 'playback'
+        asks = 1 if folder == 'bpm-key-finder/' else 2
+        page = mic_page(chrome, folder, "['muted']")
+        press(page, *buttons)
+        check(f'{folder} muted: the card comes by itself', page.until(CARD, 12), page.js('[fakeMic.asked, document.body.innerText.slice(0, 300)]'))
+        check(f'  asked {asks} time(s), nothing left open, the session at rest', page.js('[fakeMic.asked, fakeMic.open(), navigator.audioSession.type]') == [asks, 0, rests], page.js('[fakeMic.asked, fakeMic.open(), navigator.audioSession.type]'))
+        check('  the card is on the screen, above everything', page.js("(() => { const b = document.querySelector('#mic-notice .again'), r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) && r.height >= 44; })()"))
+        if '--pictures' in sys.argv:
+            page.picture('/tmp/mic-' + folder.strip('/').replace('/?view=', '-') + '.png')
+        page.js("(fakeMic.next = ['tone'], true)")
+        press(page, '#mic-notice .again')
+        heard = page.until("fakeMic.open() === 1 && navigator.audioSession.type === 'play-and-record'", 5)
+        time.sleep(5)
+        check('  Try again: it listens, and the card is gone', heard and not page.js(CARD) and page.js('fakeMic.open()') == 1, page.js(f'[{CARD}, fakeMic.asked, fakeMic.open(), navigator.audioSession.type]'))
+        page.js('(fakeMic.end(), true)')
+        if folder != 'bpm-key-finder/':   # there, what was heard is kept
+            check('  it ends by itself: the card', page.until(CARD, 3))
+        page.close()
+
+        page = mic_page(chrome, folder, "['never']")
+        press(page, *buttons)
+        check('  no answer: the card', page.until(CARD, 11) and page.js('[fakeMic.asked, navigator.audioSession.type]') == [1, rests], page.js('[fakeMic.asked, navigator.audioSession.type]'))
+        page.close()
+
+        page = mic_page(chrome, folder, "['refused']")
+        press(page, *buttons)
+        time.sleep(1)
+        check("  refused: the tool's own words, no card, asked once", not page.js(CARD) and page.js('fakeMic.asked') == 1, page.js('fakeMic.asked'))
+        page.close()
+
+        page = mic_page(chrome, folder, "['tone']")
+        press(page, *buttons)
+        if folder == 'pitch-training/':
+            page.until('fakeMic.open() === 1')
+        time.sleep(1)
+        on = page.js('fakeMic.open()')
+        if stop:
+            press(page, stop)
+            check('  Stop closes the microphone', on == 1 and page.until('fakeMic.open() === 0', 3), [on, page.js('fakeMic.open()')])
+        page.send('Page.navigate', {'url': HOME})
+        page.close()
+    if not ONLY:
+        for lang, word in WORDS.items():
+            page = mic_page(chrome, f'vocal-tuner/?lang={lang}', "['muted']")
+            press(page, '#listen-btn')
+            check(f'{lang}: {word}', page.until(CARD, 12) and page.js("document.querySelector('#mic-notice .again').textContent") == word)
+            page.close()
+    chrome.close()
+
+
+# The tools that record your voice with the chords: how to start the sound, and how to start and stop a recording.
+VOICES = {
+    'chordigits/': ("(document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', key: '1', bubbles: true })), true)", '#record-btn', '#rec-audio'),
+    'choordination/': ("(document.querySelector('#acc-mode').value = 'keyboard', document.querySelector('#start-btn').click(), true)", '#record-btn', '#rec-audio-btn'),
+}
+
+
+def test_voice():
+    print('== Your voice in a recording (shared/microphone.js watchVoice)')
+    chrome = Chrome()
+    for folder, (start, record, audio) in VOICES.items():
+        if ONLY and folder not in ONLY:
+            continue
+        for microphone in ('tone', 'muted', 'refused'):
+            page = mic_page(chrome, folder, f"['{microphone}']")
+            page.js("(window.files = [], HTMLAnchorElement.prototype.click = function () { files.push(this.download); }, true)")
+            page.js(start)
+            recording = f"document.querySelector('{record}').classList.contains('recording')"
+            page.until(f"(() => {{ if ({recording}) return true; document.querySelector('{record}').click(); const b = document.querySelector('{audio}'); if (b.offsetParent) b.click(); return false; }})()", 20)
+            time.sleep(3)
+            card = page.js(CARD)
+            check(f'{folder} {microphone}: ' + ('no card' if microphone == 'tone' else 'the card says so, without Try again'), card == (microphone != 'tone') and not page.js("!!document.querySelector('#mic-notice .again')"), [card, page.js('fakeMic.asked')])
+            check('  the recording goes on, with the right session', page.js(recording) and page.js('fakeMic.types[0]') == 'play-and-record', [page.js(recording), page.js('fakeMic.types')])
+            page.js("(window.seen = 'hidden', Object.defineProperty(document, 'visibilityState', { get: () => seen }), document.dispatchEvent(new Event('visibilitychange')), true)")
+            time.sleep(2.5)
+            check('  also while the page is hidden', page.js("Tone.context.state") == 'running' and page.js(recording))
+            page.js("(window.seen = 'visible', document.dispatchEvent(new Event('visibilitychange')), true)")
+            page.js(f"(document.querySelector('{record}').click(), true)")
+            check('  it ends in a file, and nothing stays open', page.until('files.length === 1 && fakeMic.open() === 0', 10) and page.js('navigator.audioSession.type') == 'playback', page.js('[files, fakeMic.open(), navigator.audioSession.type]'))
+            check('  no errors', not page.errors, page.errors)
+            page.close()
+    chrome.close()
+
+
+PARTS = {'leave': test_leave, 'mic': test_mic, 'voice': test_voice}
+ONLY = [a for a in sys.argv[1:] if a not in PARTS and not a.startswith('--')]
 
 if __name__ == '__main__':
     for part in [p for p in sys.argv[1:] if p in PARTS] or PARTS:

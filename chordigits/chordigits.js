@@ -14,7 +14,9 @@ import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
-import { pageSound } from '../shared/audio-session.js';
+import { createMicNotice } from '../shared/ui/mic-notice.js';
+import { askMicrophone, watchVoice } from '../shared/microphone.js';
+import { pageSound, recordingSession } from '../shared/audio-session.js';
 import { mountCameraLook } from '../shared/camera-look.js';
 import { CHORDIGITS_STRINGS } from './strings.js';
 
@@ -519,12 +521,17 @@ function updateRecordButton() {
   recordBtn.classList.toggle('recording', isRecording);
   recordBtn.setAttribute('aria-label', t(isRecording ? 'recStopAria' : 'recordAria'));
 }
+const micNotice = createMicNotice({ t });
+let doneVoice = () => {}, stopWatching = () => {};
 async function connectVoice() {
+  micNotice.hide();
   if (!$('rec-voice').checked) return;
   let s = stream && stream.getAudioTracks().length ? stream : null;
   if (!s) {
-    try { s = micOnly = await navigator.mediaDevices.getUserMedia({ audio: MIC }); }
-    catch (err) { console.warn('Chordigits: microphone', err); $('rec-voice').checked = false; return; }
+    doneVoice = recordingSession();
+    try { s = micOnly = await askMicrophone(MIC); }
+    catch (err) { console.warn('Chordigits: microphone', err); doneVoice(); micNotice.show('voice'); return; }
+    stopWatching = watchVoice(s.getAudioTracks()[0], () => micNotice.show('voice'));
   }
   // The microphone goes only into the recording, never to the speakers.
   const raw = Tone.getContext().rawContext;
@@ -536,8 +543,10 @@ async function connectVoice() {
   Tone.connect(micGain, recorder);
 }
 function disconnectVoice() {
+  stopWatching();
   try { if (micGain) micGain.disconnect(); } catch { /* ignore */ }
   if (micOnly) { micOnly.getTracks().forEach((tr) => tr.stop()); if (micStream === micOnly) { micSrc = micGain = micStream = null; } micOnly = null; }
+  doneVoice();
 }
 function wav(buffer) {
   const ch = Math.min(2, buffer.numberOfChannels || 1), rate = buffer.sampleRate, n = buffer.length, size = n * ch * 2;

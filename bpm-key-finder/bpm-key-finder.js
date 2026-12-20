@@ -16,6 +16,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { FINDER_STRINGS } from './strings.js';
 
@@ -130,9 +131,11 @@ async function openFile(file) {
 // from: where in the YouTube video to start (s); null: no video. The video starts
 // when the tab is really being heard, and only the song is recorded: ads, loading
 // and pauses are left out (shared/video-song.js).
+const micNotice = createMicNotice({ t, retry: () => startListening('mic') });
 async function startListening(source, from = null, total = LISTEN_SECONDS) {
   const fromVideo = from !== null;
   const my = ++job;
+  micNotice.hide();
   busy = true;
   $('start-error').hidden = true;
   show('busy');
@@ -175,6 +178,7 @@ async function startListening(source, from = null, total = LISTEN_SECONDS) {
     const reason = e && e.message;
     if (fromVideo) ytCommand('pauseVideo');
     if (reason === 'cancelled') { show('start'); return; }
+    if (micNotice.show(reason)) { show('start'); return; }
     startError({ denied: source === 'mic' ? 'micDenied' : 'tabDenied', 'no-mic': 'micNone', busy: 'micBusy', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
     return;
   }

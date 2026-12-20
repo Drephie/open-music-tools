@@ -11,8 +11,13 @@
  *       freq in Hz, 0 when no note is sounding; time in the context's seconds;
  *       clarity 0..1; rms 0..1 (loudness, also during silence and noise). See
  *       shared/pitch-worklet.js createPitchStream.
- *     onEnd(reason)  the microphone stopped by itself ('ended': unplugged,
- *       permission taken back, another app took it). Not called by stop().
+ *     onEnd(reason)  the microphone stopped by itself. Not called by stop().
+ *       'ended'   unplugged, permission taken back, another app took it
+ *       'silent'  it was open but nothing came from it (muted by the browser,
+ *                 only exact silence, or no sound at all: shared/microphone.js).
+ *                 It has then been asked for once more by itself, without help.
+ *       Show shared/ui/mic-notice.js for both: its Try again is the tap that
+ *       iPhones want for a new start.
  *     minFreq, maxFreq  the range of notes to find (default 40..2000 Hz; the
  *       window, and so the delay before a note shows, is 2.5 periods of minFreq)
  *     waveform  true: also keep the latest WAVEFORM_SIZE samples of the sound,
@@ -34,7 +39,10 @@
  *       'denied'       the person or the browser said no
  *       'no-mic'       no microphone found
  *       'busy'         the microphone is in use by another app
+ *       'no-answer'    the browser never answered (show the mic notice)
  *       'failed'       anything else
+ *     While it listens the page's audio session records (shared/audio-session.js).
+ *     waits     shorter waits for the tests (WAITS in shared/microphone.js)
  *     listener.stop()        stops the microphone (the browser's mic sign goes
  *                            off) and closes its own AudioContext
  *     listener.reset()       forgets the room's noise level and the current note
@@ -75,10 +83,13 @@
 
 import { createPitchStream } from './pitch-worklet.js';
 import { mediaErrorReason } from './media-errors.js';
+import { askMicrophone, createMicWatch, WATCH_MS } from './microphone.js';
+import { keepContext, recordingSession } from './audio-session.js';
 
-export const PITCH_ERRORS = ['insecure', 'unsupported', 'denied', 'no-mic', 'busy', 'failed'];
+export const PITCH_ERRORS = ['insecure', 'unsupported', 'denied', 'no-mic', 'busy', 'no-answer', 'failed'];
 export const WAVEFORM_SIZE = 2048;
 export const KEEP_MAX = 60;
+const MIC = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
 
 // --- LISTEN BACK: the latest sound, in memory only ---
 export function createSoundMemory({ seconds, sampleRate }) {
@@ -115,11 +126,12 @@ function pitchError(reason, cause) {
 }
 
 function micErrorReason(err) {
+  if (err && err.reason === 'no-answer') return err.reason;
   const reason = mediaErrorReason(err);   // shared/media-errors.js, the same reading as the camera tools
   return reason === 'no-device' ? 'no-mic' : reason;
 }
 
-export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000, hopMs = 20, waveform = false, keep = 0, context, source, forceFallback = false } = {}) {
+export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000, hopMs = 20, waveform = false, keep = 0, context, source, forceFallback = false, waits } = {}) {
   if (!source) {
     if (typeof window !== 'undefined' && window.isSecureContext === false) throw pitchError('insecure');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw pitchError('unsupported');
@@ -132,16 +144,20 @@ export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000,
   const isOffline = typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext;
   if (!isOffline && ctx.state === 'suspended') ctx.resume().catch(() => {});
 
-  let stream = null;
+  // Before asking: Safari refuses the microphone to a page whose session only plays.
+  const doneRecording = source ? () => {} : recordingSession();
+  let stream = null, timer = 0;
+  const closeStream = () => { if (stream) stream.getTracks().forEach((tr) => tr.stop()); stream = null; };
   const cleanup = () => {
-    if (stream) stream.getTracks().forEach((tr) => tr.stop());
+    clearInterval(timer);
+    closeStream();
+    doneRecording();
     if (ownContext) ctx.close().catch(() => {});
   };
   try {
     if (!source) {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
-      });
+      if (ownContext) keepContext(ctx);
+      stream = await askMicrophone(MIC, waits);
     }
   } catch (err) {
     cleanup();
@@ -150,7 +166,12 @@ export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000,
 
   let node = null, worklet = false, input = null, mute = null, analyser = null, resetDetector = () => {};
   let ended = false;
-  const deliver = (frame) => { if (!ended && onFrame) onFrame(frame); };
+  const watch = createMicWatch(waits);
+  const deliver = (frame) => {
+    if (ended) return;
+    watch.frame(frame.rms, performance.now());
+    if (onFrame) onFrame(frame);
+  };
   const memory = keep > 0 ? createSoundMemory({ seconds: keep, sampleRate: ctx.sampleRate }) : null;
   let options = { minFreq, maxFreq, hopMs };
   let setRange = () => {};
@@ -213,12 +234,46 @@ export async function startPitch({ onFrame, onEnd, minFreq = 40, maxFreq = 2000,
     throw pitchError('failed', err);
   }
 
+  // --- IS IT REALLY LISTENING? ---
+  function giveUp(reason) {
+    if (ended) return;
+    stop();
+    if (onEnd) onEnd(reason);
+  }
+  function noticeEnd() {
+    const mine = stream;
+    mine.getAudioTracks().forEach((tr) => tr.addEventListener('ended', () => { if (stream === mine) giveUp('ended'); }));
+  }
+  // Once for each start, never in a loop: the microphone is closed and asked for again.
+  let askedAgain = false, asking = false;
+  async function askAgain() {
+    askedAgain = asking = true;
+    closeStream();
+    try {
+      const fresh = await askMicrophone(MIC, waits);
+      if (ended) { fresh.getTracks().forEach((tr) => tr.stop()); return; }
+      stream = fresh;
+      input.disconnect();
+      input = ctx.createMediaStreamSource(stream);
+      input.connect(node);
+      if (analyser) input.connect(analyser);
+      noticeEnd();
+      resetDetector();
+      watch.rest(performance.now());
+    } catch { giveUp('silent'); }
+    asking = false;
+  }
   if (stream) {
-    stream.getAudioTracks().forEach((tr) => tr.addEventListener('ended', () => {
-      if (ended) return;
-      stop();
-      if (onEnd) onEnd('ended');
-    }));
+    noticeEnd();
+    timer = setInterval(() => {
+      const now = performance.now();
+      if (asking) return;
+      if (document.visibilityState === 'hidden') { watch.rest(now); return; }
+      // Asleep after the microphone opened: a page that listens may wake it without a tap.
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+      if (!watch.check(now, stream.getAudioTracks().some((tr) => tr.muted))) return;
+      if (askedAgain) giveUp('silent'); else askAgain();
+    }, WATCH_MS);
   }
 
   function stop() {

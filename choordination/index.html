@@ -43,6 +43,8 @@
   <link rel="modulepreload" href="../shared/ui/modal.js">
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
+  <link rel="modulepreload" href="../shared/microphone.js">
+  <link rel="modulepreload" href="../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/ui/xmas-lights.js">
   <link rel="modulepreload" href="../shared/camera-look.js">
@@ -772,7 +774,9 @@
   import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
   import { createModalManager } from '../shared/ui/modal.js';
   import { registerHubWorker } from '../shared/offline.js';
-  import { pageSound } from '../shared/audio-session.js';
+  import { pageSound, recordingSession } from '../shared/audio-session.js';
+  import { askMicrophone, watchVoice } from '../shared/microphone.js';
+  import { createMicNotice } from '../shared/ui/mic-notice.js';
   import { loadLook, saveLook, watchLook, themeFavicon, SEASONAL_THEMES, seasonalThemes } from '../shared/ui/page.js';
   import { mountLights } from '../shared/ui/xmas-lights.js';
   import { mountCameraLook } from '../shared/camera-look.js';
@@ -1844,17 +1848,23 @@
     try { if (micTapSrc) micTapSrc.disconnect(); if (micTapGain) micTapGain.disconnect(); } catch { /* ignore */ }
     micTapSrc = null; micTapGain = null; micTapStream = null;
   }
+  const micNotice = createMicNotice({ t });
+  let doneVoice = () => {}, stopWatching = () => {};
   async function connectVoice() {
+    micNotice.hide();
     if (!recVoiceToggle.checked) return;
     let stream = currentStream && currentStream.getAudioTracks().length ? currentStream : null;
     if (!stream) {
+      doneVoice = recordingSession();
       try {
-        micOnlyStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        micOnlyStream = await askMicrophone({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
         stream = micOnlyStream;
+        stopWatching = watchVoice(stream.getAudioTracks()[0], () => micNotice.show('voice'));
       } catch (err) {
-        // No mic or permission refused: record the instruments only.
+        // No mic or permission refused: record the instruments only, and say so.
         console.warn('Microphone unavailable', err);
-        recVoiceToggle.checked = false;
+        doneVoice();
+        micNotice.show('voice');
         return;
       }
     }
@@ -1873,12 +1883,14 @@
     } catch (err) { console.warn('Mic tap failed', err); }
   }
   function disconnectVoice() {
+    stopWatching();
     try { if (micTapGain) micTapGain.disconnect(); } catch { /* ignore */ }
     if (micOnlyStream) {
       if (micTapStream === micOnlyStream) closeMicTap();
       micOnlyStream.getTracks().forEach(tr => tr.stop());
       micOnlyStream = null;
     }
+    doneVoice();
   }
   function stopCamera() {
     if (currentStream) currentStream.getTracks().forEach(tr => tr.stop());

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sound and microphone tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+    li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>shared/audio-session.js and shared/microphone.js tests</h1>
+  <p id="summary">Press Start. Nothing is heard, and your own microphone is not used.</p>
+  <button id="start">Start</button>
+  <ol id="rows"></ol>
+  <p>The microphones are made up (<code>fake-mic.js</code>), with short waits. <code>tools/sound-test.py</code> does the same in every tool, with the real waits.</p>
+  <script src="fake-mic.js"></script>
+  <script type="module">
+    import { startPitch } from '../shared/pitch.js';
+    import { createMicWatch, watchVoice, askMicrophone } from '../shared/microphone.js';
+    import { listen } from '../shared/analysis.js';
+    import { pageSound, recordingSession, keepContext, soundType } from '../shared/audio-session.js';
+
+    const $ = (id) => document.getElementById(id);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const waits = { granted: 400, answer: 900, muted: 500, frames: 800, zeros: 900 };
+    const type = () => navigator.audioSession.type;
+    let failed = 0, total = 0;
+    function check(name, ok, got) {
+      total++; failed += !ok;
+      const li = document.createElement('li');
+      li.className = ok ? 'pass' : 'fail';
+      li.textContent = `${ok ? 'pass' : 'FAIL'}  ${name}${ok ? '' : `: ${JSON.stringify(got)}`}`;
+      $('rows').append(li);
+    }
+
+    // Starts listening to these microphones; what happened after `ms`.
+    async function tryMic(next, { ms = 3500, during } = {}) {
+      fakeMic.next = next; fakeMic.asked = 0; fakeMic.types = [];
+      const seen = { frames: 0, notes: 0, end: [] };
+      let listener = null;
+      try {
+        listener = await startPitch({ waits, onFrame: (f) => { seen.frames++; if (Math.abs(f.freq - 220) < 2) seen.notes++; }, onEnd: (r) => seen.end.push(r) });
+        seen.typeOn = type();
+        if (during) { await wait(700); during(seen); }
+        await wait(ms);
+        seen.late = seen.notes; await wait(300); seen.hears = seen.notes > seen.late;
+      } catch (e) { seen.error = e.reason; }
+      seen.asked = fakeMic.asked; seen.openBefore = fakeMic.open();
+      if (listener) listener.stop();
+      seen.open = fakeMic.open(); seen.type = type(); seen.types = fakeMic.types;
+      return seen;
+    }
+
+    async function run() {
+      $('start').disabled = true;
+      $('summary').textContent = 'Running…';
+      try {
+        // --- The watch, by itself ---
+        const feed = (w, ms, rms, muted, step = 50) => { let out = null; for (let t = 0; t <= ms && !out; t += step) { if (rms !== null) w.frame(rms, t); out = w.check(t, muted); if (out) out = [out, t]; } return out; };
+        check('a quiet room is not a dead microphone', feed(createMicWatch(), 60000, 0.00002, false) === null);
+        check('muted is noticed after 1.5 s', String(feed(createMicWatch(), 9000, 0, true)) === 'muted,1550', feed(createMicWatch(), 9000, 0, true));
+        check('no sound at all after 2.5 s', String(feed(createMicWatch(), 9000, null, false)) === 'no-frames,2500', feed(createMicWatch(), 9000, null, false));
+        check('exact silence from the start after 3 s', String(feed(createMicWatch(), 9000, 0, false)) === 'zeros,3000', feed(createMicWatch(), 9000, 0, false));
+        { const w = createMicWatch(); w.check(0); w.frame(0.1, 10); check('silence after a sound is no trouble (a headset that cuts quiet sounds)', feed(w, 60000, 0, false) === null); }
+        check('a page that was held up is not a dead microphone', feed(createMicWatch(), 60000, null, false, 1500) === null);
+
+        // --- Listening ---
+        pageSound({ type: 'playback' });
+        let s = await tryMic(['tone'], { ms: 2500 });
+        check('a working microphone: one request, and it goes on', s.asked === 1 && s.hears && !s.end.length, s);
+        check('the session records while it listens, and plays again after Stop', s.types[0] === 'play-and-record' && s.typeOn === 'play-and-record' && s.type === 'playback', s);
+        check('Stop leaves nothing open', s.openBefore === 1 && s.open === 0, s);
+        s = await tryMic(['muted', 'tone']);
+        check('muted: asked for once more by itself, and then it hears', s.asked === 2 && s.hears && !s.end.length && s.openBefore === 1, s);
+        s = await tryMic(['muted']);
+        check("muted twice: 'silent', after two requests and no more", s.asked === 2 && String(s.end) === 'silent' && s.openBefore === 0 && s.type === 'playback', s);
+        s = await tryMic(['zeros']);
+        check("only exact silence, with no sign from the browser: 'silent'", s.asked === 2 && String(s.end) === 'silent' && s.openBefore === 0, s);
+        s = await tryMic(['tone', 'tone'], { during: () => fakeMic.mute() });
+        check('muted while listening: asked for once more, and it hears again', s.asked === 2 && s.hears && !s.end.length, s);
+        s = await tryMic(['tone'], { during: () => fakeMic.end() });
+        check("it ends by itself: 'ended', not asked again", s.asked === 1 && String(s.end) === 'ended' && s.openBefore === 0, s);
+        s = await tryMic(['dozing', 'dozing']);
+        check('the AudioContext falls asleep: woken, nothing asked', s.asked === 1 && s.hears && !s.end.length, s);
+        s = await tryMic(['asleep', 'asleep'], { ms: 4500 });
+        check("the AudioContext can't be woken: no sound arrives, 'silent'", s.asked === 2 && String(s.end) === 'silent' && s.openBefore === 0, s);
+        s = await tryMic(['never']);
+        check("no answer: 'no-answer'", s.error === 'no-answer' && s.type === 'playback' && s.open === 0, s);
+        s = await tryMic(['muted', 'never']);
+        check("muted, then no answer: 'silent'", s.asked === 2 && String(s.end) === 'silent' && s.openBefore === 0, s);
+        s = await tryMic(['refused']);
+        check("refused: 'denied', asked once", s.error === 'denied' && s.asked === 1 && s.type === 'playback', s);
+        { // An answer that comes too late is closed.
+          const ask = navigator.mediaDevices.getUserMedia; fakeMic.next = ['tone'];
+          navigator.mediaDevices.getUserMedia = async (w) => { await wait(800); return ask(w); };
+          const r = await askMicrophone({}, waits).catch((e) => e.reason); await wait(700);
+          navigator.mediaDevices.getUserMedia = ask;
+          check('an answer after that is closed, not left open', r === 'no-answer' && fakeMic.open() === 0, [r, fakeMic.open()]);
+        }
+
+        // --- Recording (the BPM & Key Finder; the voice in Chordigits and Choordination) ---
+        fakeMic.next = ['tone']; fakeMic.types = [];
+        const good = await listen('mic', { seconds: 3.2 }).done.then((b) => b.duration, (e) => e.message);
+        check('listen(): a recording, with the right session', good > 3 && fakeMic.types[0] === 'play-and-record' && type() === 'playback' && fakeMic.open() === 0, [good, fakeMic.types]);
+        fakeMic.next = ['muted'];
+        check("listen(): a muted microphone is 'silent', at once", await listen('mic', {}).done.catch((e) => e.message) === 'silent' && type() === 'playback' && fakeMic.open() === 0);
+        fakeMic.next = ['refused'];
+        check("listen(): refused is still 'denied'", await listen('mic', {}).done.catch((e) => e.message) === 'denied' && type() === 'playback');
+        fakeMic.next = ['tone'];
+        { const done = recordingSession(); const track = (await askMicrophone({}, waits)).getAudioTracks()[0]; let lost = 0; watchVoice(track, () => lost++, waits); await wait(900); const before = lost; fakeMic.mute(); await wait(1100); check('watchVoice: told once when the voice is lost', before === 0 && lost === 1, [before, lost]); track.stop(); done(); }
+
+        // --- The session ---
+        const a = recordingSession(), b = recordingSession(); a(); a();
+        check('two recordings may overlap', type() === 'play-and-record'); b(); check('and the last one ends it', type() === 'playback');
+        soundType('auto'); check('soundType', type() === 'auto'); soundType('playback');
+
+        // --- Hidden, left, back ---
+        let playing = true, stopped = 0, seen = 'visible';
+        pageSound({ isPlaying: () => playing, stop: () => { stopped++; } });
+        Object.defineProperty(document, 'visibilityState', { get: () => seen, configurable: true });
+        const turn = (to) => { seen = to; document.dispatchEvent(new Event('visibilitychange')); };
+        const ctx = keepContext(new AudioContext());
+        await ctx.resume();
+        turn('hidden'); await wait(2500);
+        check('hidden while playing: it goes on', ctx.state === 'running' && type() === 'playback', [ctx.state, type()]);
+        playing = false; await wait(2500);
+        check('it ends: let go', ctx.state === 'suspended' && type() === 'auto', [ctx.state, type()]);
+        turn('visible'); await wait(300);
+        check('back: awake', ctx.state === 'running' && type() === 'playback', [ctx.state, type()]);
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); await wait(300);
+        check('left: stopped and let go', stopped === 1 && ctx.state === 'suspended' && type() === 'auto', [stopped, ctx.state, type()]);
+        // A browser that gives the sound back only in a tap.
+        const resume = ctx.resume; let tap = false;
+        ctx.resume = () => (tap ? resume.call(ctx) : new Promise(() => {}));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); await wait(300);
+        check('brought back where only a tap starts sound: still asleep', ctx.state === 'suspended' && type() === 'playback', [ctx.state, type()]);
+        tap = true; document.body.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(300);
+        check('and awake at the next tap', ctx.state === 'running', ctx.state);
+        ctx.close();
+      } catch (e) { check('the tests ran to the end', false, String(e.stack || e)); }
+      $('summary').className = failed ? 'fail' : 'pass';
+      $('summary').textContent = failed ? `FAIL: ${failed} of ${total} checks failed` : `PASS: all ${total} checks passed`;
+    }
+    $('start').addEventListener('click', run);
+  </script>
+</body>
+</html>

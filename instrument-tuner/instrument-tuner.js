@@ -15,6 +15,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { TUNINGS, tuningById, stringsOf, stringName, rangeOf, matchString, createTunedMarks } from './tunings.js';
 import { createStringsView } from './strings-view.js';
@@ -25,7 +26,7 @@ const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'instrument-tuner.settings.v1';
 // In tune within ±5 cents, or ±2 in Hard mode (Drephie's choice).
 const tolerance = () => (settings.hard ? 2 : 5);
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy', ended: 'errEnded' };
+const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy' };
 const LOCK_SVG = '<svg class="lock" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="5.5" width="8" height="6" rx="1.2" fill="currentColor"/></svg>';
 
 // --- SETTINGS (remembered in this browser only; nothing played is kept) ---
@@ -82,9 +83,11 @@ function onFrame(frame) {
 
 // Each start has a number: a microphone that arrives for an older start (Start,
 // Stop, Start again while the browser is asking) is stopped, never left running.
+const micNotice = createMicNotice({ t, retry: () => startListening() });
 let startId = 0;
 async function startListening() {
   if (wanted) return;
+  micNotice.hide();
   wanted = true;
   const id = ++startId;
   errorKey = null;
@@ -95,12 +98,12 @@ async function startListening() {
     // No await before this: the sound system must start inside the tap.
     l = await startPitch({
       onFrame, ...rangeOf(tuning), waveform: true,
-      onEnd: () => { stopListening(); errorKey = 'ended'; render(true); },
+      onEnd: (reason) => { stopListening(); micNotice.show(reason); },
     });
   } catch (err) {
     if (id !== startId) return;
     wanted = false;
-    errorKey = ERROR_KEYS[err.reason] || 'errFailed';
+    errorKey = micNotice.show(err.reason) ? null : ERROR_KEYS[err.reason] || 'errFailed';
     showButton();
     render(true);
     return;

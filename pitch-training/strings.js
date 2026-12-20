@@ -60,7 +60,6 @@ export const TRAINING_STRINGS = {
     errNoMic: "No microphone was found. Connect one, then tap Start.",
     errBusy: "Another app is using the microphone. Close it, then tap Start.",
     errFailed: "The microphone couldn't start. Tap Start to try again.",
-    errEnded: "The microphone stopped. Tap Start to go on.",
   },
   es: {
     title: "Vocalizaciones",
@@ -113,7 +112,6 @@ export const TRAINING_STRINGS = {
     errNoMic: "No se encontró ningún micrófono. Conecta uno y pulsa Empezar.",
     errBusy: "Otra app está usando el micrófono. Ciérrala y pulsa Empezar.",
     errFailed: "El micrófono no pudo empezar. Pulsa Empezar para volver a intentarlo.",
-    errEnded: "El micrófono se detuvo. Pulsa Empezar para seguir.",
   },
   it: {
     title: "Vocalizzi",
@@ -166,6 +164,5 @@ export const TRAINING_STRINGS = {
     errNoMic: "Nessun microfono trovato. Collegane uno, poi tocca Inizia.",
     errBusy: "Un'altra app sta usando il microfono. Chiudila, poi tocca Inizia.",
     errFailed: "Il microfono non è partito. Tocca Inizia per riprovare.",
-    errEnded: "Il microfono si è fermato. Tocca Inizia per continuare.",
   },
 };
