@@ -29,19 +29,17 @@ for t in theory ear-trainer pitch instrument-tuner pitch-detector pitch-training
 done
 
 echo "== Service worker"
-SHELL_LIST=$(awk '/const APP_SHELL = \[/{f=1;next} f&&/\];/{f=0} f' sw.js | sed -E "s/^ *'([^']*)',?.*/\1/")
+SHELL_LIST=$(awk '/const APP_SHELL = \{/{f=1;next} f&&/\};/{f=0} f' sw.js | sed -E "s/^ *'([^']*)':.*/\1/")
 # The chord, vocals and words models have their own cache (MODEL_FILES in sw.js), filled when a song is opened.
-check "every site file is in APP_SHELL" "$(comm -23 <(echo "$SITE" | grep -vE '^sw\.js$|^shared/vendor/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper)/[^/]+\.(wasm|mjs|onnx|json)$' | sort) <(echo "$SHELL_LIST" | grep -v '/$' | sort))"
+check "every site file is in APP_SHELL" "$(comm -23 <(echo "$SITE" | grep -vE '^sw\.js$|^shared/vendor/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper)/[^/]+\.(wasm|mjs|onnx|json)$' | sort) <(echo "$SHELL_LIST" | sort))"
 missing_shell_files() {
   echo "$SHELL_LIST" | while read -r f; do
-    case $f in
-      ./) ;;
-      */) [ -f "${f}index.html" ] || echo "$f" ;;
-      *) [ -f "$f" ] || echo "$f" ;;
-    esac
+    [ -f "$f" ] || echo "$f"
   done
 }
 check "every APP_SHELL file exists" "$(missing_shell_files)"
+# What is committed is what gets published. Without this a new version is never installed, or pages load step by step.
+check "sw.js has every file's fingerprint and a new CACHE_NAME, and every page its list of modules (else: python3 tests/tools/site-lists.py, then commit)" "$(python3 tests/tools/site-lists.py --check 2>&1)"
 CACHE=$(sed -nE "s/^const CACHE_NAME = '([^']+)';/\1/p" sw.js)
 LAST=$(git tag --list 'release-*' --sort=-creatordate | head -1)
 if [ -z "$LAST" ]; then

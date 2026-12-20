@@ -3,7 +3,9 @@
  *   registerHubWorker(rootUrl = '../')
  *     Call from a tool page at <hub>/<tool>/. rootUrl points from the page to
  *     the hub root. Waits for the page's load event, does nothing on plain
- *     http other than localhost, and never throws (offline caching is a bonus).
+ *     http other than this computer (localhost, and live.localhost, which
+ *     behaves like the real site: see sw.js), and never throws (offline
+ *     caching is a bonus).
  *     It first removes any worker registered for the tool's own folder
  *     (Choordination had one before Phase 1), since a worker with a narrower
  *     scope would keep controlling the tool instead of the hub's.
@@ -11,7 +13,7 @@
 
 export function registerHubWorker(rootUrl = '../') {
   if (!('serviceWorker' in navigator)) return;
-  if (location.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) return;
+  if (location.protocol !== 'https:' && !/(^|\.)localhost$|^127\.0\.0\.1$/.test(location.hostname)) return;
   const hubScope = new URL(rootUrl, location.href).href;
   const ownScope = new URL('./', location.href).href;
   const register = () => navigator.serviceWorker.getRegistrations()
