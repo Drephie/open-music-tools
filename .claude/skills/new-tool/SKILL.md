@@ -46,7 +46,7 @@ Every visible string and every `aria-label` goes through i18n, in English, Spani
 
 ## 5. Sound (tools that play)
 
-- `await Tone.start()` first thing in the tap or click handler. Set `navigator.audioSession.type = 'playback'` at load (iPhone silent switch); keep the screen awake while playing (`navigator.wakeLock`, https only).
+- `await Tone.start()` first thing in the tap or click handler. Call `pageSound({ isPlaying, stop })` from `shared/audio-session.js` at load (the iPhone's silent switch, and letting go of the sound when the page is left), and wrap an AudioContext of your own in `keepContext`. A tool that listens uses `startPitch` and shows `shared/ui/mic-notice.js`. Add the tool to `tests/tools/sound-test.py`; keep the screen awake while playing (`navigator.wakeLock`, https only).
 - Things that sound on `pointerdown` (piano keys, pads): for a finger, browsers count the lift, not the touch, as the tap that allows sound, so also call `startAudio()` on `pointerup`/`touchend` (see `piano/piano.js`). Play live notes at `Tone.immediate()`, not `Tone.now()` (which adds the look-ahead).
 - Light the screen in time with `Tone.Draw.schedule(fn, time)`.
 - A sequence that a replay must be able to cut short (the Ear Trainer's questions): schedule its notes on `Tone.Transport` with `Transport.schedule(cb, Transport.seconds + at)`, and stop it with `Transport.cancel(0)`, `Tone.Draw.cancel(0)` and the instrument's `releaseAll()`. Notes scheduled straight on a Sampler at future times can't be cancelled.
