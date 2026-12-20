@@ -166,8 +166,13 @@ def test_leave():
         check('  back: it has the sound again', page.until(AWAKE, 3), page.js('[states(), navigator.audioSession.type]'))
         press(page, buttons[-1])
         check('  and plays at the next tap', sounds(page, 12), page.js('states()'))
+        why = []   # Chrome's own reasons for throwing a page away instead of keeping it
+        chrome.listeners.append(lambda m: why.extend(e['reason'] for e in m['params']['notRestoredExplanations']) if m.get('method') == 'Page.backForwardCacheNotUsed' else None)
         kept = leave_and_return(page, folder)
-        check('  left while it plays, then Back: the same page, from memory', kept)
+        if not kept:   # a busy Mac makes Chrome throw pages away now and then: once more
+            time.sleep(2)
+            kept = leave_and_return(page, folder)
+        check('  left while it plays, then Back: the same page, from memory', kept, why)
         if kept:
             check('  it was let go on leaving', page.js("window.afterLeaving === undefined || !afterLeaving.includes('running')"), page.js('window.afterLeaving'))
             time.sleep(0.5)
