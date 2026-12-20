@@ -5,8 +5,8 @@
  *   const rack = await createRack({ onSamplesLoading, wholePiano })
  *     Builds the chain and waits for the piano's first 5 recordings (PIANO_FIRST),
  *     so it can be played at once. The other 12 arrive in the background; until
- *     then a note is played by the nearest recording there is (up to 5 half steps
- *     away, instead of 1). With wholePiano: true it waits for all 17, which
+ *     then a note is played by the nearest recording there is (up to 4 half steps
+ *     away instead of 1; 9 for the top C). With wholePiano: true it waits for all 17, which
  *     pianoFreq needs. onSamplesLoading() is called just before that wait (to
  *     show a loading message).
  *     rack.pianoWhole   a promise: true when all 17 are there, false when one

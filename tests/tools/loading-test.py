@@ -2,7 +2,7 @@
 """Checks how the site loads, in a real browser (the Google Chrome on this Mac,
 without a window and with an empty profile). From the repo root:
 
-    python3 tests/tools/loading-test.py            everything (about 2 minutes)
+    python3 tests/tools/loading-test.py            everything (about 4 minutes)
     python3 tests/tools/loading-test.py worker     only this part (worker, page, prefetch, piano)
 
 It serves copies of the site in which every file says which version it is, moves

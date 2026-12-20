@@ -47,7 +47,7 @@ const APP_SHELL = {
   'hub/strings.js': 'ccbb3a35ae',
   'hub/favicon.svg': '8d21447715',
   'shared/theory.js': 'd936cdb735',
-  'shared/sound.js': '45ffd1832b',
+  'shared/sound.js': '4ec3cc1a79',
   'shared/transport.js': 'd4e8ce7473',
   'shared/daily.js': '4e29623c77',
   'shared/ui/daily.js': '430a73807d',
