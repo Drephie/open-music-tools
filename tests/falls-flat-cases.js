@@ -97,5 +97,19 @@ export function checkGame(game, theory, daily) {
     const a = daily.daysInARow(s.length, on), b = daily.bestDaysInARow(s.length, on);
     if (a !== now || b !== best) return `${s}: ${a}, best ${b}`;
   });
+  // 1, 2, 3 solved in that many tries, L lost, o started, - not played; the last letter is today.
+  // Want: the first day shown, 1 try, 2 tries, 3 tries, lost
+  check('The graph of past games: no games, one, many, days missed, games lost or not finished', [
+    ['', 1, 0, 0, 0, 0], ['-', 1, 0, 0, 0, 0], ['2', 1, 0, 1, 0, 0], ['1-L3o', 1, 1, 0, 1, 1], ['-'.repeat(40), 27, 0, 0, 0, 0],
+    ['-'.repeat(30) + '1', 18, 1, 0, 0, 0], ['-'.repeat(9) + '3' + '-'.repeat(30) + 'L2', 10, 0, 1, 1, 1], ['o' + '-'.repeat(19), 1, 0, 0, 0, 0], ['12L-'.repeat(300), 1, 300, 300, 0, 300],
+  ], ([s, first, ...want]) => {
+    const r = daily.pastResults(s.length, (n) => ({ L: 'lost', o: 'open' })[s[n - 1]] || 'won', (n) => ({ L: 3, o: 1, '-': 0 })[s[n - 1]] ?? Number(s[n - 1]));
+    const got = [r.counts[1], r.counts[2], r.counts[3], r.counts.lost], sum = got.reduce((a, b) => a + b, 0);
+    if (got.join() !== want.join() || r.played !== sum) return `${s.slice(-20)}: ${got}, ${r.played} played`;
+    if (!s) return r.days.length ? 'days before the game began' : '';
+    if (r.days[0].n !== first || r.days[r.days.length - 1].n !== s.length) return `${s.slice(-20)}: days ${r.days[0].n} to ${r.days[r.days.length - 1].n}`;
+    const bad = r.days.find((d, i) => d.n !== first + i || d.result !== ({ L: 'lost', o: 'open', '-': 'none' }[s[d.n - 1]] || 'won'));
+    return bad ? `${s.slice(-20)}: ${JSON.stringify(bad)}` : '';
+  });
   return out;
 }

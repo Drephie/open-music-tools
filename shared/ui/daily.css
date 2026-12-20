@@ -80,7 +80,28 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .seg button + button { border-left: 1px solid var(--border-panel); }
 .seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
-.past-list { list-style: none; margin: 0; padding: 0; max-height: min(60dvh, 420px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; }
+/* The graph of past games (fillPastGraph): names of the rows, the days (they scroll sideways), how many of each.
+ * A row is 26 px, the line sits at 82 px: COL, ROW and LINE in daily.js. */
+.past-graph { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.g-box { display: flex; gap: 8px; }
+.g-names, .g-counts { flex: none; display: grid; grid-auto-rows: 26px; align-items: center; align-content: start; padding-top: 4px; font-size: 12px; font-weight: 600; line-height: 1; }
+.g-counts { text-align: right; font: 700 15px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.g-counts small { align-self: start; font: 600 11px/14px var(--font-main); color: var(--color-text-inactive); }
+.g-scroll { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; cursor: pointer; border-radius: 4px; }
+.g-scroll::-webkit-scrollbar { display: none; }
+.g-scroll:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.g-scroll svg { display: block; margin-left: auto; }
+.g-day { fill: color-mix(in srgb, var(--color-text) 16%, transparent); }
+.g-grid { stroke: color-mix(in srgb, var(--color-text) 14%, transparent); }
+.g-line { stroke: color-mix(in srgb, var(--color-text) 55%, transparent); }
+.g-won { fill: var(--color-good); }
+.g-lost { fill: none; stroke: var(--color-bad); stroke-width: 2.5; stroke-linecap: round; }
+.g-none { fill: color-mix(in srgb, var(--color-text) 55%, transparent); }
+.g-date { fill: var(--color-text-inactive); font: 600 11px var(--font-main); }
+.g-read { margin: 0; min-height: 2.5em; font-size: 14px; line-height: 1.25; text-align: center; text-wrap: balance; }
+.g-read::first-letter { text-transform: uppercase; }
+/* The window fits the screen and only the list scrolls in it. */
+.past-list { flex: 1 1 auto; min-height: 136px; list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; }
 .past-row {
   width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; text-align: left; border: 0;
   border-radius: var(--radius-control); background: var(--color-panel); color: var(--color-btn-text); font: 600 14px var(--font-main); cursor: pointer;

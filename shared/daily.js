@@ -9,6 +9,13 @@
  *     own day, up to today (or yesterday while today is still open).
  *     resultOn(n): 'won' (on its own day), 'lost' or anything else
  *   bestDaysInARow(today, resultOn)  the longest such run
+ *   pastResults(today, resultOn, triesOn) -> { days, counts, played }   one level's
+ *     past games, for the graph in shared/ui/daily.js. triesOn(n): how many tries.
+ *     days: [{ n, result, tries }] oldest first, up to today: from the first game
+ *       played, and never fewer than GRAPH_DAYS (or since puzzle #1). result: 'won',
+ *       'lost', 'open' (started, not finished) or 'none' (not played)
+ *     counts: { 1, 2, 3, lost }  how many games were won in 1, 2 and 3 tries, or lost
+ *     played: how many were finished
  */
 const DAY = 86400000;
 const utc = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());   // DST-proof day count
@@ -21,6 +28,21 @@ export const TRIES = 3;
 export function tryStatus(tries, answer) {
   if (tries.some((a) => a === answer)) return 'won';
   return tries.length >= TRIES ? 'lost' : 'open';
+}
+
+export const GRAPH_DAYS = 14;
+export function pastResults(today, resultOn, triesOn) {
+  const counts = { 1: 0, 2: 0, 3: 0, lost: 0 }, all = [];
+  let first = today;
+  for (let n = 1; n <= today; n++) {
+    const tries = triesOn(n), result = tries ? resultOn(n) : 'none';
+    if (tries) first = Math.min(first, n);
+    if (result === 'won') counts[tries]++;
+    if (result === 'lost') counts.lost++;
+    all.push({ n, result, tries });
+  }
+  const days = all.slice(Math.max(0, Math.min(first, today - GRAPH_DAYS + 1) - 1));
+  return { days, counts, played: counts[1] + counts[2] + counts[3] + counts.lost };
 }
 
 export function daysInARow(today, resultOn) {

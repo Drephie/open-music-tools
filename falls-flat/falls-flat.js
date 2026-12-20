@@ -15,7 +15,7 @@ import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
 import { daysInARow, bestDaysInARow } from '../shared/daily.js';
-import { icon, copyText, fillPastGames } from '../shared/ui/daily.js';
+import { icon, copyText, fillPastGames, fillPastGraph } from '../shared/ui/daily.js';
 import { MODES, CHORDS, TRIES, dayNumber, dateOf, puzzle, status, answerOf, marksOf, validAnswer, rightMarks, nearest } from './game.js';
 import { FALLS_FLAT_STRINGS } from './strings.js';
 
@@ -354,12 +354,19 @@ copyBtn.addEventListener('click', async () => {
 });
 
 // --- PAST GAMES ---
-const pastModal = $('past-modal'), pastList = $('past-list');
-const renderPast = () => fillPastGames(pastList, {
-  today, day, modes: MODES, resultOf, dateText, t,
-  onPick: (n) => { modals.hideAll(false); goTo(n); },
+const pastModal = $('past-modal'), pastList = $('past-list'), pastGraph = $('past-graph');
+const renderPast = () => {
+  fillPastGraph(pastGraph, { today, modes: MODES, mode: settings.mode, resultOf, triesOf: (n, mode) => tries(n, mode).length, dateText, t });
+  fillPastGames(pastList, {
+    today, day, modes: MODES, resultOf, dateText, t,
+    onPick: (n) => { modals.hideAll(false); goTo(n); },
+  });
+};
+$('past-btn').addEventListener('click', (e) => {
+  delete pastGraph.dataset.mode;   // opens on the level being played
+  modals.open(pastModal, e.currentTarget);
+  renderPast();   // once it shows, so the graph can scroll to today
 });
-$('past-btn').addEventListener('click', (e) => { renderPast(); modals.open(pastModal, e.currentTarget); });
 
 // A new day while the page is open (or coming back to it the next morning).
 function checkDay() {

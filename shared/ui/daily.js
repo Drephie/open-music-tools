@@ -11,14 +11,27 @@
  *                   mark per level. resultOf(n, mode): 'open' | 'won' | 'lost';
  *                   dateText(n, options): the date in the page's language;
  *                   onPick(n): a day was chosen. Needs #i-check and #i-cross.
+ *   fillPastGraph(el, { today, modes, mode, resultOf, triesOf, dateText, t })
+ *                   the graph of your own past games in the <div> `el`: a choice
+ *                   of level, a column for each day (the taller, the fewer tries;
+ *                   a cross under the line when it wasn't solved; nothing on a day
+ *                   not played), how many of each, and a line about the day you
+ *                   point at or tap (left and right on the keyboard). mode: the
+ *                   level to show first; triesOf(n, mode): how many tries were used;
+ *                   the rest as in fillPastGames. Fill it again for a new language:
+ *                   it keeps the level. It fits any width, from about 280 px
  *   icon(id)        the page's <symbol id="i-…"> as an svg string
  */
+import { pastResults } from '../daily.js';
+
 export const DAILY_STRINGS = {
   en: {
     modesAria: "Modes", easy: "Easy", medium: "Medium", hard: "Hard", backToday: "Back to today",
     play: "Play", stop: "Stop", triesAria: "{n} of 3 tries left", right1: "Right, first try!", rightN: "Right in {n} tries!",
     wrong: "Not quite", lost: "Out of tries", copy: "Copy result", copied: "Copied!", copyFailed: "Couldn't copy",
     past: "Past games", pastNote: "Past days don't count for your streak.", notPlayed: "not played", streak: "{name} streak {n}", bestStreak: "best {n}",
+    levelAria: "Level of the graph", inTries1: "1 try", inTries2: "2 tries", inTries3: "3 tries", unsolved: "Not solved", total: "Total", todayWord: "Today", unfinished: "not finished",
+    graphHint: "Taller means fewer tries. Tap a day to read it.", graphEmpty: "No games at this level yet. Finish one and it shows up here.",
     names: "Note names", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Loading the piano sound…", loadFailed: "The piano sound didn't load. Check your connection, then press Play again.",
   },
   es: {
@@ -26,6 +39,8 @@ export const DAILY_STRINGS = {
     play: "Tocar", stop: "Parar", triesAria: "Quedan {n} de 3 intentos", right1: "¡Correcto, al primer intento!", rightN: "¡Correcto en {n} intentos!",
     wrong: "No es esa", lost: "Sin intentos", copy: "Copiar resultado", copied: "¡Copiado!", copyFailed: "No se pudo copiar",
     past: "Retos anteriores", pastNote: "Los días pasados no cuentan para tu racha.", notPlayed: "sin jugar", streak: "Racha {name} {n}", bestStreak: "mejor {n}",
+    levelAria: "Nivel del gráfico", inTries1: "1 intento", inTries2: "2 intentos", inTries3: "3 intentos", unsolved: "Sin resolver", total: "Total", todayWord: "Hoy", unfinished: "sin terminar",
+    graphHint: "Cuanto más alta, menos intentos. Pulsa un día para leerlo.", graphEmpty: "Aún no hay retos en este nivel. Termina uno y aparecerá aquí.",
     names: "Nombres de las notas", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Cargando el sonido del piano…", loadFailed: "El sonido del piano no se cargó. Revisa tu conexión y pulsa Tocar de nuevo.",
   },
   it: {
@@ -33,6 +48,8 @@ export const DAILY_STRINGS = {
     play: "Suona", stop: "Ferma", triesAria: "Restano {n} tentativi su 3", right1: "Giusto, al primo tentativo!", rightN: "Giusto in {n} tentativi!",
     wrong: "Non proprio", lost: "Tentativi finiti", copy: "Copia il risultato", copied: "Copiato!", copyFailed: "Impossibile copiare",
     past: "Giochi passati", pastNote: "I giorni passati non contano per la serie.", notPlayed: "non giocato", streak: "Serie {name} {n}", bestStreak: "record {n}",
+    levelAria: "Livello del grafico", inTries1: "1 tentativo", inTries2: "2 tentativi", inTries3: "3 tentativi", unsolved: "Non risolti", total: "Totale", todayWord: "Oggi", unfinished: "non finito",
+    graphHint: "Più è alta, meno tentativi. Tocca un giorno per leggerlo.", graphEmpty: "Ancora nessun gioco a questo livello. Finiscine uno e comparirà qui.",
     names: "Nomi delle note", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Caricamento del suono del pianoforte…", loadFailed: "Il suono del pianoforte non si è caricato. Controlla la connessione, poi premi di nuovo Suona.",
   },
 };
@@ -68,4 +85,63 @@ export function fillPastGames(list, { today, day, modes, resultOf, dateText, t, 
     li.appendChild(b);
     list.appendChild(li);
   }
+}
+
+const COL = 18, ROW = 26, LINE = ROW * 3 + 4, DATES = 16;   // the graph's columns and rows, in px
+export function fillPastGraph(el, options) {
+  const { today, modes, resultOf, triesOf, dateText, t } = options;
+  const mode = el.dataset.mode || options.mode;
+  const { days, counts, played } = pastResults(today, (n) => resultOf(n, mode), (n) => triesOf(n, mode));
+  const rows = [['inTries1', counts[1]], ['inTries2', counts[2]], ['inTries3', counts[3]], ['unsolved', counts.lost]];
+  const width = days.length * COL, height = LINE + ROW + DATES;
+  const x = (i) => i * COL;
+  const mark = ({ result, tries }, i) => {
+    if (result === 'won') { const h = (4 - tries) * ROW - 4; return `<rect class="g-won" x="${x(i) + 3}" y="${LINE - h}" width="${COL - 6}" height="${h}" rx="3"/>`; }
+    if (result === 'lost') return `<path class="g-lost" d="M${x(i) + 5} ${LINE + 9}l8 8m0-8l-8 8"/>`;
+    return `<circle class="g-none" cx="${x(i) + COL / 2}" cy="${LINE}" r="1.5"/>`;
+  };
+  // A date every week, counted back from today.
+  const dates = days.map((d, i) => [d, i]).filter(([d, i]) => (today - d.n) % 7 === 0 && (i >= 2 || d.n === today))
+    .map(([d, i]) => `<text class="g-date" x="${x(i + 1) - 1}" y="${height - 3}" text-anchor="end">${d.n === today ? t('todayWord') : dateText(d.n, { day: 'numeric', month: 'short' })}</text>`).join('');
+  el.classList.add('past-graph');
+  el.innerHTML = `<div class="seg" role="group" aria-label="${t('levelAria')}">${modes.map((m) => `<button type="button" data-mode="${m}" aria-pressed="${m === mode}">${t(m)}</button>`).join('')}</div>
+    <div class="g-box">
+      <div class="g-names" aria-hidden="true">${rows.map(([key]) => `<span>${t(key)}</span>`).join('')}</div>
+      <div class="g-scroll" tabindex="0" role="img" aria-label="${t(mode)}: ${rows.map(([key, n]) => `${t(key)}: ${n}`).join(', ')}">
+        <svg width="${width}" height="${height}" aria-hidden="true">
+          <rect class="g-day" width="${COL}" height="${LINE + ROW}" rx="4" visibility="hidden"/>
+          ${[1, 2].map((r) => `<path class="g-grid" d="M0 ${LINE - r * ROW}H${width}"/>`).join('')}<path class="g-line" d="M0 ${LINE}H${width}"/>
+          ${days.map(mark).join('')}${dates}
+        </svg>
+      </div>
+      <div class="g-counts" aria-hidden="true">${rows.map(([, n]) => `<span>${n}</span>`).join('')}<small>${t('total')}</small></div>
+    </div>
+    <p class="g-read" aria-live="polite">${t(played ? 'graphHint' : 'graphEmpty')}</p>`;
+  const scroll = el.querySelector('.g-scroll'), band = el.querySelector('.g-day'), read = el.querySelector('.g-read');
+  scroll.scrollLeft = width;   // today is at the right end
+  let at = -1;
+  const point = (i) => {
+    if (i < 0 || i >= days.length || i === at) return;
+    at = i;
+    const { n, result, tries } = days[i];
+    band.setAttribute('x', x(i));
+    band.setAttribute('visibility', 'visible');
+    read.textContent = `#${n} · ${dateText(n, { weekday: 'long', day: 'numeric', month: 'long' })}: ` +
+      ({ won: t('inTries' + tries), lost: t('unsolved'), open: t('unfinished'), none: t('notPlayed') })[result].toLocaleLowerCase();
+  };
+  const under = (e) => point(Math.floor((e.clientX - scroll.firstElementChild.getBoundingClientRect().left) / COL));
+  scroll.addEventListener('click', under);
+  scroll.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') under(e); });
+  scroll.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    point(at < 0 ? days.length - 1 : at + d);
+    scroll.scrollLeft = Math.min(x(at), Math.max(scroll.scrollLeft, x(at + 1) - scroll.clientWidth));
+  });
+  el.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    el.dataset.mode = b.dataset.mode;
+    fillPastGraph(el, options);
+    el.querySelector(`[data-mode="${b.dataset.mode}"]`).focus();
+  }));
 }
