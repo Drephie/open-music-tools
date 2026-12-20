@@ -827,8 +827,9 @@ export function noteMistake(list, q) {
 export const forgetMistake = (list, q) => list.filter((x) => !sameQuestion(x, q));
 // "Play this note" was kept with a keyboard of one octave, where a high C was the middle one (until 2026-12-20): drawn again.
 export const repairQuestion = (q) => {
-  if (q.kind !== 'staffPlay' || q.answer.midi !== undefined) return q;
-  const s = q.view.staff.notes[0], n = N(s.letter, s.octave, s.acc || '');
+  const s = q.view?.staff?.notes?.[0];
+  if (q.kind !== 'staffPlay' || !s || q.answer?.midi !== undefined) return q;
+  const n = N(s.letter, s.octave, s.acc || '');
   return { ...q, view: { ...q.view, keys: keysUnder(n, { clef: q.view.staff.clef }) }, answer: { midi: midiOf(n), note: n } };
 };
 export const validQuestion = (q) => !!q && typeof q === 'object' && KINDS.includes(q.kind) && ['choice', 'keys', 'tap'].includes(q.input)

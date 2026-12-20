@@ -257,7 +257,7 @@ const APP_SHELL = {
   'music-theory/index.html': '92505a6b82',
   'music-theory/music-theory.css': '95b98e52c2',
   'music-theory/music-theory.js': '35a966a346',
-  'music-theory/course.js': 'fddc09aff6',
+  'music-theory/course.js': 'a9620781b2',
   'music-theory/strings.js': 'b72ecc9e44',
   'music-theory/favicon.svg': '44d6e35169',
   'shared/ui/staff.js': '338acc0be3',

@@ -136,6 +136,7 @@ export function checkCourse(C, staff, theory) {
     if (C.repairQuestion(q) !== q) return 'repaired twice';
     const other = C.makeQuestion('findKey', {}, seeded(1));
     if (C.repairQuestion(other) !== other) return 'another kind was changed';
+    C.repairQuestion({ kind: 'staffPlay', answer: null });   // a spoilt one doesn't stop the page
   });
   check('Higher or lower: the answer follows the two notes', ofKind('hearHL'), (q) => {
     const [a, b] = q.sound.map((e) => e.notes[0]);
