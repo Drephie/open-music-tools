@@ -118,6 +118,8 @@ body[data-theme="bw"] :is(.seg, .go-btn, .stepper, .setup .select-selected) { bo
   .setup { gap: 5px; }
   .status-main { font-size: 17px; }
   .status-sub { font-size: 13px; }
+  body[data-theme="retro"] .status-main { font-size: 15px; }   /* its wide letters take two lines */
+  body[data-theme="retro"] .status-sub { font-size: 12px; margin-top: 0; }
   .go-btn { min-height: 46px; }
   #about-modal .about-text { font-size: 14px; line-height: 1.4; }
   /* Settings fit one screen. */

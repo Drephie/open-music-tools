@@ -668,7 +668,8 @@ function renderCourse() {
     scrollToNext = false;
     const el = pathEl2.querySelector('.note.next') || pathEl2.querySelector(`[data-i="${next}"]`);
     // After the browser has put back the old scroll position (on a reload).
-    requestAnimationFrame(() => requestAnimationFrame(() => el?.scrollIntoView({ block: 'center' })));
+    // The first lesson is at the top already: a first visit stays there.
+    if (el && next > 0) requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: 'center' })));
   }
 }
 pathEl2.addEventListener('click', (e) => {
