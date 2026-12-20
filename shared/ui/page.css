@@ -171,12 +171,16 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 
 .centered-modal {
   position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 70;
-  box-sizing: border-box; width: min(420px, calc(100vw - 32px)); max-height: 85vh; max-height: 85dvh; overflow-y: auto;
+  box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-height: 85vh; max-height: 85dvh; overflow-y: auto;
   flex-direction: column; gap: var(--space-4); padding: var(--space-5);
   background: var(--bg-select); color: var(--color-text); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel);
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55), 0 0 0 100vmax var(--scrim);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
   scrollbar-width: thin; scrollbar-color: var(--color-left) transparent; overscroll-behavior: contain;
 }
+/* Behind an open window (modal.js): the page dims, and holds still. */
+.modal-scrim { position: fixed; inset: 0; z-index: 70; background: var(--scrim); touch-action: none; transition: opacity 0.2s ease-out; }
+html.window-open { overflow: hidden; }
+html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 .centered-modal.has-dropdowns { overflow: visible; }
 .modal-overlay { position: fixed; inset: 0; z-index: 80; box-sizing: border-box; padding: var(--space-4); align-items: center; justify-content: center; background: var(--scrim); }
 .modal-overlay > .centered-modal { position: relative; top: auto; left: auto; transform: none; display: flex; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55); }
@@ -278,21 +282,23 @@ body[data-theme="pink"] :is(.mic-msg, .status.msg .status-main) { border-radius:
 body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main) { border: 2px solid var(--color-text); background: var(--bg-page); }
 body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main)::before { background: var(--color-text); }
 
-/* Windows open gently: a quick fade and a slight grow, from the middle of the
-   screen (no closing animation: closing should feel instant). Browsers without
-   @starting-style simply show the window, as before. */
-.centered-modal { transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+/* Opening a window: the page dims softly and the window slides the last few pixels
+   into place. It is solid from its first moment (no fade), so its words and the
+   page's never show through each other. No closing animation: closing feels
+   instant. Browsers without @starting-style simply show the window. */
+.centered-modal { transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
 .modal-overlay { transition: background-color 0.2s ease-out; }
 @starting-style {
-  .centered-modal { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+  .modal-scrim { opacity: 0; }
+  .centered-modal { transform: translate(-50%, calc(-50% + 10px)) scale(0.985); }
   .modal-overlay { background-color: transparent; }
-  .modal-overlay > .centered-modal { opacity: 0; transform: scale(0.96); }
+  .modal-overlay > .centered-modal { transform: translateY(10px) scale(0.985); }
 }
 
 /* Reduce motion (a phone or computer setting): no pressing bounce. */
 @media (prefers-reduced-motion: reduce) {
   .btn:active, .icon-btn:active, .round-btn:active, .btn.patreon-btn:hover, .seg button:active { transform: none; }
-  /* Windows only fade in. */
+  /* Windows are just there; only the page behind them dims. */
   @starting-style {
     .centered-modal { transform: translate(-50%, -50%); }
     .modal-overlay > .centered-modal { transform: none; }

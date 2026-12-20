@@ -95,7 +95,7 @@
   --shadow-blur: 14px;
   --crt-scanline: transparent;
   --credit-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.85);
-  --bg-select: rgba(18, 27, 37, 0.97);
+  --bg-select: #121b25;
   --color-select-text: #f1f5f9;
   --color-select-hover: rgba(138, 212, 255, 0.16);
 
@@ -160,7 +160,7 @@ body[data-theme="y2k"] {
   --color-panel: rgba(0, 240, 255, 0.05);
   --border-panel: rgba(0, 240, 255, 0.35);
   --shadow-blur: 20px;
-  --bg-select: rgba(12, 12, 30, 0.97);
+  --bg-select: #0c0c1e;
   --color-select-text: #eaf6ff;
   --color-select-hover: rgba(0, 240, 255, 0.18);
   --frame-radius: 14px;
@@ -306,7 +306,7 @@ body[data-theme="retro"] {
   --shadow-blur: 8px;
   --crt-scanline: repeating-linear-gradient(0deg, rgba(0,0,0,0.15), rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px);
   --credit-shadow: 0 2px 4px rgba(0,0,0,0.8);
-  --bg-select: rgba(4, 18, 6, 0.97);
+  --bg-select: #041206;
   --color-select-text: #5dff86;
   --color-select-hover: rgba(93, 255, 134, 0.16);
 

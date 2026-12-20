@@ -237,7 +237,7 @@ export function closeOnBackdrop(modals) {
     dropClick = false;
     const open = modals.current();
     if (!open || open.style.display !== 'flex' || open.contains(e.target)) return;
-    modals.hideAll();
+    if (!modals.dismiss()) return;   // a window that has to be answered stays
     e.preventDefault();
     e.stopImmediatePropagation();
     dropClick = true;

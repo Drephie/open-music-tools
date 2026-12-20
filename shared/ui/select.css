@@ -29,12 +29,12 @@
   top: 100%; left: 0; right: 0; z-index: 99; border-radius: min(var(--radius-control, 10px), 18px); margin-top: 6px; padding: 4px;
   max-height: 340px; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
 }
-/* A list opens gently: a quick fade and a few pixels' slide out of its box
-   (up or down, the way it opens). Closing is instant. */
-.select-items { transform-origin: top center; transition: opacity 0.15s ease-out, transform 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
+/* A list slides a few pixels out of its box (up or down, the way it opens), solid
+   from the first moment like the windows (page.css). Closing is instant. */
+.select-items { transform-origin: top center; transition: transform 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
 .select-items.select-up { transform-origin: bottom center; }
 @starting-style {
-  .select-items { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  .select-items { transform: translateY(-4px) scale(0.98); }
   .select-items.select-up { transform: translateY(4px) scale(0.98); }
 }
 @media (prefers-reduced-motion: reduce) {

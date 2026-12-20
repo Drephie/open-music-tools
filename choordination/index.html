@@ -201,15 +201,16 @@
     /* --- MODALS & SCROLLING --- */
     .centered-modal {
         position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 20;
-        background: var(--color-panel); backdrop-filter: blur(25px); border: 1px solid var(--border-panel);
+        /* Glass, but dark (or light) enough to read over any camera picture. */
+        background: color-mix(in srgb, var(--bg-select) 90%, transparent); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid var(--border-panel);
         border-radius: 12px; display: none; flex-direction: column; gap: 12px; padding: 25px;
         box-shadow: 0 10px 50px rgba(0,0,0,0.8); box-sizing: border-box; width: min(390px, calc(100cqw - 24px));
         max-height: 85cqh; overflow-y: auto; /* Fixes zoom overflow issue */
     }
     body[data-theme="liquid"] .centered-modal { box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); }
-    /* Windows open gently (a quick fade and a slight grow), as in the other tools; closing stays instant. */
-    .centered-modal { transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
-    @starting-style { .centered-modal { opacity: 0; transform: translate(-50%, -50%) scale(0.96); } }
+    /* Windows slide the last few pixels into place, solid from the start, as in the other tools; closing stays instant. */
+    .centered-modal { transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
+    @starting-style { .centered-modal { transform: translate(-50%, calc(-50% + 10px)) scale(0.985); } }
     @media (prefers-reduced-motion: reduce) { @starting-style { .centered-modal { transform: translate(-50%, -50%); } } }
 
     #tutorial-modal, #boot-modal, #patreon-nag, #logo-info-modal { width: 80%; max-width: 600px; gap: 15px; border-radius: 16px; }
@@ -777,7 +778,7 @@
   import { pageSound, recordingSession } from '../shared/audio-session.js';
   import { askMicrophone, watchVoice } from '../shared/microphone.js';
   import { createMicNotice } from '../shared/ui/mic-notice.js';
-  import { loadLook, saveLook, watchLook, themeFavicon, SEASONAL_THEMES, seasonalThemes } from '../shared/ui/page.js';
+  import { loadLook, saveLook, watchLook, themeFavicon, closeOnBackdrop, SEASONAL_THEMES, seasonalThemes } from '../shared/ui/page.js';
   import { mountLights } from '../shared/ui/xmas-lights.js';
   import { mountCameraLook } from '../shared/camera-look.js';
 
@@ -1188,7 +1189,9 @@
     fallback: () => (bootModal.style.display !== 'none' ? bootModal : null),
     onHidden: (wasOpen) => { if (wasOpen.includes(patreonNag)) nagDismissed(); },
     escapeAction: (modal) => (modal === patreonNag ? dismissNag : modal === bootModal ? 'ignore' : 'hide'),
+    scrim: false,   // the camera stays in view
   });
+  closeOnBackdrop(modals);
   const openModal = modals.open;
   const hideAllModals = modals.hideAll;
   const currentDialog = modals.current;
