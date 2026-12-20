@@ -148,6 +148,7 @@ def test_worker():
     page.until("navigator.serviceWorker.controller")
     page.js("caches.open('open-music-tools-models-v1').then((c) => c.put('/shared/vendor/whisper/test.onnx', new Response('model'))).then(() => 1)")
     page.js("caches.open('open-music-tools-cdn-v1').then((c) => c.put('https://tonejs.github.io/test.mp3', new Response('note'))).then(() => 1)")
+    page.js("caches.open('open-music-tools-cdn-v1').then((c) => c.put('https://tonejs.github.io/audio/salamander/Ds2.mp3', new Response('old piano'))).then(() => 1)")
     page.js("caches.open('someone-else').then(() => 1)")
     page.open(LIVE + 'metronome/')
     check('the version before: 144 is in charge', page.js('caches.keys().then((k) => k.join())').count('v144') == 1)
@@ -160,6 +161,8 @@ def test_worker():
     page.open(LIVE)
     kept = sorted(page.js('caches.keys()'))
     check("the old set is gone; the models, the CDN files and other sites' caches stay", kept == ['open-music-tools-cdn-v1', 'open-music-tools-models-v1', 'open-music-tools-pages', 'open-music-tools-v900', 'someone-else'], kept)
+    check("a piano recording saved from the old address opens at the new one", page.js("fetch('/shared/vendor/salamander/Ds2.mp3').then((r) => r.text())") == 'old piano')
+    check('and is no longer kept twice', page.js("caches.open('open-music-tools-cdn-v1').then((c) => c.match('https://tonejs.github.io/audio/salamander/Ds2.mp3')).then((r) => !r)"))
     check('a saved model still opens', page.js("fetch('/shared/vendor/whisper/test.onnx').then((r) => r.text())") == 'model')
 
     # Saved first: with the network gone, every page opens.

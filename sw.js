@@ -19,13 +19,14 @@
  * from the network first instead, so a change shows at once, and fingerprints
  * aren't checked. The address live.localhost behaves like the real site.
  *
- * CDN files (Tone.js, MediaPipe WASM + .task models, the Salamander piano) are
+ * CDN files (Tone.js, MediaPipe WASM + .task models) are
  * pinned versions, so they are saved the first time they are used, in their own
  * cache (CDN_CACHE) that survives CACHE_NAME bumps: about 20 MB not downloaded again
  * at each release. The chord models and the engine that runs them (our own
  * files, MODEL_FILES, about 8 MB to download), the vocals splitter's (about
  * 35 MB; the Vocal Splitter's Best 54 MB more) and the words' (about 77 MB, or 250 MB for the bigger
- * model) work the same way in MODEL_CACHE. The Chord Finder fetches them all
+ * model) work the same way in MODEL_CACHE, and so do the piano's recordings
+ * (1.2 MB; until v146 they came from tonejs.github.io). The Chord Finder fetches them all
  * while it hears the first song (shared/model-files.js, which also keeps them
  * itself until this worker runs); the bigger words model only when it is chosen.
  *
@@ -39,7 +40,7 @@ const CACHE_NAME = 'open-music-tools-v146';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
-const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper)\/[^/]+\.(wasm|mjs|onnx|json)$/;
+const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
   'index.html': '4286d45a65',
   'hub/hub.css': '8fdff2e4e8',
@@ -47,7 +48,7 @@ const APP_SHELL = {
   'hub/strings.js': 'ccbb3a35ae',
   'hub/favicon.svg': '8d21447715',
   'shared/theory.js': 'd936cdb735',
-  'shared/sound.js': '4ec3cc1a79',
+  'shared/sound.js': '02325545bc',
   'shared/transport.js': 'd4e8ce7473',
   'shared/daily.js': '4e29623c77',
   'shared/ui/daily.js': '430a73807d',
@@ -260,20 +261,19 @@ const APP_SHELL = {
   'music-theory/strings.js': 'de77270971',
   'music-theory/favicon.svg': '44d6e35169',
   'shared/ui/staff.js': '338acc0be3',
-  'privacy/index.html': '64977754a2',
+  'privacy/index.html': '4ba86f5ad6',
   'terms/index.html': '5f3b26af88',
   'legal/legal.css': '7fa1483ed5',
   'legal/legal.js': '57ef2c7e3f',
-  'legal/details.js': '3e1ce8f7dd',
-  'legal/strings.js': '9196d594f1',
+  'legal/details.js': 'c1ca3ae4e3',
+  'legal/strings.js': 'c9802d24b0',
 };
 // Only our own caches are ever deleted: the hub may share its origin with other sites.
 const OWN_CACHE = (k) => k.startsWith('open-music-tools-') || k.startsWith('choordination-');
 const RUNTIME_HOSTS = [
   'cdnjs.cloudflare.com',   // Tone.js
   'cdn.jsdelivr.net',       // MediaPipe tasks-vision bundle + WASM
-  'storage.googleapis.com', // hand_landmarker.task, face_landmarker.task
-  'tonejs.github.io'        // Salamander piano samples
+  'storage.googleapis.com'  // hand_landmarker.task, face_landmarker.task
 ];
 
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/.test(self.location.hostname);
@@ -319,6 +319,18 @@ async function versionOf(id) {
   return (state && state.pages[id]) || CACHE_NAME;
 }
 
+// Until v146 the piano's recordings came from another site: the ones this browser already
+// has move to their new address, so the piano goes on working offline. Safe to run again.
+async function movePiano() {
+  const cdn = await caches.open(CDN_CACHE), models = await caches.open(MODEL_CACHE);
+  for (const old of await cdn.keys()) {
+    if (!old.url.startsWith('https://tonejs.github.io/audio/salamander/')) continue;
+    const res = await cdn.match(old);
+    if (res && res.ok) await models.put(urlOf(`shared/vendor/salamander/${old.url.split('/').pop()}`), res);
+    await cdn.delete(old);
+  }
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const before = await readPages(), pages = {};
@@ -333,6 +345,7 @@ self.addEventListener('activate', (event) => {
     }
     openPages = null;
     await writePages({ current: CACHE_NAME, pages });
+    await movePiano().catch(() => { /* fetched again when it is played */ });
     const keep = [CACHE_NAME, CDN_CACHE, MODEL_CACHE, PAGES_CACHE, ...Object.values(pages)];
     await Promise.all((await caches.keys()).filter((k) => OWN_CACHE(k) && !keep.includes(k)).map((k) => caches.delete(k)));
     await self.clients.claim();

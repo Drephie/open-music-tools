@@ -54,9 +54,8 @@ Also: the **service worker** (`sw.js`) keeps copies of the site's files and of t
 ### Every outside request the pages make
 | Host | What | Which pages | Receives |
 |---|---|---|---|
-| GitHub Pages (openmusictools.org) | all pages, code, fonts | all | IP and browser details (our host; GitHub may keep its own logs: **not verified**) |
-| `cdnjs.cloudflare.com` | Tone.js 14.8.49 (with SRI hash) | all tools that make sound (not the two tuners) | IP, browser details |
-| `tonejs.github.io` | Salamander piano samples | tools that play piano | IP, browser details |
+| GitHub Pages (openmusictools.org) | all pages, code, fonts, piano recordings (since 2026-12-20) | all | IP and browser details (our host; GitHub may keep its own logs: **not verified**) |
+| `cdnjs.cloudflare.com` | Tone.js 14.8.49 (with SRI hash) | most tools (not Instrument Tuner, Key & Speed Changer or Vocal Splitter) | IP, browser details |
 | `cdn.jsdelivr.net` | MediaPipe tasks-vision 0.10.3 (code and WASM) | Choordination, Chordigits | IP, browser details |
 | `storage.googleapis.com` | `hand_landmarker.task`, `face_landmarker.task` | Choordination, Chordigits | IP, browser details |
 
@@ -85,7 +84,7 @@ Accounts, sign-in, payments, a shop, forms, newsletters, comments, reviews, ads,
 |---|---|---|
 | Logos, favicons and card artwork (all SVG, drawn in the repo) | Drephie's own work. The `LICENSE` AGPL covers the code; the Terms say the name and logo artwork belong to Drephie | n/a |
 | No photographs, no raster images, no icon fonts | n/a | n/a |
-| Salamander Grand Piano (samples, loaded from tonejs.github.io) | CC BY 3.0, Alexander Holm | Yes: in every tool that plays it (About window), in the README and the Terms |
+| Salamander Grand Piano (samples, our own copy in `shared/vendor/salamander/`) | CC BY 3.0, Alexander Holm | Yes: in every tool that plays it (About window), in the README and the Terms |
 | Tone.js 14.8.49 (cdnjs) | MIT | README and Terms |
 | MediaPipe tasks-vision 0.10.3 and the hand and face models | Apache-2.0 | README and Terms. (Models are Google's; the README says Apache-2.0 but I could not re-check Google's model card online: **not verified**.) |
 | 12 fonts (Familjen Grotesk, Rajdhani, Sora, Roundo, Nunito, Archivo, Azeret Mono, JetBrains Mono, Literata, Epilogue, Red Hat Display, Asap) | SIL OFL 1.1, from Fontshare's open-source shelf; an `OFL-*.txt` sits beside each font | README, Terms (generally) |

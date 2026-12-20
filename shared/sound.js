@@ -55,7 +55,7 @@ export const INSTRUMENTS = ['piano', 'epiano', 'esynth', 'pad', 'organ', 'harp',
 
 // The piano's recordings, C2 to C6 every 3 half steps, by MIDI number (17 files, 1.2 MB),
 // and the ones it starts with: 9 half steps apart, about 0.35 MB.
-const PIANO_URL = 'https://tonejs.github.io/audio/salamander/';
+const PIANO_URL = new URL('./vendor/salamander/', import.meta.url).href;
 const PIANO_NOTES = Array.from({ length: 17 }, (_, i) => 36 + 3 * i);
 const PIANO_FIRST = [39, 48, 57, 66, 75];
 const pianoFile = (midi) => `${['C', 'Ds', 'Fs', 'A'][(midi % 12) / 3]}${Math.floor(midi / 12) - 1}.mp3`;

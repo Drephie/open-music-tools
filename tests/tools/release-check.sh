@@ -30,8 +30,8 @@ done
 
 echo "== Service worker"
 SHELL_LIST=$(awk '/const APP_SHELL = \{/{f=1;next} f&&/\};/{f=0} f' sw.js | sed -E "s/^ *'([^']*)':.*/\1/")
-# The chord, vocals and words models have their own cache (MODEL_FILES in sw.js), filled when a song is opened.
-check "every site file is in APP_SHELL" "$(comm -23 <(echo "$SITE" | grep -vE '^sw\.js$|^shared/vendor/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper)/[^/]+\.(wasm|mjs|onnx|json)$' | sort) <(echo "$SHELL_LIST" | sort))"
+# The chord, vocals and words models and the piano's recordings have their own cache (MODEL_FILES in sw.js), filled when they are used.
+check "every site file is in APP_SHELL" "$(comm -23 <(echo "$SITE" | grep -vE '^sw\.js$|^shared/vendor/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)/[^/]+\.(wasm|mjs|onnx|json|mp3)$' | sort) <(echo "$SHELL_LIST" | sort))"
 missing_shell_files() {
   echo "$SHELL_LIST" | while read -r f; do
     [ -f "$f" ] || echo "$f"
@@ -70,7 +70,7 @@ check "no tracker or ad code" "$(echo "$TEXT" | xargs grep -n -i -E "$TRACKERS" 
 # Addresses the pages load from (anything else is a link people tap, never loaded by itself).
 # www.youtube-nocookie.com: the BPM & Key Finder's player, only after a pasted link (Drephie, 2026-11-24).
 # bugs.openmusictools.workers.dev: our bug inbox (inbox/worker.js), only when someone presses Send (Drephie, 2026-12-15).
-LOADS='bugs.openmusictools.workers.dev|cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|tonejs.github.io|www.youtube-nocookie.com'
+LOADS='bugs.openmusictools.workers.dev|cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|www.youtube-nocookie.com'
 # Our own address and schema.org are names in the search tags (canonical, hreflang, share picture), never loaded.
 LINKS='patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org|signalsmith-audio.co.uk|lame.sourceforge.io|onnxruntime.ai'
 HOSTS=$(echo "$TEXT" | xargs grep -h -o -E 'https?://[a-zA-Z0-9.-]+' 2>/dev/null | sed -E 's#https?://##' | sort -u)

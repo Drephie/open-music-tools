@@ -45,7 +45,7 @@
     for (let midi = 36; midi <= 84; midi += 3) {
       const name = `${['C', '', '', 'Ds', '', '', 'Fs', '', '', 'A'][midi % 12]}${Math.floor(midi / 12) - 1}`;
       files.push((async () => {
-        const res = await fetch(`https://tonejs.github.io/audio/salamander/${name}.mp3`), data = (await ctx.decodeAudioData(await res.arrayBuffer())).getChannelData(0);
+        const res = await fetch(`../shared/vendor/salamander/${name}.mp3`), data = (await ctx.decodeAudioData(await res.arrayBuffer())).getChannelData(0);
         let from = 0; // the silence before the hammer
         while (from < data.length && Math.abs(data[from]) < 0.004) from++;
         return { midi, data: data.slice(Math.max(0, from - 200)) };
