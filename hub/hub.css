@@ -113,11 +113,9 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 .wheels .wheel { stroke: color-mix(in srgb, var(--color-text) 14%, transparent); }
 .wheels .wheel-on.left { stroke: var(--color-left); }
 .wheels .wheel-on.right { stroke: var(--color-right); }
-/* Chordigits: three hands counting, each over the chord it plays; the raised fingers are lit. */
-.hands .palm { fill: var(--soft); }
-.hands .finger { fill: none; stroke: color-mix(in srgb, var(--color-text) 34%, transparent); stroke-width: 8; stroke-linecap: round; }
-.hands .finger.up { stroke: var(--color-right); }
-.card-art.hands text { fill: var(--color-title); font-size: 26px; }
+/* Chordigits: the left hand (changes the chord) and the right hand (picks it), over a sound picture. */
+.hands .left { fill: var(--color-left); }
+.hands .right, .hands .wave { fill: var(--color-right); }
 /* Lit piano keys beside white ones: an accent that is nearly white doesn't show. */
 body[data-theme="bw"] .card-art .ivory { fill: #8a8a8a; }
 body[data-theme="bw"] .card-art .l { fill: var(--color-left); }
