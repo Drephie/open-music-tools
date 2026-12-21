@@ -36,13 +36,13 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v146';
+const CACHE_NAME = 'open-music-tools-v147';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '15dd4de195',
+  'index.html': 'e9bc0cc582',
   'hub/hub.css': 'dec6b07ab0',
   'hub/hub.js': '7724016be6',
   'hub/strings.js': '8dc4f3323d',
@@ -162,7 +162,7 @@ const APP_SHELL = {
   'falls-flat/falls-flat.js': 'f9b263d0f3',
   'falls-flat/game.js': 'ddb83a2994',
   'falls-flat/strings.js': '190ee7dc71',
-  'falls-flat/favicon.svg': '022e6a5a96',
+  'falls-flat/favicon.svg': '52a48c8a46',
   'bpm-key-finder/index.html': '23a1a23d3b',
   'bpm-key-finder/bpm-key-finder.css': '65bd6237b4',
   'bpm-key-finder/bpm-key-finder.js': 'd01ea9a9f5',

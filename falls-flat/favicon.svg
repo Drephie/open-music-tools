@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Falls Flat: a flat sign (in its printed shape) tipping over, with two faded lines where it stood. -->
   <rect width="64" height="64" rx="14" fill="#0f1419"/>
-  <path d="M10 50h44M10 38h44M10 26h44" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
-  <circle cx="17" cy="32" r="6.5" fill="#ffffff"/>
-  <circle cx="47" cy="32" r="6.5" fill="#ffffff"/>
-  <circle cx="32" cy="43" r="6.5" fill="#8ad4ff"/>
-  <path d="M32 14v15M26.5 24l5.5 6 5.5-6" fill="none" stroke="#8ad4ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 53.5h48" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+  <path d="M31.9 29.9L27.3 13.5M36.1 24.1L35.3 12.1" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  <path transform="translate(38 51) rotate(-28) scale(0.8)" d="M-2.4 1.6V-50h4.8V-23.5C7.5 -29.5 23 -31 23 -19C23 -9.5 10.5 -2.5 -2.4 1.6ZM2.4 -4.8C10.5 -9 16 -14 15.4 -19.2C15 -23.4 8.6 -23.6 2.4 -17.6Z" fill-rule="evenodd" fill="#8ad4ff"/>
 </svg>
