@@ -42,7 +42,7 @@ const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': 'e9bc0cc582',
+  'index.html': '2a5865a0d1',
   'hub/hub.css': 'dec6b07ab0',
   'hub/hub.js': '7724016be6',
   'hub/strings.js': '8dc4f3323d',
@@ -156,7 +156,7 @@ const APP_SHELL = {
   'intervle/game.js': '96bc6b05b1',
   'intervle/puzzles.js': '0e78ba5e93',
   'intervle/strings.js': '2792cd4bcf',
-  'intervle/favicon.svg': '27b8758b73',
+  'intervle/favicon.svg': 'a343e30bd1',
   'falls-flat/index.html': 'e39fc7f46d',
   'falls-flat/falls-flat.css': 'e597e26026',
   'falls-flat/falls-flat.js': 'f9b263d0f3',
