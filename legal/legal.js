@@ -9,6 +9,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, applyTheme, closeOnBackdrop, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { startGlass } from '../shared/ui/glass.js';
 import { LEGAL_STRINGS } from './strings.js';
 import { LEGAL_DETAILS } from './details.js';
 
@@ -63,4 +64,5 @@ watchLook((next) => {
 
 setTheme(look.theme);
 setLanguage(look.lang);
+startGlass();
 registerHubWorker('../');

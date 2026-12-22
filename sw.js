@@ -320,10 +320,10 @@ const APP_SHELL = {
   'music-theory/card-liquid.webp': 'eade31d850',
   'music-theory/icon-liquid.webp': '855c532ee0',
   'shared/ui/staff.js': '338acc0be3',
-  'privacy/index.html': '16f8b0bd56',
-  'terms/index.html': 'ceb92ba8ac',
+  'privacy/index.html': 'd55742cf05',
+  'terms/index.html': '08ec14dbd4',
   'legal/legal.css': '7fa1483ed5',
-  'legal/legal.js': '57ef2c7e3f',
+  'legal/legal.js': '59b06babc0',
   'legal/details.js': 'c1ca3ae4e3',
   'legal/strings.js': 'c9802d24b0',
 };
