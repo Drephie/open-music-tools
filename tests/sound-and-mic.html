@@ -134,13 +134,17 @@
         check('back: awake', ctx.state === 'running' && type() === 'playback', [ctx.state, type()]);
         window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); await wait(300);
         check('left: stopped and let go', stopped === 1 && ctx.state === 'suspended' && type() === 'auto', [stopped, ctx.state, type()]);
-        // A browser that gives the sound back only in a tap.
-        const resume = ctx.resume; let tap = false;
-        ctx.resume = () => (tap ? resume.call(ctx) : new Promise(() => {}));
-        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); await wait(300);
-        check('brought back where only a tap starts sound: still asleep', ctx.state === 'suspended' && type() === 'playback', [ctx.state, type()]);
-        tap = true; document.body.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(300);
-        check('and awake at the next tap', ctx.state === 'running', ctx.state);
+        // Back from the browser's memory: Safari shows the page again too. Nothing wakes
+        // before a tap, or Safari would show its media player for a silent page.
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        turn('hidden'); turn('visible'); await wait(300);
+        check('brought back by Back: still let go until a tap', ctx.state === 'suspended' && type() === 'auto', [ctx.state, type()]);
+        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(300);
+        check('and awake at the next tap', ctx.state === 'running' && type() === 'playback', [ctx.state, type()]);
+        // Hidden and shown again after that: as before, it wakes by itself.
+        playing = false; turn('hidden'); await wait(1500);
+        turn('visible'); await wait(300);
+        check('then hidden and shown: it wakes by itself again', ctx.state === 'running' && type() === 'playback', [ctx.state, type()]);
         ctx.close();
       } catch (e) { check('the tests ran to the end', false, String(e.stack || e)); }
       $('summary').className = failed ? 'fail' : 'pass';

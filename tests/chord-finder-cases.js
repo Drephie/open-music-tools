@@ -446,7 +446,7 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
     const chords = song([[0, 0], [5, 4], [7, 10.4], [0, 11.6], [5, 14.1], [7, 20], [0, 24], [5, 28]], 40);
     const rows = W.layWords({ lines: heard, chords, seconds: 40 }), name = (i) => 'CFGCFGCF'[i];
     check(rows.length === 4 && rows[0].chords.join() === '0,1' && rows[3].chords.join() === '5,6,7', `music before and after the words: ${JSON.stringify(rows.map((r) => r.chords || 'words'))}`);
-    check(W.rowText(rows[1], name).join('|') === 'F       G        C|walking down the rode', W.rowText(rows[1], name).join('|'));
+    check(W.rowText(rows[1], name).join('|') === '        G        C|walking down the rode', `a chord still sounding isn't named again at the line's start: ${W.rowText(rows[1], name).join('|')}`);
     const where = (lines) => W.layWords({ lines, chords, seconds: 40 }).map((q) => (q.words ? q.words.filter((w) => w.chords.length).map((w) => w.chords.map((c) => c.i)).join() : q.chords.join())).join('|');
     check(where(one.lines) === where(heard) && where(two.lines) === where(heard), `the chords stay where they are: ${where(two.lines)}`);
     const used = rows.flatMap((r) => r.chords || r.words.flatMap((w) => w.chords.filter((c) => !c.held).map((c) => c.i)));
@@ -472,6 +472,43 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
     check(beatLay(11.8, 0.6) === 'one two * six', `a chord long after its word stands after it: ${beatLay(11.8, 0.6)}`);
     const inside = W.layWords({ lines: [{ words: [{ text: 'amore', start: 10, end: 13, at: [10, 11, 12] }] }], chords: song([[0, 0], [1, 10.45], [2, 11.6], [3, 12.9]], 20), seconds: 20, lang: 'it' })[1].words;
     check(inside[0].chords.filter((x) => !x.held).map((x) => x.at).join() === '0,3' && inside[1].text === '' && inside[1].chords[0].i === 3, `between two syllables a chord goes over the nearer one: ${JSON.stringify(inside)}`);
+  });
+  if (W) section('Words with no time in the recording', (check) => {
+    // Made-up lines, a word every 0.5 s, a line every 5 s from 10 s; all heard.
+    const lines = ['slowly the river turns', 'under a paper moon', 'counting the boats again', 'nobody waits for me', 'lanterns along the wall', 'quiet before the rain'];
+    const heardOf = (list, from = 10) => list.map((l, i) => ({ words: l.split(' ').map((text, k) => ({ text, start: from + i * 5 + k * 0.5, end: from + i * 5 + k * 0.5 + 0.4, known: true })) }));
+    const extra = ['seven tired horses sleeping', 'in the garden of the mayor', 'while the copper bells are ringing'], o = (seconds, voice) => ({ seconds, lang: 'en', voice });
+    const words = (put) => put.flatMap((l) => l.words), forward = (list) => list.every((w, i) => w.end >= w.start && (!i || w.start >= list[i - 1].start - 1e-9));
+    const kept = (put, n) => words(put).slice(0, n).every((w, i) => Math.abs(w.start - words(heardOf(lines))[i].start) < 1e-6);
+    // More lines than the recording has: after its end.
+    const end = W.matchText([...lines, ...extra].join('\n'), heardOf(lines), o(38));
+    check(kept(end, 24) && words(end).slice(24).every((w) => w.unsung && w.start === w.end) && forward(words(end)), `lines after the recording's end aren't squeezed in: ${words(end).slice(24).map((w) => w.start.toFixed(1)).join(' ')}`);
+    // A verse the recording leaves out, between two heard lines.
+    const mid = W.matchText([...lines.slice(0, 3), ...extra, ...lines.slice(3)].join('\n'), heardOf(lines), o(60)), mw = words(mid);
+    check(mw.filter((w) => w.unsung).length === 16 && mw.filter((w) => !w.unsung).every((w, i) => Math.abs(w.start - words(heardOf(lines))[i].start) < 1e-6) && forward(mw), 'a verse that isn\'t sung takes no time, and the others keep theirs');
+    // A recording of the first lines only, the whole text pasted.
+    const part = W.matchText(lines.join('\n'), heardOf(lines.slice(0, 2)), o(18)), pw = words(part);
+    check(pw.slice(0, 8).every((w) => !w.unsung) && Math.abs(pw[4].start - 15) < 1e-6 && pw.slice(8).every((w) => w.unsung) && forward(pw), `a shorter recording: the rest of the text waits: ${pw.map((w) => (w.unsung ? 'u' : w.start.toFixed(1))).join(' ')}`);
+    // A long ending: with nobody singing there, no time; not known where the voice is, at the song's pace.
+    const silent = new Uint8Array(60 * 50); for (let k = 0; k < 37 * 50; k++) silent[k] = 1;
+    const outro = words(W.matchText([...lines, ...extra].join('\n'), heardOf(lines), o(60, silent))), open = words(W.matchText([...lines, ...extra].join('\n'), heardOf(lines), o(60)));
+    check(outro.slice(24).every((w) => w.unsung), 'nobody sings in the ending: the extra lines take no time there');
+    const pace = (open[open.length - 1].start - open[24].start) / (open.length - 25);
+    check(open.slice(24).every((w) => !w.unsung) && pace > 0.3 && forward(open), `not known: they go at the song's pace (${pace.toFixed(2)} s a word), never faster`);
+    // Laid under the chords: a line that isn't sung takes no chord, and isn't lit.
+    const chords = Array.from({ length: 12 }, (_, i) => ({ root: i, type: 'maj', bass: null, start: i * 5, end: i * 5 + 5 }));
+    const rows = W.layWords({ lines: mid, chords, seconds: 60, lang: 'en' }), bare = rows.filter((r) => r.words && r.words.every((w) => !w.text || w.unsung));
+    check(bare.length === 3 && bare.every((r) => r.words.every((w) => !w.chords.length)), 'lines that aren\'t sung take no chord');
+    check(rows.flatMap((r) => r.chords || r.words.flatMap((w) => w.chords.map((c) => c.i))).join() === chords.map((_, i) => i).join(), 'every chord still once, in order');
+    const [r, w] = W.wordAt(rows, 26); check(r >= 0 && rows[r].words && !rows[r].words[w].unsung, 'the word lit is a sung one');
+    // After reading along: a line squeezed onto the last notes.
+    const was = [{ words: [{ text: 'one', start: 40, end: 40.4 }, { text: 'more', start: 40.5, end: 40.9 }, { text: 'line', start: 41, end: 41.4 }] }], squeezed = [{ words: was[0].words.map((x, k) => ({ ...x, start: 39.9 + k * 0.02, end: 39.92 + k * 0.02, known: true })) }];
+    const sings = new Uint8Array(60 * 50).fill(1);
+    check(W.keepPace(squeezed, was, 'en', sings)[0] === was[0], 'somebody sings where it was: it goes back there');
+    check(W.keepPace(squeezed, was, 'en', silent)[0].words.every((x) => x.unsung), 'nobody sings there: it isn\'t sung');
+    const fine = [{ words: was[0].words.map((x) => ({ ...x, known: true })) }];
+    check(W.keepPace(fine, was, 'en', silent)[0] === fine[0] && W.keepPace(squeezed, [{ words: was[0].words.map((x) => ({ ...x, known: true })) }], 'en', silent)[0] === squeezed[0], 'a line at its pace, or one that was heard, stays');
+    check(W.allTimes(mid, null)[0].words.every((x) => !x.unsung) && W.setWord(mid, 3, 0, 'nine').lines[3].words[0].unsung === true, 'unsung words give no time to others, and stay unsung when changed');
   });
   if (W) section('Syllables on the voice', (check) => {
     const line = (list, known = true) => [{ words: list.map(([text, start, end]) => ({ text, start, end, ...(known ? { known } : {}) })) }], times = (l) => l.flatMap((q) => q.words).map((w) => w.at.map((t) => t.toFixed(2)).join('+')).join(' ');
@@ -523,14 +560,14 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
   if (J) section('Project files: the song as data', (check) => {
     const C = { tonic: 0, mode: 'maj' }, song = { title: 'A song', seconds: 20, keys: [{ time: 0, key: C }, { time: 10, key: { tonic: 2, mode: 'maj' } }], shift: -2, simple: false, beats: [0.5, 1, 1.5], per: 3, speed: 2, view: 'words',
       chords: [{ start: 0, end: 4, root: 0, type: 'maj', bass: 4 }, { start: 4, end: 10, root: 9, type: 'min', bass: null, unsure: true, others: [{ root: 5, type: 'maj7', bass: null }] }, { start: 10, end: 20, root: null, type: null, bass: null }], fixed: new Set([4]), anchors: [4],
-      words: [{ heading: 'Verse', words: [] }, { words: [{ text: 'hey,', start: 1, end: 1.5, known: true }, { text: '<b>you</b>', start: 2, end: 2.5 }] }], heardWords: [{ words: [{ text: 'hey', start: 1, end: 1.5, known: true }] }], heardModel: 'big', wordsLang: 'en', unread: true };
+      words: [{ heading: 'Verse', words: [] }, { words: [{ text: 'hey,', start: 1, end: 1.5, known: true }, { text: '<b>you</b>', start: 2, end: 2.5 }, { text: 'too', start: 2.5, end: 2.5, unsung: true }] }], heardWords: [{ words: [{ text: 'hey', start: 1, end: 1.5, known: true }] }], heardModel: 'big', wordsLang: 'en', unread: true };
     const there = () => JSON.parse(JSON.stringify(J.songData(song))), back = J.readSong(there(), 20);
     check(!!back && JSON.stringify([back.title, back.keys, back.shift, back.beats, back.per, back.speed, back.view, back.chords, [...back.fixed], back.anchors, back.words, back.heardWords, back.heardModel, back.wordsLang, back.unread]) === JSON.stringify([song.title, song.keys, song.shift, song.beats, song.per, song.speed, song.view, song.chords, [4], song.anchors, song.words, song.heardWords, 'big', 'en', true]), 'what goes in comes back');
     const bad = (change) => { const d = there(); change(d); return J.readSong(d, 20); };
     check([null, {}, { version: 1 }, [], 'x'].every((d) => J.readSong(d, 20) === null), 'not a song');
     check(bad((d) => { d.version = 2; }) === null && bad((d) => { d.chords[0].root = 12; }) === null && bad((d) => { d.chords[1].type = 'toString'; }) === null && bad((d) => { d.chords[1].start = 'a'; }) === null && bad((d) => { d.chords[1].start = 2; }) === null && bad((d) => { d.chords[2].end = 99; }) === null, 'chords that make no sense are refused');
     const odd = bad((d) => { d.shift = 99; d.per = 7; d.speed = 0; d.beats = [1, 'x', 0.5, null, 3]; d.words[1].words.push([{}, 1, 2], ['late', 3, 999], ['a b', 3, 4]); d.title = 5; d.wordsLang = '<i>'; d.keys[1].key = { tonic: 2, mode: 'maj', evil: 1 }; });
-    check(odd.shift === 0 && odd.per === null && odd.speed === 1 && odd.beats.join() === '1' + ',3' && odd.words[1].words.length === 2 && odd.title === '5' && odd.wordsLang === null && Object.keys(odd.keys[1].key).length === 2, `odd values are left out: ${JSON.stringify(odd.beats)}`);
+    check(odd.shift === 0 && odd.per === null && odd.speed === 1 && odd.beats.join() === '1' + ',3' && odd.words[1].words.length === 3 && odd.title === '5' && odd.wordsLang === null && Object.keys(odd.keys[1].key).length === 2, `odd values are left out: ${JSON.stringify(odd.beats)}`);
   });
   if (P) section('PDFs', (check) => {
     const str = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return s; };

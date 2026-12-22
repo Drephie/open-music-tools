@@ -246,6 +246,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .words-wrap { position: relative; }
 /* Changing the words where they stand: the sheet stays as it is. */
 .word-field { position: absolute; box-sizing: border-box; margin: 0; padding: 0 4px; border: 0; border-radius: 5px; font: inherit; font-size: 17px; line-height: 1.35; color: var(--color-text); background: var(--bg-select); outline: 2px solid var(--color-right); }
+.w-text.unsung { opacity: 0.6; }
 .editing .w-text { position: relative; text-decoration: underline dotted color-mix(in srgb, var(--color-text) 55%, transparent) 1px; text-underline-offset: 4px; }
 .editing .w-text::before { content: ''; position: absolute; inset: -2px -3px -9px; }
 .editing .w-text.open { color: transparent; text-decoration-color: transparent; background: none; box-shadow: none; white-space: pre; }
@@ -257,7 +258,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .song-words { font-size: 17px; line-height: 1.35; }
 /* Changing the chords: a tap opens one, and over the words it can be dragged. */
 .chording :is(.w-chord, .seg) { cursor: pointer; }
-.chording .w-chord:not(.held) { touch-action: none; cursor: grab; text-decoration: underline dotted var(--color-right) 1px; text-underline-offset: 4px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.chording .w-chord { touch-action: none; cursor: grab; text-decoration: underline dotted var(--color-right) 1px; text-underline-offset: 4px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .chording .w-chord.lifted { z-index: 4; cursor: grabbing; opacity: 1; color: var(--color-text-pinched); background: var(--color-left); box-shadow: 0 0 0 4px var(--color-left); border-radius: 2px; text-decoration: none; }
 .chording .w-text.on { color: inherit; background: none; box-shadow: none; }
 /* Where a new chord will start: the beat under the finger or the mouse. */
@@ -282,7 +283,6 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .w-dash { display: inline-block; text-align: center; opacity: 0.55; }
 .w-chord { position: relative; padding: 0 3px 0 0; border: 0; background: none; font: var(--title-weight) 17px/26px var(--font-display); color: var(--color-right); cursor: pointer; white-space: nowrap; touch-action: manipulation; }
 .w-chord::before { content: ''; position: absolute; inset: -8px -2px; }
-.w-chord.held { opacity: 0.85; font-weight: 400; }
 .w-chord.now { color: var(--color-title); opacity: 1; text-decoration: underline solid var(--color-left) 3px; text-underline-offset: 4px; }
 .w-chord.fixed:not(.now) { text-decoration: underline dotted var(--color-right) 2px; text-underline-offset: 3px; }
 .w-chord:focus-visible { outline: 2px solid var(--color-right); outline-offset: 1px; }

@@ -12,14 +12,24 @@
  *     is which: the words in between need time to be sung. On nine songs with known
  *     times, true words pasted over the heard ones: 91% within 1 s. Rough places,
  *     then: placeWords (shared/lyrics.js) and fitWords put each where it is sung.
+ *     Words that have no time in the recording (a verse it leaves out, more lines than a
+ *     shorter recording has) aren't squeezed in: they stay in the text with unsung: true,
+ *     start = end, and take no chord (Drephie, 2026-12-21: "just make sure that lyrics is
+ *     right, not caring if the track is longer or shorter").
  *     Empty lines and [Chorus]-like headings are left out of the
  *     singing but kept: { heading: 'Chorus', words: [] }.
+ *     voice: where somebody sings (shared/lyrics.js sound.on, 1 for each 20 ms), when it
+ *     is known: words are only given time where they could be sung.
  *     With no words heard yet (lines: []), the lines are spread over the song
  *     from `from` (the first chord) to seconds.
  *   fitWords(lines, attacks, lang) -> lines   every syllable moved onto the voice's own
  *     attack near it (attacks: shared/lyrics.js sound.attacks, of the vocals alone), all
  *     of them together, so they keep their order and their pace. Words that have their
  *     syllables' times already keep them.
+ *   keepPace(placed, was, lang, voice) -> lines   after placeWords (was: the lines given to it):
+ *     a line none of whose words was heard, put much faster than the song is sung, goes
+ *     back where it was if somebody sings there; if nobody does, it wasn't sung (the
+ *     read-along squeezes such lines onto the last notes): it becomes unsung.
  *   knownShare(lines) -> 0..1   how many of the words were heard
  *   allTimes(lines, heard) -> [{ words }]   every known time: the words as they are now,
  *     and the heard ones where none of these is
@@ -31,14 +41,15 @@
  *   layWords({ lines, chords, seconds, lang, beat }) -> rows, the whole song in order:
  *     (beat: how long one lasts in seconds, if the song keeps a pulse)
  *     { heading } | { chords: [i, ...], start, end }  a stretch nobody sings
- *     | { start, end, until, words: [{ text, start, end, chords: [{ i, at, held }] }] }
+ *     | { start, end, until, words: [{ text, start, end, chords: [{ i, at }], unsung }] }
  *     (until: when its last word ends)
  *     at: the letter the chord stands over, the first of the syllable that
  *     begins nearest to it (./syllables.js, in lang): sung on the chord, a moment
  *     after it, or up to half a beat before it (a word that comes early, on the
  *     upbeat, and is held over the chord). A chord that comes clearly before its
  *     word, while a word is held, or while nobody sings, stands by itself, in a word
- *     with the text ''. held: the chord that was already sounding when the line begins.
+ *     with the text ''. A chord still sounding when a line begins isn't named again
+ *     (Drephie, 2026-12-21).
  *     On nine songs with known times, the right words pasted: 66% of the chords
  *     stand on exactly the right syllable (55% before 2026-12-16), 96% within a word.
  *   rowText(row, name) -> [chords line, words line] of the same letter spacing,
@@ -64,7 +75,8 @@ function alike(a, b) {
   return 2 * row[b.length] / (a.length + b.length);
 }
 
-export function matchText(text, lines, { seconds, from = 0, lang }) {
+export function matchText(text, lines, { seconds, from = 0, lang, voice = null }) {
+  const sings = singing(voice);
   const out = text.split(/\r?\n/).map((l) => {
     const h = HEADING.exec(l);
     return h ? { heading: h[1].trim(), words: [] } : { words: l.trim().split(/\s+/).filter(Boolean).map((t) => ({ text: t })) };
@@ -74,18 +86,16 @@ export function matchText(text, lines, { seconds, from = 0, lang }) {
   const n = want.length, m = have.length, W = want.map((w) => plain(w.text)), H = have.map((w) => plain(w.text));
   const size = want.map((w) => syllables(w.text, lang).length), before = [0], line = out.flatMap((l, k) => l.words.map(() => k));
   size.forEach((s, i) => before.push(before[i] + s)); // syllables before each word
-  // How long a syllable lasts in this song.
-  const paces = have.slice(1).map((w, j) => (w.start - have[j].start) / syllables(have[j].text, lang).length).filter((p) => p < 1.2).sort((p, q) => p - q);
-  const pace = Math.min(0.5, Math.max(0.12, paces.length ? paces[paces.length >> 1] : 0.3));
+  const pace = paceOf(have, lang);
   // The best way to lay the two lists side by side, in order. Words that follow
   // each other in both count more (a lone "the" proves nothing), and every word
   // needs its time: a misheard word's, or an empty place (-1) where something
   // could be sung unheard. That tells one chorus from the next.
   const steps = have.slice(1).map((w, j) => w.start - have[j].start).filter((t) => t < 1.5).sort((p, q) => p - q);
   const step1 = Math.max(0.2, steps.length ? steps[steps.length >> 1] : 0.45) * 1.3; // a word's time
-  const places = [], room = (time) => { for (let k = Math.floor(time / step1); k > 0; k--) places.push(-1); };
-  if (m) room(have[0].start);
-  have.forEach((w, j) => { places.push(j); room((j + 1 < m ? have[j + 1].start : seconds) - Math.min(w.end, w.start + 2.5 * step1)); });
+  const places = [], room = (a, b) => { for (let k = Math.floor(sings(a, b) / step1); k > 0; k--) places.push(-1); };
+  if (m) room(0, have[0].start);
+  have.forEach((w, j) => { places.push(j); room(Math.min(w.end, w.start + 2.5 * step1), j + 1 < m ? have[j + 1].start : seconds); });
   const of = new Array(n).fill(-1); // the heard word each one is
   if (m) {
     const c = places.length, last = places.lastIndexOf(m - 1), first = places.indexOf(0), row = c + 1, same = new Map(), alikeness = (i, j) => { const k = `${W[i]} ${H[j]}`; let s = same.get(k); if (s === undefined) { s = alike(W[i], H[j]); same.set(k, s); } return s; };
@@ -96,7 +106,7 @@ export function matchText(text, lines, { seconds, from = 0, lang }) {
       if (i === n && p === c) continue;
       const s = i < n && j >= 0 ? alikeness(i, j) : 0;
       const over = i < n && p < c ? best[0][at + row + 1] - (p > last || p < first ? 0.1 : 0) : -Infinity; // sung there, heard as something else or not at all
-      const skip = i < n ? best[0][at + row] - 0.35 * size[i] : -Infinity; // no time for it
+      const skip = i < n ? best[0][at + row] - 0.35 * size[i] * (p === c || p === 0 ? 0.3 : 1) : -Infinity; // no time for it (before or after the recording, likelier)
       const pass = p < c ? best[0][at + 1] - (j >= 0 ? 0.1 : i > 0 && i < n && line[i] === line[i - 1] ? 0.05 : 0) : -Infinity; // nothing written is sung there
       for (const followed of [0, 1]) {
         const pair = s >= 0.6 ? best[1][at + row + 1] + s + (followed ? 0.5 : 0) : -Infinity, top = Math.max(pair, over, skip, pass);
@@ -136,9 +146,12 @@ export function matchText(text, lines, { seconds, from = 0, lang }) {
       sung.forEach((l, k) => l.words.forEach((w, q) => { w.start = from + step * (k + q / l.words.length * 0.67); w.end = from + step * (k + (q + 1) / l.words.length * 0.67); }));
       break;
     }
-    // Misheard words: these were sung while those were.
+    let p = i, q = z; // the words of whole lines are p to q
+    if (i) while (p < z && line[p] === line[i - 1]) p++;
+    if (z < n) while (q > p && line[q - 1] === line[z]) q--;
+    // Misheard words: these were sung while those were. Whole lines in far too little time weren't.
     const voice = have.slice(i ? of[i - 1] + 1 : 0, z < n ? of[z] : m).filter((w) => (prev === null || w.start >= prev - 0.05) && (next === null || w.start < next)), long = voice.reduce((s, w) => s + w.end - w.start, 0);
-    if (voice.length && long > total(i, z) * pace * 0.4) {
+    if (voice.length && long > total(i, z) * pace * (q > p ? SQUEEZED : 0.4)) {
       const when = (part) => { let left = part * long; for (const w of voice) { const d = w.end - w.start; if (left < d - 1e-6) return w.start + left; left -= d; } return voice[voice.length - 1].end; };
       const all = total(i, z);
       for (let k = i, t = 0; k < z; k++) { want[k].start = when(t / all); t += size[k]; want[k].end = Math.max(want[k].start + 0.05, when((t - 0.001) / all)); }
@@ -147,10 +160,22 @@ export function matchText(text, lines, { seconds, from = 0, lang }) {
     // Not heard at all: the end of the line before and the start of the line
     // after are sung with them, whole lines share out what is left.
     const a = prev === null ? Math.max(0, Math.min(from, next), next - total(i, z) * pace * 1.5) : prev, b = next === null ? Math.min(seconds, prev + total(i, z) * pace * 1.5) : next;
+    if (sings(a, b) < total(i, z) * pace * SHORT && q > p) {
+      // More words than time: the ends of the lines around go with them, and whole lines
+      // that don't fit at their pace weren't sung here. At the end of the recording (or
+      // its start) the first lines after it (or the last before it) still are, while they fit.
+      const cut = Math.min(1, (b - a) / ((total(i, p) + total(q, z)) * pace || 1));
+      let left = a + total(i, p) * pace * cut, right = b - total(q, z) * pace * cut;
+      spread(i, p, a, left); spread(q, z, right, b);
+      const whole = [...new Set(line.slice(p, q))], lineOf = (l) => [line.indexOf(l, p), Math.min(q, line.lastIndexOf(l) + 1)];
+      const kept = new Set();
+      if (next === null) for (const l of whole) { const [x, y] = lineOf(l), d = total(x, y) * pace; if (left + d > right || sings(left, left + d) < d * 0.5) break; spread(x, y, left, left += total(x, y) * pace); kept.add(l); }
+      else if (prev === null) for (const l of [...whole].reverse()) { const [x, y] = lineOf(l), d = total(x, y) * pace; if (right - d < left || sings(right - d, right) < d * 0.5) break; spread(x, y, right -= total(x, y) * pace, right + total(x, y) * pace); kept.add(l); }
+      let at = left;
+      for (let k = p; k < q; k++) if (kept.has(line[k])) at = want[k].end; else { want[k].start = want[k].end = at; want[k].unsung = true; }
+      i = z; continue;
+    }
     if (b - a <= total(i, z) * pace * 1.5) { spread(i, z, a, Math.max(a, b)); i = z; continue; }
-    let p = i, q = z;
-    if (i) while (p < z && line[p] === line[i - 1]) p++;
-    if (z < n) while (q > p && line[q - 1] === line[z]) q--;
     const left = a + total(i, p) * pace, right = b - total(q, z) * pace;
     spread(i, p, a, left); spread(q, z, right, b);
     const whole = [...new Set(line.slice(p, q))], step = (right - left) / whole.length;
@@ -160,12 +185,43 @@ export function matchText(text, lines, { seconds, from = 0, lang }) {
   return out;
 }
 
+// How long somebody sings between two times (s): all of it when it isn't known.
+const singing = (on) => (a, b) => {
+  if (!on || !on.length || !(b > a)) return Math.max(0, b - a);
+  let n = 0;
+  for (let k = Math.max(0, Math.floor(a / 0.02)), z = Math.min(on.length, Math.ceil(b / 0.02)); k < z; k++) n += on[k] ? 1 : 0;
+  return n * 0.02;
+};
+const SHORT = 0.6; // words that would go this much faster than the song's pace have no time there
+const SQUEEZED = 0.35; // after the read-along: real lines are sung up to about 0.6 of it, squeezed ones near 0.3
+// How long a syllable lasts in this song, from the words heard one after the other.
+function paceOf(have, lang) {
+  const paces = have.slice(1).map((w, j) => (w.start - have[j].start) / syllables(have[j].text, lang).length).filter((p) => p < 1.2).sort((p, q) => p - q);
+  return Math.min(0.5, Math.max(0.12, paces.length ? paces[paces.length >> 1] : 0.3));
+}
+
+export function keepPace(lines, was, lang, voice = null) {
+  const sings = singing(voice);
+  const heard = was.flatMap((l) => l.words).filter((w) => w.known && !w.unsung), pace = paceOf(heard, lang);
+  return lines.map((l, k) => {
+    const sung = l.words.filter((w) => !w.unsung);
+    if (!sung.length || (was[k] && was[k].words.some((w) => w.known))) return l;
+    const time = sung[sung.length - 1].end - sung[0].start, need = sung.reduce((s, w) => s + syllables(w.text, lang).length, 0) * pace;
+    if (time >= need * SQUEEZED) return l;
+    // Somebody sings where it was before: it goes back there. Nobody does: it wasn't sung.
+    const before = was[k] && was[k].words.filter((w) => !w.unsung);
+    if (voice && before && before.length === sung.length) { const a = before[0].start, b = before[before.length - 1].end; if (b > a && sings(a, b) >= (b - a) * 0.3) return was[k]; }
+    const at = sung[0].start;
+    return { ...l, words: l.words.map((w) => ({ text: w.text, start: at, end: at, unsung: true })) };
+  });
+}
+
 export function knownShare(lines) {
   const all = lines.flatMap((l) => l.words);
   return all.length ? all.filter((w) => w.known).length / all.length : 0;
 }
 export function allTimes(lines, heard) {
-  const mine = lines.flatMap((l) => l.words), known = mine.filter((w) => w.known);
+  const mine = lines.flatMap((l) => l.words).filter((w) => !w.unsung), known = mine.filter((w) => w.known);
   if (!heard || !heard.length) return [{ words: mine }];
   const rest = heard.flatMap((l) => l.words).filter((w) => !known.some((k) => w.start < k.end - 0.02 && w.end > k.start + 0.02 || Math.abs(w.start - k.start) < 0.05));
   return [{ words: [...known, ...rest].sort((p, q) => p.start - q.start) }];
@@ -176,7 +232,7 @@ export function setWord(lines, line, word, text) {
   if (parts.length === 1 && parts[0] === was.text) return { lines, word: was };
   const letters = parts.join('').length, each = (was.end - was.start) / (letters || 1);
   let at = was.start;
-  const now = parts.map((p) => { const start = at; at += p.length * each; return { text: p, start, end: at, ...(was.known ? { known: true } : {}) }; });
+  const now = parts.map((p) => { const start = at; at += p.length * each; return { text: p, start, end: at, ...(was.known ? { known: true } : {}), ...(was.unsung ? { unsung: true } : {}) }; });
   if (now.length) now[now.length - 1].end = was.end;
   const words = [...lines[line].words.slice(0, word), ...now, ...lines[line].words.slice(word + 1)];
   const out = lines.slice();
@@ -197,7 +253,7 @@ export function syllableTimes(word, lang) {
 const HEARD = 0.16, INSIDE = 0.12, GUESSED = 0.25, REACH = 0.5;
 const FAR = 0.3, PACE = 0.05, LEAST = 0.06; // the costs of moving it and of changing the pace; syllables are never closer (s)
 export function fitWords(lines, attacks, lang) {
-  const list = lines.flatMap((l) => l.words.flatMap((w) => {
+  const list = lines.flatMap((l) => l.words.filter((w) => !w.unsung).flatMap((w) => {
     const times = syllableTimes(w, lang), set = w.at && w.at.length === times.length;
     return times.map(({ time }, k) => ({ w, time, reach: set ? 0 : k ? INSIDE : w.known ? HEARD : GUESSED }));
   }));
@@ -230,9 +286,9 @@ export function fitWords(lines, attacks, lang) {
   });
   const at = new Map();
   for (let i = list.length - 1, e = before.indexOf(Math.max(...before)); i >= 0; i--) { at.set(list[i].w, [places[i][e][0], ...(at.get(list[i].w) || [])]); e = back[i][e]; }
-  const out = lines.map((l) => ({ ...l, words: l.words.map((w) => { const t = at.get(w); return { ...w, start: t[0], end: Math.max(t[t.length - 1] + 0.05, w.end), at: t }; }) }));
+  const out = lines.map((l) => ({ ...l, words: l.words.map((w) => { const t = at.get(w); if (!t) return w; return { ...w, start: t[0], end: Math.max(t[t.length - 1] + 0.05, w.end), at: t }; }) }));
   // A word ends when the next one begins, at the latest.
-  const all = out.flatMap((l) => l.words);
+  const all = out.flatMap((l) => l.words).filter((w) => !w.unsung);
   all.forEach((w, i) => { if (i + 1 < all.length) w.end = Math.max(w.at[w.at.length - 1] + 0.03, Math.min(w.end, all[i + 1].start)); });
   return out;
 }
@@ -254,10 +310,10 @@ export function layWords({ lines, chords, seconds, lang, beat = 0.5 }) {
     // Music before the line: its own row when it is long; else its chords open the line.
     if (first - done >= QUIET && chords.some((x, i) => i >= c && x.start < first - 1.2)) quiet(done, first - 0.6);
     const row = { start: first, end: next, words: [] };
-    const opening = c - 1, cells = line.words.map((w) => ({ text: w.text, start: w.start, end: w.end, chords: [], after: [] }));
+    const cells = line.words.map((w) => ({ text: w.text, start: w.start, end: w.end, chords: [], after: [], ...(w.unsung ? { unsung: true } : {}) }));
     // Where each syllable begins: the word's time shared out, its last one the longest.
-    const starts = cells.flatMap((cell, n) => syllableTimes(line.words[n], lang).map((s, q) => ({ cell, inside: q > 0, ...s })));
-    const before = [], until = Math.min(next, cells[cells.length - 1].end + 1.2);
+    const starts = cells.flatMap((cell, n) => (cell.unsung ? [] : syllableTimes(line.words[n], lang).map((s, q) => ({ cell, inside: q > 0, ...s }))));
+    const before = [], until = starts.length ? Math.min(next, cells[cells.length - 1].end + 1.2) : -Infinity; // a line that isn't sung takes no chord
     const alone = (x) => ({ text: '', start: chords[x].start, end: chords[x].end, chords: [{ i: x, at: 0 }] });
     let taken = -1; // no chord goes back before the one before it
     while (c < chords.length && chords[c].start < until) {
@@ -275,7 +331,6 @@ export function layWords({ lines, chords, seconds, lang, beat = 0.5 }) {
     row.words.push(...before);
     for (const { after, ...cell } of cells) row.words.push(cell, ...after);
     const start = row.words[0];
-    if (!(start.chords.length && start.chords[0].at === 0) && opening >= 0) start.chords.unshift({ i: opening, at: 0, held: true });
     if (first < row.start) row.start = first;
     row.start = Math.min(row.start, start.start);
     rows.push(row);
@@ -323,9 +378,9 @@ export function songText({ rows, name }) {
 
 export function wordAt(rows, time) {
   let r = -1;
-  rows.forEach((row, i) => { if (row.start !== undefined && row.start <= time) r = i; });
+  rows.forEach((row, i) => { if (row.start !== undefined && row.start <= time && (!row.words || row.words.some((w) => w.text && !w.unsung))) r = i; });
   if (r < 0 || !rows[r].words) return [r, -1];
   let w = -1;
-  rows[r].words.forEach((x, i) => { if (x.text && x.start <= time) w = i; });
+  rows[r].words.forEach((x, i) => { if (x.text && !x.unsung && x.start <= time) w = i; });
   return [r, w];
 }

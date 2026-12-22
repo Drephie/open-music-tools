@@ -8,8 +8,10 @@
  *   - While the page is only hidden (another tab, another app, the screen off),
  *     what is playing on purpose goes on. A silent page lets go of the sound
  *     after about a second, and takes it back on return.
- *   - What the browser doesn't give back by itself on return comes back at the
- *     next tap or key, without a reload.
+ *   - A page brought back by the Back button stays let go until the next tap or
+ *     key: woken without one, Safari would show its media player for a page that
+ *     plays nothing. What the browser doesn't give back by itself on return also
+ *     comes back at the next tap or key. Never a reload.
  *
  *   pageSound({ type = 'playback', isPlaying, stop })   once, when the page starts
  *     type         the audio session while nothing records. 'playback' also plays
@@ -34,7 +36,7 @@ const CHECK_MS = 500, QUIET_CHECKS = 2;   // hidden and silent for this long: le
 
 const contexts = new Set();
 const asleep = new Set();    // the contexts put to sleep here while they were running
-let base = 'auto', recordings = 0, away = false, timer = 0, quiet = 0;
+let base = 'auto', recordings = 0, away = false, left = false, timer = 0, quiet = 0;
 let isPlaying = () => false, stopAll = () => {};
 
 export function pageSound({ type = 'playback', isPlaying: playing, stop } = {}) {
@@ -84,6 +86,7 @@ function letGo() {
 function wake() {
   clearInterval(timer);
   away = false;
+  left = false;
   applyType();
   resumeAll();
 }
@@ -103,18 +106,18 @@ function check() {
 
 if (typeof document !== 'undefined') {   // not in the terminal's tests, which have no page
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'hidden') { wake(); return; }
+    if (document.visibilityState !== 'hidden') { if (!left) wake(); return; }
     clearInterval(timer);
     quiet = 0;
     timer = setInterval(check, CHECK_MS);
   });
   window.addEventListener('pagehide', (e) => {
     try { stopAll(); } catch (err) { console.error(err); }
+    left = true;   // a page brought back from the browser's memory waits for a tap
     letGo();
     // Not kept in the browser's memory for the Back button: nothing will need it again.
     if (!e.persisted) for (const ctx of all()) ctx.close().catch(() => {});
   });
-  window.addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
   ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, () => {
     if (away) wake(); else resumeAll();
   }, true));
