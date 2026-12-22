@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
+  <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="piano.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="piano.js">
@@ -44,12 +45,14 @@
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
   <link rel="modulepreload" href="../shared/ui/accidentals.js">
+  <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="strings.js">
   <!-- /Modules -->
 </head>
 <body data-theme="liquid">
 <script src="../shared/ui/look-early.js"></script>
 <script src="../shared/ui/bug-report.js"></script>
+  <div class="glass-sky" aria-hidden="true"></div>
   <!-- The stage holds everything; on an upright phone it is drawn turned sideways. -->
   <div id="stage">
     <div id="theme-frame" aria-hidden="true"></div>
@@ -84,7 +87,7 @@
             </div>
           </div>
           <div class="controls">
-            <div id="mode-seg" class="seg" role="group" data-i18n-aria="modeGroup" aria-label="How a key sounds">
+            <div id="mode-seg" class="seg own-lens" role="group" data-i18n-aria="modeGroup" aria-label="How a key sounds">
               <button data-mode="hold" aria-pressed="true" data-i18n="modeHold">Hold</button>
               <button data-mode="ring" aria-pressed="false" data-i18n="modeRing">Ring</button>
               <button data-mode="drone" aria-pressed="false" data-i18n="modeDrone">Drone</button>
@@ -144,14 +147,14 @@
       </div>
       <div class="setting-row">
         <span id="notation-label" class="setting-label" data-i18n="noteNames">Note names</span>
-        <div id="notation-seg" class="seg" role="group" aria-labelledby="notation-label">
+        <div id="notation-seg" class="seg own-lens" role="group" aria-labelledby="notation-label">
           <button data-notation="letters" aria-pressed="true">C D E</button>
           <button data-notation="solfege" aria-pressed="false">Do Re Mi</button>
         </div>
       </div>
       <div class="setting-row">
         <span id="names-label" class="setting-label" data-i18n="namesOnKeys">Names on the keys</span>
-        <div id="names-seg" class="seg" role="group" aria-labelledby="names-label">
+        <div id="names-seg" class="seg own-lens" role="group" aria-labelledby="names-label">
           <button data-names="on" aria-pressed="true" data-i18n="namesShow">Show</button>
           <button data-names="off" aria-pressed="false" data-i18n="namesHide">Hide</button>
         </div>

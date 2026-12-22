@@ -128,8 +128,8 @@ a.icon-btn { box-sizing: border-box; }
 }
 .kletter:empty { display: none; }
 .key.black .kletter { min-width: 20px; height: 20px; margin-bottom: 7px; font-size: 11px; }
-/* Tall windows on computers: taller keys. */
-@media (min-width: 1000px) and (hover: hover) and (pointer: fine) { .keys-wrap { max-height: clamp(380px, 54dvh, 560px); } }
+/* Computers: keys about as long for their width as on a real piano (Drephie, 2026-12-22: they were too tall). */
+@media (hover: hover) and (pointer: fine) { .keys-wrap { max-height: clamp(270px, 36dvh, 340px); } }
 .loading {
   position: absolute; top: 0; left: 0; right: 0; z-index: 4; margin: 0; padding: 8px 12px; text-align: center; pointer-events: none;
   font-size: 13px; font-weight: 700; background: var(--bg-overlay); color: var(--color-text);
@@ -243,3 +243,100 @@ body[data-theme="bw"] .key.black.on { color: var(--key-white-text); }
 body[data-theme="bw"] .key.black.drone { background: color-mix(in srgb, var(--key-white) 25%, var(--key-black)); }
 body[data-theme="bw"] .key.white.drone::before { background: var(--key-black); box-shadow: none; }
 body[data-theme="bw"] .key.black.drone::before { background: var(--key-white); box-shadow: none; }
+
+/* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change).
+ * A switch: a groove with a lens that slides to the choice (--x, --w: piano.js). The scroll bar is a
+ * groove too, and the part on screen is its lens. */
+body[data-theme="liquid"] .seg {
+  position: relative; isolation: isolate; padding: 3px; border: 0; border-radius: 99px; overflow: visible;
+  background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(214, 234, 252, 0.17);
+}
+body[data-theme="liquid"] .seg::after, body[data-theme="liquid"] .thumb {
+  border: 0; border-radius: 99px; pointer-events: none;
+  background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(170deg, rgba(240, 248, 255, 0.42), rgba(206, 226, 244, 0.22) 55%, rgba(200, 230, 252, 0.34));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -8px 12px -9px rgba(190, 232, 255, 0.8), 0 8px 18px -8px rgba(0, 0, 0, 0.8);
+}
+body[data-theme="liquid"] .seg::after {
+  content: ''; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--w, 0);
+  transform: translateX(var(--x, 0)); transition: transform 0.42s var(--spring), width 0.42s var(--spring), scale 0.3s var(--spring);
+}
+body[data-theme="liquid"] .seg:has(button:active)::after { scale: 1.03 1.08; }
+body[data-theme="liquid"] .seg button { border: 0; border-radius: 99px; background: transparent; color: var(--color-text-inactive); }
+body[data-theme="liquid"] .seg button[aria-pressed="true"] { color: #fff; }
+body[data-theme="liquid"] .track { border-color: transparent; border-radius: 99px; background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(214, 234, 252, 0.17); }
+/* The octave names lie on the scroll bar's lens, also on its edge: it is a little darker, and they are white. */
+body[data-theme="liquid"] .thumb { background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(170deg, rgba(240, 248, 255, 0.28), rgba(206, 226, 244, 0.17) 55%, rgba(200, 230, 252, 0.25)); }
+body[data-theme="liquid"] .tick.here { color: #fff; text-shadow: 0 0 3px rgba(4, 12, 20, 0.9), 0 0 5px rgba(4, 12, 20, 0.7); }
+body[data-theme="liquid"] .round-btn { border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
+body[data-theme="liquid"] .sound-group .select-selected { border-radius: 99px; border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
+
+/* Red Hat Display's zero has a stroke through it when its numbers line up: not needed here. */
+body[data-theme="liquid"] :is(.stepper output, #volume-out) { font-variant-numeric: normal; }
+/* This font is a little wider: on phones the bar and Settings still take the room they take in the other themes. */
+body[data-theme="liquid"].compact { letter-spacing: -0.012em; }
+body[data-theme="liquid"].compact :is(.seg button, .chord-words, .chord-notes) { letter-spacing: -0.02em; }
+body[data-theme="liquid"].compact .select-selected { min-height: 44px; }
+body[data-theme="liquid"].compact .sound-group .select-selected { padding: 0 30px 0 12px; font-size: 12px; }   /* the same held upright, where glass.css has bigger ones */
+
+/* The keys: milk glass and smoked glass. The key itself is the rim of a thick bar, with its front edge; the
+ * name's ::before is its polished face; ::after is the light inside, which also falls on the keys beside it (on
+ * while the key sounds, fading in Ring). No grain, and only one soft shadow for each
+ * black or lit key: more of them made touches late with many drones (each change paints all the keys around it).
+ * Both lit colours keep the name readable all through the fade: dark on white keys, white on black ones. */
+body[data-theme="liquid"] .keys-wrap { border-radius: 4px 4px 12px 12px; }
+/* One soft reflection across the whole keyboard; it stays while the keys move under it. */
+body[data-theme="liquid"] .keys-wrap::before {
+  content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: linear-gradient(112deg, transparent 12%, rgba(255, 255, 255, 0.1) 20% 27%, transparent 33% 58%, rgba(255, 255, 255, 0.07) 63% 66%, transparent 70%);
+}
+body[data-theme="liquid"] .key { overflow: visible; isolation: isolate; }
+body[data-theme="liquid"] .key > span { position: static; z-index: auto; }
+body[data-theme="liquid"] .kname::before { content: ''; position: absolute; z-index: -1; pointer-events: none; }
+body[data-theme="liquid"] .key::after { z-index: -1; transition: opacity 0.2s ease-out; }
+body[data-theme="liquid"] .key.on::after { opacity: 1; transition: none; }
+body[data-theme="liquid"] .key.drone::after { opacity: 0.85; transition: none; }
+body[data-theme="liquid"] .key.white {
+  border-radius: 3px 3px 11px 11px; color: #33485b;
+  background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0) 3px), linear-gradient(270deg, rgba(74, 118, 152, 0.75), rgba(120, 160, 190, 0.25) 3px, transparent 6px), linear-gradient(#7f9cb3, #b4cadb 30%, #c9dcea 82%, #a5c6dd 96%, #d9efff);
+  box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.6), inset 0 -1.5px 0 #fff, 0 0 0 0.5px rgba(3, 10, 18, 0.8);
+}
+body[data-theme="liquid"] .key.middle-c { box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.6), inset 0 -5px 0 #2f9fe4, 0 0 0 0.5px rgba(3, 10, 18, 0.8); }
+body[data-theme="liquid"] .key.white .kname::before {
+  inset: 0 5px 8px 4px; border-radius: 2px 2px 8px 8px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 40%), linear-gradient(rgba(30, 62, 92, 0.55), rgba(40, 72, 100, 0) 15%), linear-gradient(#c9dbe9, #deeaf4 45%, #f1f7fc 80%, #fff);
+  box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.6), 0 1.25px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(120, 165, 198, 0.35);
+}
+body[data-theme="liquid"] .key.white::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.4) 2px, transparent 11px calc(100% - 11px), rgba(255, 255, 255, 0.3) calc(100% - 2px), rgba(255, 255, 255, 0.75)), radial-gradient(120% 40% at 50% 100%, #e9f9ff, transparent), linear-gradient(#48aef0, #83d0fd 45%, #a9e2ff);
+  box-shadow: inset 0 -2px 0 #fff, 0 0 30px 4px rgba(84, 184, 250, 0.75);
+}
+body[data-theme="liquid"] .key.white:is(.on, .ring, .drone) { z-index: 1; color: #0c2233; }
+body[data-theme="liquid"] .key.black {
+  padding-bottom: 13px; border-radius: 2px 2px 9px 9px; color: #dcebf7;
+  background: linear-gradient(90deg, #6fa3cb, #23425e 1.5px, #0f2032 5px, transparent 6px), linear-gradient(270deg, #3b678c, #152b40 2px, #0b1826 5px, transparent 6px), linear-gradient(#0a1622, #0d1e2e 80%, #2a5478 97%, #8fc6ee);
+  box-shadow: inset 0 0 0 0.75px rgba(170, 215, 245, 0.28), 1px 5px 10px 1px rgba(8, 24, 40, 0.68);
+}
+body[data-theme="liquid"] .key.black .kname::before {
+  inset: 0 4px 7px; border-radius: 1px 1px 6px 6px;
+  background: linear-gradient(97deg, rgba(214, 236, 252, 0.36), rgba(214, 236, 252, 0.05) 30%, transparent 31%), linear-gradient(#05090e, #141e29 60%, #1f2d3b);
+  box-shadow: 0 0 0 0.75px rgba(120, 176, 218, 0.35), 0 1.25px 0 rgba(170, 214, 244, 0.6);
+}
+body[data-theme="liquid"] .key.black::after {
+  background: linear-gradient(90deg, rgba(190, 232, 255, 0.95), transparent 4px calc(100% - 4px), rgba(150, 214, 255, 0.7)), linear-gradient(#0c4f8a, #1262a4 60%, #1868ac calc(100% - 9px), #7fcbff);
+  box-shadow: inset 0 0 0 1px rgba(190, 234, 255, 0.7), 0 0 26px 5px rgba(60, 166, 240, 0.8);
+}
+body[data-theme="liquid"] .key.black:is(.on, .ring, .drone) { z-index: 3; color: #fff; }
+/* A drone's mark: a bead of light. */
+body[data-theme="liquid"] .key.drone::before { background: #fff; box-shadow: 0 0 0 2px rgba(10, 70, 120, 0.75), 0 0 12px 3px #d8f2ff; }
+
+/* What floats over the keys for a moment. */
+body[data-theme="liquid"] .loading { background: rgba(24, 35, 48, 0.94); box-shadow: inset 0 -1px 0 rgba(214, 234, 252, 0.25); }
+body[data-theme="liquid"].compact .mode-hint { border-color: rgba(255, 255, 255, 0.28); border-radius: 99px; background: var(--milk), rgba(20, 30, 42, 0.95); }
+
+@media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] .seg::after { transition: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body[data-theme="liquid"] .keys-wrap::before { display: none; }
+  body[data-theme="liquid"] :is(.seg::after, .thumb) { background: #3c5268; }
+  body[data-theme="liquid"] .key.white { color: #14212d; }
+  body[data-theme="liquid"] .key.black { color: #fff; }
+}

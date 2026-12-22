@@ -107,30 +107,30 @@ body[data-theme="liquid"] .icon-btn:active { transform: scale(0.92); transition-
 /* ---- Controls ----
  * A switch of a few choices (.seg, .tabs, .lens for a radio group): a groove, and a lens of glass that slides
  * to the choice. Its cells are all as wide as the widest, so CSS alone knows where the lens goes (--n, --at).
- * div.seg: in the Chord Finder a chord on the chart is a button.seg. */
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens) {
+ * Only a div: in the Chord Finder a chord on the chart is a button.seg. .own-lens: the Piano places its own. */
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) {
   --n: 2; --at: 0; position: relative; isolation: isolate; box-sizing: border-box; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border: 0; border-radius: 99px; overflow: visible;
   background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens)[hidden] { display: none; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(3):last-child) { --n: 3; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(4):last-child) { --n: 4; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(5):last-child) { --n: 5; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(2):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])) { --at: 1; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(3):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])) { --at: 2; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(4):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])) { --at: 3; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(5):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])) { --at: 4; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens)::after {
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens)[hidden] { display: none; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:nth-child(3):last-child) { --n: 3; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:nth-child(4):last-child) { --n: 4; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:nth-child(5):last-child) { --n: 5; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:nth-child(2):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])) { --at: 1; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:nth-child(3):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])) { --at: 2; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:nth-child(4):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])) { --at: 3; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:nth-child(5):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])) { --at: 4; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens)::after {
   content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n)); border-radius: 99px; pointer-events: none;
   background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(170deg, rgba(240, 248, 255, 0.42), rgba(206, 226, 244, 0.22) 55%, rgba(200, 230, 252, 0.34));
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -8px 12px -9px rgba(190, 232, 255, 0.8), 0 8px 18px -8px rgba(0, 0, 0, 0.8);
   transform: translateX(calc(var(--at) * (100% + 4px))); transition: transform 0.42s var(--spring), scale 0.3s var(--spring), opacity 0.2s ease-out;
 }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):not(:has(> :is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])))::after { opacity: 0; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):not(:has(> :is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])))::after { opacity: 0; }
 /* Under the finger the lens swells a little, as if pressed. */
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:active)::after { scale: 1.03 1.1; }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens) > button { min-width: 0; border: 0; border-radius: 99px; background: transparent; box-shadow: none; color: var(--color-text-inactive); }
-body[data-theme="liquid"] :is(.tabs, div.seg, .lens) > button:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]) { color: #fff; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:active)::after { scale: 1.03 1.1; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button { min-width: 0; border: 0; border-radius: 99px; background: transparent; box-shadow: none; color: var(--color-text-inactive); }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]) { color: #fff; }
 
 /* A slider: light runs along a groove up to a bead of glass. */
 body[data-theme="liquid"] .range {
@@ -170,7 +170,7 @@ body[data-theme="liquid"] .page * { font-variant-numeric: normal; }
 /* Where to type. */
 body[data-theme="liquid"] :is(.yt-input, .words-input) { background: var(--groove); border-color: rgba(255, 255, 255, 0.2); box-shadow: var(--groove-depth); }
 @media (hover: hover) and (pointer: fine) {
-  body[data-theme="liquid"] :is(.tabs, div.seg, .lens) > button:not([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current], :disabled):hover { background: rgba(214, 234, 252, 0.1); color: #fff; }
+  body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:not([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current], :disabled):hover { background: rgba(214, 234, 252, 0.1); color: #fff; }
   body[data-theme="liquid"] :not(.lens) > .choice:not([aria-checked="true"], [aria-pressed="true"], :disabled):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.3), rgba(200, 220, 240, 0.17)); color: #fff; }
   body[data-theme="liquid"] .round-btn:hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
 }
@@ -224,9 +224,9 @@ body[data-theme="liquid"] .btn.patreon-btn { border-color: transparent; box-shad
   .glass-sky canvas { animation: none; }
   body[data-theme="liquid"] :is(.icon-btn, .centered-modal, .close-btn, .btn) { transition: background-color 0.2s ease-out; }
   body[data-theme="liquid"] :is(.icon-btn, .close-btn, .btn, .round-btn, .choice):is(:hover, :active) { transform: none; }
-  body[data-theme="liquid"] :is(.tabs, div.seg, .lens)::after, body[data-theme="liquid"] :is(.switch, .choice, .round-btn) { transition: none; }
+  body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens)::after, body[data-theme="liquid"] :is(.switch, .choice, .round-btn) { transition: none; }
   body[data-theme="liquid"] .switch::after { transition: none; }
-  body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:active)::after { scale: none; }
+  body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:active)::after { scale: none; }
   @starting-style {
     body[data-theme="liquid"] .centered-modal { transform: translate(-50%, -50%); }
     body[data-theme="liquid"] .modal-overlay > .centered-modal { transform: none; }
@@ -235,7 +235,7 @@ body[data-theme="liquid"] .btn.patreon-btn { border-color: transparent; box-shad
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body[data-theme="liquid"] { --milk: linear-gradient(#1e2a37, #1e2a37); --frost: #1e2a37; --frost-lit: #2b3b4c; --clear: linear-gradient(#263545, #263545); --groove: #0b141e; --color-text-inactive: #dbe7f1; }
   body[data-theme="liquid"] :is(.centered-modal, .lang-menu) { background: #1e2a37; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  body[data-theme="liquid"] :is(.tabs, div.seg, .lens)::after { background: #4a6076; }
+  body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens)::after { background: #4a6076; }
   .glass-sky canvas { display: none; }
 }
 @media (prefers-contrast: more) {

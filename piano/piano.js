@@ -14,6 +14,7 @@ import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettin
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { prettyChord as pretty, prettyChordHtml as prettyHtml } from '../shared/ui/accidentals.js';
+import { startGlass } from '../shared/ui/glass.js';
 import { PIANO_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -630,6 +631,18 @@ function showNotation() {
   drawThumb();
   render(null);
 }
+// Liquid Glass: the lens of a switch slides to the chosen button, whatever its width (--x, --w: piano.css).
+const lenses = new ResizeObserver((all) => { for (const seg of new Set(all.map((r) => r.target.closest('.seg')))) placeLens(seg); });
+function placeLens(seg) {
+  const b = seg.querySelector('[aria-pressed="true"]');
+  if (!b || !b.offsetWidth) return;
+  seg.style.setProperty('--x', `${b.offsetLeft}px`);
+  seg.style.setProperty('--w', `${b.offsetWidth}px`);
+}
+for (const seg of document.querySelectorAll('.seg')) {
+  for (const b of seg.children) lenses.observe(b);
+  new MutationObserver(() => placeLens(seg)).observe(seg, { subtree: true, attributeFilter: ['aria-pressed'] });
+}
 $('keys-fewer').addEventListener('click', () => setKeySize(settings.keySize - 1));
 $('keys-more').addEventListener('click', () => setKeySize(settings.keySize + 1));
 
@@ -730,5 +743,6 @@ applyLanguage();
 render(false);
 paintKeys();
 showModeHint(true);
+startGlass();
 loadRack();   // the piano samples start loading now, so the first note is ready
 registerHubWorker('../');

@@ -42,7 +42,7 @@ MIDI keyboard input (Drephie, 2026-10-23: computer keys only; MIDI wouldn't work
 2. The keys, filling the rest.
 3. The scroll bar, with "Patreon" and "@drephie" small at its two ends *(Claude's pick)*.
 
-**Computer:** title, About and Settings at the top; the chord name bigger, with the same two rows of controls on the right; the keys as tall as fits (up to about 560 px on a tall window); scroll bar; footer.
+**Computer:** title, About and Settings at the top; the chord name bigger, with the same two rows of controls on the right; the keys about as long for their width as on a real piano (270 to 340 px; Drephie, 2026-12-22, every theme: up to 560 px was too tall); scroll bar; footer.
 
 **Settings (⚙):** one row each (two columns on a sideways phone, so it never scrolls): Theme, Language, Note names, Names on the keys, Keys on screen, Volume (0–100%, starts at 100%; *Claude's pick*), and Turn the piano around on an upright phone.
 **About (i):** short text as in the Metronome, the Salamander credit, the Patreon button, keyboard tips on computers only.
@@ -75,3 +75,5 @@ Nothing is recorded or uploaded, and there is no microphone. The piano samples (
 **Drephie's iPhone test (2026-10-23):** everything works (sound, delay, fingers, modes, chord names, size, wording); changes asked: smoother scrolling, key size and turn-around into Settings, a better-balanced bar. **Re-check:** those three perfect; Ring was too long and not gradual, with no visual feedback, so it now fades gradually with the key's light; Drephie then picked a bit longer (3.5 s at middle C).
 
 **Phone layout pass (2026-11-04, Drephie: "keys are small, too much height on buttons, Home opens (i)"):** one bar row instead of two plus a hint line, names into Settings, 12 keys by count on phones. At 844 × 390 (Drephie's iPhone sideways) the bar went from 98 to 44 px and the keys from 211 to 282 px tall. Home now sits at the other end of the bar from (i); the misfire could not be reproduced in Chromium (probably the iPhone's tap correction between targets 6 px apart), so Drephie's phone test decides.
+
+**Liquid Glass (2026-12-22, that theme only):** Drephie picked "Milk glass" out of three looks built on the real page (the others: frosted grey keys the night shows through, and clear crystal keys). White keys are milk glass and black keys smoked glass, both with a polished face, a thick rim and a front edge, so it reads as a piano at once. A sounding key fills with blue light that falls on the keys beside it: ice blue on white keys, deep blue on black ones, so the names stay readable (at least 4.5 : 1) also while Ring fades; a drone has a bead of light. The switches are grooves with a sliding lens, and the scroll bar's lens is the part on screen. Layout, wording and sound are the same. The keys have no blur and at most one soft shadow each: with more, touches lit up late while many drones sounded.
