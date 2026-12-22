@@ -102,7 +102,7 @@
   .select-pair .select-selected:after { right: 12px; }
   .volume { padding-top: 6px; }
   .volume-head { margin-bottom: 8px; }
-  .volume-track { padding-bottom: 18px; }
+  .volume-track { padding-bottom: 21px; }
   .volume-mark-label { top: 19px; font-size: 12px; line-height: 1; }
 }
 
@@ -140,5 +140,3 @@ body[data-theme="liquid"] :is(.select-pair, .volume) { border-color: rgba(255, 2
 body[data-theme="liquid"] #start-btn.playing { box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85), 0 0 30px -8px rgba(154, 219, 255, 0.55); }
 @keyframes tap-light { from { background: #cdeafd; color: #0b1a26; box-shadow: 0 0 30px rgba(154, 219, 255, 0.8); } }
 body[data-theme="liquid"] #tap-btn.tapped { animation-name: tap-light; }
-/* The bead is bigger than the line it slides on: the 100% under it moves down a little. */
-@media (max-width: 600px) { body[data-theme="liquid"] .volume-track { padding-bottom: 18px; } body[data-theme="liquid"] .volume-mark-label { top: 19px; } }

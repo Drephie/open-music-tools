@@ -148,7 +148,7 @@ const APP_SHELL = {
   'chordigits/favicon-liquid.png': '5c282b8b57',
   'chordigits/card-liquid.webp': '11ffcb0eb7',
   'metronome/index.html': '83fc31a628',
-  'metronome/metronome.css': '8c28fac9ff',
+  'metronome/metronome.css': '349e9244b7',
   'metronome/metronome.js': '96767a8878',
   'metronome/strings.js': '37964484e4',
   'metronome/favicon.svg': '99bf9ac599',
