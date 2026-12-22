@@ -14,16 +14,17 @@ const LIGHTS = [
 ];
 
 function drawSky(sky) {
-  const n = 160;
+  const n = 128;
   for (const [rgb, strength, w, x, y, dx, dy, t] of LIGHTS) {
     const c = document.createElement('canvas');
     c.width = c.height = n;
-    const g = c.getContext('2d'), image = g.createImageData(n, n), [r, gr, b] = rgb.split(',').map(Number);
+    const g = c.getContext('2d'), image = g.createImageData(n, n), px = image.data, [r, gr, b] = rgb.split(',').map(Number);
     for (let i = 0; i < n * n; i++) {
       const d = Math.min(1, Math.hypot(i % n + 0.5 - n / 2, Math.floor(i / n) + 0.5 - n / 2) / (n / 2));
       const soft = (1 - d) * (1 - d) * (1 + 2 * d);
       // A grain of noise, so the dark fades don't show steps.
-      image.data.set([r, gr, b, 255 * strength * soft + Math.random() - 0.5], i * 4);
+      px[i * 4] = r; px[i * 4 + 1] = gr; px[i * 4 + 2] = b;
+      px[i * 4 + 3] = 255 * strength * soft + Math.random() - 0.5;
     }
     g.putImageData(image, 0, 0);
     for (const [name, value] of Object.entries({ w, x, y, dx, dy, t })) c.style.setProperty(`--${name}`, value);
@@ -119,6 +120,7 @@ export function startLiquid(main) {
     addEventListener('pointercancel', off, { passive: true });
     document.documentElement.addEventListener('pointerleave', off);
     addEventListener('scroll', () => { if (at) light(at, lit); }, { passive: true });
+    place();
     let wait = 0;
     new ResizeObserver(() => { cancelAnimationFrame(wait); wait = requestAnimationFrame(place); }).observe(main);
   }
