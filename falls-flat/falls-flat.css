@@ -87,3 +87,75 @@
   .prompt { font-size: var(--text-md); }
   .play-btn, .check-btn { min-height: 46px; }
 }
+
+/* ---- Liquid Glass (after shared/ui/glass.css and daily-glass.css; the other themes never change).
+ * "In tune" is a line of light. Each note has a groove cut across it and is a tile of frosted glass that
+ * slides in the groove: on the line, the light enters the tile's sides (--line, 1 to 0); off it, the tile
+ * itself is lit. A right answer is green glass. --mx, --my and --near: the light of the pointer. */
+@property --line { syntax: '<number>'; inherits: true; initial-value: 0; }
+body[data-theme="liquid"] .notes { isolation: isolate; gap: 14px; margin-block: 4px; }
+body[data-theme="liquid"] .notes::before {
+  height: 2px; background: linear-gradient(90deg, transparent, #c9ecff 12% 88%, transparent);
+  box-shadow: 0 0 14px 1px rgba(154, 219, 255, 0.7); transition: opacity 0.5s ease-out;
+}
+body[data-theme="liquid"] .notes.solved:not(.tuned)::before { opacity: 0.45; }
+body[data-theme="liquid"] .note-col::before {
+  content: ''; position: absolute; z-index: -1; inset: -4px; border-radius: 22px;
+  background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgb(154 219 255 / calc(var(--near, 0) * 0.16)), transparent 70%), var(--groove);
+  box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(214, 234, 252, 0.17);
+}
+body[data-theme="liquid"] .note-col button { border-radius: 18px; }
+body[data-theme="liquid"] .note-col .place { border-color: transparent; color: rgba(214, 234, 252, 0.72); }
+body[data-theme="liquid"] .note-col .place.over { background: rgba(154, 219, 255, 0.24); color: #fff; box-shadow: inset 0 0 18px -4px rgba(154, 219, 255, 0.9); }
+body[data-theme="liquid"] .note-col .place.bad { color: #ff7d74; }
+body[data-theme="liquid"] .note-col .place.good { background: rgba(48, 209, 88, 0.2); color: #8df5a8; box-shadow: inset 0 0 0 1px rgba(125, 240, 156, 0.4), inset 0 0 20px -6px rgba(48, 209, 88, 0.9); }
+
+body[data-theme="liquid"] .note-col .note {
+  --line: calc(1 - var(--at, 0) * var(--at, 0)); color: #fff;
+  background:
+    radial-gradient(22px 15px at 0 50%, rgb(190 234 255 / calc(var(--line) * 0.8)), transparent),
+    radial-gradient(22px 15px at 100% 50%, rgb(190 234 255 / calc(var(--line) * 0.8)), transparent),
+    radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgb(170 222 255 / calc(var(--near, 0) * 0.22)), transparent 70%),
+    var(--milk), rgba(46, 62, 80, 0.92);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24), inset 0 -12px 18px -14px rgba(180, 222, 252, 0.5), 0 10px 18px -10px rgba(0, 0, 0, 0.95);
+  transition: transform 0.42s var(--spring), --line 0.42s ease-out;
+}
+body[data-theme="liquid"] .notes.tuned .note { --line: 1; }
+body[data-theme="liquid"] .notes.sliding .note { transition: transform 0.9s cubic-bezier(0.4, 0, 0.3, 1), --line 0.9s cubic-bezier(0.7, 0, 0.6, 1); }
+/* The tile's two arrows are its own ::before and ::after, so its edge and the pointer's light sit on the name. */
+body[data-theme="liquid"] .note span::before, body[data-theme="liquid"] .note span::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; padding: 1.25px; border-radius: inherit; pointer-events: none; background: var(--edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+body[data-theme="liquid"] .note span { border-radius: 18px; }
+body[data-theme="liquid"] .note span::after { padding: 1.5px; opacity: var(--near, 0); transition: opacity 0.35s ease-out; background: radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), #fff, rgba(154, 219, 255, 0.75) 40%, transparent 72%); }
+body[data-theme="liquid"] .note-col .note.moved {
+  color: #0b1a26; background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(170deg, #ffffff, #d3e8f8);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -8px 12px -8px rgba(120, 190, 235, 0.6), 0 0 28px -6px rgba(200, 232, 255, 0.6);
+}
+body[data-theme="liquid"] .note-col .note.dragging { transition: none; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 0 0 1.5px rgba(190, 234, 255, 0.9), 0 0 30px -4px rgba(154, 219, 255, 0.6), 0 18px 26px -12px rgba(0, 0, 0, 0.9); }
+body[data-theme="liquid"] .note-col .note.sounding { box-shadow: inset 0 0 0 2.5px #9adbff, 0 0 34px 0 rgba(154, 219, 255, 0.75); }
+body[data-theme="liquid"] .note-col .note.good {
+  color: var(--color-good-text);
+  background: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(90% 90% at 26% -12%, rgba(255, 255, 255, 0.75), transparent 62%), linear-gradient(180deg, #7df09c, #36cf5f 58%, #72ec93);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -10px 16px -10px rgba(225, 255, 233, 0.85), 0 0 40px -2px rgba(48, 209, 88, 0.62);
+}
+body[data-theme="liquid"] .note-col .note.good.sounding { box-shadow: inset 0 0 0 2.5px #fff, 0 0 40px 0 rgba(48, 209, 88, 0.8); }
+/* Check is unlit glass until a note has been moved. */
+body[data-theme="liquid"] .check-btn:disabled { opacity: 1; filter: none; color: rgba(232, 242, 250, 0.62); background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
+@media (hover: hover) and (pointer: fine) {
+  body[data-theme="liquid"] .note-col .place:hover:not(:disabled) { background: rgba(214, 234, 252, 0.13); color: #fff; }
+  body[data-theme="liquid"] .note:hover:not(.good, .moved, .dragging, .sounding) { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), inset 0 -12px 18px -14px rgba(180, 222, 252, 0.7), 0 0 26px -6px rgba(154, 219, 255, 0.55), 0 10px 18px -10px rgba(0, 0, 0, 0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="liquid"] .note-col .note, body[data-theme="liquid"] .notes.sliding .note { transition: none; }
+}
+@media (max-width: 600px) { body[data-theme="liquid"] .notes { gap: 13px; } }
+@media (min-width: 1000px) and (min-height: 600px) { body[data-theme="liquid"] .notes { gap: 20px; } }
+/* Short screens: the grooves and the switch take no more height than in the other themes. */
+@media (max-height: 700px) and (max-width: 999px) {
+  body[data-theme="liquid"] .board { --row-gap: 2px; gap: 0; }
+  body[data-theme="liquid"] .notes { margin-block: 3px; }
+  body[data-theme="liquid"] .action .seg button { min-height: 44px; }
+}

@@ -69,3 +69,7 @@ Nothing is recorded or uploaded; no microphone. Salamander Grand Piano by Alexan
 
 **Claude:** years of puzzles against the rules above; the pitch of every note played, measured; whether the piano's own recordings are in tune enough for Hard; 7 themes, 3 languages, phone 375 × 667 and desktop, keyboard, streaks, past games.
 **Drephie, by ear:** is Easy easy and Hard fair; is the wrong note clear in the chord and alone; does the slide into tune sound satisfying; the Spanish and Italian.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool", starting with Intervle and Falls Flat)
+
+Only in the Liquid Glass theme; the layout, the words and the other themes stay as they were. "In tune" is a line of light. Each note has a groove cut across the line and is a tile of frosted glass that slides in it: on the line, the light enters the tile's sides; off the line, the tile itself is lit. A right answer is green glass, and it slides back into the light as you hear it. Check is unlit glass until a note has been moved. The levels, Play, the tries and the past games are the same as in Intervle (`shared/ui/glass.css`, `glass.js`, `shared/ui/daily-glass.css`); the board is at the end of `falls-flat/falls-flat.css`.

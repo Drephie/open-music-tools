@@ -16,6 +16,7 @@ import { pageSound } from '../shared/audio-session.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
 import { daysInARow, bestDaysInARow } from '../shared/daily.js';
 import { icon, copyText, fillPastGames, fillPastGraph, pastBeside } from '../shared/ui/daily.js';
+import { startGlass, lightEdges } from '../shared/ui/glass.js';
 import { MODES, CHORDS, TRIES, dayNumber, dateOf, puzzle, status, answerOf, marksOf, validAnswer, rightMarks, nearest } from './game.js';
 import { FALLS_FLAT_STRINGS } from './strings.js';
 
@@ -453,5 +454,7 @@ applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
 applyLanguage();
+startGlass();
+lightEdges(notesEl, '.note-col, .note');
 loadRack();
 registerHubWorker('../');
