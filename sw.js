@@ -54,7 +54,7 @@ const APP_SHELL = {
   'shared/ui/daily.js': 'c46c4d15f7',
   'shared/ui/daily.css': '67ddc6c72c',
   'shared/offline.js': '8837c1e965',
-  'shared/audio-session.js': '4bcb28aa22',
+  'shared/audio-session.js': '2a4f560d55',
   'shared/microphone.js': 'ffba440db4',
   'shared/pitch.js': '1f8c38e112',
   'shared/chords.js': 'b33a9f422b',

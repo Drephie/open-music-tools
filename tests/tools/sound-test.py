@@ -176,6 +176,7 @@ def test_leave():
         if kept:
             check('  it was let go on leaving', page.js("window.afterLeaving === undefined || !afterLeaving.includes('running')"), page.js('window.afterLeaving'))
             time.sleep(0.5)
+            check('  Back: it stays let go until a tap', not page.js("states().includes('running')"), page.js('[states(), navigator.audioSession.type]'))
             page.js('(loudest = 0, true)')
             time.sleep(1.2)
             check('  it comes back silent', page.js('loudest') < 0.004, page.js('loudest'))
@@ -197,11 +198,16 @@ def test_leave():
         page.js("turn('visible')")
         page.js('(rack.instruments.piano.triggerAttackRelease([262, 330, 392], 1), true)')
         check('  back: it plays', page.until(AWAKE, 3) and sounds(page, 4), page.js('[states(), navigator.audioSession.type]'))
-        if not leave_and_return(page, folder):   # the camera tools aren't kept in memory: a fresh page
+        if leave_and_return(page, folder):
+            time.sleep(0.5)
+            check('  Back after leaving: let go until a tap', not page.js("states().includes('running')"), page.js('[states(), navigator.audioSession.type]'))
+            for kind in ('mousePressed', 'mouseReleased'):   # a real tap on the page's edge, on no button
+                page.send('Input.dispatchMouseEvent', {'type': kind, 'x': 2, 'y': 300, 'button': 'left', 'clickCount': 1})
+        else:   # the camera tools aren't kept in memory: a fresh page
             page.until('window.Tone && navigator.audioSession.type !== "auto"')
             page.js(RACK)
             page.js('Tone.start().then(() => true)')
-        check('  Back after leaving: it is awake', page.until(AWAKE, 3), page.js('[states(), navigator.audioSession.type]'))
+        check('  awake at the tap', page.until(AWAKE, 3), page.js('[states(), navigator.audioSession.type]'))
         page.js('(rack.instruments.piano.triggerAttackRelease([262, 330, 392], 1), true)')
         check('  with sound', sounds(page, 4))
         check('  no errors', not page.errors, page.errors)
