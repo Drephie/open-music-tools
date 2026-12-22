@@ -177,3 +177,24 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
   .song-name { font-size: var(--text-sm); }
 }
 @media (prefers-reduced-motion: reduce) { .switch, .switch::after, .progress-bar { transition: none; } }
+
+/* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change).
+ * The keys are frosted glass and smoked glass; the ones to play are lit from inside, blue for the right hand and amber for the left. */
+body[data-theme="liquid"] .lesson { overflow: clip; }
+body[data-theme="liquid"] .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 3px; }
+body[data-theme="liquid"] .steps::after { inset-block: 3px; }
+body[data-theme="liquid"] .step { padding: 2px 3px; letter-spacing: -0.025em; }
+body[data-theme="liquid"] :is(.card, .pickable, .mini) { border-color: transparent; background: linear-gradient(165deg, rgba(226, 240, 252, 0.17), rgba(200, 220, 240, 0.08)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(214, 234, 252, 0.13), inset 0 -8px 12px -10px rgba(180, 222, 252, 0.5); transition: transform 0.4s var(--spring); }
+body[data-theme="liquid"] :is(.card, .pickable) { border-radius: 16px; }
+body[data-theme="liquid"] .card.done { background: rgba(5, 14, 24, 0.34); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body[data-theme="liquid"] :is(.card[aria-current], :is(.pickable, .mini)[aria-pressed="true"]) { color: #fff; background: linear-gradient(165deg, rgba(190, 230, 255, 0.42), rgba(130, 200, 246, 0.24)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85), 0 0 22px -6px rgba(154, 219, 255, 0.8); }
+body[data-theme="liquid"] .kb-key.white { border-radius: 0 0 9px 9px; }
+body[data-theme="liquid"] .kb-key.white:not(.right, .left) { background: linear-gradient(180deg, #a9bccb, #d8e4ed 26%, #f1f7fb 88%, #dbeaf5); box-shadow: inset 0 0 0 0.5px rgba(30, 52, 72, 0.6), inset 1.5px 0 1px -0.5px rgba(255, 255, 255, 0.8), inset 0 -5px 6px -3px rgba(110, 168, 208, 0.65); }
+body[data-theme="liquid"] .kb-key.black { border-radius: 0 0 6px 6px; }
+body[data-theme="liquid"] .kb-key.black:not(.right, .left) { background: linear-gradient(180deg, #0b131c, #1f2d3b 78%, #3d5468 88%, #15202b 91%); box-shadow: 0 0 0 1px #0a121a, inset 1px 0 0 rgba(200, 226, 246, 0.28), inset -1px 0 0 rgba(200, 226, 246, 0.14), 0 4px 6px rgba(6, 16, 26, 0.55); }
+body[data-theme="liquid"] .kb-key.right { background: linear-gradient(180deg, #58b4ec, #8fd4fb 45%, #c9ecff); }
+body[data-theme="liquid"] .kb-key.left { background: linear-gradient(180deg, #e09a34, #ffc268 45%, #ffe2ae); }
+body[data-theme="liquid"] .kb-key.right:not(.heard) { box-shadow: inset 0 0 0 0.5px rgba(20, 70, 110, 0.7), inset 0 -4px 6px -2px #fff, 0 6px 22px -2px rgba(120, 204, 255, 0.75); }
+body[data-theme="liquid"] .kb-key.left:not(.heard) { box-shadow: inset 0 0 0 0.5px rgba(110, 66, 10, 0.7), inset 0 -4px 6px -2px #fff4de, 0 6px 22px -2px rgba(255, 190, 100, 0.6); }
+@media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] :is(.card, .mini, .pickable):not([aria-current], [aria-pressed="true"]):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.3), rgba(200, 220, 240, 0.17)); } }
+@media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] :is(.card, .pickable, .mini) { transition: none; } }

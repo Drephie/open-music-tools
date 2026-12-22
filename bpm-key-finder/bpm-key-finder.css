@@ -153,3 +153,15 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
 .yt-silent { flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-3); max-width: 46ch; }
 .yt-silent .hint { flex-basis: 100%; }
 #yt-view.listening :is(.yt-actions, .yt-silent, .hint) { display: none; }
+
+/* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change): the beat is a bead that lights up. */
+body[data-theme="liquid"] .answer-box + .answer-box, body[data-theme="liquid"] .player .setting-row, body[data-theme="liquid"] .volume { border-color: rgba(255, 255, 255, 0.1); }
+body[data-theme="liquid"] .bpm-num { text-shadow: 0 0 34px rgba(154, 219, 255, 0.4); }
+body[data-theme="liquid"] .beat-dot { border: 0; background: rgba(5, 14, 24, 0.5); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(214, 234, 252, 0.6); }
+body[data-theme="liquid"] .beat-dot.lit { background: radial-gradient(90% 80% at 34% 18%, #fff, rgba(255, 255, 255, 0) 70%), #a4dcfd; box-shadow: inset 0 1px 1px #fff, 0 0 22px 3px rgba(154, 219, 255, 0.8); }
+body[data-theme="liquid"] .key-part { border-color: transparent; border-radius: 12px; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -8px 12px -10px rgba(190, 232, 255, 0.7); }
+body[data-theme="liquid"] .key-part.now { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 0 20px -4px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .yt-frame { border-radius: 20px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 18px 34px -16px rgba(0, 0, 0, 0.9); }
+@keyframes tap-light { from { background: #cdeafd; color: #0b1a26; box-shadow: 0 0 30px rgba(154, 219, 255, 0.8); } }
+body[data-theme="liquid"] #tap-btn.tapped { animation-name: tap-light; }
+body[data-theme="liquid"] #volume-out { font-variant-numeric: normal; }

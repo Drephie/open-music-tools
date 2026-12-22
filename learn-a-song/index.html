@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/keyboard.css">
+  <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="learn-a-song.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="learn-a-song.js">
@@ -66,6 +67,7 @@
   <link rel="modulepreload" href="../shared/ui/modal.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/offline.js">
+  <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="strings.js">
   <link rel="modulepreload" href="../chord-finder/strings.js">
@@ -75,6 +77,7 @@
 <body data-theme="liquid">
 <script src="../shared/ui/look-early.js"></script>
 <script src="../shared/ui/bug-report.js"></script>
+<div class="glass-sky" aria-hidden="true"></div>
   <div id="theme-frame" aria-hidden="true"></div>
   <div class="page">
     <header class="tool-header">
@@ -131,7 +134,7 @@
         <button id="options-btn" class="btn small-btn" data-i18n="options">Options</button>
         <button id="again-btn" class="btn small-btn" data-i18n="anotherSong">Another song</button>
       </div>
-      <nav id="steps" class="steps" data-i18n-aria="stepsAria" aria-label="Steps">
+      <nav id="steps" class="steps lens" data-i18n-aria="stepsAria" aria-label="Steps">
         <button class="step" data-step="1"><span class="step-n" aria-hidden="true">1</span><span data-i18n="stepChords">Chords</span></button>
         <button class="step" data-step="2"><span class="step-n" aria-hidden="true">2</span><span data-i18n="stepChanges">Changes</span></button>
         <button class="step" data-step="3"><span class="step-n" aria-hidden="true">3</span><span data-i18n="stepSlow">Slowly</span></button>

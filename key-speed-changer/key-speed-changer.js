@@ -19,6 +19,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { startGlass } from '../shared/ui/glass.js';
 import { pageSound, keepContext } from '../shared/audio-session.js';
 import {
   KEY_MIN, KEY_MAX, SPEED_MIN, SPEED_MAX, SPEED_STEP, MAX_SECONDS, clampKey, clampSpeed, outputSeconds,
@@ -583,6 +584,7 @@ document.addEventListener('keyup', (e) => { if (e.key === ' ' && spaceHandled) {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
+startGlass();
 applyLanguage();
 show('start');
 registerHubWorker('../');

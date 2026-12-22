@@ -126,3 +126,10 @@ body[data-theme="pink"] .link-btn { color: var(--color-left); }
   .key-out { font-size: 92px; }
   .make { justify-content: center; }
 }
+
+/* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change): the place to drop a song is a dashed line in the glass. */
+body[data-theme="liquid"] .pick { border-color: transparent; outline: 1.5px dashed rgba(214, 234, 252, 0.3); outline-offset: -14px; }
+body[data-theme="liquid"] .pick.dropping { outline-color: var(--color-right); background: rgba(154, 219, 255, 0.16); box-shadow: inset 0 0 60px -10px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .control + .control { border-color: rgba(255, 255, 255, 0.1); }
+body[data-theme="liquid"] .key-out { text-shadow: 0 0 34px rgba(154, 219, 255, 0.35); }
+body[data-theme="liquid"] .key-out.changed { text-shadow: 0 0 30px rgba(154, 219, 255, 0.65); }

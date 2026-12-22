@@ -21,6 +21,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
 import { openRate, partName, gainOf, loudest, scaleFor, shape } from './rules.js';
 import { makeFile } from './files.js';
@@ -525,6 +526,7 @@ document.addEventListener('keyup', (e) => { if (e.key === ' ' && spaceHandled) {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
+startGlass();
 applyLanguage();
 show('start');
 registerHubWorker('../');
