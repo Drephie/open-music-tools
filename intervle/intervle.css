@@ -126,4 +126,5 @@ body[data-theme="liquid"] .type-box { padding-inline: 20px; border-radius: 99px;
 /* This font is a little wider: the long names still fit on small phones. */
 @media (max-width: 600px) { body[data-theme="liquid"] .answers[data-mode="easy"] .answer-name { letter-spacing: -0.03em; } }
 @media (max-width: 370px) { body[data-theme="liquid"] .answers[data-mode="easy"] .answer { font-size: 13px; } }
-@media (min-width: 1000px) and (min-height: 600px) { body[data-theme="liquid"] .answer-key { top: 7px; left: 12px; } }
+/* The number key of an answer stays clear of the round corner, in windows of every size. */
+body[data-theme="liquid"] .answer-key { top: 7px; left: 12px; }
