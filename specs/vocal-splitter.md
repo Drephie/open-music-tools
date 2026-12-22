@@ -45,3 +45,7 @@ Everything stays on the device. Credits in About: BS PolarFormer and SC-Former (
 
 **Claude:** `tests/vocal-splitter.html` and `run-vocal-splitter-test.js` (names, volumes, levels, files decoded back and compared), `tests/stems.html` (the splitting, on clips with known voices), every theme and language at phone and computer size.
 **Drephie, listening:** one song on the phone and one on the computer: does Instrumental still sound muffled? Is any voice left in it? Do the files open in another app? Does My mix sound like what you heard?
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. Each part of the song lies in its own groove, and its volume is light in a groove with a glass bead. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `vocal-splitter/vocal-splitter.css`.

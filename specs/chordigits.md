@@ -60,3 +60,7 @@ Camera and microphone stay on the device. Salamander Grand Piano (CC BY 3.0), Me
 
 **Claude:** palm or back, height and fingers on made-up hands; Dreamy's level against the other sounds (no clipping); tap and keyboard play; 7 themes × 3 languages × phone sizes; all test pages.
 **Drephie, with the camera and ears:** a hand checklist (counts, 🤙 🤘, palm, back and sideways, height, colour fingers, both hands at once) and the Dreamy sound with and without glide.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The chord numbers are frosted tiles; the chord playing is lit white. The lights behind the page rest while the camera shows, and nothing blurs the camera picture live (too heavy for phones). The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `chordigits/chordigits.css`.

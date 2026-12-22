@@ -33,3 +33,7 @@ As both: "The microphone's sound is analysed on your device as it comes in, then
 **Claude:** the engine tests (`tests/tools/release-check.sh`); in the browser at 375 × 667 and on a computer: both views open, the switch, Settings in each view, `/pitch-detector/` (also with `?lang=es`) reaching the Graph; the release-check page for both views in every theme and language.
 
 **Drephie, on the phone** (home Wi-Fi https link): sing in the Tuner, then switch to the Graph while it is listening: is the line there, with what you just sang? Start in the Graph, tap a piano key, pause, drag back; does Pause hide in the Tuner? Does the screen still fit in Spanish and Italian? Open `/pitch-detector/` from an old link. Is the piano loud enough with the microphone on (iPhones may play more quietly while listening)?
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The ball is a ball of glass that lights up when the note is in tune; on it the note stays white, so it reads. In Graph the voice is a line of light over the keys. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `vocal-tuner/vocal-tuner.css`.

@@ -85,3 +85,7 @@ In this browser only: the instrument and tuning, note names, Hard mode, theme an
 **Claude:** made-up string sounds whose pitch is known (a plucked tone that fades, with harmonics, and phone-like weak low notes) through the engine; in the browser, test tones in place of the microphone: every string of every tuning, in tune, low, high, very far off, a string taken for its neighbour, tap to stay, the 12th-fret harmonic, silence and noise; 5 themes, 3 languages, 375 × 667, 390 × 664 and desktop; keyboard only; settings after a reload.
 
 **Drephie, on the phone** (home Wi-Fi https link): tune a real guitar string by string (does it find each string, and do "tighten / loosen" and In tune agree with your ear?); a string tuned far off on purpose, then tap to stay; drop D and one open tuning; a bass or a ukulele if you have one; a quiet room stays still; the Spanish and Italian wording.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The scale is a groove with a glass bead; in tune, the zone and the bead light up. The strings are light on frosted glass. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `instrument-tuner/instrument-tuner.css`.

@@ -102,3 +102,7 @@ Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salam
 
 **Claude:** `tests/music-theory.html` and a `jsc` runner check every lesson's questions and answers (note names against `theory.js`, staff positions, beat counts), stars, repeats, Checkpoint skip, streak and rest day, goal, mistakes, cards won and the band; 7 themes, 3 languages, 375 × 667 and 390 × 664, computer, keyboard only.
 **Drephie, on the phone, by ear:** do the answer lights and sparks feel rewarding without sound? Does "Which marked key did you hear?" work without perfect pitch? Does the band's ▶ sound good at each stage (1 to 5 musicians)? Is tapping the rhythm fair? Does a 5-minute lesson feel right? Are the cards and confetti fun or too much? Learn-card wording in all three languages.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The path is a staff with glass beads, the keys are frosted and smoked glass, and the cards are deep blue glass, dark enough to read. The shared parts are in `shared/ui/glass.css` and, for the lesson tools, `shared/ui/lesson-glass.css`; the tool's own part is at the end of `music-theory/music-theory.css`.

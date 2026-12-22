@@ -84,3 +84,7 @@ Nothing is recorded or uploaded; no microphone. Saved files stay on your device.
 
 **Claude:** the test page: every style's progressions in all 24 keys fit the key and are spelled right, locks survive New chords, Add/Remove, the .omt file comes back exactly and broken files are refused. In the browser: 7 themes, 3 languages, 375 × 667, 390 × 664 and desktop; the notes land on the beats and loop cleanly (checked by listening in code, since Claude can't hear); no part clips at full volume.
 **Drephie, by ear on the phone:** each style sounds like itself (rhythm, swing, drums, bass); the drums and bass sound good enough (or we look for free drum samples); the balance at 80%; changes landing at the next bar; Save and Open on the phone.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The chords are frosted tiles; the one playing is lit white. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `jam-machine/jam-machine.css`.

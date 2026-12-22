@@ -62,3 +62,7 @@ Nothing is recorded or uploaded; there is no microphone. All four sounds are mad
 **Claude checks:** in the built-in browser, all 5 themes, 3 languages, phone and desktop width, keyboard use, that each beat is scheduled at the right time (by calling the beat code directly, since the built-in browser slows its audio clock), and that `tests/theory.html` still passes.
 
 **Drephie listens:** steadiness at 40, 100 and 240 BPM; each of the four sounds (strong, normal, in-between); strong/normal/silent beats; in-between clicks at 2, 3 and 4; tap tempo against a song; the volume slider at 50%, 100% and 200% (does 50% sound about half, is 100% clean and loud, is 200% clearly louder, and are accents still clear there?); that the dots light up with the clicks.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The beats are glass beads; the one sounding is lit. The tempo sits on a frosted sheet, and Start is ice that turns clear, with a ring, while it plays. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `metronome/metronome.css`.

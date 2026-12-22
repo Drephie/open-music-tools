@@ -84,3 +84,7 @@ In this browser only: voice type and its − / +, hearing, melody sound, chords 
 
 **Claude:** every exercise in every key and voice type: your part is a chord note on every strong beat, stays in the key and within Do2–La6; made-up singing: in tune, 30 cents low, slid to the melody, an octave off, a step too far or close, late by 0.4 s, vibrato, silence; Listen back lines up with the melody; 7 themes, 3 languages, 375 × 667, 390 × 664, computer; keyboard only.
 **Drephie, by ear on the phone:** does your part sound right against the melody and chords, in every section? the melody's sound (Grand Piano first, Choordination's list), and are the chords soft enough? Sing along with headphones (wired and Bluetooth) and take turns on the speaker; does Listen back line up? Do the tips match what you sang? The voice types' middle notes; the speed steps; the Learn cards in all three languages. Section I: does each minor lesson sound minor, does the harmonic V pull home, is Sol♯ comfortable to sing, and are "Major or minor?" questions fair?
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The notes to sing are bars of glass in a hollow, and the voice is a line of light that brightens them. The course looks like the Ear Trainer's path. The shared parts are in `shared/ui/glass.css` and, for the lesson tools, `shared/ui/lesson-glass.css`; the tool's own part is at the end of `harmony-trainer/harmony-trainer.css`.

@@ -69,3 +69,7 @@ Everything stays on the device: files, tab sound and microphone are read by the 
 
 **Claude:** the rules (½/×2, tempo range, key or "or…", key changes, not found) in `tests/bpm-key-finder.html` and from the terminal; the trial songs (12 free ones and Drephie's 5, kept off git) in the trial page; silence, noise and a drums-only test; a stand-in microphone and tab; 7 themes, 3 languages, 375 × 667, 390 × 664 and computer with a measured check for overlaps, round edges (Soft Pink) and sideways scroll.
 **Drephie, on her phone:** her five songs as files (and one screen recording), the microphone with a song on another speaker, ½ / ×2 on songs 3 and 4, clicks on the beat all through, Tap, Open in Metronome; on the computer, Listen to another tab with YouTube.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The answers are panes of frosted glass and a beat lights up with the song. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `bpm-key-finder/bpm-key-finder.css`.

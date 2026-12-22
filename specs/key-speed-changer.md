@@ -68,3 +68,7 @@ Everything stays on the device: the song is read by the browser, changed in its 
 
 **Claude** (can't hear, so with test tones whose answers are known, measured with `shared/pitch.js`): a 440 Hz tone at +2 reads 493.9 Hz, at −12 220 Hz, at +12 880 Hz, each within 5 cents; at 50% a 10 s file lasts 20 s, at 150% 6.7 s, and the pitch stays at 440 Hz; key and speed together; a WAV in gives a WAV out and an MP3 an MP3, which open again in the browser with the right length and pitch; file names; too long and broken files. In `tests/key-speed-changer.html` (and the rules from the terminal with `jsc`). 7 themes, 3 languages, 375 × 667, 390 × 664 and computer width.
 **Drephie, listening on the phone:** one of her songs at +2, −3, +12 and −12 (does it still sound like the song? any warbling or echo?); at 70% and 130% (do the drums stay crisp?); key and speed changed while playing (smooth?); a downloaded MP3 and WAV played in another app (same as in the tool? name right?); the loading animation (cool enough?).
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The sliders are light in a groove with a bead of glass, and the switches are a lens that slides. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `key-speed-changer/key-speed-changer.css`.

@@ -91,3 +91,7 @@ In this browser only: the exercise, voice type, starting note, speed, hearing, v
 **Claude:** the tests with made-up voices: in tune, 30 cents low, late by a fifth of a second, an octave lower, a scoop into every note, vibrato, silence, a slide followed and one not followed; the notes, clicks and count-in logged against the bars; in the browser with test tones in place of the microphone: both views, both ways of hearing, rounds up and down, the summary; 5 themes, 3 languages, 375 × 667, 390 × 664 and desktop; keyboard only; settings after a reload.
 
 **Drephie, on the phone:** a five-note scale, an arpeggio, an interval and a slide, in both views: do the fills and the tips match what you hear? Is the piano loud enough while the microphone is on, and is the line left out while it plays? Do the count-in and the beat feel right at each speed? Sing along with headphones. Your voice type's starting note. The Spanish and Italian wording.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The notes to sing are bars of glass in a hollow, and the voice is a line of light that brightens them. The shared parts are in `shared/ui/glass.css` and, for the lesson tools, `shared/ui/lesson-glass.css`; the tool's own part is at the end of `pitch-training/pitch-training.css`.

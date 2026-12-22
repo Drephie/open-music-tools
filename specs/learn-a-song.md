@@ -99,3 +99,7 @@ Nothing is uploaded, recorded or kept: the song stays on the device, and the mic
 5. Listen to me: right chords accepted quickly, wrong ones not, at your normal distance from the piano.
 6. The balance between the song and "Play the chords too".
 7. The Italian wording, with Do Re Mi.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The keys are frosted white and smoked black glass, lit from inside for the notes to play. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `learn-a-song/learn-a-song.css`.

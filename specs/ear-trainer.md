@@ -75,3 +75,7 @@ Nothing is recorded or uploaded; there is no microphone. Piano sound: Salamander
 **Drephie, by ear on the phone:** the piano in questions (length of the notes, the gap between them); whether the I–IV–V–I chords make the key clear; whether lesson 1 of each tab is easy enough and the order fair; how fast the streak game gets harder; Compare; the chord words; the Spanish and Italian wording.
 
 **Drephie's phone test (2026-10-24):** all good: the sounds, the questions, the game and the wording, as built. No changes asked.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The path is a string of glass beads. A right answer turns to green glass and a wrong one to red. The shared parts are in `shared/ui/glass.css` and, for the lesson tools, `shared/ui/lesson-glass.css`; the tool's own part is at the end of `ear-trainer/ear-trainer.css`.
