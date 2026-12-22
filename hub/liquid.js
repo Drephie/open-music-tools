@@ -1,16 +1,16 @@
 /* hub/liquid.js: the moving light of the home page's Liquid Glass (looks: hub/liquid.css).
  *   startLiquid(main)  call it once; it works only while the theme is Liquid Glass.
- * It draws the soft lights behind the page (drifting is CSS), lights the edges of the
+ * It draws the soft lights behind the page (drifting is CSS) and the grain of the frost, lights the edges of the
  * cards near the pointer or finger, and puts in each card's edge the pictures of the
  * cards beside it: a card that is pointed at lights its neighbours' edges up.
  */
 // Each light: colour, strength, size and place (parts of the screen), how far and how slowly it drifts.
 const LIGHTS = [
-  ['34,110,184', 0.56, '105vmax', '12%', '8%', '16vmax', '12vmax', '47s'],
-  ['20,130,142', 0.42, '88vmax', '96%', '30%', '-15vmax', '16vmax', '59s'],
-  ['32,70,160', 0.6, '100vmax', '70%', '104%', '-18vmax', '-14vmax', '53s'],
-  ['206,112,66', 0.3, '58vmax', '6%', '82%', '15vmax', '-13vmax', '67s'],
-  ['112,182,220', 0.17, '40vmax', '60%', '46%', '-20vmax', '15vmax', '41s'],
+  ['34,110,184', 0.2, '105vmax', '12%', '8%', '16vmax', '12vmax', '47s'],
+  ['20,130,142', 0.12, '88vmax', '96%', '30%', '-15vmax', '16vmax', '59s'],
+  ['32,70,160', 0.22, '100vmax', '70%', '104%', '-18vmax', '-14vmax', '53s'],
+  ['206,112,66', 0.1, '58vmax', '6%', '82%', '15vmax', '-13vmax', '67s'],
+  ['112,182,220', 0.05, '40vmax', '60%', '46%', '-20vmax', '15vmax', '41s'],
 ];
 
 function drawSky(sky) {
@@ -33,6 +33,20 @@ function drawSky(sky) {
   }
 }
 
+// The grain of the frost: a tile of fine light and dark specks, half a pixel of the page each.
+function drawGrain() {
+  const n = 192, c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d'), image = g.createImageData(n, n), px = image.data;
+  for (let i = 0; i < n * n; i++) {
+    const v = Math.random() + Math.random() - 1;
+    px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v > 0 ? 255 : 0;
+    px[i * 4 + 3] = Math.abs(v) * (v > 0 ? 36 : 60);
+  }
+  g.putImageData(image, 0, 0);
+  document.body.style.setProperty('--grain', `url(${c.toDataURL()}) 0 0 / ${n / 2}px`);
+}
+
 export function startLiquid(main) {
   const on = () => document.body.dataset.theme === 'liquid';
   const cards = [...main.querySelectorAll('a.tool-card')];
@@ -49,6 +63,9 @@ export function startLiquid(main) {
       const light = a.card.querySelector('.glass-light');
       light.replaceChildren();
       if (lists && a.card.closest('.tool-list')) continue;
+      const own = a.card.querySelector('.card-glass').getBoundingClientRect(), haze = document.createElement('b');
+      haze.style.cssText = `left:${own.left + scrollX - a.x}px;top:${own.top + scrollY - a.y}px;width:${own.width}px;height:${own.height}px`;
+      light.append(haze);
       const sides = { left: null, right: null, top: null, bottom: null };
       for (const b of boxes) {
         if (a === b || (lists && b.card.closest('.tool-list'))) continue;
@@ -107,6 +124,7 @@ export function startLiquid(main) {
     if (ready || !on()) return;
     ready = true;
     drawSky(document.querySelector('.glass-sky'));
+    drawGrain();
     for (const card of cards) {
       const span = document.createElement('span');
       span.className = 'glass-light';
