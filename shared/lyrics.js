@@ -61,10 +61,8 @@ const check = (signal) => { if (signal && signal.aborted) throw new Error('cance
 export async function hearWords(buffer, { model = 'usual', onDownload, onProgress, signal } = {}) {
   const { shape } = MODELS[model], [wasm, tokens, encoder, ...parts] = await download(filesOf(MODELS[model]), onDownload, signal), decoder = await whole(parts);
   check(signal);
-  const samples = buffer.getChannelData(0).slice();
-  for (let c = 1; c < buffer.numberOfChannels; c++) { const x = buffer.getChannelData(c); for (let i = 0; i < samples.length; i++) samples[i] += x[i]; }
-  if (buffer.numberOfChannels > 1) for (let i = 0; i < samples.length; i++) samples[i] /= buffer.numberOfChannels;
-  const { words, lang, sound } = await inWorker({ wasm, encoder, decoder, tokens, shape, samples, rate: buffer.sampleRate }, [wasm, encoder, decoder, tokens, samples.buffer], { onProgress, signal });
+  const sides = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c).slice());
+  const { words, lang, sound } = await inWorker({ wasm, encoder, decoder, tokens, shape, sides, rate: buffer.sampleRate }, [wasm, encoder, decoder, tokens, ...sides.map((x) => x.buffer)], { onProgress, signal });
   return { lines: toLines(words), lang, sound: sound && { ...sound, model } };
 }
 

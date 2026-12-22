@@ -18,8 +18,11 @@
  *     chords: true also returns result.chroma (the notes over time for the
  *       Chord Finder: { hop, offset, treble, bass }, 12 numbers per frame;
  *       frame i is centred at offset + i * hop seconds). Slower: off by default.
+ *     quick: true for whoever has a better beat finder of their own (./song-reader.js): no
+ *       beat, but result.quickBeats [s], found in a seventh of the time, only good to compare with.
  *     reason 'silent' or 'short' (under MIN_SECONDS): beat and key are null
  *     and nothing is measured.
+ *   await findBeats(samples) -> [s]   the beats alone, as analyse finds them; [] when there is no steady beat
  *   listen(source, { seconds = 30, onLevel(0..1), onTime(s) }) -> listener
  *     source 'mic' (the microphone, with echo cancelling, noise cleaning and
  *     automatic volume off) or 'tab' (getDisplayMedia: the person picks a tab
@@ -89,18 +92,27 @@ export async function toMono(buffer) {
   return (await off.startRendering()).getChannelData(0);
 }
 
-export async function analyse(samples, { onProgress, chords = false } = {}) {
+function measure(samples, options, onProgress) {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject, onProgress });
+    const copy = samples.slice();
+    getWorker().postMessage({ id, samples: copy, ...options }, [copy.buffer]);
+  });
+}
+
+export async function findBeats(samples) {
+  const found = readBeat({ ...await measure(samples, { beats: 'only' }), seconds: samples.length / SAMPLE_RATE });
+  return found ? found.beats : [];
+}
+
+export async function analyse(samples, { onProgress, chords = false, quick = false } = {}) {
   const seconds = samples.length / SAMPLE_RATE;
   if (seconds < MIN_SECONDS) return { seconds, reason: 'short', beat: null, key: null };
   if (isSilent(soundLevel(samples))) return { seconds, reason: 'silent', beat: null, key: null };
-  const id = nextId++;
-  const raw = await new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject, onProgress });
-    const copy = samples.slice();
-    getWorker().postMessage({ id, samples: copy, chords }, [copy.buffer]);
-  });
+  const raw = await measure(samples, { chords, beats: quick ? 'quick' : 'all' }, onProgress);
   if (onProgress) onProgress(1);
-  const found = readBeat({ bpm: raw.bpm, confidence: raw.confidence, beats: raw.beats, seconds });
+  const found = quick ? null : readBeat({ bpm: raw.bpm, confidence: raw.confidence, beats: raw.beats, seconds });
   const beat = found ? { bpm: raw.bpm, beats: found.beats, ...halfDouble(raw.bpm), range: tempoRange(raw.bpm, raw.intervals) } : null;
   const profiles = raw.profiles.map((p) => ({ key: parseKey(p.key, p.scale), strength: p.strength }));
   const windows = raw.windows.map((w) => ({ time: w.time, key: w.strength >= 0.3 ? parseKey(w.key, w.scale) : null, strength: w.strength }));
@@ -108,7 +120,7 @@ export async function analyse(samples, { onProgress, chords = false } = {}) {
   const start = k && openingKey(windows, k.key);
   if (start) k = { ...k, key: start, alt: sameKey(k.alt, start) ? null : k.alt };
   const key = k ? { ...k, relative: relativeOf(k.key), relativeClose: relativeShare(windows, k.key) >= 0.25, changes: keyChanges(windows, k.key) } : null;
-  return { seconds, reason: null, beat, key, ...(raw.chroma ? { chroma: raw.chroma } : {}), measured: { confidence: raw.confidence, strengths: raw.profiles.map((p) => p.strength), agree: k ? keyAgreement(windows, k.key) : null, notes: raw.notes } };
+  return { seconds, reason: null, beat, key, ...(quick ? { quickBeats: raw.beats } : {}), ...(raw.chroma ? { chroma: raw.chroma } : {}), measured: { confidence: raw.confidence, strengths: raw.profiles.map((p) => p.strength), agree: k ? keyAgreement(windows, k.key) : null, notes: raw.notes } };
 }
 
 export const canListenToTab = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)

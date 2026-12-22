@@ -9,6 +9,8 @@
  *           chroma: { hop: s, treble: Float32Array, bass: Float32Array } (12 per
  *             frame, frame i centred at offset + i * hop: notes 80..5000 Hz, and the bass
  *             40..250 Hz) for the Chord Finder }
+ * With beats: 'quick' in the message the beats come from a method seven times faster, which
+ * can't say how sure it is (confidence 0). With beats: 'only' there is nothing but bpm, confidence and beats.
  */
 /* global EssentiaWASM, Essentia, importScripts */
 // The web build of Essentia.js expects a page: give it the one thing it reads.
@@ -54,16 +56,17 @@ function chromaFrames(essentia, samples, post) {
 }
 
 self.onmessage = async ({ data }) => {
-  const { id, samples, chords } = data;
+  const { id, samples, chords, beats: how } = data;
   const vectors = [];
   try {
     const essentia = await ready;
     const post = (progress) => self.postMessage({ id, progress });
     post(0.05);
     const vec = essentia.arrayToVector(samples); vectors.push(vec);
-    const r = essentia.RhythmExtractor2013(vec, 208, 'multifeature', 40);
+    const r = essentia.RhythmExtractor2013(vec, 208, how === 'quick' ? 'degara' : 'multifeature', 40);
     const beats = toArray(essentia, r.ticks), intervals = toArray(essentia, r.bpmIntervals);
     for (const v of [r.ticks, r.bpmIntervals, r.estimates]) if (v && v.delete) v.delete();
+    if (how === 'only') { self.postMessage({ id, result: { bpm: r.bpm, confidence: r.confidence, beats } }); return; }
     post(0.55);
     const profiles = ['bgate', 'edma', 'temperley'].map((p) => key(essentia, vec, p));
     post(0.7);
