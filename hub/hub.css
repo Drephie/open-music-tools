@@ -8,7 +8,7 @@
  *     name, description, arrow), so their names and descriptions stay easy to read.
  * .card-art, the pictures: .s / .so quiet fill / stroke, .l / .lo the light accent
  *   (--color-right), .k / .ko the strong one (--color-left), .ivory / .ebony piano
- *   keys, .t text, .on text on a lit shape.
+ *   keys, .t text, .on text on a lit shape. .card-glass: a tool's picture in Liquid Glass.
  * The home page is a document that scrolls, so it keeps the phone's
  * pull-to-refresh and bounce (page.css turns them off for the tools).
  */
@@ -116,6 +116,12 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 /* Chordigits: the left hand (changes the chord) and the right hand (picks it), over a sound picture. */
 .hands .left { fill: var(--color-left); }
 .hands .right, .hands .wave { fill: var(--color-right); }
+/* Liquid Glass: a picture in real glass (.card-glass) takes the
+   place of the drawing after it. A background, so the other themes never load it. */
+.card-art.card-glass { display: none; }
+body[data-theme="liquid"] .card-glass { display: block; aspect-ratio: 2; background: center / contain no-repeat; }
+body[data-theme="liquid"] .glass-choordination { background-image: url(../choordination/card-liquid.webp); }
+body[data-theme="liquid"] .card-glass + .card-art { display: none; }
 /* Lit piano keys beside white ones: an accent that is nearly white doesn't show. */
 body[data-theme="bw"] .card-art .ivory { fill: #8a8a8a; }
 body[data-theme="bw"] .card-art .l { fill: var(--color-left); }

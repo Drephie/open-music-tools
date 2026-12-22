@@ -9,6 +9,12 @@
   "theme_color": "#0f1419",
   "icons": [
     {
+      "src": "logo-liquid.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
       "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",

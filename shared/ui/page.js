@@ -18,7 +18,9 @@
  *                               the tab's icon to the theme's colours (themeFavicon)
  *   themeFavicon()              recolours the page's favicon.svg (its dark ground,
  *                               white and light blue) with the theme's page colour,
- *                               --color-left and --color-right
+ *                               --color-left and --color-right. A tool with a picture
+ *                               for Liquid Glass names it in the link's data-liquid
+ *                               (a PNG); every other theme keeps the recoloured SVG
  *
  * The theme and language are one choice for the whole hub (the home page and
  * every tool), saved in localStorage under LOOK_KEY:
@@ -129,9 +131,13 @@ let faviconSvg;
 export async function themeFavicon() {
   const link = document.querySelector('link[rel="icon"]');
   if (!link) return;
-  if (faviconSvg === undefined) faviconSvg = fetch(link.getAttribute('href')).then((r) => r.text()).catch(() => '');
+  link.dataset.svg ??= link.getAttribute('href');
+  const picture = () => link.dataset.liquid && document.body.dataset.theme === 'liquid';
+  if (picture()) { link.type = 'image/png'; link.href = link.dataset.liquid; return; }
+  if (faviconSvg === undefined) faviconSvg = fetch(link.dataset.svg).then((r) => r.text()).catch(() => '');
   const svg = await faviconSvg;
-  if (!svg) return;
+  if (!svg || picture()) return;   // the theme may have changed while it loaded
+  link.type = 'image/svg+xml';
   const cs = getComputedStyle(document.body);
   link.href = 'data:image/svg+xml,' + encodeURIComponent(svg.replace(FAVICON_COLOURS, (_, hex) => cs.getPropertyValue(faviconRole[hex.toLowerCase()]).trim() || `#${hex}`));
 }

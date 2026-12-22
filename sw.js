@@ -36,14 +36,14 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v149';
+const CACHE_NAME = 'open-music-tools-v150';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '67cf11b24c',
-  'hub/hub.css': '5e538fe0f0',
+  'index.html': 'bdeaa2dabe',
+  'hub/hub.css': 'a5dc71c463',
   'hub/hub.js': '7724016be6',
   'hub/strings.js': '8dc4f3323d',
   'hub/favicon.svg': '8d21447715',
@@ -101,7 +101,7 @@ const APP_SHELL = {
   'shared/ui/seo.js': 'c8cd2f966c',
   'shared/ui/strings.js': 'fe8d3d27b8',
   'shared/ui/page.css': 'a2b7798c25',
-  'shared/ui/page.js': 'ce4758032c',
+  'shared/ui/page.js': 'b5e53bec16',
   'shared/ui/xmas-lights.js': 'bb54ab6ed9',
   'shared/ui/look-early.js': '26a2139a3b',
   'shared/ui/bug-report.js': '6275fbb6e2',
@@ -123,9 +123,13 @@ const APP_SHELL = {
   'shared/fonts/red-hat-display.woff2': '7355b16c9f',
   'shared/fonts/roundo.woff2': '74481965a4',
   'shared/fonts/sora.woff2': 'd1df497ac5',
-  'choordination/index.html': '8a6d5e9811',
-  'choordination/manifest.json': 'c97d4e18de',
+  'choordination/index.html': '21fddf6446',
+  'choordination/manifest.json': '7bfe7009b4',
   'choordination/favicon.svg': '92048ce7e6',
+  'choordination/favicon-liquid.png': '0860ffc035',
+  'choordination/logo-liquid.webp': 'd1b853b6bb',
+  'choordination/card-liquid.webp': '7d4aaa8897',
+  'choordination/touch-icon.png': 'd695a344b3',
   'chordigits/index.html': 'a7ed993828',
   'chordigits/chordigits.css': '558ad4612a',
   'chordigits/chordigits.js': 'fe95cb2ffc',

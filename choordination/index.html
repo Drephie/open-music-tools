@@ -24,7 +24,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Choordination", "url": "https://openmusictools.org/choordination/", "description": "Choordination is a free online chord instrument by Drephie: show your hands to the camera and your gestures play chords, so you can accompany yourself while you sing. The hand tracking runs on your device, on phone or computer, and you can record yourself playing.", "image": "https://openmusictools.org/choordination/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
   <meta name="theme-color" content="#0f1419">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" data-liquid="favicon-liquid.png">
+  <link rel="apple-touch-icon" href="touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
@@ -157,6 +158,9 @@
     #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-overlay); z-index: 10; backdrop-filter: blur(10px); }
     .loading-text { box-sizing: border-box; max-width: 100%; padding: 0 20px; text-align: center; line-height: 1.5; margin-bottom: 20px; }
     .boot-logo { width: 190px; height: 190px; margin: 0 auto 6px; animation: logopulse 2.4s ease-in-out infinite; }
+    /* Liquid Glass has the logo in real glass (a picture); the other themes keep the drawing in their colours. */
+    body[data-theme="liquid"] .boot-logo { width: min(190px, 34vmin); height: min(190px, 34vmin); background: url(logo-liquid.webp) center / contain no-repeat; }
+    body[data-theme="liquid"] .boot-logo svg { visibility: hidden; }
     @keyframes logopulse { 50% { transform: scale(1.06); opacity: 0.82; } }
     .brand-title { font-family: var(--font-display); font-weight: var(--title-weight); letter-spacing: var(--title-spacing); font-size: clamp(1.5rem, 8.5cqw, 3.5rem); line-height: 1.05; margin: 0; color: var(--color-title); white-space: nowrap; }
     .loading-sub { color: var(--color-text); margin: 0; }
@@ -1687,6 +1691,8 @@
     const page = getComputedStyle(document.body).getPropertyValue('--bg-page').trim();
     if (bar && page) bar.setAttribute('content', page);
     themeFavicon();
+    // Fetched before Start is pressed, so the loading screen opens with it.
+    if (document.body.dataset.theme === 'liquid') new Image().src = 'logo-liquid.webp';
   }
   const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" aria-hidden="true">
     <defs>
