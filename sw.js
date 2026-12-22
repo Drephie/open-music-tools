@@ -36,13 +36,13 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v151';
+const CACHE_NAME = 'open-music-tools-v152';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '2786abf92a',
+  'index.html': '0eb9c9b066',
   'hub/hub.css': 'b2bce8dd66',
   'hub/hub.js': '7724016be6',
   'hub/strings.js': '8dc4f3323d',
@@ -138,9 +138,9 @@ const APP_SHELL = {
   'chordigits/chordigits.js': 'fe95cb2ffc',
   'chordigits/strings.js': '5e8df554ab',
   'chordigits/manifest.json': 'dc4d425228',
-  'chordigits/favicon.svg': '033f41a42c',
-  'chordigits/favicon-liquid.png': '19eb6cc35d',
-  'chordigits/card-liquid.webp': '4bcc3f0ac4',
+  'chordigits/favicon.svg': '9d0edd12f1',
+  'chordigits/favicon-liquid.png': '5c282b8b57',
+  'chordigits/card-liquid.webp': '11ffcb0eb7',
   'metronome/index.html': '2292d1bf68',
   'metronome/metronome.css': 'dc4f1cbc24',
   'metronome/metronome.js': '7a92c30539',
