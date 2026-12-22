@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/camera-look.css">
+  <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="chordigits.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="chordigits.js">
@@ -46,6 +47,7 @@
   <link rel="modulepreload" href="../shared/ui/modal.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/offline.js">
+  <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="../shared/microphone.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
@@ -56,6 +58,7 @@
 <body data-theme="liquid">
 <script src="../shared/ui/look-early.js"></script>
 <script src="../shared/ui/bug-report.js"></script>
+  <div class="glass-sky" aria-hidden="true"></div>
   <div id="stage">
   <video id="webcam" autoplay playsinline muted aria-hidden="true"></video>
   <div id="cam-noise" aria-hidden="true"></div>

@@ -14,6 +14,7 @@ import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { startGlass } from '../shared/ui/glass.js';
 import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { askMicrophone, watchVoice } from '../shared/microphone.js';
 import { pageSound, recordingSession } from '../shared/audio-session.js';
@@ -685,6 +686,7 @@ handSelect.value = settings.hand;
 sixSelect.value = settings.sixSeven;
 octaveSelect.value = String(settings.octave);
 volumeSlider.style.setProperty('--fill', '80%');
+startGlass();
 applyLanguage();
 loadRack();
 // The camera is the way to play, but it's asked for only after a tap on Start
