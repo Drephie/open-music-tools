@@ -44,7 +44,7 @@ const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-form
 const APP_SHELL = {
   'index.html': 'c54da930b7',
   'hub/hub.css': 'b2bce8dd66',
-  'hub/hub.js': '06e946604c',
+  'hub/hub.js': 'e8081dcfad',
   'hub/liquid.css': 'df814b2d98',
   'hub/liquid.js': '34b21afb1f',
   'hub/strings.js': '8dc4f3323d',

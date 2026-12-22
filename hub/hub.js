@@ -40,13 +40,15 @@ async function fetchTool(url) {
 }
 const toolOf = (e) => e.target.closest('a.tool-card')?.href;
 const fetchNow = (e) => { const url = toolOf(e); if (url) fetchTool(url).catch(() => { fetched.delete(url); }); };
-let pointed = 0;
+let pointed = null;
 main.addEventListener('pointerover', (e) => {
-  clearTimeout(pointed);
-  // A mouse that only crosses a card on its way fetches nothing.
-  if (e.pointerType === 'mouse') pointed = setTimeout(() => fetchNow(e), 80); else fetchNow(e);
+  pointed = e;
+  if (e.pointerType !== 'mouse') { fetchNow(e); return; }
+  // A mouse that only crosses a card on its way fetches nothing. The frame after the wait
+  // hears of a mouse that has left, also when the page was busy (it is while it opens).
+  setTimeout(() => requestAnimationFrame(() => { if (pointed === e) fetchNow(e); }), 80);
 });
-main.addEventListener('pointerleave', () => clearTimeout(pointed));
+main.addEventListener('pointerleave', () => { pointed = null; });
 main.addEventListener('focusin', fetchNow);
 
 // --- SETTINGS AND ABOUT WINDOWS ---
