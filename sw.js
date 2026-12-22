@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v149';
+const CACHE_NAME = 'open-music-tools-v150';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -59,7 +59,7 @@ const APP_SHELL = {
   'shared/pitch.js': '1f8c38e112',
   'shared/chords.js': 'b33a9f422b',
   'shared/bars.js': 'bf4e2e5c71',
-  'shared/project.js': 'afea20f86d',
+  'shared/project.js': '1dc9a61dd6',
   'shared/song-reader.js': 'e4c3f6dfef',
   'shared/chord-ear.js': '3b452a5479',
   'shared/chord-ear-rules.js': '64d7de3396',
@@ -81,7 +81,7 @@ const APP_SHELL = {
   'shared/stems-levels.js': 'ff20de163d',
   'shared/stems-levels-data.js': '76220b08b7',
   'shared/voice-file.js': 'a14f64f379',
-  'shared/lyrics.js': '404e148868',
+  'shared/lyrics.js': '7dbdf22950',
   'shared/lyrics-rules.js': 'b236b8dcc0',
   'shared/lyrics-worker.js': '2310911b0a',
   'shared/vendor/essentia/essentia-wasm.web.js': 'ea8891410d',
@@ -169,11 +169,11 @@ const APP_SHELL = {
   'bpm-key-finder/strings.js': '9fc0b29b0d',
   'bpm-key-finder/favicon.svg': 'cde814b3c2',
   'chord-finder/index.html': '019520e3ae',
-  'chord-finder/chord-finder.css': '6bc1d9b6ec',
-  'chord-finder/chord-finder.js': 'aa5426b798',
+  'chord-finder/chord-finder.css': '81a5d28028',
+  'chord-finder/chord-finder.js': '3b2e34af77',
   'chord-finder/snake.js': '2d1ac3dd48',
   'chord-finder/player.js': 'ff46418803',
-  'chord-finder/words.js': '44cb2d68dc',
+  'chord-finder/words.js': '0c8d881840',
   'chord-finder/syllables.js': 'd4f365fd7c',
   'chord-finder/pdf.js': '9db87f7124',
   'chord-finder/strings.js': 'fa9a174d0d',

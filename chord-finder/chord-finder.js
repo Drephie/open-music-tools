@@ -27,7 +27,7 @@ import { CHORD_TYPES, chordName, setChord, setEverywhere, splitAt, joinNext, mov
 import { createSongPlayer } from './player.js';
 import { layOut, beatAt, chordBeats, chartText } from '../shared/bars.js';
 import { songData, readSong } from '../shared/project.js';
-import { linesText, matchText, fitWords, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from './words.js';
+import { linesText, matchText, fitWords, keepPace, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from './words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from './syllables.js';
 import { createSnake } from './snake.js';
@@ -793,7 +793,7 @@ function spread(lines) {
 }
 const wordChord = (x) => {
   const c = song.chords[x.i], fixed = song.fixed.has(c.start);
-  return `<button type="button" class="w-chord${x.held ? ' held' : ''}${fixed ? ' fixed' : ''}" data-i="${x.i}" data-t="${c.start.toFixed(3)}" aria-label="${plainOf(c)}${fixed ? `, ${t('cardFixed')}` : ''}">${htmlOf(c)}${asks(c) && !x.held ? '<span class="c-ask">?</span>' : ''}</button>`;
+  return `<button type="button" class="w-chord${fixed ? ' fixed' : ''}" data-i="${x.i}" data-t="${c.start.toFixed(3)}" aria-label="${plainOf(c)}${fixed ? `, ${t('cardFixed')}` : ''}">${htmlOf(c)}${asks(c) && !x.held ? '<span class="c-ask">?</span>' : ''}</button>`;
 };
 function drawWords() {
   // Which line of song.words a row is.
@@ -804,7 +804,7 @@ function drawWords() {
     if (row.heading) return `<h3 class="w-heading">${safeText(row.heading)}</h3>`;
     if (!row.words) return `<p class="w-line w-quiet"><span class="row-time" aria-hidden="true">${formatTime(row.start)}</span>${row.chords.map((i) => wordChord({ i })).join('')}</p>`;
     let n = 0;
-    return `<p class="w-line" data-l="${sung[nth++]}">${row.words.map((w, k) => (w.text ? `<span class="w-text" data-w="${k}" data-n="${n++}" data-t="${w.start.toFixed(3)}">${wordHtml(w.text, w.chords, wordChord)}</span>`
+    return `<p class="w-line" data-l="${sung[nth++]}">${row.words.map((w, k) => (w.text ? `<span class="w-text${w.unsung ? ' unsung' : ''}" data-w="${k}" data-n="${n++}" data-t="${w.start.toFixed(3)}">${wordHtml(w.text, w.chords, wordChord)}</span>`
       : `<span class="w-alone">${w.chords.map((x) => `<span class="w-at" data-at="0">${wordChord(x)}</span><span class="w-ghost" aria-hidden="true">${htmlOf(song.chords[x.i])}</span>`).join('')}</span>`)).join(' ')}</p>`;
   }).join('');
   if (wordsEl.clientWidth) {
@@ -1020,7 +1020,7 @@ function putChord(i, place) {
   song.keys = song.keys.map((k) => (k.time && k.time === c.start ? { ...k, time: place.time } : k));
   song.chords = now;
   renderSheet();
-  const el = wordsEl.querySelector(`[data-i="${next}"]:not(.held)`);
+  const el = wordsEl.querySelector(`[data-i="${next}"]`);
   if (el) el.focus({ preventScroll: true });
   tell(tf('chordMoved', { chord: plainOf(now[next]), word: place.word }));
 }
@@ -1028,7 +1028,7 @@ const mark = $('drop-mark');
 let drag = null; // { b, i, id, x, y (on the page), lift, places, to, moved }
 wordsEl.addEventListener('pointerdown', (e) => {
   const b = e.target.closest('.w-chord');
-  if (!song.chording || song.adding || !b || b.classList.contains('held') || e.button || drag) return;
+  if (!song.chording || song.adding || !b || e.button || drag) return;
   drag = { b, i: Number(b.dataset.i), id: e.pointerId, x: e.clientX + scrollX, y: e.clientY + scrollY, at: [e.clientX, e.clientY], lift: e.pointerType === 'touch' ? 16 : 0, to: null, moved: false };
 });
 function dragTo() {
@@ -1084,7 +1084,7 @@ wordsEl.addEventListener('keydown', (e) => {
   const b = e.target.closest('.w-chord');
   if (!song.chording || !b) return;
   if (e.key === 'Escape' && drag) { endDrag(false); return; }
-  if (b.classList.contains('held') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
   e.preventDefault(); e.stopPropagation();
   const i = Number(b.dataset.i), now = song.chords[i].start, places = dropPlaces(i);
   // The syllable it stands on now, then the one before or after it.
@@ -1136,7 +1136,7 @@ function placeText() {
   if (!text || hearingWords || !(song.writing || !song.words.length)) return;
   if (song.words.length) remember();
   const first = song.chords.find((c) => c.root !== null), lang = guessLang(text) || song.wordsLang || settings.lang;
-  song.words = onVoice(matchText(wordsInput.value, allTimes(song.words, song.heardWords), { seconds: song.seconds, from: first ? first.start : 0, lang }), lang);
+  song.words = onVoice(matchText(wordsInput.value, allTimes(song.words, song.heardWords), { seconds: song.seconds, from: first ? first.start : 0, lang, voice: song.sound && song.sound.on }), lang);
   song.writing = false; song.swapping = false; song.changed = true;
   if (!song.words.some((l) => l.words.length)) song.words = [];
   showView();
@@ -1160,7 +1160,7 @@ async function placeExactly() {
   } catch (e) { if (e.message !== 'cancelled') console.warn('placing the words:', e.message); } // they stay about where they are sung
   if (hearingWords !== stop || song !== mine) return;
   hearingWords = null;
-  if (placed) song.words = onVoice(placed, lang);
+  if (placed) song.words = onVoice(keepPace(placed, words, lang, mine.sound.on), lang);
   song.writing = false;
   wordsNote('');
   showView();

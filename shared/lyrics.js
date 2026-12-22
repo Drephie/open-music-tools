@@ -23,7 +23,8 @@
  *     the person's own words, put exactly where they are sung: the model reads them along
  *     with the voice. lines: with about the right times already and known: true on the words
  *     that were heard (chord-finder/words.js matchText); it needs some of those to hold on
- *     to. null when it found no way. Rejects like hearWords.
+ *     to. Words with unsung: true (no time in the recording) are left as they are.
+ *     null when it found no way. Rejects like hearWords.
  *
  * It listens only where somebody sings, up to 28 s at a time, and finds when
  * each word is sung from where the model looked while writing it.
@@ -70,9 +71,9 @@ export async function hearWords(buffer, { model = 'usual', onDownload, onProgres
 export async function placeWords(lines, sound, { onProgress, signal } = {}) {
   const { shape, decoder: files } = MODELS[sound.model], [wasm, tokens, ...parts] = await download([ENGINE, TOKENS, ...files], null, signal), decoder = await whole(parts);
   check(signal);
-  const sung = lines.filter((l) => l.words.length), words = sung.flatMap((l) => l.words.map(({ text, start, known }) => ({ text, start, known: !!known })));
-  const { times } = await inWorker({ wasm, decoder, tokens, shape, sound, words, lines: sung.map((l) => l.words.length) }, [wasm, decoder, tokens], { onProgress, signal });
+  const sing = (l) => l.words.filter((w) => !w.unsung), sung = lines.filter((l) => sing(l).length), words = sung.flatMap((l) => sing(l).map(({ text, start, known }) => ({ text, start, known: !!known })));
+  const { times } = await inWorker({ wasm, decoder, tokens, shape, sound, words, lines: sung.map((l) => sing(l).length) }, [wasm, decoder, tokens], { onProgress, signal });
   if (!times) return null;
   let k = 0;
-  return lines.map((l) => ({ ...l, words: l.words.map((w) => { const [start, end] = times[k++]; return { text: w.text, start, end, known: true }; }) }));
+  return lines.map((l) => ({ ...l, words: l.words.map((w) => { if (w.unsung) return w; const [start, end] = times[k++]; return { text: w.text, start, end, known: true }; }) }));
 }
