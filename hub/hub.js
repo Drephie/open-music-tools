@@ -10,6 +10,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, applyTheme, closeOnBackdrop, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { HUB_PAGE_STRINGS } from './strings.js';
+import { startLiquid } from './liquid.js';
 
 const $ = (id) => document.getElementById(id);
 const look = loadLook();
@@ -115,4 +116,5 @@ watchLook((next) => {
 // --- START ---
 setTheme(look.theme);
 setLanguage(look.lang);
+startLiquid(main);
 registerHubWorker('./');

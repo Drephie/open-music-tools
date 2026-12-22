@@ -7,7 +7,8 @@ select.js, page.css or a tool's windows:
     python3 tests/tools/window-test.py piano/     one page
 
 Each header button that opens a window is clicked with a real mouse: the window is
-solid, the focus goes in (not on the Patreon button) and stays in with Tab, the page
+solid (or, on the home page in Liquid Glass, glass with a strong blur: the words
+behind it can't be read through it), the focus goes in (not on the Patreon button) and stays in with Tab, the page
 behind doesn't scroll; Escape closes an open list first, then the window; Escape, × and
 a click outside all close it and give the focus back; nothing sticks out of the screen.
 """
@@ -57,8 +58,9 @@ SETUP = """window.now = () => {
   const open = [...document.querySelectorAll('[role="dialog"]')].filter((m) => getComputedStyle(m).display !== 'none' && m.offsetHeight);
   const m = open[open.length - 1], box = m && (m.querySelector('.centered-modal') || m), a = document.activeElement, r = box && box.getBoundingClientRect();
   const ground = box && getComputedStyle(box).backgroundColor, alpha = ground && (ground.match(/\\/ ([\\d.]+)\\)|rgba\\(.*, ([\\d.]+)\\)/) || []).slice(1).find(Boolean);
+  const blur = box && parseFloat((getComputedStyle(box).backdropFilter.match(/blur\\(([\\d.]+)/) || [])[1] || 0);
   return { open: open.length, id: m && m.id, inside: !!m && m.contains(a), patreon: !!a && a.matches('.patreon-btn'), focus: a && (a.id || a.className || a.tagName),
-    solid: !box || (getComputedStyle(box).opacity === '1' && +(alpha || 1) >= 0.9), y: scrollY,
+    solid: !box || (getComputedStyle(box).opacity === '1' && (+(alpha || 1) >= 0.9 || (+alpha >= 0.7 && blur >= 20))), y: scrollY,
     out: !!r && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1), box: r && [r.left, r.top, r.right, r.bottom].map(Math.round),
     list: !!document.querySelector('.select-items:not(.select-hide)'), width: document.querySelector('.page, #stage, body').getBoundingClientRect().left }; };"""
 

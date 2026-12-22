@@ -42,9 +42,11 @@ const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '0eb9c9b066',
+  'index.html': 'c54da930b7',
   'hub/hub.css': 'b2bce8dd66',
-  'hub/hub.js': '7724016be6',
+  'hub/hub.js': '06e946604c',
+  'hub/liquid.css': '5467d930a2',
+  'hub/liquid.js': '09f528cf4b',
   'hub/strings.js': '8dc4f3323d',
   'hub/favicon.svg': '8d21447715',
   'hub/favicon-liquid.png': '84a5b075e5',
