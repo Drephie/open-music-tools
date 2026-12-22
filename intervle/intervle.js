@@ -16,6 +16,7 @@ import { MODES, ANSWERS, TYPES, TRIES, dayNumber, dateOf, puzzle, parseAnswer, s
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
 import { daysInARow, bestDaysInARow } from '../shared/daily.js';
 import { icon, copyText, fillPastGames, fillPastGraph, pastBeside } from '../shared/ui/daily.js';
+import { startGlass, lightEdges } from '../shared/ui/glass.js';
 import { INTERVLE_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -431,5 +432,7 @@ applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
 applyLanguage();
+startGlass();
+lightEdges(answersEl, '.answer');
 loadRack();
 registerHubWorker('../');

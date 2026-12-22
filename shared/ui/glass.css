@@ -1,0 +1,160 @@
+/* shared/ui/glass.css: Liquid Glass (Drephie, 2026-12-22: "every UI element", "a darker
+ * background", "more deliberately frosted"): the parts every page shares. Only for
+ * body[data-theme="liquid"]: the other themes never change. A page that is not in glass yet
+ * doesn't load it; the tools get it one by one. After page.css and the page's own styles:
+ *   <link rel="stylesheet" href="../shared/ui/glass.css">   then the page's own glass, if any
+ *   <div class="glass-sky" aria-hidden="true"></div>         right after the scripts in <body>
+ *   startGlass()                                             in its module (shared/ui/glass.js)
+ *
+ * How the glass works:
+ *   .glass-sky     the night light behind the page: a few big soft lights that drift.
+ *                  It stays still while the page scrolls, so its colours move through
+ *                  the glass. It is already soft, so the glass on it needs no blur of its
+ *                  own (a blur behind 20 cards would be slow on phones).
+ *   Frosted glass  what holds things: --frost, milky, lighter than the dark behind it, with
+ *                  a fine grain (--grain, a small tile that glass.js draws), --depth inside
+ *                  and a bright edge (--edge). --frost-lit under the mouse.
+ *   Clear glass    small buttons: --clear with --clear-depth.
+ *   A groove       what is cut into the glass (dropdowns, tabs, typing boxes): --groove.
+ *   Real blur      only what floats over the page: windows, menus. They are over 90 % solid
+ *                  too: words must never show through words.
+ * Less transparency, more contrast and less motion (device settings): at the end.
+ */
+.glass-sky { display: none; }
+
+body[data-theme="liquid"] {
+  --font-main: 'Red Hat Display', system-ui, sans-serif;
+  --font-display: 'Red Hat Display', system-ui, sans-serif;
+  --title-spacing: -0.022em;
+  --bg-page: #03060a;
+  --bg-image: none;
+  --color-title: #f7fafc;
+  --color-text: #eef4f9;
+  --color-btn-text: #eef4f9;
+  --color-text-inactive: rgba(232, 242, 250, 0.96);
+  --color-right: #9adbff;
+  --color-primary: #9adbff;
+  --bg-select: #1e2a37;
+  --border-panel: rgba(255, 255, 255, 0.2);
+  --scrim: rgba(3, 9, 16, 0.42);
+  --radius-panel: 28px; --radius-control: 16px;
+
+  /* The light on a glass edge comes from the top left and leaves at the bottom right. */
+  --edge: conic-gradient(from 300deg at 50% 50%, rgba(240, 248, 255, 0.6), rgba(240, 248, 255, 0.28) 14%, rgba(225, 240, 255, 0.15) 30%, rgba(190, 225, 250, 0.17) 42%, rgba(205, 233, 255, 0.42) 52%, rgba(225, 240, 255, 0.17) 66%, rgba(225, 240, 255, 0.16) 86%, rgba(240, 248, 255, 0.6));
+  --milk: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(130% 100% at 18% -8%, rgba(226, 240, 252, 0.17), transparent 62%), linear-gradient(165deg, rgba(212, 230, 246, 0.13), rgba(200, 220, 240, 0.085) 48%, rgba(180, 214, 240, 0.125));
+  --frost: var(--milk), rgba(18, 28, 40, 0.62);
+  --frost-lit: var(--milk), rgba(44, 66, 88, 0.68);
+  --clear: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(160deg, rgba(226, 240, 252, 0.27), rgba(206, 226, 244, 0.13) 50%, rgba(186, 218, 244, 0.19));
+  --depth: inset 0 1px 1px rgba(255, 255, 255, 0.13), inset 0 0 30px rgba(214, 234, 252, 0.085), inset 0 -16px 28px -20px rgba(180, 222, 252, 0.3), 0 24px 40px -24px rgba(0, 0, 0, 0.9);
+  --groove: rgba(5, 14, 24, 0.34); --groove-depth: inset 0 2px 5px rgba(0, 0, 0, 0.3), inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+  --clear-depth: inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 -8px 12px -9px rgba(154, 219, 255, 0.7), 0 10px 20px -12px rgba(0, 0, 0, 0.8);
+  --spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+
+  font-weight: 500;
+}
+
+/* ---- The light behind the page */
+body[data-theme="liquid"] .glass-sky {
+  display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, #060c14, #03060a 55%, #04090f);
+}
+/* On a phone each light is wider than the screen and they blend into one tone: a lighter corner, a faint one
+   across from it, and the grain give the dark some life. All of it fades out at both ends: Safari paints
+   only --bg-page behind its bars, and a hard line showed there. */
+@media (max-width: 600px) {
+  body[data-theme="liquid"] { --bg-page: #060c14; }
+  body[data-theme="liquid"] .glass-sky { background: radial-gradient(92% 46% at 106% 22%, rgba(78, 146, 200, 0.42), rgba(54, 110, 166, 0.17) 45%, transparent 82%), radial-gradient(100% 42% at -8% 78%, rgba(30, 128, 138, 0.26), transparent 74%), var(--bg-page); }
+  body[data-theme="liquid"] .glass-sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--bg-page), transparent 130px calc(100% - 170px), var(--bg-page)), var(--grain, linear-gradient(transparent, transparent)); }
+}
+/* Each light is a small picture stretched large: light work for a phone. */
+.glass-sky canvas { position: absolute; width: var(--w); height: var(--w); left: var(--x); top: var(--y); margin: calc(var(--w) / -2) 0 0 calc(var(--w) / -2); will-change: transform; animation: glass-drift var(--t) ease-in-out infinite alternate; }
+@keyframes glass-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(var(--dx), calc(var(--dy) * 0.35), 0) scale(1.14); }
+  to { transform: translate3d(calc(var(--dx) * 0.3), var(--dy), 0) scale(0.94); }
+}
+/* A window is open: nothing moves behind it. */
+html.window-open .glass-sky canvas { animation-play-state: paused; }
+
+/* ---- Glass: the body, and its bright edge. What is glass, on every page (:where keeps the footer
+ * of the tools plain: their screens are short). .tool-list has its glass on phones only (hub/liquid.css). */
+body[data-theme="liquid"] :is(.tool-card, .hub-about-box, .hub-mission, :where(.hub-page) .tool-footer, .icon-btn, .panel, .answer) { position: relative; isolation: isolate; border-color: transparent; background: var(--frost); background-clip: border-box; background-origin: border-box; box-shadow: var(--depth); }
+body[data-theme="liquid"] :is(.tool-card, .hub-about-box, .hub-mission, :where(.hub-page) .tool-footer, .icon-btn, .panel, .answer, .tool-list)::before {
+  content: ''; position: absolute; inset: calc(-1 * var(--glass-border, 1px)); z-index: -1; padding: 1.25px; border-radius: inherit; pointer-events: none; background: var(--edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+body[data-theme="liquid"] .panel { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---- Buttons: clear glass; the main one is ice, lit from inside */
+body[data-theme="liquid"] .icon-btn { background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); transition: transform 0.45s var(--spring), background-color 0.2s ease-out; }
+body[data-theme="liquid"] .btn { border-radius: 99px; transition: transform 0.45s var(--spring), background-color 0.2s ease-out; }
+body[data-theme="liquid"] .btn:not(.btn-primary, .patreon-btn) { border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
+body[data-theme="liquid"] .btn-primary {
+  border-color: transparent; color: var(--color-primary-text);
+  background: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(90% 90% at 26% -12%, rgba(255, 255, 255, 0.85), transparent 62%), linear-gradient(180deg, #a9dffc, #78c6f6 58%, #a4dcfd);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -10px 16px -10px rgba(235, 250, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 14px 34px -14px rgba(120, 204, 255, 0.75);
+}
+body[data-theme="liquid"] .btn:active { transform: scale(0.95); transition-duration: 0.1s; }
+@media (hover: hover) and (pointer: fine) {
+  body[data-theme="liquid"] .icon-btn:hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; transform: scale(1.06); }
+  body[data-theme="liquid"] .btn:not(.btn-primary, .patreon-btn, :disabled):hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
+  body[data-theme="liquid"] .btn-primary:hover { filter: brightness(1.06); }
+}
+body[data-theme="liquid"] .icon-btn:active { transform: scale(0.92); transition-duration: 0.1s; }
+
+
+/* ---- What floats over the page: blurred for real */
+body[data-theme="liquid"] :is(.centered-modal, .lang-menu) {
+  background: var(--milk), rgba(20, 30, 42, 0.93);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+  border: 1px solid; border-color: rgba(255, 255, 255, 0.46) rgba(255, 255, 255, 0.17) rgba(190, 230, 255, 0.34) rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -20px 30px -26px rgba(154, 219, 255, 0.6), 0 34px 70px -20px rgba(0, 0, 0, 0.7);
+}
+body[data-theme="liquid"] .centered-modal { border-radius: 32px; transition: transform 0.42s var(--spring); }
+body[data-theme="liquid"] .centered-modal:not(.has-dropdowns) > .modal-header { margin-inline: calc(-1 * var(--space-5)); padding-inline: var(--space-5); background: linear-gradient(rgba(48, 60, 73, 0.98) 78%, rgba(48, 60, 73, 0)); border-bottom: 0; }
+body[data-theme="liquid"] .modal-header { border-bottom: 0; }
+body[data-theme="liquid"] .close-btn { border-radius: 50%; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 0.4s var(--spring), background-color 0.2s ease-out; }
+body[data-theme="liquid"] .close-btn:active { transform: scale(0.9); }
+body[data-theme="liquid"] .select-selected { min-height: 48px; background: var(--groove); border-color: rgba(255, 255, 255, 0.2); box-shadow: var(--groove-depth); }
+/* A list opens over glass: nearly solid, or two layers of words would mix. */
+body[data-theme="liquid"] .select-items { padding: 6px; border-radius: 20px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)), rgba(30, 42, 55, 0.98); border-color: rgba(255, 255, 255, 0.28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 24px 44px -14px rgba(0, 0, 0, 0.7); }
+body[data-theme="liquid"] .select-items div { border-radius: 14px; }
+body[data-theme="liquid"] .btn.patreon-btn { border-color: transparent; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), inset 0 -10px 16px -10px rgba(120, 0, 20, 0.45), 0 12px 24px -12px rgba(255, 66, 77, 0.7); transition: transform 0.45s var(--spring); }
+@starting-style {
+  body[data-theme="liquid"] .centered-modal { transform: translate(-50%, calc(-50% + 14px)) scale(0.94); }
+  body[data-theme="liquid"] .modal-overlay > .centered-modal { transform: translateY(14px) scale(0.94); }
+}
+
+@media (max-width: 600px) {
+  body[data-theme="liquid"] { --radius-panel: 26px; }
+  /* This font is a little wider: the tools' footer still fits on one line. */
+  body[data-theme="liquid"] .page:not(.hub-page) .tool-footer { column-gap: 10px; letter-spacing: -0.02em; }
+  body[data-theme="liquid"] .page:not(.hub-page) .legal-links { column-gap: 10px; }
+  body[data-theme="liquid"] .select-selected { padding: 10px 28px 10px 12px; font-size: 15px; letter-spacing: -0.01em; }
+  body[data-theme="liquid"] .select-selected::after { right: 13px; }
+}
+
+/* A browser that can't blur gets solid windows: words must never show through words. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-theme="liquid"] :is(.centered-modal, .lang-menu) { background: #1e2a37; }
+}
+
+/* ---- What the person's device asks for */
+@media (prefers-reduced-motion: reduce) {
+  .glass-sky canvas { animation: none; }
+  body[data-theme="liquid"] :is(.icon-btn, .centered-modal, .close-btn, .btn) { transition: background-color 0.2s ease-out; }
+  body[data-theme="liquid"] :is(.icon-btn, .close-btn, .btn):is(:hover, :active) { transform: none; }
+  @starting-style {
+    body[data-theme="liquid"] .centered-modal { transform: translate(-50%, -50%); }
+    body[data-theme="liquid"] .modal-overlay > .centered-modal { transform: none; }
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body[data-theme="liquid"] { --milk: linear-gradient(#1e2a37, #1e2a37); --frost: #1e2a37; --frost-lit: #2b3b4c; --clear: linear-gradient(#263545, #263545); --groove: #0b141e; --color-text-inactive: #dbe7f1; }
+  body[data-theme="liquid"] :is(.centered-modal, .lang-menu) { background: #1e2a37; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-sky canvas { display: none; }
+}
+@media (prefers-contrast: more) {
+  body[data-theme="liquid"] { --edge: linear-gradient(#fff, #fff); }
+}

@@ -82,3 +82,48 @@
   .hint-btn { min-height: 48px; }
   .type-box { min-height: 44px; padding: 4px 16px; }
 }
+
+/* --- Liquid Glass (shared/ui/glass.css, daily-glass.css): each answer is a pane of frosted glass.
+ * The pointer lights the edges near it (lightEdges in glass.js: --mx, --my, --near); the right
+ * answer is green glass, lit from inside, and its light falls on the panes beside it. */
+body[data-theme="liquid"] .answer {
+  --glass-border: 0px; border-radius: 18px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(170 222 255 / calc(var(--near, 0) * 0.2)), transparent 70%), var(--frost);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.13), inset 0 -12px 18px -14px rgba(180, 222, 252, 0.36), 0 12px 20px -14px rgba(0, 0, 0, 0.9);
+  transition: transform 0.4s var(--spring), opacity 0.2s ease-out;
+}
+body[data-theme="liquid"] .answer::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; padding: 1.5px; border-radius: inherit; pointer-events: none; opacity: var(--near, 0); transition: opacity 0.35s ease-out;
+  background: radial-gradient(170px circle at var(--mx, 50%) var(--my, 50%), #fff, rgba(154, 219, 255, 0.75) 40%, transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+body[data-theme="liquid"] .tile-group.type .answer { border-radius: 15px; }
+body[data-theme="liquid"] .answer:active:not(.after) { transform: scale(0.94); transition-duration: 0.1s; }
+body[data-theme="liquid"] .answer[aria-pressed="true"]:not(.good) {
+  color: #0b1a26; background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(170deg, #ffffff, #d3e8f8);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -8px 12px -8px rgba(120, 190, 235, 0.6), 0 0 28px -6px rgba(200, 232, 255, 0.6);
+}
+body[data-theme="liquid"] .answer.good {
+  z-index: 1; color: var(--color-good-text);
+  background: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(90% 90% at 26% -12%, rgba(255, 255, 255, 0.75), transparent 62%), linear-gradient(180deg, #7df09c, #36cf5f 58%, #72ec93);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -10px 16px -10px rgba(225, 255, 233, 0.85), 0 0 44px -2px rgba(48, 209, 88, 0.62);
+}
+body[data-theme="liquid"] .answer.good .answer-sub { opacity: 1; }
+body[data-theme="liquid"] .answer:not(.good, [aria-pressed="true"]) .answer-key { color: #fff; opacity: 1; }
+body[data-theme="liquid"] .answer.match { box-shadow: inset 0 0 0 2px var(--color-right), 0 0 24px -6px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .dot { background: rgba(214, 234, 252, 0.3); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5); }
+body[data-theme="liquid"] .dot.was { background: rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .dot.on { background: #d9f1ff; box-shadow: 0 0 14px 2px rgba(154, 219, 255, 0.85); }
+body[data-theme="liquid"] .type-box { padding-inline: 20px; border-radius: 99px; background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+@media (hover: hover) and (pointer: fine) {
+  body[data-theme="liquid"] .answer:not(.after, [aria-pressed="true"]):hover { color: #fff; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(190, 230, 255, 0.26), transparent 70%), var(--frost-lit); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="liquid"] .answer { transition: opacity 0.2s ease-out; }
+  body[data-theme="liquid"] .answer:is(:hover, :active, [aria-pressed="true"]) { transform: none; }
+}
+/* This font is a little wider: the long names still fit on small phones. */
+@media (max-width: 600px) { body[data-theme="liquid"] .answers[data-mode="easy"] .answer-name { letter-spacing: -0.03em; } }
+@media (max-width: 370px) { body[data-theme="liquid"] .answers[data-mode="easy"] .answer { font-size: 13px; } }
+@media (min-width: 1000px) and (min-height: 600px) { body[data-theme="liquid"] .answer-key { top: 7px; left: 12px; } }

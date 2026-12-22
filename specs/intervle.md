@@ -57,3 +57,7 @@ Nothing is recorded or uploaded; no microphone. Salamander Grand Piano by Alexan
 
 **Claude:** 7 themes, 3 languages, phone 375 × 667 and desktop; keyboard and typing; the day number around midnight and month ends; past games; streaks after a reload; the test page.
 **Drephie, by ear on the phone:** gap between the two notes; whether chords one by one then together sound clear; whether sus2/sus4 and 6/9 are fair in Hard; the wording in all three languages.
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool", starting with Intervle and Falls Flat)
+
+Only in the Liquid Glass theme; the layout, the words and the other themes stay as they were. The page has the home page's night light, grain and font. Each answer is a pane of frosted glass whose edges light up near the mouse or the finger; the right answer is green glass whose light falls on the panes beside it. The levels are a groove with a lens of glass that slides to the chosen one; Play is lit ice, and its light goes out while it plays. The past games are one sheet of glass. The shared parts are `shared/ui/glass.css` and `glass.js` (every page in glass) and `shared/ui/daily-glass.css` (the daily games).
