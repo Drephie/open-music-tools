@@ -165,3 +165,6 @@ body[data-theme="liquid"] .yt-frame { border-radius: 20px; box-shadow: 0 0 0 1px
 @keyframes tap-light { from { background: #cdeafd; color: #0b1a26; box-shadow: 0 0 30px rgba(154, 219, 255, 0.8); } }
 body[data-theme="liquid"] #tap-btn.tapped { animation-name: tap-light; }
 body[data-theme="liquid"] #volume-out { font-variant-numeric: normal; }
+/* This font is a little wider. */
+@media (max-width: 600px) { body[data-theme="liquid"] :is(.small-note, .tempo-name, .actions .btn) { letter-spacing: -0.025em; } }
+@media (max-width: 370px) { body[data-theme="liquid"] .big-btn { letter-spacing: -0.04em; } }

@@ -15,6 +15,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { TUNINGS, tuningById, stringsOf, stringName, rangeOf, matchString, createTunedMarks } from './tunings.js';
@@ -339,7 +340,7 @@ function fitTitle() {
 
 function readColors() {
   const cs = getComputedStyle(document.body);
-  view.setColors(cs.getPropertyValue('--color-tune-line'), cs.getPropertyValue('--color-tune'));
+  view.setColors(cs.getPropertyValue('--color-tune-line'), cs.getPropertyValue('--color-tune'), isGlass());
 }
 
 // The note's size: the widest name this tuning can show (with its octave) must fit.
@@ -493,6 +494,7 @@ langSelect.value = settings.lang;
 readColors();
 tunerEl.classList.toggle('chromatic', !strings.length);
 buildButtons();
+startGlass();
 applyLanguage();
 measure();
 run();

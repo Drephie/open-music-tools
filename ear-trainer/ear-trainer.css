@@ -303,3 +303,23 @@ body[data-theme="bw"] :is(.flame, .heart:not(.lost)) { color: var(--color-text);
   .done-stars .star, .pop, .shake, .burst span { animation: none; }
   .answer:active:not(.after), .card-btn:active, .step[aria-pressed="true"] .step-circle, .step:active .step-circle, :is(.tab, .seg button, .chip):active { transform: none; }
 }
+
+/* ---- Liquid Glass (after shared/ui/glass.css and lesson-glass.css; the other themes never change): a lesson is a bead of glass, lit when done. */
+body[data-theme="liquid"] .step-circle { border: 0; color: #fff; background: radial-gradient(80% 60% at 32% 10%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 70%), var(--clear), rgba(30, 46, 62, 0.75); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: transform 0.4s var(--spring); }
+body[data-theme="liquid"] .step.done .step-circle { color: #0b1a26; background: radial-gradient(80% 60% at 32% 8%, #fff, rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #cdeafd, #86c9f2 60%, #c2e7fd); box-shadow: inset 0 1px 1px #fff, inset 0 -8px 12px -8px rgba(60, 140, 195, 0.6), 0 0 22px -5px rgba(120, 204, 255, 0.8); }
+body[data-theme="liquid"] .step.next .step-circle { color: #fff; background: radial-gradient(80% 60% at 32% 10%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 70%), rgba(20, 52, 78, 0.9); outline: 2px solid #bfe7ff; outline-offset: 0; }
+body[data-theme="liquid"] .step.locked .step-circle { color: var(--color-text-inactive); background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body[data-theme="liquid"] .step[aria-pressed="true"] .step-circle { outline: 2.5px solid #bfe7ff; outline-offset: 3px; }
+/* The game and free practice. */
+body[data-theme="liquid"] .card-btn { position: relative; isolation: isolate; border-color: transparent; color: var(--color-text); background: var(--frost); box-shadow: var(--depth), inset 0 0 0 1px rgba(255, 255, 255, 0.15); transition: transform 0.45s var(--spring); }
+body[data-theme="liquid"] .card-icon { filter: drop-shadow(0 0 10px color-mix(in srgb, currentColor 60%, transparent)); }
+body[data-theme="liquid"] .heart:not(.lost) { filter: drop-shadow(0 0 8px rgba(255, 69, 58, 0.65)); }
+body[data-theme="liquid"] .reset-group { border-top-color: rgba(255, 255, 255, 0.1); }
+@media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] .card-btn:hover { background: var(--frost-lit); color: #fff; } }
+@media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] :is(.card-btn, .step-circle) { transition: none; } }
+/* Phones: the glass controls are a little taller; Settings still fits one screen. */
+@media (max-width: 600px) {
+  body[data-theme="liquid"] #settings-modal { gap: 9px; padding: 16px 18px; }
+  body[data-theme="liquid"] #settings-modal .control-group { gap: 4px; }
+  body[data-theme="liquid"] #settings-modal .seg { padding: 3px; }
+}

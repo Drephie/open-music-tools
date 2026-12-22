@@ -6,11 +6,12 @@
  * (newer), in one colour, with breaks.
  *
  *   const view = createGraphView(canvas)
- *   view.setLook({ text, accent, page, font, line, keys })   CSS colours and the
+ *   view.setLook({ text, accent, page, font, line, keys, glass })   CSS colours and the
  *                            label font; line: the voice's colour (default: accent);
  *                            keys: { white, whiteText, black, blackText }, the theme's
  *                            piano-key colours (--key-*), as on the Piano (default:
- *                            the lighter and darker of text and page)
+ *                            the lighter and darker of text and page); glass: the
+ *                            notes and the voice's line are lit glass (Liquid Glass)
  *   view.resize()            after the canvas changed size
  *   view.layout -> { keysWidth, lane, seconds, pxPerSecond, left, right }
  *     lane: px per half step and pxPerSecond (at the last draw); seconds: the
@@ -68,6 +69,7 @@ export function createGraphView(canvas) {
   const ctx = canvas.getContext('2d');
   let w = 0, h = 0, dpr = 1;
   let text = [255, 255, 255], accent = [138, 212, 255], line = null, page = [15, 20, 25], font = 'sans-serif', keys = null;
+  let glass = false;
   let low = 55, high = 69;
   const layout = { keysWidth: 44, lane: 24, seconds: 6, pxPerSecond: 50, left: 48, right: 300, top: 0 };
   const STRIP = 22;
@@ -86,6 +88,7 @@ export function createGraphView(canvas) {
   }
 
   function setLook(look) {
+    glass = !!look.glass;
     text = parseColor(look.text); accent = parseColor(look.accent); page = parseColor(look.page);
     line = look.line ? parseColor(look.line) : null;
     font = look.font || font;
@@ -113,6 +116,18 @@ export function createGraphView(canvas) {
     ctx.closePath();
   }
 
+  // Liquid Glass: a note is a small bar of glass, lighter at its top; one that sounds or is in tune is lit.
+  function glassTarget(state, y, h) {
+    const lit = state === 'in' || state === 'sound', c = state === 'in' || state === 'close' ? accent : text, g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, rgba(lit ? [255, 255, 255] : c, lit ? 1 : 0.42));
+    g.addColorStop(0.45, rgba(c, lit ? (state === 'in' ? 1 : 0.8) : 0.13));
+    g.addColorStop(1, rgba(c, lit ? 0.92 : 0.24));
+    if (lit) { ctx.shadowColor = rgba(accent, 0.8); ctx.shadowBlur = 16; }
+    ctx.fillStyle = g; ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = rgba(state === 'close' ? accent : text, state === 'turn' ? 0.75 : state === 'close' ? 1 : 0.34); ctx.lineWidth = state === 'close' ? 1.5 : 1; ctx.stroke();
+  }
+
   function drawTargets(targets, xOf, lane) {
     const th = Math.max(4, lane * 0.62);
     const pitchAt = (tg, t) => tg.m0 + (tg.m1 - tg.m0) * Math.min(1, Math.max(0, (t - tg.t0) / (tg.t1 - tg.t0)));
@@ -120,7 +135,8 @@ export function createGraphView(canvas) {
       const x1 = xOf(tg.t0) + 1, x2 = xOf(tg.t1) - 1.5;
       if (x2 < layout.left || x1 > layout.right) continue;
       targetPath(x1, x2, yOf(tg.m0), yOf(tg.m1), th);
-      if (tg.state === 'sound') { ctx.fillStyle = rgba(text, 0.62); ctx.fill(); }
+      if (glass) glassTarget(tg.state, Math.min(yOf(tg.m0), yOf(tg.m1)) - th / 2, Math.abs(yOf(tg.m0) - yOf(tg.m1)) + th);
+      else if (tg.state === 'sound') { ctx.fillStyle = rgba(text, 0.62); ctx.fill(); }
       else if (tg.state === 'in') { ctx.fillStyle = rgba(accent, 1); ctx.fill(); }
       else if (tg.state === 'close') { ctx.fillStyle = rgba(accent, 0.2); ctx.fill(); ctx.strokeStyle = rgba(accent, 1); ctx.lineWidth = 1.5; ctx.stroke(); }
       else if (tg.state === 'turn') { ctx.fillStyle = rgba(text, 0.08); ctx.fill(); ctx.strokeStyle = rgba(text, 0.5); ctx.lineWidth = 1; ctx.stroke(); }
@@ -246,9 +262,11 @@ export function createGraphView(canvas) {
       pen = true;
       last = [x, y];
     });
+    if (glass) { ctx.strokeStyle = rgba(lineColor, 0.22); ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = rgba(lineColor, 1); ctx.lineWidth = 2.5; }
     ctx.stroke();
     ctx.restore();
     if (dot && last) {
+      if (glass) { ctx.fillStyle = rgba(lineColor, 0.3); ctx.beginPath(); ctx.arc(last[0], last[1], 10, 0, 2 * Math.PI); ctx.fill(); }
       ctx.fillStyle = rgba(lineColor, 1);
       ctx.beginPath();
       ctx.arc(last[0], last[1], 4.5, 0, 2 * Math.PI);

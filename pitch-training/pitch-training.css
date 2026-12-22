@@ -128,3 +128,6 @@ body[data-theme="bw"] :is(.seg, .go-btn, .stepper, .setup .select-selected) { bo
   #settings-modal .group-label, #settings-modal .control-group > label { font-size: 12px; }
   #settings-modal .control-group { gap: 4px; }
 }
+
+/* ---- Liquid Glass (after shared/ui/glass.css and lesson-glass.css; the other themes never change). */
+body[data-theme="liquid"] .beat-dot { background: #bfe7ff; box-shadow: 0 0 14px 3px rgba(120, 204, 255, 0.8); }

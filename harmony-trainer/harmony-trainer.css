@@ -210,3 +210,10 @@ body[data-theme="bw"] .flame, body[data-theme="bw"] .star.on { color: var(--colo
   .done-stars .star, .shake, .burst span, .bar-fill { animation: none; transition: none; }
   .answer:active:not(.after) { transform: none; }
 }
+
+/* ---- Liquid Glass (after shared/ui/glass.css and lesson-glass.css; the other themes never change). */
+body[data-theme="liquid"] .chips .chip { border-radius: 99px; }
+body[data-theme="liquid"] .btn.hear-choice { border-radius: 20px; }
+body[data-theme="liquid"] .find-box { border-color: transparent; border-radius: 20px; background: var(--groove); box-shadow: var(--groove-depth), 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body[data-theme="liquid"] .after-row .btn { border-radius: 20px; }
+body[data-theme="liquid"] .status.done .status-main { color: #6fe892; }

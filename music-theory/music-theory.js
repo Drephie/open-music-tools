@@ -18,6 +18,7 @@ import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
 import { staffSvg } from '../shared/ui/staff.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
 import { THEORY_STRINGS } from './strings.js';
 import * as C from './course.js';
@@ -964,6 +965,7 @@ document.addEventListener('keyup', (e) => {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
+startGlass();
 applyLanguage();
 showScreen('course');
 renderCourse();

@@ -21,6 +21,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb, laneNames } from '../shared/pitch-line.js';
@@ -638,6 +639,7 @@ let low = 55, high = 70, glow = 0;
 function readLook() {
   const cs = getComputedStyle(document.body);
   view.setLook({
+    glass: isGlass(),
     text: cs.getPropertyValue('--color-text'), accent: cs.getPropertyValue('--color-tune'), line: cs.getPropertyValue('--color-tune-line'),
     page: cs.getPropertyValue('--bg-page'), font: cs.getPropertyValue('--font-main'),
     keys: { white: cs.getPropertyValue('--key-white'), whiteText: cs.getPropertyValue('--key-white-text'), black: cs.getPropertyValue('--key-black'), blackText: cs.getPropertyValue('--key-black-text') },
@@ -902,6 +904,7 @@ themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
 readLook();
 showScreen('course');
+startGlass();
 applyLanguage();
 measure();
 loadRack().catch(() => {});

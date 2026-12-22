@@ -6,7 +6,8 @@
  * ring around it when in tune, and gets more chaotic the further off the note is.
  *
  *   const ball = createWaveBall(canvas)
- *   ball.setColors(line, tune)   CSS colours (hex or rgb[a]) of the rings, off and in tune
+ *   ball.setColors(line, tune, glass)   CSS colours (hex or rgb[a]) of the rings, off and in
+ *     tune; glass: Liquid Glass, where the rings are inside a ball of glass that lights up in tune
  *   ball.pushRing(shape, chaos, tune)
  *     shape: Float32Array(RING_POINTS), -1..1 (waveShape), or null for silence;
  *     chaos 0 (round) .. 1 (wild); tune 0..1 (how much of the accent colour)
@@ -39,7 +40,7 @@ export function createWaveBall(canvas) {
   const rings = [];
   const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   let line = [255, 255, 255], tune = [138, 212, 255];
-  let w = 0, h = 0, dpr = 1, spin = 0, tilt = 0, clock = 0, seed = 1;
+  let glass = false, w = 0, h = 0, dpr = 1, spin = 0, tilt = 0, clock = 0, seed = 1;
   const REST = 0.6;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -50,7 +51,7 @@ export function createWaveBall(canvas) {
     canvas.height = Math.max(1, Math.round(h * dpr));
   }
 
-  function setColors(lineColor, tuneColor) { line = parseColor(lineColor); tune = parseColor(tuneColor); }
+  function setColors(lineColor, tuneColor, isGlass = false) { line = parseColor(lineColor); tune = parseColor(tuneColor); glass = isGlass; }
 
   // Each ring keeps the state it was born with: its wave (made bumpier and
   // jittered by chaos), its colour, and a small random wobble out of its plane.
@@ -72,6 +73,18 @@ export function createWaveBall(canvas) {
     if (rings.length > RINGS) rings.pop();
   }
 
+  // Liquid Glass: the ball itself, clear in the middle and brighter toward its rim, with a lamp above it.
+  function drawGlass(x, y, r, glow) {
+    const disc = (g, ...stops) => { for (const [at, c] of stops) g.addColorStop(at, c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); };
+    const far = Math.max(r * 1.02, Math.min(r * 1.35, x, y, w - x, h - y));   // the light ends before the canvas does
+    const halo = ctx.createRadialGradient(x, y, r * 0.95, x, y, far);
+    halo.addColorStop(0, `rgba(120,204,255,${0.12 + 0.34 * glow})`); halo.addColorStop(1, 'rgba(120,204,255,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, far, 0, 2 * Math.PI); ctx.fill();
+    disc(ctx.createRadialGradient(x, y, 0, x, y, r), [0, 'rgba(10,20,32,0.5)'], [0.72, 'rgba(30,46,62,0.42)'], [0.93, `rgba(154,210,245,${0.26 + 0.2 * glow})`], [0.985, `rgba(226,243,255,${0.55 + 0.4 * glow})`], [1, 'rgba(255,255,255,0.12)']);
+    disc(ctx.createRadialGradient(x - r * 0.3, y - r * 0.62, 0, x - r * 0.3, y - r * 0.62, r * 0.62), [0, 'rgba(255,255,255,0.34)'], [0.4, 'rgba(255,255,255,0.1)'], [1, 'rgba(255,255,255,0)']);
+    disc(ctx.createRadialGradient(x + r * 0.1, y + r * 1.02, 0, x + r * 0.1, y + r * 1.02, r * 0.7), [0, `rgba(154,219,255,${0.34 + 0.36 * glow})`], [1, 'rgba(154,219,255,0)']);
+  }
+
   function draw(dt, { level = 0, lean = 0, cx = w / 2, cy = h / 2, maxR = Math.min(w, h) * 0.42, presence = 0.5, glow = 0 }) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -86,6 +99,7 @@ export function createWaveBall(canvas) {
     const cl = Math.cos(tilt * 0.6), sl = Math.sin(tilt * 0.6);
     const alpha = Math.min(1, presence + level * 1.2);
 
+    if (glass) drawGlass(cx, cy, R * 1.06, glow);
     for (let k = rings.length - 1; k >= 0; k--) {
       const ring = rings[k];
       const fade = 1 - k / RINGS;

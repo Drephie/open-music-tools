@@ -5,7 +5,8 @@
  * faintly while the microphone hears any sound.
  *
  *   const view = createStringsView(canvas)
- *   view.setColors(line, tune)   CSS colours (hex or rgb[a]): strings, and in tune
+ *   view.setColors(line, tune, glass)   CSS colours (hex or rgb[a]): strings, and in tune;
+ *              glass: Liquid Glass, where a string is a thread of light with a soft halo
  *   view.resize()                after the canvas changed size
  *   view.draw(dt, { strings, active, shape, amp, chaos, glow, tremble, presence })
  *     strings   [{ x, top, bottom, width, tuned }] in the canvas's CSS px; width
@@ -58,7 +59,7 @@ export function createStringsView(canvas) {
   const ctx = canvas.getContext('2d');
   const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   let line = [255, 255, 255], tune = [138, 212, 255];
-  let w = 0, h = 0, dpr = 1, clock = 0, travel = 0, seed = 7;
+  let glass = false, w = 0, h = 0, dpr = 1, clock = 0, travel = 0, seed = 7;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
   function resize() {
@@ -68,7 +69,7 @@ export function createStringsView(canvas) {
     canvas.height = Math.max(1, Math.round(h * dpr));
   }
 
-  function setColors(lineColor, tuneColor) { line = parseColor(lineColor); tune = parseColor(tuneColor); }
+  function setColors(lineColor, tuneColor, isGlass = false) { line = parseColor(lineColor); tune = parseColor(tuneColor); glass = isGlass; }
 
   function draw(dt, { strings = [], active = -1, shape = null, amp = 0, chaos = 0, glow = 0, tremble = 0, presence = 0.5 }) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -90,14 +91,15 @@ export function createStringsView(canvas) {
       if (i !== active || amp < 0.01) {
         // At rest: a faint tremble while there is sound.
         const shake = still ? 0 : tremble * 1.3;
-        ctx.strokeStyle = s.tuned ? rgba(tune, 0.8) : rgba(line, presence);
-        ctx.lineWidth = s.width;
         ctx.beginPath();
         for (let j = 0; j <= steps; j++) {
           const u = j / steps;
           const dx = shake * Math.sin(Math.PI * u) * Math.sin(u * 9 + clock * (13 + i * 3));
           if (j) ctx.lineTo(s.x + dx, s.top + u * len); else ctx.moveTo(s.x + dx, s.top + u * len);
         }
+        if (glass) { ctx.strokeStyle = s.tuned ? rgba(tune, 0.2) : rgba(tune, presence * 0.12); ctx.lineWidth = s.width + 7; ctx.stroke(); }
+        ctx.strokeStyle = s.tuned ? rgba(tune, 0.8) : rgba(line, presence);
+        ctx.lineWidth = s.width;
         ctx.stroke();
         return;
       }
@@ -120,7 +122,7 @@ export function createStringsView(canvas) {
         v += chaos * (0.9 * Math.sin(u * Math.PI * 3 + clock * 9) * Math.sin(clock * 5 + u * 7) + (rand() - 0.5) * 0.8);
         pts[j] = v * env * swing;
       }
-      for (const [alpha, width] of [[0.06 + 0.22 * glow, s.width + 6 * glow], [1, s.width + 0.4]]) {
+      for (const [alpha, width] of [...(glass ? [[0.03 + 0.05 * glow, s.width + 16 + 10 * glow], [0.05 + 0.07 * glow, s.width + 10 + 6 * glow]] : []), [0.06 + 0.22 * glow, s.width + 6 * glow], [1, s.width + 0.4]]) {
         ctx.strokeStyle = rgba(col, alpha);
         ctx.lineWidth = width;
         ctx.beginPath();

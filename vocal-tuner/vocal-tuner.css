@@ -174,3 +174,11 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone) { border-radius: 0; }
   body[data-theme="pink"] .sens-hint { line-height: 1.12; }
   .level { margin-top: 8px; }
 }
+
+/* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change): the voice's rings are inside a ball of glass (ball.js); the graph is a hollow in the glass. */
+body[data-theme="liquid"] .tuner-view.in-tune .note { text-shadow: 0 0 18px #0b141e, 0 0 44px rgba(120, 204, 255, 0.85); }
+body[data-theme="liquid"] .graph { border: 0; border-radius: 22px; overflow: hidden; background: var(--groove); box-shadow: var(--groove-depth), 0 0 0 1px rgba(255, 255, 255, 0.13); }
+body[data-theme="liquid"] .pause-btn { box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body[data-theme="liquid"] .level-fill { background: linear-gradient(90deg, #6fc4f7, #d9f2ff); }
+body[data-theme="liquid"] .note-oct { opacity: 0.9; }
+body[data-theme="liquid"] .tuner-view.in-tune .note { color: #fff; }   /* blue on the lit ball was hard to read */

@@ -12,6 +12,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
 import {
   EXERCISES, ANSWERS, LESSONS, PLAYS, DEGREE_RANGES, LESSON_GOAL, LIVES,
@@ -1031,6 +1032,7 @@ document.addEventListener('keyup', (e) => {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
+startGlass();
 applyLanguage();
 showHome();
 loadRack();   // the piano samples start loading now, so the first question is ready

@@ -145,3 +145,14 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone, .tuning-select .select-selec
   .listen-btn { min-height: 46px; margin-bottom: 4px; }
   #about-modal .about-text { line-height: 1.45; }
 }
+
+/* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change): the strings are threads of light (strings-view.js), a tuned one lights its circle. */
+body[data-theme="liquid"] .tuning-select .select-selected { border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+body[data-theme="liquid"] .string-btn { border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.72); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.12); transition: transform 0.45s var(--spring), background-color 0.2s ease-out; }
+body[data-theme="liquid"] .string-btn:active { transform: scale(0.92); transition-duration: 0.1s; }
+body[data-theme="liquid"] .string-btn.active { box-shadow: var(--clear-depth), inset 0 0 0 2px #fff, 0 0 20px -4px rgba(200, 232, 255, 0.7); }
+body[data-theme="liquid"] .string-btn.tuned { color: #0b1a26; background: radial-gradient(90% 80% at 34% 10%, #fff, rgba(255, 255, 255, 0) 70%), linear-gradient(#c9ecff, #7fcdf9); box-shadow: inset 0 1px 1px #fff, 0 0 24px 1px rgba(120, 204, 255, 0.7); }
+body[data-theme="liquid"] .string-btn.tuned.active { box-shadow: inset 0 1px 1px #fff, 0 0 0 2px #0b141e, 0 0 0 4px #bfe8ff, 0 0 28px 4px rgba(120, 204, 255, 0.75); }
+body[data-theme="liquid"] .tuner.in-tune .note { text-shadow: 0 0 40px rgba(120, 204, 255, 0.75); }
+@media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] .string-btn { transition: none; } }
+body[data-theme="liquid"] .note-oct { opacity: 0.9; }

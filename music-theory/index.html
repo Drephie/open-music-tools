@@ -31,6 +31,8 @@
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/course-path.css">
+  <link rel="stylesheet" href="../shared/ui/glass.css">
+  <link rel="stylesheet" href="../shared/ui/lesson-glass.css">
   <link rel="stylesheet" href="music-theory.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="music-theory.js">
@@ -46,6 +48,7 @@
   <link rel="modulepreload" href="../shared/ui/staff.js">
   <link rel="modulepreload" href="../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../shared/offline.js">
+  <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
   <link rel="modulepreload" href="strings.js">
   <link rel="modulepreload" href="course.js">
@@ -55,6 +58,7 @@
 <body data-theme="liquid">
 <script src="../shared/ui/look-early.js"></script>
 <script src="../shared/ui/bug-report.js"></script>
+<div class="glass-sky" aria-hidden="true"></div>
   <svg class="icons" aria-hidden="true">
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" stroke-linejoin="round"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.2c.7 3.6 5.6 6 5.6 11.4a5.6 5.6 0 0 1-11.2 0c0-2.6 1.3-4.6 2.8-5.9 0 1.9.9 3.2 2.3 3.8-.6-3.3-.4-6.3.5-9.3z" fill="currentColor"/></symbol>
@@ -103,7 +107,7 @@
               <button id="band-play" class="btn band-play"><svg aria-hidden="true"><use href="#i-play"/></svg><span id="band-play-text"></span></button>
             </div>
           </div>
-          <div id="levels" class="levels" role="group"></div>
+          <div id="levels" class="levels lens" role="group"></div>
           <div class="course-next-bar"><button id="course-next" class="btn btn-primary course-next"></button></div>
         </div>
         <div id="course-path" class="course-path"></div>

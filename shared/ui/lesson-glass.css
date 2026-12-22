@@ -1,0 +1,60 @@
+/* shared/ui/lesson-glass.css: the lesson tools (Ear Trainer, Harmony Trainer, Music Theory;
+ * Pitch Training uses the − + part) in Liquid Glass: the path, the questions, the end of a lesson.
+ * After shared/ui/glass.css, which says how the glass works; the markup of the path is
+ * shared/ui/course-path.js. Only for body[data-theme="liquid"].
+ */
+
+/* ---- The path: staff lines are thin light, a note is a bead of glass that lights up when its lesson is done */
+body[data-theme="liquid"] .course { --staff-line: rgba(214, 234, 252, 0.26); }
+body[data-theme="liquid"] .sec-mark { border: 0; border-radius: 10px; color: #fff; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+body[data-theme="liquid"] .note::before { background: rgba(228, 243, 255, 0.8); }
+body[data-theme="liquid"] .note.next::before { background: #bfe7ff; }
+body[data-theme="liquid"] .note.locked::before { background: rgba(214, 234, 252, 0.34); }
+body[data-theme="liquid"] .note-head { width: 19px; height: 14px; background: radial-gradient(70% 70% at 34% 20%, #fff, rgba(255, 255, 255, 0) 75%), linear-gradient(180deg, #e2f2fd, #8cc3e8); box-shadow: inset 0 -3px 4px -2px rgba(40, 110, 160, 0.7), 0 0 14px -2px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .note.locked .note-head { border: 0; background: radial-gradient(70% 70% at 34% 18%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 75%), rgba(52, 72, 92, 0.95); box-shadow: inset 0 0 0 1px rgba(214, 234, 252, 0.42); }
+body[data-theme="liquid"] .note.next .note-head { background: rgba(10, 24, 38, 0.95); border-color: #bfe7ff; box-shadow: 0 0 18px 2px rgba(120, 204, 255, 0.8), inset 0 0 6px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .note.whole:not(.next, .locked) .note-head { background: rgba(10, 24, 38, 0.95); border-color: #e4f3ff; box-shadow: 0 0 14px -2px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .goal-ticks .tick { border-radius: 99px; background: rgba(5, 14, 24, 0.5); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.24); }
+body[data-theme="liquid"] .goal-ticks .tick.on { background: linear-gradient(90deg, #4fd873, #b9f7c9); box-shadow: 0 0 10px rgba(80, 220, 120, 0.7); }
+body[data-theme="liquid"] :is(svg.star.on, .streak:not(.cold) .flame, .done-stat .flame) { filter: drop-shadow(0 0 5px rgba(255, 205, 80, 0.55)); }
+/* On a phone Start floats over the path. */
+@media (max-width: 999px) { body[data-theme="liquid"] .course-next { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -10px 16px -10px rgba(235, 250, 255, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.28), 0 6px 26px rgba(0, 0, 0, 0.75), 0 14px 34px -14px rgba(120, 204, 255, 0.75); } }
+
+/* ---- Small buttons, tiles, chips */
+body[data-theme="liquid"] :is(.pill-btn, .review-btn) { border-color: transparent; border-radius: 99px; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); transition: transform 0.4s var(--spring); }
+body[data-theme="liquid"] .chip { border-color: transparent; border-radius: 14px; color: var(--color-text); background: linear-gradient(165deg, rgba(226, 240, 252, 0.17), rgba(200, 220, 240, 0.08)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(214, 234, 252, 0.1); transition: transform 0.4s var(--spring); }
+body[data-theme="liquid"] .chip[aria-pressed="true"] { color: #0b1a26; background: linear-gradient(170deg, #ffffff, #d3e8f8); box-shadow: inset 0 1px 1px #fff, inset 0 -8px 12px -8px rgba(120, 190, 235, 0.6), 0 0 24px -6px rgba(200, 232, 255, 0.7); }
+body[data-theme="liquid"] :is(.pill-btn, .review-btn, .chip):active { transform: scale(0.95); transition-duration: 0.1s; }
+
+/* ---- A question */
+body[data-theme="liquid"] .bar { border: 0; border-radius: 99px; background: rgba(5, 14, 24, 0.5); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+body[data-theme="liquid"] .bar-fill { background: linear-gradient(90deg, #6fc4f7, #d9f2ff); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 0 16px -2px rgba(120, 204, 255, 0.8); }
+body[data-theme="liquid"] .hear-btn.playing { border-color: transparent; color: #fff; box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85), 0 0 34px -6px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .answer { border-radius: 18px; color: #f2f8fc; transition: transform 0.4s var(--spring), opacity 0.2s ease-out; }
+body[data-theme="liquid"] .answer-key { top: 7px; left: 12px; opacity: 0.8; }
+body[data-theme="liquid"] .answer.good { color: #04210c; background: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(90% 90% at 24% -14%, rgba(255, 255, 255, 0.7), transparent 60%), linear-gradient(180deg, #5fe083, #35c95f 60%, #6fe892); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -10px 16px -10px rgba(225, 255, 233, 0.9), 0 12px 30px -10px rgba(48, 209, 88, 0.75); }
+body[data-theme="liquid"] .answer.bad { color: #2a0503; background: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(90% 90% at 24% -14%, rgba(255, 255, 255, 0.6), transparent 60%), linear-gradient(180deg, #ff8a80, #f8645a 60%, #ff978e); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.75), inset 0 -10px 16px -10px rgba(255, 228, 224, 0.8), 0 12px 30px -12px rgba(255, 69, 58, 0.7); }
+body[data-theme="liquid"] .answer.sounding { box-shadow: var(--depth), inset 0 0 0 2px #bfe7ff, 0 0 34px -4px rgba(154, 219, 255, 0.8); }
+body[data-theme="liquid"] .fb-main.bad { color: #ff8a82; }
+body[data-theme="liquid"] .fb-main.good { color: #6fe892; }
+
+/* ---- The end of a lesson: gold glass stars */
+body[data-theme="liquid"] .done-stars .star.on { filter: drop-shadow(0 0 16px rgba(255, 205, 80, 0.6)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
+
+/* ---- − value +: one groove, a glass button at each end */
+body[data-theme="liquid"] .stepper { gap: 2px; padding: 2px; border: 0; border-radius: 99px; background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body[data-theme="liquid"] .stepper .step-btn { width: 44px; border-radius: 99px; color: #fff; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); transition: transform 0.4s var(--spring); }
+body[data-theme="liquid"] .stepper .step-btn:active:not(:disabled) { transform: scale(0.92); transition-duration: 0.1s; background: var(--clear), rgba(70, 104, 134, 0.7); }
+body[data-theme="liquid"] .stepper :is(.start-note, .key-name) { border: 0 !important; color: #fff; }
+/* The graph is a hollow in the glass. */
+body[data-theme="liquid"] .graph { border: 0; border-radius: 22px; overflow: hidden; background: var(--groove); box-shadow: var(--groove-depth), 0 0 0 1px rgba(255, 255, 255, 0.13); }
+
+@media (hover: hover) and (pointer: fine) {
+  body[data-theme="liquid"] :is(.pill-btn, .review-btn, .stepper .step-btn:not(:disabled)):hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
+  body[data-theme="liquid"] .chip:not([aria-pressed="true"]):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.3), rgba(200, 220, 240, 0.17)); color: #fff; }
+  body[data-theme="liquid"] .answer:not(.after):hover { background: var(--frost-lit); color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="liquid"] :is(.pill-btn, .review-btn, .chip, .answer, .step-btn) { transition: none; }
+  body[data-theme="liquid"] :is(.pill-btn, .review-btn, .chip, .step-btn):active { transform: none !important; }
+}
