@@ -14,10 +14,10 @@
  *     fields: { seconds, key, keys: [{ time, key }], chords, beats, simple (read
  *       without the models), reason: null | 'silent' | 'short' (no chords then) }
  */
-import { toMono, analyse } from './analysis.js';
+import { toMono, analyse, findBeats } from './analysis.js';
 import { hearChords, canUseModel } from './chord-model.js';
-import { readHeard, readChords, onBeats, placeKeyChanges } from './chords.js';
-import { bestBeats, steadyBeats } from './bars.js';
+import { readChords, onBeats, placeKeyChanges } from './chords.js';
+import { bestBeats, maybeDouble, steadyBeats } from './bars.js';
 
 export async function readSongSound(buffer, { signal = null, onStage = () => {}, onProgress = () => {}, onArrived = () => {} } = {}) {
   const off = () => !!(signal && signal.aborted);
@@ -41,7 +41,7 @@ export async function readSongSound(buffer, { signal = null, onStage = () => {},
     }).catch((e) => { if (!off()) console.warn('chord models:', e.message); return null; });
     onStage('listening');
     try {
-      result = await analyse(samples);
+      result = await analyse(samples, { quick: true });
       if (result.reason) stop.abort();
     } catch (e) { stop.abort(); throw e; } finally { heard = await hearing; if (signal) signal.removeEventListener('abort', pass); }
     if (off()) return null;
@@ -49,9 +49,13 @@ export async function readSongSound(buffer, { signal = null, onStage = () => {},
   const simple = !heard && !(result && result.reason);
   if (simple) { onStage('listening'); result = await analyse(samples, { chords: true, onProgress: (p) => { if (!off()) onProgress(p); } }); }
   if (off()) return null;
-  const key = result.key ? result.key.key : null, found = bestBeats((heard && heard.beats) || [], result.beat ? result.beat.beats : []);
+  const key = result.key ? result.key.key : null, model = (heard && heard.beats) || [];
+  // The slow beat finder only has a say when the model may have counted at double speed, or heard no beats.
+  let other = result.beat ? result.beat.beats : [];
+  if (heard && !result.reason && maybeDouble(model, result.quickBeats)) { other = await findBeats(samples).catch(() => []); if (off()) return null; }
+  const found = bestBeats(model, other);
   // The chords as heard help to put the beats on an even pulse; then the chords go on the beats.
-  const rough = heard && !result.reason ? readHeard({ heard, beats: [], seconds: result.seconds }) : [];
+  const rough = heard && !result.reason ? heard.chords : [];
   const beats = steadyBeats(found, result.seconds, rough.slice(1).map((c) => c.start));
   const chords = result.reason ? [] : heard ? onBeats(rough, beats)
     : result.chroma ? readChords({ chroma: result.chroma, beats, seconds: result.seconds, key }) : [];

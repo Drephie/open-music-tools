@@ -1,7 +1,9 @@
 """Drives the Google Chrome on this Mac, without a window, for loading-test.py.
 
 Plain Python, nothing to install: it talks to Chrome's own DevTools protocol over
-a pipe. Each Chrome() has a new, empty profile that is deleted at the end, so it
+a pipe (Chrome(window=True) shows its window).
+macOS gives a hidden Chrome only the two slow cores: to measure speed, add
+flags=['--disable-renderer-backgrounding']. Each Chrome() has a new, empty profile that is deleted at the end, so it
 never touches the Chrome you use.
 
     chrome = Chrome()
@@ -31,7 +33,7 @@ APP = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 
 class Chrome:
-    def __init__(self):
+    def __init__(self, window=False, flags=()):
         self.profile = tempfile.mkdtemp(prefix='omt-chrome-')
         to_chrome, our_out = os.pipe()
         our_in, from_chrome = os.pipe()
@@ -42,7 +44,7 @@ class Chrome:
             os.dup2(100, 3)
             os.dup2(101, 4)
         self.process = subprocess.Popen(
-            [APP, '--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check',
+            [APP, *([] if window else ['--headless=new']), *flags, '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check',
              '--user-data-dir=' + self.profile, '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'],
             preexec_fn=plug_in, close_fds=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         os.close(to_chrome)

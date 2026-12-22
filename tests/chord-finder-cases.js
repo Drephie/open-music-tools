@@ -394,6 +394,7 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
     check(B.bestBeats(every(0.5), every(0.51)).length === 100 && B.bestBeats(every(0.5), every(0.51))[1] === 0.5, 'the model, when both agree');
     check(B.bestBeats(every(0.76), every(0.38))[1] === 0.76, 'the model, when the other one counts double');
     check(B.bestBeats(every(0.375), every(0.75))[1] === 0.75, 'the other, when the model counts double');
+    check(!B.maybeDouble(every(0.5), every(0.51)) && B.maybeDouble(every(0.375), every(0.75)) && !B.maybeDouble(every(0.75), every(0.375)) && B.maybeDouble(every(0.5), []) && B.maybeDouble([], every(0.5)), 'the slow beat finder is asked only when the model may count double, or one heard nothing');
     check(B.bestBeats([0.1, 0.6], every(0.5))[1] === 0.5 && B.bestBeats(every(0.5), []).length === 100 && B.bestBeats([], []).length === 0, 'one of them heard no beat');
   });
   if (B) section('Beats on an even pulse', (check) => {

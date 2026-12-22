@@ -8,11 +8,38 @@
  *   { id, left, right, voice: [left, right] }  a piece whose vocals are known
  *       already -> { id, more }, with no model and no setup
  *   anything going wrong                       -> { id, error }
+ *
+ * The graphics chip also draws the page. The engine hands it a whole piece of the
+ * song at once, some 260 batches, and every frame of the page then waits behind them
+ * (up to 0.2 s, measured with Chord Snake). So this worker sleeps a moment after each
+ * batch, about half the time a batch takes: the queue stays short, the page's
+ * frames get in between, and the chip still has no time off, so it isn't slower.
  */
 import { toSpectrum, toSound, refill, voiceMask, resample, SHAPES } from './stems-rules.js';
 import { setLevels, readLevels } from './stems-levels.js';
 
 let ort = null, session = null, shape = SHAPES.quick, levels = null;
+let rest = 0, batches = 0, runs = 0; // rest: ms
+const sleep = (() => {
+  // A real sleep where the browser has one (memory that never leaves this worker), else it waits awake.
+  try {
+    const cell = new Int32Array(new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }).buffer);
+    Atomics.wait(cell, 0, 0, 0);
+    return (ms) => Atomics.wait(cell, 0, 0, ms);
+  } catch { return (ms) => { const end = performance.now() + ms; while (performance.now() < end); }; }
+})();
+function spaceOut() {
+  const submit = GPUQueue.prototype.submit;
+  GPUQueue.prototype.submit = function (list) { submit.call(this, list); batches++; if (rest) sleep(rest); };
+}
+async function runModel(feeds) {
+  const began = performance.now();
+  batches = 0;
+  const { mask } = await session.run(feeds), keep = await mask.getData();
+  // The first piece also builds the engine's programs: its time says nothing.
+  if (batches && runs++) rest = Math.max(0.5, Math.min(12, (performance.now() - began) / batches * 0.5));
+  return { mask, keep };
+}
 self.onmessage = async ({ data: m }) => {
   try {
     if (m.setup) {
@@ -25,6 +52,7 @@ self.onmessage = async ({ data: m }) => {
       ort.env.wasm.numThreads = 1; // threads need headers GitHub Pages can't send
       ort.env.wasm.wasmPaths = new URL('./vendor/onnxruntime/', import.meta.url).href;
       ort.env.wasm.wasmBinary = wasm;
+      if (engine === 'webgpu') { rest = 1; spaceOut(); }
       // Memory is given back after each step instead of kept: less of it on phones.
       session = await ort.InferenceSession.create(model, { executionProviders: [engine], enableCpuMemArena: false, enableMemPattern: false, logSeverityLevel: 3 });
       self.postMessage({ ready: true });
@@ -36,8 +64,7 @@ self.onmessage = async ({ data: m }) => {
       self.postMessage({ id: m.id, more }, [more[0].buffer, more[1].buffer]);
     } else {
       const spec = toSpectrum(m.left, m.right, shape), { bins, frames } = shape;
-      const { mask } = await session.run({ spec: new ort.Tensor('float32', spec, [1, 4, bins, frames]) });
-      const keep = await mask.getData();
+      const { mask, keep } = await runModel({ spec: new ort.Tensor('float32', spec, [1, 4, bins, frames]) });
       if (shape === SHAPES.best) for (let k = 0; k < 4; k++) keep.fill(0, k * bins * frames, k * bins * frames + frames); // nothing below hearing, as in the model
       const masks = levels ? setLevels(spec, keep, shape, levels) : { voice: keep, more: refill(spec, keep) };
       const [left, right] = toSound(spec, masks.voice, shape), more = toSound(spec, masks.more, shape);

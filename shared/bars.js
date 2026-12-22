@@ -16,6 +16,9 @@
  *     model (shared/chord-model.js), unless it heard nearly none, or exactly twice
  *     as many as the other (the BPM & Key Finder's): songs are counted at double
  *     speed by mistake, hardly ever at half. other: [] when it found no steady beat.
+ *   maybeDouble(model, quick) -> true when bestBeats has to be asked: the model heard no beats,
+ *     or a quick beat finder (analysis.js quickBeats) counts so much slower that the model's
+ *     may be at double speed. On 48 songs it never was, and the quick finder had the slow one's tempo.
  *   steadyBeats(beats, seconds, changes) -> beats   the beats on one even grid, when
  *     the song keeps one (most recorded songs: they are played to a click). The
  *     beat finder drifts where the music is quiet; the grid doesn't. changes:
@@ -37,10 +40,12 @@
 const NO_BEAT = 0.5, SKIP = 8, HALF_BAR = 0.6, OFF_BAR = 0.5;
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
+const slower = (model, other) => { const gap = (list) => middle(list.slice(1).map((t, i) => t - list[i])); return gap(other) / gap(model); };
+export const maybeDouble = (model, quick) => model.length < 8 || quick.length < 8 || slower(model, quick) > 1.4;
 export function bestBeats(model, other) {
   if (model.length < 8) return other;
   if (other.length < 8) return model;
-  const gap = (list) => middle(list.slice(1).map((t, i) => t - list[i])), times = gap(other) / gap(model);
+  const times = slower(model, other);
   return times > 1.85 && times < 2.15 ? other : model;
 }
 

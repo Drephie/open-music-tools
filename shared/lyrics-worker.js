@@ -1,5 +1,5 @@
 /* shared/lyrics-worker.js: the background worker of shared/lyrics.js (a module worker).
- *   { wasm, encoder, decoder, tokens, shape, samples, rate }  one message: the files' bytes, the model's shape (lyrics.js), the voice (mono) and its sample rate
+ *   { wasm, encoder, decoder, tokens, shape, sides, rate }  one message: the files' bytes, the model's shape (lyrics.js), the voice ([left, right] or one) and its sample rate
  *   -> { progress: 0..1 } as it goes, then { words, lang, sound } or { error }
  *     sound: { pieces, states, on, attacks, lang }: what the model made of the voice, to read other words along with it:
  *   { wasm, decoder, tokens, shape, sound, words: [{ text, start, known }], lines: [words in each line] }
@@ -69,7 +69,10 @@ async function readAlong(m) {
 self.onmessage = async ({ data: m }) => {
   try {
     if (m.sound) { self.postMessage({ times: await readAlong(m) }); return; }
-    const x = m.rate === RATE ? m.samples : resample(m.samples, m.rate, RATE);
+    const [samples, ...others] = m.sides;
+    for (const side of others) for (let i = 0; i < samples.length; i++) samples[i] += side[i];
+    if (others.length) for (let i = 0; i < samples.length; i++) samples[i] /= m.sides.length;
+    const x = m.rate === RATE ? samples : resample(samples, m.rate, RATE);
     const { pieces, on, voiced, sounds } = findSinging(x);
     if (!pieces.length) { self.postMessage({ words: [], lang: null, sound: null }); return; }
     const ort = await engine(m.wasm);

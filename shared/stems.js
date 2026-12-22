@@ -111,16 +111,17 @@ async function split(buffer, { onDownload, onProgress, signal, engine, quality }
         const add = (x, to) => { for (let i = at; i < end; i++) to[i] += x[i - at] * gain[i - at]; };
         add(out.left, sung[0]); add(out.right, sung[1]); add(out.more[0], extra[0]); add(out.more[1], extra[1]);
       }
+      // Up to the next piece it is ready: the music is the song without the voice. Done as it goes,
+      // not all at the end, so the page never stops for long (a game may be played meanwhile).
+      if (same) for (const side of [0, 1]) for (let i = at, ready = starts[k + 1] ?? total; i < ready; i++) extra[side][i] += song[side][i] - sung[side][i];
       tell((k + 1) / starts.length);
     }
     cancelled();
-    for (const side of [0, 1]) {
+    if (!same) for (const side of [0, 1]) {
       const whole = buffer.getChannelData(sides[side]), v = vocals.getChannelData(side), rest = instrumental.getChannelData(side);
-      if (!same) {
-        const voice = await change(sung[side], RATE, rate), more = await change(extra[side], RATE, rate);
-        v.set(voice.subarray(0, Math.min(voice.length, v.length)));
-        rest.set(more.subarray(0, Math.min(more.length, rest.length)));
-      }
+      const voice = await change(sung[side], RATE, rate), more = await change(extra[side], RATE, rate);
+      v.set(voice.subarray(0, Math.min(voice.length, v.length)));
+      rest.set(more.subarray(0, Math.min(more.length, rest.length)));
       for (let i = 0; i < rest.length; i++) rest[i] += whole[i] - v[i];
     }
     return { vocals, instrumental, engine, quality };
