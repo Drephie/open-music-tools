@@ -34,7 +34,7 @@
 .split-work { width: 100%; }
 .split .file-name { max-width: 100%; }
 .stage { width: 100%; height: clamp(150px, 32dvh, 260px); display: block; }
-.split-text { margin: 0; text-align: center; font: var(--title-weight) var(--text-lg)/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: tabular-nums; }
+.split-text { margin: 0; text-align: center; font: var(--title-weight) var(--text-lg)/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: var(--nums); }
 .track { width: min(100%, 360px); height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-text) 15%, transparent); overflow: hidden; }
 .bar { width: 100%; height: 100%; background: var(--color-right); transform: scaleX(0); transform-origin: left; transition: transform 0.25s linear; }
 .split .hint { min-height: 2.7em; max-width: 44ch; }
@@ -52,7 +52,7 @@
 .part-wave { grid-column: 1 / -1; }
 .part-name { margin: 0; font: 700 var(--text-md)/1.2 var(--font-main); color: var(--color-text); }
 .part .range { min-width: 0; --range-bg: linear-gradient(90deg, var(--part) 0 var(--fill, 100%), color-mix(in srgb, var(--border-panel) 70%, transparent) var(--fill, 100%)); }
-.part-now { text-align: right; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-text-inactive); }
+.part-now { text-align: right; font-size: var(--text-sm); font-variant-numeric: var(--nums); color: var(--color-text-inactive); }
 .mute-btn .off, .mute-btn[aria-pressed="true"] .on { display: none; }
 .mute-btn[aria-pressed="true"] .off { display: inline; }
 .part-wave { width: 100%; height: clamp(44px, 9dvh, 84px); display: block; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: opacity 0.15s; }
@@ -63,7 +63,7 @@
 #play-btn .pause-icon, #play-btn.playing .play-icon { display: none; }
 #play-btn.playing .pause-icon { display: block; }
 .pos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.times { font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-text-inactive); white-space: nowrap; text-align: right; }
+.times { font-size: var(--text-sm); font-variant-numeric: var(--nums); color: var(--color-text-inactive); white-space: nowrap; text-align: right; }
 
 /* Download */
 .save-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
@@ -78,7 +78,7 @@
 .save-btn svg { flex: none; width: 20px; height: 20px; }
 #save-mix { grid-column: 1 / -1; min-height: 48px; }
 .save-btn:disabled { opacity: 0.5; cursor: default; }
-.save-note { min-height: 2.7em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.save-note { min-height: 2.7em; overflow-wrap: anywhere; font-variant-numeric: var(--nums); }
 .save-note.strong { font-weight: 600; color: var(--color-text); }
 
 /* Soft Pink's .btn text is white for its pink buttons */

@@ -28,7 +28,7 @@
 
 /* 2. Listening */
 .busy { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; padding: var(--space-6) var(--space-4); }
-.busy-title { margin: 0; font: var(--title-weight) 20px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: tabular-nums; }
+.busy-title { margin: 0; font: var(--title-weight) 20px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: var(--nums); }
 .progress, .level { width: min(100%, 360px); height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-text) 15%, transparent); overflow: hidden; }
 .progress-bar { height: 100%; width: 0; border-radius: 5px; background: var(--color-left); transition: width 0.2s; }
 .progress.waiting .progress-bar { width: 30%; animation: waiting 1.2s ease-in-out infinite alternate; }
@@ -48,12 +48,12 @@
 .answer-label { margin: 0 0 var(--space-1); font: 700 12px/1.2 var(--font-main); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-inactive); }
 #bpm-found, #key-found { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
 .big { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
-.bpm-num { font: 800 clamp(56px, 17vw, 96px)/1 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-text); }
+.bpm-num { font: 800 clamp(56px, 17vw, 96px)/1 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: var(--nums); color: var(--color-text); }
 .unit { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--color-text-inactive); }
 .tempo-name { margin: 4px 0 0; font-size: 13px; line-height: 1.3; }
 .tempo-word { color: var(--color-right); font-weight: 700; }
 .alts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); }
-.alt-btn { min-width: 76px; min-height: 44px; padding: 0 16px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.alt-btn { min-width: 76px; min-height: 44px; padding: 0 16px; font-size: 16px; font-variant-numeric: var(--nums); }
 .alt-btn[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
 .key-big { font: var(--title-weight) clamp(30px, 9vw, 52px)/1.1 var(--font-display); color: var(--color-title); overflow-wrap: anywhere; }
 .key-root .acc { width: 0.36em; height: 0.58em; vertical-align: 0.42em; margin-left: 0.02em; }
@@ -78,7 +78,7 @@
 .key-part.now { border-color: var(--color-text); }
 .key-part:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 .key-part .acc { width: 0.4em; height: 0.64em; vertical-align: 0.3em; }
-.times { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-text-inactive); white-space: nowrap; }
+.times { flex: none; font-size: 13px; font-variant-numeric: var(--nums); color: var(--color-text-inactive); white-space: nowrap; }
 .beat-dot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--color-left); }
 .beat-dot.lit { background: var(--color-right); border-color: var(--color-right); box-shadow: 0 0 14px color-mix(in srgb, var(--color-right) 70%, transparent); animation: beat-pop 0.16s ease-out; }
 @keyframes beat-pop { from { transform: scale(1.4); } to { transform: scale(1); } }
@@ -102,7 +102,7 @@
 .volume { padding-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
 .volume-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
 .volume-head > label { margin-right: auto; }
-#volume-out { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; color: var(--vol-color, var(--color-text)); }
+#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 18px; font-weight: 700; color: var(--vol-color, var(--color-text)); }
 .volume-note { font-size: 13px; font-weight: 700; color: var(--vol-color); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .actions .btn { flex: 1 1 150px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: 6px 18px; line-height: 1.2; text-decoration: none; }

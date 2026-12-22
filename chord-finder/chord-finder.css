@@ -27,7 +27,7 @@
 
 /* 2. Listening */
 .busy { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; padding: var(--space-6) var(--space-4); }
-.busy-title { margin: 0; font: var(--title-weight) 20px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: tabular-nums; }
+.busy-title { margin: 0; font: var(--title-weight) 20px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: var(--nums); }
 .progress, .level { width: min(100%, 360px); height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-text) 15%, transparent); overflow: hidden; }
 .progress-bar { height: 100%; width: 0; border-radius: 5px; background: var(--color-left); transition: width 0.2s; }
 .progress.waiting .progress-bar { width: 30%; animation: waiting 1.2s ease-in-out infinite alternate; }
@@ -57,7 +57,7 @@
   border: 2px solid color-mix(in srgb, var(--color-text) 35%, transparent); transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .goal-note.got { background: var(--color-left); border-color: var(--color-left); color: var(--bg-page); }
-.game-score { margin: 0; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.game-score { margin: 0; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: var(--nums); line-height: 1.1; }
 .game-score strong { font: var(--title-weight) 24px/1 var(--font-display); }
 .game-best { font-size: 12px; white-space: nowrap; color: var(--color-text-inactive); }
 .game-sound { flex: none; }
@@ -116,7 +116,7 @@
 .small-btn { flex: none; min-height: 44px; padding: 0 18px; font-size: 15px; }
 .sheet-panel { display: flex; flex-direction: column; gap: var(--space-2); }
 .sheet { --name: 30px; --staff: 36px; list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.row-time { display: block; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; color: var(--color-text-inactive); }
+.row-time { display: block; font-size: 12px; line-height: 16px; font-variant-numeric: var(--nums); color: var(--color-text-inactive); }
 .row { display: flex; position: relative; }
 .row::after { content: ''; position: absolute; right: 0; bottom: 0; width: 2px; height: calc(var(--staff) + 1px); background: var(--line); }
 .sheet { --line: color-mix(in srgb, var(--color-text) 62%, transparent); --string: color-mix(in srgb, var(--color-text) 24%, transparent); }
@@ -188,7 +188,7 @@
 .mix { padding: 4px 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .step-row { display: flex; align-items: center; gap: 4px; flex: none; }
 .move-now { min-width: 66px; display: flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1.2; color: var(--color-text-inactive); }
-.move-now strong { font-size: 15px; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.move-now strong { font-size: 15px; color: var(--color-text); font-variant-numeric: var(--nums); }
 .mix .btn:not(.icon-btn) { min-height: 48px; padding: 4px 14px; font-size: 15px; line-height: 1.15; }
 .mix .btn:disabled { opacity: 0.4; cursor: default; }
 .split-btn { flex: 1 1 140px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -199,7 +199,7 @@
 .stem-row[hidden] { display: none; }
 .stem { display: grid; grid-template-columns: auto minmax(0, 1fr) 2.2em; align-items: center; gap: 0 var(--space-3); min-height: 44px; font-size: 14px; font-weight: 600; }
 .stem .range { width: 100%; }
-.stem output { text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+.stem output { text-align: right; font-weight: 400; font-variant-numeric: var(--nums); }
 .split-busy { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 140px; }
 .split-busy .progress { flex: 1; width: auto; }
 .row-key { display: block; font-size: 14px; font-weight: 700; color: var(--color-right); line-height: 20px; }
@@ -299,7 +299,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .pos-row .range { flex: 1; min-width: 0; }
 .mix-btn { flex: none; width: 44px; height: 44px; padding: 0; }
 .mix-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--color-left) 28%, transparent); }
-.times { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-text-inactive); white-space: nowrap; }
+.times { flex: none; min-width: 70px; text-align: right; font-size: 13px; font-variant-numeric: var(--nums); color: var(--color-text-inactive); white-space: nowrap; }
 .big-row { display: flex; align-items: center; gap: var(--space-2); }
 .now-box { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; overflow: hidden; white-space: nowrap; }
 .next-line { display: flex; align-items: center; gap: 2px; min-height: 20px; }

@@ -145,7 +145,7 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 .icon-btn { width: 44px; height: 44px; padding: 0; border-radius: var(--radius-round); display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn svg { width: 22px; height: 22px; }
 .round-btn { width: 48px; height: 48px; flex: none; padding: 0; border-radius: var(--radius-round); font-size: 24px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-.btn:active, .icon-btn:active, .round-btn:active { transform: scale(0.96); }
+.btn:active, .icon-btn:active, .round-btn:active, :is(.chip, .choice, .step-btn, .review-btn, .num-btn):active:not(:disabled) { transform: scale(0.96); }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover, .icon-btn:hover, .round-btn:hover { background: var(--color-hover); color: var(--color-hover-text); }
   /* A little darker, never lighter: the text on it keeps its contrast in every theme. */
@@ -253,6 +253,8 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
   .setting-row { min-height: 44px; }
   .btn { min-height: 46px; }
   .tool-footer { font-size: var(--text-xs); }
+  .page:not(.hub-page) .tool-footer { column-gap: 10px; letter-spacing: -0.015em; }   /* one line on phones */
+  .page:not(.hub-page) .legal-links { column-gap: 10px; }
 }
 
 /* While a tool listens, its Start / Stop button (.listen-btn.on) shows how loud
@@ -300,7 +302,7 @@ body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main)::before { backgrou
 
 /* Reduce motion (a phone or computer setting): no pressing bounce. */
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .icon-btn:active, .round-btn:active, .btn.patreon-btn:hover, .seg button:active { transform: none; }
+  .btn:active, .icon-btn:active, .round-btn:active, :is(.chip, .choice, .step-btn, .review-btn, .num-btn):active:not(:disabled), .btn.patreon-btn:hover, .seg button:active { transform: none; }
   /* Windows are just there; only the page behind them dims. */
   @starting-style {
     .centered-modal { transform: translate(-50%, -50%); }

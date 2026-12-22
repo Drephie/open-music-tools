@@ -35,7 +35,7 @@
 .bpm-input {
   width: 3.3ch; padding: 0; margin: 0; border: none; border-bottom: 2px solid transparent; border-radius: 0;
   background: transparent; color: var(--color-text); font-family: var(--font-num); font-weight: 800; letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums; font-size: clamp(76px, 24vw, 128px); line-height: 1; text-align: center;
+  font-variant-numeric: var(--nums); font-size: clamp(76px, 24vw, 128px); line-height: 1; text-align: center;
   -moz-appearance: textfield; appearance: textfield;
 }
 .bpm-input::-webkit-outer-spin-button, .bpm-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -61,14 +61,14 @@
 .setting-row.stacked .custom-select { min-width: 0; }
 .stepper { display: flex; align-items: center; gap: 10px; }
 .round-btn.small { width: 44px; height: 44px; font-size: 22px; }
-.stepper output { min-width: 2ch; text-align: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; }
+.stepper output { min-width: 2ch; text-align: center; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 24px; font-weight: 700; }
 
 /* Volume: 0–200%. Above 100% the track, thumb, number and note go from
    --color-warn-start to --color-warn-end (set in JS). */
 .volume { padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
 .volume-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; }
 .volume-head > label { margin-right: auto; }
-#volume-out { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 19px; font-weight: 700; color: var(--vol-color, var(--color-text)); }
+#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 19px; font-weight: 700; color: var(--vol-color, var(--color-text)); }
 .volume-track { position: relative; padding-bottom: 18px; }
 .volume-track .range { display: block; position: relative; z-index: 1; }
 .volume-mark { position: absolute; left: 50%; top: -6px; width: 2px; height: 20px; margin-left: -1px; background: var(--color-text-inactive); }
@@ -102,8 +102,8 @@
   .select-pair .select-selected:after { right: 12px; }
   .volume { padding-top: 6px; }
   .volume-head { margin-bottom: 8px; }
-  .volume-track { padding-bottom: 14px; }
-  .volume-mark-label { top: 14px; font-size: 12px; line-height: 1; }
+  .volume-track { padding-bottom: 18px; }
+  .volume-mark-label { top: 19px; font-size: 12px; line-height: 1; }
 }
 
 /* Computers: two panels of the same height, with a bigger number, dots and buttons. */

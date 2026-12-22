@@ -62,7 +62,7 @@
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; }
 .bar { flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 1px solid var(--border-panel); background: var(--color-panel); overflow: hidden; }
 .bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
-.bar-text { min-width: 4.5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; }
+.bar-text { min-width: 4.5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 15px; font-weight: 700; }
 
 .quiz-panel { display: flex; flex-direction: column; gap: 12px; }
 .prompt { margin: 0; min-height: 2.5em; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 20px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
@@ -158,7 +158,7 @@
 .ans-staff { display: flex; justify-content: center; }
 .ans-staff .staff-svg { height: 76px; }
 .answer.with-staff { padding: 6px 4px; }
-.answer-key { position: absolute; top: 3px; left: 6px; font-size: 10px; opacity: 0.6; }
+.answer-key { position: absolute; top: 4px; left: 8px; font-size: 10px; opacity: 0.85; }
 .nn .acc, .ans-note .acc { width: 0.36em; height: 0.62em; vertical-align: 0.05em; }
 
 /* Tapping a rhythm */
@@ -293,7 +293,7 @@
 .card-art .solid { fill: var(--color-text); stroke: none; }
 .card-label { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
 .card-name { font-family: var(--font-display); font-size: 15px; font-weight: 800; line-height: 1.1; text-wrap: balance; text-shadow: 0 1px 6px color-mix(in srgb, var(--bg-page) 60%, transparent); }
-.card-text { font-size: 11px; line-height: 1.25; opacity: 0.85; text-wrap: balance; }
+.card-text { font-size: 11px; line-height: 1.25; text-wrap: balance; }
 .holo.locked .holo-in { border-color: transparent; }
 .holo.locked .card-art { background: none; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-text) 18%, transparent); }
 .holo.locked { background: transparent; border: 1.5px dashed color-mix(in srgb, var(--color-text) 30%, transparent); transform: none; }

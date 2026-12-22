@@ -75,12 +75,12 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
 .notch { position: absolute; left: 50%; top: -7px; width: 1px; height: 15px; background: var(--color-text); }
 /* The in-tune zone (±5 cents, or ±2 in Hard mode: --tol is set in JS). */
 .zone {
-  position: absolute; left: calc(50% - var(--tol, 5%)); width: calc(2 * var(--tol, 5%)); top: -1px; height: 3px; border-radius: 2px;
+  position: absolute; left: calc(50% - var(--tol, 5%)); width: calc(2 * var(--tol, 5%)); top: -2px; height: 5px; border-radius: 3px;
   background: color-mix(in srgb, var(--color-text) 45%, transparent); transition: background 0.25s, left 0.25s, width 0.25s;
 }
 .tuner.in-tune .zone { background: var(--color-tune); }
 .dot {
-  position: absolute; left: var(--at, 50%); top: -6px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%;
+  position: absolute; left: var(--at, 50%); top: -8.5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
   background: var(--color-tune-line); opacity: 0; transition: opacity 0.2s, background 0.25s;
 }
 .tuner.has-note .dot { opacity: 1; }

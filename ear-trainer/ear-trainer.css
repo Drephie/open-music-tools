@@ -37,7 +37,7 @@
 }
 .step-circle {
   box-sizing: border-box; width: clamp(40px, 6.2dvh, 54px); height: clamp(40px, 6.2dvh, 54px); border-radius: 50%;
-  display: grid; place-items: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; line-height: 1;
+  display: grid; place-items: center; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 18px; font-weight: 700; line-height: 1;
   border: 2px solid var(--border-panel); background: var(--color-panel); color: var(--color-btn-text);
   transition: transform 0.15s, background 0.15s;
 }
@@ -85,13 +85,13 @@
 .progress[hidden], .lives[hidden], .score[hidden], .tally[hidden] { display: none; }
 .bar { flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 1px solid var(--border-panel); background: var(--color-panel); overflow: hidden; }
 .bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
-.bar-text { min-width: 4.5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; }
+.bar-text { min-width: 4.5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 15px; font-weight: 700; }
 .lives { display: flex; gap: 4px; }
 .heart { width: 26px; height: 26px; color: var(--color-bad); transition: color 0.3s, opacity 0.3s; }
 .heart.lost { color: var(--color-text-inactive); opacity: 0.5; }
-.score { display: flex; align-items: center; gap: 4px; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; }
+.score { display: flex; align-items: center; gap: 4px; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 24px; font-weight: 700; }
 .score .flame { width: 26px; height: 26px; }
-.tally { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; }
+.tally { text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 15px; font-weight: 700; }
 
 .quiz-panel { display: flex; flex-direction: column; gap: 12px; }
 .prompt { margin: 0; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
@@ -122,8 +122,8 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 }
 .answer-mark svg { width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
 .answers[data-ex="degrees"] .answer-mark svg { width: 13px; height: 13px; margin-right: 2px; vertical-align: 2px; }
-.answer-key { position: absolute; top: 3px; left: 6px; font-size: 10px; opacity: 0.6; }
-.answers[data-ex="degrees"] .answer-key { font-size: 9px; }
+.answer-key { position: absolute; top: 4px; left: 8px; font-size: 10px; opacity: 0.85; }
+.answers[data-ex="degrees"] .answer-key { font-size: 10px; }
 
 .feedback { min-height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: center; }
 .feedback p { margin: 0; line-height: 1.3; }
@@ -149,7 +149,7 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 .done-stars .star:nth-child(3) { animation-delay: 0.3s; }
 /* From a little under full size, so the stars land instead of growing from a dot. */
 @keyframes star-in { from { transform: scale(0.5) rotate(-40deg); opacity: 0; } }
-.done-score { display: flex; align-items: center; gap: 6px; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 800; line-height: 1; }
+.done-score { display: flex; align-items: center; gap: 6px; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 64px; font-weight: 800; line-height: 1; }
 .done-score .flame { width: 56px; height: 56px; }
 .done-title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
 .done-text { margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }

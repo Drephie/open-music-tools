@@ -86,11 +86,11 @@
 .seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
 .tempo { display: flex; align-items: center; gap: var(--space-3); }
 .bpm { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-.bpm-num { font: var(--title-weight) 32px/1 var(--font-num); color: var(--color-title); font-variant-numeric: tabular-nums; }
+.bpm-num { font: var(--title-weight) 32px/1 var(--font-num); color: var(--color-title); font-variant-numeric: var(--nums); }
 .bpm-word { font: 700 12px var(--font-main); color: var(--color-text-inactive); margin-top: 3px; }
 .tap-btn { min-height: 48px; padding: 0 16px; }
 .stepper { display: flex; align-items: center; gap: var(--space-2); }
-.step-num { min-width: 2.2ch; text-align: center; font: var(--title-weight) 24px/1 var(--font-num); color: var(--color-title); font-variant-numeric: tabular-nums; }
+.step-num { min-width: 2.2ch; text-align: center; font: var(--title-weight) 24px/1 var(--font-num); color: var(--color-title); font-variant-numeric: var(--nums); }
 .stepper .round-btn { width: 44px; height: 44px; }
 .beats-num { min-width: 6ch; font-size: 18px; }
 #chord-modal .adv-line { padding: 2px 0; }
@@ -196,7 +196,7 @@ body[data-theme="pink"] :is(.actions, .chord-actions, .file-actions, .section-ac
 .mixer { display: grid; gap: var(--space-2); }
 .mix-row { display: grid; grid-template-columns: minmax(64px, auto) auto minmax(0, 1fr) 4ch; align-items: center; gap: var(--space-3); min-height: 48px; }
 .mix-row .mix-name { font-size: 15px; font-weight: 700; }
-.mix-row .pct { font: 700 13px var(--font-num); color: var(--color-text-inactive); text-align: right; font-variant-numeric: tabular-nums; }
+.mix-row .pct { font: 700 13px var(--font-num); color: var(--color-text-inactive); text-align: right; font-variant-numeric: var(--nums); }
 .mix-row.off :is(.range, .pct) { opacity: 0.45; }
 .switch {
   flex: none; width: 48px; height: 30px; padding: 3px; border: 0; border-radius: 15px; cursor: pointer;

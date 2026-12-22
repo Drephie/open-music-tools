@@ -329,7 +329,7 @@
     .pad-col { flex: 1; display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); align-content: stretch; min-height: 0; }
     .pad { min-height: 48px; min-width: 48px; border-radius: 12px; border: 1px solid var(--border-panel); background: var(--color-panel); color: var(--color-text); font-family: var(--font-main); font-weight: 700; font-size: 17px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
     .pad-root.held { background: var(--color-left); color: var(--color-text-pinched); box-shadow: 0 0 var(--shadow-blur) var(--color-left); }
-    .pad-mod.selected { background: var(--color-right); color: var(--color-text-pinched); box-shadow: 0 0 var(--shadow-blur) var(--color-right); }
+    .pad-mod.selected { background: var(--color-right); color: var(--on-right, var(--color-text-pinched)); box-shadow: 0 0 var(--shadow-blur) var(--color-right); }
     #touch-bottom { display: flex; gap: 10px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom) + var(--frame-bottom)); }
     #sustain-latch { flex: 1; min-height: 52px; border-radius: 12px; border: 1px solid var(--color-left); background: transparent; color: var(--color-left); font-family: var(--font-main); font-weight: 700; font-size: 16px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     #sustain-latch.latched { background: var(--color-left); color: var(--color-text-pinched); box-shadow: 0 0 var(--shadow-blur) var(--color-left); }
@@ -2171,6 +2171,11 @@
 
   // --- THEME CACHE (computed once per theme change, not per frame/item) ---
   let themeCache = {};
+  function bright(color) {   // 0 (black) to 255 (white)
+    ctx.fillStyle = '#000000'; ctx.fillStyle = color;
+    const c = ctx.fillStyle, [red, green, blue] = c.startsWith('#') ? c.slice(1).match(/../g).map((x) => parseInt(x, 16)) : c.match(/[\d.]+/g).map(Number);
+    return 0.3 * red + 0.59 * green + 0.11 * blue;
+  }
   function refreshThemeCache() {
     const cs = getComputedStyle(document.body);
     const g = v => cs.getPropertyValue(v).trim();
@@ -2179,12 +2184,19 @@
       colorRight: g('--color-right'),
       text: g('--color-text'),
       textPinched: g('--color-text-pinched') || '#000000',
-      textInactive: g('--color-text-inactive'),
       font: g('--font-main'),
       blur: parseInt(g('--shadow-blur')) || 0,
       isRetro: document.body.getAttribute('data-theme') === 'retro',
       glass: document.body.getAttribute('data-theme') === 'liquid'
     };
+    // The wheels: dark tiles under light text, light tiles under dark text, so every name reads over the camera.
+    themeCache.lightText = bright(themeCache.text) > 128;
+    // A lit slice or pad: the theme's own text, or black or white where that would not read on the colour.
+    for (const [side, color] of [['onLeft', themeCache.colorLeft], ['onRight', themeCache.colorRight]]) {
+      const own = themeCache.textPinched, far = Math.abs(bright(own) - bright(color)) > 85;
+      themeCache[side] = far ? own : bright(color) > 128 ? '#14090c' : '#ffffff';
+    }
+    document.body.style.setProperty('--on-right', themeCache.onRight);
   }
 
   // uiScale shrinks canvas text/overlays proportionally on short screens
@@ -2368,22 +2380,21 @@
   function setStyles(color, isPinched, isActive, light) {
     if (themeCache.glass) { setGlass(color, isPinched, isActive, light()); return; }
     if (isActive) {
-      ctx.fillStyle = isPinched ? color : 'transparent';
+      ctx.fillStyle = isPinched ? color : themeCache.lightText ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.94)';
       ctx.strokeStyle = color;
       ctx.shadowBlur = isPinched ? themeCache.blur : 0;
       ctx.shadowColor = color;
     } else {
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.strokeStyle = 'rgba(128,128,128,0.2)';
+      ctx.fillStyle = themeCache.lightText ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.7)';
+      ctx.strokeStyle = 'rgba(128,128,128,0.45)';
       ctx.shadowBlur = 0;
     }
-    ctx.lineWidth = 2;
+    ctx.lineWidth = isActive ? 3 : 1.5;
   }
   function getTextColor(isActive, isPinched, colorHex) {
     if (themeCache.glass) return isActive && isPinched ? '#0b1a26' : '#ffffff';
-    if (isActive && isPinched) return themeCache.textPinched;
-    if (isActive) return colorHex;
-    return themeCache.textInactive;
+    if (isActive && isPinched) return colorHex === themeCache.colorRight ? themeCache.onRight : themeCache.onLeft;
+    return themeCache.text;
   }
   function drawItemText(text, x, y, basePx, isActive, isPinched, colorHex) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

@@ -10,7 +10,7 @@
 .course-bar {
   display: flex; align-items: center; gap: 18px; min-height: 52px; padding: 6px 0;
   border-bottom: 1px solid var(--staff-line);
-  font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--text-sm); color: var(--color-text); flex-wrap: wrap; row-gap: 4px;
+  font-variant-numeric: var(--nums); font-weight: 600; font-size: var(--text-sm); color: var(--color-text); flex-wrap: wrap; row-gap: 4px;
 }
 .course { --staff-line: color-mix(in srgb, var(--color-text) 30%, transparent); }
 .streak, .goal { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }

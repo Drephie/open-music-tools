@@ -20,7 +20,7 @@
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; }
 .bar { flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 1px solid var(--border-panel); background: var(--color-panel); overflow: hidden; }
 .bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
-.bar-text { min-width: 5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; }
+.bar-text { min-width: 5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 15px; font-weight: 700; }
 
 /* The first lesson's questions. */
 .setup-panel, .learn-panel { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; padding-bottom: 20px; }

@@ -32,7 +32,7 @@
 }
 .answers[data-mode="easy"] .answer { font-size: 14px; min-height: clamp(44px, 6dvh, 54px); }
 .answers:not([data-mode="easy"]) .answer-name { font-size: 18px; }
-.answer-sub { font-size: 11px; font-weight: 500; opacity: 0.75; }
+.answer-sub { font-size: 11px; font-weight: 500; opacity: 0.88; }
 .answer:active:not(.after) { transform: scale(0.95); }
 .answer.after { cursor: default; }
 .answer.bad { opacity: 0.32; text-decoration: line-through; }
@@ -41,7 +41,7 @@
 .answer.match { box-shadow: inset 0 0 0 2px var(--color-right); }
 .answer.flip { animation: flip 0.4s ease-out; }
 @keyframes flip { from { transform: rotateX(90deg); } }
-.answer-key { position: absolute; top: 2px; left: 5px; font-size: 9px; font-weight: 500; opacity: 0.85; }
+.answer-key { position: absolute; top: 3px; left: 7px; font-size: 10px; font-weight: 500; opacity: 0.9; }
 
 .type-box {
   min-height: 44px; padding: 6px 12px; border-radius: var(--radius-control); border: 0; box-shadow: inset 0 0 0 1px var(--border-panel);

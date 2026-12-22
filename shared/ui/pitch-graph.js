@@ -116,16 +116,22 @@ export function createGraphView(canvas) {
     ctx.closePath();
   }
 
-  // Liquid Glass: a note is a small bar of glass, lighter at its top; one that sounds or is in tune is lit.
-  function glassTarget(state, y, h) {
+  // A note to sing: a small bar with an edge, lighter at its top, so it stands out from its lane in every theme;
+  // one that sounds or is in tune is lit. Liquid Glass adds the white shine of glass.
+  function paintNote(state, y, h) {
     const lit = state === 'in' || state === 'sound', c = state === 'in' || state === 'close' ? accent : text, g = ctx.createLinearGradient(0, y, 0, y + h);
-    g.addColorStop(0, rgba(lit ? [255, 255, 255] : c, lit ? 1 : 0.42));
-    g.addColorStop(0.45, rgba(c, lit ? (state === 'in' ? 1 : 0.8) : 0.13));
-    g.addColorStop(1, rgba(c, lit ? 0.92 : 0.24));
-    if (lit) { ctx.shadowColor = rgba(accent, 0.8); ctx.shadowBlur = 16; }
+    if (glass) {
+      g.addColorStop(0, rgba(lit ? [255, 255, 255] : c, lit ? 1 : 0.42));
+      g.addColorStop(0.45, rgba(c, lit ? (state === 'in' ? 1 : 0.8) : 0.13));
+      g.addColorStop(1, rgba(c, lit ? 0.92 : 0.24));
+    } else {
+      g.addColorStop(0, rgba(c, state === 'in' ? 1 : lit ? 0.85 : 0.4));
+      g.addColorStop(1, rgba(c, state === 'in' ? 1 : lit ? 0.7 : 0.24));
+    }
+    if (lit) { ctx.shadowColor = rgba(accent, glass ? 0.8 : 0.5); ctx.shadowBlur = glass ? 16 : 10; }
     ctx.fillStyle = g; ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = rgba(state === 'close' ? accent : text, state === 'turn' ? 0.75 : state === 'close' ? 1 : 0.34); ctx.lineWidth = state === 'close' ? 1.5 : 1; ctx.stroke();
+    ctx.strokeStyle = rgba(state === 'close' ? accent : text, state === 'turn' ? 0.75 : state === 'close' ? 1 : glass ? 0.34 : 0.5); ctx.lineWidth = state === 'close' ? 1.5 : 1; ctx.stroke();
   }
 
   function drawTargets(targets, xOf, lane) {
@@ -135,12 +141,7 @@ export function createGraphView(canvas) {
       const x1 = xOf(tg.t0) + 1, x2 = xOf(tg.t1) - 1.5;
       if (x2 < layout.left || x1 > layout.right) continue;
       targetPath(x1, x2, yOf(tg.m0), yOf(tg.m1), th);
-      if (glass) glassTarget(tg.state, Math.min(yOf(tg.m0), yOf(tg.m1)) - th / 2, Math.abs(yOf(tg.m0) - yOf(tg.m1)) + th);
-      else if (tg.state === 'sound') { ctx.fillStyle = rgba(text, 0.62); ctx.fill(); }
-      else if (tg.state === 'in') { ctx.fillStyle = rgba(accent, 1); ctx.fill(); }
-      else if (tg.state === 'close') { ctx.fillStyle = rgba(accent, 0.2); ctx.fill(); ctx.strokeStyle = rgba(accent, 1); ctx.lineWidth = 1.5; ctx.stroke(); }
-      else if (tg.state === 'turn') { ctx.fillStyle = rgba(text, 0.08); ctx.fill(); ctx.strokeStyle = rgba(text, 0.5); ctx.lineWidth = 1; ctx.stroke(); }
-      else { ctx.fillStyle = rgba(text, 0.22); ctx.fill(); }
+      paintNote(tg.state, Math.min(yOf(tg.m0), yOf(tg.m1)) - th / 2, Math.abs(yOf(tg.m0) - yOf(tg.m1)) + th);
       // Stretches sung in tune so far: slices of the bar in the accent.
       if (tg.fill && tg.fill.length && tg.state !== 'in') {
         ctx.fillStyle = rgba(accent, 1);
@@ -262,11 +263,11 @@ export function createGraphView(canvas) {
       pen = true;
       last = [x, y];
     });
-    if (glass) { ctx.strokeStyle = rgba(lineColor, 0.22); ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = rgba(lineColor, 1); ctx.lineWidth = 2.5; }
+    ctx.strokeStyle = rgba(lineColor, 0.22); ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = rgba(lineColor, 1); ctx.lineWidth = 2.5;   // a soft edge under the line
     ctx.stroke();
     ctx.restore();
     if (dot && last) {
-      if (glass) { ctx.fillStyle = rgba(lineColor, 0.3); ctx.beginPath(); ctx.arc(last[0], last[1], 10, 0, 2 * Math.PI); ctx.fill(); }
+      ctx.fillStyle = rgba(lineColor, 0.3); ctx.beginPath(); ctx.arc(last[0], last[1], 10, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = rgba(lineColor, 1);
       ctx.beginPath();
       ctx.arc(last[0], last[1], 4.5, 0, 2 * Math.PI);

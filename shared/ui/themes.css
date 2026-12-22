@@ -119,12 +119,15 @@
 /* Worked out on body, so they follow the theme set there. */
 body {
   --font-num: var(--font-display);
+  --nums: tabular-nums;   /* digits of one width; normal where the font crosses its zeros then */
+  --tight: 0.015em;       /* how much tighter the biggest titles are set than the others */
   --color-hover: color-mix(in srgb, var(--color-left) 18%, transparent);
   --color-hover-text: var(--color-text);
 }
 
 /* Y2K: midnight, cyan and bubblegum pink, a chrome title. */
 body[data-theme="y2k"] {
+  --tight: 0em;
   --font-main: 'Sora', system-ui, sans-serif;
   --font-display: 'Rajdhani', 'Sora', sans-serif;
   --color-title: #eaf6ff;
@@ -267,6 +270,7 @@ body[data-theme="bw"] {
 
 /* Retro CRT: green phosphor terminal with an amber second colour. */
 body[data-theme="retro"] {
+  --tight: 0em;
   --font-main: 'JetBrains Mono', ui-monospace, monospace;
   --font-display: 'JetBrains Mono', ui-monospace, monospace;
   --color-title: #5dff86;
@@ -365,6 +369,7 @@ body[data-theme="rouge"] {
 /* Retrosnap: 1970s instant photos. Drephie's palette (004777, A30000, FF7700,
    EFD28D, 00AFB5): a peach page, photo-paper panels, round 1970s-style titles. */
 body[data-theme="snap"] {
+  --nums: normal;
   --font-main: 'Asap', system-ui, sans-serif;
   --font-display: 'Red Hat Display', 'Asap', sans-serif;
   --color-title: #004777;

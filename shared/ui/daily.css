@@ -17,13 +17,13 @@ html { -webkit-text-size-adjust: 100%; }
 
 /* --- The day: #6, the date, the streak, past games --- */
 .day-line { display: flex; align-items: center; gap: 12px; }
-.day-num { font: var(--title-weight) 34px/1 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); font-variant-numeric: tabular-nums; }
+.day-num { font: var(--title-weight) 34px/1 var(--font-display); letter-spacing: calc(var(--title-spacing) - var(--tight)); color: var(--color-title); font-variant-numeric: var(--nums); }
 .day-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
 .day-date { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--color-text-inactive); }
 .day-date::first-letter { text-transform: uppercase; }
 .today-btn { padding: 2px 0; border: 0; background: none; font: 700 13px var(--font-main); color: var(--color-right); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .today-btn[hidden] { display: none; }
-.streak { display: inline-flex; align-items: center; gap: 3px; font: 700 20px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.streak { display: inline-flex; align-items: center; gap: 3px; font: 700 20px/1 var(--font-num); font-variant-numeric: var(--nums); }
 .streak .flame { width: 22px; height: 22px; }
 .past-btn svg, .share-btn svg { width: 20px; height: 20px; }
 .share-btn[hidden] { display: none; }
@@ -61,7 +61,7 @@ html { -webkit-text-size-adjust: 100%; }
 .feedback { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
 .feedback p { margin: 0; line-height: 1.25; }
 .tries { display: flex; gap: 5px; }
-.try { width: 18px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--color-right) 30%, transparent); }
+.try { width: 18px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--color-right) 30%, transparent); }
 .try.used { background: var(--color-bad); }
 .try.good { background: var(--color-good); }
 .fb-main:empty { display: none; }
@@ -85,7 +85,7 @@ html { -webkit-text-size-adjust: 100%; }
 .past-graph { flex: none; display: flex; flex-direction: column; gap: 8px; }
 .g-box { display: flex; gap: 8px; }
 .g-names, .g-counts { flex: none; display: grid; grid-auto-rows: 26px; align-items: center; align-content: start; padding-top: 4px; font-size: 12px; font-weight: 600; line-height: 1; }
-.g-counts { text-align: right; font: 700 15px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.g-counts { text-align: right; font: 700 15px/1 var(--font-num); font-variant-numeric: var(--nums); }
 .g-counts small { align-self: start; font: 600 11px/14px var(--font-main); color: var(--color-text-inactive); }
 .g-scroll { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; cursor: pointer; border-radius: 4px; }
 .g-scroll::-webkit-scrollbar { display: none; }
