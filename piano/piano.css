@@ -128,8 +128,8 @@ a.icon-btn { box-sizing: border-box; }
 }
 .kletter:empty { display: none; }
 .key.black .kletter { min-width: 20px; height: 20px; margin-bottom: 7px; font-size: 11px; }
-/* Tall windows on computers: taller keys. */
-@media (min-width: 1000px) and (hover: hover) and (pointer: fine) { .keys-wrap { max-height: clamp(380px, 54dvh, 560px); } }
+/* Computers: keys about as long for their width as on a real piano (Drephie, 2026-12-22: they were too tall). */
+@media (hover: hover) and (pointer: fine) { .keys-wrap { max-height: clamp(270px, 36dvh, 340px); } }
 .loading {
   position: absolute; top: 0; left: 0; right: 0; z-index: 4; margin: 0; padding: 8px 12px; text-align: center; pointer-events: none;
   font-size: 13px; font-weight: 700; background: var(--bg-overlay); color: var(--color-text);

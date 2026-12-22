@@ -42,7 +42,7 @@ MIDI keyboard input (Drephie, 2026-10-23: computer keys only; MIDI wouldn't work
 2. The keys, filling the rest.
 3. The scroll bar, with "Patreon" and "@drephie" small at its two ends *(Claude's pick)*.
 
-**Computer:** title, About and Settings at the top; the chord name bigger, with the same two rows of controls on the right; the keys as tall as fits (up to about 560 px on a tall window); scroll bar; footer.
+**Computer:** title, About and Settings at the top; the chord name bigger, with the same two rows of controls on the right; the keys about as long for their width as on a real piano (270 to 340 px; Drephie, 2026-12-22, every theme: up to 560 px was too tall); scroll bar; footer.
 
 **Settings (⚙):** one row each (two columns on a sideways phone, so it never scrolls): Theme, Language, Note names, Names on the keys, Keys on screen, Volume (0–100%, starts at 100%; *Claude's pick*), and Turn the piano around on an upright phone.
 **About (i):** short text as in the Metronome, the Salamander credit, the Patreon button, keyboard tips on computers only.

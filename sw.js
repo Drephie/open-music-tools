@@ -155,7 +155,7 @@ const APP_SHELL = {
   'metronome/card-liquid.webp': '27da45c008',
   'metronome/icon-liquid.webp': 'c3591f32bf',
   'piano/index.html': 'ba0dbd0069',
-  'piano/piano.css': '2befb790db',
+  'piano/piano.css': 'a4acb4db42',
   'piano/piano.js': 'c8ee141b7b',
   'piano/strings.js': 'ff5a6dded3',
   'piano/favicon.svg': '5f6665da10',
