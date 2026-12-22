@@ -42,11 +42,13 @@ const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': 'bdeaa2dabe',
-  'hub/hub.css': 'a5dc71c463',
+  'index.html': '3d5c23df3e',
+  'hub/hub.css': 'f9914a392f',
   'hub/hub.js': '7724016be6',
   'hub/strings.js': '8dc4f3323d',
   'hub/favicon.svg': '8d21447715',
+  'hub/favicon-liquid.png': '84a5b075e5',
+  'hub/logo-liquid.webp': 'cdea66db27',
   'shared/theory.js': 'd936cdb735',
   'shared/sound.js': '02325545bc',
   'shared/transport.js': 'd4e8ce7473',
@@ -265,8 +267,8 @@ const APP_SHELL = {
   'music-theory/strings.js': 'b72ecc9e44',
   'music-theory/favicon.svg': '44d6e35169',
   'shared/ui/staff.js': '338acc0be3',
-  'privacy/index.html': '4ba86f5ad6',
-  'terms/index.html': '5f3b26af88',
+  'privacy/index.html': '16f8b0bd56',
+  'terms/index.html': 'ceb92ba8ac',
   'legal/legal.css': '7fa1483ed5',
   'legal/legal.js': '57ef2c7e3f',
   'legal/details.js': 'c1ca3ae4e3',
