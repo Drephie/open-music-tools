@@ -82,7 +82,7 @@ Accounts, sign-in, payments, a shop, forms, newsletters, comments, reviews, ads,
 
 | Asset | Licence | Credited? |
 |---|---|---|
-| Logos, favicons and card artwork (SVG drawn in the repo; the Liquid Glass pictures of the site's logo and Choordination are PNG and WebP, rendered with our own code) | Drephie's own work. The `LICENSE` AGPL covers the code; the Terms say the name and logo artwork belong to Drephie | n/a |
+| Logos, favicons and card artwork (SVG drawn in the repo; the Liquid Glass pictures of the site's logo and the tools are PNG and WebP, rendered with our own code from our own shapes; the letters on them are Familjen Grotesk, already credited) | Drephie's own work. The `LICENSE` AGPL covers the code; the Terms say the name and logo artwork belong to Drephie | n/a |
 | No photographs, no icon fonts | n/a | n/a |
 | Salamander Grand Piano (samples, our own copy in `shared/vendor/salamander/`) | CC BY 3.0, Alexander Holm | Yes: in every tool that plays it (About window), in the README and the Terms |
 | Tone.js 14.8.49 (cdnjs) | MIT | README and Terms |

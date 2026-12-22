@@ -120,12 +120,31 @@ body[data-theme="liquid"] .hub-logo { display: none; }
 /* Chordigits: the left hand (changes the chord) and the right hand (picks it), over a sound picture. */
 .hands .left { fill: var(--color-left); }
 .hands .right, .hands .wave { fill: var(--color-right); }
-/* Liquid Glass: a picture in real glass (.card-glass) takes the
-   place of the drawing after it. A background, so the other themes never load it. */
-.card-art.card-glass { display: none; }
-body[data-theme="liquid"] .card-glass { display: block; aspect-ratio: 2; background: center / contain no-repeat; }
-body[data-theme="liquid"] .glass-choordination { background-image: url(../choordination/card-liquid.webp); }
+/* Liquid Glass: pictures in real glass take the place of the drawings after them
+   (.card-glass on the cards, .icon-glass in the phone's lists). Backgrounds, so the
+   other themes never load them. Each tool's two files are named here. */
+.card-art.card-glass, .icon-glass { display: none; }
+body[data-theme="liquid"] .card-glass { display: block; aspect-ratio: 2; background: var(--card) center / contain no-repeat; }
 body[data-theme="liquid"] .card-glass + .card-art { display: none; }
+[href="choordination/"] { --card: url(../choordination/card-liquid.webp); }
+[href="intervle/"] { --card: url(../intervle/card-liquid.webp); }
+[href="falls-flat/"] { --card: url(../falls-flat/card-liquid.webp); }
+[href="chordigits/"] { --card: url(../chordigits/card-liquid.webp); }
+[href="piano/"] { --card: url(../piano/card-liquid.webp); }
+[href="jam-machine/"] { --card: url(../jam-machine/card-liquid.webp); }
+[href="music-theory/"] { --card: url(../music-theory/card-liquid.webp); --icon: url(../music-theory/icon-liquid.webp); }
+[href="ear-trainer/"] { --card: url(../ear-trainer/card-liquid.webp); --icon: url(../ear-trainer/icon-liquid.webp); }
+[href="harmony-trainer/"] { --card: url(../harmony-trainer/card-liquid.webp); --icon: url(../harmony-trainer/icon-liquid.webp); }
+[href="pitch-training/"] { --card: url(../pitch-training/card-liquid.webp); --icon: url(../pitch-training/icon-liquid.webp); }
+[href="bpm-key-finder/"] { --card: url(../bpm-key-finder/card-liquid.webp); --icon: url(../bpm-key-finder/icon-liquid.webp); }
+[href="key-speed-changer/"] { --card: url(../key-speed-changer/card-liquid.webp); --icon: url(../key-speed-changer/icon-liquid.webp); }
+[href="chord-finder/"] { --card: url(../chord-finder/card-liquid.webp); --icon: url(../chord-finder/icon-liquid.webp); }
+[href="vocal-splitter/"] { --card: url(../vocal-splitter/card-liquid.webp); --icon: url(../vocal-splitter/icon-liquid.webp); }
+[href="learn-a-song/"] { --card: url(../learn-a-song/card-liquid.webp); --icon: url(../learn-a-song/icon-liquid.webp); }
+[href="metronome/"] { --card: url(../metronome/card-liquid.webp); --icon: url(../metronome/icon-liquid.webp); }
+[href="vocal-tuner/"] { --card: url(../vocal-tuner/card-liquid.webp); --icon: url(../vocal-tuner/icon-liquid.webp); }
+[href="instrument-tuner/"] { --card: url(../instrument-tuner/card-liquid.webp); --icon: url(../instrument-tuner/icon-liquid.webp); }
+/* (glass files) */
 /* Lit piano keys beside white ones: an accent that is nearly white doesn't show. */
 body[data-theme="bw"] .card-art .ivory { fill: #8a8a8a; }
 body[data-theme="bw"] .card-art .l { fill: var(--color-left); }
@@ -144,6 +163,8 @@ a.tool-card:focus-visible { outline: 3px solid var(--color-right); outline-offse
 .soon-list > li { flex: 0 1 420px; }
 .tool-card.soon { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px var(--space-3); align-items: center; padding: 14px 18px; text-align: left; background: transparent; border-style: dashed; box-shadow: none; color: var(--color-text-inactive); }
 .tool-card.soon .tool-icon { grid-row: span 2; width: 26px; height: 26px; stroke: var(--color-text-inactive); }
+body[data-theme="liquid"] .soon .icon-glass { display: block; grid-row: span 2; width: 32px; height: 32px; margin: 0 -2px; background: url(player-liquid.webp) center / contain no-repeat; }
+body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 .tool-card.soon :is(.tool-name, .tool-desc) { color: var(--color-text-inactive); text-wrap: pretty; }
 .tool-card.soon .tool-name { font-size: var(--text-md); }
 
@@ -220,12 +241,14 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
 
   /* Courses and Tools: one list, rows split by a thin line. */
   .tool-list { display: flex; flex-direction: column; gap: 0; }
-  .tool-list .card-art { display: none; }
+  .tool-list .card-art, body[data-theme="liquid"] .tool-list .card-glass { display: none; }
   .tool-list .tool-card {
     display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 12px; gap: 2px var(--space-3); align-items: center;
     padding: 14px var(--space-4); text-align: left; border-radius: 0; border-top-width: 0; transform: none;
   }
   .tool-list .tool-icon { display: block; grid-column: 1; grid-row: 1 / span 2; }
+  body[data-theme="liquid"] .tool-list .icon-glass { display: block; grid-column: 1; grid-row: 1 / span 2; width: 38px; height: 38px; margin: 0 -3px; background: var(--icon) center / contain no-repeat; }
+  body[data-theme="liquid"] .tool-list .icon-glass + .tool-icon { display: none; }
   .tool-list .tool-name { grid-column: 2; grid-row: 1; }
   .tool-list .tool-desc { grid-column: 2 / span 2; grid-row: 2; line-height: 1.35; text-wrap: pretty; }
   .tool-list .beta-badge { position: static; grid-column: 3; grid-row: 1; align-self: start; padding-top: 3px; }
