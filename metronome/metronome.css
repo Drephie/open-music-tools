@@ -105,6 +105,7 @@
   .volume-track { padding-bottom: 21px; }
   .volume-mark-label { top: 19px; font-size: 12px; line-height: 1; }
 }
+@media (max-width: 600px) and (max-height: 700px) { .volume-track { padding-bottom: 14px; } .volume-mark-label { top: 16px; } }   /* small phones: as little to scroll as before */
 
 /* Computers: two panels of the same height, with a bigger number, dots and buttons. */
 @media (min-width: 1000px) and (min-height: 640px) {
