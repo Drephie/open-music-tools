@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v154';
+const CACHE_NAME = 'open-music-tools-v155';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -56,9 +56,9 @@ const APP_SHELL = {
   'shared/sound.js': '02325545bc',
   'shared/transport.js': 'd4e8ce7473',
   'shared/daily.js': 'e479c9b169',
-  'shared/ui/glass.css': 'de4a2378ab',
+  'shared/ui/glass.css': '6810cfb7f3',
   'shared/ui/glass.js': '36e9047fbd',
-  'shared/ui/daily-glass.css': '37cd1b777f',
+  'shared/ui/daily-glass.css': 'b0b626d40e',
   'shared/ui/daily.js': 'c46c4d15f7',
   'shared/ui/daily.css': '67ddc6c72c',
   'shared/offline.js': '8837c1e965',
@@ -197,10 +197,10 @@ const APP_SHELL = {
   'bpm-key-finder/favicon-liquid.png': '06d5f7e12d',
   'bpm-key-finder/card-liquid.webp': '470e862f79',
   'bpm-key-finder/icon-liquid.webp': '18c1da676e',
-  'chord-finder/index.html': 'df69e0bc2f',
-  'chord-finder/chord-finder.css': '81a5d28028',
-  'chord-finder/chord-finder.js': '3b2e34af77',
-  'chord-finder/snake.js': '2d1ac3dd48',
+  'chord-finder/index.html': 'ead2266299',
+  'chord-finder/chord-finder.css': '21f58ff3ab',
+  'chord-finder/chord-finder.js': '3a9592df16',
+  'chord-finder/snake.js': 'f2d802991e',
   'chord-finder/player.js': 'ff46418803',
   'chord-finder/words.js': '0c8d881840',
   'chord-finder/syllables.js': 'd4f365fd7c',

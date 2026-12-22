@@ -104,6 +104,78 @@ body[data-theme="liquid"] .btn:active { transform: scale(0.95); transition-durat
 body[data-theme="liquid"] .icon-btn:active { transform: scale(0.92); transition-duration: 0.1s; }
 
 
+/* ---- Controls ----
+ * A switch of a few choices (.seg, .tabs, .lens for a radio group): a groove, and a lens of glass that slides
+ * to the choice. Its cells are all as wide as the widest, so CSS alone knows where the lens goes (--n, --at).
+ * div.seg: in the Chord Finder a chord on the chart is a button.seg. */
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens) {
+  --n: 2; --at: 0; position: relative; isolation: isolate; box-sizing: border-box; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border: 0; border-radius: 99px; overflow: visible;
+  background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens)[hidden] { display: none; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(3):last-child) { --n: 3; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(4):last-child) { --n: 4; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(5):last-child) { --n: 5; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(2):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"])) { --at: 1; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(3):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"])) { --at: 2; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(4):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"])) { --at: 3; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:nth-child(5):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"])) { --at: 4; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens)::after {
+  content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n)); border-radius: 99px; pointer-events: none;
+  background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(170deg, rgba(240, 248, 255, 0.42), rgba(206, 226, 244, 0.22) 55%, rgba(200, 230, 252, 0.34));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -8px 12px -9px rgba(190, 232, 255, 0.8), 0 8px 18px -8px rgba(0, 0, 0, 0.8);
+  transform: translateX(calc(var(--at) * (100% + 4px))); transition: transform 0.42s var(--spring), scale 0.3s var(--spring), opacity 0.2s ease-out;
+}
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):not(:has(> :is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"])))::after { opacity: 0; }
+/* Under the finger the lens swells a little, as if pressed. */
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:active)::after { scale: 1.03 1.1; }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens) > button { min-width: 0; border: 0; border-radius: 99px; background: transparent; box-shadow: none; color: var(--color-text-inactive); }
+body[data-theme="liquid"] :is(.tabs, div.seg, .lens) > button:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"]) { color: #fff; }
+
+/* A slider: light runs along a groove up to a bead of glass. */
+body[data-theme="liquid"] .range {
+  background: var(--range-bg, linear-gradient(90deg, #7fcdf9, #d6f1ff var(--fill, 0%), rgba(0, 0, 0, 0) var(--fill, 0%)), rgba(5, 14, 24, 0.5));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.13);
+}
+body[data-theme="liquid"] .range::-webkit-slider-thumb { background: radial-gradient(90% 80% at 32% 14%, #fff, rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #e9f6ff, #a9d8f5); border: 0; box-shadow: inset 0 1px 1px #fff, inset 0 -4px 6px -3px rgba(80, 160, 215, 0.75), 0 0 0 1px rgba(12, 30, 46, 0.35), 0 4px 10px rgba(0, 0, 0, 0.55), 0 0 16px -2px rgba(154, 219, 255, 0.55); }
+body[data-theme="liquid"] .range::-moz-range-thumb { width: 26px; height: 26px; background: linear-gradient(180deg, #fff, #a9d8f5); border: 0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), 0 0 16px -2px rgba(154, 219, 255, 0.55); }
+
+/* On and off: the groove fills with light. */
+body[data-theme="liquid"] .switch { background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.2); transition: background-color 0.25s ease-out, box-shadow 0.25s ease-out; }
+body[data-theme="liquid"] .switch::after { background: linear-gradient(180deg, #ffffff, #bcd6e8); box-shadow: inset 0 1px 1px #fff, 0 2px 6px rgba(0, 0, 0, 0.5); transition: transform 0.4s var(--spring); }
+body[data-theme="liquid"] .switch[aria-checked="true"] { background: #6fc4f7; box-shadow: inset 0 1px 2px rgba(10, 60, 100, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 18px -3px rgba(120, 204, 255, 0.75); }
+
+/* A tile to choose; the chosen one is lit white. */
+body[data-theme="liquid"] :not(.lens) > .choice {
+  border-color: transparent; border-radius: 14px; color: var(--color-text); background: linear-gradient(165deg, rgba(226, 240, 252, 0.17), rgba(200, 220, 240, 0.08)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(214, 234, 252, 0.13), inset 0 -8px 12px -10px rgba(180, 222, 252, 0.5);
+  transition: transform 0.4s var(--spring);
+}
+body[data-theme="liquid"] :not(.lens) > .choice:is([aria-checked="true"], [aria-pressed="true"]) { color: #0b1a26; background: linear-gradient(170deg, #ffffff, #d3e8f8); box-shadow: inset 0 1px 1px #fff, inset 0 -8px 12px -8px rgba(120, 190, 235, 0.6), 0 0 24px -6px rgba(200, 232, 255, 0.6); }
+body[data-theme="liquid"] .choice:active { transform: scale(0.95); transition-duration: 0.1s; }
+
+/* How far along: light filling a groove. */
+body[data-theme="liquid"] :is(.progress:has(> .progress-bar), .level) { background: rgba(5, 14, 24, 0.5); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body[data-theme="liquid"] .progress-bar { background: linear-gradient(90deg, #6fc4f7, #d9f2ff); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8); }
+
+body[data-theme="liquid"] .round-btn { border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.12); transition: transform 0.45s var(--spring); }
+body[data-theme="liquid"] .round-btn:active { transform: scale(0.92); transition-duration: 0.1s; }
+body[data-theme="liquid"] .notice { border-radius: 18px; border-color: transparent; background: linear-gradient(165deg, rgba(255, 224, 120, 0.2), rgba(255, 200, 60, 0.1)), rgba(30, 28, 20, 0.6); box-shadow: inset 0 1px 1px rgba(255, 240, 190, 0.35), inset 0 0 0 1px rgba(255, 220, 110, 0.28); }
+/* Where to type. */
+body[data-theme="liquid"] :is(.yt-input, .words-input) { background: var(--groove); border-color: rgba(255, 255, 255, 0.2); box-shadow: var(--groove-depth); }
+@media (hover: hover) and (pointer: fine) {
+  body[data-theme="liquid"] :is(.tabs, div.seg, .lens) > button:not([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], :disabled):hover { background: rgba(214, 234, 252, 0.1); color: #fff; }
+  body[data-theme="liquid"] :not(.lens) > .choice:not([aria-checked="true"], [aria-pressed="true"], :disabled):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.3), rgba(200, 220, 240, 0.17)); color: #fff; }
+  body[data-theme="liquid"] .round-btn:hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
+}
+
+/* ---- The song tools' first screen: the place to drop a file is a hollow in the glass */
+@media (min-width: 1000px) {
+  body[data-theme="liquid"] main > .pick:has(.pick-do) { border-color: transparent; }
+  body[data-theme="liquid"] .pick-do { border: 1.5px dashed rgba(214, 234, 252, 0.3); background: var(--groove); box-shadow: var(--groove-depth); }
+  body[data-theme="liquid"] .pick.dropping .pick-do { border-color: var(--color-right); background: rgba(154, 219, 255, 0.16); box-shadow: inset 0 0 50px -10px rgba(154, 219, 255, 0.7); }
+}
+body[data-theme="liquid"] .pick-note { filter: drop-shadow(0 0 14px rgba(120, 204, 255, 0.45)); }
+
 /* ---- What floats over the page: blurred for real */
 body[data-theme="liquid"] :is(.centered-modal, .lang-menu) {
   background: var(--milk), rgba(20, 30, 42, 0.93);
@@ -144,7 +216,10 @@ body[data-theme="liquid"] .btn.patreon-btn { border-color: transparent; box-shad
 @media (prefers-reduced-motion: reduce) {
   .glass-sky canvas { animation: none; }
   body[data-theme="liquid"] :is(.icon-btn, .centered-modal, .close-btn, .btn) { transition: background-color 0.2s ease-out; }
-  body[data-theme="liquid"] :is(.icon-btn, .close-btn, .btn):is(:hover, :active) { transform: none; }
+  body[data-theme="liquid"] :is(.icon-btn, .close-btn, .btn, .round-btn, .choice):is(:hover, :active) { transform: none; }
+  body[data-theme="liquid"] :is(.tabs, div.seg, .lens)::after, body[data-theme="liquid"] :is(.switch, .choice, .round-btn) { transition: none; }
+  body[data-theme="liquid"] .switch::after { transition: none; }
+  body[data-theme="liquid"] :is(.tabs, div.seg, .lens):has(> button:active)::after { scale: none; }
   @starting-style {
     body[data-theme="liquid"] .centered-modal { transform: translate(-50%, -50%); }
     body[data-theme="liquid"] .modal-overlay > .centered-modal { transform: none; }
@@ -153,6 +228,7 @@ body[data-theme="liquid"] .btn.patreon-btn { border-color: transparent; box-shad
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body[data-theme="liquid"] { --milk: linear-gradient(#1e2a37, #1e2a37); --frost: #1e2a37; --frost-lit: #2b3b4c; --clear: linear-gradient(#263545, #263545); --groove: #0b141e; --color-text-inactive: #dbe7f1; }
   body[data-theme="liquid"] :is(.centered-modal, .lang-menu) { background: #1e2a37; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body[data-theme="liquid"] :is(.tabs, div.seg, .lens)::after { background: #4a6076; }
   .glass-sky canvas { display: none; }
 }
 @media (prefers-contrast: more) {

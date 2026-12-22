@@ -389,3 +389,50 @@ body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:no
   .progress.waiting .progress-bar { animation: none; width: 100%; opacity: 0.4; }
   .game-card { animation: none; }
 }
+
+/* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change).
+ * The chart is one long sheet of frosted glass, its lines cut into it; the chord playing is a lit pane and the
+ * beat a line of light. The player floats over the sheet. A long song's sheet is thousands of pixels tall, so
+ * it has a plain edge and no big inner shadows: those would be slow on phones. */
+body[data-theme="liquid"] .chart-panel {
+  border-color: rgba(255, 255, 255, 0.24) rgba(255, 255, 255, 0.13) rgba(190, 230, 255, 0.26) rgba(255, 255, 255, 0.17);
+  background: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(900px 420px at 18% -60px, rgba(226, 240, 252, 0.15), transparent) no-repeat, rgba(33, 45, 59, 0.74); box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.9);
+}
+body[data-theme="liquid"] .chart-panel::before { display: none; }
+body[data-theme="liquid"] .sheet { --line: rgba(226, 240, 252, 0.62); --string: rgba(214, 234, 252, 0.24); }
+body[data-theme="liquid"] .seg.now { border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, rgba(200, 234, 255, 0.36), rgba(154, 219, 255, 0.13)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(200, 234, 255, 0.24), 0 0 26px -8px rgba(154, 219, 255, 0.8); }
+body[data-theme="liquid"] .beat.on { background: #dff4ff; border-radius: 3px; box-shadow: 0 0 12px 1px rgba(154, 219, 255, 0.95); }
+@media (hover: hover) { body[data-theme="liquid"] .seg:not(.now):hover { border-radius: 10px 10px 4px 4px; background: rgba(214, 234, 252, 0.1); } }
+body[data-theme="liquid"] .w-line { border-radius: 14px; }
+body[data-theme="liquid"] .w-line.now { background: linear-gradient(170deg, rgba(226, 242, 255, 0.17), rgba(200, 226, 248, 0.09)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.11); }
+body[data-theme="liquid"] .w-text.on { border-radius: 6px; background: linear-gradient(170deg, #ffffff, #cfe8f9); box-shadow: 0 0 0 2px #e6f4fe, 0 0 18px 1px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] .chording .w-text.on { background: none; box-shadow: none; }
+body[data-theme="liquid"] .chording .w-chord.lifted { border-radius: 7px; background: linear-gradient(170deg, #ffffff, #cfe8f9); box-shadow: 0 0 0 4px #e6f4fe, 0 0 26px 4px rgba(154, 219, 255, 0.7), 0 14px 22px -4px rgba(0, 0, 0, 0.7); }
+body[data-theme="liquid"] .hint-row.editing { border-radius: 0 0 20px 20px; background: linear-gradient(rgba(214, 234, 252, 0.1), rgba(214, 234, 252, 0.05)), #1d2936; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 14px 24px -14px rgba(0, 0, 0, 0.9); }
+body[data-theme="liquid"] :is(#options-btn, #save-btn, .mix-btn)[aria-expanded="true"] { background: var(--clear), rgba(84, 126, 160, 0.62); box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85); }
+/* The player: floats, so it is blurred for real, and nearly solid. */
+body[data-theme="liquid"] :is(.player-bar, .copy-msg) {
+  border-color: rgba(255, 255, 255, 0.42) rgba(255, 255, 255, 0.17) rgba(190, 230, 255, 0.32) rgba(255, 255, 255, 0.25); background: var(--milk), rgba(20, 30, 42, 0.92);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 18px 40px -10px rgba(0, 0, 0, 0.8);
+}
+body[data-theme="liquid"] .copy-msg { border-radius: 20px; }
+body[data-theme="liquid"] #play-btn.playing { color: #fff; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85), 0 0 30px -8px rgba(154, 219, 255, 0.55); }
+/* Fixing a chord: the one heard is lit. */
+body[data-theme="liquid"] .compare-part { border-color: transparent; border-radius: 18px; background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body[data-theme="liquid"] .compare-part.on { background: linear-gradient(170deg, #ffffff, #d3e8f8); box-shadow: inset 0 1px 1px #fff, 0 0 26px -4px rgba(200, 232, 255, 0.7); }
+body[data-theme="liquid"] .word-field { background: #22303f; }
+/* Chord Snake: its board is a hollow in the glass (the snake and its notes: snake.js). */
+body[data-theme="liquid"] .game-box { border-color: transparent; border-radius: 20px; background: rgba(5, 14, 24, 0.5); box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+body[data-theme="liquid"] .game-card { border-radius: 22px; background: linear-gradient(165deg, rgba(212, 230, 246, 0.16), rgba(200, 220, 240, 0.07)), rgba(26, 37, 50, 0.96); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 16px 34px -12px rgba(0, 0, 0, 0.85); }
+body[data-theme="liquid"] .goal-note { border: 0; background: rgba(5, 14, 24, 0.42); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+body[data-theme="liquid"] .goal-note.got { color: #0b1a26; background: linear-gradient(180deg, #e6f6ff, #8fd3fa); box-shadow: inset 0 1px 1px #fff, 0 0 16px -2px rgba(154, 219, 255, 0.8); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { body[data-theme="liquid"] :is(.player-bar, .copy-msg, .chart-panel) { background: #1e2a37; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* This font is a little wider, and its lined-up numbers have a crossed-out zero. */
+body[data-theme="liquid"] :is(.times, .row-time, .busy-title, .game-score, .move-now strong, .stem output) { font-variant-numeric: normal; }
+body[data-theme="liquid"] .times { min-width: 76px; text-align: right; }
+body[data-theme="liquid"] .song-words { letter-spacing: -0.022em; }
+@media (max-width: 600px) {
+  body[data-theme="liquid"] :is(.actions, .edit-actions) .btn { letter-spacing: -0.025em; }
+  body[data-theme="liquid"] .mix .split-btn { padding-inline: 8px; letter-spacing: -0.03em; }
+}
+@media (min-width: 820px) { body[data-theme="liquid"] .view-row { justify-self: start; align-self: flex-start; width: 280px; } }

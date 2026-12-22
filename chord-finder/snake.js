@@ -163,7 +163,7 @@ export function createSnake(canvas, { best = 0, area = canvas, chordAt = (k) => 
   function redraw() { look = null; if (game) { changed(); draw(performance.now()); } }
   function readLook() {
     const css = getComputedStyle(canvas), v = (name) => css.getPropertyValue(name).trim();
-    look = { snake: v('--color-left'), note: v('--color-right'), text: v('--color-text'), font: css.fontFamily, weight: css.fontWeight };
+    look = { snake: v('--color-left'), note: v('--color-right'), text: v('--color-text'), font: css.fontFamily, weight: css.fontWeight, glass: document.body.dataset.theme === 'liquid' };
     look.onSnake = inkOn(ctx, look.snake); look.onNote = inkOn(ctx, look.note);
   }
   function write(text, x, y, size, width) {
@@ -172,6 +172,12 @@ export function createSnake(canvas, { best = 0, area = canvas, chordAt = (k) => 
     if (wide > width) ctx.font = `${look.weight} ${size * width / wide}px ${look.font}`;
     const m = ctx.measureText(text);
     ctx.fillText(text, x, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+  }
+  // Liquid Glass: the light on a glass bead.
+  function shine(x, y, r) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = r * 0.1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(x, y, r * 0.86, Math.PI * 1.08, Math.PI * 1.72); ctx.stroke();
+    ctx.strokeStyle = 'rgba(20,90,140,0.35)'; ctx.beginPath(); ctx.arc(x, y, r * 0.9, Math.PI * 0.12, Math.PI * 0.85); ctx.stroke();
   }
   function draw(now) {
     const w = canvas.clientWidth, scale = window.devicePixelRatio || 1;
@@ -206,6 +212,7 @@ export function createSnake(canvas, { best = 0, area = canvas, chordAt = (k) => 
       if (r <= 0) continue;
       ctx.globalAlpha = 0.22; ctx.fillStyle = look.note; ctx.beginPath(); ctx.arc(x, y, r * 1.3, 0, 7); ctx.fill();
       ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      if (look.glass) shine(x, y, r);
       if (grown > 0.6) { ctx.fillStyle = look.onNote; write(names[f.note], x, y, cell * 0.62, r * 1.62); }
     }
     // Between two squares: the head leaves the last one, the tail follows.
@@ -222,11 +229,16 @@ export function createSnake(canvas, { best = 0, area = canvas, chordAt = (k) => 
     const thick = (i) => cell * (0.74 - 0.34 * (i / body.length) ** 1.4 + Math.max(0, ...eaten.map((v) => 0.24 * Math.max(0, 1 - Math.abs(v - i) / 1.4))));
     ctx.strokeStyle = ctx.fillStyle = look.snake; ctx.lineCap = ctx.lineJoin = 'round';
     ctx.globalAlpha = game.over && crashed ? 0.45 : 1;
-    ctx.beginPath();
-    for (let i = body.length - 1; i > 0; i--) {
-      for (let k = 8; k >= 0; k--) for (const [x, y] of places(part(body[i - 1], body[i], k / 8))) { const r = thick(i - 1 + k / 8) / 2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 2 * Math.PI); }
-    }
-    ctx.fill();
+    const tube = (share, up) => {
+      ctx.beginPath();
+      for (let i = body.length - 1; i > 0; i--) {
+        for (let k = 8; k >= 0; k--) for (const [x, y] of places(part(body[i - 1], body[i], k / 8))) { const r = thick(i - 1 + k / 8) / 2 * share; ctx.moveTo(x + r, y - up); ctx.arc(x, y - up, r, 0, 2 * Math.PI); }
+      }
+      ctx.fill();
+    };
+    if (look.glass) ctx.fillStyle = '#a3c6e0';   // Liquid Glass: a tube with the light on top
+    tube(1, 0);
+    if (look.glass) { ctx.fillStyle = look.snake; tube(0.72, cell * 0.07); }
     // The head opens its mouth for a note, and looks at the nearest one.
     const [dx, dy] = STEP[game.dir], r = cell * 0.47;
     const target = game.foods.reduce((b, f) => { const x = way(f.x - head[0], game.cols), y = way(f.y - head[1], game.rows), d = Math.hypot(x, y); return !b || d < b.d ? { d, x, y } : b; }, null);

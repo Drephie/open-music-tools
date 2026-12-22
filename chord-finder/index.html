@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
+  <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="chord-finder.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="chord-finder.js">
@@ -69,6 +70,7 @@
   <link rel="modulepreload" href="../shared/ui/modal.js">
   <link rel="modulepreload" href="../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
+  <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="strings.js">
   <link rel="modulepreload" href="../bpm-key-finder/strings.js">
@@ -77,6 +79,7 @@
 <body data-theme="liquid">
 <script src="../shared/ui/look-early.js"></script>
 <script src="../shared/ui/bug-report.js"></script>
+  <div class="glass-sky" aria-hidden="true"></div>
   <div id="theme-frame" aria-hidden="true"></div>
   <div class="page">
     <header class="tool-header">
@@ -209,7 +212,7 @@
           <div id="bar-options">
             <div class="setting-row">
               <span id="per-label" class="setting-label" data-i18n="beatsInBar">Beats in a bar</span>
-              <div class="pick-row" role="radiogroup" aria-labelledby="per-label">
+              <div class="pick-row lens" role="radiogroup" aria-labelledby="per-label">
                 <button type="button" class="choice" role="radio" data-per="3">3</button>
                 <button type="button" class="choice" role="radio" data-per="4">4</button>
               </div>
@@ -237,7 +240,7 @@
         <p id="result-notice" class="notice" hidden></p>
         <p id="simple-note" class="notice" data-i18n="simpleReading" hidden></p>
         <div id="sheet-panel" class="sheet-panel">
-          <div class="view-row" role="radiogroup" data-i18n-aria="viewLabel" aria-label="Show">
+          <div class="view-row lens" role="radiogroup" data-i18n-aria="viewLabel" aria-label="Show">
             <button type="button" class="choice" role="radio" data-view="bars" data-i18n="viewBars">Bars</button>
             <button type="button" class="choice" role="radio" data-view="words" data-i18n="viewWords">Words</button>
           </div>

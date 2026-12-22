@@ -40,6 +40,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound, keepContext } from '../shared/audio-session.js';
 import { CHORD_STRINGS } from './strings.js';
@@ -2030,5 +2031,6 @@ try {
   if (localStorage.getItem(WORDS_MARK)) { settings.autoWords = false; save(); markWords(false); $('start-error').textContent = t('wordsCrashed'); $('start-error').hidden = false; }
 } catch { /* private window */ }
 applyLanguage();
+startGlass();
 show('start');
 registerHubWorker('../');

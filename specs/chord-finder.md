@@ -85,3 +85,7 @@ Saving a song's chords on the site (our rule). Microphone and other-tab listenin
 | Beats | ½, as found, ×2 | as found |
 | Note names | C D E / Do Re Mi | by language |
 | Theme, language | the hub's | the hub's |
+
+## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
+
+Only in the Liquid Glass theme; the layout, the words and the other themes stay as they were. The chart is one sheet of frosted glass with its lines cut into it; the chord playing is a lit pane and the beat a line of light. In Words, the line being sung is a faint pane and the word is lit. The player floats over the sheet. Chord Snake is a glass tube that eats glass beads. A long song's sheet is thousands of pixels tall, so it has a plain edge and no large inner shadows. The controls (switches, sliders, on/off, tiles, progress) are shared by every tool: `shared/ui/glass.css`; the chart's own part is at the end of `chord-finder/chord-finder.css`.
