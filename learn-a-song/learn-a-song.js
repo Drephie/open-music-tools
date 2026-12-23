@@ -28,6 +28,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -84,11 +85,10 @@ function startError(key) {
   $('start-error').hidden = false;
   show('start');
 }
-function setBusy(key, tip = '') {
-  $('busy-title').textContent = t(key);
-  $('busy-tip').textContent = tip;
+const wait = createSongWait($('busy-wait'));
+function setBusy(key, p = null) {
+  wait.sound(null); wait.say(() => t(key)); wait.progress(p);
 }
-const bar = (p) => { $('busy-bar').style.width = `${Math.round(p * 100)}%`; };
 
 async function openFile(file) {
   if (!file) return;
@@ -97,7 +97,7 @@ async function openFile(file) {
   busy = true;
   $('start-error').hidden = true;
   show('busy');
-  setBusy('reading'); bar(0);
+  setBusy('reading');
   let buffer = null, fields = null;
   try {
     if (/\.omt$/i.test(file.name) || isProject(new Uint8Array(await file.slice(0, 12).arrayBuffer()))) {
@@ -115,13 +115,11 @@ async function openFile(file) {
       try { buffer = await decodeFile(file); } catch { if (my === job) startError('badFile'); return; }
       if (my !== job) return;
       if (buffer.duration > LONGEST) { startError('badFile'); return; }
-      setBusy('loadingEngine');
+      setBusy('loadingEngine', 0);
       const mine = (f) => (...args) => { if (my === job) f(...args); };
       stopReading = new AbortController();
-      fields = await readSongSound(buffer, {
-        signal: stopReading.signal, onProgress: mine(bar),
-        onStage: mine((stage) => setBusy(stage === 'download' ? 'downloadFirst' : 'listening', stage === 'download' ? t('loadingWhy') : '')),
-      });
+      const reading = wait.reading(buffer, { download: () => t('downloadFirst'), why: () => t('loadingWhy'), listening: () => t('listening'), then: () => t('thenLearn') });
+      fields = await readSongSound(buffer, { signal: stopReading.signal, onStage: mine(reading.onStage), onProgress: mine(reading.onProgress) });
       if (my !== job || !fields) return;
       if (fields.reason === 'short') { startError('tooShort'); return; }
       fields = { ...fields, title: file.name.replace(/\.[a-z0-9]{2,4}$/i, ''), shift: 0, per: null, speed: 1, anchors: [] };
@@ -750,11 +748,11 @@ $('volume-slider').addEventListener('input', () => { settings.volume = Number($(
 
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
-themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); save(); saveLook({ theme: settings.theme }); });
+themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); wait.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
 namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); showAbout(); if (song) { saying = ''; render(); armEar(); } });
 watchLook((look) => {
-  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); setupCustomSelects(); }
+  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); wait.redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 wide.addEventListener('change', () => { if (song) render(); });
@@ -762,7 +760,7 @@ wide.addEventListener('change', () => { if (song) render(); });
 const showAbout = () => { $('about-body').innerHTML = i18n.interp(tf('aboutBody', { middle: middleName() })); };
 function applyLanguage() {
   i18n.apply();
-  showAbout(); showOptions(); showPlaying();
+  wait.redraw(); showAbout(); showOptions(); showPlaying();
   listenUi(!!ear);
   shapeDrawn = ''; saying = '';
   if (song) render();

@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/keyboard.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
+  <link rel="stylesheet" href="../shared/ui/song-wait.css">
   <link rel="stylesheet" href="learn-a-song.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="learn-a-song.js">
@@ -67,6 +68,7 @@
   <link rel="modulepreload" href="../shared/ui/modal.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/offline.js">
+  <link rel="modulepreload" href="../shared/ui/song-wait.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="strings.js">
@@ -118,13 +120,9 @@
     </main>
 
     <!-- 2. Finding the chords -->
-    <main id="busy-view" class="las narrow" hidden>
-      <section class="panel busy" aria-live="polite">
-        <p id="busy-title" class="busy-title"></p>
-        <div class="progress" aria-hidden="true"><div id="busy-bar" class="progress-bar"></div></div>
-        <p id="busy-tip" class="pick-tip"></p>
-        <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
-      </section>
+    <main id="busy-view" class="las reading wait-page" hidden>
+      <div id="busy-wait" class="big"></div>
+      <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
     </main>
 
     <!-- 3. The lesson -->
