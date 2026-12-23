@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jam Machine: layout ideas (mock-up, no sound)</title>
+<!-- Mock-up for Drephie (2026-12-23): three computer layouts for the Jam Machine, on the real themes. No sound. -->
+<link rel="stylesheet" href="../../shared/fonts/fonts.css">
+<link rel="stylesheet" href="../../shared/ui/themes.css">
+<link rel="stylesheet" href="../../shared/ui/page.css">
+<link rel="stylesheet" href="../../shared/ui/glass.css">
+<link rel="stylesheet" href="../../jam-machine/jam-machine.css">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { overflow: hidden; }
+  [hidden] { display: none !important; }
+  .mock { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .mockbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #000; color: #ddd; font: 600 13px/1.3 system-ui, sans-serif; position: relative; z-index: 80; }
+  .mockbar button { min-height: 32px; padding: 0 12px; border: 1px solid #555; border-radius: 8px; background: #161616; color: #ddd; font: inherit; cursor: pointer; white-space: nowrap; }
+  .mockbar button[aria-pressed="true"] { background: #ffd84d; border-color: #ffd84d; color: #111; }
+  .mockbar button:focus-visible { outline: 2px solid #ffd84d; outline-offset: 2px; }
+  .mockbar p { margin: 0 auto 0 8px; font-weight: 500; color: #aaa; }
+  .mockbar select { min-height: 32px; border-radius: 8px; background: #161616; color: #ddd; border: 1px solid #555; font: inherit; }
+  iframe { width: 100%; height: 100%; border: 0; }
+
+  .app { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 100%; max-width: 1360px; margin: 0 auto; padding: 16px 32px 20px; box-sizing: border-box; gap: 20px; color: var(--color-text); font-family: var(--font-main); }
+  /* One line at the top: where am I, what song is it. */
+  .top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .top h1 { margin: 0 auto 0 0; font: var(--title-weight) 20px/1 var(--font-display); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); white-space: nowrap; }
+  .top svg, .dock svg { width: 20px; height: 20px; }
+  .facts { display: flex; align-items: center; gap: 8px; }
+  .fact { display: flex; align-items: center; gap: 2px; height: 44px; border-radius: var(--radius-control); }
+  .fact + .fact { margin-left: 12px; }
+  .pick, .mini { border: 0; background: none; color: var(--color-text); font: 700 16px/1 var(--font-main); cursor: pointer; min-height: 44px; padding: 0 10px; border-radius: var(--radius-control); white-space: nowrap; }
+  .pick::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 9px; border: solid var(--color-right); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .mini { width: 36px; padding: 0; font-size: 20px; font-weight: 500; color: var(--color-text-inactive); }
+  .fact b { font: 700 16px/1 var(--font-main); min-width: 4.6em; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (hover: hover) { :is(.pick, .mini, .rowtool):hover { background: var(--color-hover); color: var(--color-hover-text); } }
+  :is(.pick, .mini, .rowtool, .stylebtn):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+
+  /* The dock: always in the same place, whatever the length of the song. */
+  .dock { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px; }
+  .dock .btn { min-height: 60px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 17px; white-space: nowrap; }
+  .dock .play { min-width: 190px; font-size: 19px; }
+  .band { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; padding-left: 28px; }
+  .chan { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; }
+  .chan .who { font-size: 14px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; min-width: 0; }
+  .chan .who .pick { min-height: 30px; padding: 0 6px; font-size: 14px; font-weight: 500; color: var(--color-text-inactive); overflow: hidden; text-overflow: ellipsis; }
+  .chan .switch { transform: scale(0.8); transform-origin: right; }
+  .chan .range { grid-column: 1 / -1; width: 100%; }
+
+  /* Chord cards: jam-machine.css's, sized by each idea. */
+  .bar, .bars .bar { width: auto; min-width: 0; height: auto; }
+  .bar.sel { outline: 3px solid var(--color-right); outline-offset: 3px; }
+
+  /* 1. Song sheet */
+  .sheet { overflow: auto; margin: 0 -8px; padding: 4px 8px; display: flex; flex-direction: column; gap: 28px; }
+  .part { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .part h2 { margin: 0; font: var(--title-weight) 19px/1.15 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); }
+  .part .side { padding-top: 10px; display: grid; justify-items: start; gap: 6px; }
+  .rowtool { border: 0; background: none; color: var(--color-text-inactive); font: 600 13px/1 var(--font-main); cursor: pointer; min-height: 32px; padding: 0 8px; margin-left: -8px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
+  .rowtool svg { width: 15px; height: 15px; }
+  .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .sheet .bar { height: clamp(80px, 11.6dvh, 116px); }
+  .sheet .bar-name { font-size: 38px; }
+  .sheet .beats i { opacity: 0; } .sheet .bar.on .beats i { opacity: 0.2; } .sheet .bar.on .beats i.lit { opacity: 0.95; }
+  .addpart { display: flex; padding-left: 136px; } .addpart .rowtool { margin-left: 0; padding-left: 0; }
+
+  /* 2. Stage */
+  .stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 24px; }
+  .now { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: center; gap: 32px; min-height: 0; }
+  .now .big { text-align: center; }
+  .now .big .name { font: var(--title-weight) clamp(120px, 31dvh, 300px)/1 var(--font-display); letter-spacing: -0.02em; color: var(--color-title); white-space: nowrap; }
+  .now .name :is(.sfx) { letter-spacing: -0.01em; }
+  .bigbeats { display: flex; gap: 12px; max-width: 420px; margin: 20px auto 0; }
+  .bigbeats i { flex: 1; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-text) 18%, transparent); }
+  .bigbeats i.lit { background: var(--color-left); }
+  .next .cap { font-size: 15px; font-weight: 700; color: var(--color-text-inactive); }
+  .next .name { font: var(--title-weight) clamp(56px, 13dvh, 120px)/1.1 var(--font-display); letter-spacing: -0.035em; color: color-mix(in srgb, var(--color-text) 78%, transparent); white-space: nowrap; }
+  .strip { display: grid; gap: 14px; } .strip .sections, .mid .sections { order: 0; }
+  .strip .row { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .strip .bar { height: 76px; } .strip .bar-name { font-size: 27px; }
+  .strip :is(.bar-num, .bar-top, .beats) { display: none; }
+
+  /* 3. Studio */
+  .studio { display: grid; grid-template-columns: 216px minmax(0, 1fr) 272px; gap: 32px; }
+  .studio > * { min-height: 0; }
+  .studio h3 { margin: 0 0 12px; font: 700 15px/1.2 var(--font-main); color: var(--color-title); }
+  .styles { display: grid; gap: 2px; }
+  .stylebtn { min-height: 44px; border: 0; background: none; text-align: left; padding: 0 14px; border-radius: var(--radius-control); color: var(--color-text); font: 600 16px/1 var(--font-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .stylebtn small { font: 500 13px/1 var(--font-num); color: var(--color-text-inactive); }
+  .stylebtn[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); } .stylebtn[aria-pressed="true"] small { color: inherit; }
+  @media (hover: hover) { .stylebtn:hover:not([aria-pressed="true"]) { background: var(--color-hover); } }
+  .mid { display: flex; flex-direction: column; gap: 20px; }
+  .mid .row { grid-auto-rows: minmax(100px, 168px); flex: 0 1 auto; }
+  .mid .bar-name { font-size: 50px; }
+  .side-card { padding: 20px; overflow: auto; }
+  .side-card .choice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .side-card .choice { min-height: 50px; }
+  .side-card h2 { margin: 0 0 20px; font: var(--title-weight) 24px/1.1 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); }
+  .side-card h3:not(:first-of-type) { margin-top: 22px; }
+  .side-card .btn { width: 100%; margin-top: 8px; min-height: 46px; font-size: 15px; }
+
+  /* The chord picker beside the chord (ideas 1 and 2) */
+  .pop { position: fixed; z-index: 50; width: 420px; padding: 16px; box-sizing: border-box; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); background: var(--bg-select); box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65); }
+  .pop .choice-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .pop .choice b { font-size: 16px; }
+  .pop h3 { margin: 0 0 8px; font: 700 14px/1.2 var(--font-main); color: var(--color-text-inactive); }
+  .pop h3 + div + h3 { margin-top: 14px; }
+  .pop .foot { display: flex; gap: 8px; margin-top: 16px; } .pop .foot .btn { flex: 1; min-height: 44px; padding: 0 8px; font-size: 14px; }
+  @media (max-width: 1180px) { .app { padding-inline: 20px; } .band { gap: 0 16px; padding-left: 12px; } .studio { gap: 20px; grid-template-columns: 180px minmax(0, 1fr) 236px; } .mid .bar-name { font-size: 38px; } .dock .play { min-width: 140px; } }
+</style>
+</head>
+<body data-theme="liquid">
+<div class="glass-sky" aria-hidden="true"></div>
+<svg class="icons" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-5H9v5H4z"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+  <symbol id="dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.1M15 15v.1M12 12v.1" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="ic-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+</svg>
+<div class="mock">
+  <nav class="mockbar" aria-label="Mock-up">
+    <button data-idea="0">Today</button><button data-idea="1">1 Song sheet</button><button data-idea="2">2 Stage</button><button data-idea="3">3 Studio</button>
+    <p id="say"></p>
+    <label>Theme <select id="th"><option value="liquid">Liquid Glass</option><option value="rouge">Rouge</option><option value="snap">Snap</option><option value="bw">Monochrome</option><option value="pink">Soft Pink</option><option value="y2k">Y2K</option><option value="retro">Retro CRT</option></select></label>
+  </nav>
+  <iframe id="today" title="The Jam Machine today" hidden></iframe>
+  <div class="app" id="app">
+    <header class="top">
+      <button class="icon-btn" aria-label="Home"><svg><use href="#home"/></svg></button><h1>Jam Machine</h1>
+      <div class="facts" id="facts"></div>
+      <button class="icon-btn" aria-label="Copy, save or open" style="margin-left:auto"><svg><use href="#file"/></svg></button>
+      <button class="icon-btn" aria-label="About"><svg><use href="#info"/></svg></button>
+      <button class="icon-btn" aria-label="Settings"><svg><use href="#gear"/></svg></button>
+    </header>
+    <main id="main"></main>
+    <footer class="dock" id="dock"></footer>
+  </div>
+</div>
+<div class="pop" id="pop" hidden></div>
+<script type="module">
+import { startGlass } from '../../shared/ui/glass.js';
+import { accidentalHtml } from '../../shared/ui/accidentals.js';
+startGlass();
+const $ = (id) => document.getElementById(id);
+const NUM = { C: 'I', Dm: 'ii', Em: 'iii', F: 'IV', G: 'V', Am: 'vi', Bdim: 'vii°', Bb: '♭VII', Fm: 'iv', D: 'II', E: 'III', Ab: '♭VI', Csus4: 'Isus4', G7: 'V7' };
+const FIT = ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'Bdim'], MORE = ['Bb', 'Fm', 'D', 'E', 'Ab', 'Csus4', 'G7'];
+const STY = [['Pop', 100], ['Ballad', 70], ['Rock', 120], ['Blues', 80], ['Jazz', 120], ['Bossa nova', 130], ['Reggae', 75], ['Lo-fi', 80]];
+const song = [['Verse 1', ['Am', 'F', 'C', 'G']], ['Chorus 1', ['F', 'G', 'Am', 'C', 'F', 'G', 'C', 'C']], ['Verse 2', ['Am', 'F', 'C', 'G']]];
+const SAY = ['The page as it is now.', 'The whole song on one page. Click a chord to change it right there.', 'For playing along: the chord now, the chord next, readable from the piano.', 'Everything in view: styles, song, and the chord you picked.'];
+let idea = 1, playing = false, tick = 0, sel = null, style = 'Pop', timer = 0;
+const name = (c) => { const [, r, s] = c.match(/^([A-G]b?)(.*)$/); return `<span class="root">${accidentalHtml(r)}</span>${s ? `<span class="sfx">${s}</span>` : ''}`; };
+const flat = () => song.flatMap(([, cs], s) => cs.map((c, i) => ({ c, s, i })));
+const here = () => { const f = flat(), n = Math.floor(tick / 4) % f.length; return { f, n, now: f[n], next: f[(n + 1) % f.length], beat: tick % 4 }; };
+const card = (c, s, i) => { const h = here(), on = playing && h.now.s === s && h.now.i === i, k = sel && sel[0] === s && sel[1] === i;
+  return `<button class="bar${on ? ' on' : ''}${k ? ' sel' : ''}" data-s="${s}" data-i="${i}"><span class="bar-top"><span class="bar-num">${i + 1}</span></span><span class="bar-name">${name(c)}</span><span class="bar-deg">${NUM[c]}</span><span class="beats">${[0, 1, 2, 3].map((b) => `<i class="${on && b <= h.beat ? 'lit' : ''}"></i>`).join('')}</span></button>`; };
+const row = (s) => `<div class="row">${song[s][1].map((c, i) => card(c, s, i)).join('')}</div>`;
+const grid = (list, cur) => `<div class="choice-grid">${list.map((c) => `<button class="choice" data-c="${c}" aria-pressed="${c === cur}"><b>${name(c)}</b><small>${NUM[c]}</small></button>`).join('')}</div>`;
+const tabs = (cur) => `<div class="sections">${song.map(([n], s) => `<button class="sec" data-sec="${s}" aria-pressed="${s === cur}">${n}</button>`).join('')}<button class="sec add-sec" aria-label="Add a section">+</button></div>`;
+let tab = 1;
+function draw() {
+  const h = here(), m = $('main');
+  $('today').hidden = idea !== 0; $('app').hidden = idea === 0;
+  if (idea === 0 && !$('today').src) $('today').src = '../../jam-machine/?lang=en';
+  document.querySelectorAll('[data-idea]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.idea === idea));
+  $('say').textContent = SAY[idea];
+  if (!idea) return;
+  $('facts').innerHTML = `${idea === 3 ? '' : `<div class="fact"><button class="pick">${style}</button></div>`}<div class="fact"><button class="mini" aria-label="Key down">−</button><b>C major</b><button class="mini" aria-label="Key up">+</button></div><div class="fact"><button class="mini" aria-label="Slower">−</button><b>${STY.find((x) => x[0] === style)[1]} BPM</b><button class="mini" aria-label="Faster">+</button><button class="pick" style="padding:0 6px">4/4</button></div>`;
+  $('dock').innerHTML = `<button class="btn btn-primary play" id="play"><svg><use href="#ic-${playing ? 'stop' : 'play'}"/></svg>${playing ? 'Stop' : 'Play'}</button><button class="btn"><svg><use href="#dice"/></svg>New chords</button><div class="band">${[['Chords', 'Grand Piano'], ['Drums', 'Acoustic kit'], ['Bass', '']].map(([n, w]) => `<div class="chan"><span class="who">${n}${w ? `<button class="pick">${w}</button>` : ''}</span><button class="switch" role="switch" aria-checked="true" aria-label="${n}"></button><input class="range" type="range" value="80" style="--fill:80%;--val:80%" aria-label="${n} volume"></div>`).join('')}</div>`;
+  const keep = m.scrollTop;
+  if (idea === 1) { m.className = 'sheet'; m.innerHTML = song.map(([n], s) => `<section class="part"><div class="side"><h2>${n}</h2><button class="rowtool"><svg><use href="#dice"/></svg>New chords</button></div>${row(s)}</section>`).join('') + '<div class="addpart"><button class="rowtool">+ Add a section</button></div>'; m.scrollTop = keep; }
+  if (idea === 2) { m.className = 'stage'; const s = h.now.s; m.innerHTML = `<div class="now"><div class="big"><div class="name">${name(h.now.c)}</div><div class="bigbeats">${[0, 1, 2, 3].map((b) => `<i class="${playing && b <= h.beat ? 'lit' : ''}"></i>`).join('')}</div></div><div class="next"><div class="cap">Next</div><div class="name">${name(h.next.c)}</div></div></div><div class="strip">${tabs(s)}${row(s)}</div>`; }
+  if (idea === 3) { m.className = 'studio'; if (!sel) sel = [1, 1]; const s = playing ? h.now.s : tab, c = song[sel[0]][1][sel[1]];
+    m.innerHTML = `<div><h3>Style</h3><div class="styles">${STY.map(([n, b]) => `<button class="stylebtn" data-style="${n}" aria-pressed="${n === style}">${n}<small>${b}</small></button>`).join('')}</div></div><div class="mid">${tabs(s)}${row(s)}</div><aside class="panel side-card"><h2>Bar ${sel[1] + 1}: ${name(c)}</h2><h3>Chords that fit</h3>${grid(FIT, c)}<h3>More chords</h3>${grid(MORE, c)}<h3>4 beats</h3><button class="btn" style="margin-top:0">Lock this chord</button><button class="btn">Remove</button></aside>`; }
+}
+function pop(b) {
+  const p = $('pop'), r = b.getBoundingClientRect(), c = song[sel[0]][1][sel[1]];
+  p.innerHTML = `<h3>Chords that fit</h3>${grid(FIT, c)}<h3>More chords</h3>${grid(MORE, c)}<div class="foot"><button class="btn">4 beats</button><button class="btn">Lock</button><button class="btn">Remove</button></div>`;
+  p.hidden = false;
+  p.style.left = Math.max(12, Math.min(innerWidth - 432, r.left + r.width / 2 - 210)) + 'px';
+  p.style.top = (r.bottom + 12 + p.offsetHeight > innerHeight - 12 ? r.top - 12 - p.offsetHeight : r.bottom + 12) + 'px';
+}
+const shut = () => { $('pop').hidden = true; if (idea !== 3) sel = null; };
+function toggle() { playing = !playing; clearInterval(timer); if (playing) { tick = 0; timer = setInterval(() => { tick++; draw(); }, 600); } draw(); }
+document.addEventListener('click', (e) => {
+  const q = (s) => e.target.closest(s); let b;
+  if ((b = q('[data-idea]'))) { shut(); idea = +b.dataset.idea; sel = null; return draw(); }
+  if (q('#play')) { shut(); return toggle(); }
+  if ((b = q('[data-c]'))) { song[sel[0]][1][sel[1]] = b.dataset.c; shut(); return draw(); }
+  if ((b = q('[data-style]'))) { style = b.dataset.style; return draw(); }
+  if ((b = q('[data-sec]'))) { tab = +b.dataset.sec; if (idea === 2) tick = 4 * flat().findIndex((x) => x.s === tab); return draw(); }
+  if ((b = q('.bar'))) { const { s, i } = b.dataset; sel = [+s, +i]; draw(); if (idea !== 3) pop(document.querySelector(`.bar[data-s="${s}"][data-i="${i}"]`)); return; }
+  if (!q('.pop') && !$('pop').hidden) { shut(); draw(); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === ' ' && !e.target.closest('button, select, input')) { e.preventDefault(); toggle(); } if (e.key === 'Escape') { shut(); draw(); } });
+$('th').addEventListener('change', (e) => { document.body.dataset.theme = e.target.value; });
+draw();
+</script>
+</body>
+</html>
