@@ -1,0 +1,55 @@
+/* shared/ui/song-wait.css: how the wait of song-wait.js looks. The wave's colours, for each
+ * theme: --wave-lit-1..3 what has been read, --wave-rest-1..3 what hasn't (--wave-faint:
+ * how much of it shows), --wave-next the bar being read. .wait-top is the row over it: the
+ * song's name and the way out. .wait-page: what comes in softly, so a short wait never flashes. */
+.song-wait {
+  --wave-lit-1: var(--color-left); --wave-lit-2: var(--color-right); --wave-lit-3: var(--color-text);
+  --wave-rest-1: var(--color-text); --wave-rest-2: var(--color-text); --wave-rest-3: var(--color-text); --wave-faint: 0.24; --wave-next: var(--color-right);
+  width: 100%; text-align: left;
+}
+body[data-theme="liquid"] .song-wait { --wave-lit-1: #6fc4f7; --wave-lit-2: #e9f7ff; --wave-next: #d8f0ff; }
+body[data-theme="pink"] .song-wait { --wave-rest-1: #f0b9df; --wave-faint: 1; --wave-next: var(--color-left); }
+body[data-theme="bw"] .song-wait { --wave-rest-1: #6a6a6a; --wave-faint: 1; }
+body[data-theme="y2k"] .song-wait { --wave-faint: 0.2; }
+body[data-theme="retro"] .song-wait { --wave-faint: 0.2; }
+body[data-theme="rouge"] .song-wait { --wave-lit-2: #ff8a94; }
+body[data-theme="snap"] .song-wait { --wave-lit-1: #ff7700; --wave-lit-2: #a30000; --wave-lit-3: #004777; --wave-rest-1: #e9ddbd; --wave-rest-2: #e2d3ab; --wave-rest-3: #d6c390; --wave-faint: 1; }
+body[data-theme="christmas"] .song-wait { --wave-lit-1: #f6e9d6; --wave-lit-2: #ffcf5c; --wave-rest-1: #6a4a34; --wave-faint: 1; }
+
+.wait-wave { position: relative; height: var(--wave-h, 64px); }
+.wait-wave canvas { display: block; width: 100%; height: 100%; }
+.wait-wave.grows canvas { animation: wave-grows 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.wait-wave.waiting canvas { animation: wave-breathes 1.1s ease-in-out infinite alternate; }
+@keyframes wave-grows { from { transform: scaleY(0.12); } }
+@keyframes wave-breathes { from { opacity: 0.45; } }
+body[data-theme="christmas"] .wait-wave canvas { transform-origin: bottom; }
+.wait-next { position: absolute; left: 0; top: 0; background: var(--wave-next); opacity: 0.85; animation: wave-next 0.7s ease-in-out infinite alternate; }
+.wait-next[hidden], .wait-wave.waiting .wait-next { display: none; }
+@keyframes wave-next { from { opacity: 0.1; } }
+body:is([data-theme="liquid"], [data-theme="pink"], [data-theme="christmas"]) .wait-next { border-radius: 99px; }
+
+.wait-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin: var(--space-3) 0 0; }
+.wait-doing, .wait-num { font: var(--title-weight) var(--text-lg)/1.2 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); }
+.wait-doing { min-width: 0; text-transform: var(--title-transform); text-wrap: balance; }
+.wait-num { flex: none; font-family: var(--font-num); letter-spacing: -0.01em; font-variant-numeric: var(--nums); white-space: nowrap; }
+.wait-num small { margin-left: 0.06em; font-size: 0.72em; font-weight: inherit; }
+.wait-num:empty { display: none; }
+.wait-note { margin: 6px 0 0; max-width: 62ch; font-size: var(--text-sm); line-height: 1.45; color: var(--color-text); text-wrap: pretty; }
+.wait-note:empty { display: none; }
+.wait-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
+.wait-top .btn { flex: none; min-height: 44px; padding: 0 18px; font-size: var(--text-sm); }
+.wait-song { flex: 1; min-width: 0; margin: 0; font: var(--title-weight) var(--text-md)/1.3 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wait-doing, .wait-song { word-spacing: 0.07em; }
+body[data-theme="retro"] :is(.wait-doing, .wait-song) { word-spacing: 0; }
+.wait-page { animation: wait-page 0.22s 0.12s ease-out backwards; }
+@keyframes wait-page { from { opacity: 0; } }
+
+/* The page-wide one, with its words as large as a title. */
+.song-wait.big .wait-line { margin-top: clamp(18px, 3.4dvh, 32px); align-items: end; }
+.song-wait.big :is(.wait-doing, .wait-num) { font-size: clamp(30px, 5vw, 52px); line-height: 1.06; letter-spacing: calc(var(--title-spacing) - 0.004em); }
+.song-wait.big .wait-num { letter-spacing: -0.03em; }
+.song-wait.big .wait-num small { font-size: 0.6em; letter-spacing: 0; }
+.song-wait.big .wait-note { margin-top: 10px; font-size: var(--text-md); }
+
+@media (min-width: 820px) { .song-wait:not(.big) { --wave-h: 84px; } }
+@media (prefers-reduced-motion: reduce) { .wait-page, .wait-wave canvas, .wait-next { animation: none !important; } }
