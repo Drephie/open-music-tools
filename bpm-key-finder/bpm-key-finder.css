@@ -26,18 +26,13 @@
 .pick-privacy { margin: var(--space-2) 0 0; font-weight: 600; font-size: 14px; line-height: 1.35; max-width: 32ch; }
 .pick-tip { margin: 0; font-size: 13px; line-height: 1.35; color: var(--color-text-inactive); max-width: 40ch; }
 
-/* 2. Listening */
-.busy { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; padding: var(--space-6) var(--space-4); }
-.busy-title { margin: 0; font: var(--title-weight) 20px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: var(--nums); }
-.progress, .level { width: min(100%, 360px); height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-text) 15%, transparent); overflow: hidden; }
-.progress-bar { height: 100%; width: 0; border-radius: 5px; background: var(--color-left); transition: width 0.2s; }
-.progress.waiting .progress-bar { width: 30%; animation: waiting 1.2s ease-in-out infinite alternate; }
-@keyframes waiting { from { transform: translateX(-20%); } to { transform: translateX(260%); } }
-.level-row { width: 100%; display: flex; justify-content: center; }
-.level { height: 6px; }
-.level-bar { height: 100%; width: 0; background: var(--color-right); transition: width 0.1s; }
-.busy-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-2); }
+/* 2. Listening (the wave: shared/ui/song-wait.css), beside the two answers' empty places */
+.reading { display: flex; flex-direction: column; gap: var(--space-4); }
+.busy-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: auto; }
 .busy-actions .btn { min-height: 48px; padding: 0 22px; }
+.coming .answer-box { min-height: 188px; }
+.coming :is(.big, .key-big) { margin: 0; }
+.to-come { opacity: 0.32; }
 
 /* 3. The answers */
 .answer { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -132,12 +127,15 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
   .bpm-num { font-size: 112px; }
   .key-big { font-size: 60px; }
   .tempo-name, .small-note { font-size: 15px; }
-  .player { padding: 24px 28px; }
+  .player, .reading { padding: 24px 28px; }
+  /* As tall as the answers and the player will be, so nothing moves when they come. */
+  .reading { min-height: 452px; }
+  .reading .song-wait:not(.big) { margin-top: auto; --wave-h: 150px; }
+  .coming .answer-box { min-height: 220px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .beat-dot.lit, #tap-btn.tapped { animation: none; }
-  .progress.waiting .progress-bar { animation: none; width: 100%; opacity: 0.4; }
 }
 
 /* A YouTube video (computers) */
