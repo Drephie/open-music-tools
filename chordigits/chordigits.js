@@ -19,6 +19,7 @@ import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { askMicrophone, watchVoice } from '../shared/microphone.js';
 import { pageSound, recordingSession } from '../shared/audio-session.js';
 import { mountCameraLook } from '../shared/camera-look.js';
+import { openVision } from '../shared/vision-files.js';
 import { CHORDIGITS_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -236,33 +237,54 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) letGo
 // --- CAMERA AND HAND TRACKING (MediaPipe, on this device) ---
 let handLandmarker = null, faceLandmarker = null, stream = null, cameraOn = false, starting = false;
 // MediaPipe loads only when the camera starts, so the page works at once without it.
-const MEDIAPIPE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3';
-async function loadTracking() {
-  if (handLandmarker) return;
-  const { HandLandmarker, FaceLandmarker, FilesetResolver } = await import(`${MEDIAPIPE}/vision_bundle.mjs`);
-  const vision = await FilesetResolver.forVisionTasks(`${MEDIAPIPE}/wasm`);
-  handLandmarker = await HandLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' },
-    runningMode: 'VIDEO', numHands: 2,
-  });
-  faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'GPU' },
-    outputFaceBlendshapes: true, runningMode: 'VIDEO', numFaces: 1,
-  });
+let trackingComing = null;
+function loadTracking() {
+  if (handLandmarker && faceLandmarker) return Promise.resolve();
+  if (!trackingComing) trackingComing = (async () => {
+    const { HandLandmarker, FaceLandmarker, vision, hand, face, close } = await openVision((p) => waited(p * 0.94));
+    handLandmarker = await HandLandmarker.createFromOptions(vision, { baseOptions: { modelAssetBuffer: hand, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
+    waited(0.97);
+    faceLandmarker = await FaceLandmarker.createFromOptions(vision, { baseOptions: { modelAssetBuffer: face, delegate: 'GPU' }, outputFaceBlendshapes: true, runningMode: 'VIDEO', numFaces: 1 });
+    close();
+    waited(1);
+  })().finally(() => { trackingComing = null; });
+  return trackingComing;
+}
+// The ring: how much has arrived, and what is being waited for.
+const waitEl = $('wait'), SLOW_MS = 12000;
+let waitKey = null, slowTimer = null;
+function waited(p) {
+  $('wait-ring').style.setProperty('--p', p.toFixed(3));
+  $('wait-ring').setAttribute('aria-valuenow', Math.floor(p * 100));
+  $('wait-num').textContent = Math.floor(p * 100);
+}
+function waitFor(k) {
+  waitKey = k;
+  waitEl.hidden = !k;
+  $('wait-say').textContent = k ? t(k) : '';
+  clearTimeout(slowTimer);
+  if (k === 'waitTip') slowTimer = setTimeout(() => waitFor('waitSlow'), SLOW_MS);
 }
 async function startCamera() {
   if (starting || cameraOn) return;
   starting = true;
   loadRack();
   showMsg(null);
-  status('loadingTracking');
+  status(null);
+  waited(handLandmarker && faceLandmarker ? 1 : 0);
   // Ask for the camera only, while the models load: the microphone is asked
   // for when a recording with "Record my voice" starts (connectVoice).
-  const cam = navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
-  cam.catch(() => {}); // handled below, after the models load
-  try { await loadTracking(); } catch (err) { console.warn('Chordigits: tracking', err); starting = false; status(null); showMsg('errModels'); return; }
-  status('askCamera');
-  try { stream = await cam; } catch (err) { console.warn('Chordigits: camera', err); starting = false; status(null); showMsg(cameraErrorKey(err, 'errCamera')); return; }
+  let asking = true;
+  const cam = navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } }).finally(() => { asking = false; });
+  const failed = (what, key) => (err) => { console.warn(`Chordigits: ${what}`, err); throw Object.assign(new Error(what), { key: key(err) }); };
+  const models = loadTracking().then(() => { if (asking) waitFor('askCamera'); });
+  waitFor(handLandmarker && faceLandmarker ? 'askCamera' : 'waitTip');
+  try { // what goes wrong is said at once, not after the rest has loaded
+    [stream] = await Promise.all([cam.catch(failed('camera', (err) => cameraErrorKey(err, 'errCamera'))), models.catch(failed('tracking', () => 'errModels'))]);
+  } catch (err) {
+    cam.then((late) => late.getTracks().forEach((tr) => tr.stop()), () => {});
+    starting = false; waitFor(null); showMsg(err.key); return;
+  }
   video.srcObject = stream;
   await new Promise((res) => (video.readyState >= 2 ? res() : video.addEventListener('loadeddata', res, { once: true })));
   starting = false;
@@ -273,7 +295,7 @@ async function startCamera() {
   if (key.chromatic) { settings.key = keySelect.value = '0_maj'; keyContext(); }
   keyOptions();
   document.body.classList.add('camera-on');
-  status(null);
+  waitFor(null);
   sizeCanvas();
 }
 // The camera pauses (Drephie, 2026-12-07; as in Choordination) after 15 s in a
@@ -671,6 +693,7 @@ function applyLanguage() {
   mountCameraLook($('cam-look'), t);
   if (msgKey) showMsg(msgKey);
   if (statusKey) status(statusKey);
+  if (waitKey) waitFor(waitKey);
   if (sounding) showChord(sounding);
 }
 

@@ -103,6 +103,26 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .cdg-intro { margin: 0; font-size: var(--text-md); line-height: 1.5; text-wrap: pretty; }
 .cdg-start.intro #start-camera { order: -1; }
 
+/* While the camera and hand tracking load: a ring that fills with what has arrived, and a light
+   that goes round it also while a file is slow. The numbers below already play. */
+.cdg-wait { --size: clamp(120px, 38cqh, 260px); margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); color: var(--color-text); text-align: center; animation: wait-in 0.25s 0.2s ease-out backwards; }
+.cdg-wait[hidden] { display: none; }
+@keyframes wait-in { from { opacity: 0; } }
+.wait-ring { position: relative; width: var(--size); height: var(--size); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; }
+.wait-ring::before, .wait-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); }
+.wait-ring::before { background: conic-gradient(var(--color-right) calc(var(--p, 0) * 1turn), color-mix(in srgb, var(--color-text) 16%, transparent) 0); }
+.wait-ring::after { background: conic-gradient(transparent 62%, var(--color-right) 98%, transparent 98%); animation: wait-round 1.6s linear infinite; }
+@keyframes wait-round { to { transform: rotate(1turn); } }
+.wait-word { margin: 0; font: var(--title-weight) calc(var(--size) * 0.105)/1.1 var(--font-display); font-size: max(15px, calc(var(--size) * 0.105)); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); }
+.wait-num { margin: 0; font: var(--title-weight) calc(var(--size) * 0.32)/1 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: var(--nums); color: var(--color-title); }
+.wait-num small { font-size: 0.5em; font-weight: inherit; letter-spacing: 0; margin-left: 0.06em; }
+.wait-say { margin: 0; max-width: 34ch; font-size: var(--text-md); line-height: 1.4; text-wrap: balance; }
+.cdg-wait:not([hidden]) ~ .cdg-status { display: none; }
+body:has(#wait:not([hidden])) #wave { opacity: 0; }   /* its line would run through the ring */
+body.compact .cdg-wait { --size: clamp(108px, 33cqh, 150px); flex-direction: row; gap: var(--space-5); text-align: left; }
+body.compact .wait-say { font-size: 15px; max-width: 27ch; } body.compact .wait-word { font-size: 13px; }
+body.compact :is(.wait-ring::before, .wait-ring::after) { -webkit-mask-image: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask-image: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
+
 .cdg-status { margin: 0; min-height: 1.3em; font-size: 15px; font-weight: 700; color: var(--color-right); text-align: center; padding: 2px 12px; border-radius: var(--radius-control); }
 
 /* The seven numbers (twelve notes in Chromatic) and the kind of chord. */
@@ -129,9 +149,13 @@ body[data-theme] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) { backgro
 .rec-voice { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; min-height: 44px; }
 .rec-voice input { width: 20px; height: 20px; }
 
-.cdg-busy { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: var(--bg-overlay); }
+.cdg-busy { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; gap: 20px; align-items: center; justify-content: center; padding: 24px; text-align: center; background: var(--bg-overlay); color: var(--color-title); }
 .cdg-busy[hidden] { display: none; }
-.cdg-busy p { margin: 0; font-weight: 700; }
+.cdg-busy p { margin: 0; font: var(--title-weight) clamp(22px, 4cqw, 40px)/1.15 var(--font-display); letter-spacing: var(--title-spacing); word-spacing: 0.05em; text-transform: var(--title-transform); text-wrap: balance; }
+.busy-dots { display: flex; gap: 10px; }
+.busy-dots i { width: 10px; height: 10px; border-radius: min(var(--radius-control), 50%); background: var(--color-right); animation: busy-dot 1.2s ease-in-out infinite; }
+.busy-dots i:nth-child(2) { animation-delay: 0.16s; } .busy-dots i:nth-child(3) { animation-delay: 0.32s; }
+@keyframes busy-dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
 
 
 /* A short stage (a sideways phone): smaller and airier, so the camera picture
@@ -168,9 +192,10 @@ body.compact #how-modal .modal-header h2 { font-size: 17px; }
 #how-ok { position: sticky; bottom: 0; flex: none; }
 body.narrow .cdg-numbers.chromatic { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
-/* Reduce motion: the title button doesn't grow or shrink. */
+/* Reduce motion: the title button doesn't grow or shrink, nothing goes round. */
 @media (prefers-reduced-motion: reduce) {
   .title-btn, .title-btn:active, .title-btn:hover { transform: none; transition: none; }
+  .cdg-wait, .busy-dots i { animation: none; } .wait-ring::after { display: none; }
 }
 
 /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change). Over the camera the glass is only see-through: a real blur

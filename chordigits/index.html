@@ -52,6 +52,7 @@
   <link rel="modulepreload" href="../shared/microphone.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
   <link rel="modulepreload" href="../shared/camera-look.js">
+  <link rel="modulepreload" href="../shared/vision-files.js">
   <link rel="modulepreload" href="strings.js">
   <!-- /Modules -->
 </head>
@@ -99,6 +100,15 @@
           <button id="no-camera" class="btn btn-primary" data-i18n="noCamera">Play without the camera</button>
           <button id="start-camera" class="btn" data-i18n="retry">Retry</button>
         </div>
+      </section>
+
+      <!-- The camera and hand tracking are on their way: how far, for real. -->
+      <section id="wait" class="cdg-wait" hidden>
+        <div id="wait-ring" class="wait-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="waitWord" aria-label="Loading">
+          <p class="wait-word" data-i18n="waitWord">Loading</p>
+          <p class="wait-num"><span id="wait-num">0</span><small>%</small></p>
+        </div>
+        <p id="wait-say" class="wait-say" role="status"></p>
       </section>
 
       <p id="status" class="cdg-status" role="status"></p>
@@ -237,7 +247,7 @@
     </div>
   </div>
 
-  <div id="busy" class="cdg-busy" hidden><p class="panel" data-i18n="finalizing">Finishing your recording…</p></div>
+  <div id="busy" class="cdg-busy" role="status" hidden><p data-i18n="finalizing">Finishing your recording</p><span class="busy-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
   </div>
 
 
