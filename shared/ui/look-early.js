@@ -21,7 +21,7 @@
  *     in the right language and the buttons work, and
  *   - the theme's fonts are there (at most FONT_MS after the module), as well as
  *     anything a module adds to window.pageWaitsFor (a list of promises).
- * After WAIT_MS without a page, moving bars show that it is coming. After LIMIT_MS
+ * After WAIT_MS without a page, moving bars (each theme's own) and "Opening" show that it is coming. After LIMIT_MS
  * the page is shown as it is, with "Still loading…" at the bottom until its module
  * has run: nothing can keep a page covered for longer.
  * When the page's code or styles didn't load (or stopped with an error while
@@ -55,9 +55,9 @@
 
   // ---- The language, by the same rules as page.js's loadLook
   var WORDS = {
-    en: { opening: 'Opening…', still: 'Still loading…', failed: 'This page didn’t load properly', hint: 'Check your connection, then reload it.', reload: 'Reload', close: 'Close' },
-    es: { opening: 'Abriendo…', still: 'Todavía cargando…', failed: 'Esta página no se ha cargado bien', hint: 'Comprueba tu conexión y vuelve a cargarla.', reload: 'Recargar', close: 'Cerrar' },
-    it: { opening: 'Apertura…', still: 'Ancora un momento…', failed: 'Questa pagina non si è caricata bene', hint: 'Controlla la connessione e ricaricala.', reload: 'Ricarica', close: 'Chiudi' },
+    en: { opening: 'Opening', still: 'Still loading…', failed: 'This page didn’t load properly', hint: 'Check your connection, then reload it.', reload: 'Reload', close: 'Close' },
+    es: { opening: 'Abriendo', still: 'Todavía cargando…', failed: 'Esta página no se ha cargado bien', hint: 'Comprueba tu conexión y vuelve a cargarla.', reload: 'Recargar', close: 'Cerrar' },
+    it: { opening: 'Apro la pagina', still: 'Ancora un momento…', failed: 'Questa pagina non si è caricata bene', hint: 'Controlla la connessione e ricaricala.', reload: 'Ricarica', close: 'Chiudi' },
   };
   var root = document.documentElement, wanted = [];
   try { wanted.push(new URLSearchParams(location.search).get('lang')); } catch (e) { /* the saved one */ }
@@ -68,14 +68,36 @@
 
   // ---- The page opens when it is ready
   var WAIT_MS = 400, FONT_MS = 1000, LIMIT_MS = 4000, GIVE_UP_MS = 20000;
+  // The bars as each theme draws them. Only what is being opened costs anything: these are styles.
+  var is = function (theme, rule) { return ' body[data-theme="' + theme + '"] #page-opening ' + rule; };
+  var BARS = is('liquid', 'i { border-radius: 9px; background: linear-gradient(#e9f7ff, #6fc4f7); }')
+    + is('pink', 'i { width: 12px; border-radius: 9px; }')
+    + is('bw', 'i { width: 6px; }')
+    + is('rouge', 'i { width: 10px; clip-path: polygon(0 12px, 100% 0, 100% calc(100% - 12px), 0 100%); }')
+    + is('snap', 'i { width: 12px; background: linear-gradient(#004777 0 17%, #a30000 0 34%, #ff7700 0 66%, #a30000 0 83%, #004777 0); }')
+    // Screens: blocks that light up in turn, not stretched. Christmas: candles, lit one after the other.
+    + is('retro', 'i') + ',' + is('y2k', 'i { width: 12px; transform: none; background: repeating-linear-gradient(currentColor 0 5px, transparent 5px 8px); animation: page-block 0.6s steps(3) infinite alternate; }')
+    + is('retro', 'i') + ',' + is('y2k', 'i { color: var(--color-left); }') + is('y2k', 'i:nth-child(even) { color: var(--color-right); }')
+    + ['retro', 'y2k'].map(function (screen) {
+      return [[24, 0.1], [40, 0.5], [48, 0.9], [16, 0.3], [32, 0.7]].map(function (b, n) { return is(screen, 'i:nth-child(' + (n + 1) + ') { height: ' + (b[0] - 3) + 'px; animation-delay: -' + b[1] + 's; }'); }).join('');
+    }).join('')
+    + is('christmas', 'i { width: 9px; height: 34px; transform: none; animation: none; border-radius: 3px 3px 0 0; background: #f6e9d6; }')
+    + is('christmas', 'i:nth-child(even) { height: 44px; margin-top: -10px; }')
+    + is('christmas', 'i::before { content: ""; position: absolute; left: 0; top: -15px; width: 9px; height: 13px; border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%; background: #ffcf5c; box-shadow: 0 0 12px 2px rgba(255, 176, 58, 0.75); animation: page-block 0.7s ease-in-out infinite alternate; animation-delay: inherit; }')
+    + is('christmas', 'i:nth-child(1)::before { animation-delay: -0.1s; }') + is('christmas', 'i:nth-child(2)::before { animation-delay: -0.8s; }') + is('christmas', 'i:nth-child(4)::before { animation-delay: -1.2s; }') + is('christmas', 'i:nth-child(5)::before { animation-delay: -0.5s; }')
+    + '@keyframes page-block { from { opacity: 0.2; } }';
   var style = document.createElement('style');
   style.textContent = 'html.opening body > :not(#page-opening) { opacity: 0 !important; pointer-events: none !important; }'
     + '#page-opening { position: fixed; z-index: 1000; color: var(--color-text); font: 600 16px/1.4 var(--font-main); text-align: center; }'
     + '#page-opening.bars { inset: 0; display: flex; align-items: center; justify-content: center; gap: 7px; }'
-    + '#page-opening i { width: 7px; height: 44px; border-radius: min(var(--radius-control), 4px); background: var(--color-left); transform: scaleY(0.25); animation: page-opening 1s ease-in-out infinite alternate; }'
+    + '#page-opening i { position: relative; width: 8px; height: 48px; background: var(--color-left); transform: scaleY(0.25); animation: page-opening 1s ease-in-out infinite alternate; }'
     + '#page-opening i:nth-child(2) { animation-delay: -0.7s; background: var(--color-right); } #page-opening i:nth-child(3) { animation-delay: -0.3s; } #page-opening i:nth-child(4) { animation-delay: -1.2s; background: var(--color-right); } #page-opening i:nth-child(5) { animation-delay: -0.5s; }'
     + '@keyframes page-opening { to { transform: scaleY(1); } }'
-    + '@media (prefers-reduced-motion: reduce) { #page-opening i { animation: none; transform: scaleY(0.6); } }'
+    + BARS
+    + '@media (prefers-reduced-motion: reduce) { #page-opening i { animation: none !important; transform: scaleY(0.6); } }'
+    // The word, under the bars, once the theme's font is there: it never changes its letters.
+    + '#page-opening b { position: absolute; left: 0; right: 0; top: calc(50% + 48px); font: var(--title-weight) 19px/1.2 var(--font-display); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); animation: page-word 0.25s ease-out; }'
+    + '@keyframes page-word { from { opacity: 0; } }'
     + '#page-opening span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }'
     + '#page-opening.still, #page-opening.failed { box-sizing: border-box; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); border: 1px solid var(--border-panel); background: var(--bg-select); color: var(--color-select-text); box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.6); }'
     + '#page-opening.still { bottom: calc(24px + env(safe-area-inset-bottom)); padding: 10px 18px; border-radius: var(--radius-control); pointer-events: none; }'
@@ -135,7 +157,10 @@
   }
   window.addEventListener('error', wrong, true);
 
-  setTimeout(function () { if (!shown) say('bars', '<i></i><i></i><i></i><i></i><i></i><span>' + words.opening + '</span>', 'status'); }, WAIT_MS);
+  setTimeout(function () { if (shown) return;
+    say('bars', '<i></i><i></i><i></i><i></i><i></i><span>' + words.opening + '</span>', 'status');
+    fonts.then(function () { if (sign && sign.className === 'bars') { var b = document.createElement('b'); b.setAttribute('aria-hidden', 'true'); b.textContent = words.opening; sign.appendChild(b); } });
+  }, WAIT_MS);
   setTimeout(show, LIMIT_MS);
   setTimeout(function () { if (!ran) fail(); }, GIVE_UP_MS);
   document.addEventListener('DOMContentLoaded', function () {
