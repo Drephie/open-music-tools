@@ -40,6 +40,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound, keepContext } from '../shared/audio-session.js';
@@ -110,16 +111,15 @@ function show(view) {
 //   editing: the words are being changed where they stand, history: [{ words, chords, fixed, anchors, keys }], fixed: Set of start times }
 let song = null, job = 0, stopHearing = null, listener = null, busy = false;
 
+const wait = createSongWait($('busy-wait'));
+const nameWait = (name) => { $('busy-song').textContent = $('busy-song').title = name; };
 function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
-  $('busy-title').textContent = t(titleKey);
-  $('busy-bar').style.width = progress === null ? '' : `${Math.round(progress * 100)}%`;
-  $('busy-bar').parentElement.classList.toggle('waiting', progress === null);
-  $('busy-tip').textContent = tip;
-  $('level-row').hidden = !live;
+  if (live) wait.live(true); else wait.sound(null);
+  wait.say(() => t(titleKey), tip);
+  wait.progress(progress);
   $('mic-off').hidden = !live;
-  $('busy-bar').parentElement.hidden = false;
   $('cancel-btn').hidden = false;
-  stage = ''; showStage(); $('busy-bar').parentElement.style.visibility = '';
+  stage = ''; showStage();
   hush = live;
   $('game-sound').hidden = hush;
   $('stop-early-btn').hidden = !live;
@@ -145,13 +145,14 @@ function tell(text) {
 }
 
 async function useBuffer(buffer, name, my, source) {
+  nameWait(name);
   setBusy('loadingEngine', { progress: 0 });
+  const reading = wait.reading(buffer, { download: () => t('downloadFirst'), why: () => t('loadingWhy'), listening: () => t('listening') });
   const mine = (f) => (...args) => { if (my === job) f(...args); };
   const stop = stopHearing = new AbortController();
   const fields = await readSongSound(buffer, {
     signal: stop.signal,
-    onStage: mine((stage) => { $('busy-title').textContent = t(stage === 'download' ? 'downloadFirst' : 'listening'); $('busy-tip').textContent = stage === 'download' ? t('loadingWhy') : ''; }),
-    onProgress: mine((p) => { $('busy-bar').style.width = `${Math.round(p * 100)}%`; }),
+    onStage: mine(reading.onStage), onProgress: mine(reading.onProgress),
     onArrived: mine(loadAhead),
   });
   if (my !== job || !fields) return;
@@ -198,15 +199,13 @@ let stage = '';
 function showStage() {
   $('ready-btn').hidden = !stage || (stage === 'all' && snake.paused);
   if (!stage) return;
-  $('cancel-btn').hidden = $('mic-off').hidden = $('level-row').hidden = true;
+  $('cancel-btn').hidden = $('mic-off').hidden = true;
   $('ready-btn').textContent = t(stage === 'all' ? 'seeChords' : 'seeNow');
   $('ready-btn').classList.toggle('btn-primary', stage === 'all');
-  $('busy-bar').parentElement.classList.remove('waiting');
-  $('busy-bar').parentElement.style.visibility = stage === 'all' ? 'hidden' : ''; // the board stays where it is
-  const p = ahead ? ahead.p : hearingWords ? wordsAt : 1, done = Math.round(p * 100);
-  $('busy-bar').style.width = `${done}%`;
-  $('busy-title').textContent = stage === 'all' ? t('chordsReady') : tf(ahead || !hearingWords ? 'loadingMore' : 'findingWords', { p: done });
-  $('busy-tip').textContent = '';
+  // The song is read, so its wave stays lit; the number is how far the rest is.
+  const p = ahead ? ahead.p : hearingWords ? wordsAt : 1;
+  wait.progress(1, stage === 'all' ? '' : `${Math.floor(p * 100)}%`);
+  wait.say(() => t(stage === 'all' ? 'chordsReady' : ahead || !hearingWords ? 'loadingMore' : 'findingWords'));
 }
 function songReady() {
   if (!ahead && !hearingWords) { allReady(); return; }
@@ -270,7 +269,7 @@ const snake = createSnake($('game-canvas'), {
   },
   onChange: ({ goal, got, score, chords, best, record, over, running, paused }) => {
     $('game').classList.toggle('on', running && !paused);
-    $('game-start').hidden = running || over;
+    $('game-play').hidden = running || over;
     $('game-end').hidden = !over || running;
     $('game-pause').hidden = !paused;
     $('game-why').hidden = stage === 'all'; // the title above says it
@@ -315,6 +314,7 @@ async function openFile(file) {
   busy = true;
   $('start-error').hidden = true;
   show('busy');
+  nameWait(file.name.replace(/\.[a-z0-9]{2,4}$/i, ''));
   setBusy('reading');
   let buffer, source;
   if (/\.omt$/i.test(file.name) || isProject(new Uint8Array(await file.slice(0, 12).arrayBuffer()))) { openProject(file, my); return; }
@@ -403,24 +403,24 @@ async function listenToVideo(total, from) {
   busy = true;
   $('start-error').hidden = true;
   show('busy');
-  setBusy('listening', { progress: 0, tip: t('ytBusyTip'), live: true });
-  const heardText = (s) => (total > 60 ? tf('listeningLong', { now: formatTime(s), total: formatTime(total) }) : tf('listeningFor', { s: Math.floor(s), total }));
-  $('busy-title').textContent = heardText(0);
+  setBusy('hearing', { progress: 0, tip: t('ytBusyTip'), live: true });
+  nameWait(ytTitle || t('sourceYoutube'));
   let tip = '';
+  const heard = (s) => wait.progress(s / total, `${formatTime(s)} / ${formatTime(total)}`);
+  heard(0);
   tellSong = null;
-  const waits = (on) => { $('busy-title').textContent = on ? t('ytWaiting') : heardText(0); $('busy-tip').textContent = on ? t('ytAdTip') : tip; };
+  const waits = (on) => wait.say(() => t(on ? 'ytWaiting' : 'hearing'), on ? t('ytAdTip') : tip);
   listener = listen('tab', {
     seconds: total,
     currentTab: true,
     silent: settings.ytSilent && canListenSilently(),
     hold: true,
-    onStart: ({ silent }) => { if (my !== job) return; tip = t(silent ? 'ytSilentTip' : 'ytBusyTip'); $('busy-tip').textContent = tip; followSong(from, waits); },
+    onStart: ({ silent }) => { if (my !== job) return; tip = t(silent ? 'ytSilentTip' : 'ytBusyTip'); waits(false); followSong(from, waits); },
     onStop: () => ytCommand('pauseVideo'),
-    onLevel: (v) => { $('level-bar').style.width = `${Math.round(v * 100)}%`; },
+    onLevel: wait.level,
     onTime: (s) => {
       if (my !== job) return;
-      $('busy-title').textContent = heardText(s);
-      $('busy-bar').style.width = `${Math.round(s / total * 100)}%`;
+      heard(s);
       $('stop-early-btn').disabled = s < EARLY_STOP;
     },
   });
@@ -441,7 +441,6 @@ async function listenToVideo(total, from) {
   listener = null;
   ytCommand('pauseVideo');
   if (my !== job) return;
-  $('level-row').hidden = true; $('stop-early-btn').hidden = true; $('mic-off').hidden = true; $('busy-tip').textContent = '';
   try { await useBuffer(buffer, ytTitle || t('sourceYoutube'), my, recording); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
@@ -1947,11 +1946,11 @@ $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.curren
 
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
-themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); redraw(); snake.redraw(); save(); saveLook({ theme: settings.theme }); });
+themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); redraw(); wait.redraw(); snake.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
 namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); if (song) showResult(); });
 watchLook((look) => {
-  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); redraw(); setupCustomSelects(); }
+  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); redraw(); wait.redraw(); snake.redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 
@@ -1962,7 +1961,7 @@ function applyLanguage() {
   wordsInput.placeholder = t('wordsPlaceholder');
   showPlaying();
   showGameSound();
-  showStage(); snake.redraw();
+  wait.redraw(); showStage(); snake.redraw();
   showYtHow();
   if (song) showResult();
   setupCustomSelects();

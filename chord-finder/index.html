@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
+  <link rel="stylesheet" href="../shared/ui/song-wait.css">
   <link rel="stylesheet" href="chord-finder.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="chord-finder.js">
@@ -70,6 +71,7 @@
   <link rel="modulepreload" href="../shared/ui/modal.js">
   <link rel="modulepreload" href="../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
+  <link rel="modulepreload" href="../shared/ui/song-wait.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="strings.js">
@@ -146,16 +148,23 @@
     </main>
 
     <!-- 2. Listening -->
-    <main id="busy-view" class="cf" hidden>
+    <main id="busy-view" class="cf wait-page" hidden>
+      <div class="wait-top">
+        <p id="busy-song" class="wait-song"></p>
+        <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
+        <button id="ready-btn" class="btn" data-i18n="seeNow" hidden>See the chords now</button>
+      </div>
       <section class="panel busy">
-        <div class="busy-head" aria-live="polite">
-          <p id="busy-title" class="busy-title"></p>
-          <div class="progress" aria-hidden="true"><div id="busy-bar" class="progress-bar"></div></div>
-          <div id="level-row" class="level-row" hidden><div class="level"><div id="level-bar" class="level-bar"></div></div></div>
-          <p id="mic-off" class="mic-off" data-i18n="micOff" hidden>Talk freely: the microphone is off. Only this tab's sound is heard.</p>
-          <p id="busy-tip" class="hint"></p>
-        </div>
+        <div id="busy-wait"></div>
+        <p id="mic-off" class="wait-note" data-i18n="micOff" hidden>Talk freely: the microphone is off. Only this tab's sound is heard.</p>
+        <button id="stop-early-btn" class="btn btn-primary" data-i18n="stopEarly" hidden>Done, use this</button>
         <div id="game" class="game">
+          <div class="game-about">
+            <h2 class="game-title" data-i18n="gameTitle">Chord Snake</h2>
+            <p class="game-how" data-i18n="gameHow">Eat the three notes of each chord.</p>
+            <p class="hint" data-i18n="gameHint">Swipe, or use the arrow keys, to turn.</p>
+          </div>
+          <button id="game-play" type="button" class="btn btn-primary game-play" data-i18n="gamePlay">Play</button>
           <div class="game-top">
             <p class="game-goal"><strong id="goal-name" class="goal-name"></strong><span id="goal-notes" class="goal-notes"></span></p>
             <p class="game-score"><strong id="game-score">0</strong><span class="game-best"><span data-i18n="gameBest">Best</span> <span id="game-best">0</span></span></p>
@@ -163,11 +172,6 @@
           </div>
           <div id="game-box" class="game-box">
             <canvas id="game-canvas" class="game-canvas" role="img" data-i18n-aria="gameAria" aria-label="Chord Snake"></canvas>
-            <div id="game-start" class="game-card">
-              <p class="busy-title" data-i18n="gameTitle">Chord Snake</p>
-              <p class="game-how" data-i18n="gameHow">Eat the three notes of each chord.</p>
-              <button id="game-play" type="button" class="btn btn-primary" data-i18n="gamePlay">Play</button>
-            </div>
             <div id="game-end" class="game-card" hidden>
               <p id="game-record" class="game-how" data-i18n="gameRecord">A new best!</p>
               <p id="game-result" class="busy-title"></p>
@@ -179,12 +183,6 @@
               <button id="game-on" type="button" class="btn" data-i18n="keepPlaying">Keep playing</button>
             </div>
           </div>
-          <p class="hint" data-i18n="gameHint">Swipe, or use the arrow keys, to turn.</p>
-        </div>
-        <div class="busy-actions">
-          <button id="stop-early-btn" class="btn btn-primary" data-i18n="stopEarly" hidden>Done, use this</button>
-          <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
-          <button id="ready-btn" class="btn" data-i18n="seeNow" hidden>See the chords now</button>
         </div>
       </section>
     </main>
