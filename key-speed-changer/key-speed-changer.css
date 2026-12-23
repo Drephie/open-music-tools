@@ -20,9 +20,6 @@
 .pick-main { min-height: 64px; padding: 0 36px; font-size: 20px; width: min(100%, 300px); display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .pick-main svg { flex: none; width: 22px; height: 22px; }
 .pick-privacy { margin: var(--space-2) 0 0; font-weight: 600; font-size: 14px; line-height: 1.35; max-width: 32ch; }
-.opening { margin: 0; font-size: 15px; font-weight: 600; color: var(--color-right); }
-.opening::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 /* 2. Key and speed */
 .controls { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -71,9 +68,8 @@
 .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-2) 0 0; }
 .wave { width: 100%; height: clamp(88px, 16dvh, 150px); display: block; transition: height 0.5s ease; }
 .stage.done .wave { height: clamp(48px, 8dvh, 72px); }
-.stage.done .stage-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.stage-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 14px; }
-.stage-text { margin: 0; font: var(--title-weight) 18px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); font-variant-numeric: var(--nums); }
+.stage.done .wait-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stage .wait-line { width: 100%; margin: 0; }
 
 /* Soft Pink's .btn text is white for its pink buttons */
 body[data-theme="pink"] .link-btn { color: var(--color-left); }
@@ -115,7 +111,6 @@ body[data-theme="pink"] .link-btn { color: var(--color-left); }
 @media (prefers-reduced-motion: reduce) {
   .download-btn { animation: none; }
   .wave { transition: none; }
-  .opening::before { animation: none; }
 }
 
 /* Computers: both panels as wide as the header together, the same height, in the middle of the page. */

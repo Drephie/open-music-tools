@@ -21,6 +21,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
 import { openRate, partName, gainOf, loudest, scaleFor, shape } from './rules.js';
@@ -75,7 +76,7 @@ let song = null, opening = 0;
 let startProblem = null;
 function startError(key, vars = {}) {
   startProblem = key && { key, vars };
-  $('opening').hidden = true;
+  showOpening(false);
   $('start-error').textContent = key ? tf(key, vars) : '';
   $('start-error').hidden = !key;
 }
@@ -87,6 +88,12 @@ async function decodeAt(bytes, sampleRate) {
     if (p && p.catch) p.catch(() => reject(new Error('decode')));
   });
 }
+// The button that was pressed says that the song is being opened.
+function showOpening(on) {
+  $('upload-btn').classList.toggle('opening', on);
+  $('upload-btn').lastElementChild.textContent = t(on ? 'opening' : 'upload');
+  $('opening').textContent = on ? t('opening') : '';
+}
 const channelsOf = (buffer) => [0, Math.min(1, buffer.numberOfChannels - 1)].map((c) => buffer.getChannelData(c));
 
 async function openFile(file) {
@@ -96,8 +103,7 @@ async function openFile(file) {
   startError(null);
   show('start');
   if (!canSplit()) { startError('tooOld'); return; }
-  $('opening').textContent = t('opening');
-  $('opening').hidden = false;
+  showOpening(true);
   let buffer = null;
   try {
     const bytes = await file.arrayBuffer(), head = new Uint8Array(bytes, 0, Math.min(65536, bytes.byteLength));
@@ -109,7 +115,7 @@ async function openFile(file) {
   if (my !== opening) return;
   if (!buffer || !buffer.length) { startError('badFile'); return; }
   if (buffer.duration > MAX_SECONDS + 0.5) { startError('tooLong', { max: MAX_SECONDS / 60 }); return; }
-  $('opening').hidden = true;
+  showOpening(false);
   song = { name: file.name, buffer, wave: shape(channelsOf(buffer), 400) };
   for (const id of ['file-name', 'split-name']) { $(id).textContent = file.name; $(id).title = file.name; }
   splitIt();
@@ -136,11 +142,12 @@ let splitting = null, splitProblem = null;
 
 function showSplitting() {
   if (!splitting) return;
-  const { p, loading, slow } = splitting, n = Math.round(p * 100);
-  $('split-text').textContent = loading ? t('loadingTools') : !p ? t('starting') : tf('splitting', { p: n });
+  const { p, loading, slow } = splitting, n = Math.floor(p * 100);
+  const doing = t(loading ? 'loadingTools' : !p ? 'starting' : 'splitting');
+  if ($('split-text').textContent !== doing) $('split-text').textContent = doing;
+  $('split-num').innerHTML = loading || p ? `${n}<small>%</small>` : '';
   const why = t(loading ? 'loadingWhy' : slow ? 'splitSlow' : 'splitWhy');
   if ($('split-why').textContent !== why) $('split-why').textContent = why;
-  $('split-bar').style.transform = `scaleX(${p})`;
   $('split-track').setAttribute('aria-valuenow', n);
 }
 
@@ -149,7 +156,7 @@ async function splitIt() {
   const asked = performance.now();
   let began = asked; // when the splitting itself started
   splitProblem = null;
-  $('split-work').hidden = false; $('split-failed').hidden = true;
+  $('split-work').hidden = $('cancel-btn').hidden = false; $('split-failed').hidden = true;
   show('split');
   showSplitting();
   startStage();
@@ -190,7 +197,7 @@ async function splitIt() {
   if (!out) {
     if (!splitProblem) { startAgain(); return; }
     $('split-error').textContent = t(splitProblem);
-    $('split-work').hidden = true; $('split-failed').hidden = false;
+    $('split-work').hidden = $('cancel-btn').hidden = true; $('split-failed').hidden = false;
     $('retry-btn').focus();
     return;
   }
@@ -236,11 +243,8 @@ function paper(canvas) {
   return { g, W, H };
 }
 const color = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
-function bar(g, x, y, w, h) {
-  g.beginPath();
-  if (g.roundRect) g.roundRect(x, y, w, h, Math.min(w, h) / 2); else g.rect(x, y, w, h);
-  g.fill();
-}
+const theme = () => document.body.dataset.theme;
+const bar = (g, x, y, w, h) => themeBar(g, theme(), x, y, w, h);
 
 function startStage() { front = 0; stageAt = performance.now(); cancelAnimationFrame(stageTimer); stageTimer = requestAnimationFrame(drawStage); }
 function stopStage() { cancelAnimationFrame(stageTimer); stageTimer = 0; }
@@ -252,14 +256,14 @@ function drawStage(now) {
   const { g, W, H } = page, still = reduced(), s = (now - stageAt) / 1000;
   const goal = splitting.loading ? 0 : splitting.p;
   front += (goal - front) * (still ? 1 : 0.06); // glides, as the song is split 8 seconds at a time
-  const n = Math.max(24, Math.min(110, Math.floor(W / 7))), step = W / n, w = Math.max(2, step * 0.6);
-  const voice = color('--color-left'), music = color('--color-right'), dim = color('--color-text-inactive');
+  const { n, step, w } = themeBars(theme(), W);
+  const voice = color('--color-left'), music = color('--color-right'), [dim, faint] = themeRest(stage);
   for (let i = 0; i < n; i++) {
     const a = song.wave[Math.floor(i / n * song.wave.length)] || 0, x = i * step + (step - w) / 2;
     const behind = front * n - i, apart = Math.max(0, Math.min(1, behind / 10)), open = apart * apart * (3 - 2 * apart);
     const sway = still ? 0 : Math.sin(s * 2.4 - i * 0.28);
     if (behind <= 0) {
-      g.globalAlpha = 0.45; g.fillStyle = dim;
+      g.globalAlpha = faint; g.fillStyle = dim;
       const h = Math.max(3, a * H * 0.5 * (goal === 0 ? 0.8 + 0.2 * sway : 1));
       bar(g, x, H / 2 - h / 2, w, h);
       continue;
@@ -270,6 +274,7 @@ function drawStage(now) {
     if (open > 0.02) { g.fillStyle = music; bar(g, x, H / 2 + lift - h / 2, w, h); }
   }
   g.globalAlpha = 1;
+  themeBlocks(g, theme(), W, H);
 }
 
 // --- LISTENING ---
@@ -502,7 +507,7 @@ function applyLanguage() {
   showSaving();
   if (startProblem) startError(startProblem.key, startProblem.vars);
   if (splitProblem) $('split-error').textContent = t(splitProblem);
-  if (!$('opening').hidden) $('opening').textContent = t('opening');
+  if ($('opening').textContent) showOpening(true);
   if (!$('save-error').hidden) $('save-error').textContent = t('makeFailed');
   saveNote(note);
   setupCustomSelects();

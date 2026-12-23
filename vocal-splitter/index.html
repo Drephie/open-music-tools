@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
+  <link rel="stylesheet" href="../shared/ui/song-wait.css">
   <link rel="stylesheet" href="vocal-splitter.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="vocal-splitter.js">
@@ -51,6 +52,7 @@
   <link rel="modulepreload" href="../shared/ui/modal.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/offline.js">
+  <link rel="modulepreload" href="../shared/ui/song-wait.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="rules.js">
   <link rel="modulepreload" href="files.js">
@@ -103,21 +105,22 @@
           <p class="pick-privacy" data-i18n="privacyLine">Nothing leaves your device: the song is split right here.</p>
           <p class="hint" data-i18n="downloadNote">The first time, some tools are downloaded into your browser. We suggest using Wi-Fi.</p>
         </div>
-        <p id="opening" class="opening" role="status" hidden></p>
+        <p id="opening" class="visually-hidden" role="status"></p>
         <p id="start-error" class="error-msg" role="alert" hidden></p>
       </section>
     </main>
 
     <!-- 2. The tools are fetched (the first time), then the song is split -->
-    <main id="split-view" class="vs" hidden>
+    <main id="split-view" class="vs wait-page" hidden>
+      <div class="wait-top">
+        <p id="split-name" class="wait-song"></p>
+        <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
+      </div>
       <section class="panel split">
-        <p id="split-name" class="file-name"></p>
-        <div id="split-work" class="split-work">
-          <canvas id="stage" class="stage" aria-hidden="true"></canvas>
-          <p id="split-text" class="split-text"></p>
-          <div id="split-track" class="track" role="progressbar" aria-labelledby="split-text" aria-valuemin="0" aria-valuemax="100"><div id="split-bar" class="bar"></div></div>
-          <p id="split-why" class="hint center" role="status"></p>
-          <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
+        <div id="split-work" class="split-work song-wait">
+          <div id="split-track" role="progressbar" aria-labelledby="split-text" aria-valuemin="0" aria-valuemax="100"><canvas id="stage" class="stage" aria-hidden="true"></canvas></div>
+          <p class="wait-line"><span id="split-text" class="wait-doing" role="status"></span><span id="split-num" class="wait-num" aria-hidden="true"></span></p>
+          <p id="split-why" class="wait-note" role="status"></p>
         </div>
         <div id="split-failed" class="split-work" hidden>
           <p id="split-error" class="error-msg" role="alert"></p>

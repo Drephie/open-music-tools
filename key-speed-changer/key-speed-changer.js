@@ -19,6 +19,7 @@ import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
+import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound, keepContext } from '../shared/audio-session.js';
 import {
@@ -59,7 +60,7 @@ function show(view) { for (const [name, el] of Object.entries(views)) el.hidden 
 let song = null, semitones = 0, speed = 100, opening = 0;
 
 function startError(key, vars) {
-  $('opening').hidden = true;
+  showOpening(false);
   const el = $('start-error');
   el.textContent = vars ? tf(key, vars) : t(key);
   el.hidden = false;
@@ -76,12 +77,17 @@ async function decodeAt(bytes, sampleRate, channels) {
   });
 }
 
+// The button that was pressed says that the song is being opened.
+function showOpening(on) {
+  $('upload-btn').classList.toggle('opening', on);
+  $('upload-btn').lastElementChild.textContent = t(on ? 'opening' : 'upload');
+  $('opening').textContent = on ? t('opening') : '';
+}
 async function openFile(file) {
   if (!file) return;
   const my = ++opening;
   $('start-error').hidden = true;
-  $('opening').textContent = t('opening');
-  $('opening').hidden = false;
+  showOpening(true);
   let bytes;
   try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { if (my === opening) startError('badFile'); return; }
   if (my !== opening) return;
@@ -103,7 +109,7 @@ async function openFile(file) {
     wave: peaks(channels, 400),
   };
   semitones = 0; speed = 100; position = 0;
-  $('opening').hidden = true;
+  showOpening(false);
   $('file-name').textContent = file.name;
   $('file-name').title = file.name;
   show('song');
@@ -413,12 +419,18 @@ const canvas = $('wave'), g = canvas.getContext('2d');
 let anim = 0, stageStart = 0, settled = 0, stageJob = null;
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// What is being done, and how far: said once, the number moves on.
+function showMaking(p) {
+  const doing = t(p >= 0.995 ? 'finishing' : 'changing'), n = `${Math.floor(p * 100)}`;
+  if (stageText.textContent !== doing) stageText.textContent = doing;
+  if ($('stage-num').firstChild?.data !== n) $('stage-num').innerHTML = `${n}<small>%</small>`;
+}
 function startStage() {
   stage.hidden = false;
   stage.classList.remove('done');
   stageJob = { semitones, rate: speed / 100 };
   stageStart = performance.now(); settled = 0;
-  stageText.textContent = tf('changing', { n: 0 });
+  showMaking(0);
   cancelAnimationFrame(anim);
   anim = requestAnimationFrame(drawStage);
 }
@@ -438,19 +450,19 @@ function drawStage(now) {
   const css = getComputedStyle(document.body);
   const cLeft = css.getPropertyValue('--color-left').trim() || '#7aa2ff';
   const cRight = css.getPropertyValue('--color-right').trim() || '#ff7ad9';
-  const cDim = css.getPropertyValue('--color-text-inactive').trim() || '#888';
+  const [cDim, faint] = themeRest(stage);
   const still = reduced();
   const t0 = (now - stageStart) / 1000;
   const p = making ? progress : 1;
-  if (making) stageText.textContent = p >= 0.995 ? t('finishing') : tf('changing', { n: Math.floor(p * 100) });
+  if (making) showMaking(p);
 
-  // Bars: one per 7 px, from the song's wave.
-  const n = Math.max(24, Math.min(120, Math.floor(W / 7)));
+  // Bars in the theme's shape, from the song's wave.
+  const theme = document.body.dataset.theme, { n, w: wide } = themeBars(theme, W);
   const { rate, semitones: k } = stageJob;
   const grow = 1 / rate, fit = Math.max(1, grow);
   const morph = still ? 1 : ease(t0 / 1.2);
   const span = W * (1 / fit + (grow / fit - 1 / fit) * morph);   // the wave's width, original -> new
-  const x0 = (W - span) / 2, step = span / n, barW = Math.max(2, Math.min(5, step * 0.6));
+  const x0 = (W - span) / 2, step = span / n, barW = Math.max(1.5, wide * step * n / W);
   // up for a higher key, down for a lower one: visible from one semitone
   const lift = k === 0 ? 0 : -Math.sign(k) * H * (0.05 + 0.13 * Math.abs(k) / 12) * (still ? 1 : ease(t0 / 0.9));
   const mid = H / 2;
@@ -476,11 +488,12 @@ function drawStage(now) {
       }
     }
     const x = x0 + (i + 0.5) * step - barW / 2;
-    g.globalAlpha = done ? 1 : 0.32;
+    g.globalAlpha = done ? 1 : faint;
     g.fillStyle = done ? grad : cDim;
-    roundBar(x, y - h / 2, barW, h);
+    themeBar(g, theme, x, y - h / 2, barW, h);
   }
   g.globalAlpha = 1;
+  themeBlocks(g, theme, W, H);
   // The bright line where it's working
   if (making && p < 1) {
     const x = x0 + front * step;
@@ -492,12 +505,6 @@ function drawStage(now) {
   }
   if (making || (settled && now - settled < 1500) || (!still && t0 < 1.3)) anim = requestAnimationFrame(drawStage);
   else anim = 0;
-}
-function roundBar(x, y, w, h) {
-  const r = Math.min(w / 2, h / 2);
-  g.beginPath();
-  if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h);
-  g.fill();
 }
 window.addEventListener('resize', () => { if (!stage.hidden && !anim) anim = requestAnimationFrame(drawStage); });
 
@@ -555,6 +562,7 @@ function applyLanguage() {
   i18n.apply();
   showPlaying();
   if (song) showControls();
+  if ($('opening').textContent) showOpening(true);
   if (made) stageText.textContent = t('ready');
   setupCustomSelects();
 }
