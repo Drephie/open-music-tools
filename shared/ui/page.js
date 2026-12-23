@@ -124,9 +124,9 @@ export function applyTheme(theme) {
   if (bar && page) bar.setAttribute('content', page);
   themeFavicon();
 }
-// The favicons are drawn in a dark ground (#0f1419 and kin), white and light blue.
-const FAVICON_COLOURS = /#(0f1419|0b0d12|1a2433|080b10|ffffff|f3f5f8|8ad4ff|3b78e7)\b/gi;
-const faviconRole = { '0f1419': '--bg-page', '0b0d12': '--bg-page', '1a2433': '--bg-page', '080b10': '--bg-page', ffffff: '--color-left', f3f5f8: '--color-left', '8ad4ff': '--color-right', '3b78e7': '--color-right' };
+// What each colour of a favicon.svg becomes in a theme: ground, lit white, lit blue, clear, white and black keys, a lit key.
+const faviconRole = { '0f1419': '--bg-page', ffffff: '--color-left', '8ad4ff': '--color-right', f1f5f9: '--color-text', f3f5f8: '--key-white', '151b22': '--key-black', '8ad4fe': '--key-hand-right' };
+const FAVICON_COLOURS = new RegExp(`#(${Object.keys(faviconRole).join('|')})\\b`, 'gi');
 let faviconSvg;
 export async function themeFavicon() {
   const link = document.querySelector('link[rel="icon"]');

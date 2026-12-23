@@ -1,8 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#0f1419"/>
-  <rect x="9" y="42" width="10" height="6" rx="3" fill="#8ad4ff"/>
-  <rect x="21" y="34" width="10" height="6" rx="3" fill="#8ad4ff"/>
-  <rect x="33" y="26" width="10" height="6" rx="3" fill="#8ad4ff"/>
-  <rect x="45" y="18" width="10" height="6" rx="3" fill="none" stroke="#e6eef5" stroke-width="1.5" opacity="0.6"/>
-  <path d="M9 47c3 0 4-2 6-3s3-1 6-6 4-1 6-2 3-2 6-6 4-1 6-3" fill="none" stroke="#e6eef5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(2.56 2.56) scale(0.92)"><mask id="ptm" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0H64V64H0Z"/><g stroke-linecap="round" stroke-linejoin="round"><path d="M6 50C9 45 12 45 15 47S21 48 23 42S28 31 32 33S39 34 41 28S46 17 50 19S56 20 59 15" stroke-width="5.6" fill="none" stroke="#000"/></g></mask><g opacity="0.5"><rect mask="url(#ptm)" x="6" y="40" width="16" height="14" rx="4.5" fill="#8ad4ff"/><rect mask="url(#ptm)" x="24" y="26" width="16" height="14" rx="4.5" fill="#8ad4ff"/><rect mask="url(#ptm)" x="42" y="12" width="16" height="14" rx="4.5" fill="#8ad4ff"/></g><path d="M6 50C9 45 12 45 15 47S21 48 23 42S28 31 32 33S39 34 41 28S46 17 50 19S56 20 59 15" stroke-width="4" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>
