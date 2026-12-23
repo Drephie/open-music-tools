@@ -10,6 +10,8 @@
  *     pianoFreq needs. onSamplesLoading() is called just before that wait (to
  *     show a loading message); onSample(n, of) after each recording it waits
  *     for (1 of 5 … 5 of 5; of 17 with wholePiano).
+ *     Meanwhile <html data-piano="loading"> and its --piano-in (0 to 5) let page.css
+ *     draw five keys that light up before a tool's loading words (.loading, .piano-keys).
  *     rack.pianoWhole   a promise: true when all 17 are there, false when one
  *                       didn't load (the nearest one goes on playing its notes)
  *     rack.instruments  { piano, epiano, esynth, pad, organ, harp, dreamy }:
@@ -86,6 +88,14 @@ export const LOOK_AHEAD = 0.02;
 export async function startAudio() {
   await Tone.start();
   Tone.getContext().lookAhead = LOOK_AHEAD;
+}
+
+// How much of the piano is here, for the page's styles; null: nothing to wait for.
+function pianoSign(p) {
+  const root = document.documentElement;
+  if (p === null) { delete root.dataset.piano; return; }
+  root.dataset.piano = 'loading';
+  root.style.setProperty('--piano-in', Math.floor(p * 5));
 }
 
 export async function createRack({ onSamplesLoading, onSample = () => {}, wholePiano = false } = {}) {
@@ -250,13 +260,14 @@ export async function createRack({ onSamplesLoading, onSample = () => {}, wholeP
     glideVoices.forEach((v) => { v.volume.value = DREAMY_DB; });
 
     if (onSamplesLoading) onSamplesLoading();
+    pianoSign(0);
     // A recording joins the piano once it is there: the piano never picks one that isn't.
     const waitedFor = (wholePiano ? PIANO_NOTES : PIANO_FIRST).length;
     let there = 0;
     const record = (midi) => new Promise((done, failed) => {
       const recording = new Tone.ToneAudioBuffer(PIANO_URL + pianoFile(midi), () => {
         if (instruments.piano === piano) piano.add(midi, recording); else recording.dispose();
-        if (++there <= waitedFor) onSample(there, waitedFor);
+        if (++there <= waitedFor) { onSample(there, waitedFor); if (!rack.pianoWhole) pianoSign(there / waitedFor); }
         done();
       }, failed);
     });
@@ -266,8 +277,10 @@ export async function createRack({ onSamplesLoading, onSample = () => {}, wholeP
     if (wholePiano) await rest;
     rack.pianoWhole = rest.then(() => true, () => false);
   } catch (err) {
+    pianoSign(null);
     rack.dispose();
     throw err;
   }
+  pianoSign(null);
   return rack;
 }

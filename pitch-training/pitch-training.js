@@ -412,7 +412,7 @@ function render(force = false) {
   else if (lastRun) { main = t('stopped'); sub = lastRun.total ? tf('inTune', { n: lastRun.good, total: lastRun.total }) : roundsText(); }
   else { main = t('idle'); sub = roundsText(); }
 
-  if (force || main !== last.main) { mainEl.textContent = main; last.main = main; }
+  if (force || main !== last.main) { mainEl.textContent = main; mainEl.classList.toggle('piano-keys', main === t('loading')); last.main = main; }
   if (force || sub !== last.sub) { subEl.innerHTML = sub; subEl.hidden = !sub; last.sub = sub; }
   const dotOn = dot !== null;
   if (force || dotOn !== (last.dot !== null)) dotEl.hidden = !dotOn;

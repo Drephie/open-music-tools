@@ -60,7 +60,7 @@ export const EAR_STRINGS = {
     names: "Note names", namesSolfege: "Do Re Mi", namesLetters: "C D E",
     reset: "Start the lessons over", resetBtn: "Start over", resetAsk: "Your stars and best scores go back to zero.",
     resetYes: "Yes, start over", resetNo: "Cancel", resetDone: "Everything starts over.",
-    loading: "Loading the piano sound…", loadFailed: "The piano sound didn't load. Check your connection, then press Hear again.",
+    loading: "Loading the piano sound", loadFailed: "The piano sound didn't load. Check your connection, then press Hear again.",
   },
   es: {
     title: "Oído musical",
@@ -111,7 +111,7 @@ export const EAR_STRINGS = {
     names: "Nombres de las notas", namesSolfege: "Do Re Mi", namesLetters: "C D E",
     reset: "Empezar las lecciones de nuevo", resetBtn: "Empezar de nuevo", resetAsk: "Tus estrellas y récords vuelven a cero.",
     resetYes: "Sí, empezar de nuevo", resetNo: "Cancelar", resetDone: "Todo empieza de nuevo.",
-    loading: "Cargando el sonido del piano…", loadFailed: "El sonido del piano no se cargó. Revisa tu conexión y pulsa Escuchar de nuevo.",
+    loading: "Cargando el sonido del piano", loadFailed: "El sonido del piano no se cargó. Revisa tu conexión y pulsa Escuchar de nuevo.",
   },
   it: {
     title: "Orecchio musicale",
@@ -162,7 +162,7 @@ export const EAR_STRINGS = {
     names: "Nomi delle note", namesSolfege: "Do Re Mi", namesLetters: "C D E",
     reset: "Ricomincia le lezioni", resetBtn: "Ricomincia", resetAsk: "Le tue stelle e i tuoi record tornano a zero.",
     resetYes: "Sì, ricomincia", resetNo: "Annulla", resetDone: "Tutto ricomincia da capo.",
-    loading: "Caricamento del suono del pianoforte…", loadFailed: "Il suono del pianoforte non si è caricato. Controlla la connessione, poi premi Riascolta.",
+    loading: "Carico il suono del pianoforte", loadFailed: "Il suono del pianoforte non si è caricato. Controlla la connessione, poi premi Riascolta.",
   },
 };
 // The course (Beta) has its strings in ./course-strings.js.

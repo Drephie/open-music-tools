@@ -116,6 +116,31 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 /* Read by screen readers and search engines, not shown (#seo-about, shared/ui/seo.js). */
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tool-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* The Upload button while its song is being opened: a small wave goes by in place of its picture. */
+.pick-main.opening { pointer-events: none; }
+.pick-main.opening svg { display: none; }
+.pick-main.opening::after { content: ''; order: -1; flex: none; width: 22px; height: 22px; background: currentColor; --bars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M2 8v6M7.5 3v16M13 6v10M18.500 9.500v3' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); -webkit-mask: var(--bars) 0 0 / 22px 22px repeat-x; mask: var(--bars) 0 0 / 22px 22px repeat-x; animation: song-opens 0.8s linear infinite; }
+@keyframes song-opens { to { -webkit-mask-position-x: -22px; mask-position: -22px 0; } }
+@media (prefers-reduced-motion: reduce) { .pick-main.opening::after { animation: none; } }
+/* While the piano's recordings arrive: five small keys before the words, lit one by one as they really
+   come (--piano-in: 0 to 5, from sound.js). The black keys are cut out in the page's colour. The line
+   floats at the bottom, like "Still loading" (look-early.js): nothing under a finger may move. */
+html[data-piano="loading"] main:not(.piano-main) .loading {
+  position: fixed; z-index: 900; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px);
+  margin: 0; padding: 10px 18px; border: 1px solid var(--border-panel); border-radius: var(--radius-control); pointer-events: none;
+  background: var(--bg-select); color: var(--color-select-text); box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.6); font: 600 14px/1.4 var(--font-main);
+  --key-cut: var(--bg-select);
+}
+html[data-piano="loading"] :is(.loading, .piano-keys) { animation: piano-keys 0.2s 0.15s ease-out backwards; }
+html[data-piano="loading"] :is(.loading, .piano-keys)::before {
+  content: ''; display: inline-block; vertical-align: -5px; width: 44px; height: 20px; margin-right: 10px;
+  background: linear-gradient(var(--key-cut, var(--bg-page)) 0 0) 6px 0 / 5px 11px no-repeat, linear-gradient(var(--key-cut, var(--bg-page)) 0 0) 15px 0 / 5px 11px no-repeat, linear-gradient(var(--key-cut, var(--bg-page)) 0 0) 33px 0 / 5px 11px no-repeat,
+    repeating-linear-gradient(90deg, var(--color-right) 0 8px, transparent 8px 9px) 0 0 / calc(var(--piano-in, 0) * 9px) 100% no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-text) 30%, transparent) 0 8px, transparent 8px 9px);
+}
+html[data-piano="loading"] .piano-keys::before { display: block; margin: 0 auto 10px; }
+@keyframes piano-keys { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-piano="loading"] :is(.loading, .piano-keys) { animation: none; } }
 .tool-title {
   margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.1; font-weight: var(--title-weight);
   text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title);

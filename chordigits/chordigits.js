@@ -326,7 +326,7 @@ document.addEventListener('visibilitychange', () => {
   if (cameraPause === 'hidden') startCamera();
 });
 let statusKey = null;
-function status(k) { statusKey = k; statusEl.textContent = k ? t(k) : ''; }
+function status(k) { statusKey = k; statusEl.textContent = k ? t(k) : ''; statusEl.classList.toggle('piano-keys', k === 'loadingSound'); }
 
 // Each hand's reading is one number, held steady (createSteady), so a chord
 // changes only once both hands are still:

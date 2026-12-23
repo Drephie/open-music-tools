@@ -40,7 +40,7 @@ export const DAILY_STRINGS = {
     past: "Past games", pastNote: "Past days don't count for your streak.", notPlayed: "not played", streak: "{name} streak {n}", bestStreak: "best {n}",
     levelAria: "Level of the graph", inTries1: "1 try", inTries2: "2 tries", inTries3: "3 tries", unsolved: "Not solved", total: "Total", todayWord: "Today", unfinished: "not finished",
     graphHint: "Taller means fewer tries. Tap a day to read it.", graphEmpty: "No games at this level yet. Finish one and it shows up here.",
-    names: "Note names", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Loading the piano sound…", loadFailed: "The piano sound didn't load. Check your connection, then press Play again.",
+    names: "Note names", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Loading the piano sound", loadFailed: "The piano sound didn't load. Check your connection, then press Play again.",
   },
   es: {
     modesAria: "Modos", easy: "Fácil", medium: "Medio", hard: "Difícil", backToday: "Volver a hoy",
@@ -49,7 +49,7 @@ export const DAILY_STRINGS = {
     past: "Retos anteriores", pastNote: "Los días pasados no cuentan para tu racha.", notPlayed: "sin jugar", streak: "Racha {name} {n}", bestStreak: "mejor {n}",
     levelAria: "Nivel del gráfico", inTries1: "1 intento", inTries2: "2 intentos", inTries3: "3 intentos", unsolved: "Sin resolver", total: "Total", todayWord: "Hoy", unfinished: "sin terminar",
     graphHint: "Cuanto más alta, menos intentos. Pulsa un día para leerlo.", graphEmpty: "Aún no hay retos en este nivel. Termina uno y aparecerá aquí.",
-    names: "Nombres de las notas", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Cargando el sonido del piano…", loadFailed: "El sonido del piano no se cargó. Revisa tu conexión y pulsa Tocar de nuevo.",
+    names: "Nombres de las notas", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Cargando el sonido del piano", loadFailed: "El sonido del piano no se cargó. Revisa tu conexión y pulsa Tocar de nuevo.",
   },
   it: {
     modesAria: "Modalità", easy: "Facile", medium: "Medio", hard: "Difficile", backToday: "Torna a oggi",
@@ -58,7 +58,7 @@ export const DAILY_STRINGS = {
     past: "Giochi passati", pastNote: "I giorni passati non contano per la serie.", notPlayed: "non giocato", streak: "Serie {name} {n}", bestStreak: "record {n}",
     levelAria: "Livello del grafico", inTries1: "1 tentativo", inTries2: "2 tentativi", inTries3: "3 tentativi", unsolved: "Non risolti", total: "Totale", todayWord: "Oggi", unfinished: "non finito",
     graphHint: "Più è alta, meno tentativi. Tocca un giorno per leggerlo.", graphEmpty: "Ancora nessun gioco a questo livello. Finiscine uno e comparirà qui.",
-    names: "Nomi delle note", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Caricamento del suono del pianoforte…", loadFailed: "Il suono del pianoforte non si è caricato. Controlla la connessione, poi premi di nuovo Suona.",
+    names: "Nomi delle note", namesSolfege: "Do Re Mi", namesLetters: "C D E", loading: "Carico il suono del pianoforte", loadFailed: "Il suono del pianoforte non si è caricato. Controlla la connessione, poi premi di nuovo Suona.",
   },
 };
 
