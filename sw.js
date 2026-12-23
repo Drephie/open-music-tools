@@ -135,7 +135,7 @@ const APP_SHELL = {
   'shared/fonts/red-hat-display.woff2': '7355b16c9f',
   'shared/fonts/roundo.woff2': '74481965a4',
   'shared/fonts/sora.woff2': 'd1df497ac5',
-  'choordination/index.html': '9d4091c696',
+  'choordination/index.html': '54a4cb857a',
   'choordination/manifest.json': '7bfe7009b4',
   'choordination/favicon.svg': '979c30f7d7',
   'choordination/favicon-liquid.png': '0860ffc035',
