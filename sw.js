@@ -110,7 +110,7 @@ const APP_SHELL = {
   'shared/ui/i18n.js': '6e8e9c4d3f',
   'shared/ui/seo.js': 'c8cd2f966c',
   'shared/ui/song-wait.css': 'd558d6ee75',
-  'shared/ui/song-wait.js': '7afb1d04e0',
+  'shared/ui/song-wait.js': '3977b0b269',
   'shared/ui/strings.js': 'fe8d3d27b8',
   'shared/ui/page.css': 'f4687bfe4f',
   'shared/ui/page.js': 'f9424cd664',

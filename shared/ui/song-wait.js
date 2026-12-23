@@ -137,6 +137,7 @@ export function createSongWait(host) {
     }
     sized(canvas); lit = -1;
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(pics[0], 0, 0);
+    if (heard) heard.forEach((v, i) => { if (i < look.n) copy(pics[1], i); }); // turned, or another theme: what was heard stays lit
     light();
     if (grow) { grow = false; box.classList.remove('grows'); void box.offsetWidth; box.classList.add('grows'); }
   }
