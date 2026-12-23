@@ -46,6 +46,7 @@
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
+  <link rel="modulepreload" href="../shared/vision-files.js">
   <link rel="modulepreload" href="../shared/microphone.js">
   <link rel="modulepreload" href="../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
@@ -159,21 +160,42 @@
 
     #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-overlay); z-index: 10; backdrop-filter: blur(10px); }
     .loading-text { box-sizing: border-box; max-width: 100%; padding: 0 20px; text-align: center; line-height: 1.5; margin-bottom: 20px; }
-    .boot-logo { width: 190px; height: 190px; margin: 0 auto 6px; animation: logopulse 2.4s ease-in-out infinite; }
-    /* Liquid Glass has the logo in real glass (a picture); the other themes keep the drawing in their colours. */
-    body[data-theme="liquid"] .boot-logo { width: min(190px, 34vmin); height: min(190px, 34vmin); background: url(logo-liquid.webp) center / contain no-repeat; }
-    body[data-theme="liquid"] .boot-logo svg { visibility: hidden; }
-    @keyframes logopulse { 50% { transform: scale(1.06); opacity: 0.82; } }
     .brand-title { font-family: var(--font-display); font-weight: var(--title-weight); letter-spacing: var(--title-spacing); font-size: clamp(1.5rem, 8.5cqw, 3.5rem); line-height: 1.05; margin: 0; color: var(--color-title); white-space: nowrap; }
     .loading-sub { color: var(--color-text); margin: 0; }
-    .boot-steps { list-style: none; margin: 14px auto 0; padding: 0; display: inline-block; text-align: left; font-size: 17px; font-weight: 600; color: var(--color-text); }
-    .boot-steps li { margin: 6px 0; padding-left: 28px; position: relative; transition: opacity 0.3s ease; }
-    .boot-steps li::before { content: '○'; position: absolute; left: 0; }
-    .boot-steps .pending { opacity: 0.4; }
-    .boot-steps .active::before { content: '●'; animation: logopulse 1.2s ease-in-out infinite; }
-    .boot-steps .done { opacity: 0.75; }
-    .boot-steps .done::before { content: '✓'; color: var(--color-right); }
-    .error-title { color: var(--color-right); margin: 20px 0 0; }
+    /* The loading screen. The wheels stand where they will be played and fill up as the files arrive
+       (drawBoot, on the tool's own canvas); between them, how far it is. The ring that goes round never
+       stops, also while a file is slow. */
+    body.booting video { opacity: 0; }
+    body.booting #ui-layer { display: block !important; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 7; color: var(--color-text); }
+    body.booting #top-right-menu { visibility: hidden; }
+    .boot-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(50cqw - 50cqh - 28px); text-align: center; animation: boot-in 0.25s 0.2s ease-out backwards; }
+    @keyframes boot-in { from { opacity: 0; } }
+    .boot-word { margin: 0; font: var(--title-weight) clamp(19px, 2.5cqw, 34px)/1.1 var(--font-display); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); }
+    .boot-num { margin: 0; font: var(--title-weight) clamp(46px, 7cqw, 96px)/1 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: var(--nums); color: var(--color-title); }
+    .boot-num small { font-size: 0.5em; font-weight: inherit; letter-spacing: 0; margin-left: 0.06em; }
+    .boot-say { margin: 10px 0 0; min-height: 2.8em; font-size: clamp(14px, 1.4cqw, 17px); line-height: 1.4; text-wrap: balance; }
+    .boot-mid .settings-action-btn { width: auto; max-width: 100%; margin: 6px auto 0; padding: 10px 16px; }
+    .boot-ring { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+    .boot-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 62%, var(--color-right) 98%, transparent 98%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); animation: boot-round 1.5s linear infinite; }
+    @keyframes boot-round { to { transform: rotate(1turn); } }
+    .boot-cap { position: absolute; transform: translateX(-50%); width: max-content; max-width: 34cqw; margin: 0; text-align: center; font-size: clamp(14px, 1.5cqw, 17px); line-height: 1.3; }
+    .boot-cap b { display: block; margin-bottom: 2px; font: var(--title-weight) clamp(16px, 1.9cqw, 21px)/1.2 var(--font-display); letter-spacing: var(--title-spacing); word-spacing: 0.07em; text-transform: var(--title-transform); color: var(--color-title); }
+    .boot-steps { position: absolute; margin: 0; padding: 0; list-style: none; display: flex; gap: clamp(16px, 2.6cqw, 36px); font: 600 clamp(14px, 1.4cqw, 17px)/1.2 var(--font-main); white-space: nowrap; }
+    .boot-steps li { display: flex; align-items: center; gap: 8px; }
+    .boot-steps svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--color-right); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .boot-steps circle { stroke: currentColor; opacity: 0.35; }
+    .boot-steps .pending { opacity: 0.72; }
+    .boot-steps :is(.pending .turns, .pending .tick, .active .tick, .done circle, .done .turns) { display: none; }
+    .boot-steps .active .turns { transform-origin: center; animation: boot-round 1.1s linear infinite; }
+    /* No room for two wheels: only the words. */
+    @container stage (max-aspect-ratio: 13 / 10) { .boot-mid { width: 80cqw; } .boot-word { font-size: 28px; } .boot-num { font-size: clamp(72px, 24cqw, 132px); } .boot-ring, .boot-cap { display: none; } .boot-steps { flex-wrap: wrap; justify-content: center; left: 24px; right: 24px !important; top: auto !important; bottom: 100px; } }
+    /* Something else is being done, with no way to say how far it is. */
+    .busy-words { margin: 0; font: var(--title-weight) clamp(22px, 4cqw, 40px)/1.15 var(--font-display); letter-spacing: var(--title-spacing); word-spacing: 0.05em; text-transform: var(--title-transform); color: var(--color-title); text-wrap: balance; }
+    .busy-dots { display: flex; justify-content: center; gap: 10px; margin: 20px 0 0; }
+    .busy-dots i { width: 10px; height: 10px; border-radius: min(var(--radius-control), 50%); background: var(--color-right); animation: boot-dot 1.2s ease-in-out infinite; }
+    .busy-dots i:nth-child(2) { animation-delay: 0.16s; } .busy-dots i:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes boot-dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+    .error-title { margin: 0; font: var(--title-weight) clamp(21px, 3cqw, 32px)/1.2 var(--font-display); letter-spacing: var(--title-spacing); word-spacing: 0.05em; text-transform: var(--title-transform); text-wrap: balance; color: var(--color-title); }
     .error-body { max-width: 540px; line-height: 1.7; font-size: 15px; margin: 12px auto; }
     .error-detail { font-size: 12px; opacity: 0.6; max-width: 540px; word-break: break-word; margin: 0 auto 10px; }
     .error-actions { display: flex; gap: 12px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
@@ -198,9 +220,9 @@
 
     #record-btn.recording { color: var(--color-warn-end); border-color: var(--color-warn-end); animation: recblink 1.2s infinite; }
     @keyframes recblink { 50% { opacity: 0.55; } }
-    /* Reduce motion: the logo stays still, buttons don't shrink when pressed; recording still shows in red. */
+    /* Reduce motion: nothing goes round, buttons don't shrink when pressed; recording still shows in red. */
     @media (prefers-reduced-motion: reduce) {
-      .boot-logo, .boot-steps .active::before, #record-btn.recording, #touch-record-btn.recording { animation: none; }
+      .boot-mid, .boot-ring::before, .boot-steps .active .turns, .busy-dots i, #record-btn.recording, #touch-record-btn.recording { animation: none; }
       :is(.menu-btn, .settings-action-btn, button.start-btn, .boot-cta, #sustain-latch, #touch-record-btn, #touch-settings-btn, #touch-home-btn, #choordination-watermark):active { transform: none; }
     }
 
@@ -401,7 +423,7 @@
     }
     /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change). The wheels are glass too: setGlass. */
     body[data-theme="liquid"] { transition: none; }
-    body[data-theme="liquid"].cam-live:not(.touch-mode) .glass-sky { display: none; }   /* the camera picture shows */
+    body[data-theme="liquid"].cam-live:not(.touch-mode, .booting) .glass-sky { display: none; }   /* the camera picture shows */
     body[data-theme="liquid"] .menu-btn { border-color: transparent; border-radius: 99px; background: var(--clear), rgba(14, 24, 36, 0.62); box-shadow: var(--clear-depth); -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform 0.4s var(--spring); }
     body[data-theme="liquid"] :is(#record-btn, #touch-record-btn).recording { box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(255, 105, 97, 0.9), 0 0 24px -4px rgba(255, 69, 58, 0.7); }
     body[data-theme="liquid"] .centered-modal { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -20px 30px -26px rgba(154, 219, 255, 0.6), 0 34px 70px -20px rgba(0, 0, 0, 0.7); scrollbar-color: rgba(190, 226, 250, 0.5) transparent; }
@@ -818,6 +840,7 @@
   import { registerHubWorker } from '../shared/offline.js';
   import { startGlass } from '../shared/ui/glass.js';
   import { pageSound, recordingSession } from '../shared/audio-session.js';
+  import { warmVision, openVision } from '../shared/vision-files.js';
   import { askMicrophone, watchVoice } from '../shared/microphone.js';
   import { createMicNotice } from '../shared/ui/mic-notice.js';
   import { loadLook, saveLook, watchLook, themeFavicon, closeOnBackdrop, SEASONAL_THEMES, seasonalThemes } from '../shared/ui/page.js';
@@ -996,8 +1019,9 @@
       tutTouch1: "<strong>Left pads:</strong> tap a chord to play it.",
       tutTouch2: "<strong>Right pads:</strong> choose the chord modifier — hold one with a second finger while tapping chords.",
       tutTouch3: "<strong>SUSTAIN:</strong> latch the sustain button to let chords ring.",
-      loadingAudio: "Loading audio engine...", loadingSamples: "Loading instruments...",
-      loadingModels: "Loading hand & face tracking...", loadingCamera: "Please allow webcam access.", cameraPaused: "Camera paused", cameraResume: "Turn camera on",
+      bootWord: "Loading", bootSounds: "Sounds", bootCamera: "Camera", bootHands: "Hand tracking",
+      bootPinch: "Then pinch both hands to play.", bootPinchOne: "Then pinch to play.", bootPicksNote: "picks the note", bootPicksKind: "picks the kind of chord",
+      bootAsk: "Your browser is asking to use the camera. Choose Allow.", bootSlow: "Your connection is slow. It is still loading.", cameraPaused: "Camera paused", cameraResume: "Turn camera on",
       finalizingVideo: "Finalizing your recording…",
       errAudioTitle: "Audio engine failed to start",
       errAudioBody: "Your browser blocked or failed to start the audio engine. Check that this tab is allowed to play sound, then try again.",
@@ -1071,8 +1095,9 @@
       tutTouch1: "<strong>Pads izquierdos:</strong> toca un acorde para reproducirlo.",
       tutTouch2: "<strong>Pads derechos:</strong> elige el modificador; puedes mantener uno con un segundo dedo mientras tocas acordes.",
       tutTouch3: "<strong>SUSTAIN:</strong> fija el botón de sustain para que los acordes sigan sonando.",
-      loadingAudio: "Cargando el motor de audio...", loadingSamples: "Cargando instrumentos...",
-      loadingModels: "Cargando el seguimiento de manos y rostro...", loadingCamera: "Permite el acceso a la cámara, por favor.", cameraPaused: "Cámara en pausa", cameraResume: "Encender la cámara",
+      bootWord: "Cargando", bootSounds: "Sonidos", bootCamera: "Cámara", bootHands: "Seguimiento de manos",
+      bootPinch: "Después, pellizca con las dos manos para tocar.", bootPinchOne: "Después, pellizca para tocar.", bootPicksNote: "elige la nota", bootPicksKind: "elige el tipo de acorde",
+      bootAsk: "El navegador te pide usar la cámara. Elige Permitir.", bootSlow: "Tu conexión es lenta. Sigue cargando.", cameraPaused: "Cámara en pausa", cameraResume: "Encender la cámara",
       finalizingVideo: "Finalizando tu grabación…",
       errAudioTitle: "El motor de audio no pudo iniciarse",
       errAudioBody: "Tu navegador bloqueó o no pudo iniciar el motor de audio. Comprueba que esta pestaña puede reproducir sonido y vuelve a intentarlo.",
@@ -1146,8 +1171,9 @@
       tutTouch1: "<strong>Pad a sinistra:</strong> tocca un accordo per suonarlo.",
       tutTouch2: "<strong>Pad a destra:</strong> scegli il modificatore; puoi tenerne premuto uno con un secondo dito mentre suoni gli accordi.",
       tutTouch3: "<strong>SUSTAIN:</strong> blocca il pulsante sustain per far durare gli accordi.",
-      loadingAudio: "Caricamento del motore audio...", loadingSamples: "Caricamento degli strumenti...",
-      loadingModels: "Caricamento del tracciamento di mani e volto...", loadingCamera: "Consenti l'accesso alla fotocamera.", cameraPaused: "Fotocamera in pausa", cameraResume: "Accendi la fotocamera",
+      bootWord: "Caricamento", bootSounds: "Suoni", bootCamera: "Fotocamera", bootHands: "Tracciamento mani",
+      bootPinch: "Poi fai la pinza con entrambe le mani per suonare.", bootPinchOne: "Poi fai la pinza per suonare.", bootPicksNote: "sceglie la nota", bootPicksKind: "sceglie il tipo di accordo",
+      bootAsk: "Il browser chiede di usare la fotocamera. Scegli Consenti.", bootSlow: "La connessione è lenta. Sta ancora caricando.", cameraPaused: "Fotocamera in pausa", cameraResume: "Accendi la fotocamera",
       finalizingVideo: "Finalizzazione della registrazione…",
       errAudioTitle: "Impossibile avviare il motore audio",
       errAudioBody: "Il browser ha bloccato o non è riuscito ad avviare il motore audio. Controlla che questa scheda possa riprodurre suoni e riprova.",
@@ -1438,7 +1464,7 @@
     if (audioReady) return;
     await startAudio();
     disposeAudioNodes();
-    rack = await createRack({ onSamplesLoading: () => { setStep('loadingAudio', 'done'); setStep('loadingSamples', 'active'); } });
+    rack = await createRack({ onSample: (n, of) => setBoot('sounds', (n / of) * 0.95) });
     instruments = rack.instruments;
 
     recorder = new Tone.Recorder();
@@ -1609,7 +1635,7 @@
   // heavy work happens AFTER capture instead of stuttering the live interface.
   function showFinalizing() {
     uiLayer.style.display = 'flex';
-    uiLayer.innerHTML = `<div class="loading-text"><div class="boot-logo">${LOGO_SVG}</div><h2 class="loading-sub">${t('finalizingVideo')}</h2></div>`;
+    uiLayer.innerHTML = `<div class="loading-text" role="status"><h2 class="busy-words">${t('finalizingVideo')}</h2><div class="busy-dots" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
   }
   function hideFinalizing() { uiLayer.style.display = 'none'; uiLayer.innerHTML = ''; }
   const nextPaint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -1726,64 +1752,132 @@
     const page = getComputedStyle(document.body).getPropertyValue('--bg-page').trim();
     if (bar && page) bar.setAttribute('content', page);
     themeFavicon();
-    // Fetched before Start is pressed, so the loading screen opens with it.
-    if (document.body.dataset.theme === 'liquid') new Image().src = 'logo-liquid.webp';
   }
-  const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" aria-hidden="true">
-    <defs>
-      <linearGradient id="ringLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" style="stop-color:var(--color-left)" stop-opacity="1"/><stop offset="100%" style="stop-color:var(--color-left)" stop-opacity="0.1"/>
-      </linearGradient>
-      <linearGradient id="ringRight" x1="100%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" style="stop-color:var(--color-right)" stop-opacity="1"/><stop offset="100%" style="stop-color:var(--color-right)" stop-opacity="0.1"/>
-      </linearGradient>
-      <linearGradient id="diamondGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" style="stop-color:var(--color-left)"/><stop offset="100%" style="stop-color:var(--color-right)"/>
-      </linearGradient>
-      <filter id="glass-glow" x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="12" result="blur" /><feComposite in="SourceGraphic" in2="blur" operator="over" />
-      </filter>
-      <filter id="intense-glow" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="8" result="blur1" /><feGaussianBlur stdDeviation="20" result="blur2" />
-        <feMerge><feMergeNode in="blur2" /><feMergeNode in="blur1" /><feMergeNode in="SourceGraphic" /></feMerge>
-      </filter>
-    </defs>
-    <circle cx="190" cy="256" r="140" style="fill:var(--color-left)" opacity="0.04" filter="url(#glass-glow)" />
-    <circle cx="322" cy="256" r="140" style="fill:var(--color-right)" opacity="0.06" filter="url(#glass-glow)" />
-    <g filter="url(#glass-glow)">
-      <circle cx="190" cy="256" r="140" fill="none" stroke="url(#ringLeft)" stroke-width="14" />
-      <circle cx="190" cy="256" r="60" fill="none" style="stroke:var(--color-left)" stroke-width="4" stroke-dasharray="6 12" opacity="0.4" />
-      <circle cx="190" cy="256" r="10" style="fill:var(--color-left)" opacity="0.9" />
-    </g>
-    <g filter="url(#glass-glow)">
-      <circle cx="322" cy="256" r="140" fill="none" stroke="url(#ringRight)" stroke-width="14" />
-      <circle cx="322" cy="256" r="60" fill="none" style="stroke:var(--color-right)" stroke-width="4" stroke-dasharray="6 12" opacity="0.5" />
-      <circle cx="322" cy="256" r="10" style="fill:var(--color-right)" opacity="0.9" />
-    </g>
-    <line x1="190" y1="256" x2="322" y2="256" style="stroke:var(--color-left)" stroke-width="3" stroke-dasharray="4 8" opacity="0.3" />
-    <g filter="url(#intense-glow)">
-      <path d="M 256 210 L 302 256 L 256 302 L 210 256 Z" fill="none" style="stroke:var(--color-right)" stroke-width="4" opacity="0.8" />
-      <path d="M 256 228 L 284 256 L 256 284 L 228 256 Z" fill="url(#diamondGrad)" />
-    </g>
-  </svg>`;
-  function showLoading(key) {
-    uiLayer.style.display = 'flex';
-    uiLayer.innerHTML = `<div class="loading-text"><div class="boot-logo">${LOGO_SVG}</div><h1 class="brand-title">CHOORDINATION</h1><h2 class="loading-sub">${t(key)}</h2></div>`;
+  // While it loads, the wheels stand where they will be played and fill up with what has
+  // arrived; the words between them say how far it is. parts: 0..1 each, with their share of
+  // the whole (hands are nearly all of the download).
+  const BOOT_SHARE = { sounds: 0.08, camera: 0.05, hands: 0.87 };
+  const BOOT_NAMES = { sounds: 'bootSounds', camera: 'bootCamera', hands: 'bootHands' };
+  const SLOW_MS = 12000;
+  let boot = null; // { parts, run, slow: a timer, drawn: how much of the wheels is }
+  let bootRun = 0; // a later start, or going on without the camera, ends an earlier one
+  function showBoot(keys) {
+    hideBoot();
+    if (engineStarted) releaseAudio();
+    boot = { run: ++bootRun, parts: Object.fromEntries(keys.map((k) => [k, 0])), slow: null, drawn: 0, said: '' };
+    document.body.classList.add('booting');
+    const both = accMode.value === 'none', layout = computeLayout();
+    const cap = (side) => (both ? `<p class="boot-cap" data-side="${side}"><b>${t(side + 'Hand')}</b>${t(layout[side] === 'note' ? 'bootPicksNote' : 'bootPicksKind')}</p>` : '');
+    const icon = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path class="turns" d="M10 2.8a7.2 7.2 0 0 1 7.2 7.2"/><path class="tick" d="M4 10.6l4 4 8-9"/></svg>';
+    uiLayer.innerHTML = `<span class="boot-ring" data-side="left" aria-hidden="true"></span><span class="boot-ring" data-side="right" aria-hidden="true"></span>
+      <div class="boot-mid"><div id="boot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${t('bootWord')}"><p class="boot-word">${t('bootWord')}</p><p class="boot-num"><span>0</span><small>%</small></p></div>
+        <p class="boot-say" role="status"></p></div>
+      ${cap('left')}${cap('right')}
+      <ul class="boot-steps">${keys.map((k) => `<li data-step="${k}" class="active">${icon}<span>${t(BOOT_NAMES[k])}</span></li>`).join('')}</ul>`;
+    bootSay(both ? 'bootPinch' : visionWanted() ? 'bootPinchOne' : '');
+    boot.slow = setTimeout(() => { if (boot && !boot.asking) bootSay('bootSlow', true); }, SLOW_MS);
+    placeBoot();
+    setBoot('sounds', 0);
+    return boot.run;
   }
-  // The start-up list: every step is on screen at once, each pending, active (dots) or done (tick).
-  function showSteps(keys) {
-    uiLayer.style.display = 'flex';
-    uiLayer.innerHTML = `<div class="loading-text"><div class="boot-logo">${LOGO_SVG}</div><h1 class="brand-title">CHOORDINATION</h1><ul class="boot-steps">${keys.map((k) => `<li data-step="${k}" class="pending">${t(k)}</li>`).join('')}</ul></div>`;
+  const visionWanted = () => accMode.value !== 'keyboard' && !touchOnly();
+  // A line under the number; with wayOut also a button to go on without the camera (once there is sound).
+  function bootSay(key, wayOut = false) {
+    if (!boot) return;
+    boot.said = key; boot.wayOut = wayOut;
+    const say = uiLayer.querySelector('.boot-say');
+    say.textContent = key ? t(key) : '';
+    const old = uiLayer.querySelector('.boot-mid button');
+    if (old) old.remove();
+    if (!wayOut || !audioReady || !visionWanted()) return;
+    const b = document.createElement('button');
+    b.className = 'settings-action-btn';
+    b.textContent = t(IS_MOBILE ? 'useTouch' : 'useKeyboard');
+    b.addEventListener('click', IS_MOBILE ? switchToTouchMode : switchToKeyboardMode);
+    say.after(b);
   }
-  function setStep(key, state) {
+  function setBoot(key, p) {
+    if (!boot || !(key in boot.parts)) return;
+    boot.parts[key] = p;
     const li = uiLayer.querySelector(`[data-step="${key}"]`);
-    if (li) li.className = state;
-    else if (state === 'active') showLoading(key);   // no list on screen (a retry): the single line
+    if (li && p >= 1) li.className = 'done';
+    let have = 0, all = 0;
+    for (const [k, v] of Object.entries(boot.parts)) { have += v * BOOT_SHARE[k]; all += BOOT_SHARE[k]; }
+    boot.p = have / all;
+    const n = Math.floor(boot.p * 100 + 0.001);
+    uiLayer.querySelector('.boot-num span').textContent = n;
+    uiLayer.querySelector('#boot-bar').setAttribute('aria-valuenow', n);
+    // Only the camera is missing: that is up to you.
+    const asks = 'camera' in boot.parts && boot.parts.camera < 1 && Object.entries(boot.parts).every(([k, v]) => k === 'camera' || v >= 1);
+    if (asks && !boot.asking) { boot.asking = true; bootSay('bootAsk', true); }
+    if (key === 'sounds' && p >= 1 && boot.wayOut) bootSay(boot.said, true);
+    if (!boot.moving) { boot.moving = true; requestAnimationFrame(moveBoot); }
+  }
+  // The wheels follow in a short glide; nothing is drawn while nothing arrives.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function moveBoot() {
+    if (!boot) return;
+    const left = boot.p - boot.drawn;
+    boot.drawn = calm.matches || left < 0.004 ? boot.p : boot.drawn + left * 0.16;
+    drawBoot();
+    boot.moving = boot.drawn < boot.p;
+    if (boot.moving) requestAnimationFrame(moveBoot);
+  }
+  const zonesOf = (W, H) => Object.fromEntries([['left', 0.25, 'l', leftShape], ['right', 0.75, 'r', rightShape]].map(([side, x, k, shape]) => [side, { x: W * x + uiOffsets[k + 'x'] / 100 * W, y: H * 0.5 + uiOffsets[k + 'y'] / 100 * H, r: H * 0.25 * (uiOffsets[k + 's'] / 100), shape: shape.value }]));
+  function drawBoot() {
+    const W = canvas.width, H = canvas.height, layout = computeLayout(), zones = zonesOf(W, H);
+    ctx.clearRect(0, 0, W, H);
+    if (W < H * 1.3 || touchOnly()) return;
+    for (const side of ['left', 'right']) {
+      const z = zones[side], items = layout[side] === 'note' ? leftChordNames : currentModifiers, turn = boot.drawn * Math.PI * 2;
+      const colour = side === 'left' ? themeCache.colorLeft : themeCache.colorRight;
+      ctx.globalAlpha = 0.28;
+      drawZone(z, items.map(() => ''), [], false, colour);
+      ctx.globalAlpha = 1;
+      if (boot.drawn <= 0) continue;
+      ctx.save();
+      ctx.beginPath();
+      if (z.shape === 'wheel') { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.r * 1.2, -Math.PI / 2, turn - Math.PI / 2); ctx.closePath(); }
+      else ctx.rect(z.x - z.r * 2, z.y - z.r * 1.1, z.r * 4, z.r * 2.2 * boot.drawn);
+      ctx.clip();
+      drawZone(z, items, [], false, colour);
+      ctx.restore();
+      if (z.shape !== 'wheel') continue;
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r + 9 * uiScale, -Math.PI / 2, turn - Math.PI / 2);
+      ctx.strokeStyle = themeCache.colorRight; ctx.lineWidth = Math.max(3, 5 * uiScale); ctx.lineCap = 'butt'; ctx.stroke();
+    }
+  }
+  // The rings and the words beside the wheels stand on the wheels' own places, the list on the name's line.
+  function placeBoot() {
+    if (!boot) return;
+    sizeCanvas();
+    const W = canvas.width, H = canvas.height, zones = zonesOf(W, H), edge = 9 * uiScale + Math.max(3, 5 * uiScale) / 2;
+    for (const side of ['left', 'right']) {
+      const z = zones[side], ring = uiLayer.querySelector(`.boot-ring[data-side="${side}"]`), cap = uiLayer.querySelector(`.boot-cap[data-side="${side}"]`);
+      ring.hidden = z.shape !== 'wheel' || touchOnly();
+      ring.style.cssText = `left:${z.x}px;top:${z.y}px;width:${2 * (z.r + edge)}px;height:${2 * (z.r + edge)}px`;
+      if (cap) cap.style.cssText = `left:${z.x}px;top:${z.y + z.r + edge + Math.max(6, H * 0.016)}px`;
+    }
+    const steps = uiLayer.querySelector('.boot-steps'), mark = $('choordination-watermark');
+    const lineOf = (el) => { const m = document.createElement('span'); m.style.cssText = 'display:inline-block;width:0;height:0'; el.append(m); let y = 0, e = m; while (e && e !== uiLayer && e.id !== 'container') { y += e.offsetTop; e = e.offsetParent; } m.remove(); return y; };
+    steps.style.top = '0px'; steps.style.right = `${mark.offsetLeft}px`;
+    // (Christmas: under its string of lights.)
+    steps.style.top = `${lineOf(mark) - lineOf(steps.querySelector('span')) + (document.body.dataset.theme === 'christmas' ? Math.round(H * 0.075) : 0)}px`;
+    drawBoot();
+  }
+  window.addEventListener('resize', () => { if (boot) requestAnimationFrame(placeBoot); });
+  function hideBoot() {
+    if (boot) clearTimeout(boot.slow);
+    boot = null;
+    document.body.classList.remove('booting');
+    uiLayer.style.display = 'none';
+    uiLayer.innerHTML = '';
   }
   function showError(titleKey, bodyKey, err, retryFn, offerKeyboard) {
+    hideBoot();
+    bootRun++;
     uiLayer.style.display = 'flex';
-    uiLayer.innerHTML = `<div class="loading-text">
-      <h1 class="brand-title">CHOORDINATION</h1>
+    uiLayer.innerHTML = `<div class="loading-text" role="alert">
       <h2 class="error-title">${t(titleKey)}</h2>
       <p class="error-body">${t(bodyKey)}</p>
       <div class="error-actions"></div>
@@ -1809,6 +1903,7 @@
     } else retryBtn.focus();
   }
   function switchToNoCameraMode(value) {
+    bootRun++;
     accMode.value = value;
     applyTouchClass();
     setupCustomSelects();
@@ -1821,22 +1916,15 @@
   const switchToKeyboardMode = () => switchToNoCameraMode('keyboard');
   const switchToTouchMode = () => switchToNoCameraMode('touch');
 
-  const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/';
-  const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-  const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-
   // --- STARTUP PIPELINE ---
   // Audio, tracking models and the camera request all start in PARALLEL, so the
   // webcam permission prompt appears the moment "Start Engine" is pressed
   // instead of after every sample and model has finished downloading.
   async function startEngine() {
     bootModal.style.display = 'none';
-    const wantVision = accMode.value !== 'keyboard' && !touchOnly();
-    showSteps(wantVision ? ['loadingAudio', 'loadingSamples', 'loadingModels', 'loadingCamera'] : ['loadingAudio', 'loadingSamples']);
-    setStep('loadingAudio', 'active');
-    const track = (key, p) => { setStep(key, 'active'); return p.then(() => null, err => err).then((err) => { if (!err) setStep(key, 'done'); return err; }); };
-    const camP = wantVision ? track('loadingCamera', initCamera()) : null;
-    const visionP = wantVision ? track('loadingModels', initVisionModels()) : null;
+    const wantVision = visionWanted();
+    const run = showBoot(wantVision ? ['sounds', 'camera', 'hands'] : ['sounds']);
+    const vision = wantVision ? loadVision(run) : null;
     try {
       await initAudio();
     } catch (err) {
@@ -1844,30 +1932,50 @@
       showError('errAudioTitle', 'errAudioBody', err, startEngine, false);
       return;
     }
-    setStep('loadingSamples', 'done');
-    if (!wantVision) { finishStartup(); return; }
-    const visErr = await visionP;
-    if (visErr) { console.error('Model load failed', visErr); showError('errModelsTitle', 'errModelsBody', visErr, startVision, true); return; }
-    const camErr = await camP;
-    if (camErr) { console.error('Camera failed', camErr); showError('errCameraTitle', cameraErrorKey(camErr, 'errCameraBody'), camErr, startVision, true); return; }
-    finishStartup();
+    setBoot('sounds', 1);
+    if (!wantVision || await vision()) { if (run === bootRun) finishStartup(); }
+  }
+
+  // The camera and the models together. Gives a function: true once both are there; what goes
+  // wrong is said at once, not after the rest has loaded, but only when there is sound (the way
+  // on without a camera needs it).
+  function loadVision(run) {
+    const mine = () => run === bootRun, settled = (p) => p.then(() => null, (err) => err);
+    const models = settled(visionReady ? Promise.resolve() : initVisionModels());
+    const cam = settled(cameraReady ? Promise.resolve() : initCamera()).then((err) => {
+      if (mine()) { if (!err) setBoot('camera', 1); } else if (!visionWanted()) stopCamera(); // allowed after going on without it
+      return err;
+    });
+    return async () => {
+      const say = (p, title, body, what) => p.then((err) => { if (err && mine()) { console.error(what, err); showError(title, body(err), err, startVision, true); } return !err; });
+      const [a, b] = await Promise.all([
+        say(cam, 'errCameraTitle', (err) => cameraErrorKey(err, 'errCameraBody'), 'Camera failed'),
+        say(models, 'errModelsTitle', () => 'errModelsBody', 'Model load failed'),
+      ]);
+      return a && b && mine();
+    };
   }
 
   // Loaded only when the camera is wanted, and the two models are built side by side.
-  async function initVisionModels() {
-    const { HandLandmarker, FaceLandmarker, FilesetResolver } = await import(MP_BASE + 'vision_bundle.mjs');
-    const vision = await FilesetResolver.forVisionTasks(MP_BASE + 'wasm');
-    [handLandmarker, faceLandmarker] = await Promise.all([
-      HandLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: HAND_MODEL, delegate: 'GPU' },
-        runningMode: 'VIDEO', numHands: 2
-      }),
-      FaceLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: FACE_MODEL, delegate: 'GPU' },
-        outputFaceBlendshapes: true, runningMode: 'VIDEO', numFaces: 1
-      })
-    ]);
-    visionReady = true;
+  let visionLoading = null;
+  function initVisionModels() {
+    if (!visionLoading) visionLoading = (async () => {
+      const { HandLandmarker, FaceLandmarker, vision, hand, face, close } = await openVision((p) => setBoot('hands', p * 0.94));
+      [handLandmarker, faceLandmarker] = await Promise.all([
+        HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetBuffer: hand, delegate: 'GPU' },
+          runningMode: 'VIDEO', numHands: 2
+        }),
+        FaceLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetBuffer: face, delegate: 'GPU' },
+          outputFaceBlendshapes: true, runningMode: 'VIDEO', numFaces: 1
+        })
+      ]);
+      close();
+      visionReady = true;
+      setBoot('hands', 1);
+    })().finally(() => { visionLoading = null; });
+    return visionLoading;
   }
   async function initCamera() {
     // The camera only: the microphone is asked for when a recording with
@@ -1986,23 +2094,14 @@
     if (cameraPause === 'hidden') resumeCamera();
   });
 
-  // Sequential fallback used for retries and accessibility-mode switches.
+  // For retries and accessibility-mode switches: only what is missing.
   async function startVision() {
-    if (!visionReady) {
-      showLoading('loadingModels');
-      try { await initVisionModels(); }
-      catch (err) { console.error('Model load failed', err); showError('errModelsTitle', 'errModelsBody', err, startVision, true); return; }
-    }
-    if (!cameraReady) {
-      showLoading('loadingCamera');
-      try { await initCamera(); }
-      catch (err) { console.error('Camera failed', err); showError('errCameraTitle', cameraErrorKey(err, 'errCameraBody'), err, startVision, true); return; }
-    }
-    finishStartup();
+    const run = showBoot([...(cameraReady ? [] : ['camera']), ...(visionReady ? [] : ['hands'])]);
+    if (await loadVision(run)()) finishStartup();
   }
 
   function finishStartup() {
-    uiLayer.style.display = 'none';
+    hideBoot();
     applyTouchClass();
     if (!engineStarted) {
       engineStarted = true;
@@ -2216,7 +2315,7 @@
     // Touch-pads mode: the DOM pads drive the audio directly and the canvas is
     // hidden — skip the whole gate/draw pass (it would auto-release pad-held
     // notes) but keep the loop alive for mode switches.
-    if (touchOnly()) { requestAnimationFrame(renderLoop); return; }
+    if (touchOnly() || boot) { requestAnimationFrame(renderLoop); return; }   // boot: the loading screen draws the wheels (drawBoot)
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
@@ -2226,10 +2325,8 @@
     if (activeNoteIdx >= leftChordNames.length) activeNoteIdx = 0;
     if (activeTypeIdx >= currentModifiers.length) activeTypeIdx = 0;
 
-    const zones = {
-      left: { x: W * 0.25 + uiOffsets.lx / 100 * W, y: H * 0.5 + uiOffsets.ly / 100 * H, r: H * 0.25 * (uiOffsets.ls / 100), shape: leftShape.value, hand: null, pinch: false },
-      right: { x: W * 0.75 + uiOffsets.rx / 100 * W, y: H * 0.5 + uiOffsets.ry / 100 * H, r: H * 0.25 * (uiOffsets.rs / 100), shape: rightShape.value, hand: null, pinch: false }
-    };
+    const zones = zonesOf(W, H);
+    for (const z of Object.values(zones)) { z.hand = null; z.pinch = false; }
 
     if (active) {
       processVision(nowMs);
@@ -2876,15 +2973,9 @@
   sizeCanvas();
   bootModal.scrollTop = 0;   // the welcome window opens at its top
 
-  // While people read the welcome window, fetch the big files they will need (the service
-  // worker keeps them for next time), so pressing Start finds most of them ready.
-  // shortcut: guesses the wasm file names of MediaPipe 0.10.3; if they change, only the head start is lost.
-  if (accMode.value !== 'keyboard' && !touchOnly() && !(navigator.connection && navigator.connection.saveData)) {
-    window.addEventListener('load', () => setTimeout(() => {
-      [MP_BASE + 'vision_bundle.mjs', MP_BASE + 'wasm/vision_wasm_internal.js', MP_BASE + 'wasm/vision_wasm_internal.wasm', HAND_MODEL, FACE_MODEL]
-        .forEach((u) => fetch(u, { mode: 'cors' }).catch(() => {}));
-    }, 1500));
-  }
+  // While people read the welcome window, the big files they will need are fetched, so
+  // pressing Start finds most of them ready.
+  if (visionWanted() && !(navigator.connection && navigator.connection.saveData)) window.addEventListener('load', () => setTimeout(warmVision, 1500));
 
   // --- SERVICE WORKER (the hub's one worker caches assets for instant repeat visits) ---
   registerHubWorker('../');

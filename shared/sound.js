@@ -2,13 +2,14 @@
  *
  *   await startAudio()   Tone.start() plus a 20 ms scheduling look-ahead.
  *                        Call it from a user gesture (click, tap, key).
- *   const rack = await createRack({ onSamplesLoading, wholePiano })
+ *   const rack = await createRack({ onSamplesLoading, onSample, wholePiano })
  *     Builds the chain and waits for the piano's first 5 recordings (PIANO_FIRST),
  *     so it can be played at once. The other 12 arrive in the background; until
  *     then a note is played by the nearest recording there is (up to 4 half steps
  *     away instead of 1; 9 for the top C). With wholePiano: true it waits for all 17, which
  *     pianoFreq needs. onSamplesLoading() is called just before that wait (to
- *     show a loading message).
+ *     show a loading message); onSample(n, of) after each recording it waits
+ *     for (1 of 5 … 5 of 5; of 17 with wholePiano).
  *     rack.pianoWhole   a promise: true when all 17 are there, false when one
  *                       didn't load (the nearest one goes on playing its notes)
  *     rack.instruments  { piano, epiano, esynth, pad, organ, harp, dreamy }:
@@ -87,7 +88,7 @@ export async function startAudio() {
   Tone.getContext().lookAhead = LOOK_AHEAD;
 }
 
-export async function createRack({ onSamplesLoading, wholePiano = false } = {}) {
+export async function createRack({ onSamplesLoading, onSample = () => {}, wholePiano = false } = {}) {
   let instruments = {};
   let masterVolume = null, limiter = null, compressor = null, reverb = null;
   let padFilter = null, synthFilter = null, organVibrato = null, dreamyFilter = null;
@@ -250,9 +251,12 @@ export async function createRack({ onSamplesLoading, wholePiano = false } = {}) 
 
     if (onSamplesLoading) onSamplesLoading();
     // A recording joins the piano once it is there: the piano never picks one that isn't.
+    const waitedFor = (wholePiano ? PIANO_NOTES : PIANO_FIRST).length;
+    let there = 0;
     const record = (midi) => new Promise((done, failed) => {
       const recording = new Tone.ToneAudioBuffer(PIANO_URL + pianoFile(midi), () => {
         if (instruments.piano === piano) piano.add(midi, recording); else recording.dispose();
+        if (++there <= waitedFor) onSample(there, waitedFor);
         done();
       }, failed);
     });
