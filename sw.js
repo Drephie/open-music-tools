@@ -251,7 +251,7 @@ const APP_SHELL = {
   'jam-machine/jam-machine.js': '95cc560254',
   'jam-machine/jam.js': '67ccea820d',
   'jam-machine/styles.js': 'c610b3b30a',
-  'jam-machine/band.js': '6028ac3cfb',
+  'jam-machine/band.js': '1e4465bb87',
   'jam-machine/strings.js': '81bb3a4d1e',
   'jam-machine/favicon.svg': '6d688f4ea2',
   'jam-machine/favicon-liquid.png': '79a1cb181f',
