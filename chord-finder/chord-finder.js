@@ -452,7 +452,7 @@ function cancelBusy() {
   if (stopHearing) { stopHearing.abort(); stopHearing = null; }
   closeGame();
   show(song ? 'result' : 'start'); // the song that was open is still there
-  if (song) showResult();
+  if (song) showResult(); else $('choose-btn').focus({ preventScroll: true });
 }
 
 // --- THE CHORDS ---

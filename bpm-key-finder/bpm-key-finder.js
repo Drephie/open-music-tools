@@ -198,6 +198,7 @@ function cancelBusy() {
   busy = false;
   if (listener) { listener.cancel(); listener = null; }
   show('start');
+  $('choose-btn').focus({ preventScroll: true });
 }
 
 // --- THE ANSWERS ---

@@ -175,7 +175,7 @@ export function createSongWait(host) {
       at = p;
       box.classList.toggle('waiting', p === null);
       if (p === null) box.removeAttribute('aria-valuenow'); else box.setAttribute('aria-valuenow', n);
-      if (label !== null) num.textContent = label; else if (p === null) num.textContent = ''; else num.innerHTML = `${n}<small>%</small>`;
+      if (label !== null) num.innerHTML = label.replace('%', '<small>%</small>'); else if (p === null) num.textContent = ''; else num.innerHTML = `${n}<small>%</small>`;
       light();
     },
     sound(buffer) {
