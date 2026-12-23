@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v155';
+const CACHE_NAME = 'open-music-tools-v156';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -251,7 +251,7 @@ const APP_SHELL = {
   'jam-machine/jam-machine.js': '95cc560254',
   'jam-machine/jam.js': '67ccea820d',
   'jam-machine/styles.js': 'c610b3b30a',
-  'jam-machine/band.js': '6028ac3cfb',
+  'jam-machine/band.js': '1e4465bb87',
   'jam-machine/strings.js': '81bb3a4d1e',
   'jam-machine/favicon.svg': '7ea4099c89',
   'jam-machine/favicon-liquid.png': '79a1cb181f',

@@ -16,7 +16,10 @@
  *     first). Both are drawn in time with the sound (Tone.Draw).
  *   band.update()    hear a change at once, mid-chord too: the chord playing now
  *                    (changed, moved, longer or shorter), the style, sounds,
- *                    parts and speed; a new time signature starts a new bar
+ *                    parts and speed. A new time signature waits for the next
+ *                    beat, then the chord playing starts again in the new bars.
+ *                    Whatever changes, the beat never stumbles and the chords
+ *                    keep their places in the drums' bars
  *   band.stop()      silence at once (held notes released)
  *   band.setVolumes(parts)  the volumes at once (also while stopped)
  *   band.preview(chordNotes, instrument)  one chord, to hear a choice
@@ -165,22 +168,32 @@ export function createBand(rack) {
     };
   }
 
+  // Where the chord `i` starts, in steps from the start of its bar.
+  const placeInBar = (i, chords) => chords.slice(0, i).reduce((n, c) => n + chordBeats(c, bar.meter), 0) * bar.spb % (bar.beats * bar.spb);
+  const layoutOf = (chords, meter) => chords.map((c) => chordBeats(c, meter)).join();
+  const nextBeat = (step) => Math.ceil(step / bar.spb) * bar.spb;
+
   // A change while it plays: heard now, not when the chord or the bar ends.
-  let meterChanged = false;
+  // meterChanged: a new time signature waits for the next beat. layout: the chords' lengths
+  // as they were; when they change, the next chord puts the drums back in its place (realign).
+  let meterChanged = false, realign = false, layout = '';
   function update() {
     if (!source || !bar) return;
     const meter = METERS[source.meter()] ? source.meter() : '4/4';
-    if (meter !== bar.meter) meterChanged = true;
+    meterChanged = meter !== bar.meter;
     bar.pattern = patternFor(source.style(), bar.meter);
     bar.parts = source.parts();
     bar.kit = source.kit();
     Tone.Transport.bpm.value = source.bpm() * bar.spb / 4;
     setVolumes(bar.parts);
-    if (counting || !chord) return;
-    const chords = source.chords();
-    if (index >= chords.length) { chord = null; index = -1; return; }   // its chord was removed: the next tick starts from the top
+    if (counting || !chord || index < 0) return;
+    const chords = source.chords(), played = stepInChord;
+    if (layoutOf(chords, bar.meter) !== layout) { layout = layoutOf(chords, bar.meter); realign = true; }
+    // Its chord was removed: it rings until the next beat, then the song starts from the top.
+    if (index >= chords.length) { chord = { ...chord, steps: nextBeat(played) }; index = -1; return; }
     const was = chord;
     chord = readChord(chords);
+    chord.steps = Math.max(chord.steps, nextBeat(played));   // made shorter than what has played: it ends on the next beat
     prevUpper = chord.notes.upper;
     const left = chord.steps - stepInChord;
     const same = was.notes.upper.join() === chord.notes.upper.join() && was.instrument === chord.instrument;
@@ -192,12 +205,13 @@ export function createBand(rack) {
     if (bar.parts.bass.on && was.notes.bass !== chord.notes.bass) bass.triggerAttackRelease(midiToFreq(chord.notes.bass), Math.min(left, bar.spb * 2) * stepTime * 0.9, now, 0.75);
   }
   function tick(time) {
-    if (meterChanged) {   // a new time signature: a new bar now, and the chord's length counted in its beats
+    if (meterChanged && barStep % bar.spb === 0) {   // a new time signature: the chord playing starts again, in its place in the new bars
       meterChanged = false;
       barStep = 0;
       newBar(time);
       const chords = source.chords();
-      if (chord && index < chords.length) chord = readChord(chords);
+      layout = layoutOf(chords, bar.meter);
+      if (chord && index >= 0) { chord = readChord(chords); stepInChord = 0; barStep = placeInBar(index, chords); }
     } else if (barStep === 0) newBar(time);
     const stepTime = 60 / Tone.Transport.bpm.value / 4;
     if (counting) {   // a bar of drum sticks on the beats, then the first chord
@@ -205,6 +219,7 @@ export function createBand(rack) {
     } else {
       if (!chord || stepInChord >= chord.steps) {
         newChord();
+        if (realign) { realign = false; barStep = placeInBar(index, source.chords()); }
         const i = index;
         if (source.onChord) Tone.Draw.schedule(() => source.onChord(i), time);
       }
@@ -239,11 +254,12 @@ export function createBand(rack) {
     stop();
     source = src;
     barStep = 0; index = -1; chord = null; prevUpper = null;
-    counting = !!src.countIn();
+    counting = !!src.countIn(); meterChanged = realign = false;
     if (counting && src.onChord) src.onChord(-1);
     setVolumes(src.parts());
     const meter = METERS[src.meter()] || METERS['4/4'];
     Tone.Transport.bpm.value = src.bpm() * meter.spb / 4;
+    layout = layoutOf(src.chords(), METERS[src.meter()] ? src.meter() : '4/4');
     repeatId = Tone.Transport.scheduleRepeat((time) => { if (source) tick(time); }, '16n', 0);
     Tone.Transport.start('+0.05');
   }

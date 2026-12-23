@@ -229,6 +229,50 @@ export function checkJam(jam, band) {
       if (kicks.some((s) => !want.includes(s))) return `${id} ${m}: kick on step ${kicks.find((s) => !want.includes(s))}`;
     });
   }
+  if (band) {
+    // The whole band on a made-up Tone: one tick at a time, noting where each kick and chord lands.
+    const play = (steps, song, changes) => {
+      let tick = null, now = 0; const log = [], chordStarts = [];
+      const node = () => ({ chain() {}, connect() { return this; }, toDestination() { return this; }, volume: { value: 0 }, triggerAttackRelease() {}, triggerRelease() {} });
+      const Node = function () { return node(); };
+      const had = globalThis.Tone, hadURL = globalThis.URL;
+      if (!hadURL) globalThis.URL = function (path) { this.href = path; };   // the terminal has none
+      globalThis.Tone = {
+        Limiter: Node, Volume: Node, MembraneSynth: Node, Filter: Node, NoiseSynth: Node, Synth: Node, MonoSynth: Node,
+        Sampler: function () { return { ...node(), loaded: true, triggerAttack: (n) => { if (n === 'C2') log.push(now); } }; },
+        Destination: { chain() {} }, now: () => 0, Draw: { schedule: (fn) => fn(), cancel() {} },
+        Transport: { bpm: { value: 100, setValueAtTime(v) { this.value = v; } }, scheduleRepeat: (fn) => { tick = fn; return 1; }, clear() {}, stop() {}, start() {} },
+      };
+      try {
+        const inst = { triggerAttackRelease() {}, releaseAll() {} };
+        const b = band.createBand({ setVolume() {}, instruments: { piano: inst } });
+        const on = { on: true, vol: 80 };
+        b.start({ chords: () => song.chords, key: () => ({ tonic: 0, mode: 'maj' }), style: () => 'pop', meter: () => song.meter, bpm: () => 100, instrument: () => 'piano', kit: () => 'acoustic', parts: () => ({ chords: on, drums: on, bass: on }), countIn: () => false, onChord: (i) => chordStarts.push([now, i]), onBeat() {} });
+        for (now = 0; now < steps; now++) { if (changes[now]) { changes[now](song); b.update(); } tick(now); }
+        b.stop();
+      } finally { globalThis.Tone = had; if (!hadURL) delete globalThis.URL; }
+      return { kicks: log, chordStarts };
+    };
+    const four = () => [0, 5, 3, 4].map((step) => ({ step, q: 'T' }));
+    const moments = Array.from({ length: 40 }, (_, k) => k + 1);
+    const settled = ({ kicks, chordStarts }, from) => {
+      // Pop's kick is on the first step of the bar and on beat 3 or so: every whole-bar chord must start with one.
+      for (const [t] of chordStarts) if (t % 4) return `a chord starts off the beat, at step ${t}`;
+      for (const [t] of chordStarts) if (t >= from && !kicks.includes(t)) return `no kick where the chord starts, at step ${t}`;
+      const pattern = kicks.filter((k) => k >= from), starts = chordStarts.filter(([t]) => t >= from).map(([t]) => t);
+      const want = jam.patternFor('pop', '4/4').drums.kick.map(([s]) => s);
+      for (const k of pattern) { const at = starts.filter((t) => t <= k).pop(); if (at !== undefined && !want.includes(k - at)) return `a kick ${k - at} steps into a chord`; }
+    };
+    check('4/4 to 3/4 and back while it plays, at any moment: the chords and the drums stay together', moments.flatMap((a) => [1, 2, 7, 9, 16].map((gap) => [a, a + gap])), ([a, b]) => {
+      const r = settled(play(200, { meter: '4/4', chords: four() }, { [a]: (s) => { s.meter = '3/4'; }, [b]: (s) => { s.meter = '4/4'; } }), b + 20);
+      return r && `changed at ${a} and ${b}: ${r}`;
+    });
+    check('A chord made shorter and longer again, or removed, while it plays: the chords and the drums stay together', moments, (a) => {
+      const len = settled(play(240, { meter: '4/4', chords: four() }, { [a]: (s) => { s.chords[0].beats = 2; }, [a + 5]: (s) => { delete s.chords[0].beats; } }), a + 40);
+      const gone = settled(play(240, { meter: '4/4', chords: four() }, { [a]: (s) => { s.chords.length = 1; }, [a + 3]: (s) => { s.chords = four(); } }), a + 40);
+      return (len && `length changed at ${a}: ${len}`) || (gone && `removed at ${a}: ${gone}`);
+    });
+  }
   check('Chord lengths: a whole bar unless set', [['4/4', 4], ['3/4', 3], ['6/8', 2]], ([m, n]) => {
     if (jam.chordBeats({ step: 0, q: 'T' }, m) !== n || jam.chordBeats({ step: 0, q: 'T', beats: 3 }, m) !== 3) return m;
   });
