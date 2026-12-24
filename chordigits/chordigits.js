@@ -12,6 +12,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { cameraErrorKey } from '../shared/media-errors.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
+import { prettyChord } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -659,7 +660,7 @@ $('how-ok').addEventListener('click', () => modals.hideAll());
 function keyOptions() {
   const solfege = settings.notation === 'solfege';
   keySelect.innerHTML = `<option value="chromatic"${cameraOn ? ' disabled' : ''}>${t('chromatic')}</option>`
-    + ['maj', 'min'].map((type) => Array.from({ length: 12 }, (_, i) => `<option value="${i}_${type}">${keyRootName(i, type, solfege)} ${t(type === 'maj' ? 'major' : 'minor')}</option>`).join('')).join('');
+    + ['maj', 'min'].map((type) => Array.from({ length: 12 }, (_, i) => `<option value="${i}_${type}">${prettyChord(keyRootName(i, type, solfege))} ${t(type === 'maj' ? 'major' : 'minor')}</option>`).join('')).join('');
   keySelect.value = settings.key;
   setupCustomSelects();
 }

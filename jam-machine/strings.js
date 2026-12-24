@@ -99,7 +99,7 @@ export const JAM_STRINGS = {
     styleAria: "Stile", ...STYLE_NAMES, style_ballad: "Ballad",
     keyTitle: "{key} {mode}", modeMaj: "maggiore", modeMin: "minore", keyMeta: "{bpm} BPM",
     advanced: "Avanzate", advancedAria: "Tonalità e velocità",
-    key: "Tonalità", random: "Random", majorMinor: "Maggiore o minore", major: "Maggiore", minor: "Minore",
+    key: "Tonalità", random: "A caso", majorMinor: "Maggiore o minore", major: "Maggiore", minor: "Minore",
     speed: "Velocità", slower: "Più lento", faster: "Più veloce", tap: "Tap",
     newChords: "Nuovi accordi", play: "Suona", stop: "Ferma", sounds: "Suoni",
     barsAria: "Gli accordi, uno per battuta", barAria: "Battuta {n}: {name}", lockedAria: "bloccato", playingAria: "in riproduzione",

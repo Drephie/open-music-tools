@@ -90,9 +90,14 @@ langMenu.addEventListener('click', (e) => {
   openMenu(false); langBtn.focus();
   if (b.dataset.lang !== look.lang) { setLanguage(b.dataset.lang); saveLook({ lang: look.lang }); }
 });
-document.addEventListener('click', (e) => { if (!langMenu.hidden && !e.target.closest('.lang-pick')) openMenu(false); });
+document.addEventListener('click', (e) => {
+  if (langMenu.hidden || e.target.closest('.lang-pick')) return;
+  openMenu(false); e.preventDefault(); e.stopPropagation();
+}, true);
+
 // A menu moves with the arrow keys (and Home / End), as screen-reader users expect.
 langMenu.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') { langBtn.focus(); openMenu(false); return; }   // Tab goes on from the flag
   const items = [...langMenu.querySelectorAll('[data-lang]')], i = items.indexOf(document.activeElement);
   const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
   if (to === undefined) return;

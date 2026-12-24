@@ -12,20 +12,23 @@
  *   buildCustomSelect(container)  (re)builds one
  *   closeAllSelect(except)        closes every open list except `except`
  *
- * Keyboard: arrows, Home/End, Enter/Space, Escape, Tab. Disabled options are
- * skipped. Importing this module adds one document click listener that closes
+ * Keyboard: arrows, Home/End, Enter/Space, Escape, Tab, and letters that jump to a
+ * name. Disabled options are skipped. After a choice with the mouse the focus lets
+ * go, so the page's own keys work again; in a window it stays. Importing this module adds one document click listener that closes
  * open lists. Styles: shared/ui/select.css.
  *
  * A list opens below its trigger, or above it (class "select-up") when there
  * is more room there, and is shortened to fit the screen, so it never needs the
- * page scrolled. Highlighting an option scrolls only the list. A list inside a
- * scrolling container is cut off by it: give such a container overflow: visible.
+ * page scrolled. Highlighting an option scrolls only the list. On a computer a list
+ * is as wide as its longest name and stays inside the page and any container that
+ * scrolls; on a phone a scrolling container cuts it off: give it overflow: visible.
  *
  *   setSelectRoom(fn)  replaces how that room is measured: fn(trigger) ->
  *                      { above, below } in px. For a page drawn turned by a
  *                      CSS transform (the Piano on an upright phone), where
  *                      the screen's top is not the page's top.
  */
+const computer = matchMedia('(min-width: 701px) and (hover: hover) and (pointer: fine)');   // as in select.css
 let measureRoom = (trigger) => {
   const r = trigger.getBoundingClientRect();
   return { above: r.top, below: window.innerHeight - r.bottom };
@@ -68,7 +71,7 @@ export function buildCustomSelect(container) {
   list.setAttribute('role', 'listbox');
 
   const optionEls = [];
-  let highlight = Math.max(0, sel.selectedIndex);
+  let highlight = Math.max(0, sel.selectedIndex), px, py;
 
   const syncTriggerText = () => {
     const opt = sel.options[Math.max(0, sel.selectedIndex)];
@@ -79,13 +82,28 @@ export function buildCustomSelect(container) {
   const placeList = () => {
     list.classList.remove('select-up');
     list.style.maxHeight = '';
-    const room = measureRoom(trigger);
-    const below = room.below - 8, above = room.above - 8;
-    const need = Math.min(list.scrollHeight, parseFloat(getComputedStyle(list).maxHeight) || Infinity);
+    list.style.left = '';
+    const room = measureRoom(trigger), r = trigger.getBoundingClientRect();
+    let min = 8, max = document.documentElement.clientWidth - 8;
+    // On a computer, also inside the window that scrolls it (Chordigits' Settings).
+    if (computer.matches) for (let p = container.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (getComputedStyle(p).overflowX === 'visible') continue;
+      const b = p.getBoundingClientRect(), left = b.left + p.clientLeft, top = b.top + p.clientTop;
+      min = Math.max(min, left + 8); max = Math.min(max, left + p.clientWidth - 8);
+      room.above = Math.min(room.above, r.top - top); room.below = Math.min(room.below, top + p.clientHeight - r.bottom);
+    }
+    const below = room.below - 14, above = room.above - 14;   // 6 px gap + 8 px to the edge
+    const need = list.offsetHeight;
     const up = need > below && above > below;
     list.classList.toggle('select-up', up);
     const space = up ? above : below;
     if (need > space) list.style.maxHeight = Math.max(96, Math.floor(space)) + 'px';
+    // A list wider than its box: moved left until it fits the page or the window that scrolls it.
+    if (!computer.matches) return;
+    const wide = list.offsetWidth;
+    if (wide <= trigger.offsetWidth) return;
+    const x = Math.max(min, Math.min(r.left, max - wide));
+    if (x !== r.left) list.style.left = (x - r.left) + 'px';
   };
   const open = () => {
     closeAllSelect(container);
@@ -102,14 +120,36 @@ export function buildCustomSelect(container) {
     trigger.setAttribute('aria-expanded', 'false');
     trigger.removeAttribute('aria-activedescendant');
   };
-  const updateHighlight = () => {
+  const updateHighlight = (reveal = true) => {
     optionEls.forEach((o, i) => o.classList.toggle('option-highlight', i === highlight));
     const o = optionEls[highlight];
     if (!o) return;
     trigger.setAttribute('aria-activedescendant', o.id);
+    if (!reveal) return;
     // Scroll the list only (scrollIntoView would also scroll the page or a window).
     if (o.offsetTop < list.scrollTop) list.scrollTop = o.offsetTop;
     else if (o.offsetTop + o.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = o.offsetTop + o.offsetHeight - list.clientHeight;
+  };
+  // After the mouse, the page's own keys work again (Space, the piano's letters): the focus lets go.
+  // In a window it stays (Tab needs it), and with the keyboard or a screen reader too (detail 0).
+  // A change can rebuild this select (a new language), so the trigger is looked up again.
+  const letGo = (e) => {
+    const now = container.querySelector('.select-selected');
+    if (e.detail > 0 && !container.closest('.centered-modal')) now.blur(); else now.focus();
+  };
+  // Letters typed in an open list jump to a name, as in a system menu; the same letter again: the next one.
+  let typed = '', typedAt = 0;
+  const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/♭/g, 'b').replace(/♯/g, '#').toLowerCase().trim();
+  const jump = (key) => {
+    const now = Date.now();
+    typed = (now - typedAt > 600 ? '' : typed) + plain(key); typedAt = now;
+    const names = optionEls.map(o => o.classList.contains('option-disabled') ? '' : plain(o.textContent));
+    const n = names.length, same = typed.length > 1 && [...typed].every(c => c === typed[0]);
+    const next = (word, from) => { for (let k = 0; k < n; k++) { const i = (from + k) % n; if (names[i].startsWith(word)) return i; } return -1; };
+    let i = names.indexOf(typed);
+    if (i < 0 || (i === highlight && typed.length === 1)) i = next(typed, typed.length === 1 ? highlight + 1 : highlight);
+    if (i < 0 && same) i = next(typed[0], highlight + 1);
+    if (i >= 0) { highlight = i; updateHighlight(); }
   };
   // Match by value (via selectedIndex), never by innerHTML.
   const commit = (i) => {
@@ -139,13 +179,21 @@ export function buildCustomSelect(container) {
     o.setAttribute('aria-selected', String(i === sel.selectedIndex));
     if (i === sel.selectedIndex) o.classList.add('same-as-selected');
     if (opt.disabled) { o.setAttribute('aria-disabled', 'true'); o.classList.add('option-disabled'); }
-    o.addEventListener('click', (e) => { e.stopPropagation(); if (opt.disabled) return; commit(i); close(); trigger.focus(); });
+    o.addEventListener('click', (e) => { e.stopPropagation(); if (opt.disabled) return; commit(i); close(); letGo(e); });
+    o.addEventListener('pointermove', (e) => {   // one marked row: the mouse and the arrows move the same one
+      if (e.clientX === px && e.clientY === py) return;   // the list moved, not the mouse
+      px = e.clientX; py = e.clientY;
+      if (e.pointerType !== 'mouse' || opt.disabled || highlight === i) return;
+      list.classList.remove('kbd'); highlight = i; updateHighlight(false);
+    });
     list.appendChild(o);
     optionEls.push(o);
   });
   syncTriggerText();
 
-  trigger.addEventListener('click', (e) => { e.stopPropagation(); list.classList.remove('kbd'); isOpen() ? close() : open(); });
+  trigger.addEventListener('click', (e) => { e.stopPropagation(); list.classList.remove('kbd'); if (isOpen()) { close(); letGo(e); } else open(); });
+  list.addEventListener('mousedown', (e) => { if (e.target !== list || e.offsetX < list.clientWidth) e.preventDefault(); });   // the trigger keeps the focus
+  list.addEventListener('click', (e) => e.stopPropagation());   // the thin edge beside the names
   trigger.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') list.classList.add('kbd');   // the highlight outline is for arrow keys only
     switch (e.key) {
@@ -156,6 +204,7 @@ export function buildCustomSelect(container) {
       case 'End': if (isOpen()) { e.preventDefault(); highlight = 0; move(-1); } break;
       case 'Escape': if (isOpen()) { e.preventDefault(); e.stopPropagation(); close(); } break;
       case 'Tab': if (isOpen()) close(); break;
+      default: if (isOpen() && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); jump(e.key); }
     }
   });
 

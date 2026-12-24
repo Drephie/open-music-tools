@@ -43,6 +43,7 @@
   <link rel="modulepreload" href="../shared/media-errors.js">
   <link rel="modulepreload" href="../shared/ui/select.js">
   <link rel="modulepreload" href="../shared/ui/modal.js">
+  <link rel="modulepreload" href="../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
@@ -851,6 +852,7 @@
   import { cameraErrorKey } from '../shared/media-errors.js';
   import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
   import { createModalManager } from '../shared/ui/modal.js';
+  import { prettyChord } from '../shared/ui/accidentals.js';
   import { registerHubWorker } from '../shared/offline.js';
   import { startGlass } from '../shared/ui/glass.js';
   import { pageSound, recordingSession } from '../shared/audio-session.js';
@@ -1286,8 +1288,8 @@
       modeSelector.appendChild(o);
     };
     add('chromatic', t('chromatic'));
-    for (let i = 0; i < 12; i++) add(`${i}_maj`, `${keyRootName(i, 'maj', solfege)} ${t('major')}`);
-    for (let i = 0; i < 12; i++) add(`${i}_min`, `${keyRootName(i, 'min', solfege)} ${t('minor')}`);
+    for (let i = 0; i < 12; i++) add(`${i}_maj`, `${prettyChord(keyRootName(i, 'maj', solfege))} ${t('major')}`);
+    for (let i = 0; i < 12; i++) add(`${i}_min`, `${prettyChord(keyRootName(i, 'min', solfege))} ${t('minor')}`);
     modeSelector.value = [...modeSelector.options].some(o => o.value === prev) ? prev : '0_maj';
   }
 

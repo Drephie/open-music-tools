@@ -244,6 +244,7 @@ export function closeOnBackdrop(modals) {
     const open = modals.current();
     const around = e.target === open && open.matches('.modal-overlay');   // the dark area is part of an overlay
     if (!open || open.style.display !== 'flex' || (open.contains(e.target) && !around)) return;
+    if (open.querySelector('.select-arrow-active')) return;   // the click closes only the open list (select.js)
     if (!modals.dismiss()) return;   // a window that has to be answered stays
     e.preventDefault();
     e.stopImmediatePropagation();

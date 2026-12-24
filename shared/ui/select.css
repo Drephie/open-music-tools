@@ -27,7 +27,7 @@
 .select-items {
   position: absolute; background-color: var(--bg-select); border: var(--border-width, 1px) solid var(--border-panel);
   top: 100%; left: 0; right: 0; z-index: 99; border-radius: min(var(--radius-control, 10px), 18px); margin-top: 6px; padding: 4px;
-  max-height: 340px; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+  box-sizing: border-box; max-height: 366px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 35%, transparent) transparent; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
 }
 /* A list slides a few pixels out of its box (up or down, the way it opens), solid
    from the first moment like the windows (page.css). Closing is instant. */
@@ -40,9 +40,8 @@
 @media (prefers-reduced-motion: reduce) {
   @starting-style { .select-items, .select-items.select-up { transform: none; } }
 }
-.select-items div { color: var(--color-select-text); padding: 11px 12px; min-height: 22px; line-height: 1.25; cursor: pointer; touch-action: manipulation; border-radius: min(var(--radius-control, 10px), 12px); overflow-wrap: break-word; }
-.select-items div:active, .same-as-selected { background-color: var(--color-select-hover); color: var(--color-select-text); }
-@media (hover: hover) and (pointer: fine) { .select-items div:hover { background-color: var(--color-select-hover); color: var(--color-select-text); } }
+.select-items div { position: relative; color: var(--color-select-text); padding: 11px 12px; min-height: 22px; line-height: 1.25; cursor: pointer; touch-action: manipulation; border-radius: min(var(--radius-control, 10px), 12px); overflow-wrap: break-word; }
+.select-items div:active, .select-items .option-highlight { background-color: var(--color-select-hover); color: var(--color-select-text); }
 .same-as-selected { font-weight: 800; }
 /* The arrow-key outline shows only while the list is used with the keyboard, not after a tap. */
 .select-items.kbd .option-highlight { outline: 2px solid var(--color-right); outline-offset: -2px; }
@@ -52,9 +51,15 @@
 .custom-select .select-items.select-hide { display: none; }
 /* Opens upward when there is more room above (set by select.js). */
 .select-items.select-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; }
-.select-items::-webkit-scrollbar { width: 6px; }
-.select-items::-webkit-scrollbar-thumb { background: var(--color-right); border-radius: 3px; }
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  .select-items { max-height: 600px; }
+  .custom-select:not(.compact-grid) .select-items { right: auto; min-width: 100%; width: max-content; max-width: min(660px, calc(100vw - 24px)); }
+  /* The current choice: a tick (in the key grid a line), so the mouse can move the filled row. */
+  .custom-select:not(.compact-grid) .select-items div { padding-right: 32px; }
+  .custom-select:not(.compact-grid) .same-as-selected::after { content: ''; position: absolute; right: 14px; top: 50%; width: 5px; height: 10px; margin-top: -8px; border: solid var(--color-right); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .compact-grid .select-items .same-as-selected { box-shadow: inset 0 -3px 0 var(--color-right); }
+}
 
 /* Compact Grid specifically for Musical Key dropdown */
-.compact-grid .select-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 5px; }
-.compact-grid .select-items div { padding: 10px 2px; text-align: center; font-size: var(--text-xs); }
+.compact-grid .select-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 5px; max-height: 408px; }
+.compact-grid .select-items div { padding: 10px 2px; text-align: center; font-size: var(--text-sm); }
