@@ -14,7 +14,7 @@ export const CHANGER_STRINGS = {
   en: {
     title: "Key & Speed Changer",
     aboutTitle: "About the Key & Speed Changer",
-    aboutBody: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. No ads, no trackers, nothing uploaded: everything runs in your browser.<br><br>Move a song into your key and make it slower or faster, each on its own. The <strong>key</strong> moves in <strong>half steps</strong>, also called semitones (one piano key, e.g. C to C♯; 12 is a whole octave). The <strong>speed</strong> changes without changing the key. Press <strong>Try it</strong> to hear it, then tap <strong>Make the new version</strong> and download it: an MP3 stays an MP3, a WAV stays a WAV. "Upload" only opens the song in your browser: it is never sent anywhere or kept.',
+    aboutBody: 'Move a song into your key and make it slower or faster, each on its own. The <strong>key</strong> moves in <strong>half steps</strong>, also called semitones (one piano key, e.g. C to C♯; 12 is a whole octave). The <strong>speed</strong> changes without changing the key. Press <strong>Try it</strong> to hear it, then tap <strong>Make the new version</strong> and download it: an MP3 stays an MP3, a WAV stays a WAV. "Upload" only opens the song in your browser: it is never sent anywhere or kept.',
     aboutCredits: CREDITS.en,
     aboutKeys: "On a computer: Space plays or pauses, O opens a song, the arrow keys move the key (up and down) and the speed (left and right).",
     supportTitle: "Support the Key & Speed Changer",
@@ -40,7 +40,7 @@ export const CHANGER_STRINGS = {
   es: {
     title: "Cambia tono y velocidad",
     aboutTitle: "Acerca de Cambia tono y velocidad",
-    aboutBody: 'Herramientas musicales gratis y de <a href="{repo}" target="_blank" rel="noopener noreferrer">código abierto</a> de <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios, sin rastreadores, sin subir nada: todo funciona en tu navegador.<br><br>Pasa una canción a tu tono y hazla más lenta o más rápida, cada cosa por separado. El <strong>tono</strong> se mueve en <strong>semitonos</strong> (una tecla del piano, p. ej. de Do a Do♯; 12 son una octava entera). La <strong>velocidad</strong> cambia sin cambiar el tono. Pulsa <strong>Probar</strong> para oírla, luego pulsa <strong>Crear la nueva versión</strong> y descárgala: un MP3 sigue siendo MP3 y un WAV sigue siendo WAV. «Subir» solo abre la canción en tu navegador: nunca se envía a ningún sitio ni se guarda.',
+    aboutBody: 'Pasa una canción a tu tono y hazla más lenta o más rápida, cada cosa por separado. El <strong>tono</strong> se mueve en <strong>semitonos</strong> (una tecla del piano, p. ej. de Do a Do♯; 12 son una octava entera). La <strong>velocidad</strong> cambia sin cambiar el tono. Pulsa <strong>Probar</strong> para oírla, luego pulsa <strong>Crear la nueva versión</strong> y descárgala: un MP3 sigue siendo MP3 y un WAV sigue siendo WAV. «Subir» solo abre la canción en tu navegador: nunca se envía a ningún sitio ni se guarda.',
     aboutCredits: CREDITS.es,
     aboutKeys: "Con el teclado: Espacio reproduce o pausa, O abre una canción, las flechas mueven el tono (arriba y abajo) y la velocidad (izquierda y derecha).",
     supportTitle: "Apoya Cambia tono y velocidad",
@@ -66,7 +66,7 @@ export const CHANGER_STRINGS = {
   it: {
     title: "Cambia tonalità e velocità",
     aboutTitle: "Informazioni su Cambia tonalità e velocità",
-    aboutBody: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.<br><br>Porta una canzone nella tua tonalità e rendila più lenta o più veloce: tonalità e velocità si cambiano separatamente. La <strong>tonalità</strong> si sposta di <strong>semitoni</strong> (un tasto del pianoforte, es. da Do a Do♯; 12 sono un\'ottava intera). La <strong>velocità</strong> cambia senza cambiare la tonalità. Provala con Ascolta, poi tocca <strong>Crea la nuova versione</strong> e scaricala: un MP3 resta un MP3, un WAV resta un WAV. «Carica» apre la canzone solo nel tuo browser: non viene mai inviata da nessuna parte né conservata.',
+    aboutBody: 'Porta una canzone nella tua tonalità e rendila più lenta o più veloce: tonalità e velocità si cambiano separatamente. La <strong>tonalità</strong> si sposta di <strong>semitoni</strong> (un tasto del pianoforte, es. da Do a Do♯; 12 sono un\'ottava intera). La <strong>velocità</strong> cambia senza cambiare la tonalità. Provala con Ascolta, poi tocca <strong>Crea la nuova versione</strong> e scaricala: un MP3 resta un MP3, un WAV resta un WAV. «Carica» apre la canzone solo nel tuo browser: non viene mai inviata da nessuna parte né conservata.',
     aboutCredits: CREDITS.it,
     aboutKeys: "Al computer: Spazio avvia o mette in pausa, O apre una canzone, le frecce spostano la tonalità (su e giù) e la velocità (sinistra e destra).",
     supportTitle: "Sostieni Cambia tonalità e velocità",

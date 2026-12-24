@@ -14,7 +14,7 @@ export const FINDER_STRINGS = {
   en: {
     title: "BPM & Key Finder",
     aboutTitle: "About the BPM & Key Finder",
-    aboutBody: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. No ads, no trackers, nothing uploaded: everything runs in your browser.<br><br>Finds the speed of a song in <strong>BPM</strong> (beats per minute: how many beats you would tap in a minute) and its <strong>key</strong> (the note and scale the song feels at home in). Slow songs are often read at double speed: tap <strong>½</strong>. Press Play to hear a click on every beat found; if the clicks are off, tap along with Tap. Your song is never uploaded or kept.',
+    aboutBody: 'Finds the speed of a song in <strong>BPM</strong> (beats per minute: how many beats you would tap in a minute) and its <strong>key</strong> (the note and scale the song feels at home in). Slow songs are often read at double speed: tap <strong>½</strong>. Press Play to hear a click on every beat found; if the clicks are off, tap along with Tap. Your song is never uploaded or kept.',
     aboutCredits: CREDITS.en,
     aboutKeys: "On a computer: Space plays or pauses, T taps the beat, O chooses a file.",
     supportTitle: "Support the BPM & Key Finder",
@@ -66,7 +66,7 @@ export const FINDER_STRINGS = {
   es: {
     title: "Detector de BPM y tonalidad",
     aboutTitle: "Acerca del Detector de BPM y tonalidad",
-    aboutBody: 'Herramientas musicales gratuitas y <a href="{repo}" target="_blank" rel="noopener noreferrer">de código abierto</a> de <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios, sin rastreadores y sin subir nada: todo funciona en tu navegador.<br><br>Encuentra la velocidad de una canción en <strong>BPM</strong> (pulsos por minuto: cuántos pulsos marcarías en un minuto) y su <strong>tonalidad</strong> (la nota y la escala en las que la canción descansa). Las canciones lentas a menudo se leen al doble de velocidad: pulsa <strong>½</strong>. Pulsa Reproducir para oír un clic en cada pulso encontrado; si los clics no cuadran, marca el pulso con Tap tempo. Tu canción nunca se sube ni se guarda.',
+    aboutBody: 'Encuentra la velocidad de una canción en <strong>BPM</strong> (pulsos por minuto: cuántos pulsos marcarías en un minuto) y su <strong>tonalidad</strong> (la nota y la escala en las que la canción descansa). Las canciones lentas a menudo se leen al doble de velocidad: pulsa <strong>½</strong>. Pulsa Reproducir para oír un clic en cada pulso encontrado; si los clics no cuadran, marca el pulso con Tap tempo. Tu canción nunca se sube ni se guarda.',
     aboutCredits: CREDITS.es,
     aboutKeys: "Con el teclado: Espacio reproduce o pausa, T marca el pulso, O elige un archivo.",
     supportTitle: "Apoya el Detector de BPM y tonalidad",
@@ -118,7 +118,7 @@ export const FINDER_STRINGS = {
   it: {
     title: "Trova BPM e tonalità",
     aboutTitle: "Informazioni su Trova BPM e tonalità",
-    aboutBody: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.<br><br>Trova la velocità di una canzone in <strong>BPM</strong> (battiti al minuto: quante volte batteresti il piede in un minuto) e la sua <strong>tonalità</strong> (la nota e la scala su cui la canzone sembra riposare). Le canzoni lente spesso vengono lette al doppio della velocità: tocca <strong>½</strong>. Premi Riproduci per sentire un clic su ogni battito trovato; se i clic non vanno a tempo, tocca Batti il tempo seguendo la musica. La tua canzone non viene mai caricata né conservata.',
+    aboutBody: 'Trova la velocità di una canzone in <strong>BPM</strong> (battiti al minuto: quante volte batteresti il piede in un minuto) e la sua <strong>tonalità</strong> (la nota e la scala su cui la canzone sembra riposare). Le canzoni lente spesso vengono lette al doppio della velocità: tocca <strong>½</strong>. Premi Riproduci per sentire un clic su ogni battito trovato; se i clic non vanno a tempo, tocca Batti il tempo seguendo la musica. La tua canzone non viene mai caricata né conservata.',
     aboutCredits: CREDITS.it,
     aboutKeys: "Al computer: Spazio riproduce o mette in pausa, T batte il tempo, O sceglie un file.",
     supportTitle: "Sostieni Trova BPM e tonalità",

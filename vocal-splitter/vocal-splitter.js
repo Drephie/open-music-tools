@@ -490,7 +490,7 @@ const modals = createModalManager({
 });
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
-const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || !!splitting || !!making });
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing, isWorking: () => !!splitting || !!making });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
 $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
 

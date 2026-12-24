@@ -537,7 +537,7 @@ const modals = createModalManager({
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 // Playing or making the file counts as use, so the Patreon window never interrupts it.
-const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || making });
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing, isWorking: () => making });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
 $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
 

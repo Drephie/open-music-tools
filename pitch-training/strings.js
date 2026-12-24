@@ -12,7 +12,7 @@ export const TRAINING_STRINGS = {
   en: {
     title: "Pitch Training",
     aboutTitle: "About Pitch Training",
-    aboutBody: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. No ads, no trackers.<br><br>Pick an exercise and tap Start: the piano plays it over a beat, four clicks count you in, then you sing it back. The notes you sing in tune fill in. Each round starts a half step higher, then they come back down.<br><br>The microphone\'s sound is analysed on your device and thrown away: nothing is recorded or uploaded.',
+    aboutBody: 'Pick an exercise and tap Start: the piano plays it over a beat, four clicks count you in, then you sing it back. The notes you sing in tune fill in. Each round starts a half step higher, then they come back down.<br><br>The microphone\'s sound is analysed on your device and thrown away: nothing is recorded or uploaded.',
     aboutCredits: 'Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> by Alexander Holm, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
     aboutKeys: "On a computer: Space starts and stops, and the up and down arrows move the starting note.",
     supportTitle: "Support Pitch Training",
@@ -64,7 +64,7 @@ export const TRAINING_STRINGS = {
   es: {
     title: "Vocalizaciones",
     aboutTitle: "Acerca de las vocalizaciones",
-    aboutBody: 'Herramientas musicales gratuitas y <a href="{repo}" target="_blank" rel="noopener noreferrer">de código abierto</a> de <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios ni rastreadores.<br><br>Elige un ejercicio y pulsa Empezar: el piano lo toca con un pulso, cuatro clics te dan la entrada y lo repites cantando. Las notas afinadas se rellenan. Cada ronda empieza un semitono más arriba; a mitad de camino, las rondas vuelven a bajar.<br><br>El sonido del micrófono se analiza en tu dispositivo y se descarta: no se graba ni se sube nada.',
+    aboutBody: 'Elige un ejercicio y pulsa Empezar: el piano lo toca con un pulso, cuatro clics te dan la entrada y lo repites cantando. Las notas afinadas se rellenan. Cada ronda empieza un semitono más arriba; a mitad de camino, las rondas vuelven a bajar.<br><br>El sonido del micrófono se analiza en tu dispositivo y se descarta: no se graba ni se sube nada.',
     aboutCredits: 'Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
     aboutKeys: "Con el teclado: Espacio empieza y para, y las flechas arriba y abajo mueven la nota inicial.",
     supportTitle: "Apoya las vocalizaciones",
@@ -116,7 +116,7 @@ export const TRAINING_STRINGS = {
   it: {
     title: "Vocalizzi",
     aboutTitle: "Informazioni sui vocalizzi",
-    aboutBody: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità né tracciamento.<br><br>Scegli un esercizio e tocca Inizia: il pianoforte lo suona a tempo, quattro clic ti danno l\'attacco, poi lo ricanti. Le note intonate si riempiono. Ogni giro sale di un semitono, poi si torna giù.<br><br>Il suono del microfono è analizzato sul tuo dispositivo e scartato: niente è registrato né caricato.',
+    aboutBody: 'Scegli un esercizio e tocca Inizia: il pianoforte lo suona a tempo, quattro clic ti danno l\'attacco, poi lo ricanti. Le note intonate si riempiono. Ogni giro sale di un semitono, poi si torna giù.<br><br>Il suono del microfono è analizzato sul tuo dispositivo e scartato: niente è registrato né caricato.',
     aboutCredits: 'Suono di pianoforte: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
     aboutKeys: "Al computer: Spazio avvia e ferma, e le frecce su e giù spostano la nota di partenza.",
     supportTitle: "Sostieni i vocalizzi",

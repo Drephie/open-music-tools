@@ -211,7 +211,7 @@
     @media (hover: hover) and (pointer: fine) { body[data-theme="pink"] .menu-btn:hover { background: var(--color-right); color: var(--color-text-pinched); } }
     body[data-theme="pink"] .centered-modal { border-radius: 28px; border: 2px solid var(--border-soft); }
     body[data-theme="pink"] .select-selected, body[data-theme="pink"] .settings-action-btn,
-    body[data-theme="pink"] button.start-btn { border-radius: 999px; }
+    body[data-theme="pink"] :is(button.start-btn, .patreon-glow-btn) { border-radius: 999px; }
     body[data-theme="pink"] .select-items { border-radius: 18px; }
     body[data-theme="pink"] .pad, body[data-theme="pink"] #sustain-latch,
     body[data-theme="pink"] #touch-record-btn,
@@ -353,6 +353,11 @@
     :is(.tutorial-content, .about-text, .about-credits, .boot-project) a:active { text-decoration-thickness: 3px; }
     .about-credits { font-size: 13px; line-height: 1.5; padding: 0 10px 10px; margin: 0; color: var(--color-text-inactive); }
     .about-credits a { color: var(--color-right); }
+    @media (min-width: 900px) {
+      .tutorial-tip, #boot-calib-note { font-size: 14px; line-height: 1.5; color: var(--color-text); }
+      .tutorial-tip em { font-style: normal; }
+      .about-credits { font-size: 14px; }
+    }
 
     button.start-btn { padding: 15px 40px; font-size: 20px; font-weight: 700; cursor: pointer; background: transparent; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); color: var(--color-text); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.1s ease-out; font-family: var(--font-main); backdrop-filter: blur(5px); }
     @media (hover: hover) and (pointer: fine) { button.start-btn:hover { transform: scale(1.03); background: var(--color-hover); border-color: var(--color-right); } }
@@ -363,7 +368,7 @@
     #patreon-nag h2 { border: none; font-family: var(--font-display); font-size: 28px; padding-bottom: 5px; color: var(--color-title); }
     #patreon-nag .nag-body { font-size: 16px; margin-top: 0; color: var(--color-text); }
     #nag-close { position: absolute; top: 10px; right: 14px; z-index: 2; }
-    .patreon-glow-btn { background: var(--color-patreon) !important; color: var(--color-patreon-text) !important; border: none !important; font-weight: bold !important; padding: 15px !important; margin: 15px 0 !important; box-shadow: 0 4px 20px rgba(255, 66, 77, 0.4) !important; font-size: 19px !important; transition: transform 0.2s !important; text-decoration: none; }
+    .patreon-glow-btn { border-radius: var(--radius-control); background: var(--color-patreon) !important; color: var(--color-patreon-text) !important; border: none !important; font-weight: bold !important; padding: 15px !important; margin: 15px 0 !important; box-shadow: 0 4px 20px rgba(255, 66, 77, 0.4) !important; font-size: 19px !important; transition: transform 0.2s !important; text-decoration: none; }
     @media (hover: hover) and (pointer: fine) { .patreon-glow-btn:hover { transform: scale(1.05); box-shadow: 0 4px 30px rgba(255, 66, 77, 0.6) !important; } }
 
     .modifier-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; overscroll-behavior: contain; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 6px; border: 1px solid var(--border-panel); }
@@ -468,6 +473,7 @@
     body[data-theme="liquid"] :is(.tutorial-content h2, .tutorial-content h3) { border-bottom-color: transparent; }
     body[data-theme="liquid"] .menu-divider { border-top-color: rgba(255, 255, 255, 0.16); }
     body[data-theme="liquid"] .tutorial-content li { border-radius: 16px; background: var(--groove); box-shadow: var(--groove-depth); }
+    body[data-theme="liquid"] .patreon-glow-btn { border-radius: 99px; }
     body[data-theme="liquid"] .settings-action-btn { border-color: transparent; border-radius: 99px; color: #eef4f9; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); transition: transform 0.45s var(--spring); }
     body[data-theme="liquid"] .settings-action-btn.boot-cta, body[data-theme="liquid"] button.start-btn { color: var(--color-primary-text); background: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(90% 90% at 26% -12%, rgba(255, 255, 255, 0.85), transparent 62%), linear-gradient(180deg, #a9dffc, #78c6f6 58%, #a4dcfd); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -10px 16px -10px rgba(235, 250, 255, 0.9), 0 14px 34px -14px rgba(120, 204, 255, 0.75); }
     body[data-theme="liquid"] #patreon-nag { border: 1px solid rgba(255, 255, 255, 0.3); }
@@ -1063,7 +1069,7 @@
       nagBody: "Love creating with Choordination? Help keep the studio alive, ad-free, and full of new features!",
       nagPatreon: "Support on Patreon", nagContinue: "Continue playing", nagSkip: "Skip in {s}s…",
       aboutTitle: "About Choordination",
-      aboutBody: 'Choordination is an open source website designed and curated by Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). The idea behind the project is to make music tools available to everyone — every line of code is public in the <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>It is <strong>100% private</strong>: all video is processed on your device, in your browser, and is never uploaded or stored. It is <strong>completely ad-free</strong> and user-supported.<br><br>To follow updates and other projects, or to <u><b>get rid of the watermark</b></u>, check out the <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
+      aboutBody: 'Play chords with your hands in front of the camera: one hand picks the note, the other the kind of chord. Choordination is designed and curated by Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), to make music tools available to everyone: every line of code is public in the <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>It is <strong>100% private</strong>: all video is processed on your device, in your browser, and is never uploaded or stored. It is <strong>completely ad-free</strong> and user-supported.<br><br>To follow updates and other projects, or to <u><b>get rid of the watermark</b></u>, check out the <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> by Alexander Holm, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
       sustainLatch: "SUSTAIN",
       modTriadShort: "Triad", mod7Short: "7th",
@@ -1138,7 +1144,7 @@
       nagBody: "¿Te encanta crear con Choordination? ¡Ayuda a mantener el estudio vivo, sin anuncios y lleno de novedades!",
       nagPatreon: "Apóyanos en Patreon", nagContinue: "Seguir tocando", nagSkip: "Saltar en {s} s…",
       aboutTitle: "Acerca de Choordination",
-      aboutBody: 'Choordination es un sitio web de código abierto diseñado y cuidado por Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). La idea del proyecto es poner herramientas musicales al alcance de todo el mundo: cada línea de código es pública en el <a href="{repo}" target="_blank" rel="noopener noreferrer">repositorio</a>.<br><br>Es <strong>100% privado</strong>: todo el vídeo se procesa en tu dispositivo, dentro de tu navegador, y nunca se sube ni se almacena. Además es <strong>totalmente libre de anuncios</strong> y se financia gracias a la comunidad.<br><br>Para seguir las novedades y otros proyectos, o para <u><b>quitar la marca de agua</b></u>, ¡pásate por el <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
+      aboutBody: 'Toca acordes con las manos delante de la cámara: una mano elige la nota y la otra, el tipo de acorde. Choordination está diseñado y cuidado por Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), para poner herramientas musicales al alcance de todo el mundo: cada línea de código es pública en el <a href="{repo}" target="_blank" rel="noopener noreferrer">repositorio</a>.<br><br>Es <strong>100% privado</strong>: todo el vídeo se procesa en tu dispositivo, dentro de tu navegador, y nunca se sube ni se almacena. Además es <strong>totalmente libre de anuncios</strong> y se financia gracias a la comunidad.<br><br>Para seguir las novedades y otros proyectos, o para <u><b>quitar la marca de agua</b></u>, ¡pásate por el <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
       sustainLatch: "SUSTAIN",
       modTriadShort: "Tríada", mod7Short: "7ª",
@@ -1213,7 +1219,7 @@
       nagBody: "Ti piace creare con Choordination? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!",
       nagPatreon: "Sostienici su Patreon", nagContinue: "Continua a suonare", nagSkip: "Salta tra {s} s…",
       aboutTitle: "Informazioni su Choordination",
-      aboutBody: 'Choordination è un sito web open source progettato e curato da Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>). L\'idea alla base del progetto è rendere gli strumenti musicali accessibili a tutti: ogni riga di codice è pubblica nel <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>È <strong>100% privato</strong>: tutto il video viene elaborato sul tuo dispositivo, nel tuo browser, e non viene mai caricato né salvato. È inoltre <strong>completamente senza pubblicità</strong> e sostenuto dagli utenti.<br><br>Per seguire aggiornamenti e altri progetti, o per <u><b>rimuovere la filigrana</b></u>, dai un\'occhiata al <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
+      aboutBody: 'Suona accordi con le mani davanti alla fotocamera: una mano sceglie la nota, l\'altra il tipo di accordo. Choordination è progettato e curato da Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), per rendere gli strumenti musicali accessibili a tutti: ogni riga di codice è pubblica nel <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>È <strong>100% privato</strong>: tutto il video viene elaborato sul tuo dispositivo, nel tuo browser, e non viene mai caricato né salvato. È inoltre <strong>completamente senza pubblicità</strong> e sostenuto dagli utenti.<br><br>Per seguire aggiornamenti e altri progetti, o per <u><b>rimuovere la filigrana</b></u>, dai un\'occhiata al <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Suono di pianoforte: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
       sustainLatch: "SUSTAIN",
       modTriadShort: "Triade", mod7Short: "7ª",

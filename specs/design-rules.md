@@ -155,3 +155,11 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **What lifts under the mouse still covers where it was,** so nothing trembles and a click at the edge counts.
 - **A focused card never touches the window's edge.**
 - **Light follows what is under the mouse, also while the page scrolls.** At rest reflections are frosted, only the lit one is sharp.
+
+## Help and About windows (agreed by their cabinet, 25 December 2026)
+
+- **One order in every About:** what the tool does, the keyboard keys, the line about the site (`aboutSite`, one text for all), credits, Patreon last. The first words are about the tool.
+- **A long text is cut in blocks with headings** (`.about-blocks`), and what a stuck person needs shows without scrolling at 1280 × 720.
+- **Words in bold are the real names of buttons.**
+- **The Patreon window never covers a result:** a tool that works by itself (reads a song, makes a file) says so with `isWorking`, and that time doesn't count as use. Someone on the keyboard gets their button back when it closes.
+- **The Privacy page names every tool that listens or sees.** A new tool with the microphone or camera changes `legal/strings.js` and `legal/details.js` in the same commit.

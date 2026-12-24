@@ -270,6 +270,10 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 .centered-modal:not(.has-dropdowns) { scroll-padding-top: 96px; }
 .season-note { margin: var(--space-2) 0 0; font-size: var(--text-sm); line-height: 1.45; color: var(--color-right); text-wrap: pretty; }
 .about-text { font-size: var(--text-md); line-height: 1.55; margin: 0; }
+:is(.about-text, .about-small) { text-wrap: pretty; }
+/* A long About text in blocks, each with its heading. */
+.about-blocks { display: flex; flex-direction: column; gap: var(--space-2); }
+.about-blocks h3 { margin: var(--space-2) 0 0; font-size: var(--text-md); font-weight: 700; line-height: 1.3; }
 .about-text a, .about-small a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; }
 .about-lead { font-size: var(--text-lg); line-height: 1.45; font-weight: 600; text-wrap: pretty; }
 .about-small { font-size: var(--text-sm); line-height: 1.5; margin: 0; color: var(--color-text-inactive); }

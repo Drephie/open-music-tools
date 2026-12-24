@@ -10,7 +10,7 @@ export const METRONOME_STRINGS = {
   en: {
     title: "Metronome",
     aboutTitle: "About the Metronome",
-    aboutBody: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. No ads, no trackers, nothing uploaded: everything runs in your browser.',
+    aboutBody: 'A steady click to play or sing along with. Don\'t know the speed? Press <strong>Tap tempo</strong> in time with the song. With <strong>In-between clicks</strong> you also hear clicks between the beats.',
     supportTitle: "Support the Metronome",
     supportBody: "Enjoying practising with it? Help keep these music tools free, ad-free and growing!",
     aboutKeys: "On a computer: Space starts and stops, T taps the tempo, the arrow keys make it slower or faster (hold Shift for steps of 10).",
@@ -32,7 +32,7 @@ export const METRONOME_STRINGS = {
   es: {
     title: "Metrónomo",
     aboutTitle: "Acerca del Metrónomo",
-    aboutBody: 'Herramientas musicales gratuitas y <a href="{repo}" target="_blank" rel="noopener noreferrer">de código abierto</a> de <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios, sin rastreadores y sin subir nada: todo funciona en tu navegador.',
+    aboutBody: 'Un clic constante para tocar o cantar con él. ¿No sabes la velocidad? Pulsa <strong>Tap tempo</strong> al ritmo de la canción. Con <strong>Clics intermedios</strong> también oyes clics entre los tiempos.',
     supportTitle: "Apoya el Metrónomo",
     supportBody: "¿Te gusta practicar con él? ¡Ayuda a que estas herramientas musicales sigan siendo gratuitas y sin anuncios, y a que crezcan!",
     aboutKeys: "Con el teclado: Espacio empieza y para, T marca el tempo, las flechas lo hacen más lento o más rápido (con Mayús, de 10 en 10).",
@@ -54,7 +54,7 @@ export const METRONOME_STRINGS = {
   it: {
     title: "Metronomo",
     aboutTitle: "Informazioni sul Metronomo",
-    aboutBody: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.',
+    aboutBody: 'Un clic regolare su cui suonare o cantare. Non sai la velocità? Premi <strong>Batti il tempo</strong> a ritmo con la canzone. Con <strong>Clic intermedi</strong> senti anche dei clic tra un battito e l\'altro.',
     supportTitle: "Sostieni il Metronomo",
     supportBody: "Ti piace esercitarti con il Metronomo? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!",
     aboutKeys: "Al computer: Spazio avvia e ferma, T batte il tempo, le frecce lo rendono più lento o più veloce (con Maiusc, di 10 in 10).",

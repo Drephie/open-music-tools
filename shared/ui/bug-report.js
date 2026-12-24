@@ -155,6 +155,7 @@
     + '.bug-panel textarea:focus-visible, .bug-panel summary:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }'
     + '.bug-panel summary { padding: 10px 0; font-size: 14px; cursor: pointer; }'
     + '.bug-panel details textarea { height: clamp(110px, 30dvh, 300px); margin-top: 8px; font: 13px/1.5 ui-monospace, Menlo, monospace; }'
+    + '@media (min-width: 900px) { .bug-panel details textarea { height: clamp(110px, 18dvh, 300px); } }'   // Send stays in view
     + '@media (pointer: coarse) { .bug-panel details textarea { font-size: 16px; } }'   // smaller, and an iPhone zooms in
     + '.bug-panel .bug-status { min-height: 1.45em; font-weight: 600; }'
     + '.bug-start { display: flex; margin: 0 0 0 auto; } .bug-start[hidden] { display: none; }'
@@ -195,6 +196,18 @@
     panel.hidden = true;
     panel.innerHTML = HTML;
     modal.appendChild(panel);
+    // The window's title says what is open: Settings, or Report a bug.
+    var title = document.getElementById('settings-title'), names = null;
+    if (title) {
+      names = [document.createElement('span'), document.createElement('span')];
+      names[0].textContent = title.textContent;
+      names[0].setAttribute('data-i18n', title.getAttribute('data-i18n'));
+      names[1].textContent = 'Report a bug';
+      names[1].setAttribute('data-i18n', 'bugReport');
+      names[1].hidden = true;
+      title.removeAttribute('data-i18n');
+      title.replaceChildren(names[0], names[1]);
+    }
     var $ = function (sel) { return panel.querySelector(sel); };
     var field = $('#bug-text'), details = $('.bug-details'), send = $('.bug-send'), copy = $('.bug-copy');
 
@@ -206,6 +219,7 @@
       modal.classList.toggle('bug-open', on);
       panel.hidden = !on;
       start.hidden = on;
+      if (names) { names[0].hidden = on; names[1].hidden = !on; }
     }
     start.addEventListener('click', function () {
       // What was already written stays; what goes with it is gathered again.

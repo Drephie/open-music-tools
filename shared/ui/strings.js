@@ -20,6 +20,7 @@ export const HUB_STRINGS = {
     // "Report a bug" in Settings (shared/ui/bug-report.js)
     bugReport: "Report a bug", bugAsk: "What went wrong?", bugNote: "Drephie reads every report. Please leave out names and contact details: there is no way to reply.", bugWith: "See what goes with it", bugWithNote: "The page, your device, any errors and the last things you tapped. Delete anything you don't want to share.", bugSend: "Send", bugSending: "Sending…", bugSent: "Sent. Thank you!", bugFail: "It couldn't be sent. Check your connection and try again, or copy it.", bugCopy: "Copy", bugCopied: "Copied", bugBack: "Back",
     // Patreon window (shared/ui/page.js createSupportPrompt)
+    aboutSite: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. No ads, no trackers, nothing uploaded: everything runs in your browser.',   // every tool's About window
     supportContinue: "Continue", supportWait: "Continue in {s} s…",
     // Themes (shared/ui/themes.css)
     seasonNote: "New for the holidays: a Christmas theme, here until 6 January.", theme: "Theme", themeLiquid: "Liquid Glass", themeY2k: "Y2K Cyber", themePink: "Soft Pink", themeBw: "Monochrome", themeRetro: "Retro CRT", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Christmas",
@@ -65,6 +66,7 @@ export const HUB_STRINGS = {
     // "Report a bug" in Settings (shared/ui/bug-report.js)
     bugReport: "Informar de un error", bugAsk: "¿Qué ha fallado?", bugNote: "Drephie lee todos los informes. No incluyas nombres ni datos de contacto: no hay forma de responder.", bugWith: "Ver lo que se envía con él", bugWithNote: "La página, tu dispositivo, los errores que haya y lo último que pulsaste. Borra lo que no quieras compartir.", bugSend: "Enviar", bugSending: "Enviando…", bugSent: "Enviado. ¡Gracias!", bugFail: "No se pudo enviar. Revisa tu conexión y vuelve a intentarlo, o cópialo.", bugCopy: "Copiar", bugCopied: "Copiado", bugBack: "Volver",
     // Patreon window (shared/ui/page.js createSupportPrompt)
+    aboutSite: 'Herramientas musicales gratuitas y <a href="{repo}" target="_blank" rel="noopener noreferrer">de código abierto</a> de <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios, sin rastreadores y sin subir nada: todo funciona en tu navegador.',   // every tool's About window
     supportContinue: "Continuar", supportWait: "Continuar en {s} s…",
     // Themes (shared/ui/themes.css)
     seasonNote: "Novedad para las fiestas: un tema de Navidad, disponible hasta el 6 de enero.", theme: "Tema", themeLiquid: "Cristal líquido", themeY2k: "Cyber Y2K", themePink: "Rosa suave", themeBw: "Monocromo", themeRetro: "CRT Retro", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Navidad",
@@ -107,6 +109,7 @@ export const HUB_STRINGS = {
     // "Report a bug" in Settings (shared/ui/bug-report.js)
     bugReport: "Segnala un errore", bugAsk: "Cosa non ha funzionato?", bugNote: "Drephie legge tutte le segnalazioni. Non scrivere nomi o contatti: non c'è modo di rispondere.", bugWith: "Vedi cosa viene inviato insieme", bugWithNote: "La pagina, il tuo dispositivo, gli eventuali errori e le ultime cose che hai toccato. Cancella ciò che non vuoi condividere.", bugSend: "Invia", bugSending: "Invio…", bugSent: "Inviato. Grazie!", bugFail: "Invio non riuscito. Controlla la connessione e riprova, oppure copia il testo.", bugCopy: "Copia", bugCopied: "Copiato", bugBack: "Indietro",
     // Patreon window (shared/ui/page.js createSupportPrompt)
+    aboutSite: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.',   // every tool's About window
     supportContinue: "Continua", supportWait: "Continua tra {s} s…",
     // Themes (shared/ui/themes.css)
     seasonNote: "Novità per le feste: un tema Natale, disponibile fino al 6 gennaio.", theme: "Tema", themeLiquid: "Vetro Liquido", themeY2k: "Cyber Y2K", themePink: "Rosa Tenue", themeBw: "Monocromatico", themeRetro: "CRT Retrò", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Natale",

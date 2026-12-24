@@ -80,13 +80,16 @@
  *   closeOnBackdrop(modals)     a tap outside the open window closes it, and only
  *                               that: the page under the finger doesn't get the tap
  *                               (modals: a shared/ui/modal.js manager)
- *   createSupportPrompt({ dialog, modals, t, isBusy, storageKey, useMs, quietMs, everyMs })
+ *   createSupportPrompt({ dialog, modals, t, isBusy, isWorking, storageKey, useMs, quietMs, everyMs })
  *     The Patreon window, shown only at a natural pause: the tool has been in
  *     use (isBusy() true, e.g. a metronome playing, a lesson running) for useMs
  *     in all (default 45 s), something just ended (isBusy() turned false), and
- *     nothing was touched for quietMs since (default 3 s). It never takes a tap
+ *     nothing was touched for quietMs since (default 8 s). isWorking() true means the
+ *     tool works by itself (reads a song, makes a file): that isn't use, and its result
+ *     is never covered. It never takes a tap
  *     or a key, its × and Escape work at once, and its Continue button
- *     (.support-continue) gets the focus. It opens at most once every everyMs
+ *     (.support-continue) gets the focus, which goes back to the button a keyboard was
+ *     on. It opens at most once every everyMs
  *     (default 40 min, remembered in localStorage under storageKey, shared by
  *     the hub's tools by default) and never over another open window or on a
  *     hidden page. Markup: a .modal-overlay dialog managed by `modals` around a
@@ -235,8 +238,8 @@ export function watchLook(apply, options) {
 }
 
 export function createSupportPrompt({
-  dialog, modals, t, isBusy = () => false, storageKey = 'open-music-tools.supportPrompt',
-  useMs = 45 * 1000, quietMs = 3000, everyMs = 40 * 60 * 1000,
+  dialog, modals, t, isBusy = () => false, isWorking = () => false, storageKey = 'open-music-tools.supportPrompt',
+  useMs = 45 * 1000, quietMs = 8000, everyMs = 40 * 60 * 1000,
 }) {
   const continueBtn = dialog.querySelector('.support-continue');
   const closeBtn = dialog.querySelector('.support-close');
@@ -244,9 +247,13 @@ export function createSupportPrompt({
   const lastShown = () => { try { return Number(localStorage.getItem(storageKey)) || 0; } catch { return 0; } };
   const markShown = (now) => { try { localStorage.setItem(storageKey, String(now)); } catch { /* storage unavailable */ } };
 
+  let back = null;
   function show(now) {
     markShown(now);
-    modals.open(dialog, null);
+    // Someone on the keyboard gets their button back, whichever way the window closes.
+    const a = document.activeElement;
+    back = a && a !== document.body && a.matches(':focus-visible') ? a : null;
+    modals.open(dialog, back);
     continueBtn.disabled = false;
     continueBtn.textContent = t('supportContinue');
     closeBtn.hidden = false;
@@ -254,7 +261,8 @@ export function createSupportPrompt({
   }
   const close = () => {
     modals.hideAll();
-    if (dialog.contains(document.activeElement)) document.activeElement.blur();   // it opened from no button
+    if (!back && dialog.contains(document.activeElement)) document.activeElement.blur();   // it opened from no button
+    back = null;
   };
   continueBtn.addEventListener('click', close);
   closeBtn.addEventListener('click', close);
@@ -267,6 +275,7 @@ export function createSupportPrompt({
   setInterval(() => {
     const now = Date.now(), busy = isBusy();
     if (busy) { used += now - lastTick; endedAt = 0; } else if (wasBusy) endedAt = now;
+    if (isWorking()) endedAt = 0;
     wasBusy = busy;
     lastTick = now;
     if (!endedAt || used < useMs || now - Math.max(endedAt, lastInput) < quietMs) return;
