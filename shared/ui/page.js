@@ -242,7 +242,8 @@ export function closeOnBackdrop(modals) {
   window.addEventListener('pointerdown', (e) => {
     dropClick = false;
     const open = modals.current();
-    if (!open || open.style.display !== 'flex' || open.contains(e.target)) return;
+    const around = e.target === open && open.matches('.modal-overlay');   // the dark area is part of an overlay
+    if (!open || open.style.display !== 'flex' || (open.contains(e.target) && !around)) return;
     if (!modals.dismiss()) return;   // a window that has to be answered stays
     e.preventDefault();
     e.stopImmediatePropagation();

@@ -271,6 +271,11 @@ body[data-theme="pink"] :is(.sec, .choice, .seg button):not([aria-pressed="true"
   .col-main { gap: var(--space-5); }
   .mixer-panel { padding: var(--space-4) var(--space-5); }
 }
+/* A low window: the chord window is wider, so all of it is in view. */
+@media (min-width: 900px) and (max-height: 719px) {
+  #chord-modal { width: min(700px, calc(100vw - 32px)); }
+  #chord-modal .choice-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
 /* Wide enough for the mixer's two halves side by side. */
 @media (min-width: 1000px) {
   .mixer-panel .mixer { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 var(--space-6); }

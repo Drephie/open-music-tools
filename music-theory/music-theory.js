@@ -835,7 +835,7 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), suppor
 const modals = createModalManager({
   modals: [settingsModal, aboutModal, supportModal, cardModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
-  onHidden: () => { $('reset-ask').hidden = true; },
+  onHidden: () => { $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
 });
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
@@ -881,8 +881,8 @@ function renderSettings() {
   renderSettings();
   if (settings.sound) { unlockAudio(); loadRack().then(() => playNow(72)); }
 }));
-$('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-done').hidden = true; $('reset-no').focus(); });
-$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').focus(); });
+$('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-btn').hidden = true; $('reset-done').hidden = true; $('reset-no').focus(); });
+$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').hidden = false; $('reset-btn').focus(); });
 $('reset-yes').addEventListener('click', () => {
   Object.assign(settings, {
     stars: C.LESSONS.map(() => 0), streak: { last: null, count: 0, rest: null }, goal: { day: null, done: 0 }, days: { count: 0, last: null },
@@ -890,6 +890,7 @@ $('reset-yes').addEventListener('click', () => {
   });
   save();
   $('reset-ask').hidden = true;
+  $('reset-btn').hidden = false;
   $('reset-done').hidden = false;
   $('reset-btn').focus();
   if (document.body.dataset.screen === 'course' || document.body.dataset.screen === 'cards') goHome();

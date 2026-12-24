@@ -17,7 +17,8 @@
  *                          whose camera stays in view)
  *   modals.open(modal, opener)   hides the others, shows this one, focuses its
  *                                first control (not a link in a paragraph nor
- *                                the Patreon button; close buttons last); focus
+ *                                the Patreon button; close buttons last; when it is
+ *                                a choice in a .choice-grid, the one in use); focus
  *                                returns to `opener` when it is hidden
  *   modals.hideAll(returnFocus = true)
  *   modals.dismiss()             what Escape and a tap outside do (escapeAction):
@@ -63,7 +64,11 @@ export function createModalManager({ modals, fallback = () => null, onHidden = n
     // The first control, but not a link inside running text (an About window:
     // its first link sits mid-paragraph) and not the Patreon button (a window that
     // opens on it looks like it opened to ask for money), then the close button.
-    (f.find(n => !n.matches('.close-btn, .patreon-btn') && !n.closest('p')) || f.find(n => n.classList.contains('close-btn')) || f[0] || modal).focus({ preventScroll: true }); // a long window opens at its top, not at its button
+    const first = (f.find(n => !n.matches('.close-btn, .patreon-btn') && !n.closest('p')) || f.find(n => n.classList.contains('close-btn')) || f[0] || modal);
+    // A window that opens on its choices opens on the one in use.
+    const chosen = first.closest('.choice-grid') && f.find(n => n.closest('.choice-grid') && n.matches('[aria-pressed="true"], [aria-checked="true"]'));
+    (chosen || first).focus({ preventScroll: true }); // a long window opens at its top, not at its button
+    if (chosen) chosen.scrollIntoView({ block: 'nearest' });
   }
   function hideAll(returnFocus = true) {
     const wasOpen = modals.filter(m => m.style.display === 'flex');

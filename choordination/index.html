@@ -283,15 +283,29 @@
     .spaced-btn { margin-top: 15px; }
 
     /* UI-layout modal rows */
-    .ui-cols { display: flex; justify-content: space-between; gap: 15px; margin-top: 4px; }
+    #ui-layout-modal { width: min(420px, calc(100vw - 32px)); }
+    .ui-cols { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; }
     .ui-col { flex: 1; display: flex; flex-direction: column; gap: 6px; }
     .ui-col-label { font-size: 11px; font-weight: bold; }
     .ui-col-label.left { color: var(--color-left); }
     .ui-col-label.right { color: var(--color-right); }
     /* Light themes: the left accent is too light for small text on their panels. */
     body:is([data-theme="pink"], [data-theme="snap"], [data-theme="rouge"], [data-theme="christmas"]) .ui-col-label.left { color: color-mix(in srgb, var(--color-left) 50%, var(--color-text)); }
-    .slider-row { display: flex; align-items: center; gap: 5px; }
-    .slider-tag { font-size: 10px; width: 15px; }
+    .slider-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 44px; align-items: center; gap: 8px; min-height: 32px; }
+    .slider-row input { min-width: 0; width: 100%; }
+    .slider-tag, .slider-row output { font-size: var(--text-xs); }
+    .slider-row output { text-align: right; font-variant-numeric: tabular-nums; }
+    @media (max-height: 760px) { .slider-row { min-height: 27px; } }
+    @media (min-width: 900px) {
+      #modifiers-modal { width: min(600px, calc(100vw - 32px)); }
+      #modifiers-modal .modifier-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; max-height: 60vh; }
+      /* The Record window reads as in Chordigits. */
+      #rec-choice-modal { width: min(420px, calc(100vw - 32px)); }
+      #rec-choice-modal .modal-note { font-size: var(--text-md); color: var(--color-text); }
+      #rec-choice-modal .rec-voice + .modal-note { font-size: var(--text-sm); color: var(--color-text-inactive); }
+      #rec-choice-modal .rec-voice { min-height: 44px; gap: 10px; font-size: var(--text-md); }
+      #rec-choice-modal .rec-voice input { width: 20px; height: 20px; transform: none; }
+    }
 
     .tutorial-content h2 { margin: 0; font-family: var(--font-display); font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); border-bottom: 1px solid var(--border-panel); padding-bottom: 15px; text-align: center; font-size: 24px; letter-spacing: var(--title-spacing); }
     .tutorial-content h3 { margin: 15px 0 5px 0; color: var(--color-right); font-size: 18px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
@@ -707,7 +721,7 @@
   <!-- SUB-MENU: UI POSITIONING -->
   <div id="ui-layout-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="ui-layout-title" tabindex="-1">
     <div class="modal-header">
-       <h3 id="ui-layout-title" data-i18n="uiPosTitle">UI Positioning</h3>
+       <h3 id="ui-layout-title" data-i18n="uiPosTitle">Move and resize the controls</h3>
        <button class="close-btn modal-close" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
     <button id="ui-drag-btn" class="settings-action-btn" style="margin-top:0;" data-i18n="uiEditBtn">Drag &amp; resize on screen</button>
@@ -715,18 +729,18 @@
     <div class="ui-cols">
       <div class="ui-col">
         <span class="ui-col-label left" data-i18n="lh">Left hand</span>
-        <div class="slider-row"><span class="slider-tag" aria-hidden="true">X</span><input type="range" id="lx" min="-40" max="40" value="0" data-i18n-aria="ariaLX" aria-label="Left UI horizontal position"></div>
-        <div class="slider-row"><span class="slider-tag" aria-hidden="true">Y</span><input type="range" id="ly" min="-40" max="40" value="0" data-i18n-aria="ariaLY" aria-label="Left UI vertical position"></div>
-        <div class="slider-row"><span class="slider-tag" aria-hidden="true">SZ</span><input type="range" id="ls" min="50" max="150" value="100" data-i18n-aria="ariaLS" aria-label="Left UI size"></div>
+        <div class="slider-row"><span class="slider-tag" aria-hidden="true" data-i18n="uiSide">Sideways</span><input type="range" id="lx" min="-40" max="40" value="0" data-i18n-aria="ariaLX" aria-label="Left hand, sideways"><output id="lx-out" aria-hidden="true"></output></div>
+        <div class="slider-row"><span class="slider-tag" aria-hidden="true" data-i18n="uiUp">Up / down</span><input type="range" id="ly" min="-40" max="40" value="0" data-i18n-aria="ariaLY" aria-label="Left hand, up / down"><output id="ly-out" aria-hidden="true"></output></div>
+        <div class="slider-row"><span class="slider-tag" aria-hidden="true" data-i18n="uiSize">Size</span><input type="range" id="ls" min="50" max="150" value="100" data-i18n-aria="ariaLS" aria-label="Left hand, size"><output id="ls-out" aria-hidden="true"></output></div>
       </div>
       <div class="ui-col">
         <span class="ui-col-label right" data-i18n="rh">Right hand</span>
-        <div class="slider-row"><span class="slider-tag" aria-hidden="true">X</span><input type="range" id="rx" min="-40" max="40" value="0" data-i18n-aria="ariaRX" aria-label="Right UI horizontal position"></div>
-        <div class="slider-row"><span class="slider-tag" aria-hidden="true">Y</span><input type="range" id="ry" min="-40" max="40" value="0" data-i18n-aria="ariaRY" aria-label="Right UI vertical position"></div>
-        <div class="slider-row"><span class="slider-tag" aria-hidden="true">SZ</span><input type="range" id="rs" min="50" max="150" value="100" data-i18n-aria="ariaRS" aria-label="Right UI size"></div>
+        <div class="slider-row"><span class="slider-tag" aria-hidden="true" data-i18n="uiSide">Sideways</span><input type="range" id="rx" min="-40" max="40" value="0" data-i18n-aria="ariaRX" aria-label="Right hand, sideways"><output id="rx-out" aria-hidden="true"></output></div>
+        <div class="slider-row"><span class="slider-tag" aria-hidden="true" data-i18n="uiUp">Up / down</span><input type="range" id="ry" min="-40" max="40" value="0" data-i18n-aria="ariaRY" aria-label="Right hand, up / down"><output id="ry-out" aria-hidden="true"></output></div>
+        <div class="slider-row"><span class="slider-tag" aria-hidden="true" data-i18n="uiSize">Size</span><input type="range" id="rs" min="50" max="150" value="100" data-i18n-aria="ariaRS" aria-label="Right hand, size"><output id="rs-out" aria-hidden="true"></output></div>
       </div>
     </div>
-    <button id="reset-ui-btn" class="settings-action-btn compact-btn" data-i18n="reset">Reset Placements</button>
+    <button id="reset-ui-btn" class="settings-action-btn compact-btn" data-i18n="reset">Back to the original places</button>
     <button class="settings-action-btn back-to-menu-btn spaced-btn" data-i18n="back">Back to menu</button>
   </div>
 
@@ -819,8 +833,8 @@
 
   <!-- Floating toolbar shown while dragging/resizing the on-canvas widgets -->
   <div id="ui-edit-bar">
-    <span id="ui-edit-hint" data-i18n="uiEditHint">Drag a widget to move it — drag the ⤢ handle to resize (kept to scale).</span>
-    <button id="ui-edit-reset" class="menu-btn" data-i18n="reset">Reset Placements</button>
+    <span id="ui-edit-hint" data-i18n="uiEditHint">Drag a wheel to move it. Drag its corner to resize it. Esc or Done to finish.</span>
+    <button id="ui-edit-reset" class="menu-btn" data-i18n="reset">Back to the original places</button>
     <button id="ui-edit-done" class="menu-btn" data-i18n="uiEditDone">Done</button>
   </div>
 
@@ -978,18 +992,17 @@
       chordStyle: "Chord style", styleSmooth: "Smooth (root in the bass)", styleStacked: "Stacked (root position)",
       acc: "Accessibility",
       leftShape: "Left shape", rightShape: "Right shape", handLayout: "Hand layout",
-      uiPos: "Move and resize the controls…", uiPosTitle: "UI positioning",
+      uiPos: "Move and resize the controls…", uiPosTitle: "Move and resize the controls", uiSide: "Sideways", uiUp: "Up / down", uiSize: "Size",
       uiEditBtn: "Drag & resize on screen", uiFineTune: "Or fine-tune precisely:",
-      uiEditHint: "Drag a widget to move it — drag the ⤢ handle to resize (always kept to scale). Esc or Done to finish.", uiEditDone: "Done",
-      reset: "Reset placements", back: "Back to menu", lh: "Left hand", rh: "Right hand",
+      uiEditHint: "Drag a wheel to move it. Drag its corner to resize it. Esc or Done to finish.", uiEditDone: "Done",
+      reset: "Back to the original places", resetUndo: "Undo", back: "Back to menu", lh: "Left hand", rh: "Right hand",
       helpAria: "How to play", recordAria: "Record audio", recStopAria: "Stop recording",
       aboutAria: "About Choordination", touchSettingsAria: "Settings",
       recChoiceTitle: "Record", recChoiceBody: "What would you like to capture?",
       recHeadphones: "Recording your voice? Wear headphones. With the sound on speakers, the microphone picks up the instruments and your voice ends up very quiet in the recording.",
       recVoice: "Record my voice",
       recAudio: "Audio only", recScreen: "Screen + audio",
-      ariaLX: "Left UI horizontal position", ariaLY: "Left UI vertical position", ariaLS: "Left UI size",
-      ariaRX: "Right UI horizontal position", ariaRY: "Right UI vertical position", ariaRS: "Right UI size",
+      ariaLX: "Left hand, sideways", ariaLY: "Left hand, up / down", ariaLS: "Left hand, size", ariaRX: "Right hand, sideways", ariaRY: "Right hand, up / down", ariaRS: "Right hand, size",
       octMellow: "Mellow (-1)", octNormal: "Normal (0)", octBright: "Bright (+1)",
       chromatic: "Chromatic", major: "Major", minor: "Minor",
       shapeWheel: "Donut", shapeSlider: "Pill", shapeGrid: "Grid",
@@ -1054,18 +1067,17 @@
       chordStyle: "Estilo de acordes", styleSmooth: "Suave (fundamental en el bajo)", styleStacked: "Apilado (posición fundamental)",
       acc: "Accesibilidad",
       leftShape: "Forma izq.", rightShape: "Forma der.", handLayout: "Mano dominante",
-      uiPos: "Mover y cambiar el tamaño de los controles…", uiPosTitle: "Posición de la UI",
+      uiPos: "Mover y cambiar el tamaño de los controles…", uiPosTitle: "Mover y cambiar el tamaño de los controles", uiSide: "De lado", uiUp: "Arriba / abajo", uiSize: "Tamaño",
       uiEditBtn: "Arrastrar y redimensionar en pantalla", uiFineTune: "O ajusta con precisión:",
-      uiEditHint: "Arrastra un elemento para moverlo — arrastra el tirador ⤢ para redimensionar (siempre a escala). Esc o Listo para terminar.", uiEditDone: "Listo",
-      reset: "Restablecer", back: "Volver al menú", lh: "Mano izquierda", rh: "Mano derecha",
+      uiEditHint: "Arrastra una rueda para moverla. Arrastra su esquina para cambiar el tamaño. Esc o Listo para terminar.", uiEditDone: "Listo",
+      reset: "Volver a su sitio original", resetUndo: "Deshacer", back: "Volver al menú", lh: "Mano izquierda", rh: "Mano derecha",
       helpAria: "Cómo tocar", recordAria: "Grabar audio", recStopAria: "Detener la grabación",
       aboutAria: "Acerca de Choordination", touchSettingsAria: "Ajustes",
       recChoiceTitle: "Grabar", recChoiceBody: "¿Qué quieres capturar?",
       recHeadphones: "¿Vas a grabar tu voz? Usa auriculares. Con el sonido por los altavoces, el micrófono capta los instrumentos y tu voz queda muy baja en la grabación.",
       recVoice: "Grabar mi voz",
       recAudio: "Solo audio", recScreen: "Pantalla + audio",
-      ariaLX: "Posición horizontal de la UI izquierda", ariaLY: "Posición vertical de la UI izquierda", ariaLS: "Tamaño de la UI izquierda",
-      ariaRX: "Posición horizontal de la UI derecha", ariaRY: "Posición vertical de la UI derecha", ariaRS: "Tamaño de la UI derecha",
+      ariaLX: "Mano izquierda, de lado", ariaLY: "Mano izquierda, arriba / abajo", ariaLS: "Mano izquierda, tamaño", ariaRX: "Mano derecha, de lado", ariaRY: "Mano derecha, arriba / abajo", ariaRS: "Mano derecha, tamaño",
       octMellow: "Grave (-1)", octNormal: "Normal (0)", octBright: "Brillante (+1)",
       chromatic: "Cromática", major: "Mayor", minor: "Menor",
       shapeWheel: "Dónut", shapeSlider: "Píldora", shapeGrid: "Cuadrícula",
@@ -1130,18 +1142,17 @@
       chordStyle: "Stile degli accordi", styleSmooth: "Fluido (fondamentale al basso)", styleStacked: "Impilato (posizione fondamentale)",
       acc: "Accessibilità",
       leftShape: "Forma sinistra", rightShape: "Forma destra", handLayout: "Mano dominante",
-      uiPos: "Sposta e ridimensiona i comandi…", uiPosTitle: "Posizione dei comandi",
+      uiPos: "Sposta e ridimensiona i comandi…", uiPosTitle: "Sposta e ridimensiona i comandi", uiSide: "Di lato", uiUp: "Su / giù", uiSize: "Grandezza",
       uiEditBtn: "Trascina e ridimensiona sullo schermo", uiFineTune: "Oppure regola con precisione:",
-      uiEditHint: "Trascina un elemento per spostarlo — trascina la maniglia ⤢ per ridimensionare (sempre in scala). Esc o Fatto per terminare.", uiEditDone: "Fatto",
-      reset: "Ripristina", back: "Torna al menu", lh: "Mano sinistra", rh: "Mano destra",
+      uiEditHint: "Trascina una ruota per spostarla. Trascina il suo angolo per ridimensionarla. Esc o Fatto per terminare.", uiEditDone: "Fatto",
+      reset: "Riporta al posto originale", resetUndo: "Annulla", back: "Torna al menu", lh: "Mano sinistra", rh: "Mano destra",
       helpAria: "Come si suona", recordAria: "Registra audio", recStopAria: "Interrompi la registrazione",
       aboutAria: "Informazioni su Choordination", touchSettingsAria: "Impostazioni",
       recChoiceTitle: "Registra", recChoiceBody: "Cosa vuoi registrare?",
       recHeadphones: "Registri la tua voce? Usa le cuffie. Con il suono dalle casse, il microfono capta gli strumenti e la tua voce risulta molto bassa nella registrazione.",
       recVoice: "Registra la mia voce",
       recAudio: "Solo audio", recScreen: "Schermo + audio",
-      ariaLX: "Posizione orizzontale dei comandi a sinistra", ariaLY: "Posizione verticale dei comandi a sinistra", ariaLS: "Dimensione dei comandi a sinistra",
-      ariaRX: "Posizione orizzontale dei comandi a destra", ariaRY: "Posizione verticale dei comandi a destra", ariaRS: "Dimensione dei comandi a destra",
+      ariaLX: "Mano sinistra, di lato", ariaLY: "Mano sinistra, su / giù", ariaLS: "Mano sinistra, grandezza", ariaRX: "Mano destra, di lato", ariaRY: "Mano destra, su / giù", ariaRS: "Mano destra, grandezza",
       octMellow: "Scuro (-1)", octNormal: "Normale (0)", octBright: "Brillante (+1)",
       chromatic: "Cromatica", major: "Maggiore", minor: "Minore",
       shapeWheel: "Ciambella", shapeSlider: "Pillola", shapeGrid: "Griglia",
@@ -1255,7 +1266,7 @@
   const modals = createModalManager({
     modals: allModals,
     fallback: () => (bootModal.style.display !== 'none' ? bootModal : null),
-    onHidden: (wasOpen) => { if (wasOpen.includes(patreonNag)) nagDismissed(); },
+    onHidden: (wasOpen) => { if (wasOpen.includes(patreonNag)) nagDismissed(); if (wasOpen.includes(uiLayoutModal)) forgetPlaces(); },
     escapeAction: (modal) => (modal === patreonNag ? dismissNag : modal === bootModal ? 'ignore' : 'hide'),
     scrim: false,   // the camera stays in view
   });
@@ -2732,6 +2743,14 @@
 
   function syncOffsetSliders() {
     ['lx', 'ly', 'ls', 'rx', 'ry', 'rs'].forEach(id => { const el = $(id); if (el) el.value = Math.round(uiOffsets[id]); });
+    showOffsets();
+  }
+  // The number beside each slider: +12, 0, −8 for a place, 110% for a size.
+  function showOffsets() {
+    ['lx', 'ly', 'ls', 'rx', 'ry', 'rs'].forEach(id => {
+      const v = Math.round(uiOffsets[id]);
+      $(id + '-out').textContent = id[1] === 's' ? `${v}%` : v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0';
+    });
   }
 
   function enterUiEdit() {
@@ -2746,6 +2765,7 @@
   function exitUiEdit() {
     if (!uiEditMode) return;
     uiEditMode = false; editDrag = null;
+    forgetPlaces();
     document.body.classList.remove('ui-editing');
     canvas.style.pointerEvents = 'none';
     saveSettings();
@@ -2777,6 +2797,7 @@
       const sz = clampN(Math.round(newR / (H * 0.25) * 100), 50, 150);
       if (side === 'left') uiOffsets.ls = sz; else uiOffsets.rs = sz;
     }
+    forgetPlaces();
     syncOffsetSliders();
   });
   window.addEventListener('pointerup', () => { if (editDrag) { editDrag = null; saveSettings(); } });
@@ -2784,11 +2805,25 @@
   $("ui-drag-btn").addEventListener('click', enterUiEdit);
   $("ui-edit-done").addEventListener('click', exitUiEdit);
   document.addEventListener('keydown', (e) => { if (uiEditMode && e.key === 'Escape') { e.preventDefault(); exitUiEdit(); } }, true);
-  $("ui-edit-reset").addEventListener('click', () => {
-    Object.assign(uiOffsets, { lx: 0, ly: 0, ls: 100, rx: 0, ry: 0, rs: 100 });
+  // Back to the original places, in the window and in the bar; pressed again it undoes that.
+  let placesBefore = null;
+  function nameResets(key) {
+    for (const id of ['reset-ui-btn', 'ui-edit-reset']) { $(id).dataset.i18n = key; $(id).textContent = t(key); }
+  }
+  function forgetPlaces() {
+    if (!placesBefore) return;
+    placesBefore = null;
+    nameResets('reset');
+  }
+  function resetPlaces() {
+    const back = placesBefore;
+    placesBefore = back ? null : { ...uiOffsets };
+    Object.assign(uiOffsets, back || { lx: 0, ly: 0, ls: 100, rx: 0, ry: 0, rs: 100 });
+    nameResets(back ? 'reset' : 'resetUndo');
     syncOffsetSliders();
     saveSettings();
-  });
+  }
+  $("ui-edit-reset").addEventListener('click', resetPlaces);
 
   // --- MOBILE TOUCH UI ---
   const heldRootPointers = new Map();
@@ -2880,8 +2915,8 @@
   logoTrigger.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(logoInfoModal, logoTrigger); }
   });
-  $("open-modifiers-btn").addEventListener('click', (e) => openModal(modifiersModal, e.currentTarget));
-  $("open-ui-layout-btn").addEventListener('click', (e) => openModal(uiLayoutModal, e.currentTarget));
+  $("open-modifiers-btn").addEventListener('click', () => openModal(modifiersModal, settingsToggle));
+  $("open-ui-layout-btn").addEventListener('click', () => { syncOffsetSliders(); openModal(uiLayoutModal, settingsToggle); });
   document.querySelectorAll('.back-to-menu-btn').forEach(btn => {
     btn.addEventListener('click', () => openModal(controlsPanel, settingsToggle));
   });
@@ -2898,14 +2933,9 @@
   });
 
   ['lx', 'ly', 'ls', 'rx', 'ry', 'rs'].forEach(id => {
-    $(id).addEventListener('input', (e) => { uiOffsets[id] = parseInt(e.target.value, 10); saveSettings(); });
+    $(id).addEventListener('input', (e) => { uiOffsets[id] = parseInt(e.target.value, 10); forgetPlaces(); showOffsets(); saveSettings(); });
   });
-  $("reset-ui-btn").addEventListener('click', () => {
-    Object.assign(uiOffsets, { lx: 0, ly: 0, ls: 100, rx: 0, ry: 0, rs: 100 });
-    ['lx', 'ly', 'rx', 'ry'].forEach(id => $(id).value = 0);
-    ['ls', 'rs'].forEach(id => $(id).value = 100);
-    saveSettings();
-  });
+  $("reset-ui-btn").addEventListener('click', resetPlaces);
 
   themeSelector.addEventListener('change', (e) => {
     document.body.setAttribute('data-theme', e.target.value);

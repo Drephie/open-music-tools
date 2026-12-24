@@ -939,7 +939,7 @@ function renderCourseSettings() {
 const modals = createModalManager({
   modals: [settingsModal, aboutModal, practiceModal, supportModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
-  onHidden: () => { $('reset-ask').hidden = true; },
+  onHidden: () => { $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
 });
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
@@ -970,13 +970,14 @@ function renderNames() {
   if (session && session.answered) renderFeedback();
 }));
 
-$('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-done').hidden = true; $('reset-no').focus(); });
-$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').focus(); });
+$('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-btn').hidden = true; $('reset-done').hidden = true; $('reset-no').focus(); });
+$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').hidden = false; $('reset-btn').focus(); });
 $('reset-yes').addEventListener('click', () => {
   EXERCISES.forEach((ex) => { settings.stars[ex] = LESSONS[ex].map(() => 0); settings.best[ex] = 0; selected[ex] = 0; });
   Object.assign(settings.course, { stars: C.LESSONS.map(() => 0), streak: { last: null, count: 0, rest: null }, goal: { day: null, done: 0 }, mistakes: [] });
   save();
   $('reset-ask').hidden = true;
+  $('reset-btn').hidden = false;
   $('reset-done').hidden = false;
   $('reset-btn').focus();
   if (!session) showHome();

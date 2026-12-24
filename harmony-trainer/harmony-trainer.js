@@ -789,7 +789,7 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), suppor
 const modals = createModalManager({
   modals: [settingsModal, aboutModal, supportModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
-  onHidden: () => { $('reset-ask').hidden = true; },
+  onHidden: () => { $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
 });
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
@@ -829,15 +829,17 @@ function showChoices() {
   press('goal-seg', 'goal', String(settings.goalSize));
   $('level').style.setProperty('--mark', `${levelPercent(SENSITIVITY[settings.sens])}%`);
 }
-$('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-done').hidden = true; $('reset-no').focus(); });
-$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').focus(); });
+$('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-btn').hidden = true; $('reset-done').hidden = true; $('reset-no').focus(); });
+$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').hidden = false; $('reset-btn').focus(); });
 $('reset-yes').addEventListener('click', () => {
   settings.stars = C.LESSONS.map(() => 0);
   settings.streak = { last: null, count: 0, rest: null };
   settings.goal = { day: null, done: 0 };
   save();
   $('reset-ask').hidden = true;
+  $('reset-btn').hidden = false;
   $('reset-done').hidden = false;
+  $('reset-btn').focus();
   if (!session) renderCourse();
 });
 const levelPercent = (db) => Math.max(0, Math.min(100, (db + 70) / 60 * 100));

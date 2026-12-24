@@ -379,20 +379,22 @@ function makeVoice() {
     .then((voice) => { mine.voice = voice; return voice; }, (e) => { mine.making = null; if (e.message !== 'cancelled') console.warn('the voice for the project:', e.message); return null; });
   return mine.making;
 }
+// true once the file has been handed to the browser.
 async function saveProject() {
   const mine = song;
   if (mine.saving) return;
   if (openWord) closeField();
   placeText();
   mine.saving = true;
-  const voice = mine.vocals ? mine.voice || await makeVoice() : null;
-  mine.saving = false;
+  let voice = null;
+  try { if (mine.vocals) voice = mine.voice || await makeVoice(); } finally { mine.saving = false; }
   if (song !== mine) return;
   if (openWord) closeField();
   const data = { ...songData(song), audioType: song.source.type, ...(voice ? { voice: { gain: voice.gain, rate: voice.rate } } : {}) };
   download(projectBlob({ kind: 'chord-finder', data }, song.source, voice && voice.blob), `${fileTitle()}.omt`);
   song.changed = false;
   tell(t(splitting || hearingWords ? 'projectSavedEarly' : 'projectSaved'));
+  return true;
 }
 
 // A YouTube video is heard from this same tab (the video plays in the page).
@@ -1517,8 +1519,11 @@ function nudged(dir) {
 }
 function showActions() {
   const others = alike();
-  $('join-btn').hidden = $('bar-btn').hidden = !!from.base || others > 0;
-  $('join-btn').parentElement.hidden = others > 0;
+  // On computers the row keeps its place, so the choices don't move under the mouse.
+  const hold = others > 0 && allOpen && !from.base && matchMedia('(min-width: 900px)').matches;
+  $('join-btn').hidden = $('bar-btn').hidden = !!from.base || (others > 0 && !hold);
+  $('join-btn').parentElement.hidden = others > 0 && !hold;
+  $('join-btn').parentElement.style.visibility = hold ? 'hidden' : '';
   $('early-btn').hidden = $('late-btn').hidden = !from.base;
   $('early-btn').disabled = !nudged(-1); $('late-btn').disabled = !nudged(1);
   $('every-btn').hidden = !others;
@@ -1784,9 +1789,12 @@ $('edit-done').addEventListener('click', () => {
   endFix(at);
 });
 $('undo-btn').addEventListener('click', () => {
+  const had = document.activeElement === $('undo-btn');
   if (!song || !song.history.length) return;
   ({ words: song.words, chords: song.chords, fixed: song.fixed, anchors: song.anchors, keys: song.keys } = song.history.pop());
+  song.changed = true;   // no longer what a saved file holds
   renderSheet();
+  if (had && $('undo-btn').hidden) ['chords-edit', 'words-edit', 'play-btn'].map($).find((b) => b.getClientRects().length)?.focus({ preventScroll: true });
 });
 
 // What you see, as text or as a PDF: the bars, or the words with their chords.
@@ -1897,14 +1905,46 @@ $('yt-close').addEventListener('click', () => {
 $('stop-early-btn').addEventListener('click', () => { if (listener) listener.stop(); });
 // Leaving a song with changes that are nowhere else: ask first.
 let leaveFor = null;
-function leaving(go, opener) {
+// goal: what the button that leaves is called after saving.
+let leaveGoal = 'anotherSong', leaveTurn = 0;
+function leaving(go, opener, goal = 'anotherSong') {
   if (song && wordsInput.value.trim() && !song.words.length) song.changed = true;
   if (!song || !song.changed) { go(); return; }
   stopPlaying();
   leaveFor = go;
+  leaveGoal = goal;
+  leaveTurn++;
+  leaveStep('ask');
   modals.open(leaveModal, opener);
 }
-$('leave-save').addEventListener('click', () => { modals.hideAll(); saveProject(); });
+// Saving never leaves by itself: nobody can tell whether the file arrived. The window
+// then asks to look for it, and leaving becomes its main button. step: ask, saving, saved.
+function leaveStep(step) {
+  const saved = step === 'saved', save = $('leave-save'), go = $('leave-now');
+  const say = (el, key) => { el.dataset.i18n = key; el.innerHTML = t(key); };
+  say($('leave-title'), saved ? 'savedTitle' : 'leaveTitle');
+  say($('leave-body'), saved ? 'savedBody' : 'leaveBody');
+  say(save, saved ? 'saveAgain' : step === 'saving' ? 'saving' : 'saveProject');
+  say(go, saved ? leaveGoal : 'leaveNow');
+  save.toggleAttribute('aria-disabled', false);
+  if (step === 'saving') save.setAttribute('aria-disabled', 'true');
+  save.classList.toggle('btn-primary', !saved);
+  go.classList.toggle('btn-primary', saved);
+}
+$('leave-save').addEventListener('click', async () => {
+  if ($('leave-save').getAttribute('aria-disabled')) return;
+  const turn = leaveTurn;
+  leaveStep('saving');
+  let done = false;
+  try { done = await saveProject(); } catch { /* the page says what went wrong */ }
+  if (turn === leaveTurn && modals.current() === leaveModal) leaveStep(done ? 'saved' : 'ask');
+});
+document.querySelector('.home-btn').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // a new tab: this page stays
+  const { href } = e.currentTarget, opener = e.currentTarget;
+  e.preventDefault();
+  leaving(() => { location.href = href; }, opener, 'goHome');
+});
 $('leave-stay').addEventListener('click', () => modals.hideAll());
 $('leave-now').addEventListener('click', () => { song.changed = false; modals.hideAll(false); leaveFor(); });
 window.addEventListener('beforeunload', (e) => { if (song && song.changed) { e.preventDefault(); e.returnValue = ''; } });
@@ -1976,6 +2016,9 @@ function oneStop(group) {
 // --- KEYBOARD: Space play/pause, ← → chords, E fix, O choose a file ---
 let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
+  // Cmd or Ctrl+Z is the Undo button, except where it undoes typing.
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && !e.defaultPrevented && !modals.current() && !views.result.hidden && !$('undo-btn').hidden
+    && !document.activeElement?.closest('input:not([type="range"]), textarea, [contenteditable], .custom-select')) { e.preventDefault(); $('undo-btn').click(); return; }
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const el = document.activeElement;
   const inSelect = !!(el && el.closest && el.closest('.custom-select'));

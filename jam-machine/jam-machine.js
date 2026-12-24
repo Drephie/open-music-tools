@@ -277,6 +277,7 @@ $('divide-btn').addEventListener('click', () => addSection());
 const sectionModal = $('section-modal'), typeList = $('type-list');
 function renderSectionModal() {
   $('section-title').textContent = sectionName(jam.cur);
+  const keep = keepChoice(typeList);
   typeList.innerHTML = '';
   for (const type of SECTION_TYPES) {
     const b = document.createElement('button');
@@ -288,17 +289,18 @@ function renderSectionModal() {
     b.addEventListener('click', () => { section().type = type; renderSectionModal(); renderSections(); });
     typeList.appendChild(b);
   }
+  keep();
   $('earlier-btn').disabled = jam.cur === 0;
   $('later-btn').disabled = jam.cur === jam.sections.length - 1;
   $('dup-btn').disabled = jam.sections.length >= MAX_SECTIONS;
 }
 function openSection(opener) { renderSectionModal(); modals.open(sectionModal, opener); }
-$('dup-btn').addEventListener('click', () => { jam.sections = duplicateSection(jam.sections, jam.cur); jam.cur++; modals.hideAll(); renderAll(); });
+$('dup-btn').addEventListener('click', () => { jam.sections = duplicateSection(jam.sections, jam.cur); jam.cur++; renderAll(); modals.hideAll(); });
 $('del-btn').addEventListener('click', () => {
   jam.sections.splice(jam.cur, 1);
   jam.cur = Math.min(jam.cur, jam.sections.length - 1);
-  modals.hideAll();
   renderAll();
+  modals.hideAll();
   offerUndo(t('sectionDeleted'));
 });
 const moveSec = (by) => { const to = jam.cur + by; jam.sections = moveSection(jam.sections, jam.cur, by); jam.cur = Math.max(0, Math.min(jam.sections.length - 1, to)); renderSectionModal(); renderSections(); };
@@ -565,11 +567,16 @@ function partsChanged() {
 // --- CHANGE A CHORD ---
 const chordModal = $('chord-modal'), fitList = $('fit-list'), moreList = $('more-list'), lockBtn = $('lock-btn');
 let editing = -1;
+// The lists are written again after each choice: a keyboard stays on the choice in use.
+function keepChoice(...lists) {
+  const all = () => lists.flatMap((l) => [...l.children]), at = all().indexOf(document.activeElement);
+  return () => { if (at >= 0) (all().find((b) => b.getAttribute('aria-pressed') === 'true') || all()[at] || all()[0]).focus({ preventScroll: true }); };
+}
 function renderChordModal() {
   const c = chords()[editing];
   if (!c) return;
   $('chord-title').innerHTML = tf('changeTitle', { n: editing + 1, name: nameHtml(c) });
-  const { fit, more } = suggestions(jam.style, jam.key);
+  const { fit, more } = suggestions(jam.style, jam.key), keep = keepChoice(fitList, moreList);
   const fill = (el, list) => {
     el.innerHTML = '';
     for (const s of list) {
@@ -585,6 +592,7 @@ function renderChordModal() {
   };
   fill(fitList, fit);
   fill(moreList, more);
+  keep();
   $('beats-num').textContent = beatsText(chordBeats(c, jam.meter));
   lockBtn.querySelector('use').setAttribute('href', c.lock ? '#i-unlock' : '#i-lock');
   lockBtn.querySelector('span').textContent = t(c.lock ? 'unlock' : 'lock');
@@ -624,8 +632,12 @@ lockBtn.addEventListener('click', () => {
 $('remove-btn').addEventListener('click', () => {
   if (chords().length <= 1) return;
   chords().splice(editing, 1);
-  modals.hideAll();
+  const told = reminded;
+  reminded = true;   // the Undo line below comes instead
   renderBars();
+  reminded = told;
+  modals.hideAll();
+  offerUndo(t('chordRemoved'));
 });
 
 // --- DRAG TO MOVE (chords and sections): a mouse drags at once; a finger holds
@@ -818,11 +830,24 @@ const undo = () => timeTravel(past, future), redo = () => timeTravel(future, pas
 window.addEventListener('beforeunload', (e) => { if (unsaved() && !leaving) { e.preventDefault(); e.returnValue = ''; } });
 const leaveModal = $('leave-modal');
 document.querySelector('.home-btn').addEventListener('click', (e) => {
-  if (!unsaved()) return;
+  if (!unsaved() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
+  leaveStep(false);
   modals.open(leaveModal, e.currentTarget);
 });
-$('leave-save').addEventListener('click', () => { modals.hideAll(); saveJam(); });
+// Saving never leaves by itself: nobody can tell whether the file arrived. The window
+// then asks to look for it, and leaving becomes its main button.
+function leaveStep(saved) {
+  const say = (el, key) => { el.dataset.i18n = key; el.innerHTML = t(key); };
+  say($('leave-title'), saved ? 'savedTitle' : 'unsavedTitle');
+  say($('leave-body'), saved ? 'savedBody' : 'unsavedBody');
+  say($('leave-save').querySelector('span'), saved ? 'saveAgain' : 'save');
+  say($('leave-anyway'), saved ? 'goHome' : 'leaveAnyway');
+  $('leave-save').classList.toggle('btn-primary', !saved);
+  $('leave-anyway').classList.toggle('btn-primary', saved);
+}
+$('leave-save').addEventListener('click', () => { saveJam(); leaveStep(true); });
+$('leave-stay').addEventListener('click', () => modals.hideAll());
 $('leave-anyway').addEventListener('click', () => { leaving = true; location.href = document.querySelector('.home-btn').href; });
 
 // --- COPY, SAVE, OPEN ---
@@ -849,6 +874,16 @@ function offerUndo(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(close, 8000);
 }
+// The answer is on the button itself, where one is looking; 'copy' is its normal word.
+let copyTimer = null;
+function copyWord(key) {
+  const word = $('copy-btn').querySelector('span');
+  clearTimeout(copyTimer);
+  word.dataset.i18n = key;
+  word.textContent = t(key);
+  $('copy-status').textContent = key === 'copy' ? '' : t(key);
+  if (key !== 'copy') copyTimer = setTimeout(() => copyWord('copy'), 2000);
+}
 $('copy-btn').addEventListener('click', async () => {
   const bar = (list) => list.map((c) => plainName(c) + (c.beats && c.beats !== chordBeats({}, jam.meter) ? ` (${c.beats})` : '')).join(' ');
   const parts = jam.sections.length < 2 ? [bar(chords())] : jam.sections.map((x, i) => `${sectionName(i)}: ${bar(x.chords)}`);
@@ -864,7 +899,7 @@ $('copy-btn').addEventListener('click', async () => {
     try { ok = document.execCommand('copy'); } catch { /* not allowed */ }
     ta.remove();
   }
-  toast(t(ok ? 'copied' : 'copyFailed'));
+  copyWord(ok ? 'copied' : 'copyFailed');
 });
 $('save-btn').addEventListener('click', () => saveJam());
 function saveJam() {
@@ -907,6 +942,12 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), sounds
 const modals = createModalManager({
   modals: [settingsModal, aboutModal, soundsModal, chordModal, sectionModal, fileModal, leaveModal, supportModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
+  // The chord or section that opened its window was drawn again meanwhile.
+  onHidden: (was) => {
+    if (was.includes(chordModal)) barsEl.children[Math.min(editing, chords().length - 1)]?.focus({ preventScroll: true });
+    if (was.includes(sectionModal)) [sectionsEl.querySelector(`.sec[data-i="${jam.cur}"]`), barsEl.children[0]].find((el) => el?.getClientRects().length)?.focus({ preventScroll: true });
+    if (was.includes(fileModal)) copyWord('copy');
+  },
 });
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
@@ -939,6 +980,7 @@ countInSwitch.addEventListener('click', () => { settings.countIn = !settings.cou
 function applyLanguage() {
   i18n.apply();
   document.title = t('title');
+  copyWord('copy');
   tapBtn.title = t('tapAria');
   renderSettings();
   render();

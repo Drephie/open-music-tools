@@ -184,6 +184,7 @@
       <button id="copy-btn" class="btn"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copy chords</span></button>
       <button id="save-btn" class="btn"><svg aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="save">Save to a file</span></button>
       <button id="open-btn" class="btn"><svg aria-hidden="true"><use href="#i-open"/></svg><span data-i18n="open">Open a file</span></button>
+      <p id="copy-status" class="visually-hidden" role="status"></p>
     </div>
     <p class="about-small" data-i18n="fileHint"></p>
   </div>
@@ -193,10 +194,11 @@
       <h2 id="leave-title" data-i18n="unsavedTitle">You have an unsaved jam</h2>
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
-    <p data-i18n="unsavedBody">Save it first? The site doesn't keep your jams: without a file, it's gone when you leave.</p>
+    <p id="leave-body" role="status" data-i18n="unsavedBody">Save it first? The site doesn't keep your jams: without a file, it's gone when you leave.</p>
     <div class="file-actions">
       <button id="leave-save" class="btn btn-primary"><svg aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="save">Save to a file</span></button>
       <button id="leave-anyway" class="btn" data-i18n="leaveAnyway">Leave without saving</button>
+      <button id="leave-stay" class="btn" data-i18n="stay">Stay</button>
     </div>
   </div>
 
