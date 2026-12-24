@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="../shared/ui/select.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/course-path.css">
+  <link rel="stylesheet" href="../shared/ui/lesson.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="../shared/ui/lesson-glass.css">
   <link rel="stylesheet" href="music-theory.css">
@@ -169,7 +170,7 @@
           <div class="done-actions">
             <button id="done-main" class="btn btn-primary"></button>
             <button id="done-again" class="btn" data-i18n="again">Again</button>
-            <button id="done-back" class="btn" data-i18n="back">Back</button>
+            <button id="done-back" class="btn" data-i18n="backCourse">Back to the course</button>
           </div>
         </div>
       </section>
@@ -183,13 +184,13 @@
           <h2 class="cards-title" data-i18n="cardsTitle">Your cards</h2>
         </div>
         <p id="cards-count" class="cards-count"></p>
-        <div id="card-grid" class="card-grid"></div>
         <div id="cert" class="panel cert" hidden>
           <h3 id="cert-head" class="cert-head"></h3>
           <label for="cert-name" class="cert-label" data-i18n="certName">Your name</label>
           <input id="cert-name" class="cert-name" type="text" maxlength="40" autocomplete="off">
           <button id="cert-btn" class="btn btn-primary"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="certDownload">Download certificate</span></button>
         </div>
+        <div id="card-grid" class="card-grid"></div>
       </section>
       <div id="burst" class="burst" aria-hidden="true"></div>
     </main>

@@ -37,7 +37,8 @@
  *       'quiet'    the notes heard were in tune, some weren't heard
  *       'slid', 'octave', 'far', 'close'  (part: the first such note; dir, by, want)
  *       'one'      one note a little off: part, dir 'low' | 'high', far
- *       'most'     most notes to work on lean one way: dir
+ *       'most'     most notes to work on lean one way: dir, far (their middle
+ *                  one is more than CLOSE away)
  *       'mixed'    some low, some high
  *     The most common named mistake wins (slid, then octave, far, close).
  */
@@ -151,10 +152,10 @@ function tipFor(results) {
   const work = results.map((r, i) => ({ ...r, i })).filter((r) => r.mistake);
   if (!work.length) return { kind: 'quiet' };
   // The named mistake most notes share (ties: in NAMED order).
-  let best = null, most = 0;
+  let best = null, top = 0;
   for (const kind of NAMED) {
     const n = work.filter((r) => r.mistake.kind === kind).length;
-    if (n > most) { most = n; best = kind; }
+    if (n > top) { top = n; best = kind; }
   }
   if (best) {
     const r = work.find((x) => x.mistake.kind === best);
@@ -165,7 +166,12 @@ function tipFor(results) {
     return { kind: 'one', part: r.i, dir: r.cents < 0 ? 'low' : 'high', far: Math.abs(r.cents) > CLOSE };
   }
   const low = work.filter((r) => r.cents < 0).length, high = work.length - low;
-  if (low >= (2 / 3) * work.length) return { kind: 'most', dir: 'low' };
-  if (high >= (2 / 3) * work.length) return { kind: 'most', dir: 'high' };
+  // far: their middle one is more than CLOSE away ("a little low" would teach the wrong correction).
+  const most = (dir, notes) => {
+    const c = notes.map((r) => Math.abs(r.cents)).sort((a, b) => a - b);
+    return { kind: 'most', dir, far: c[c.length >> 1] > CLOSE };
+  };
+  if (low >= (2 / 3) * work.length) return most('low', work.filter((r) => r.cents < 0));
+  if (high >= (2 / 3) * work.length) return most('high', work.filter((r) => r.cents >= 0));
   return { kind: 'mixed' };
 }

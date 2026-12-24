@@ -24,6 +24,20 @@
  *   showDays({ streak, num, goal, ticks, text }, { count, cold, done, size }, { t, tf })
  *     fills the streak and goal bar (elements; strings streakShort,
  *     streakAria, goalDone, goalShort, goalAria from shared/ui/strings.js)
+ *   allDone(stars)   every lesson has stars
+ *   showFinished(nextBtn, done, text)  the whole course is done: the Start
+ *                    button goes, and on a computer this line takes its place
+ *   reviewUnderStart(btn)  on a computer the Review button sits under Start,
+ *                    below 1000px it goes back to the bar
+ *   firstOpenBefore(lessons, stars, i)  the lesson to finish before locked lesson i
+ *   lockTip(note, text)  a note that is locked was pressed: says why, over the
+ *                    note (computers) and to screen readers
+ *   plainNumbers(names)  every answer on screen is a number from 1 to 9
+ *   answerIndex(names, key, keys)  the answer a number key chooses, or -1: the
+ *                    answer with that number, otherwise by its place in keys
+ *   finishButtons(main, again, low)  the end of a lesson: after one star (low)
+ *                    Again is the bright button and comes first
+ *   pressFinish(actions)  Enter there: the bright button, or the last one (Back)
  */
 export const lessonOpenIn = (lessons, stars, i) => i === 0 || (stars[i - 1] || 0) > 0 || (stars[i] || 0) > 0 || lessons[i].type === 'check';
 
@@ -79,4 +93,82 @@ export function showDays(el, { count, cold, done, size }, { t, tf }) {
   el.text.textContent = done >= size ? t('goalDone') : tf('goalShort', { n: done, g: size });
   el.ticks.innerHTML = goalTicks(done, size);
   el.goal.setAttribute('aria-label', tf('goalAria', { n: done, g: size }));
+}
+
+// --- A course that is done, the Review button, a locked note ---
+export const allDone = (stars) => stars.every((s) => s > 0);
+
+export function showFinished(nextBtn, done, text) {
+  const bar = nextBtn.parentElement;
+  let line = bar.parentElement.querySelector('.course-finished');
+  if (!line) {
+    line = document.createElement('p');
+    line.className = 'course-finished';
+    bar.after(line);
+  }
+  nextBtn.hidden = done;
+  line.hidden = !done;
+  line.textContent = text;
+}
+
+export function reviewUnderStart(btn) {
+  const bar = btn.parentElement, after = btn.nextSibling, side = btn.closest('.course-side'), wide = matchMedia('(min-width: 1000px)');
+  const place = () => { if (wide.matches) side.appendChild(btn); else bar.insertBefore(btn, after); };
+  wide.addEventListener('change', place);
+  place();
+}
+
+export function firstOpenBefore(lessons, stars, i) {
+  let j = i - 1;
+  while (j > 0 && !lessonOpenIn(lessons, stars, j)) j--;
+  return lessons[Math.max(0, j)];
+}
+
+let tip = null, tipTimer = 0, tipSpoken = null;
+function hideTip() {
+  if (!tip) return;
+  tip.remove();
+  tip = null;
+  clearTimeout(tipTimer);
+  document.removeEventListener('click', hideTip, true);
+  document.removeEventListener('keydown', tipKey, true);
+  window.removeEventListener('scroll', hideTip);
+}
+function tipKey(e) { if (e.key === 'Escape') hideTip(); }
+export function lockTip(note, text) {
+  hideTip();
+  const staff = note.closest('.staff'), path = note.closest('.course-path');
+  tip = document.createElement('div');
+  tip.className = 'lock-tip';
+  tip.setAttribute('aria-hidden', 'true');
+  tip.textContent = text;
+  staff.appendChild(tip);
+  // Over the middle of the note, but never past the edges of the path.
+  const s = staff.getBoundingClientRect(), n = note.getBoundingClientRect(), p = path.getBoundingClientRect(), w = tip.offsetWidth;
+  tip.style.left = `${Math.max(p.left, Math.min(p.right - w, n.left + n.width / 2 - w / 2)) - s.left}px`;
+  document.addEventListener('click', hideTip, true);
+  document.addEventListener('keydown', tipKey, true);
+  window.addEventListener('scroll', hideTip, { passive: true });
+  tipTimer = setTimeout(hideTip, 4000);
+  if (!tipSpoken) {
+    tipSpoken = document.createElement('p');
+    tipSpoken.className = 'visually-hidden';
+    tipSpoken.setAttribute('role', 'status');
+    path.after(tipSpoken);
+  }
+  tipSpoken.textContent = '';
+  setTimeout(() => { tipSpoken.textContent = text; }, 60);   // once the line is known, so it is read, also the second time
+}
+
+// --- Number keys, and the buttons at the end of a lesson ---
+export const plainNumbers = (names) => names.length > 0 && names.every((n) => /^[1-9]$/.test(n));
+export const answerIndex = (names, key, keys) => (plainNumbers(names) ? names.indexOf(key) : keys.indexOf(key));
+
+export function finishButtons(main, again, low) {
+  again.classList.toggle('btn-primary', low);
+  main.classList.toggle('btn-primary', !low);
+  if (low) main.before(again); else main.after(again);
+}
+export function pressFinish(actions) {
+  ([...actions.children].find((b) => !b.hidden && b.classList.contains('btn-primary')) || actions.lastElementChild).click();
 }

@@ -71,3 +71,17 @@ Nothing recorded or uploaded, no microphone, no account. Piano: Salamander Grand
 
 **Claude:** `tests/ear-trainer.html` and the `jsc` runner check every new question kind and every course lesson against `nameNotes`, the stars, the end-of-lesson repeats, streak days across dates, the rest day, the goal, the mistake list and the migration from old stars; 7 themes, 3 languages, 375 × 667 and 390 × 664, computer; keyboard only.
 **Drephie, by ear on the phone:** the chime (soft enough? at the right moment?); higher/lower and same/different at the first steps; whether Pick the one is clear; melodies and progressions (speed, clear key); whether the order of the course feels fair; the Learn cards' wording in all three languages.
+
+## The three courses work alike (design overhaul, 2026-12-24; computers first)
+
+The same in the Ear Trainer, Music Theory and the Harmony Trainer (`shared/ui/lesson.css`, `course-path.js`):
+
+- **Answers:** the right one is green with a tick, the one you chose red with a cross, never the colour alone. In Music Theory the piano keys get the tick and the cross too, and the words say which key was played.
+- **Number keys:** when every answer is a number from 1 to 9, the key is the answer (2 answers "2"). Otherwise the keys go by place, as the small numbers on the answers show.
+- **The counter** is the question you are on, then "{n} to fix" while mistakes come back; the bar is what is done. The Learn card isn't counted.
+- **Left halfway:** the same lesson goes on where it was, in the same visit; its Learn card shows first. Checkpoints start over, and nothing is saved.
+- **Checkpoints** that would skip a section open with a card that says what is needed.
+- **A locked lesson** says which one to finish first.
+- **Praise is earned:** sparks from two stars (the Ear Trainer's course has none); after one star Again is the bright button and Continue stays next to it. In the Harmony Trainer a round is green from 85% in tune; Pitch Training says "Well done" from 70%. Notes more than 50 cents off are never "a little" low.
+- **The end of the course:** Continue goes and a line says it is finished. In Music Theory the last lesson of a level leads to the certificate.
+- **Escape** goes back to the course; in the Harmony Trainer it first stops a round that is being sung, and Space sings the last round again.

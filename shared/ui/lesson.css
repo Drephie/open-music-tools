@@ -1,0 +1,71 @@
+/* shared/ui/lesson.css: what a lesson looks like in the three course tools (Ear
+ * Trainer, Music Theory, Harmony Trainer): the bar on top, the question, its
+ * answers and the words after one, the finish screen, and the small settings
+ * these tools share. After course-path.css, before glass.css. A tool's own
+ * differences stay in its own stylesheet; from 1000px wide the sizes at the end
+ * of this file are the same in all three. On glass: lesson-glass.css.
+ */
+.icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+.screen { display: flex; flex-direction: column; gap: 12px; }
+.quiz-top { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.bar { flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 1px solid var(--border-panel); background: var(--color-panel); overflow: hidden; }
+.bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
+.quiz-panel { display: flex; flex-direction: column; gap: 12px; }
+.loading[hidden] { display: none; }
+.answers { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 8px; }
+.answer:active:not(.after) { transform: scale(0.96); }
+.feedback p { margin: 0; line-height: 1.3; }
+.fb-main.good { color: var(--color-good); }
+.done-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 26px; padding-bottom: 22px; text-align: center; }
+.done-stars { display: flex; align-items: flex-end; gap: 8px; }
+.done-stars .star { width: 54px; height: 54px; animation: star-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+.done-stars .star:nth-child(2) { width: 66px; height: 66px; margin-bottom: 8px; animation-delay: 0.15s; }
+.done-stars .star:nth-child(3) { animation-delay: 0.3s; }
+@keyframes star-in { from { transform: scale(0.5) rotate(-40deg); opacity: 0; } }
+.done-title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
+.done-text { margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.done-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
+.done-actions .btn[hidden] { display: none; }
+.shake { animation: shake 0.35s ease-in-out; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.group-label { font-size: 15px; font-weight: 600; }
+.seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
+.seg button + button { border-left: 1px solid var(--border-panel); }
+.seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
+.reset-ask { display: flex; flex-direction: column; gap: 8px; }
+.reset-ask[hidden], .reset-done[hidden] { display: none; }
+.reset-ask p, .reset-done { margin: 0; font-size: 14px; line-height: 1.4; }
+.reset-actions { display: flex; gap: 8px; }
+.reset-actions .btn { flex: 1; min-height: 44px; padding: 8px; font-size: 14px; }
+.learn-kicker .sec-mark { width: 26px; height: 26px; font-size: 15px; color: var(--color-title); }
+.done-stats { display: flex; gap: 10px; width: 100%; max-width: 360px; }
+.done-stat {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 6px;
+  font-weight: 700; font-size: 15px; line-height: 1.2;
+}
+.done-stat + .done-stat { border-left: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent); }
+
+/* An answer after it is given: the right one green with a tick, the one you chose
+   red with a cross (never the colour alone; black and white also strikes it through). */
+.answer.after { cursor: default; }
+.answer.after:not(.good):not(.bad) { opacity: 0.45; }
+.answer.good { background: var(--color-good); border-color: var(--color-good); color: var(--color-good-text); }
+.answer.bad { background: var(--color-bad); border-color: var(--color-bad); color: var(--color-bad-text); }
+body[data-theme="bw"] .answer.bad :is(.answer-name, .ans-word) { text-decoration: line-through; }
+.answer-key { position: absolute; top: 4px; left: 8px; font-size: 10px; opacity: 0.85; }
+.answer-mark svg { width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
+.fb-main.bad { color: var(--color-bad); }
+.fb-icon { width: 20px; height: 20px; flex: none; }
+.bar-text { white-space: nowrap; }
+
+/* Computers: the same sizes and the same places in the three tools. "body" makes
+   these win over the tools' own sizes, which are for phones. */
+@media (min-width: 1000px) {
+  body .quiz { padding-top: clamp(0px, calc(20dvh - 150px), 80px); margin-bottom: auto; }   /* not centred: questions differ in height */
+  body .hear-btn { min-height: 60px; font-size: var(--text-md); }
+  body :is(.next-btn, #next-btn, #quiz-next) { width: 100%; min-height: 52px; font-size: var(--text-md); }
+  body .quiz-actions .btn { min-height: 52px; font-size: var(--text-md); }
+  body .quiz-actions #compare-btn[hidden] { display: none; }
+  body .feedback { min-height: 76px; }
+  body .fb-detail { font-size: 15px; }
+}

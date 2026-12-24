@@ -106,3 +106,7 @@ Nothing recorded or uploaded; no microphone in Level 1; no account. Piano: Salam
 ## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
 
 Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The path is a staff with glass beads, the keys are frosted and smoked glass, and the cards are deep blue glass, dark enough to read. The shared parts are in `shared/ui/glass.css` and, for the lesson tools, `shared/ui/lesson-glass.css`; the tool's own part is at the end of `music-theory/music-theory.css`.
+
+## The three courses work alike (2026-12-24)
+
+Answers, number keys, the counter, going on where you left, checkpoint cards and the end of the course: see the section with this name in `ear-trainer-course.md`.

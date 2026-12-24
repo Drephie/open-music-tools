@@ -96,6 +96,8 @@ svg.star.on { color: var(--color-star); }
    after the path. */
 .course-side { display: contents; }
 .course-next-bar { order: 1; }
+.course-finished { display: none; }   /* computers only, in the place of Start */
+.lock-tip { display: none; }
 @media (min-width: 1000px) {
   body[data-screen="course"] main { max-width: none; }
   body:is([data-screen="learn"], [data-screen="setup"], [data-screen="done"]) main { justify-content: center; }
@@ -103,6 +105,15 @@ svg.star.on { color: var(--color-star); }
   .course-side { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
   .course-next-bar { position: static; padding: 0; }
   .course-next { min-height: 64px; }
+  .course-finished:not([hidden]) { display: block; order: 1; margin: 0; text-align: center; text-wrap: balance; font-size: var(--text-sm); line-height: 1.4; color: var(--color-text); }
+  /* Review, plainer than Start and under it (course-path.js reviewUnderStart). */
+  .course-side > #review-btn:not([hidden]) { order: 1; display: flex; justify-content: center; width: 100%; min-height: 48px; margin: 0; font-size: var(--text-md); }
+  /* What to finish first, over a locked note that was pressed. */
+  .lock-tip {
+    display: block; position: absolute; z-index: 6; bottom: calc(100% + 14px); width: max-content; max-width: 260px; box-sizing: border-box; padding: 6px 10px;
+    border: 1px solid var(--border-panel); border-radius: var(--radius-control); background: var(--bg-select); color: var(--color-select-text);
+    font-size: var(--text-sm); line-height: 1.3; text-align: center; pointer-events: none;
+  }
   .course-bar { padding-top: 0; }
   .course-path { padding-bottom: 0; }
   .sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(24px, 3vw, 40px); margin-top: 26px; }

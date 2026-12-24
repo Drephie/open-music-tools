@@ -283,7 +283,9 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
     let res = sing({ vib: 40 });
     check(r, res.good === n && res.tip.kind === 'all', `in tune, scoops, vibrato ±40: ${states(res)} ${res.tip.kind}`);
     res = sing({ off: () => -30 });
-    check(r, res.good === 0 && res.tip.kind === 'most' && res.tip.dir === 'low', `30 cents low: ${states(res)} ${JSON.stringify(res.tip)}`);
+    check(r, res.good === 0 && res.tip.kind === 'most' && res.tip.dir === 'low' && !res.tip.far, `30 cents low: ${states(res)} ${JSON.stringify(res.tip)}`);
+    res = sing({ off: () => -65 });
+    check(r, res.good === 0 && res.tip.kind === 'most' && res.tip.dir === 'low' && res.tip.far, `65 cents low: ${states(res)} ${JSON.stringify(res.tip)}`);
     res = sing({ off: () => 15 });
     check(r, res.good === n, `15 cents high counts within 25: ${states(res)}`);
     res = S.judgeRound(parts, [], { tol: S.TOLERANCE.precise, key: e.key });

@@ -68,7 +68,7 @@ const i18n = createI18n({
 });
 const { t, tf } = i18n;
 
-const statusEl = document.querySelector('.status'), mainEl = $('status-main'), subEl = $('status-sub'), dotEl = $('beat-dot'), srEl = $('sr-status');
+const statusEl = document.querySelector('.status'), mainEl = $('status-main'), subEl = $('status-sub'), againEl = $('status-last'), dotEl = $('beat-dot'), srEl = $('sr-status');
 const goBtn = $('go-btn'), goLabel = $('go-label');
 const exSelect = $('ex-select'), voiceSelect = $('voice-select'), speedSeg = $('speed-seg');
 const startDown = $('start-down'), startUp = $('start-up'), startNote = $('start-note'), startNameEl = $('start-name'), startOctEl = $('start-oct');
@@ -307,7 +307,7 @@ function stopRun(finished = false) {
   if (noMic) errorKey = micErr;   // now say why there was no microphone, and how to allow it
   showButtons();
   render(true);
-  if (lastRun && finished && !lastRun.noMic) announce(tf('done', { n: lastRun.good, total: lastRun.total }));
+  if (lastRun && finished && !lastRun.noMic) announce(doneText(lastRun));
   requestDraw();
 }
 
@@ -356,7 +356,7 @@ function tipText(r) {
   if (tip.kind === 'nothing') return t('tipNothing');
   if (tip.kind === 'quiet') return t('tipQuiet');
   if (tip.kind === 'mixed') return t('tipMixed');
-  if (tip.kind === 'most') return t(tip.dir === 'low' ? 'tipMostLow' : 'tipMostHigh');
+  if (tip.kind === 'most') return t((tip.dir === 'low' ? 'tipMostLow' : 'tipMostHigh') + (tip.far ? 'Far' : ''));
   const p = r.plan.parts[tip.part];
   const note = p.m0 !== p.m1 ? t(p.m1 > p.m0 ? 'slideUp' : 'slideDown') : noteName(r, p.m0);
   const key = tip.dir === 'low' ? (tip.far ? 'tipOneLowFar' : 'tipOneLow') : (tip.far ? 'tipOneHighFar' : 'tipOneHigh');
@@ -369,10 +369,19 @@ function octaveText(k) {
   return n === 1 ? t(k < 0 ? 'octLower' : 'octHigher') : tf(k < 0 ? 'octsLower' : 'octsHigher', { n });
 }
 
+// "Well done" only from 70% in tune.
+const doneText = (r) => tf(r.total > 0 && r.good / r.total >= 0.7 ? 'done' : 'inTune', { n: r.good, total: r.total });
+// On a computer the last round's result stays readable while the next one is played
+// (when you sing along at once: while you sing it).
+function lastRoundText(ph) {
+  const prev = ph && ph.r.i > 0 && ph.phase === (ph.r.plan.demo === null ? 'sing' : 'listen') ? run.rounds[ph.r.i - 1] : null;
+  return prev && prev.result && !prev.result.unscored ? tf('lastRound', { n: prev.result.good, total: prev.result.total, tip: tipText(prev) }) : '';
+}
+
 const roundsText = () => tf('idleSub', { n: 2 * settings.far + 1, far: settings.far });
 const startLabel = (midi) => { const n = startName(midi, solfege()); return { name: n.name, octave: n.octave, text: `${prettyName(n.name)}${n.octave}` }; };
 
-let last = { main: null, sub: null, dot: null, msg: null };
+let last = { main: null, sub: null, again: null, dot: null, msg: null };
 let lastSpoken = '';
 function announce(text) { if (text && text !== lastSpoken) { srEl.textContent = text; lastSpoken = text; } }
 
@@ -408,12 +417,14 @@ function render(force = false) {
       const oct = octaveText(r.result.octave);
       sub = tipText(r) + (oct ? ` · ${oct}` : '');
     }
-  } else if (lastRun && !lastRun.stopped) { main = tf('done', { n: lastRun.good, total: lastRun.total }); sub = t('doneSub'); }
+  } else if (lastRun && !lastRun.stopped) { main = doneText(lastRun); sub = t('doneSub'); }
   else if (lastRun) { main = t('stopped'); sub = lastRun.total ? tf('inTune', { n: lastRun.good, total: lastRun.total }) : roundsText(); }
   else { main = t('idle'); sub = roundsText(); }
 
   if (force || main !== last.main) { mainEl.textContent = main; mainEl.classList.toggle('piano-keys', main === t('loading')); last.main = main; }
   if (force || sub !== last.sub) { subEl.innerHTML = sub; subEl.hidden = !sub; last.sub = sub; }
+  const again = lastRoundText(ph);
+  if (force || again !== last.again) { againEl.innerHTML = again; againEl.hidden = !again; last.again = again; }
   const dotOn = dot !== null;
   if (force || dotOn !== (last.dot !== null)) dotEl.hidden = !dotOn;
   if (dotOn) dotEl.style.opacity = dot.toFixed(2);

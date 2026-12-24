@@ -88,3 +88,7 @@ In this browser only: voice type and its − / +, hearing, melody sound, chords 
 ## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
 
 Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The notes to sing are bars of glass in a hollow, and the voice is a line of light that brightens them. The course looks like the Ear Trainer's path. The shared parts are in `shared/ui/glass.css` and, for the lesson tools, `shared/ui/lesson-glass.css`; the tool's own part is at the end of `harmony-trainer/harmony-trainer.css`.
+
+## The three courses work alike (2026-12-24)
+
+Answers, number keys, the counter, going on where you left, checkpoint cards and the end of the course: see the section with this name in `ear-trainer-course.md`.

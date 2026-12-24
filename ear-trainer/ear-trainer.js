@@ -10,7 +10,9 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
-import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
+import {
+  pathHtml, goalTicks, showDays, allDone, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish,
+} from '../shared/ui/course-path.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -279,6 +281,8 @@ function goHome() {
   stopSound();
   const s = session;
   if (s && s.mode === 'game' && s.score > settings.best[s.ex]) { settings.best[s.ex] = s.score; save(); }
+  // A course lesson left halfway goes on where it was when it is opened again (this visit only; a checkpoint starts over).
+  if (s && s.mode === 'course' && !s.review && !s.result && s.run.asked > 0 && C.LESSONS[s.lesson].type !== 'check') parked = s;
   session = null;
   showHome();
 }
@@ -287,7 +291,7 @@ function goHome() {
 // session: { mode: 'lesson' | 'game' | 'practice', ex, lesson, right, mistakes,
 //   score, lives, asked, known (game: answers already in), fresh (game: just
 //   added), q, answered, yours, result (the end screen) }
-let session = null;
+let session = null, parked = null;
 
 function begin(mode, extra = {}) {
   const ex = settings.tab;
@@ -344,12 +348,14 @@ function renderQuiz() {
   answersEl.style.setProperty('--cols', row ? n : n <= 3 ? n : n === 4 ? 2 : 3);
   answersEl.style.setProperty('--cols-wide', row ? n : n <= 4 ? n : n <= 6 ? 3 : 4);
   answersEl.innerHTML = '';
+  const nameFor = (a) => (s.mode === 'course' ? choiceName(s.q, a) : answerName(s.ex, a));
+  const numbers = plainNumbers(answers.map(nameFor));   // the number key is the answer itself: no second number on it
   answers.forEach((a, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'answer' + (s.fresh.includes(a) ? ' fresh' : '');
     b.answer = a;
-    b.innerHTML = `<span class="answer-key computer-only" aria-hidden="true">${ANSWER_KEYS[i] || ''}</span><span class="answer-mark" aria-hidden="true"></span><span class="answer-name">${s.mode === 'course' ? choiceName(s.q, a) : answerName(s.ex, a)}</span>`;
+    b.innerHTML = `<span class="answer-key computer-only" aria-hidden="true">${numbers ? '' : ANSWER_KEYS[i] || ''}</span><span class="answer-mark" aria-hidden="true"></span><span class="answer-name">${nameFor(a)}</span>`;
     b.addEventListener('click', (e) => answer(a, e.detail === 0));
     answersEl.appendChild(b);
   });
@@ -363,10 +369,13 @@ function renderTop() {
   livesEl.hidden = scoreEl.hidden = s.mode !== 'game';
   tallyEl.hidden = s.mode !== 'practice';
   if (s.mode === 'course') {
-    const r = s.run, n = r.total, at = Math.min(r.asked, n);
-    barFill.style.width = `${(100 * at) / n}%`;
-    barText.textContent = r.asked >= n && !C.isRight(s.q, s.yours) ? '↺' : `${at} / ${n}`;
-    progressEl.setAttribute('aria-label', tf('courseProgressAria', { r: at, g: n }));
+    // The number is the question you are on, then how many are left to put right; the bar is what is right so far.
+    const r = s.run, n = r.total, again = !r.current.first;
+    const left = r.redo.length + (again && !s.answered ? 1 : 0), at = Math.min(n, r.asked + (again || s.answered ? 0 : 1));
+    const fix = again && left > 0;
+    barFill.style.width = `${(100 * (r.asked - left)) / n}%`;
+    barText.textContent = fix ? tf('toFix', { n: left }) : `${at} / ${n}`;
+    progressEl.setAttribute('aria-label', fix ? tf('toFix', { n: left }) : tf('courseProgressAria', { r: at, g: n }));
   } else if (s.mode === 'lesson') {
     barFill.style.width = `${(100 * Math.min(s.right, LESSON_GOAL)) / LESSON_GOAL}%`;
     barText.textContent = `${s.right} / ${LESSON_GOAL}`;
@@ -486,11 +495,15 @@ function showDone() {
   renderDone();
   const r = session.result;
   if (r.kind === 'lesson' || r.newBest) burst();   // the course celebrates with its stars alone
-  $('done-main').focus({ preventScroll: true });
+  (oneStar(r) ? $('done-again') : $('done-main')).focus({ preventScroll: true });
 }
+// A course lesson with one star: Again is the bright button.
+const oneStar = (r) => r.kind === 'course' && !session.review && r.saved && r.stars === 1;
 function renderDone() {
   const s = session, r = s.result;
   $('done-stats').hidden = r.kind !== 'course';
+  $('done-back').textContent = t(r.kind === 'course' ? 'backCourse' : 'back');
+  finishButtons($('done-main'), $('done-again'), oneStar(r));
   if (r.kind === 'course') return renderCourseDone();
   const starsEl = $('done-stars'), scoreBox = $('done-score');
   const main = $('done-main'), again = $('done-again');
@@ -654,15 +667,14 @@ function renderCourse() {
       section: (si) => t('s_' + C.SECTIONS[si].id),
       unit: (si, ui) => t('u_' + C.SECTIONS[si].units[ui].id),
       lyric: (l) => t('type_' + l.type),
-      label: (l) => (l.type === 'check' ? `${t('checkpoint')}: ${t('s_' + C.SECTIONS[l.section].id)}` : `${t('u_' + C.SECTIONS[l.section].units[l.unit].id)}: ${t('type_' + l.type)}`),
+      label: (l) => lessonName(l),
     },
   });
   // The one main action: the next lesson, at the bottom of the screen.
   const nextBtn2 = $('course-next');
-  nextBtn2.hidden = next === null || next === undefined || next >= C.LESSONS.length;
+  showFinished(nextBtn2, allDone(stars), t('courseFinished'));
   if (!nextBtn2.hidden) {
-    const l = C.LESSONS[next], sec = C.SECTIONS[l.section];
-    const what = l.type === 'check' ? `${t('checkpoint')} · ${t('s_' + sec.id)}` : `${t('u_' + sec.units[l.unit].id)} · ${t('type_' + l.type)}`;
+    const what = lessonName(C.LESSONS[next], ' · ');
     nextBtn2.innerHTML = `<span class="next-go">${icon('play')}${t(stars.some((s) => s) ? 'continue' : 'start')}</span><span class="next-what">${what}</span>`;
   }
   if (scrollToNext && !courseEl.hidden) {
@@ -670,17 +682,23 @@ function renderCourse() {
     const el = pathEl2.querySelector('.note.next') || pathEl2.querySelector(`[data-i="${next}"]`);
     // After the browser has put back the old scroll position (on a reload).
     // The first lesson is at the top already: a first visit stays there.
-    if (el && next > 0) requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: 'center' })));
+    if (el && next > 0 && !allDone(stars)) requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: 'center' })));
   }
+}
+function lessonName(l, sep = ': ') {
+  const sec = C.SECTIONS[l.section];
+  return l.type === 'check' ? `${t('checkpoint')}${sep}${t('s_' + sec.id)}` : `${t('u_' + sec.units[l.unit].id)}${sep}${t('type_' + l.type)}`;
 }
 pathEl2.addEventListener('click', (e) => {
   const b = e.target.closest('.note');
   if (!b) return;
   const i = Number(b.dataset.i);
-  if (!C.lessonOpenIn(settings.course.stars, i)) { pop(b, 'shake'); return; }
+  const stars = settings.course.stars;
+  if (!C.lessonOpenIn(stars, i)) { pop(b, 'shake'); lockTip(b, tf('lockTip', { name: lessonName(firstOpenBefore(C.LESSONS, stars, i)) })); return; }
   openLesson(i);
 });
 $('review-btn').addEventListener('click', startReview);
+reviewUnderStart($('review-btn'));
 $('course-next').addEventListener('click', () => openLesson(C.nextLessonIn(settings.course.stars)));
 
 // A unit's first lesson and a checkpoint start with their Learn card.
@@ -725,6 +743,17 @@ $('learn-back').addEventListener('click', goHome);
 
 function startCourseLesson(i) {
   stopSound();
+  if (parked && parked.lesson === i) {
+    const s = session = parked;
+    parked = null;
+    showScreen('quiz');
+    if (s.answered) { nextQuestion(); return; }
+    s.entered = [];
+    renderQuiz();
+    playEvents(s.q.events);
+    return;
+  }
+  parked = null;
   session = { mode: 'course', lesson: i, run: C.createRun(C.LESSONS[i]), q: null, ex: null, answered: false, yours: null, entered: [], combo: 0, fresh: [] };
   showScreen('quiz');
   nextQuestion();
@@ -895,7 +924,7 @@ function renderCourseDone() {
   $('done-streak').innerHTML = `${icon('flame', 'flame')}<span>${tf('dayN', { n: r.streak })}</span>`;
   $('done-goal').innerHTML = `<span class="goal-ticks" aria-hidden="true">${goalTicks(r.goal, c.goalSize)}</span><span>${r.goal >= c.goalSize ? t('goalReached') : tf('goalOf', { n: r.goal, g: c.goalSize })}</span>`;
   const main = $('done-main'), again = $('done-again');
-  const more = s.review ? C.reviewPools(c.mistakes) : r.next !== null && r.next !== s.lesson;
+  const more = s.review ? C.reviewPools(c.mistakes) : r.next !== null && r.next !== s.lesson && !allDone(c.stars);
   main.hidden = !more;
   main.textContent = t(s.review ? 'reviewMore' : 'continue');
   again.hidden = !!s.review;
@@ -975,6 +1004,7 @@ $('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $(
 $('reset-yes').addEventListener('click', () => {
   EXERCISES.forEach((ex) => { settings.stars[ex] = LESSONS[ex].map(() => 0); settings.best[ex] = 0; selected[ex] = 0; });
   Object.assign(settings.course, { stars: C.LESSONS.map(() => 0), streak: { last: null, count: 0, rest: null }, goal: { day: null, done: 0 }, mistakes: [] });
+  parked = null;
   save();
   $('reset-ask').hidden = true;
   $('reset-btn').hidden = false;
@@ -1009,6 +1039,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Backspace' && screen === 'quiz' && session && session.mode === 'course' && !session.answered && session.entered.length) {
     e.preventDefault(); session.entered.pop(); renderCourseFeedback(); return;
   }
+  if (screen === 'done' && e.key === 'Enter' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); pressFinish(document.querySelector('.done-actions')); return; }
   if (screen !== 'quiz' || !session) return;
   if (e.key === ' ') {
     e.preventDefault();   // Space replays everywhere; Enter still presses a focused button
@@ -1021,7 +1052,7 @@ document.addEventListener('keydown', (e) => {
     if (!onButton && session.answered) { e.preventDefault(); next(true); }
     return;
   }
-  const i = ANSWER_KEYS.indexOf(e.key);
+  const i = answerIndex([...answersEl.querySelectorAll('.answer-name')].map((x) => x.textContent), e.key, ANSWER_KEYS);
   const btn = i >= 0 ? answersEl.children[i] : null;
   if (btn && !e.repeat) { e.preventDefault(); answer(btn.answer, true); }
 });

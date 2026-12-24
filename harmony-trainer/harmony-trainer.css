@@ -5,21 +5,16 @@
  * question), #sing (a round), #done; body[data-screen] says which one shows.
  */
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.icons { position: absolute; width: 0; height: 0; overflow: hidden; }
 .tool-title { white-space: nowrap; overflow: hidden; }
 .tool-title.two-lines { white-space: normal; line-height: 1.2; }
 .harmony { position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
-.screen { display: flex; flex-direction: column; gap: 12px; }
 .screen[hidden] { display: none !important; }
 .flame { color: var(--color-star); }
 :is(.answer, .chip, .seg button, .demo-btn, .hear-choice):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 
 /* Top of a lesson: × and the progress. */
-.quiz-top { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .back-btn svg, #setup-back svg { width: 20px; height: 20px; }
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; }
-.bar { flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 1px solid var(--border-panel); background: var(--color-panel); overflow: hidden; }
-.bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
 .bar-text { min-width: 5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 15px; font-weight: 700; }
 
 /* The first lesson's questions. */
@@ -33,6 +28,7 @@
 }
 .chip[aria-pressed="true"], .hear-choice[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
 .find-btn { align-self: flex-start; }
+.find-box[hidden] { display: none; }
 .find-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); }
 .find-box .btn { align-self: flex-start; }
 .find-result { margin: 0; font-size: 15px; line-height: 1.4; }
@@ -41,11 +37,10 @@
 .hear-choice { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
 .hear-choice span { font-size: 17px; font-weight: 700; }
 .hear-choice small, .after-row small { display: block; font-size: 12px; font-weight: 500; opacity: 0.85; line-height: 1.2; }
-body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria-pressed="true"]):not(.good) { color: var(--color-left); }
+body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria-pressed="true"]):not(.good, .bad) { color: var(--color-left); }
 
 /* The Learn card. */
 .learn-kicker { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--color-text); }
-.learn-kicker .sec-mark { width: 26px; height: 26px; font-size: 15px; color: var(--color-title); }
 .learn-title { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.15; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
 .learn-text { margin: 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
 .learn-demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
@@ -53,27 +48,18 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 .demo-btn svg, .hear-btn svg, #back-listen svg { width: 18px; height: 18px; flex: none; color: var(--color-right); }
 .learn-go { min-height: 52px; font-size: 18px; margin-top: 6px; }
 .loading { margin: 0; text-align: center; font-size: 13px; font-weight: 700; }
-.loading[hidden] { display: none; }
 
 /* An ear question. */
-.quiz-panel { display: flex; flex-direction: column; gap: 12px; }
 .prompt { margin: 0; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .hear-btn { min-height: clamp(56px, 9dvh, 76px); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
-.answers { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 8px; }
 .answer {
   position: relative; min-width: 0; min-height: 52px; padding: 6px 8px; border-radius: var(--radius-control);
   border: var(--border-width) solid var(--border-panel); background: var(--color-panel); color: var(--color-btn-text);
   font: 600 16px/1.15 var(--font-main); cursor: pointer; touch-action: manipulation; overflow-wrap: break-word;
 }
-.answer:active:not(.after) { transform: scale(0.96); }
-.answer.after:not(.good):not(.picked) { opacity: 0.45; }
-.answer.picked { opacity: 0.75; }
-.answer.good { background: var(--color-good); border-color: var(--color-good); color: var(--color-good-text); }
-.answer-mark { width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
+.answers.replay .answer.after { cursor: pointer; }   /* pressed again: hear that one */
+.fb-main { min-height: 1.3em; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 18px; font-weight: 800; }
 .feedback { min-height: 56px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: center; }
-.feedback p { margin: 0; line-height: 1.3; }
-.fb-main { font-size: 18px; font-weight: 800; }
-.fb-main.good { color: var(--color-good); }
 .fb-detail { font-size: 14px; color: var(--color-text-inactive); }
 #quiz-next[hidden] { display: block; visibility: hidden; }
 
@@ -119,47 +105,23 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 #back-listen:disabled { opacity: 0.45; }
 
 /* The end of a lesson. */
-.done-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 26px; padding-bottom: 22px; text-align: center; }
-.done-stars { display: flex; align-items: flex-end; gap: 8px; }
 .done-stars[hidden], .done-stats[hidden] { display: none; }
-.done-stars .star { width: 54px; height: 54px; animation: star-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
-.done-stars .star:nth-child(2) { width: 66px; height: 66px; margin-bottom: 8px; animation-delay: 0.15s; }
-.done-stars .star:nth-child(3) { animation-delay: 0.3s; }
-@keyframes star-in { from { transform: scale(0.5) rotate(-40deg); opacity: 0; } }
-.done-title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
-.done-text { margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
-.done-stats { display: flex; gap: 10px; width: 100%; max-width: 360px; }
-.done-stat { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 6px; font-weight: 700; font-size: 15px; line-height: 1.2; }
-.done-stat + .done-stat { border-left: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent); }
 .done-stat .flame { width: 20px; height: 20px; flex: none; }
-.done-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
-.done-actions .btn[hidden] { display: none; }
 .burst { position: absolute; left: 50%; top: 22%; width: 0; height: 0; pointer-events: none; z-index: 20; }
 .burst span { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); animation: spark 1.1s ease-out forwards; }
 @keyframes spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
-.shake { animation: shake 0.35s ease-in-out; }
-@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 /* Settings: Theme and Language on top (their lists reach past the window), the rest scrolls inside it. */
 .settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: inherit; margin: 0 -6px; padding: 0 6px 2px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-left) transparent; }
-.group-label { font-size: 15px; font-weight: 600; }
-.seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 6px; border: 0; background: var(--color-panel); color: var(--color-btn-text); cursor: pointer;
   font: 600 14px/1.15 var(--font-main);
 }
-.seg button + button { border-left: 1px solid var(--border-panel); }
-.seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
 .level { position: relative; height: 8px; margin-top: 8px; border-radius: 4px; background: color-mix(in srgb, var(--color-text) 15%, transparent); overflow: hidden; }
 .level-fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--level, 0%); background: var(--color-tune); border-radius: 4px; }
 .level-mark { position: absolute; top: -2px; bottom: -2px; left: var(--mark, 0%); width: 2px; margin-left: -1px; background: var(--color-text); }
 .sens-hint { margin: 6px 0 0; font-size: 12px; line-height: 1.3; opacity: 0.8; }
-.reset-ask { display: flex; flex-direction: column; gap: 8px; }
-.reset-ask[hidden], .reset-done[hidden] { display: none; }
 @media (min-width: 900px) { .settings-body { padding-right: 14px; scrollbar-gutter: stable; } }   /* the scroll bar stays clear of the buttons */
-.reset-ask p, .reset-done { margin: 0; font-size: 14px; line-height: 1.4; }
-.reset-actions { display: flex; gap: 8px; }
-.reset-actions .btn { flex: 1; min-height: 44px; padding: 8px; font-size: 14px; }
 
 @media (hover: hover) and (pointer: fine) {
   :is(.chip, .seg button, .hear-choice):hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }

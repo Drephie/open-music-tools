@@ -39,7 +39,8 @@
  *       'quiet'    the notes heard were in tune, some weren't heard
  *       'one'      one note to work on: part (its index), dir 'low' | 'high',
  *                  far (true when more than CLOSE away)
- *       'most'     most notes to work on lean one way: dir
+ *       'most'     most notes to work on lean one way: dir, far (their middle
+ *                  one is more than CLOSE away)
  *       'mixed'    some low, some high
  */
 export const TOLERANCE = { normal: 25, precise: 10 };
@@ -167,7 +168,12 @@ function tipFor(results) {
     return { kind: 'one', part: r.i, dir: r.cents < 0 ? 'low' : 'high', far: Math.abs(r.cents) > CLOSE };
   }
   const low = work.filter((r) => r.cents < 0).length, high = work.length - low;
-  if (low >= (2 / 3) * work.length) return { kind: 'most', dir: 'low' };
-  if (high >= (2 / 3) * work.length) return { kind: 'most', dir: 'high' };
+  // far: their middle one is more than CLOSE away ("a little low" would teach the wrong correction).
+  const most = (dir, notes) => {
+    const c = notes.map((r) => Math.abs(r.cents)).sort((a, b) => a - b);
+    return { kind: 'most', dir, far: c[c.length >> 1] > CLOSE };
+  };
+  if (low >= (2 / 3) * work.length) return most('low', work.filter((r) => r.cents < 0));
+  if (high >= (2 / 3) * work.length) return most('high', work.filter((r) => r.cents >= 0));
   return { kind: 'mixed' };
 }

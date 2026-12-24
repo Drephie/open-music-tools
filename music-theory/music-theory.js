@@ -14,7 +14,9 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
-import { pathHtml, goalTicks, showDays } from '../shared/ui/course-path.js';
+import {
+  pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish,
+} from '../shared/ui/course-path.js';
 import { staffSvg } from '../shared/ui/staff.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -253,9 +255,12 @@ function showScreen(name) {
   document.body.dataset.screen = name;
   window.scrollTo(0, 0);
 }
-let session = null;
+let session = null, parked = null;
 function goHome() {
   stopSound();
+  const s = session;
+  // A lesson left halfway goes on where it was when it is opened again (this visit only; a checkpoint starts over).
+  if (s && s.kind === 'lesson' && !s.result && (s.run.asked > 1 || s.answered) && C.LESSONS[s.lesson].type !== 'check') { parked = s; s.leftAt = Date.now(); }
   session = null;
   showScreen('course');
   renderCourse();
@@ -288,7 +293,7 @@ function renderCourse() {
     },
   });
   const nextBtn = $('course-next');
-  nextBtn.hidden = C.courseDone(stars) && next === C.LESSONS.length - 1 && stars[next] > 0;
+  showFinished(nextBtn, C.courseDone(stars) && next === C.LESSONS.length - 1 && stars[next] > 0, t('courseFinished'));
   if (!nextBtn.hidden) {
     nextBtn.innerHTML = `<span class="next-go">${icon('play')}${t(stars.some((s) => s) ? 'continue' : 'start')}</span><span class="next-what">${lessonName(C.LESSONS[next], ' · ')}</span>`;
   }
@@ -306,7 +311,7 @@ pathEl.addEventListener('click', (e) => {
   const b = e.target.closest('.note');
   if (!b) return;
   const i = Number(b.dataset.i);
-  if (!C.lessonOpenIn(settings.stars, i)) { pop(b, 'shake'); return; }
+  if (!C.lessonOpenIn(settings.stars, i)) { pop(b, 'shake'); lockTip(b, tf('lockTip', { name: lessonName(firstOpenBefore(C.LESSONS, settings.stars, i)) })); return; }
   openLesson(i);
 });
 $('levels').addEventListener('click', (e) => {
@@ -318,6 +323,7 @@ $('levels').addEventListener('click', (e) => {
 });
 $('course-next').addEventListener('click', () => openLesson(C.nextLessonIn(settings.stars)));
 $('review-btn').addEventListener('click', startReview);
+reviewUnderStart($('review-btn'));
 $('cards-btn').addEventListener('click', showCards);
 
 // The band: one musician for each finished section.
@@ -370,7 +376,8 @@ $('band-play').addEventListener('click', () => {
 function openLesson(i) {
   if (i === null || i === undefined || i >= C.LESSONS.length) return goHome();
   const l = C.LESSONS[i];
-  if (l.type === 'meet') {
+  // A unit's first lesson, and a checkpoint that would skip its section, start with a card.
+  if (l.type === 'meet' || (l.type === 'check' && !C.lessonsDone(settings.stars, l.section))) {
     stopSound();
     session = { kind: 'learn', lesson: i };
     showScreen('learn');
@@ -382,10 +389,12 @@ function openLesson(i) {
 function renderLearn() {
   const l = C.LESSONS[session.lesson], sec = C.SECTIONS[l.section], unit = sec.units[l.unit];
   $('learn-kicker').innerHTML = `<span class="sec-mark" aria-hidden="true">${SECTION_LETTER(l.section)}</span>${t('s_' + sec.id)}`;
-  $('learn-title').textContent = t('u_' + unit.id);
-  $('learn-text').textContent = t('u_' + unit.id + '_t');
-  renderView($('learn-view'), unit.learn.view, { labels: !!unit.learn.view?.labels });
+  $('learn-title').textContent = t(unit ? 'u_' + unit.id : 'checkpoint');
+  $('learn-text').textContent = t(unit ? 'u_' + unit.id + '_t' : 'checkSkipText');
+  $('learn-go').textContent = t(unit ? 'gotIt' : 'start');
   $('learn-demos').innerHTML = '';
+  renderView($('learn-view'), unit ? unit.learn.view : null, { labels: !!unit?.learn.view?.labels });
+  if (!unit) return;
   unit.learn.demos.forEach((d) => {
     const b = document.createElement('button');
     b.className = 'btn demo-btn';
@@ -400,6 +409,17 @@ $('learn-back').addEventListener('click', goHome);
 // --- A LESSON ---
 function startLesson(i) {
   stopSound();
+  if (parked && parked.lesson === i) {
+    const s = session = parked;
+    parked = null;
+    s.started += Date.now() - s.leftAt;
+    showScreen('quiz');
+    if (s.answered) { nextQuestion(); return; }
+    s.taps = [];
+    askQuestion();
+    return;
+  }
+  parked = null;
   const l = C.LESSONS[i];
   session = { kind: 'lesson', lesson: i, run: C.createRun(l.pools), combo: 0, bestRow: 0, right: 0, started: Date.now(), before: snapshot() };
   showScreen('quiz');
@@ -421,6 +441,10 @@ function nextQuestion() {
   const q = session.run.next();
   if (!q) { finishLesson(); return; }
   Object.assign(session, { q, answered: false, taps: [], keys: null });
+  askQuestion();
+}
+function askQuestion() {
+  const q = session.q;
   renderQuiz();
   if (q.auto && q.sound) setTimeout(() => { if (session && session.q === q) playQuestion(); }, 350);
 }
@@ -438,12 +462,18 @@ function playQuestion() {
   } });
 }
 const answersEl = $('answers'), viewEl = $('view'), fbMain = $('fb-main'), fbDetail = $('fb-detail'), nextBtn = $('next-btn');
-function renderQuiz() {
-  const s = session, q = s.q, run = s.run;
-  const n = Math.min(run.asked, run.total);
+// The number is the question you are on, then how many are left to put right; the bar is what is right so far.
+function renderCount() {
+  const s = session, run = s.run, n = Math.min(run.asked, run.total);
+  const left = s.q.first === false ? run.redoCount + (s.answered ? 0 : 1) : 0;
   $('bar-fill').style.width = `${(s.right / run.total) * 100}%`;
-  $('bar-text').textContent = `${n} / ${run.total}`;
-  $('progress').setAttribute('aria-label', tf('progressAria', { n, g: run.total }));
+  $('bar-text').textContent = left ? tf('toFix', { n: left }) : `${n} / ${run.total}`;
+  $('progress').setAttribute('aria-label', left ? tf('toFix', { n: left }) : tf('progressAria', { n, g: run.total }));
+}
+const choiceNames = (q) => q.choices.map((c) => String(c.label.num ?? ''));
+function renderQuiz() {
+  const s = session, q = s.q;
+  renderCount();
   $('prompt').innerHTML = `<span>${tf(q.prompt.key, varsHtml(q.prompt.vars))}</span>`;
   hearBtn.hidden = !q.sound;
   const keysInput = q.input === 'keys';
@@ -457,11 +487,12 @@ function renderQuiz() {
   if (q.input === 'choice') {
     const staffAnswers = q.choices.some((c) => c.label.staff);
     answersEl.style.setProperty('--cols', staffAnswers ? Math.min(q.choices.length, 4) : q.choices.length === 3 ? 3 : 2);
+    const numbers = plainNumbers(choiceNames(q));   // the number key is the answer itself: no second number on it
     q.choices.forEach((c, k) => {
       const b = document.createElement('button');
       b.className = 'answer' + (c.label.staff ? ' with-staff' : '');
       b.dataset.id = c.id;
-      b.innerHTML = `<span class="answer-key computer-only" aria-hidden="true">${k + 1}</span>${labelHtml(c.label)}`;
+      b.innerHTML = `<span class="answer-key computer-only" aria-hidden="true">${numbers ? '' : k + 1}</span>${labelHtml(c.label)}`;
       if (c.label.staff) b.setAttribute('aria-label', String(k + 1));
       b.addEventListener('click', () => answer(c.id));
       answersEl.appendChild(b);
@@ -478,6 +509,8 @@ function renderQuiz() {
   fbDetail.textContent = '';
   nextBtn.hidden = true;
 }
+// A tick or a cross on a piano key.
+const markKey = (k, id) => k.insertAdjacentHTML('beforeend', `<span class="key-mark" aria-hidden="true">${icon(id)}</span>`);
 function pressKey(m, el) {
   const s = session;
   playNow(m);
@@ -492,11 +525,13 @@ function pressKey(m, el) {
   fbDetail.textContent = '';
   const ok = C.isRight(s.q, m);
   el.classList.add(ok ? 'good' : 'bad');
+  markKey(el, ok ? 'check' : 'cross');
+  s.played = m;
   if (!ok) {
     const right = s.q.answer.midi !== undefined ? s.q.answer.midi : null;
     s.keys.querySelectorAll('.key').forEach((k) => {
       const km = Number(k.dataset.midi);
-      if (right !== null ? km === right : km % 12 === s.q.answer.pc) k.classList.add('right');
+      if (right !== null ? km === right : km % 12 === s.q.answer.pc) { k.classList.add('right'); markKey(k, 'check'); }
     });
   }
   if (!ok) pop(el, 'shake');
@@ -525,8 +560,10 @@ function answer(id) {
   const ok = C.isRight(s.q, id);
   [...answersEl.children].forEach((b) => {
     b.classList.add('after');
-    if (String(b.dataset.id) === String(s.q.answer)) b.classList.add('good');
-    else if (String(b.dataset.id) === String(id)) b.classList.add('bad');
+    const good = String(b.dataset.id) === String(s.q.answer), bad = !good && String(b.dataset.id) === String(id);
+    if (!good && !bad) return;
+    b.classList.add(good ? 'good' : 'bad');
+    b.querySelector('.answer-key').insertAdjacentHTML('afterend', `<span class="answer-mark" aria-hidden="true">${icon(good ? 'check' : 'cross')}</span>`);
   });
   settle(ok);
 }
@@ -545,7 +582,7 @@ function settle(ok) {
   // the right one plays once the wrong one has been heard.
   const keyed = q.input === 'keys';
   if (q.after && !(keyed && ok)) setTimeout(() => { if (session === s && s.q === q) playEvents(q.after); }, keyed ? 350 : ok ? 60 : 200);
-  $('bar-fill').style.width = `${(s.right / s.run.total) * 100}%`;
+  renderCount();
   fbMain.className = 'fb-main ' + (ok ? 'good' : 'bad');
   const combo = ok && [3, 5, 8, 10, 15].includes(s.combo) ? ` <span class="combo">${tf('combo', { n: s.combo })}</span>` : '';
   fbMain.innerHTML = `${icon(ok ? 'check' : 'cross', 'fb-icon')}<span>${t(ok ? 'right' : 'wrong')}</span>${combo}`;
@@ -560,7 +597,11 @@ function wrongDetail(q) {
   if (q.input === 'tap') return t('tapWrong');
   if (q.input === 'keys') {
     const n = q.answer.note || q.prompt.vars?.note || (q.view?.staff?.notes?.[0] && { l: q.view.staff.notes[0].letter, o: q.view.staff.notes[0].octave, a: q.view.staff.notes[0].acc });
-    return n ? tf('theAnswer', { x: noteHtml(n) }) : '';
+    if (!n) return '';
+    // The key that was played, a black one as a flat when the answer has a flat, else as a sharp.
+    const pc = session.played % 12, flat = /b$|♭/.test(nameOf(n));
+    const y = spellOnLetter((flat ? [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6] : [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6])[pc], pc, solfege());
+    return tf('youPlayed', { y: `<span class="nn">${accidentalHtml(y)}</span>`, x: noteHtml(n) });
   }
   const c = q.choices.find((x) => String(x.id) === String(q.answer));
   if (!c || c.label.staff) return '';
@@ -614,12 +655,15 @@ function finishLesson() {
   showScreen('done');
   renderDone();
   const big = level || newBand.length || awards.length || type === 'mix' || type === 'check';
-  burst(big ? 44 : 24);
+  if (saved && got >= 2) burst(big ? 44 : 24);
+  if (oneStar()) $('done-again').focus({ preventScroll: true });
   if (settings.sound && saved && rack) {
     const now = Tone.now() + 0.1;
     [72, 76, 79, 84].forEach((m, k) => rack.instruments.harp.triggerAttackRelease(midiToFreq(m), 0.9, now + k * 0.09, 0.25));
   }
 }
+// A lesson with one star: Again is the bright button.
+const oneStar = () => session.kind === 'lesson' && session.result.saved && session.result.stars === 1;
 function renderDone() {
   const s = session, r = s.result;
   const starsEl = $('done-stars');
@@ -642,13 +686,15 @@ function renderDone() {
   const gift = (id, tag, cls, won = true) => `<button class="gift gift-card ${cls}" data-card="${id}" aria-label="${tf('cardAria', { name: won ? cardName(byId(id)) : t('cardLocked'), text: cardText(byId(id)) })}, ${t(tag)}">`
     + `${cardHtml(byId(id), won, true)}<span class="gift-tag">${t(tag)}</span></button>`;
   const gifts = [...r.newCards.map((id) => gift(id, 'tagNew', 'is-new')), ...r.again.map((id) => gift(id, 'tagAgain', 'is-again'))];
-  const hint = r.nextCard ? `<div class="gift-next">${gift(r.nextCard, 'tagNext', 'is-next', false)}<p class="gift-next-text"><strong>${t('couldBeNext')}</strong> ${cardText(byId(r.nextCard))}</p></div>` : '';
+  const hint = r.level ? `<button class="btn" id="done-cert">${t('getCert')}</button>` : r.nextCard ? `<div class="gift-next">${gift(r.nextCard, 'tagNext', 'is-next', false)}<p class="gift-next-text"><strong>${t('couldBeNext')}</strong> ${cardText(byId(r.nextCard))}</p></div>` : '';
   $('done-gifts').innerHTML = (words.length ? `<p class="gift-words">${words.join(' · ')}</p>` : '')
     + (gifts.length ? `<div class="gift-row">${gifts.join('')}</div><p class="gift-hint">${t('tapCard')}</p>` : '') + hint;
   $('done-gifts').querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => {
     if (settings.cards.includes(b.dataset.card)) openCard(b.dataset.card, b); else pop(b, 'shake');
   }));
+  $('done-cert')?.addEventListener('click', showCards);
   const main = $('done-main');
+  finishButtons(main, $('done-again'), oneStar());
   const more = s.kind === 'review' ? settings.mistakes.length >= C.REVIEW_MIN : r.next !== null && !(C.courseDone(settings.stars) && settings.stars[r.next]);
   main.hidden = !more;
   main.textContent = t(s.kind === 'review' ? 'reviewMore' : 'continue');
@@ -888,6 +934,7 @@ $('reset-yes').addEventListener('click', () => {
     stars: C.LESSONS.map(() => 0), streak: { last: null, count: 0, rest: null }, goal: { day: null, done: 0 }, days: { count: 0, last: null },
     restUsed: false, perfect: false, lessons: 0, reviews: 0, flawlessRun: 0, cards: [], mistakes: [],
   });
+  parked = null;
   save();
   $('reset-ask').hidden = true;
   $('reset-btn').hidden = false;
@@ -934,7 +981,7 @@ document.addEventListener('keydown', (e) => {
   const screen = document.body.dataset.screen;
   if (e.key === 'Escape' && screen !== 'course') { e.preventDefault(); goHome(); return; }
   if (screen === 'learn' && e.key === 'Enter' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); $('learn-go').click(); return; }
-  if (screen === 'done' && e.key === 'Enter' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); ($('done-main').hidden ? $('done-back') : $('done-main')).click(); return; }
+  if (screen === 'done' && e.key === 'Enter' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); pressFinish(document.querySelector('.done-actions')); return; }
   if (screen !== 'quiz' || !session || !session.q) return;
   const q = session.q;
   if (e.key === ' ') {
@@ -950,8 +997,8 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.repeat) return;
-  const n = Number(e.key);
-  if (q.input === 'choice' && n >= 1 && n <= q.choices.length) { e.preventDefault(); answer(q.choices[n - 1].id); return; }
+  const n = q.input === 'choice' ? answerIndex(choiceNames(q), e.key, ['1', '2', '3', '4']) : -1;
+  if (n >= 0 && q.choices[n]) { e.preventDefault(); answer(q.choices[n].id); return; }
   const midi = session.keys ? midiOfKey(e.code, (q.view.keys || q.view).lo) : undefined;
   if (midi !== undefined) {
     const k = session.keys.querySelector(`.key[data-midi="${midi}"]`);

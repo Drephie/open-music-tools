@@ -139,7 +139,9 @@ export function checkTraining(E, S, line = null, core = null) {
     check(r, states(res) === 'iiiiciiii' && res.tip.kind === 'one' && res.tip.part === 4 && res.tip.dir === 'low' && !res.tip.far, `the top note 30 cents low: ${states(res)}, tip ${JSON.stringify(res.tip)}`);
     check(r, Math.abs(res.results[4].cents + 30) < 2, `the top note's cents: ${fmt(res.results[4].cents)}, expected -30`);
     res = S.judgeRound(five, sing(five, { off: () => -30 }), N);
-    check(r, res.good === 0 && res.tip.kind === 'most' && res.tip.dir === 'low', `every note 30 cents low: ${states(res)}, tip ${JSON.stringify(res.tip)}`);
+    check(r, res.good === 0 && res.tip.kind === 'most' && res.tip.dir === 'low' && !res.tip.far, `every note 30 cents low: ${states(res)}, tip ${JSON.stringify(res.tip)}`);
+    res = S.judgeRound(five, sing(five, { off: () => -300 }), N);
+    check(r, res.good === 0 && res.tip.kind === 'most' && res.tip.dir === 'low' && res.tip.far, `every note 3 half steps low: ${states(res)}, tip ${JSON.stringify(res.tip)}`);
     res = S.judgeRound(five, sing(five, { off: () => -20 }), N);
     check(r, res.good === 9, `20 cents low, normal: ${states(res)}`);
     res = S.judgeRound(five, sing(five, { off: () => -20 }), P);

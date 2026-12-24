@@ -7,12 +7,10 @@
  * --color-star (shared/ui/themes.css).
  */
 
-.icons { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ear { position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
 /* With the Course and Practice tabs showing, they stay at the top: centred, the
    short practice screen moved them about 250 px down from where the course had them. */
 .ear:has(> #mode-tabs:not([hidden])) { justify-content: flex-start; }
-.screen { display: flex; flex-direction: column; gap: 12px; }
 .screen[hidden] { display: none; }
 .flame { color: color-mix(in srgb, var(--color-warn-end) 40%, var(--color-warn-start)); }
 :is(.tab, .step, .answer, .chip, .card-btn, .seg button):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
@@ -78,13 +76,10 @@
 .card-sub { font-size: 13px; font-weight: 500; line-height: 1.25; color: var(--color-text-inactive); }
 
 /* --- Question screen --- */
-.quiz-top { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .back-btn svg { width: 20px; height: 20px; }
 .progress, .lives, .tally { flex: 1; }
 .progress { display: flex; align-items: center; gap: 10px; }
 .progress[hidden], .lives[hidden], .score[hidden], .tally[hidden] { display: none; }
-.bar { flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 1px solid var(--border-panel); background: var(--color-panel); overflow: hidden; }
-.bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
 .bar-text { min-width: 4.5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 15px; font-weight: 700; }
 .lives { display: flex; gap: 4px; }
 .heart { width: 26px; height: 26px; color: var(--color-bad); transition: color 0.3s, opacity 0.3s; }
@@ -93,15 +88,12 @@
 .score .flame { width: 26px; height: 26px; }
 .tally { text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 15px; font-weight: 700; }
 
-.quiz-panel { display: flex; flex-direction: column; gap: 12px; }
 .prompt { margin: 0; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .hear-btn { min-height: clamp(56px, 9dvh, 76px); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .hear-btn svg { width: 22px; height: 22px; flex: none; }
 .hear-btn.playing { border-color: var(--color-right); box-shadow: 0 0 0 2px var(--color-right), 0 8px 22px -8px color-mix(in srgb, var(--color-right) 70%, transparent); }
 .loading { margin: -4px 0 0; text-align: center; font-size: 13px; font-weight: 700; }
-.loading[hidden] { display: none; }
 
-.answers { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 8px; }
 .answer {
   position: relative; min-width: 0; min-height: 48px; padding: 6px 8px; border-radius: var(--radius-control);
   border: var(--border-width) solid var(--border-panel); background: var(--color-panel); color: var(--color-btn-text);
@@ -109,28 +101,16 @@
   transition: background 0.15s ease-out, color 0.15s ease-out, opacity 0.2s ease-out, box-shadow 0.15s ease-out;
 }
 .answers[data-ex="degrees"] .answer { min-height: 54px; padding: 4px; font-family: var(--font-num); font-size: 24px; font-weight: 700; }
-.answer:active:not(.after) { transform: scale(0.96); }
-.answer.after { cursor: default; }
-.answer.after:not(.good):not(.bad) { opacity: 0.45; }
-.answer.good { background: var(--color-good); border-color: var(--color-good); color: var(--color-good-text); }
-.answer.bad { background: var(--color-bad); border-color: var(--color-bad); color: var(--color-bad-text); }
-body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; }
 .answer.sounding { box-shadow: 0 0 0 3px var(--color-right), 0 6px 16px -6px color-mix(in srgb, var(--color-right) 80%, transparent); }
 .answer.fresh::after {
   content: ''; position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--color-star); box-shadow: 0 0 8px var(--color-star);
 }
-.answer-mark svg { width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
 .answers[data-ex="degrees"] .answer-mark svg { width: 13px; height: 13px; margin-right: 2px; vertical-align: 2px; }
-.answer-key { position: absolute; top: 4px; left: 8px; font-size: 10px; opacity: 0.85; }
 .answers[data-ex="degrees"] .answer-key { font-size: 10px; }
 
 .feedback { min-height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: center; }
-.feedback p { margin: 0; line-height: 1.3; }
 .fb-main { min-height: 1.3em; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 800; }
-.fb-main.good { color: var(--color-good); }
-.fb-main.bad { color: var(--color-bad); }
-.fb-icon { width: 20px; height: 20px; flex: none; }
 .fb-main:not(.good):not(.bad) .fb-icon { color: var(--color-star); }
 .fb-detail { font-size: 15px; }
 .fb-detail strong { color: var(--color-right); }
@@ -141,20 +121,10 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 .quiz-actions .btn[hidden] { display: block; visibility: hidden; }
 
 /* --- End of a lesson or a game --- */
-.done-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 26px; padding-bottom: 22px; text-align: center; }
-.done-stars { display: flex; align-items: flex-end; gap: 8px; }
 .done-stars[hidden], .done-score[hidden] { display: none; }
-.done-stars .star { width: 54px; height: 54px; animation: star-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
-.done-stars .star:nth-child(2) { width: 66px; height: 66px; margin-bottom: 8px; animation-delay: 0.15s; }
-.done-stars .star:nth-child(3) { animation-delay: 0.3s; }
 /* From a little under full size, so the stars land instead of growing from a dot. */
-@keyframes star-in { from { transform: scale(0.5) rotate(-40deg); opacity: 0; } }
 .done-score { display: flex; align-items: center; gap: 6px; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 64px; font-weight: 800; line-height: 1; }
 .done-score .flame { width: 56px; height: 56px; }
-.done-title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
-.done-text { margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
-.done-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
-.done-actions .btn[hidden] { display: none; }
 
 /* Sparkles when a lesson ends or a best is beaten (ear-trainer.js burst()). */
 .burst { position: absolute; left: 50%; top: 28%; width: 0; height: 0; pointer-events: none; z-index: 20; }
@@ -163,18 +133,12 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 
 .pop { animation: pop 0.3s ease-out; }
 @keyframes pop { 40% { transform: scale(1.08); } }
-.shake { animation: shake 0.35s ease-in-out; }
-@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 /* --- Windows: segmented choices, the practice chips, starting over --- */
-.group-label { font-size: 15px; font-weight: 600; }
-.seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; border: 0; background: var(--color-panel); color: var(--color-btn-text); cursor: pointer;
   font: 600 14px/1.15 var(--font-main); transition: background 0.15s ease-out, color 0.15s ease-out, transform 0.1s ease-out;
 }
-.seg button + button { border-left: 1px solid var(--border-panel); }
-.seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
 #practice-modal .seg button { padding: 0 4px; font-size: 14px; }
 .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .chips[data-ex="degrees"] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -192,11 +156,6 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 #practice-start { min-height: 52px; font-size: 18px; }
 .reset-group { padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
 .reset-group > .btn { font-size: 14px; }
-.reset-ask { display: flex; flex-direction: column; gap: 8px; }
-.reset-ask[hidden], .reset-done[hidden] { display: none; }
-.reset-ask p, .reset-done { margin: 0; font-size: 14px; line-height: 1.4; }
-.reset-actions { display: flex; gap: 8px; }
-.reset-actions .btn { flex: 1; min-height: 44px; padding: 8px; font-size: 14px; }
 
 /* --- The course (Beta): Course | Practice tabs and the Review button; the streak and goal bar and the path are shared/ui/course-path.css --- */
 .mode-tabs[hidden] { display: none; }
@@ -207,10 +166,8 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 .review-btn[hidden] { display: none; }
 .review-btn svg { width: 16px; height: 16px; }
 
-
 /* The Learn card */
 .learn-kicker { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--color-text); }
-.learn-kicker .sec-mark { width: 26px; height: 26px; font-size: 15px; color: var(--color-title); }
 .learn-panel { display: flex; flex-direction: column; gap: 14px; padding-top: 20px; padding-bottom: 20px; }
 .learn-title { margin: 0; text-align: left; font-family: var(--font-display); font-size: 26px; line-height: 1.15; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
 .learn-text { margin: 0; text-align: left; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
@@ -226,13 +183,7 @@ body[data-theme="bw"] .answer.bad .answer-name { text-decoration: line-through; 
 .undo-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; background: none; color: var(--color-right); font: 700 15px var(--font-main); cursor: pointer; }
 .undo-btn svg { width: 16px; height: 16px; transform: scaleX(-1) rotate(-30deg); }
 .combo { margin-left: 6px; padding: 2px 8px; border-radius: 12px; background: color-mix(in srgb, var(--color-star) 22%, transparent); color: var(--color-text); font-size: 14px; }
-.done-stats { display: flex; gap: 10px; width: 100%; max-width: 360px; }
 .done-stats[hidden] { display: none; }
-.done-stat {
-  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 6px;
-  font-weight: 700; font-size: 15px; line-height: 1.2;
-}
-.done-stat + .done-stat { border-left: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent); }
 .done-stat .flame { width: 20px; height: 20px; flex: none; color: var(--color-star); }
 .home-panel[hidden] { display: none; }
 
