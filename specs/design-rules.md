@@ -73,6 +73,11 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 
 - Say what happened and what to do next. A button that failed or worked says so itself, for 2 seconds.
 - A locked thing says why it is locked.
+- **In Spanish, pressing is «pulsar» and playing music is «tocar»;** piano keys and strings are «tocar». Words that work on both sides of the Atlantic: no «ordenador», «móvil» or «Intro» («Con el teclado», «teléfono», «Enter»).
+- **In Italian a beat is «battito»,** in every tool; «movimento» only where a Music Theory lesson teaches the word. «Tracciamento» only in the no-tracking promise.
+- **No sentence says the reader is a man or a woman,** nor a singer or Drephie; a natural sentence that avoids it, never an invented ending.
+- **A count works with one too:** «Días seguidos: {n}», «Vite rimaste: {n} su 3».
+- A course's step is «completada» / «completata», a skipped section «superada» / «superata». The information window is «Acerca de…».
 
 ## Movement
 

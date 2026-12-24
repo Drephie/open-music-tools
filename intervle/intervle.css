@@ -67,6 +67,13 @@
   .answer, .answers[data-mode="easy"] .answer { min-height: clamp(50px, calc(14dvh - 52px), 76px); font-size: 17px; }
   .answers:not([data-mode="easy"]) .answer-name { font-size: 24px; }
   .answer-sub { font-size: 13px; }
+  /* Spanish and Italian names reach the corner: the key's number stands above them. */
+  html:is([lang="es"], [lang="it"]) .answers[data-mode="easy"] .answer { padding-top: 10px; }
+  html:is([lang="es"], [lang="it"]) .answers[data-mode="easy"] .answer-key { top: 2px; left: 7px; font-size: 11px; line-height: 13px; }
+  /* The Italian names are longer: each stays on one line. */
+  html[lang="it"] .answers[data-mode="easy"] .answer { padding-inline: 1px; }
+  html[lang="it"] .answers[data-mode="easy"] .answer-name { font-size: 15px; }
+  html[lang="it"] body:is([data-theme="rouge"], [data-theme="retro"], [data-theme="y2k"]) .answers[data-mode="easy"] .answer-name { font-size: 13.5px; }
   .answer-key { top: 5px; left: 9px; font-size: 12px; }
   .tile-group.type { gap: 8px; }
   .tile-group .answer { min-height: clamp(50px, calc(14dvh - 52px), 76px); }

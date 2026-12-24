@@ -219,3 +219,4 @@ body[data-theme="liquid"] .cam-look-reset { border-color: transparent; border-ra
 .volume-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .volume-top label { font-size: var(--text-md); font-weight: 600; }
 #volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 17px; font-weight: 700; }
+html[lang="it"] body[data-theme="retro"] label[for="glide-select"] { letter-spacing: -0.04em; }

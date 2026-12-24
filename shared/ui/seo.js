@@ -23,11 +23,11 @@ export const SEO = {
     },
     "es": {
       "title": "Open Music Tools – Herramientas musicales gratis de Drephie",
-      "desc": "Herramientas musicales gratis y de código abierto de la cantante y profesora de canto Drephie: piano online, entrenamiento auditivo, metrónomo, afinador de voz y de guitarra, y Choordination. Sin anuncios."
+      "desc": "Herramientas musicales gratis y de código abierto de Drephie, cantante y vocal coach: piano online, entrenamiento auditivo, metrónomo, afinador de voz y de guitarra, y Choordination. Sin anuncios."
     },
     "it": {
       "title": "Open Music Tools – Strumenti musicali gratis di Drephie",
-      "desc": "Strumenti musicali gratuiti e open source della cantante e vocal coach Drephie: pianoforte online, ear training, metronomo, accordatore per voce e chitarra, e Choordination. Niente pubblicità."
+      "desc": "Strumenti musicali gratuiti e open source di Drephie, cantante e vocal coach: pianoforte online, ear training, metronomo, accordatore per voce e chitarra, e Choordination. Niente pubblicità."
     }
   },
   "choordination": {
@@ -39,7 +39,7 @@ export const SEO = {
     "es": {
       "title": "Choordination – Toca acordes con gestos de las manos | Open Music Tools",
       "desc": "Choordination, de Drephie: toca acordes con las manos delante de la cámara. Un instrumento gratis en el navegador para cantantes y compositores. Nada sale de tu dispositivo.",
-      "about": "Choordination es un instrumento de acordes gratis y online creado por Drephie: muestra las manos a la cámara y tus gestos tocan acordes, para acompañarte mientras cantas. El seguimiento de las manos funciona en tu dispositivo, en el móvil o el ordenador, y puedes grabarte tocando."
+      "about": "Choordination es un instrumento de acordes gratis y online creado por Drephie: muestra las manos a la cámara y tus gestos tocan acordes, para acompañarte mientras cantas. El seguimiento de las manos funciona en tu dispositivo, sea grande o pequeño, y puedes grabarte tocando."
     },
     "it": {
       "title": "Choordination – Suona accordi con i gesti delle mani | Open Music Tools",
@@ -54,7 +54,7 @@ export const SEO = {
       "about": "Chordigits is a free online chord instrument: hold up fingers in front of your camera to play the chords of a key by number, from I to VII, and show your palm or the back of your hand to switch between major and minor. A simple way to learn chord numbers."
     },
     "es": {
-      "title": "Chordigits – Cuenta acordes con los dedos (I a VII) | Open Music Tools",
+      "title": "Chordigits – Toca acordes con los dedos (I a VII) | Open Music Tools",
       "desc": "Chordigits: levanta de uno a siete dedos delante de la cámara para tocar los acordes I a VII de cualquier tonalidad, y muestra la palma o el dorso de la mano para mayor o menor. Gratis, en el navegador; nada se sube.",
       "about": "Chordigits es un instrumento de acordes gratis y online: levanta los dedos delante de la cámara para tocar los acordes de una tonalidad por número, del I al VII, y muestra la palma o el dorso de la mano para cambiar entre mayor y menor. Una forma sencilla de aprender los grados de los acordes."
     },
@@ -157,8 +157,8 @@ export const SEO = {
     },
     "es": {
       "title": "Buscador de acordes – Los acordes de cualquier canción | Open Music Tools",
-      "desc": "Mira gratis los acordes de una canción en tu dispositivo: elige un MP3 o WAV, o pega un enlace de YouTube en el ordenador. Síguelos mientras suena y corrige cualquier acorde a mano. No se sube nada.",
-      "about": "Encuentra los acordes de una canción que tengas, en tu propio dispositivo: elige un MP3, WAV u otro archivo de audio, o pega un enlace de YouTube en el ordenador. Los acordes aparecen en orden y se iluminan mientras suena, con la tonalidad; toca uno para corregirlo, escucharlo y copiar los acordes."
+      "desc": "Mira gratis los acordes de una canción en tu dispositivo: elige un MP3 o WAV, o pega un enlace de YouTube en un navegador de escritorio. Síguelos mientras suena y corrige cualquier acorde a mano. No se sube nada.",
+      "about": "Encuentra los acordes de una canción que tengas, en tu propio dispositivo: elige un MP3, WAV u otro archivo de audio, o pega un enlace de YouTube en un navegador de escritorio. Los acordes aparecen en orden y se iluminan mientras suena, con la tonalidad; pulsa uno para corregirlo, escucharlo y copiar los acordes."
     },
     "it": {
       "title": "Trova accordi – Gli accordi di qualsiasi canzone | Open Music Tools",
@@ -196,8 +196,8 @@ export const SEO = {
     },
     "it": {
       "title": "Cambia tonalità e velocità – Trasporta una canzone e cambia il tempo | Open Music Tools",
-      "desc": "Cambia gratis la tonalità di una canzone e rallentala o accelerala, sul tuo dispositivo. Apri un MP3 o WAV, alzala o abbassala di semitoni, cambia la velocità senza cambiare l'intonazione e scaricala. Niente viene caricato.",
-      "about": "Cambia la tonalità e la velocità di una canzone sul tuo dispositivo: apri un MP3 o WAV, alzala o abbassala di semitoni, rendila più lenta o più veloce senza cambiare l'intonazione, ascoltala e scaricala nello stesso tipo di file."
+      "desc": "Cambia gratis la tonalità di una canzone e rallentala o accelerala, sul tuo dispositivo. Apri un MP3 o WAV, alzala o abbassala di semitoni, cambia la velocità senza cambiare la tonalità e scaricala. Niente viene caricato.",
+      "about": "Cambia la tonalità e la velocità di una canzone sul tuo dispositivo: apri un MP3 o WAV, alzala o abbassala di semitoni, rendila più lenta o più veloce senza cambiare la tonalità, ascoltala e scaricala nello stesso tipo di file."
     }
   },
   "learn-a-song": {
@@ -213,7 +213,7 @@ export const SEO = {
     },
     "it": {
       "title": "Impara una canzone al pianoforte – Gli accordi un passo alla volta | Open Music Tools",
-      "desc": "Dai una canzone che ti piace: trova gli accordi e mostra alle tue mani come suonarli sul pianoforte, lentamente e poi con la canzone. Gratis, per principianti. Niente viene caricato.",
+      "desc": "Dai una canzone che ti piace: trova gli accordi e ti mostra dove mettere le mani sul pianoforte, prima lentamente e poi con la canzone. Gratis, per principianti. Niente viene caricato.",
       "about": "Impara a suonare al pianoforte una canzone che ti piace: scegli un MP3 o un altro file, guarda con quali tasti e dita si suona ogni accordo, esercitati sui cambi, suona qualche battuta lentamente in loop e poi suona con tutta la canzone."
     }
   },
@@ -242,13 +242,13 @@ export const SEO = {
     },
     "es": {
       "title": "Metrónomo online – Gratis, con tap tempo | Open Music Tools",
-      "desc": "Un metrónomo online gratis con tap tempo, acentos, tiempos por compás y clics intermedios (subdivisiones). En el móvil y el ordenador, también sin conexión. Sin anuncios, nada se sube.",
+      "desc": "Un metrónomo online gratis con tap tempo, acentos, tiempos por compás y clics intermedios (subdivisiones). En cualquier dispositivo, también sin conexión. Sin anuncios, nada se sube.",
       "about": "Un metrónomo online gratis para practicar: elige los BPM o marca el tempo con un toque, los tiempos del compás y los acentos, y añade clics intermedios para corcheas o tresillos."
     },
     "it": {
       "title": "Metronomo online – Gratis, con tap tempo | Open Music Tools",
       "desc": "Un metronomo online gratuito con tap tempo, accenti, battiti per battuta e clic intermedi (suddivisioni). Su telefono e computer, anche offline. Niente pubblicità, niente viene caricato.",
-      "about": "Un metronomo online gratuito per esercitarti: scegli i BPM o batti il tempo con un tocco, i movimenti della battuta e gli accenti, e aggiungi clic intermedi per crome o terzine."
+      "about": "Un metronomo online gratuito per esercitarti: scegli i BPM o batti il tempo con un tocco, i battiti della battuta e gli accenti, e aggiungi clic intermedi per crome o terzine."
     }
   },
   "vocal-tuner": {
@@ -264,8 +264,8 @@ export const SEO = {
     },
     "it": {
       "title": "Rilevamento dell’intonazione – Accordatore vocale e grafico | Open Music Tools",
-      "desc": "Rilevamento dell’intonazione e accordatore vocale online e gratuito: canta e vedi la tua nota, se sei intonato e un grafico della tua voce nel tempo. Niente viene registrato né caricato.",
-      "about": "Un rilevatore di intonazione e accordatore vocale online e gratuito: canta nel microfono e vedi la nota che canti e se sei calante, crescente o intonato, oppure guarda la tua intonazione come una linea che si muove sulle note, per controllare il vibrato, i glissati e le note lunghe. La tua voce non lascia mai il tuo dispositivo."
+      "desc": "Rilevamento dell’intonazione e accordatore vocale online e gratuito: canta e vedi la tua nota, se la nota è intonata e un grafico della tua voce nel tempo. Niente viene registrato né caricato.",
+      "about": "Un rilevatore di intonazione e accordatore vocale online e gratuito: canta nel microfono e vedi la nota che canti e se la nota è calante, crescente o intonata, oppure guarda la tua intonazione come una linea che si muove sulle note, per controllare il vibrato, i glissandi e le note lunghe. La tua voce non lascia mai il tuo dispositivo."
     }
   },
   "instrument-tuner": {
@@ -299,7 +299,7 @@ export const SEO = {
     "it": {
       "title": "Teoria musicale – Un corso gratuito da zero | Open Music Tools",
       "desc": "Impara la teoria musicale da zero, pochi minuti al giorno: la tastiera, leggere le note, il ritmo, scale e accordi, con serie, una band che cresce e carte da collezionare. Gratis, senza account.",
-      "about": "Un corso gratuito di teoria musicale per principianti: lezioni brevi insegnano la tastiera, a leggere in chiave di violino e di basso, il ritmo, diesis e bemolle, intervalli, scale, armature di chiave e accordi, con i nomi in lettere o in solfeggio (do re mi)."
+      "about": "Un corso gratuito di teoria musicale per principianti: lezioni brevi insegnano la tastiera, a leggere in chiave di violino e di basso, il ritmo, diesis e bemolli, intervalli, scale, armature di chiave e accordi, con i nomi in lettere o in solfeggio (do re mi)."
     }
   },
   "harmony-trainer": {
@@ -333,7 +333,7 @@ export const SEO = {
     "it": {
       "title": "Vocalizzi – Esercizi per cantare intonati | Open Music Tools",
       "desc": "Esercizi di canto online e gratuiti: il pianoforte suona un vocalizzo su una base, tu lo ricanti e vedi quali note hai cantato intonate. Niente viene registrato.",
-      "about": "Vocalizzi ed esercizi di canto gratuiti: ascolta il pianoforte, ricanta ogni esercizio e guarda nota per nota dove eri intonato, per allenare l’intonazione e cantare meglio."
+      "about": "Vocalizzi ed esercizi di canto gratuiti: ascolta il pianoforte, ricanta ogni esercizio e guarda nota per nota dove la tua voce era intonata, per allenare l’intonazione e cantare meglio."
     }
   },
   "privacy": {

@@ -63,11 +63,11 @@ export const HUB_STRINGS = {
     lang: "Idioma", vol: "Volumen", closeAria: "Cerrar", retry: "Reintentar",
     settings: "Ajustes", about: "Información", home: "Inicio: todas las herramientas",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
-    bugReport: "Informar de un error", bugAsk: "¿Qué ha fallado?", bugNote: "Drephie lee todos los informes. No incluyas nombres ni datos de contacto: no hay forma de responder.", bugWith: "Ver lo que se envía con él", bugWithNote: "La página, tu dispositivo, los errores que haya y lo último que tocaste. Borra lo que no quieras compartir.", bugSend: "Enviar", bugSending: "Enviando…", bugSent: "Enviado. ¡Gracias!", bugFail: "No se ha podido enviar. Revisa tu conexión y vuelve a intentarlo, o cópialo.", bugCopy: "Copiar", bugCopied: "Copiado", bugBack: "Volver",
+    bugReport: "Informar de un error", bugAsk: "¿Qué ha fallado?", bugNote: "Drephie lee todos los informes. No incluyas nombres ni datos de contacto: no hay forma de responder.", bugWith: "Ver lo que se envía con él", bugWithNote: "La página, tu dispositivo, los errores que haya y lo último que pulsaste. Borra lo que no quieras compartir.", bugSend: "Enviar", bugSending: "Enviando…", bugSent: "Enviado. ¡Gracias!", bugFail: "No se pudo enviar. Revisa tu conexión y vuelve a intentarlo, o cópialo.", bugCopy: "Copiar", bugCopied: "Copiado", bugBack: "Volver",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     supportContinue: "Continuar", supportWait: "Continuar en {s} s…",
     // Themes (shared/ui/themes.css)
-    seasonNote: "Novedad para las fiestas: un tema de Navidad, disponible hasta el 6 de enero.", theme: "Tema", themeLiquid: "Cristal Líquido", themeY2k: "Cyber Y2K", themePink: "Rosa Suave", themeBw: "Monocromo", themeRetro: "CRT Retro", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Navidad",
+    seasonNote: "Novedad para las fiestas: un tema de Navidad, disponible hasta el 6 de enero.", theme: "Tema", themeLiquid: "Cristal líquido", themeY2k: "Cyber Y2K", themePink: "Rosa suave", themeBw: "Monocromo", themeRetro: "CRT Retro", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Navidad",
     // Instrument rack (shared/sound.js INSTRUMENTS)
     inst: "Instrumento", instPiano: "Piano de cola", instEpiano: "Piano eléctrico clásico", instEsynth: "Sintetizador eléctrico", instPad: "Pad analógico suave", instOrgan: "Órgano cálido", instHarp: "Arpa de ensueño", instDreamy: "Sintetizador soñador",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
@@ -76,8 +76,8 @@ export const HUB_STRINGS = {
     // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
     // Refused: with a mouse, on a touch screen, by the computer itself (micErrorKey in shared/ui/mic-notice.js)
     errDenied: "El micrófono está bloqueado. Haz clic en el icono junto a la dirección web, permite el micrófono y haz clic en {button}.",
-    errDeniedTouch: "El micrófono está bloqueado. Toca el icono junto a la dirección web (en un iPhone: aA y luego Ajustes del sitio web), pon el micrófono en Permitir y pulsa {button}.",
-    errDeniedSystem: "Este ordenador no permite que tu navegador use el micrófono. Permítelo en los ajustes de privacidad del ordenador y haz clic en {button}.",
+    errDeniedTouch: "El micrófono está bloqueado. Pulsa el icono junto a la dirección web (en un iPhone: aA y luego Ajustes del sitio web), pon el micrófono en Permitir y pulsa {button}.",
+    errDeniedSystem: "Tu sistema no permite que tu navegador use el micrófono. Permítelo en los ajustes de privacidad del sistema y haz clic en {button}.",
     camDenied: "La cámara está bloqueada. Haz clic en el icono junto a la dirección web, permite la cámara y haz clic en Reintentar. Todo el vídeo se queda en tu dispositivo.",
     micAgain: "Volver a intentarlo",
     micSilent: "El micrófono no envía ningún sonido. Puede que lo esté usando otra app u otra página: ciérrala y vuelve a intentarlo.",
@@ -88,14 +88,14 @@ export const HUB_STRINGS = {
     camNone: "No se encontró ninguna cámara. Conecta una y pulsa Reintentar, o toca sin la cámara.",
     camBusy: "Otra app está usando la cámara (quizá una videollamada). Ciérrala y pulsa Reintentar.",
     camInsecure: "La cámara solo funciona en una página segura. Abre esta página desde su dirección https.",
-    camFailed: "La cámara no pudo empezar. Pulsa Reintentar para volver a intentarlo, o toca sin la cámara.",
+    camFailed: "No se pudo activar la cámara. Pulsa Reintentar para volver a intentarlo, o toca sin la cámara.",
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
     iv0: "octava", iv1: "segunda menor", iv2: "segunda mayor", iv3: "tercera menor", iv4: "tercera mayor", iv5: "cuarta justa", iv6: "tritono",
     iv7: "quinta justa", iv8: "sexta menor", iv9: "sexta mayor", iv10: "séptima menor", iv11: "séptima mayor", iv12: "octava",
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
-    goalLabel: "Meta diaria (lecciones)", streakShort: "Racha: {n}", goalShort: "{n}/{g} hoy", streakAria: "{n} días seguidos", goalAria: "Hoy: {n} de {g} lecciones", goalDone: "Meta cumplida", sectionN: "Sección {n}",
+    goalLabel: "Meta diaria (lecciones)", streakShort: "Racha: {n}", goalShort: "{n}/{g} hoy", streakAria: "Días seguidos: {n}", goalAria: "Hoy: {n} de {g} lecciones", goalDone: "Meta cumplida", sectionN: "Sección {n}",
     pathAria: "Lecciones: las flechas izquierda y derecha pasan de una a otra",
-    checkpoint: "Prueba", type_meet: "Conocer", type_practise: "Practicar", type_mix: "Mezclar", nodeLocked: "{name}, bloqueada", nodeStars: "{name}, {s} de 3 estrellas", dayN: "¡Día {n}!", goalReached: "¡Meta cumplida!", goalOf: "Hoy: {n} de {g}", lockTip: "Primero termina «{name}»", courseFinished: "Curso terminado. Repite cualquier lección para no perder la práctica.", toFix: "{n} por corregir", backCourse: "Volver al curso", again: "Otra vez", wrong: "No es esa", right: "¡Bien!",
+    checkpoint: "Prueba", type_meet: "Conocer", type_practise: "Practicar", type_mix: "Mezclar", nodeLocked: "{name}, bloqueada", nodeStars: "{name}, {s} de 3 estrellas", dayN: "¡Día {n}!", goalReached: "¡Meta cumplida!", goalOf: "Hoy: {n} de {g}", lockTip: "Primero termina «{name}»", courseFinished: "Curso terminado. Repite cualquier lección para no perder la práctica.", toFix: "{n} por corregir", backCourse: "Volver al curso", again: "Otra vez", wrong: "No es eso", right: "¡Bien!",
   },
   it: {
     // Hub footer and links
@@ -137,6 +137,6 @@ export const HUB_STRINGS = {
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
     goalLabel: "Obiettivo del giorno (lezioni)", streakShort: "Serie: {n}", goalShort: "{n}/{g} oggi", streakAria: "{n} giorni di fila", goalAria: "Oggi: {n} di {g} lezioni", goalDone: "Obiettivo raggiunto", sectionN: "Sezione {n}",
     pathAria: "Lezioni: le frecce sinistra e destra passano da una all'altra",
-    checkpoint: "Verifica", type_meet: "Scopri", type_practise: "Esercitati", type_mix: "Mescola", nodeLocked: "{name}, bloccata", nodeStars: "{name}, {s} stelle su 3", dayN: "Giorno {n}!", goalReached: "Obiettivo raggiunto!", goalOf: "Oggi: {n} di {g}", lockTip: "Prima finisci «{name}»", courseFinished: "Corso finito. Ripeti le lezioni che vuoi per tenerti in allenamento.", toFix: "{n} da correggere", backCourse: "Torna al corso", again: "Di nuovo", wrong: "Non proprio", right: "Giusto!",
+    checkpoint: "Verifica", type_meet: "Scopri", type_practise: "Esercitati", type_mix: "Mescola", nodeLocked: "{name}, bloccata", nodeStars: "{name}, {s} stelle su 3", dayN: "Giorno {n}!", goalReached: "Obiettivo raggiunto!", goalOf: "Oggi: {n} di {g}", lockTip: "Prima finisci «{name}»", courseFinished: "Corso finito. Ripeti le lezioni che vuoi per tenerti in allenamento.", toFix: "{n} da correggere", backCourse: "Torna al corso", again: "Di nuovo", wrong: "Non è questa", right: "Giusto!",
   },
 };

@@ -46,8 +46,8 @@ export const DAILY_STRINGS = {
   },
   es: {
     modesAria: "Modos", easy: "Fácil", medium: "Medio", hard: "Difícil", backToday: "Volver a hoy",
-    play: "Tocar", stop: "Parar", triesAria: "Quedan {n} de 3 intentos", right1: "¡Correcto, al primer intento!", rightN: "¡Correcto en {n} intentos!",
-    wrong: "No es esa", already: "Ya has probado {name}", circles: "Círculos: Fácil, Medio, Difícil.", lost: "Sin intentos", copy: "Copiar resultado", copied: "¡Copiado!", copyFailed: "No se pudo copiar",
+    play: "Escuchar", stop: "Parar", triesAria: "Intentos que quedan: {n} de 3", right1: "¡Correcto, al primer intento!", rightN: "¡Correcto en {n} intentos!",
+    wrong: "No es eso", already: "Ya has probado {name}", circles: "Círculos: Fácil, Medio, Difícil.", lost: "Sin intentos", copy: "Copiar resultado", copied: "¡Copiado!", copyFailed: "No se pudo copiar",
     past: "Retos anteriores", pastNote: "Los días pasados no cuentan para tu racha.", notPlayed: "sin jugar", streak: "Racha {name} {n}", bestStreak: "mejor {n}",
     levelAria: "Nivel del gráfico", inTries1: "1 intento", inTries2: "2 intentos", inTries3: "3 intentos", unsolved: "Sin resolver", total: "Total", todayWord: "Hoy", unfinished: "sin terminar",
     graphHint: "Cuanto más alta, menos intentos. Elige un día para leerlo.", graphEmpty: "Aún no hay retos en este nivel. Termina uno y aparecerá aquí.",
@@ -55,8 +55,8 @@ export const DAILY_STRINGS = {
   },
   it: {
     modesAria: "Modalità", easy: "Facile", medium: "Medio", hard: "Difficile", backToday: "Torna a oggi",
-    play: "Suona", stop: "Ferma", triesAria: "Restano {n} tentativi su 3", right1: "Giusto, al primo tentativo!", rightN: "Giusto in {n} tentativi!",
-    wrong: "Non proprio", already: "Hai già provato {name}", circles: "Cerchi: Facile, Medio, Difficile.", lost: "Tentativi finiti", copy: "Copia il risultato", copied: "Copiato!", copyFailed: "Impossibile copiare",
+    play: "Suona", stop: "Ferma", triesAria: "Tentativi rimasti: {n} su 3", right1: "Giusto, al primo tentativo!", rightN: "Giusto in {n} tentativi!",
+    wrong: "Non ancora", already: "Hai già provato {name}", circles: "Cerchi: Facile, Medio, Difficile.", lost: "Tentativi finiti", copy: "Copia il risultato", copied: "Copiato!", copyFailed: "Impossibile copiare",
     past: "Giochi passati", pastNote: "I giorni passati non contano per la serie.", notPlayed: "non giocato", streak: "Serie {name} {n}", bestStreak: "record {n}",
     levelAria: "Livello del grafico", inTries1: "1 tentativo", inTries2: "2 tentativi", inTries3: "3 tentativi", unsolved: "Non risolti", total: "Totale", todayWord: "Oggi", unfinished: "non finito",
     graphHint: "Più è alta, meno tentativi. Scegli un giorno per leggerlo.", graphEmpty: "Ancora nessun gioco a questo livello. Finiscine uno e comparirà qui.",
