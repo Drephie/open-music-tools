@@ -5,6 +5,10 @@
 .bkf { display: grid; gap: var(--space-4); align-content: start; width: 100%; max-width: 980px; margin: 0 auto; }
 @media (min-width: 820px) {
   .bkf.has-song { grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); align-items: start; }
+  /* Nothing was found: one panel in the middle. */
+  .page > .bkf.has-song.empty { grid-template-columns: minmax(0, 1fr); max-width: 560px; width: 100%; margin-inline: auto; gap: var(--space-3); }
+  .empty .player:has(> #player-box[hidden]) { display: none; }
+  .empty .player.player { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .bkf:not(.has-song) { max-width: 560px; }
 }
 :is(.alt-btn, .switch, .pick-btn, .big-btn) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }

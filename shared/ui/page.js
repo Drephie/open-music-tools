@@ -247,6 +247,34 @@ export function createSupportPrompt({
   return { locked: () => false };
 }
 
+// What went wrong, in a .mic-msg line. say() gives the words, again after a change of
+// language. The same problem twice: the line goes and comes back, so it is seen and read again.
+const problems = new WeakMap();
+export function showProblem(el, say) {
+  hideProblem(el);
+  problems.set(el, { say, frame: requestAnimationFrame(() => { el.textContent = say(); el.hidden = false; }) });
+}
+export function hideProblem(el) {
+  const p = problems.get(el);
+  if (p) { cancelAnimationFrame(p.frame); problems.delete(el); }
+  el.hidden = true;
+  el.textContent = '';
+}
+export function retellProblem(el) { const p = problems.get(el); if (p && !el.hidden) el.textContent = p.say(); }
+
+// The line about the piano's sound (#loading). A load nobody asked for fails in silence:
+// the next press tries again. asked() when a sound is wanted and isn't there yet.
+export function soundLine(el, t) {
+  let wanted = false;
+  const plain = () => { hideProblem(el); el.classList.remove('mic-msg'); el.setAttribute('role', 'status'); };
+  return {
+    asked() { wanted = true; plain(); el.textContent = t('loading'); el.hidden = false; },
+    done() { plain(); },
+    failed() { if (!wanted) return; plain(); el.classList.add('mic-msg'); el.setAttribute('role', 'alert'); showProblem(el, () => t('loadFailed')); },
+    retell() { if (el.hidden) return; if (problems.has(el)) retellProblem(el); else el.textContent = t('loading'); },
+  };
+}
+
 export function atLimit(button, on) {
   if (on) button.setAttribute('aria-disabled', 'true'); else button.removeAttribute('aria-disabled');
 }

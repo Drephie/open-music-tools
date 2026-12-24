@@ -49,7 +49,7 @@
  *   canListenSilently()  true where a shared tab can be kept out of the speakers
  */
 import { SAMPLE_RATE, MIN_SECONDS, soundLevel, isSilent, parseKey, halfDouble, tempoRange, readBeat, readKey, keyChanges, keyAgreement, openingKey, sameKey, relativeOf, relativeShare } from './analysis-rules.js';
-import { mediaErrorReason } from './media-errors.js';
+import { mediaErrorReason, systemRefused } from './media-errors.js';
 import { askMicrophone, createMicWatch } from './microphone.js';
 import { recordingSession } from './audio-session.js';
 
@@ -152,7 +152,7 @@ export function listen(source, { seconds = 30, onLevel, onTime, onStart, onStop,
       const reason = mediaErrorReason(e);
       if (reason === 'insecure') throw new Error('unsupported');
       if (reason === 'no-device') throw new Error(source === 'mic' ? 'no-mic' : 'unsupported');
-      throw new Error(source === 'mic' && reason === 'busy' ? 'busy' : 'denied');
+      throw Object.assign(new Error(source === 'mic' && reason === 'busy' ? 'busy' : 'denied'), { system: systemRefused(e) });
     }
     if (cancelled) { stopTracks(); throw new Error('cancelled'); }
     const audio = stream.getAudioTracks();

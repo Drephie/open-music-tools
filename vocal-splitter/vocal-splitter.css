@@ -9,7 +9,6 @@
 }
 .hint { margin: 0; font-size: var(--text-sm); line-height: 1.35; color: var(--color-text-inactive); }
 .hint.center { text-align: center; }
-.error-msg { margin: 0; font-size: var(--text-md); line-height: 1.4; text-align: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: color-mix(in srgb, var(--color-warn-start) 16%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn-start) 45%, transparent); }
 .link-btn { padding: 2px 4px; min-height: 44px; border: 0; background: none; color: var(--color-right); font: inherit; font-size: var(--text-sm); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-btn:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 .file-name { margin: 0; min-width: 0; text-align: center; font-size: var(--text-sm); line-height: 1.3; color: var(--color-text-inactive); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -98,11 +98,17 @@
     // The word, under the bars, once the theme's font is there: it never changes its letters.
     + '#page-opening b { position: absolute; left: 0; right: 0; top: calc(50% + 48px); font: var(--title-weight) 19px/1.2 var(--font-display); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); animation: page-word 0.25s ease-out; }'
     + '@keyframes page-word { from { opacity: 0; } }'
-    + '#page-opening span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }'
-    + '#page-opening.still, #page-opening.failed { box-sizing: border-box; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); border: 1px solid var(--border-panel); background: var(--bg-select); color: var(--color-select-text); box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.6); }'
+    + '#page-opening.bars span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }'
+    + '#page-opening.still, #page-opening.failed, #page-opening.left { box-sizing: border-box; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); border: 1px solid var(--border-panel); background: var(--bg-select); color: var(--color-select-text); box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.6); }'
     + '#page-opening.still { bottom: calc(24px + env(safe-area-inset-bottom)); padding: 10px 18px; border-radius: var(--radius-control); pointer-events: none; }'
     + '#page-opening.failed { top: calc(24px + env(safe-area-inset-top)); width: 360px; padding: 24px; border-radius: var(--radius-panel); }'
-    + '#page-opening strong { display: block; padding: 0 28px; font: var(--title-weight) 19px/1.25 var(--font-display); }'
+    // After ×: a still line in the corner, with the way back.
+    + '#page-opening.left { display: flex; align-items: center; gap: 4px; bottom: calc(24px + env(safe-area-inset-bottom)); padding: 4px 4px 4px 18px; border-radius: var(--radius-control); text-align: left; }'
+    + '#page-opening.left .reload { padding: 0 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }'
+    + '#page-opening.left .close { position: static; }'
+    + '@media (min-width: 1000px) { #page-opening.left { left: auto; right: 24px; bottom: 64px; transform: none; } }'
+    + 'body:has(> #page-opening.failed) > :not(#page-opening) { opacity: 0.4; pointer-events: none; }'
+    + '#page-opening strong { text-wrap: balance; display: block; padding: 0 28px; font: var(--title-weight) 19px/1.25 var(--font-display); }'
     + '#page-opening p { margin: 8px 0 18px; font-weight: 400; }'
     + '#page-opening button { min-width: 44px; min-height: 44px; border: 0; font: inherit; color: inherit; background: none; cursor: pointer; }'
     + '#page-opening .again { min-height: 48px; padding: 10px 28px; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-primary-text); }'
@@ -136,7 +142,11 @@
     show();
     say('failed', '<strong>' + words.failed + '</strong><p>' + words.hint + '</p><button type="button" class="again">' + words.reload + '</button><button type="button" class="close" aria-label="' + words.close + '">×</button>', 'alert');
     sign.querySelector('.again').addEventListener('click', function () { location.reload(); });
-    sign.querySelector('.close').addEventListener('click', function () { say(''); });
+    sign.querySelector('.close').addEventListener('click', function () {
+      say('left', '<span class="says">' + words.failed + '</span><button type="button" class="reload">' + words.reload + '</button><button type="button" class="close" aria-label="' + words.close + '">×</button>', 'status');
+      sign.querySelector('.reload').addEventListener('click', function () { location.reload(); });
+      sign.querySelector('.close').addEventListener('click', function () { say(''); });
+    });
   }
   var wait = function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
 

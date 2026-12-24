@@ -19,7 +19,7 @@ import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
-import { createMicNotice } from '../shared/ui/mic-notice.js';
+import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
@@ -33,7 +33,6 @@ const MIN_FREQ = 50, MAX_FREQ = 2000;      // a little under La1 to above Si6
 const VIEW_LOW = 33, VIEW_HIGH = 95;        // the notes the graph can show (La1..Si6)
 const AHEAD = 0.12;                         // sounds are handed to the audio clock this far ahead (s)
 const LEAD = 0.5;                           // the first round starts this long after Start is ready
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy' };
 const nowS = () => performance.now() / 1000;
 const pcOf = (m) => ((Math.round(m) % 12) + 12) % 12;
 
@@ -262,7 +261,7 @@ async function startRun() {
     if (micNotice.show(err.reason)) { stopRun(); return; }
     // The exercise plays anyway, to sing along; why there is no microphone shows at the end.
     noMic = true;
-    micErr = ERROR_KEYS[err.reason] || 'errFailed';
+    micErr = micErrorKey(err);
   }
   if (!noMic) {
     if (!wanted || id !== startId) { l.stop(); return; }   // Stop (or Stop and Start) was tapped while the browser was asking
@@ -390,14 +389,14 @@ function render(force = false) {
   const now = nowS();
   let main = '', sub = '', dot = null, msg = false, spoken = '';
   const ph = phaseAt(now);
-  if (errorKey) { main = t(errorKey); msg = true; if (lastRun && lastRun.noMic) sub = t('noMicDone'); }
+  if (errorKey) { main = tf(errorKey, { button: t('start') }); msg = true; if (lastRun && lastRun.noMic) sub = t('noMicDone'); }
   else if (pianoMsg === 'loadFailed') { main = t('loadFailed'); msg = true; }
   else if (wanted && !listener && !noMic) main = t('waiting');
   else if (pianoMsg === 'loading') main = t('loading');
   else if (ph) {
     const { r, k, phase } = ph, total = run.rounds.length, round = tf('roundOf', { n: r.i + 1, total });
     const beat = r.plan.beat;
-    if (phase === 'listen') { main = t('listen'); sub = `${round} · ${tf('fromNote', { note: startLabel(r.start).text })}`; spoken = main; }
+    if (phase === 'listen') { main = t('listen'); const off = noMic && r.i === 0; sub = `${round} · ${off ? t('micOff') : tf('fromNote', { note: startLabel(r.start).text })}`; spoken = off ? `${main} ${t('micOff')}` : main; }
     else if (phase === 'count') {
       const n = Math.max(0, Math.min(3, Math.floor((k - r.plan.countIn) / beat)));
       main = t('yourTurn');

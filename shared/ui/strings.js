@@ -31,6 +31,11 @@ export const HUB_STRINGS = {
     // While listening: nothing has come in for a while (shared/ui/hearing.js)
     micQuiet: "Can't hear anything yet. Is the microphone on and not muted?",
     // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
+    // Refused: with a mouse, on a touch screen, by the computer itself (micErrorKey in shared/ui/mic-notice.js)
+    errDenied: "The microphone is blocked. Click the icon next to the web address, allow the microphone, then click {button}.",
+    errDeniedTouch: "The microphone is blocked. Tap the icon next to the web address (on an iPhone: aA, then Website Settings), set the microphone to Allow, then tap {button}.",
+    errDeniedSystem: "This computer doesn't let your browser use the microphone. Allow it in the computer's privacy settings, then click {button}.",
+    camDenied: "The camera is blocked. Click the icon next to the web address, allow the camera, then click Retry. All video stays on your device.",
     micAgain: "Try again",
     micSilent: "No sound is coming from the microphone. Another app or another page may be using it: close it, then try again.",
     micNoAnswer: "The browser hasn't opened the microphone. If it's asking you about it, choose Allow. Then try again.",
@@ -68,6 +73,11 @@ export const HUB_STRINGS = {
     metClick: "Clic", metBeep: "Bip", metWood: "Madera", metHat: "Hi-hat",
     micQuiet: "Todavía no se oye nada. ¿El micrófono está encendido y sin silenciar?",
     // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
+    // Refused: with a mouse, on a touch screen, by the computer itself (micErrorKey in shared/ui/mic-notice.js)
+    errDenied: "El micrófono está bloqueado. Haz clic en el icono junto a la dirección web, permite el micrófono y haz clic en {button}.",
+    errDeniedTouch: "El micrófono está bloqueado. Toca el icono junto a la dirección web (en un iPhone: aA y luego Ajustes del sitio web), pon el micrófono en Permitir y pulsa {button}.",
+    errDeniedSystem: "Este ordenador no permite que tu navegador use el micrófono. Permítelo en los ajustes de privacidad del ordenador y haz clic en {button}.",
+    camDenied: "La cámara está bloqueada. Haz clic en el icono junto a la dirección web, permite la cámara y haz clic en Reintentar. Todo el vídeo se queda en tu dispositivo.",
     micAgain: "Volver a intentarlo",
     micSilent: "El micrófono no envía ningún sonido. Puede que lo esté usando otra app u otra página: ciérrala y vuelve a intentarlo.",
     micNoAnswer: "El navegador no ha abierto el micrófono. Si te está preguntando por él, elige Permitir. Después vuelve a intentarlo.",
@@ -104,6 +114,11 @@ export const HUB_STRINGS = {
     metClick: "Clic", metBeep: "Bip", metWood: "Legno", metHat: "Hi-hat",
     micQuiet: "Non si sente ancora niente. Il microfono è acceso e non silenziato?",
     // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
+    // Refused: with a mouse, on a touch screen, by the computer itself (micErrorKey in shared/ui/mic-notice.js)
+    errDenied: "Il microfono è bloccato. Clicca l'icona accanto all'indirizzo web, consenti il microfono, poi clicca {button}.",
+    errDeniedTouch: "Il microfono è bloccato. Tocca l'icona accanto all'indirizzo web (su iPhone: aA, poi Impostazioni sito web), imposta il microfono su Consenti, poi tocca {button}.",
+    errDeniedSystem: "Questo computer non permette al browser di usare il microfono. Consentilo nelle impostazioni di privacy del computer, poi clicca {button}.",
+    camDenied: "La fotocamera è bloccata. Clicca l'icona accanto all'indirizzo web, consenti la fotocamera, poi clicca Riprova. Tutto il video resta sul tuo dispositivo.",
     micAgain: "Riprova",
     micSilent: "Dal microfono non arriva nessun suono. Forse lo sta usando un'altra app o un'altra pagina: chiudila, poi riprova.",
     micNoAnswer: "Il browser non ha aperto il microfono. Se ti sta chiedendo il permesso, scegli Consenti. Poi riprova.",

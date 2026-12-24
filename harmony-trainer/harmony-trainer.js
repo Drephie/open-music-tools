@@ -22,7 +22,7 @@ import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
-import { createMicNotice } from '../shared/ui/mic-notice.js';
+import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb, laneNames } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
@@ -39,7 +39,6 @@ const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'harmony-trainer.settings.v1';
 const MIN_FREQ = 50, MAX_FREQ = 2000;
 const AHEAD = 0.12, LEAD = 0.5, KEEP = 45;
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy' };
 const nowS = () => performance.now() / 1000;
 const pcOf = (m) => ((Math.round(m) % 12) + 12) % 12;
 const BLOOM_HOLD = 1.8;
@@ -191,7 +190,7 @@ function ensureMic() {
     .catch((err) => {
       micStarting = null;
       // No answer: no round without the microphone either, the card says what to do.
-      if (micNotice.show(err.reason)) { micErr = null; stopRound(); render(); } else micErr = ERROR_KEYS[err.reason] || 'errFailed';
+      if (micNotice.show(err.reason)) { micErr = null; stopRound(); render(); } else micErr = micErrorKey(err);
       return null;
     });
   return micStarting;

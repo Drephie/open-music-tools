@@ -309,7 +309,7 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
    tinted box with a drawn warning mark, not plain text like a hint. The tools
    put .mic-msg on the element showing it (Pitch Training: .status.msg). */
 :is(.mic-msg, .status.msg .status-main) {
-  position: relative; box-sizing: border-box; display: block; max-width: min(30em, 100%); margin-inline: auto;
+  position: relative; box-sizing: border-box; display: block; flex: none; align-self: center; justify-self: center; max-width: min(30em, 100%); margin-inline: auto; font-size: var(--text-md);
   padding: 10px 14px 10px 42px; border-radius: var(--radius-control); text-align: left; line-height: 1.4; color: var(--color-text);
   background: color-mix(in srgb, var(--color-bad) 14%, var(--bg-page)); border: 1px solid color-mix(in srgb, var(--color-bad) 55%, transparent);
 }
@@ -317,6 +317,13 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
   content: ''; position: absolute; left: 13px; top: 11px; width: 20px; height: 20px; background: var(--color-bad);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4l-.4 7h-1.6zM12 15.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4l-.4 7h-1.6zM12 15.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+/* The sound didn't load: over the bottom of the page on computers, so the board never moves. */
+@media (min-width: 1000px) {
+  .loading.loading.mic-msg.mic-msg { position: fixed; z-index: 900; top: auto; right: auto; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(38em, calc(100vw - 32px)); margin: 0; pointer-events: none; }
+}
+/* What was typed can't be used. */
+[aria-invalid="true"] { border-color: var(--color-bad) !important; }
+body[data-theme="bw"] [aria-invalid="true"] { border: 2px solid var(--color-text) !important; }
 /* Pink's pill corners don't suit a box of several lines; Monochrome's grey "bad"
    would look disabled, so its box is white-edged and its mark white. */
 :is(.mic-msg, .status.msg .status-main):is([hidden], :empty) { display: none; }
@@ -371,6 +378,9 @@ svg.acc { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; o
   main > .pick:has(.pick-do) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 20px; align-items: stretch; border: var(--border-width) solid var(--border-panel); }
   .pick-do, .pick-about { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); min-width: 0; }
   .pick-do { padding: var(--space-5) var(--space-4); border: 2px dashed color-mix(in srgb, var(--color-text) 28%, transparent); border-radius: calc(var(--radius-panel) * 0.7); }
+  /* A problem lies under the box: nothing that was just pressed moves. */
+  main > .pick { position: relative; }
+  main > .pick #start-error { position: absolute; top: calc(100% + 12px); left: 0; right: 0; margin: 0 auto; width: max-content; max-width: min(38em, 100%); }
   main > .pick:has(.pick-do).dropping { outline: none; }
   .pick.dropping .pick-do { border-color: var(--color-right); background: color-mix(in srgb, var(--color-right) 10%, transparent); }
   .pick-about { padding: var(--space-4) var(--space-5); }

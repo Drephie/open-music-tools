@@ -9,7 +9,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { MODES, ANSWERS, TYPES, TRIES, dayNumber, dateOf, puzzle, heard, parseAnswer, status } from './game.js';
@@ -86,12 +86,12 @@ const bestStreak = (mode) => bestDaysInARow(today, liveResult(mode));
 
 // --- SOUND: the grand piano; notes go on the Transport so Play can restart them ---
 let rack = null, rackLoading = null, soundEnd = 0, endTimer = null;
-const loadingEl = $('loading'), playBtn = $('play-btn');
+const sound = soundLine($('loading'), t), playBtn = $('play-btn');
 function loadRack() {
   if (!rackLoading) {
     rackLoading = createRack()
-      .then((r) => { rack = r; loadingEl.hidden = true; })
-      .catch(() => { rackLoading = null; loadingEl.textContent = t('loadFailed'); loadingEl.hidden = false; });
+      .then((r) => { rack = r; sound.done(); })
+      .catch(() => { rackLoading = null; sound.failed(); });
   }
   return rackLoading;
 }
@@ -151,10 +151,10 @@ async function playEvents(events) {
   if (token !== playToken) return;
   if (rack) unhush();
   if (!rack) {
-    loadingEl.textContent = t('loading');
-    loadingEl.hidden = false;
+    sound.asked();
     await loadRack();
-    if (!rack || token !== playToken) return;
+    if (!rack) { if (token === playToken) setBusy(false); return; }
+    if (token !== playToken) return;
   }
   const piano = rack.instruments.piano;
   if (Tone.Transport.state !== 'started') Tone.Transport.start();
@@ -452,7 +452,7 @@ function applyLanguage() {
   renderNames();
   render();
   setBusy(playBtn.classList.contains('busy'));
-  if (!loadingEl.hidden) loadingEl.textContent = t(rackLoading ? 'loading' : 'loadFailed');
+  sound.retell();
   if (modals.current() === pastModal) renderPast();
   setupCustomSelects();
 }

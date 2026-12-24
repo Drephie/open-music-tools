@@ -19,7 +19,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
-import { createMicNotice } from '../shared/ui/mic-notice.js';
+import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound, soundType } from '../shared/audio-session.js';
 import { waveShape } from '../shared/wave.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
@@ -39,7 +39,6 @@ const LOWEST = 33, HIGHEST = 95;         // the notes the graph can show (La1..S
 const RING_EVERY = 0.065;                // seconds between new rings of the ball
 const REF_SECONDS = 2;                   // a tapped piano key sounds this long
 const REF_QUIET = 0.35;                  // and the line waits this much longer (the room's echo)
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy' };
 const nowS = () => performance.now() / 1000;
 
 // --- SETTINGS (remembered in this browser only; nothing sung is kept) ---
@@ -66,7 +65,7 @@ const i18n = createI18n({
   getLang: () => settings.lang,
   vars: { patreon: PATREON_URL, instagram: DESIGNER_URL, repo: REPO_URL },
 });
-const { t } = i18n;
+const { t, tf } = i18n;
 
 // The view: ?view=graph (the old Pitch Detector address) first, then the one used last.
 const askedView = new URLSearchParams(location.search).get('view');
@@ -145,7 +144,7 @@ async function startListening() {
   } catch (err) {
     if (id !== startId) return;
     wanted = false;
-    errorKey = micNotice.show(err.reason) ? null : ERROR_KEYS[err.reason] || 'errFailed';
+    errorKey = micNotice.show(err.reason) ? null : micErrorKey(err);
     showButtons();
     render(true);
     return;
@@ -298,7 +297,7 @@ function renderTuner(force = false) {
 
   // No note: a prompt inside the ball; a problem with the microphone: the words under it.
   let name = '', oct = '', say = '', prompt = '';
-  if (errorKey) say = t(errorKey);
+  if (errorKey) say = tf(errorKey, { button: t('start') });
   else if (!wanted) prompt = t('idle');
   else if (!listener) prompt = t('waiting');
   else if (!hasNote) { prompt = t('sing'); if (hearing.quiet) say = t('micQuiet'); }
@@ -336,7 +335,7 @@ function renderGraph(force = false) {
   const now = nowS();
   let name = '', oct = '', centsText = '', prompt = '', msg = false;
   const live = listener && !paused;
-  if (errorKey) { prompt = t(errorKey); msg = true; }
+  if (errorKey) { prompt = tf(errorKey, { button: t('start') }); msg = true; }
   // The piano's own message (loading, couldn't load) never hides a note being sung.
   else if (pianoMsg && !(live && lineShown)) prompt = t(pianoMsg);
   else if (live && now < quietUntil) prompt = t('listen');

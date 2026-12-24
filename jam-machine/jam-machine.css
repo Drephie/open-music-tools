@@ -64,6 +64,10 @@
 #file-btn.unsaved::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-right); box-shadow: 0 0 0 2px var(--bg-page); }
 #leave-modal p { margin: 0 0 var(--space-4); line-height: 1.5; }
 .file-actions { display: grid; gap: var(--space-2); }
+/* The hint and a problem share one place, so the window never changes size. */
+.file-says { display: grid; align-items: start; min-height: 68px; }
+.file-says > * { grid-area: 1 / 1; margin-block: 0; }
+.file-says:has(.mic-msg:not([hidden])) .about-small { visibility: hidden; }
 .file-actions .btn, .section-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; }
 .file-actions svg { width: 20px; height: 20px; flex: none; color: var(--color-right); }
 .file-actions .btn-primary svg { color: currentColor; }

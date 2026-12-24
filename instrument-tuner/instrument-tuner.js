@@ -16,7 +16,7 @@ import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
-import { createMicNotice } from '../shared/ui/mic-notice.js';
+import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { TUNINGS, tuningById, stringsOf, stringName, rangeOf, matchString, createTunedMarks } from './tunings.js';
 import { createStringsView } from './strings-view.js';
@@ -27,7 +27,6 @@ const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'instrument-tuner.settings.v1';
 // In tune within ±5 cents, or ±2 in Hard mode (Drephie's choice).
 const tolerance = () => (settings.hard ? 2 : 5);
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy' };
 const LOCK_SVG = '<svg class="lock" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="5.5" width="8" height="6" rx="1.2" fill="currentColor"/></svg>';
 
 // --- SETTINGS (remembered in this browser only; nothing played is kept) ---
@@ -50,7 +49,7 @@ const i18n = createI18n({
   getLang: () => settings.lang,
   vars: { patreon: PATREON_URL, instagram: DESIGNER_URL, repo: REPO_URL },
 });
-const { t } = i18n;
+const { t, tf } = i18n;
 
 const tunerEl = document.querySelector('.tuner'), headEl = document.querySelector('.head'), stageEl = $('stage');
 const noteEl = $('note'), nameEl = $('note-name'), octEl = $('note-oct'), promptEl = $('prompt'), sayEl = $('say'), dotEl = $('dot'), statusEl = $('status');
@@ -104,7 +103,7 @@ async function startListening() {
   } catch (err) {
     if (id !== startId) return;
     wanted = false;
-    errorKey = micNotice.show(err.reason) ? null : ERROR_KEYS[err.reason] || 'errFailed';
+    errorKey = micNotice.show(err.reason) ? null : micErrorKey(err);
     showButton();
     render(true);
     return;
@@ -251,7 +250,7 @@ function render(force = false) {
   const inTune = hasNote && Math.abs(c) <= tolerance();
   const allTuned = !chromatic && marks.all && (!hasNote || inTune);
 
-  if (errorKey) say = t(errorKey);
+  if (errorKey) say = tf(errorKey, { button: t('start') });
   else if (!wanted) prompt = t('idle');
   else if (!listener) prompt = t('waiting');
   else if (!hasNote) {

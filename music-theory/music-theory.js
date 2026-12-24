@@ -13,7 +13,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine } from '../shared/ui/page.js';
 import {
   pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish,
 } from '../shared/ui/course-path.js';
@@ -84,12 +84,12 @@ const varsHtml = (vars = {}) => Object.fromEntries(Object.entries(vars).map(([k,
 
 // --- SOUND ---
 let rack = null, rackLoading = null, extras = null, soundEnd = 0, endTimer = null, pending = null;
-const loadingEl = $('loading');
+const sound = soundLine($('loading'), t);
 function loadRack() {
   if (!rackLoading) {
     rackLoading = createRack()
-      .then((r) => { rack = r; loadingEl.hidden = true; })
-      .catch(() => { rackLoading = null; loadingEl.textContent = t('loadFailed'); loadingEl.hidden = false; });
+      .then((r) => { rack = r; sound.done(); })
+      .catch(() => { rackLoading = null; sound.failed(); });
   }
   return rackLoading;
 }
@@ -146,8 +146,7 @@ function playEvents(events, { onEvent = null, onEnd = null } = {}) {
   if (!window.Tone) return;
   if (!rack) {
     pending = events;
-    loadingEl.textContent = t('loading');
-    loadingEl.hidden = false;
+    sound.asked();
     loadRack().then(() => { if (rack && pending === events) playEvents(events, { onEvent, onEnd }); });
     return;
   }
@@ -174,7 +173,7 @@ const isPlaying = () => window.Tone && Tone.now() < soundEnd;
 // One note at once (keyboard taps): not through the Transport, so it never cuts a question short.
 function playNow(midi) {
   unlockAudio();
-  if (!rack) { loadRack(); return; }
+  if (!rack) { sound.asked(); loadRack(); return; }
   rack.instruments.piano.triggerAttackRelease(midiToFreq(midi), 0.8, Tone.immediate(), 0.8);
 }
 
@@ -925,7 +924,7 @@ function renderSettings() {
   settings.sound = b.dataset.on === '1';
   save();
   renderSettings();
-  if (settings.sound) { unlockAudio(); loadRack().then(() => playNow(72)); }
+  if (settings.sound) { unlockAudio(); if (!rack) sound.asked(); loadRack().then(() => { if (rack) playNow(72); }); }
 }));
 $('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-btn').hidden = true; $('reset-done').hidden = true; $('reset-no').focus(); });
 $('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').hidden = false; $('reset-btn').focus(); });
@@ -957,7 +956,7 @@ function applyLanguage() {
   renderSettings();
   renderBandButton();
   refreshScreen();
-  if (!loadingEl.hidden) loadingEl.textContent = t(rackLoading ? 'loading' : 'loadFailed');
+  sound.retell();
   setupCustomSelects();
 }
 

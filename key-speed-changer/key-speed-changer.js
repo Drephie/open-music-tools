@@ -17,7 +17,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -61,9 +61,7 @@ let song = null, semitones = 0, speed = 100, opening = 0;
 
 function startError(key, vars) {
   showOpening(false);
-  const el = $('start-error');
-  el.textContent = vars ? tf(key, vars) : t(key);
-  el.hidden = false;
+  showProblem($('start-error'), () => tf(key, vars || {}));
   show('start');
 }
 
@@ -86,7 +84,7 @@ function showOpening(on) {
 async function openFile(file) {
   if (!file) return;
   const my = ++opening;
-  $('start-error').hidden = true;
+  hideProblem($('start-error'));
   showOpening(true);
   let bytes;
   try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { if (my === opening) startError('badFile'); return; }
@@ -512,11 +510,11 @@ window.addEventListener('resize', () => { if (!stage.hidden && !anim) anim = req
 
 // --- ADDING A SONG: drop it or Upload ---
 const fileInput = $('file-input');
-$('upload-btn').addEventListener('click', () => fileInput.click());
+$('upload-btn').addEventListener('click', () => { hideProblem($('start-error')); fileInput.click(); });
 fileInput.addEventListener('change', () => { const f = fileInput.files && fileInput.files[0]; fileInput.value = ''; openFile(f); });
 $('again-btn').addEventListener('click', () => {
   forgetSong();
-  $('start-error').hidden = true;
+  hideProblem($('start-error'));
   show('start');
   $('upload-btn').focus();
 });
@@ -561,6 +559,7 @@ watchLook((look) => {
 function redrawStage() { setTimeout(() => { if (!stage.hidden && !anim) anim = requestAnimationFrame(drawStage); }, 600); }
 
 function applyLanguage() {
+  retellProblem($('start-error'));
   i18n.apply();
   showPlaying();
   if (song) showControls();

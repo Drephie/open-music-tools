@@ -21,7 +21,7 @@ svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
 .pick-tip { margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-text-inactive); max-width: 44ch; text-wrap: pretty; }
 .pick-tip:empty { display: none; }
 .pick-tip a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; }
-:is(.start-error, .note) { margin: 0; padding: var(--space-3) var(--space-4); border-radius: min(16px, var(--radius-control, 12px)); font-size: var(--text-sm); line-height: 1.4; background: color-mix(in srgb, var(--color-warn-start) 16%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn-start) 45%, transparent); }
+.note { margin: 0; padding: var(--space-3) var(--space-4); border-radius: min(16px, var(--radius-control, 12px)); font-size: var(--text-sm); line-height: 1.4; background: color-mix(in srgb, var(--color-warn-start) 16%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn-start) 45%, transparent); }
 
 /* 2. Finding the chords (the wave: shared/ui/song-wait.css): from one side of the screen to the other */
 .las.reading { justify-content: center; align-items: flex-start; gap: var(--space-5); max-width: 1000px; }

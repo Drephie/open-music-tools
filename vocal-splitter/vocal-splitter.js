@@ -19,7 +19,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -73,12 +73,9 @@ for (const b of $('quality-seg').children) b.addEventListener('click', () => { s
 // song: { name, buffer, wave, voice, music (AudioBuffers, once split), waves, scale }
 let song = null, opening = 0;
 
-let startProblem = null;
 function startError(key, vars = {}) {
-  startProblem = key && { key, vars };
   showOpening(false);
-  $('start-error').textContent = key ? tf(key, vars) : '';
-  $('start-error').hidden = !key;
+  if (key) showProblem($('start-error'), () => tf(key, vars)); else hideProblem($('start-error'));
 }
 
 async function decodeAt(bytes, sampleRate) {
@@ -461,7 +458,7 @@ document.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('clic
 
 // --- ADDING A SONG: drop it or Upload ---
 const fileInput = $('file-input');
-$('upload-btn').addEventListener('click', () => fileInput.click());
+$('upload-btn').addEventListener('click', () => { startError(null); fileInput.click(); });
 fileInput.addEventListener('change', () => { const f = fileInput.files && fileInput.files[0]; fileInput.value = ''; openFile(f); });
 $('again-btn').addEventListener('click', startAgain);
 const dropZone = $('drop-zone');
@@ -508,7 +505,7 @@ function applyLanguage() {
   showPlaying();
   showSplitting();
   showSaving();
-  if (startProblem) startError(startProblem.key, startProblem.vars);
+  retellProblem($('start-error'));
   if (splitProblem) $('split-error').textContent = t(splitProblem);
   if ($('opening').textContent) showOpening(true);
   if (!$('save-error').hidden) $('save-error').textContent = t('makeFailed');

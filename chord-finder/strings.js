@@ -10,7 +10,7 @@ import { FINDER_STRINGS } from '../bpm-key-finder/strings.js';
 const SHARED = ['aboutCredits', 'chooseSong', 'privacyLine', 'dropHint', 'youtubeTip', 'ytLabel', 'ytLoad', 'ytBad', 'ytClose', 'ytTip',
   'sourceYoutube', 'reading', 'loadingEngine', 'hearing', 'stopEarly', 'cancel', 'keyLabel', 'major', 'minor',
   'tooShort', 'badFile', 'tabDenied', 'tabNoAudio', 'unsupported', 'heardTooLittle', 'positionAria', 'play', 'pause', 'anotherSong',
-  'bpmUnit', 'halfAria', 'doubleAria', 'names', 'namesSolfege', 'namesLetters', 'nothingFound'];
+  'bpmUnit', 'halfAria', 'doubleAria', 'names', 'namesSolfege', 'namesLetters'];
 const PIANO = {
   en: 'Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> by Alexander Holm, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
   es: 'Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
@@ -79,6 +79,7 @@ export const CHORD_STRINGS = {
     undo: "Undo", options: "Options", sheetHint: "Each slash is one beat. Tap a chord to go there.",
     noSteadyBeat: "No steady beat found, so each slash is half a second.",
     beatsInBar: "Beats in a bar", beatSpeed: "Beats too fast or too slow?", barHere: "Start a bar here",
+    silentFile: "No sound in this song. Try another file.", silentVideo: "No sound was heard. Check that the sound is on, then try again.",
     noChords: "No chords found (only drums or speech?).",
     cardAria: "{chord} at {time}, beats: {n}", cardFixed: "fixed by you",
     editTitle: "Fix the chord at {time}", rootLabel: "Note", typeLabel: "Type", bassLabel: "Bass note (lowest)", bassSame: "Same as the chord",
@@ -172,6 +173,7 @@ export const CHORD_STRINGS = {
     undo: "Deshacer", options: "Opciones", sheetHint: "Cada barra inclinada es un tiempo. Toca un acorde para ir allí.",
     noSteadyBeat: "No hay un pulso regular, así que cada barra inclinada es medio segundo.",
     beatsInBar: "Tiempos por compás", beatSpeed: "¿Pulso demasiado rápido o lento?", barHere: "Empezar compás aquí",
+    silentFile: "Esta canción no tiene sonido. Prueba con otro archivo.", silentVideo: "No se oyó ningún sonido. Comprueba que el sonido esté activado y vuelve a intentarlo.",
     noChords: "No se encontraron acordes (¿solo batería o voz hablada?).",
     cardAria: "{chord} en {time}, tiempos: {n}", cardFixed: "corregido por ti",
     editTitle: "Corregir el acorde en {time}", rootLabel: "Nota", typeLabel: "Tipo", bassLabel: "Nota del bajo (la más grave)", bassSame: "La del acorde",
@@ -265,6 +267,7 @@ export const CHORD_STRINGS = {
     undo: "Annulla", options: "Opzioni", sheetHint: "Ogni barretta è un tempo. Tocca un accordo per andarci.",
     noSteadyBeat: "Non c'è un ritmo regolare, quindi ogni barretta è mezzo secondo.",
     beatsInBar: "Tempi per battuta", beatSpeed: "Ritmo troppo veloce o lento?", barHere: "Inizia la battuta qui",
+    silentFile: "In questa canzone non c'è suono. Prova un altro file.", silentVideo: "Non si è sentito nessun suono. Controlla che l'audio sia acceso, poi riprova.",
     noChords: "Nessun accordo trovato (solo batteria o parlato?).",
     cardAria: "{chord} a {time}, tempi: {n}", cardFixed: "corretto da te",
     editTitle: "Correggi l'accordo a {time}", rootLabel: "Nota", typeLabel: "Tipo", bassLabel: "Nota al basso (la più grave)", bassSame: "Quella dell'accordo",

@@ -14,11 +14,11 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
-import { createMicNotice } from '../shared/ui/mic-notice.js';
+import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { FINDER_STRINGS } from './strings.js';
 
@@ -93,10 +93,8 @@ function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
   $('stop-early-btn').disabled = true;
 }
 
-function startError(key) {
-  const el = $('start-error');
-  el.textContent = t(key);
-  el.hidden = false;
+function startError(key, vars = {}) {
+  showProblem($('start-error'), () => tf(key, vars));
   show('start');
 }
 
@@ -123,7 +121,7 @@ async function openFile(file) {
   if (!file) return;
   const my = ++job;
   busy = true;
-  $('start-error').hidden = true;
+  hideProblem($('start-error'));
   show('busy');
   nameWait(file.name);
   setBusy('reading');
@@ -141,7 +139,7 @@ async function startListening(source, from = null, total = LISTEN_SECONDS) {
   const my = ++job;
   micNotice.hide();
   busy = true;
-  $('start-error').hidden = true;
+  hideProblem($('start-error'));
   show('busy');
   setBusy('hearing', { progress: 0, tip: t(source === 'mic' ? 'micTip' : 'tabTip'), live: true });
   nameWait(t(fromVideo ? 'sourceYoutube' : source === 'mic' ? 'sourceMic' : 'sourceTab').replace(/^./, (c) => c.toUpperCase()));
@@ -184,7 +182,8 @@ async function startListening(source, from = null, total = LISTEN_SECONDS) {
     if (fromVideo) ytCommand('pauseVideo');
     if (reason === 'cancelled') { show('start'); return; }
     if (micNotice.show(reason)) { show('start'); return; }
-    startError({ denied: source === 'mic' ? 'micDenied' : 'tabDenied', 'no-mic': 'micNone', busy: 'micBusy', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
+    if (source === 'mic' && reason === 'denied') { startError(micErrorKey({ reason, system: e.system }), { get button() { return t('listenMic'); } }); return; }
+    startError({ denied: 'tabDenied', 'no-mic': 'micNone', busy: 'micBusy', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
     return;
   }
   listener = null;
@@ -217,7 +216,9 @@ function showResult() {
   const nothing = r.reason || (!r.beat && !r.key);
   notice.hidden = !nothing;
   notice.textContent = r.reason === 'short' ? t('tooShort') : nothing ? t('nothingFound') : '';
-  document.querySelector('.answers').hidden = !!r.reason;
+  document.querySelector('#result-view .answers').hidden = !!nothing;
+  $('result-view').classList.toggle('empty', !!nothing);
+  $('again-btn').classList.toggle('btn-primary', !!nothing);
   $('player-box').hidden = !!r.reason;
   showBpm();
   // The key
@@ -481,7 +482,7 @@ volSlider.addEventListener('input', () => setVolume(Number(volSlider.value)));
 
 // --- GIVING IT A SONG ---
 const fileInput = $('file-input');
-$('choose-btn').addEventListener('click', () => fileInput.click());
+$('choose-btn').addEventListener('click', () => { hideProblem($('start-error')); fileInput.click(); });
 fileInput.addEventListener('change', () => { const f = fileInput.files && fileInput.files[0]; fileInput.value = ''; openFile(f); });
 $('mic-btn').addEventListener('click', () => startListening('mic'));
 $('tab-btn').hidden = !canListenToTab();
@@ -509,11 +510,22 @@ function ytCommand(func, args = []) {
   if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
 }
 $('yt-form').hidden = !canListenToTab();
+$('yt-input').addEventListener('input', () => {
+  if (!$('yt-input').hasAttribute('aria-invalid')) return;
+  $('yt-input').removeAttribute('aria-invalid');
+  hideProblem($('start-error'));
+});
 $('yt-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const id = youtubeId($('yt-input').value);
-  if (!id) { startError('ytBad'); return; }
-  $('start-error').hidden = true;
+  if (!id) {
+    startError('ytBad');
+    $('yt-input').setAttribute('aria-invalid', 'true');
+    $('yt-input').setAttribute('aria-describedby', 'start-error');
+    $('yt-input').focus(); $('yt-input').select();
+    return;
+  }
+  hideProblem($('start-error'));
   ytId = id;
   $('yt-frame').src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
   $('yt-view').hidden = false;
@@ -598,6 +610,7 @@ watchLook((look) => {
 });
 
 function applyLanguage() {
+  retellProblem($('start-error'));
   i18n.apply();
   wait.redraw();
   showPlaying();

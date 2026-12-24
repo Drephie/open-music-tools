@@ -330,7 +330,7 @@ body[data-theme="liquid"] .key.black:is(.on, .ring, .drone) { z-index: 3; color:
 body[data-theme="liquid"] .key.drone::before { background: #fff; box-shadow: 0 0 0 2px rgba(10, 70, 120, 0.75), 0 0 12px 3px #d8f2ff; }
 
 /* What floats over the keys for a moment. */
-body[data-theme="liquid"] .loading { background: rgba(24, 35, 48, 0.94); box-shadow: inset 0 -1px 0 rgba(214, 234, 252, 0.25); }
+body[data-theme="liquid"] .loading:not(.mic-msg) { background: rgba(24, 35, 48, 0.94); box-shadow: inset 0 -1px 0 rgba(214, 234, 252, 0.25); }
 body[data-theme="liquid"].compact .mode-hint { border-color: rgba(255, 255, 255, 0.28); border-radius: 99px; background: var(--milk), rgba(20, 30, 42, 0.95); }
 
 @media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] .seg::after { transition: none; } }

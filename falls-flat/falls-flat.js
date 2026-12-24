@@ -10,7 +10,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
@@ -74,12 +74,12 @@ const liveResult = (mode) => (n) => { const r = resultOf(n, mode); return r === 
 const CHORD = 3.2, NOTE = 1.8, SLIDE = { hold: 1.3, slide: 0.9, dur: 4.6 };   // seconds
 let rack = null, rackLoading = null, soundEnd = 0, chordOn = false, silentUntil = 0, playToken = 0, timers = [];
 let tuned = false;   // after the answer: the notes as they should be, or as they were
-const loadingEl = $('loading'), playBtn = $('play-btn'), notesEl = $('notes');
+const sound = soundLine($('loading'), t), playBtn = $('play-btn'), notesEl = $('notes');
 function loadRack() {
   if (!rackLoading) {
     rackLoading = createRack({ wholePiano: true })   // pianoFreq corrects each recording's own tuning
-      .then((r) => { rack = r; loadingEl.hidden = true; })
-      .catch(() => { rackLoading = null; loadingEl.textContent = t('loadFailed'); loadingEl.hidden = false; });
+      .then((r) => { rack = r; sound.done(); })
+      .catch(() => { rackLoading = null; sound.failed(); });
   }
   return rackLoading;
 }
@@ -109,8 +109,7 @@ async function soundReady() {
   const starting = Tone.context.state === 'running' ? null : startAudio();
   if (starting) await starting;
   if (!rack) {
-    loadingEl.textContent = t('loading');
-    loadingEl.hidden = false;
+    sound.asked();
     await loadRack();
   }
   return !!rack && token === playToken;
@@ -443,7 +442,7 @@ function applyLanguage() {
   i18n.apply();
   renderNames();
   render();
-  if (!loadingEl.hidden) loadingEl.textContent = t(rackLoading ? 'loading' : 'loadFailed');
+  sound.retell();
   if (modals.current() === pastModal) renderPast();
   setupCustomSelects();
 }

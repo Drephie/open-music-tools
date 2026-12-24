@@ -26,11 +26,11 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
-import { createMicNotice } from '../shared/ui/mic-notice.js';
+import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { LEARN_STRINGS } from './strings.js';
 
@@ -78,11 +78,10 @@ let song = null, job = 0, stopReading = null, busy = false;
 let step = 1, at = 0, side = 0; // the step, the card in it, and which chord of a change is shown
 const player = createPracticePlayer();
 
-function startError(key) {
+function startError(key, vars = {}) {
   busy = false;
-  if (song) { show('lesson'); say(t(key)); return; }
-  $('start-error').textContent = t(key);
-  $('start-error').hidden = false;
+  if (song) { show('lesson'); say(tf(key, vars)); return; }
+  showProblem($('start-error'), () => tf(key, vars));
   show('start');
 }
 const wait = createSongWait($('busy-wait'));
@@ -95,7 +94,7 @@ async function openFile(file) {
   const my = ++job;
   stopPlaying(); stopEar();
   busy = true;
-  $('start-error').hidden = true;
+  hideProblem($('start-error'));
   show('busy');
   setBusy('reading');
   let buffer = null, fields = null;
@@ -114,7 +113,7 @@ async function openFile(file) {
     } else {
       try { buffer = await decodeFile(file); } catch { if (my === job) startError('badFile'); return; }
       if (my !== job) return;
-      if (buffer.duration > LONGEST) { startError('badFile'); return; }
+      if (buffer.duration > LONGEST) { startError('tooLong', { max: LONGEST / 60 }); return; }
       setBusy('loadingEngine', 0);
       const mine = (f) => (...args) => { if (my === job) f(...args); };
       stopReading = new AbortController();
@@ -431,7 +430,6 @@ function renderMoves(a, b) {
 }
 
 // --- LISTEN TO ME ---
-const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', denied: 'errDenied', 'no-mic': 'errNoMic', busy: 'errBusy', failed: 'errFailed' };
 let ear = null, earStarting = 0, nextTimer = 0, round = 0; // round: in a change, there (0), across (1) and back (2)
 function listenUi(on) {
   $('listen-btn').setAttribute('aria-pressed', String(on));
@@ -452,7 +450,7 @@ async function startEar() {
   } catch (e) {
     if (my !== earStarting) return;
     stopEar();
-    say(micNotice.show(e.reason) ? '' : t(ERROR_KEYS[e.reason] || 'errFailed'));
+    say(micNotice.show(e.reason) ? '' : tf(micErrorKey(e), { button: t('listen') }));
   }
 }
 function stopEar() {
@@ -673,7 +671,7 @@ document.addEventListener('visibilitychange', () => {
 
 // --- GIVING IT A SONG ---
 const fileInput = $('file-input'), projectInput = $('project-input');
-$('choose-btn').addEventListener('click', () => fileInput.click());
+$('choose-btn').addEventListener('click', () => { hideProblem($('start-error')); fileInput.click(); });
 $('open-project').addEventListener('click', () => projectInput.click());
 for (const input of [fileInput, projectInput]) input.addEventListener('change', () => { const f = input.files && input.files[0]; input.value = ''; openFile(f); });
 $('again-btn').addEventListener('click', () => {
@@ -760,6 +758,7 @@ wide.addEventListener('change', () => { if (song) render(); });
 
 const showAbout = () => { $('about-body').innerHTML = i18n.interp(tf('aboutBody', { middle: middleName() })); };
 function applyLanguage() {
+  retellProblem($('start-error'));
   i18n.apply();
   wait.redraw(); showAbout(); showOptions(); showPlaying();
   listenUi(!!ear);

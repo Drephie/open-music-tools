@@ -123,6 +123,11 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
   .prompt { font-size: 22px; }
   .say { font-size: 20px; }
   .line { width: 420px; height: 2px; }
+  /* No microphone: the message lies over the empty place of the line, so nothing moves.
+     (.say three times: the rule in page.css is stronger than .say.mic-msg.) */
+  .readout:has(> .say.mic-msg)::before { content: ''; height: 26px; }
+  .readout > .say.say.say.mic-msg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; width: max-content; max-width: min(52em, calc(100vw - 48px)); padding-block: 8px; font-size: var(--text-md); }
+  .readout:has(> .say.mic-msg) .line { visibility: hidden; }
   .listen-btn { min-width: 300px; min-height: var(--btn-main); font-size: var(--text-lg); }
 }
 

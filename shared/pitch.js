@@ -82,7 +82,7 @@
  */
 
 import { createPitchStream } from './pitch-worklet.js';
-import { mediaErrorReason } from './media-errors.js';
+import { mediaErrorReason, systemRefused } from './media-errors.js';
 import { askMicrophone, createMicWatch, WATCH_MS } from './microphone.js';
 import { keepContext, recordingSession } from './audio-session.js';
 
@@ -122,6 +122,7 @@ function pitchError(reason, cause) {
   const err = new Error(`Microphone: ${reason}`);
   err.reason = reason;
   err.cause = cause;
+  err.system = systemRefused(cause);   // the computer said no, not the browser (micErrorKey in shared/ui/mic-notice.js)
   return err;
 }
 

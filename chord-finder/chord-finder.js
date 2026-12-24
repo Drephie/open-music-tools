@@ -39,7 +39,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -130,9 +130,7 @@ function startError(key) {
   closeGame();
   // The song that was open is still there.
   if (song) { show('result'); showResult(); tell(t(key)); return; }
-  const el = $('start-error');
-  el.textContent = t(key);
-  el.hidden = false;
+  showProblem($('start-error'), () => t(key));
   show('start');
 }
 
@@ -308,11 +306,12 @@ $('ready-btn').addEventListener('click', openResult);
 $('game-see').addEventListener('click', openResult);
 $('game-on').addEventListener('click', () => { snake.resume(); $('game-on').blur(); });
 
+let heard = false;   // the song came from a video that was heard, not from a file
 async function openFile(file) {
   if (!file) return;
   const my = ++job;
   busy = true;
-  $('start-error').hidden = true;
+  hideProblem($('start-error'));
   show('busy');
   nameWait(file.name.replace(/\.[a-z0-9]{2,4}$/i, ''));
   setBusy('reading');
@@ -321,6 +320,7 @@ async function openFile(file) {
   // Its own copy of the sound, for the project file: the one on the disk may be
   // moved or deleted before the project is saved.
   try { source = new Blob([await file.arrayBuffer()], { type: file.type }); buffer = await decodeFile(source); } catch { if (my === job) { busy = false; startError('badFile'); } return; }
+  heard = false;
   try { await useBuffer(buffer, file.name.replace(/\.[a-z0-9]{2,4}$/i, ''), my, source); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
@@ -403,7 +403,7 @@ async function saveProject() {
 async function listenToVideo(total, from) {
   const my = ++job;
   busy = true;
-  $('start-error').hidden = true;
+  hideProblem($('start-error'));
   show('busy');
   setBusy('hearing', { progress: 0, tip: t('ytBusyTip'), live: true });
   nameWait(ytTitle || t('sourceYoutube'));
@@ -443,6 +443,7 @@ async function listenToVideo(total, from) {
   listener = null;
   ytCommand('pauseVideo');
   if (my !== job) return;
+  heard = true;
   try { await useBuffer(buffer, ytTitle || t('sourceYoutube'), my, recording); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
@@ -471,7 +472,7 @@ function showResult() {
   const found = song.chords.some((c) => c.root !== null);
   const notice = $('result-notice');
   notice.hidden = found;
-  notice.textContent = song.reason === 'short' ? t('tooShort') : song.reason === 'silent' ? t('nothingFound') : t('noChords');
+  notice.textContent = song.reason === 'short' ? t('tooShort') : song.reason === 'silent' ? t(heard ? 'silentVideo' : 'silentFile') : t('noChords');
   $('simple-note').hidden = !song.simple || !found;
   $('key-line').hidden = !song.key;
   showKey();
@@ -482,7 +483,7 @@ function showResult() {
   $('save-btn').hidden = !found;
   $('options-btn').hidden = !found;
   if (!found) { showOptions(false); showSave(false); }
-  $('player-box').hidden = song.reason === 'short';
+  $('player-box').hidden = song.reason === 'short' || song.reason === 'silent';
   tell('');
   renderSheet();
 }
@@ -1822,7 +1823,7 @@ $('copy-btn').addEventListener('click', async () => {
 
 // --- GIVING IT A SONG ---
 const fileInput = $('file-input');
-$('choose-btn').addEventListener('click', () => fileInput.click());
+$('choose-btn').addEventListener('click', () => { hideProblem($('start-error')); fileInput.click(); });
 const projectInput = $('project-input');
 $('open-project').addEventListener('click', () => projectInput.click());
 projectInput.addEventListener('change', () => { const f = projectInput.files && projectInput.files[0]; projectInput.value = ''; openFile(f); });
@@ -1850,11 +1851,22 @@ function ytCommand(func, args = []) {
 }
 $('yt-form').hidden = !canListenToTab();
 $('youtube-tip').hidden = canListenToTab();
+$('yt-input').addEventListener('input', () => {
+  if (!$('yt-input').hasAttribute('aria-invalid')) return;
+  $('yt-input').removeAttribute('aria-invalid');
+  hideProblem($('start-error'));
+});
 $('yt-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const id = youtubeId($('yt-input').value);
-  if (!id) { startError('ytBad'); return; }
-  $('start-error').hidden = true;
+  if (!id) {
+    startError('ytBad');
+    $('yt-input').setAttribute('aria-invalid', 'true');
+    $('yt-input').setAttribute('aria-describedby', 'start-error');
+    $('yt-input').focus(); $('yt-input').select();
+    return;
+  }
+  hideProblem($('start-error'));
   ytId = id;
   $('yt-frame').src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
   $('yt-view').hidden = false;
@@ -1995,6 +2007,7 @@ watchLook((look) => {
 });
 
 function applyLanguage() {
+  retellProblem($('start-error'));
   i18n.apply();
   showWordsModel();
   if (song) showWordsBox();
@@ -2070,7 +2083,7 @@ namesSelect.value = settings.names;
 soundsSwitch.setAttribute('aria-checked', String(settings.sounds));
 $('check-switch').setAttribute('aria-checked', String(settings.check));
 try {
-  if (localStorage.getItem(WORDS_MARK)) { settings.autoWords = false; save(); markWords(false); $('start-error').textContent = t('wordsCrashed'); $('start-error').hidden = false; }
+  if (localStorage.getItem(WORDS_MARK)) { settings.autoWords = false; save(); markWords(false); showProblem($('start-error'), () => t('wordsCrashed')); }
 } catch { /* private window */ }
 applyLanguage();
 startGlass();

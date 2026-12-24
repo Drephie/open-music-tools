@@ -9,7 +9,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine } from '../shared/ui/page.js';
 import {
   pathHtml, goalTicks, showDays, allDone, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish,
 } from '../shared/ui/course-path.js';
@@ -133,7 +133,7 @@ const lessonNum = $('lesson-num'), lessonTitleEl = $('lesson-title'), startBtn =
 const bestLabel = $('best-label');
 const progressEl = $('progress'), barFill = $('bar-fill'), barText = $('bar-text');
 const livesEl = $('lives'), scoreEl = $('score'), scoreNum = $('score-num'), tallyEl = $('tally');
-const promptEl = $('prompt'), hearBtn = $('hear-btn'), loadingEl = $('loading'), answersEl = $('answers');
+const promptEl = $('prompt'), hearBtn = $('hear-btn'), sound = soundLine($('loading'), t), answersEl = $('answers');
 const fbMain = $('fb-main'), fbDetail = $('fb-detail'), fbNotes = $('fb-notes');
 const compareBtn = $('compare-btn'), nextBtn = $('next-btn');
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), practiceModal = $('practice-modal'), supportModal = $('support-modal');
@@ -144,8 +144,8 @@ let rack = null, rackLoading = null, soundEnd = 0, endTimer = null, pending = nu
 function loadRack() {
   if (!rackLoading) {
     rackLoading = createRack()
-      .then((r) => { rack = r; loadingEl.hidden = true; })
-      .catch(() => { rackLoading = null; loadingEl.textContent = t('loadFailed'); loadingEl.hidden = false; });
+      .then((r) => { rack = r; sound.done(); })
+      .catch(() => { rackLoading = null; sound.failed(); });
   }
   return rackLoading;
 }
@@ -166,8 +166,7 @@ function playEvents(events) {
   unlockAudio();   // Tone.start() runs at once, inside the tap
   if (!rack) {
     pending = events;
-    if (!rackLoading) loadingEl.textContent = t('loading');
-    loadingEl.hidden = false;
+    sound.asked();
     loadRack().then(() => { if (rack && pending === events) playEvents(events); });
     return;
   }
@@ -1023,7 +1022,7 @@ function applyLanguage() {
   renderNames();
   if (session && document.body.dataset.screen === 'quiz') renderQuiz();
   if (session && document.body.dataset.screen === 'done') renderDone();
-  if (!loadingEl.hidden) loadingEl.textContent = t(rackLoading ? 'loading' : 'loadFailed');
+  sound.retell();
   if (modals.current() === practiceModal) renderPractice();
   setupCustomSelects();   // labels and option texts changed
 }

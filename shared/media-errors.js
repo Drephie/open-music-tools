@@ -13,7 +13,13 @@
  *     deniedKey (the tool's own "set the camera to Allow" text, which names
  *     the tool) when it was refused, else camInsecure, camNone, camBusy or
  *     camFailed.
+ *     With a mouse the refused text is the shared camDenied (click, not tap).
+ *   systemRefused(err)  true when the computer itself, not the person or the site's
+ *     setting, keeps the browser from it (Chrome: "Permission denied by system").
  */
+
+export const withMouse = () => typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
+export const systemRefused = (err) => !!err && err.name === 'NotAllowedError' && /system/i.test(err.message || '');
 
 export function mediaErrorReason(err) {
   if (typeof window !== 'undefined' && window.isSecureContext === false) return 'insecure';
@@ -26,5 +32,5 @@ export function mediaErrorReason(err) {
 }
 
 export function cameraErrorKey(err, deniedKey) {
-  return { denied: deniedKey, insecure: 'camInsecure', 'no-device': 'camNone', busy: 'camBusy' }[mediaErrorReason(err)] || 'camFailed';
+  return { denied: withMouse() ? 'camDenied' : deniedKey, insecure: 'camInsecure', 'no-device': 'camNone', busy: 'camBusy' }[mediaErrorReason(err)] || 'camFailed';
 }

@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, showProblem, hideProblem, soundLine } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -81,12 +81,12 @@ const keyTitle = () => tf('keyTitle', { key: prettyName(keyName(jam.key, solfege
 
 // --- SOUND ---
 let rack = null, rackLoading = null, band = null;
-const loadingEl = $('loading'), playBtn = $('play-btn'), countEl = playBtn.querySelector('.count');
+const sound = soundLine($('loading'), t), playBtn = $('play-btn'), countEl = playBtn.querySelector('.count');
 function loadRack() {
   if (!rackLoading) {
     rackLoading = createRack()
-      .then((r) => { rack = r; band = createBand(rack); band.setVolumes(settings.parts); loadingEl.hidden = true; })
-      .catch(() => { rackLoading = null; loadingEl.textContent = t('loadFailed'); loadingEl.hidden = false; });
+      .then((r) => { rack = r; band = createBand(rack); band.setVolumes(settings.parts); sound.done(); })
+      .catch(() => { rackLoading = null; sound.failed(); });
   }
   return rackLoading;
 }
@@ -107,8 +107,7 @@ async function play() {
   const ready = Tone.context.state === 'running' ? null : startAudio();
   if (ready) await ready;
   if (!rack) {
-    loadingEl.textContent = t('loading');
-    loadingEl.hidden = false;
+    sound.asked();
     await loadRack();
     if (!rack) { wantPlay = false; setPlayBtn(false); return; }
   }
@@ -929,9 +928,10 @@ fileInput.addEventListener('change', async () => {
   const file = fileInput.files && fileInput.files[0];
   fileInput.value = '';
   if (!file) return;
+  hideProblem($('file-error'));
   let s = null;
   try { s = file.size < 200000 ? fromFile(await file.text(), INSTRUMENTS) : null; } catch { s = null; }
-  if (!s) { toast(t('badFile')); return; }
+  if (!s) { showProblem($('file-error'), () => t('badFile')); return; }
   const lost = unsaved();
   Object.assign(jam, { style: s.style, key: s.key, newKey: s.newKey, bpm: s.bpm, meter: s.meter, sections: s.sections, cur: 0 });
   settings.style = s.style;
@@ -955,7 +955,7 @@ const modals = createModalManager({
   onHidden: (was) => {
     if (was.includes(chordModal)) barsEl.children[Math.min(editing, chords().length - 1)]?.focus({ preventScroll: true });
     if (was.includes(sectionModal)) [sectionsEl.querySelector(`.sec[data-i="${jam.cur}"]`), barsEl.children[0]].find((el) => el?.getClientRects().length)?.focus({ preventScroll: true });
-    if (was.includes(fileModal)) copyWord('copy');
+    if (was.includes(fileModal)) { copyWord('copy'); hideProblem($('file-error')); }
   },
 });
 closeOnBackdrop(modals);
@@ -994,7 +994,7 @@ function applyLanguage() {
   renderSettings();
   render();
   setPlayBtn(wantPlay);
-  if (!loadingEl.hidden) loadingEl.textContent = t(rackLoading ? 'loading' : 'loadFailed');
+  sound.retell();
   if (modals.current() === chordModal) renderChordModal();
   if (modals.current() === sectionModal) renderSectionModal();
   setupCustomSelects();

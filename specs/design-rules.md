@@ -73,3 +73,15 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 
 - Nothing under the pointer moves because something else appeared: its place is kept free.
 - With "reduce motion" nothing grows, shakes or sparks.
+
+## Error messages
+
+- **One look:** `.mic-msg` (an icon, a frame, `--text-md`). `showProblem(el, say)` and `hideProblem(el)` in `shared/ui/page.js` show it, say it again when the same thing goes wrong twice, and `retellProblem` follows a change of language.
+- **Nothing moves when a message comes or goes** on computers: it lies in a place that is empty anyway (under the box where a song is chosen, over the tuner's empty line, at the bottom of the page when the piano's sound didn't load).
+- **It says what happened, then what to do,** and names the button by its real word (`{button}`). It goes away as soon as the person tries again.
+- **No red before a press.** A sound that failed to load by itself stays silent; the next press tries again (`soundLine` in `page.js`).
+- **A blocked microphone has one text for every tool** (`micErrorKey` in `shared/ui/mic-notice.js`), in three versions: mouse, touch, and blocked by the computer itself. The camera's is `camDenied`.
+- **What was typed wrong stays, selected,** with a red edge (`aria-invalid`) until something else is typed.
+- **A window's problem is shown inside that window.**
+- **Nothing found is one panel with one main button,** never empty panels.
+- **A page that didn't load is dimmed** behind its card; after × a small line with Reload stays in the corner.

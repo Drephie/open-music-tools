@@ -12,9 +12,11 @@
  *     'voice': a voice isn't getting into a recording, which goes on: no Try again
  *   notice.hide()   when listening starts, or the person stops it
  *
- * It lies over the top of the page, under the tools' windows, in every theme, and
+ * It lies over the top of the page (in the bottom right corner on computers), under the tools' windows, in every theme, and
  * follows the language while it is open (the data-i18n attributes).
  */
+
+import { withMouse } from '../media-errors.js';
 
 const TEXTS = { silent: 'micSilent', 'no-answer': 'micNoAnswer', ended: 'micStopped', voice: 'micNoVoice' };
 
@@ -23,7 +25,17 @@ const STYLE = `#mic-notice { position: fixed; z-index: 75; top: calc(16px + env(
 #mic-notice button { min-width: 44px; min-height: 44px; border: 0; font: inherit; color: inherit; background: none; cursor: pointer; }
 #mic-notice .again { display: block; width: 100%; min-height: 48px; margin-top: 16px; padding: 10px 28px; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-primary-text); font-weight: 600; }
 #mic-notice .close { position: absolute; top: 4px; right: 4px; font-size: 26px; line-height: 1; }
-#mic-notice button:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }`;
+#mic-notice button:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+
+@media (min-width: 1000px) { #mic-notice { top: auto; left: auto; right: 24px; bottom: 64px; transform: none; max-width: 360px; } }`;
+
+// The text for a microphone that didn't start (err.reason of shared/pitch.js), to be used as
+// tf(micErrorKey(err), { button }): button is the name of the button that starts listening.
+const ERROR_KEYS = { insecure: 'errInsecure', unsupported: 'errUnsupported', 'no-mic': 'errNoMic', busy: 'errBusy' };
+export function micErrorKey(err) {
+  if (err.reason !== 'denied') return ERROR_KEYS[err.reason] || 'errFailed';
+  return !withMouse() ? 'errDeniedTouch' : err.system ? 'errDeniedSystem' : 'errDenied';
+}
 
 export function createMicNotice({ t, retry }) {
   let card = null;

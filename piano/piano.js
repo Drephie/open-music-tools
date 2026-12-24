@@ -10,7 +10,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, soundLine } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { prettyChord as pretty, prettyChordHtml as prettyHtml } from '../shared/ui/accidentals.js';
@@ -69,7 +69,7 @@ const kb = $('kb'), keysWrap = $('keys-wrap'), track = $('track'), thumb = $('th
 const readout = $('readout'), rootEl = $('chord-root'), qualEl = $('chord-qual');
 const wordsEl = $('chord-words'), notesEl = $('chord-notes'), alsoEl = $('chord-also');
 const soundSelect = $('sound-select'), modeSeg = $('mode-seg'), notationSeg = $('notation-seg'), namesSeg = $('names-seg');
-const loadingEl = $('loading');
+const sound = soundLine($('loading'), t);
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 const volSlider = $('volume-slider'), volOut = $('volume-out');
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
@@ -85,16 +85,15 @@ let rack = null, rackLoading = null;
 function loadRack() {
   if (!rackLoading) {
     rackLoading = createRack()
-      .then((r) => { rack = r; rack.setVolume(settings.volume); loadingEl.hidden = true; })
-      .catch(() => { rackLoading = null; loadingEl.textContent = t('loadFailed'); loadingEl.hidden = false; });
+      .then((r) => { rack = r; rack.setVolume(settings.volume); sound.done(); })
+      .catch(() => { rackLoading = null; sound.failed(); });
   }
   return rackLoading;
 }
 function ensureAudio() {
   if (Tone.context.state !== 'running') startAudio();   // Tone.start() runs at once, inside the tap
   if (!rack) {
-    if (!rackLoading) loadingEl.textContent = t('loading');
-    loadingEl.hidden = false;
+    sound.asked();
     loadRack();
   }
 }
@@ -696,7 +695,7 @@ watchLook((look) => {
 
 function applyLanguage() {
   i18n.apply();
-  if (!loadingEl.hidden) loadingEl.textContent = t(rackLoading ? 'loading' : 'loadFailed');
+  sound.retell();
   showNotation();   // Do/C may follow the language
   showModeHint();
   setupCustomSelects();   // labels and option texts changed
