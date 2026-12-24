@@ -38,6 +38,15 @@ The rules every tool follows, agreed in the design overhaul (started 2026-12-23;
 - On computers as wide as the longest name and as tall as they need, always on the screen. One marked row at a time. Letters jump to a name.
 - Keys and chords are written with real ♭ and ♯ signs.
 
+## Sliders and − + buttons
+
+- The number on screen is always the value in use. A step or a tap while someone types counts what they typed first; Escape forgets it.
+- A handle belongs to the hand that holds it: playback doesn't move it, and the sound jumps when it rests or is let go (`songSlider` in `page.js`).
+- At its limit a − or + fades but keeps the keyboard's place (`atLimit`, `aria-disabled`), and holding it stops there.
+- Holding goes fast only where there are many steps (tempo). Beats and bars go slowly: 500 ms, then one every 250 ms.
+- A volume shows its number with %. The empty part of a slider is `--range-empty`, the same in every tool.
+- Scroll bars are the text colour at 60 %.
+
 ## Lessons
 
 See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned, corrections say what to do, and a counter says how much is left.

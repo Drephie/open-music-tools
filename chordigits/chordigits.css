@@ -211,3 +211,6 @@ body[data-theme="liquid"] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) 
 body[data-theme="liquid"] #record-btn.recording { border-radius: 99px; box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(255, 105, 97, 0.9), 0 0 24px -4px rgba(255, 69, 58, 0.7); }
 body[data-theme="liquid"] .cam-look-reset { border-color: transparent; border-radius: 99px; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
 @media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] .cdg-bar :is(.num-btn, .chip):not(.on, [aria-pressed="true"]):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.36), rgba(200, 220, 240, 0.2)); color: #fff; } }
+.volume-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.volume-top label { font-size: var(--text-md); font-weight: 600; }
+#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 17px; font-weight: 700; }

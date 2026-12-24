@@ -49,6 +49,16 @@
  *                     them, and when the browser's Back or Forward button
  *                     brings this page back from its memory (it may show an
  *                     older choice). apply must do nothing if nothing changed.
+ *   atLimit(button, on)         a − or + that can go no further: faded, but the
+ *                               keyboard keeps its place on it (never `disabled`);
+ *                               the caller makes sure a press then does nothing
+ *   songSlider(input, { playing, show, jump })   where a song is, as a slider. While
+ *                               a hand holds the handle it belongs to the hand: held()
+ *                               (what this returns) is true, and the tool must not write
+ *                               the slider's value; show() draws the handle's place. The
+ *                               song plays on, and jump(seconds) is called once the
+ *                               handle has rested for 150 ms or is let go. Arrow keys,
+ *                               and a song that isn't playing, jump at once
  *   closeOnBackdrop(modals)     a tap outside the open window closes it, and only
  *                               that: the page under the finger doesn't get the tap
  *                               (modals: a shared/ui/modal.js manager)
@@ -123,6 +133,8 @@ export function applyTheme(theme) {
   const page = getComputedStyle(document.body).getPropertyValue('--bg-page').trim();
   if (bar && page) bar.setAttribute('content', page);
   themeFavicon();
+  // The page's own scroll bar belongs to <html>, which doesn't know the theme.
+  document.documentElement.style.scrollbarColor = getComputedStyle(document.body).scrollbarColor;
 }
 // What each colour of a favicon.svg becomes in a theme: ground, lit white, lit blue, clear, white and black keys, a lit key.
 const faviconRole = { '0f1419': '--bg-page', ffffff: '--color-left', '8ad4ff': '--color-right', f1f5f9: '--color-text', f3f5f8: '--key-white', '151b22': '--key-black', '8ad4fe': '--key-hand-right' };
@@ -233,6 +245,32 @@ export function createSupportPrompt({
     show(now);
   }, 1000);
   return { locked: () => false };
+}
+
+export function atLimit(button, on) {
+  if (on) button.setAttribute('aria-disabled', 'true'); else button.removeAttribute('aria-disabled');
+}
+
+export function songSlider(input, { playing, show, jump }) {
+  let held = false, moved = false, waiting = false, timer = 0;
+  const go = () => { clearTimeout(timer); waiting = false; jump(Number(input.value)); };
+  const letGo = () => {
+    if (!held) return;
+    held = false;
+    clearTimeout(timer);
+    // Moved and not heard yet, or the song ended under the hand: the handle's place counts.
+    if (moved && (waiting || !playing())) go(); else show();
+  };
+  input.addEventListener('pointerdown', (e) => { if (e.button === 0 && !input.disabled) { held = true; moved = waiting = false; } });
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, letGo);
+  input.addEventListener('input', () => {
+    if (!held || !playing()) { moved = true; go(); return; }
+    moved = waiting = true;
+    show();
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (held && playing()) go(); }, 150);
+  });
+  return () => held;
 }
 
 export function closeOnBackdrop(modals) {

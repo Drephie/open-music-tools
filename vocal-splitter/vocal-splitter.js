@@ -19,7 +19,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -288,7 +288,8 @@ function showVolumes() {
     const slider = $(`${id}-volume`), n = volume[id];
     slider.value = n;
     slider.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${n / 100})`);
-    $(`${id}-now`).textContent = heard(id);
+    $(`${id}-now`).textContent = `${heard(id)}%`;
+    slider.setAttribute('aria-valuetext', `${heard(id)}%`);
     $(`${id}-mute`).setAttribute('aria-pressed', String(muted[id]));
     slider.closest('.part').classList.toggle('silent', heard(id) === 0);
     player.setLevel(id, heard(id) / 100);
@@ -339,7 +340,7 @@ function goTo(seconds) {
   if (playing) play();
   updatePosition();
 }
-posSlider.addEventListener('input', () => goTo(Number(posSlider.value)));
+const posHeld = songSlider(posSlider, { playing: () => playing, show: updatePosition, jump: (seconds) => { if (song) goTo(seconds); } });
 
 function showPlaying() {
   playBtn.classList.toggle('playing', playing);
@@ -348,11 +349,13 @@ function showPlaying() {
 }
 function updatePosition() {
   if (!song || !song.waves) return;
-  const total = song.buffer.duration;
-  posSlider.max = total.toFixed(2);
-  posSlider.value = position.toFixed(2);
-  posSlider.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${position / total})`);
-  timesEl.textContent = `${formatTime(position)} / ${formatTime(total)}`;
+  const total = song.buffer.duration, at = posHeld() ? Number(posSlider.value) : position;   // a held handle shows its own place
+  if (!posHeld()) {
+    posSlider.max = total.toFixed(2);
+    posSlider.value = position.toFixed(2);
+  }
+  posSlider.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${at / total})`);
+  timesEl.textContent = `${formatTime(at)} / ${formatTime(total)}`;
   posSlider.setAttribute('aria-valuetext', timesEl.textContent);
   drawParts();
 }

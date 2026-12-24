@@ -42,6 +42,11 @@
 .bpm-input:focus { outline: none; border-bottom-color: var(--color-right); }
 .bpm-unit { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: var(--color-text-inactive); }
 .tempo-name { margin: 8px 0 0; font-size: 16px; min-height: 1.4em; }
+/* The tempo's name, or the limits while you type: one place, so nothing moves. */
+.tempo-name { display: grid; justify-items: center; }
+.tempo-name > span { grid-area: 1 / 1; }
+.tempo-range, .tempo-name.range .tempo-now { visibility: hidden; }
+.tempo-name.range .tempo-range { visibility: visible; }
 .tempo-word { color: var(--color-right); font-weight: 700; }
 
 .tempo-row { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 460px; }
@@ -121,8 +126,6 @@
   .met-settings { display: flex; flex-direction: column; justify-content: space-evenly; padding: 20px 28px; }
 }
 
-/* Black & White: the empty part of the volume bar is darker than the filled one. */
-body[data-theme="bw"] .volume { --range-empty: color-mix(in srgb, var(--border-panel) 40%, var(--bg-page)); }
 body[data-theme="pink"] .beat-dot[data-level="strong"]:not(.lit)::before { box-shadow: 0 2px 8px color-mix(in srgb, var(--color-left) 50%, transparent); }
 
 /* Reduce motion: the beat still lights up, without the pop. */

@@ -100,6 +100,7 @@ svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
 .slide-row label { font-size: var(--text-md); font-weight: 600; }
 .slide-row .range { flex: 1; min-width: 0; }
 .slide-out { min-width: 4.5ch; text-align: right; font-size: var(--text-md); font-weight: 700; font-variant-numeric: var(--nums); }
+#pos-out { min-width: 5ch; }   /* 10:00 */
 .play-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: var(--text-lg); }
 .play-btn svg { width: 22px; height: 22px; }
 .play-btn .stop-icon, .play-btn.playing .play-icon { display: none; }

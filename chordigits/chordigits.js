@@ -678,7 +678,12 @@ onChange(keySelect, (v) => { settings.key = v; stop(); keyContext(); });
 onChange(notationSelect, (v) => { settings.notation = v; keyContext(); keyOptions(); });
 onChange(soundSelect, (v) => { stop(); releaseAll(); settings.sound = v; save(); });
 onChange(glideSelect, (v) => { stop(); releaseAll(); settings.glide = v === 'on'; save(); });
-volumeSlider.addEventListener('input', () => { settings.volume = Number(volumeSlider.value); volumeSlider.style.setProperty('--fill', `${settings.volume / 1.25}%`); if (rack) rack.setVolume(settings.volume); });
+function showVolume() {
+  volumeSlider.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${settings.volume / 125})`);
+  $('volume-out').textContent = `${settings.volume}%`;
+  volumeSlider.setAttribute('aria-valuetext', `${settings.volume}%`);
+}
+volumeSlider.addEventListener('input', () => { settings.volume = Number(volumeSlider.value); showVolume(); if (rack) rack.setVolume(settings.volume); });
 onChange(octaveSelect, (v) => { settings.octave = Number(v); lastUpper = null; stop(); });
 onChange(styleSelect, (v) => { settings.style = v; lastUpper = null; stop(); });
 onChange(handSelect, (v) => { settings.hand = v; save(); howToPlay(); numberSteady.reset(); typeSteady.reset(); });
@@ -709,7 +714,8 @@ glideSelect.value = settings.glide ? 'on' : 'off';
 handSelect.value = settings.hand;
 sixSelect.value = settings.sixSeven;
 octaveSelect.value = String(settings.octave);
-volumeSlider.style.setProperty('--fill', '80%');
+volumeSlider.value = settings.volume;
+showVolume();
 startGlass();
 applyLanguage();
 loadRack();

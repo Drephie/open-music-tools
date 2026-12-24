@@ -26,7 +26,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -615,9 +615,10 @@ function showNow() {
   if (step === 4) {
     const s = $('pos-slider');
     s.max = song.seconds.toFixed(1);
-    if (document.activeElement !== s || playing) s.value = now.toFixed(1);
-    s.style.setProperty('--fill', `calc(13px + (100% - 26px) * ${song.seconds ? now / song.seconds : 0})`);
-    const text = formatTime(now);
+    if (!posHeld()) s.value = now.toFixed(1);
+    const at = posHeld() ? Number(s.value) : now;   // a held handle shows its own place
+    s.style.setProperty('--fill', `calc(13px + (100% - 26px) * ${song.seconds ? at / song.seconds : 0})`);
+    const text = formatTime(at);
     if ($('pos-out').textContent !== text) { $('pos-out').textContent = text; s.setAttribute('aria-valuetext', `${text} / ${formatTime(song.seconds)}`); }
   }
 }
@@ -633,7 +634,7 @@ function nextChord(i, now) {
   const to = song.played.findIndex((c) => c.start > now + 0.02);
   return to < 0 ? null : { i: to, time: song.played[to].start };
 }
-$('pos-slider').addEventListener('input', () => jumpTo(Number($('pos-slider').value)));
+const posHeld = songSlider($('pos-slider'), { playing: () => playing, show: () => { if (song) showNow(); }, jump: (seconds) => { if (song) jumpTo(seconds); } });
 
 function showSpeed() {
   const s = $('speed-slider'), n = step === 3 ? settings.slow : settings.fast;

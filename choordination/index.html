@@ -261,7 +261,7 @@
     #touch-settings-btn svg { width: 22px; height: 22px; vertical-align: middle; }
 
     /* Keep the scrollbar inside the modal's rounded corners so the thumb never pokes out the top/bottom. */
-    .centered-modal { overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--color-left) transparent; }
+    .centered-modal { overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 60%, transparent) transparent; }
     .centered-modal::-webkit-scrollbar { width: 12px; }
     .centered-modal::-webkit-scrollbar-track { background: transparent; margin: 16px 0; }
     .centered-modal::-webkit-scrollbar-thumb { background: var(--color-left); border-radius: 6px; border: 3px solid transparent; background-clip: padding-box; }

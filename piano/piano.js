@@ -10,7 +10,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { prettyChord as pretty, prettyChordHtml as prettyHtml } from '../shared/ui/accidentals.js';
@@ -344,8 +344,8 @@ function nameCutKeys() {
 }
 function setKeySize(i) {
   settings.keySize = Math.max(0, Math.min(KEY_WIDTHS.length - 1, i));
-  $('keys-fewer').disabled = settings.keySize === 0;
-  $('keys-more').disabled = settings.keySize === KEY_WIDTHS.length - 1;
+  atLimit($('keys-fewer'), settings.keySize === 0);
+  atLimit($('keys-more'), settings.keySize === KEY_WIDTHS.length - 1);
   fitKeys();
   save();
 }
@@ -377,8 +377,9 @@ function drawThumb() {
   track.setAttribute('aria-valuenow', here.o);
   track.setAttribute('aria-valuetext', (solfege() ? 'Do' : 'C') + here.o);
 }
-// Touching the bar glides there; dragging follows the finger; letting go settles.
-let scrubbing = null;
+// Touching the bar glides there; taking hold of the handle moves nothing by itself;
+// dragging follows the finger; letting go settles.
+let scrubbing = null, grab = 0;
 function scrubTarget(e) {
   const p = toLocal(e.clientX, e.clientY), r = localRect(track);
   const frac = Math.max(0, Math.min(1, (p.x - r.left) / (r.right - r.left)));
@@ -389,9 +390,12 @@ track.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   scrubbing = e.pointerId;
   try { track.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-  scrollKeys(scrubTarget(e), { glide: true });
+  const p = toLocal(e.clientX, e.clientY), h = localRect(thumb);
+  const onHandle = p.x >= h.left && p.x <= h.right;
+  grab = onHandle ? scrubTarget(e) - pos : 0;
+  if (!onHandle) scrollKeys(scrubTarget(e), { glide: true });
 });
-track.addEventListener('pointermove', (e) => { if (scrubbing === e.pointerId) scrollKeys(scrubTarget(e), { settle: false }); });
+track.addEventListener('pointermove', (e) => { if (scrubbing === e.pointerId) scrollKeys(scrubTarget(e) - grab, { settle: false }); });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => track.addEventListener(ev, (e) => {
   if (scrubbing !== e.pointerId) return;
   scrubbing = null;

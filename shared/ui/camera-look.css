@@ -8,7 +8,7 @@
 .cam-look-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
 .cam-look-row label { font-size: var(--text-sm); font-weight: 600; }
 .cam-look-row output { font-size: var(--text-xs); font-weight: 600; font-variant-numeric: var(--nums); color: var(--color-text-inactive); }
-.cam-look-row input { grid-column: 1 / -1; width: 100%; margin: 6px 0; }
+.cam-look-row input { grid-column: 1 / -1; width: 100%; margin: 12px 0 6px; }
 .cam-look-reset {
   align-self: flex-start; min-height: 44px; padding: 8px 16px; margin-top: 4px; cursor: pointer;
   font-family: var(--font-main); font-size: var(--text-md); font-weight: 700; color: var(--color-btn-text);

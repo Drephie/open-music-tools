@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -385,18 +385,22 @@ function markKeyPart() {
 $('key-map').addEventListener('click', (e) => {
   const b = e.target.closest('.key-part');
   if (!b) return;
+  jumpTo(Number(b.dataset.time));
+});
+function jumpTo(seconds) {
+  if (!song) return;
   const was = playing;
   if (was) stopPlaying();
-  position = Number(b.dataset.time);
+  position = seconds;
   updatePosition();
   if (was) play();
-});
+}
 
 function updatePosition() {
   if (!song) return;
-  const now = currentTime();
+  const now = posHeld() ? Number(posSlider.value) : currentTime();   // a held handle shows its own place
   if (!$('key-map').hidden) markKeyPart();
-  if (document.activeElement !== posSlider || playing) {
+  if (!posHeld()) {
     posSlider.max = song.seconds.toFixed(1);
     posSlider.value = now.toFixed(1);
   }
@@ -404,13 +408,7 @@ function updatePosition() {
   timesEl.textContent = `${formatTime(now)} / ${formatTime(song.seconds)}`;
   posSlider.setAttribute('aria-valuetext', `${formatTime(now)} / ${formatTime(song.seconds)}`);
 }
-posSlider.addEventListener('input', () => {
-  const was = playing;
-  if (was) stopPlaying();
-  position = Number(posSlider.value);
-  updatePosition();
-  if (was) play();
-});
+const posHeld = songSlider(posSlider, { playing: () => playing, show: updatePosition, jump: jumpTo });
 
 // Keep the phone screen on while playing (where the browser allows it).
 let wakeLock = null, wakeWanted = false;
@@ -464,10 +462,15 @@ function setVolume(v) {
   const over = Math.max(0, v - 100);
   const at = `calc(12px + (100% - 24px) * ${v / 200})`;
   const warn = `color-mix(in srgb, var(--color-warn-end) ${over}%, var(--color-warn-start))`;
-  volSlider.style.setProperty('--range-bg', over
-    ? `linear-gradient(90deg, var(--color-left) 0 50%, var(--color-warn-start) 50%, ${warn} ${at}, var(--border-panel) ${at})`
-    : `linear-gradient(90deg, var(--color-left) 0 ${at}, var(--border-panel) ${at})`);
-  volSlider.style.setProperty('--thumb', over ? warn : 'var(--color-left)');
+  // Up to 100% it looks like every other slider.
+  if (over) {
+    volSlider.style.setProperty('--range-bg', `linear-gradient(90deg, var(--range-normal, var(--color-left)) 0 50%, var(--color-warn-start) 50%, ${warn} ${at}, var(--range-empty, color-mix(in srgb, var(--border-panel) 70%, transparent)) ${at})`);
+    volSlider.style.setProperty('--thumb', warn);
+  } else {
+    volSlider.style.setProperty('--fill', at);
+    volSlider.style.removeProperty('--range-bg');
+    volSlider.style.removeProperty('--thumb');
+  }
   volBox.style.setProperty('--vol-color', over ? warn : 'var(--color-text)');
   volOut.textContent = `${v}%`;
   volNote.hidden = !over;

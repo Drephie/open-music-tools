@@ -132,7 +132,9 @@ body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .le
 body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button { min-width: 0; border: 0; border-radius: 99px; background: transparent; box-shadow: none; color: var(--color-text-inactive); }
 body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]) { color: #fff; }
 
-/* A slider: light runs along a groove up to a bead of glass. */
+/* A slider: light runs along a groove up to a bead of glass. The two colours are for
+   the sliders that draw their own bar (--range-bg). */
+body[data-theme="liquid"] { --range-normal: #9adbff; --range-empty: rgba(5, 14, 24, 0.5); }
 body[data-theme="liquid"] .range {
   background: var(--range-bg, linear-gradient(90deg, #7fcdf9, #d6f1ff var(--fill, 0%), rgba(0, 0, 0, 0) var(--fill, 0%)), rgba(5, 14, 24, 0.5));
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.13);
@@ -158,7 +160,7 @@ body[data-theme="liquid"] :is(.progress:has(> .progress-bar), .level) { backgrou
 body[data-theme="liquid"] .progress-bar { background: linear-gradient(90deg, #6fc4f7, #d9f2ff); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8); }
 
 body[data-theme="liquid"] .round-btn { border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.12); transition: transform 0.45s var(--spring); }
-body[data-theme="liquid"] .round-btn:active { transform: scale(0.92); transition-duration: 0.1s; }
+body[data-theme="liquid"] .round-btn:where(:not(:disabled, [aria-disabled="true"])):active { transform: scale(0.92); transition-duration: 0.1s; }
 body[data-theme="liquid"] :is(.notice, .error-msg, .start-error) { border-radius: 18px; border-color: transparent; background: linear-gradient(165deg, rgba(255, 224, 120, 0.2), rgba(255, 200, 60, 0.1)), rgba(30, 28, 20, 0.6); box-shadow: inset 0 1px 1px rgba(255, 240, 190, 0.35), inset 0 0 0 1px rgba(255, 220, 110, 0.28); }
 /* A main button that can't be pressed yet is unlit glass; one that is playing gives its light away and keeps a ring. */
 body[data-theme="liquid"] .btn-primary:disabled { opacity: 1; filter: none; color: rgba(232, 242, 250, 0.66); background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
@@ -180,7 +182,7 @@ body[data-theme="liquid"] :is(.yt-input, .words-input) { background: var(--groov
 @media (hover: hover) and (pointer: fine) {
   body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:not([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current], :disabled):hover { background: rgba(214, 234, 252, 0.1); color: #fff; }
   body[data-theme="liquid"] :not(.lens) > .choice:not([aria-checked="true"], [aria-pressed="true"], :disabled):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.3), rgba(200, 220, 240, 0.17)); color: #fff; }
-  body[data-theme="liquid"] .round-btn:hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
+  body[data-theme="liquid"] .round-btn:where(:not(:disabled, [aria-disabled="true"])):hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
 }
 
 /* ---- The song tools' first screen: the place to drop a file is a hollow in the glass */

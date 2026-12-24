@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -186,6 +186,8 @@ function renderAdvanced() {
 function renderSpeed() {
   liveUpdate();
   $('bpm').textContent = jam.bpm;
+  atLimit($('slower'), clampBpm(jam.bpm - 1) === jam.bpm);
+  atLimit($('faster'), clampBpm(jam.bpm + 1) === jam.bpm);
   $('tempo-word').textContent = 'BPM · ' + tempoMarking(jam.bpm);
   renderHead();
 }
@@ -212,6 +214,8 @@ function renderBars() {
     barsEl.appendChild(b);
   });
   $('add-bar').hidden = chords().length >= MAX_BARS;
+  atLimit($('fewer-bars'), chords().length <= 1);
+  atLimit($('more-bars'), chords().length >= MAX_BARS);
   // Whole bars? If the chords leave a bar short, the beat drifts each time it loops: say so and mark the gap.
   const per = METERS[jam.meter].beats, total = chords().reduce((n, c) => n + chordBeats(c, jam.meter), 0);
   const missing = (per - (total % per)) % per;
@@ -469,24 +473,26 @@ $('fill-bar').addEventListener('click', () => {
   renderBars();
 });
 
-// Holding − or + keeps going, faster and faster; a tap or a key press is one step.
-function holdRepeat(btn, step) {
+// Holding − or + keeps going, faster and faster, up to the limit; a tap or a key press
+// is one step. With `calm` the steps stay slow: easy to stop at the right bar or beat.
+const CALM = { delay: 500, every: 250 };
+function holdRepeat(btn, step, calm = null) {
   let timer = null, held = false;
   const stopIt = () => { clearTimeout(timer); timer = null; };
   btn.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
     held = true;
     step();
-    let delay = 420;
-    const go = () => { timer = setTimeout(() => { step(); delay = Math.max(45, delay * 0.82); go(); }, delay); };
+    let delay = calm ? calm.delay : 420;
+    const go = () => { if (!btn.hasAttribute('aria-disabled')) timer = setTimeout(() => { step(); delay = calm ? calm.every : Math.max(45, delay * 0.82); go(); }, delay); };
     go();
   });
   ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((ev) => btn.addEventListener(ev, stopIt));
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
   btn.addEventListener('click', () => { if (held) { held = false; return; } step(); });
 }
-holdRepeat($('more-bars'), addBar);
-holdRepeat($('fewer-bars'), removeBar);
+holdRepeat($('more-bars'), addBar, CALM);
+holdRepeat($('fewer-bars'), removeBar, CALM);
 
 // --- THE KEY AT THE TOP: − and + move the whole song a half step ---
 const transpose = (by) => { jam.key = { ...jam.key, tonic: (jam.key.tonic + by + 12) % 12 }; renderHead(); renderBars(); if (modals.current() === chordModal) renderChordModal(); };
@@ -594,6 +600,8 @@ function renderChordModal() {
   fill(moreList, more);
   keep();
   $('beats-num').textContent = beatsText(chordBeats(c, jam.meter));
+  atLimit($('fewer-beats'), chordBeats(c, jam.meter) <= 1);
+  atLimit($('more-beats'), chordBeats(c, jam.meter) >= MAX_BEATS);
   lockBtn.querySelector('use').setAttribute('href', c.lock ? '#i-unlock' : '#i-lock');
   lockBtn.querySelector('span').textContent = t(c.lock ? 'unlock' : 'lock');
   lockBtn.setAttribute('aria-pressed', String(!!c.lock));
@@ -616,12 +624,13 @@ function setBeats(by) {
   const c = chords()[editing];
   if (!c) return;
   const n = Math.max(1, Math.min(MAX_BEATS, chordBeats(c, jam.meter) + by));
+  if (n === chordBeats(c, jam.meter)) return;
   c.beats = n;
   renderChordModal();
   renderBars();
 }
-holdRepeat($('fewer-beats'), () => setBeats(-1));
-holdRepeat($('more-beats'), () => setBeats(1));
+holdRepeat($('fewer-beats'), () => setBeats(-1), CALM);
+holdRepeat($('more-beats'), () => setBeats(1), CALM);
 lockBtn.addEventListener('click', () => {
   const c = chords()[editing];
   if (!c) return;

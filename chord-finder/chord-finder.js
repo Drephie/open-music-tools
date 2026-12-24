@@ -39,7 +39,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -578,7 +578,7 @@ function setPart(id, n) {
   el.value = n;
   el.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${n / 100})`);
   el.setAttribute('aria-valuetext', `${n}%`);
-  $(`${id}-now`).textContent = n;
+  $(`${id}-now`).textContent = `${n}%`;
   player.setLevel(id, n / 100);
 }
 for (const id of ['vocals', 'band']) $(`${id}-level`).addEventListener('input', (e) => setPart(id, Number(e.target.value)));
@@ -1404,9 +1404,9 @@ function showPlaying() {
 
 function updatePosition() {
   if (!song) return;
-  const now = currentTime();
-  if (song.chords.length) showNow(now);
-  if (document.activeElement !== posSlider || playing) {
+  const heard = currentTime(), now = posHeld() ? Number(posSlider.value) : heard;   // a held handle shows its own place
+  if (song.chords.length) showNow(heard);
+  if (!posHeld()) {
     posSlider.max = song.seconds.toFixed(1);
     posSlider.value = now.toFixed(1);
   }
@@ -1414,7 +1414,7 @@ function updatePosition() {
   timesEl.textContent = `${formatTime(now)} / ${formatTime(song.seconds)}`;
   posSlider.setAttribute('aria-valuetext', `${formatTime(now)} / ${formatTime(song.seconds)}`);
 }
-posSlider.addEventListener('input', () => jumpTo(Number(posSlider.value)));
+const posHeld = songSlider(posSlider, { playing: () => playing, show: updatePosition, jump: (seconds) => { if (song) jumpTo(seconds); } });
 
 // The chords on a soft piano (Chord sounds, and Hear it while fixing).
 let rack = null, rackLoading = null;

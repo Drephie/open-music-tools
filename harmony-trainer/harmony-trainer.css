@@ -112,7 +112,7 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 @keyframes spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
 
 /* Settings: Theme and Language on top (their lists reach past the window), the rest scrolls inside it. */
-.settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: inherit; margin: 0 -6px; padding: 0 6px 2px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-left) transparent; }
+.settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: inherit; margin: 0 -6px; padding: 0 6px 2px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 60%, transparent) transparent; }
 .seg button {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 6px; border: 0; background: var(--color-panel); color: var(--color-btn-text); cursor: pointer;
   font: 600 14px/1.15 var(--font-main);

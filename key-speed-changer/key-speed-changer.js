@@ -17,7 +17,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -137,8 +137,8 @@ function showControls() {
   $('key-words').textContent = words;
   keyOut.setAttribute('aria-label', `${t('key')}: ${words}`);
   $('key-reset').hidden = semitones === 0;
-  $('key-down').disabled = semitones <= KEY_MIN;
-  $('key-up').disabled = semitones >= KEY_MAX;
+  atLimit($('key-down'), semitones <= KEY_MIN);
+  atLimit($('key-up'), semitones >= KEY_MAX);
 
   speedSlider.value = speed;
   speedSlider.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${(speed - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)})`);
@@ -147,8 +147,8 @@ function showControls() {
   $('speed-words').textContent = sw;
   speedSlider.setAttribute('aria-valuetext', `${speed}%, ${sw}`);
   $('speed-reset').hidden = speed === 100;
-  $('speed-down').disabled = speed <= SPEED_MIN;
-  $('speed-up').disabled = speed >= SPEED_MAX;
+  atLimit($('speed-down'), speed <= SPEED_MIN);
+  atLimit($('speed-up'), speed >= SPEED_MAX);
 
   const nothing = semitones === 0 && speed === 100;
   changeBtn.disabled = nothing || making;
@@ -272,20 +272,22 @@ function showPlaying() {
 // Times are the changed song's: a 3:00 song at 80 % lasts 3:45.
 function updatePosition() {
   if (!song) return;
-  const total = outputSeconds(song.seconds, speed), now = outputSeconds(position, speed);
-  if (document.activeElement !== posSlider || playing) {
+  const at = posHeld() ? Number(posSlider.value) : position;   // a held handle shows its own place
+  const total = outputSeconds(song.seconds, speed), now = outputSeconds(at, speed);
+  if (!posHeld()) {
     posSlider.max = song.seconds.toFixed(2);
     posSlider.value = position.toFixed(2);
   }
-  posSlider.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${song.seconds ? position / song.seconds : 0})`);
+  posSlider.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${song.seconds ? at / song.seconds : 0})`);
   timesEl.textContent = `${formatTime(now)} / ${formatTime(total)}`;
   posSlider.setAttribute('aria-valuetext', timesEl.textContent);
 }
-posSlider.addEventListener('input', () => {
-  position = Number(posSlider.value);
+const posHeld = songSlider(posSlider, { playing: () => playing, show: updatePosition, jump: (seconds) => {
+  if (!song) return;
+  position = seconds;
   if (playing && preview && preview.node) preview.node.schedule({ input: position });
   updatePosition();
-});
+} });
 
 // Keep the phone screen on while playing or making the file (where allowed).
 let wakeLock = null, wakeWanted = false;

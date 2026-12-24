@@ -200,7 +200,7 @@
 .mix > .hint:empty { display: none; }
 .stem-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); flex: 1 1 300px; }
 .stem-row[hidden] { display: none; }
-.stem { display: grid; grid-template-columns: auto minmax(0, 1fr) 2.2em; align-items: center; gap: 0 var(--space-3); min-height: 44px; font-size: 14px; font-weight: 600; }
+.stem { display: grid; grid-template-columns: auto minmax(0, 1fr) 3em; align-items: center; gap: 0 var(--space-3); min-height: 44px; font-size: 14px; font-weight: 600; }
 .stem .range { width: 100%; }
 .stem output { text-align: right; font-weight: 400; font-variant-numeric: var(--nums); }
 .split-busy { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 140px; }

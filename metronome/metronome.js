@@ -8,7 +8,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -186,14 +186,25 @@ function cycleAccent(i) {
 
 function setBeatsPerBar(n) {
   settings.beatsPerBar = Math.max(1, Math.min(MAX_BEATS, n));
+  showBeatLimits();
   bpbOut.textContent = settings.beatsPerBar;
   renderDots();
   save();
 }
 
+function showBeatLimits() {
+  atLimit($('bpb-down'), settings.beatsPerBar <= 1);
+  atLimit($('bpb-up'), settings.beatsPerBar >= MAX_BEATS);
+}
+
 // --- TEMPO ---
+let clamped = false;   // the last typed tempo was outside 40 to 240
 function setTempo(v) {
+  const was = settings.bpm;
   settings.bpm = clampBpm(Math.round(v));
+  if (settings.bpm !== was) { clamped = false; showTempoRange(); }
+  atLimit($('slower-btn'), settings.bpm <= 40);
+  atLimit($('faster-btn'), settings.bpm >= 240);
   if (playing) Tone.Transport.bpm.value = settings.bpm;
   if (document.activeElement !== bpmInput) { bpmInput.value = settings.bpm; fitBpmInput(); }
   bpmSlider.value = settings.bpm;
@@ -219,31 +230,45 @@ function fitBpmInput() {
   // A theme's font loads the first time it is used: measure again once it has.
   if (document.fonts && !document.fonts.check(measure.font)) document.fonts.load(measure.font).then(fitBpmInput, () => {});
 }
-bpmInput.addEventListener('input', fitBpmInput);
+// "40 to 240 BPM" takes the tempo name's place while you type, and stays when the
+// typed number had to be changed.
+function showTempoRange() {
+  $('tempo-name').classList.toggle('range', clamped || document.activeElement === bpmInput);
+}
+// A step or a tap while the number is being typed: what was typed counts first.
+const commitTyped = () => { if (document.activeElement === bpmInput) bpmInput.blur(); };
+bpmInput.addEventListener('input', () => {
+  if (bpmInput.value.length > 3) bpmInput.value = String(parseInt(bpmInput.value, 10)).slice(0, 3);
+  fitBpmInput();
+});
 window.addEventListener('resize', fitBpmInput);
 document.fonts?.ready.then(fitBpmInput);
-bpmInput.addEventListener('focus', () => bpmInput.select());
-bpmInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') bpmInput.blur(); });
+bpmInput.addEventListener('focus', () => { bpmInput.select(); showTempoRange(); });
+bpmInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') bpmInput.value = settings.bpm;   // forget what was typed
+  if (e.key === 'Enter' || e.key === 'Escape') bpmInput.blur();
+});
 bpmInput.addEventListener('change', () => {
   const v = parseInt(bpmInput.value, 10);
   if (isNaN(v)) bpmInput.value = settings.bpm;
-  else { setTempo(v); bpmInput.value = settings.bpm; }
+  else { setTempo(v); clamped = v !== settings.bpm; bpmInput.value = settings.bpm; }
   fitBpmInput();
 });
-bpmInput.addEventListener('blur', () => { bpmInput.value = settings.bpm; fitBpmInput(); });
+bpmInput.addEventListener('blur', () => { bpmInput.value = settings.bpm; fitBpmInput(); showTempoRange(); });
 bpmSlider.addEventListener('input', () => setTempo(Number(bpmSlider.value)));
 
-// − / + buttons: one step per press, and holding keeps stepping.
-function holdToRepeat(btn, step) {
+// − / + buttons: one step per press, and holding keeps stepping, up to the limit.
+function holdToRepeat(btn, step, { delay = 400, every = 70 } = {}) {
   let timer = null;
   const stopRepeat = () => { clearTimeout(timer); timer = null; };
   btn.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();   // no focus or text selection from a mouse press
     stopRepeat();
+    commitTyped();
     step();
-    const again = (delay) => { timer = setTimeout(() => { step(); again(70); }, delay); };
-    again(400);
+    const again = (ms) => { if (!btn.hasAttribute('aria-disabled')) timer = setTimeout(() => { step(); again(every); }, ms); };
+    again(delay);
     btn.setPointerCapture?.(e.pointerId);
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, stopRepeat));
@@ -251,12 +276,15 @@ function holdToRepeat(btn, step) {
 }
 holdToRepeat($('slower-btn'), () => setTempo(settings.bpm - 1));
 holdToRepeat($('faster-btn'), () => setTempo(settings.bpm + 1));
-holdToRepeat($('bpb-down'), () => setBeatsPerBar(settings.beatsPerBar - 1));
-holdToRepeat($('bpb-up'), () => setBeatsPerBar(settings.beatsPerBar + 1));
+// Few steps, so holding goes slowly: easy to stop at the right one.
+const CALM = { delay: 500, every: 250 };
+holdToRepeat($('bpb-down'), () => setBeatsPerBar(settings.beatsPerBar - 1), CALM);
+holdToRepeat($('bpb-up'), () => setBeatsPerBar(settings.beatsPerBar + 1), CALM);
 
 // Tap tempo reacts on touch-down, not release, so the timing is exact.
 const tapTempo = createTapTempo();
 function tap() {
+  commitTyped();
   tapBtn.classList.remove('tapped');
   void tapBtn.offsetWidth;
   tapBtn.classList.add('tapped');
@@ -280,10 +308,15 @@ function setVolume(v) {
   const over = Math.max(0, v - 100);
   const at = `calc(12px + (100% - 24px) * ${v / 200})`;
   const warn = `color-mix(in srgb, var(--color-warn-end) ${over}%, var(--color-warn-start))`;
-  volSlider.style.setProperty('--range-bg', over
-    ? `linear-gradient(90deg, var(--color-left) 0 50%, var(--color-warn-start) 50%, ${warn} ${at}, var(--range-empty, var(--border-panel)) ${at})`
-    : `linear-gradient(90deg, var(--color-left) 0 ${at}, var(--range-empty, var(--border-panel)) ${at})`);
-  volSlider.style.setProperty('--thumb', over ? warn : 'var(--color-left)');
+  // Up to 100% it looks like every other slider.
+  if (over) {
+    volSlider.style.setProperty('--range-bg', `linear-gradient(90deg, var(--range-normal, var(--color-left)) 0 50%, var(--color-warn-start) 50%, ${warn} ${at}, var(--range-empty, color-mix(in srgb, var(--border-panel) 70%, transparent)) ${at})`);
+    volSlider.style.setProperty('--thumb', warn);
+  } else {
+    volSlider.style.setProperty('--fill', at);
+    volSlider.style.removeProperty('--range-bg');
+    volSlider.style.removeProperty('--thumb');
+  }
   volBox.style.setProperty('--vol-color', over ? warn : 'var(--color-text)');
   volOut.textContent = `${v}%`;
   volNote.hidden = !over;
@@ -339,11 +372,12 @@ document.addEventListener('keydown', (e) => {
     if (!e.repeat) toggle();
     return;
   }
-  if (typing || inSelect || (el && el.type === 'range')) return;
-  if (e.key === 't' || e.key === 'T') {
+  if ((e.key === 't' || e.key === 'T') && !inSelect) {
+    e.preventDefault();
     if (!e.repeat) tap();
     return;
   }
+  if (typing || inSelect || (el && el.type === 'range')) return;
   const step = e.shiftKey ? 10 : 1;
   if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setTempo(settings.bpm + step); }
   else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setTempo(settings.bpm - step); }
@@ -361,6 +395,7 @@ subdivSelect.value = String(settings.subdivision);
 soundSelect.value = settings.sound;
 volSlider.value = settings.volume;
 bpbOut.textContent = settings.beatsPerBar;
+showBeatLimits();
 setTempo(settings.bpm);
 startGlass();
 applyLanguage();
