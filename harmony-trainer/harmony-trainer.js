@@ -220,7 +220,9 @@ async function keepScreenAwake(on) {
 
 // --- SCREENS ---
 const screens = ['course', 'setup', 'learn', 'quiz', 'sing', 'done'];
+let keptY = 0;   // where the course was scrolled to when a lesson opened
 function showScreen(name) {
+  if (document.body.dataset.screen === 'course' && name !== 'course') keptY = window.scrollY;
   document.body.dataset.screen = name;
   for (const s of screens) $(s).hidden = s !== name;
   window.scrollTo(0, 0);
@@ -270,9 +272,11 @@ function goHome() {
   // A lesson left halfway goes on where it was when it is opened again (this visit only; a checkpoint starts over).
   if (s && !s.card && !s.result && C.LESSONS[s.lesson].type !== 'check' && s.steps.some(stepDone)) parked = s;
   session = null;
-  scrollToNext = true;
+  scrollToNext = !!(s && (s.result || s.card));   // a finished lesson: to the next one; else back where the path was
+  const back = !scrollToNext;
   showScreen('course');
   renderCourse();
+  if (back) window.scrollTo(0, keptY);
 }
 
 // --- A LESSON ---

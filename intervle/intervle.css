@@ -73,7 +73,7 @@
   .answers[data-mode="hard"] { gap: 18px; }
   .answers[data-mode="hard"] .answer-name { font-size: 20px; }
   .tile-group.type .answer-name { font-size: 16px; }
-  .hint-btn { min-height: 60px; }
+  .hint-btn { min-height: var(--btn-main); }
   .type-box { min-height: 48px; padding: 8px 16px; }
   .hear-line { min-height: 64px; }
 }

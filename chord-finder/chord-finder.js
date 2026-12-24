@@ -1405,6 +1405,7 @@ function showPlaying() {
   playBtn.classList.toggle('playing', playing);
   playBtn.setAttribute('aria-pressed', String(playing));
   playLabel.textContent = t(playing ? 'pause' : 'play');
+  playLabel.dataset.other = t(playing ? 'play' : 'pause');
 }
 
 function updatePosition() {

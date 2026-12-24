@@ -82,6 +82,8 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .tool-header .tool-title { font-size: clamp(30px, 5cqw, 58px); line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: var(--credit-shadow); }
 .tool-header { flex-wrap: wrap; } /* a narrow window: the buttons go under the name, on the right */
 .header-actions { margin-left: auto; }
+.tool-header .home-btn + .tool-title { flex: 1 0 auto; }   /* the name is never squeezed under the buttons: they go below it */
+@media (max-width: 600px) { .tool-header { row-gap: 0; } }
 .tool-footer { text-shadow: var(--credit-shadow); }
 
 .cdg { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 0; }

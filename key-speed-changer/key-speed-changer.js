@@ -262,6 +262,7 @@ function showPlaying() {
   playBtn.classList.toggle('playing', playing);
   playBtn.setAttribute('aria-pressed', String(playing));
   playLabel.textContent = t(playing ? 'pause' : 'tryIt');
+  playLabel.dataset.other = t(playing ? 'tryIt' : 'pause');
   playBtn.disabled = making;
   posSlider.disabled = making;
   $('player').hidden = making;  // the animation takes its place

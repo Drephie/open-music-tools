@@ -253,7 +253,9 @@ function labelHtml(label) {
 
 // --- SCREENS ---
 const screens = { course: $('course'), learn: $('learn'), quiz: $('quiz'), done: $('done'), cards: $('cards') };
+let keptY = 0;   // where the course was scrolled to when a lesson opened
 function showScreen(name) {
+  if (document.body.dataset.screen === 'course' && name !== 'course') keptY = window.scrollY;
   Object.entries(screens).forEach(([k, el]) => { el.hidden = k !== name; });
   document.body.dataset.screen = name;
   window.scrollTo(0, 0);
@@ -265,8 +267,10 @@ function goHome() {
   // A lesson left halfway goes on where it was when it is opened again (this visit only; a checkpoint starts over).
   if (s && s.kind === 'lesson' && !s.result && (s.run.asked > 1 || s.answered) && C.LESSONS[s.lesson].type !== 'check') { parked = s; s.leftAt = Date.now(); }
   session = null;
+  const finished = !!(s && s.result);   // a finished lesson: to the next one; else back where the path was
   showScreen('course');
   renderCourse();
+  if (!finished) window.scrollTo(0, keptY);
 }
 
 // --- THE COURSE: the bar, the stage and the path ---

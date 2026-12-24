@@ -132,6 +132,9 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
   .bpm-num { font-size: 112px; }
   .key-big { font-size: 60px; }
   .tempo-name, .small-note { font-size: 15px; }
+  .tempo-word { display: block; }   /* always two lines: another tempo moves nothing */
+  .tempo-colon { display: none; }
+  .times { min-width: 76px; text-align: right; }
   .player, .reading { padding: 24px 28px; }
   /* As tall as the answers and the player will be, so nothing moves when they come. */
   .reading { min-height: 452px; }

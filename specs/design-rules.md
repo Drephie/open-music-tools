@@ -76,7 +76,8 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 
 ## Movement
 
-- Nothing under the pointer moves because something else appeared: its place is kept free.
+- **What someone presses never moves because of the press.** First make it fit in the same room, then let things grow downward, and keep empty room only for something that will come in this view, 20 px at most. A button whose word changes is as wide as its longer word, in every language.
+- Back from a lesson left halfway: the course is where it was. From a finished one: at the next lesson.
 - With "reduce motion" nothing grows, shakes or sparks.
 
 ## Error messages

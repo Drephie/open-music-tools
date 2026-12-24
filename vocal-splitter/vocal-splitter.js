@@ -343,6 +343,7 @@ function showPlaying() {
   playBtn.classList.toggle('playing', playing);
   playBtn.setAttribute('aria-pressed', String(playing));
   $('play-label').textContent = t(playing ? 'pause' : 'play');
+  $('play-label').dataset.other = t(playing ? 'play' : 'pause');
 }
 function updatePosition() {
   if (!song || !song.waves) return;

@@ -75,7 +75,9 @@
 }
 
 /* Computers (the same width as in shared/ui/daily.css): a bigger board. */
+@media (min-width: 1000px) and (min-height: 821px) { .daily { --daily-top: max(4px, calc((100dvh - 932px) / 2), calc(55px + (100dvh - 900px) * .25)); } }   /* the board grows with the window */
 @media (min-width: 1000px) and (min-height: 600px) {
+  #prompt[hidden] { display: grid; }   /* the question stays when the puzzle is finished */
   .chord-name { font-size: clamp(26px, 4dvh, 40px); }
   .prompt { font-size: var(--text-lg); min-height: 0; }
   .board { --place: clamp(44px, calc(12dvh - 49px), 92px); --row-gap: 6px; gap: 2px; }

@@ -263,7 +263,8 @@ body[data-theme="pink"] :is(.sec, .choice, .seg button):not([aria-pressed="true"
   .advanced[hidden] { display: grid; }
   .key-btn { pointer-events: none; }
   .key-btn .chev, .actions .sounds-btn { display: none; }
-  .key-title { font-size: 30px; }
+  .key-title { font-size: 30px; min-width: 8em; }   /* another key moves nothing */
+  .key-meta { min-width: 8ch; }
   .mixer-panel { display: block; order: 9; }
   .actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
   .bar, .bars.many .bar { height: 108px; }

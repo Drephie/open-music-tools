@@ -198,3 +198,4 @@ body[data-theme="liquid"] .kb-key.right:not(.heard) { box-shadow: inset 0 0 0 0.
 body[data-theme="liquid"] .kb-key.left:not(.heard) { box-shadow: inset 0 0 0 0.5px rgba(110, 66, 10, 0.7), inset 0 -4px 6px -2px #fff4de, 0 6px 22px -2px rgba(255, 190, 100, 0.6); }
 @media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] :is(.card, .mini, .pickable):not([aria-current], [aria-pressed="true"]):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.3), rgba(200, 220, 240, 0.17)); } }
 @media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] :is(.card, .pickable, .mini) { transition: none; } }
+@media (min-width: 720px) { .next-box:not([hidden]) { min-height: 2.75em; } }   /* the count-in and the next chord take the same room */

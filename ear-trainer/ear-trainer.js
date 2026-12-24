@@ -251,7 +251,10 @@ $('home').querySelector('.tabs').addEventListener('keydown', (e) => {
 });
 
 // --- SCREENS ---
+let keptY = 0;   // where the course was scrolled to when a lesson opened
 function showScreen(name) {
+  const onPath = (x) => x === 'home' || x === 'course';
+  if (onPath(document.body.dataset.screen) && !onPath(name)) keptY = window.scrollY;
   const active = document.activeElement;
   const screens = [homeEl, quizEl, doneEl, courseEl, learnEl, modeTabs];
   const hadFocus = active && active !== document.body && screens.some((el) => el.contains(active));
@@ -284,7 +287,9 @@ function goHome() {
   // A course lesson left halfway goes on where it was when it is opened again (this visit only; a checkpoint starts over).
   if (s && s.mode === 'course' && !s.review && !s.result && s.run.asked > 0 && C.LESSONS[s.lesson].type !== 'check') parked = s;
   session = null;
+  const finished = !!(s && s.result);   // a finished lesson: to the next one; else back where the page was
   showHome();
+  if (!finished) window.scrollTo(0, keptY);
 }
 
 // --- QUESTIONS ---

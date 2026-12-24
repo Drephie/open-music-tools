@@ -127,3 +127,13 @@ body[data-theme="liquid"] .pick.dropping { outline-color: var(--color-right); ba
 body[data-theme="liquid"] .control + .control { border-color: rgba(255, 255, 255, 0.1); }
 body[data-theme="liquid"] .key-out { text-shadow: 0 0 34px rgba(154, 219, 255, 0.35); }
 body[data-theme="liquid"] .key-out.changed { text-shadow: 0 0 30px rgba(154, 219, 255, 0.65); }
+/* Play is as wide as its longer word, in every language: pressing it moves nothing beside it. */
+@media (min-width: 1000px) {
+  #play-label { display: flex; flex-direction: column; align-items: center; }
+  #play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
+}
+/* The words under − and + keep their line, and the hint its place. */
+@media (min-width: 1000px) {
+  .control-words { min-height: 32px; align-items: center; }
+  #change-row:not([hidden]) ~ #change-hint[hidden] { display: block; visibility: hidden; }
+}

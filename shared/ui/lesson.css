@@ -66,6 +66,6 @@ body[data-theme="bw"] .answer.bad :is(.answer-name, .ans-word) { text-decoration
   body :is(.next-btn, #next-btn, #quiz-next) { width: 100%; min-height: 52px; font-size: var(--text-md); }
   body .quiz-actions .btn { min-height: 52px; font-size: var(--text-md); }
   body .quiz-actions #compare-btn[hidden] { display: none; }
-  body .feedback { min-height: 76px; }
+  body .feedback { min-height: 76px; justify-content: flex-start; }
   body .fb-detail { font-size: 15px; }
 }

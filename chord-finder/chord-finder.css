@@ -440,3 +440,8 @@ body[data-theme="liquid"] .song-words { letter-spacing: -0.022em; }
   body[data-theme="liquid"] .mix .split-btn { padding-inline: 8px; letter-spacing: -0.03em; }
 }
 @media (min-width: 820px) { body[data-theme="liquid"] .view-row { justify-self: start; align-self: flex-start; width: 280px; } }
+/* Play is as wide as its longer word, in every language: pressing it moves nothing beside it. */
+@media (min-width: 1000px) {
+  #play-label { display: flex; flex-direction: column; align-items: center; }
+  #play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
+}

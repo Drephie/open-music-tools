@@ -116,14 +116,19 @@
 }
 @media (max-width: 600px) and (max-height: 700px) { .volume-track { padding-bottom: 14px; } .volume-mark-label { top: 16px; } }   /* small phones: as little to scroll as before */
 
+/* Smaller windows: a second row of beats grows downward only. */
+@media (min-width: 820px) and (max-width: 999px) { .met { align-content: start; padding-top: clamp(0px, calc((100dvh - 630px) / 2), 325px); } }
 /* Computers: two panels of the same height, with a bigger number, dots and buttons. */
 @media (min-width: 1000px) and (min-height: 640px) {
   .met { align-items: stretch; gap: 20px; }
   .met-main { gap: clamp(12px, 2.4dvh, 20px); padding: clamp(20px, 3.4dvh, 32px) 32px; justify-content: center; }
-  .beat-dots { max-width: calc(var(--cols, 4) * 64px - 4px); }
-  .beat-dot { max-width: 60px; }
+  /* One row, always: another beat makes the row longer, never the panel taller. */
+  .beat-dots { flex-wrap: nowrap; max-width: calc(var(--n, 4) * 64px - 4px); min-height: 60px; }
+  .beat-dot { flex: 1 1 0; min-width: 0; max-width: 60px; height: 60px; aspect-ratio: auto; border-radius: 30px; }
   .beat-dot::before { width: 36px; height: 36px; }
   .beat-dot[data-level="strong"]::before { width: 46px; height: 46px; }
+  .many .beat-dot::before { width: 26px; height: 26px; }
+  .many .beat-dot[data-level="strong"]::before { width: 34px; height: 34px; }
   .bpm-input { font-size: clamp(120px, 20dvh, 176px); height: 1em; box-sizing: border-box; }
   .tempo-name { margin-top: 28px; font-size: 18px; }
   .tempo-row, .big-row { max-width: 520px; }

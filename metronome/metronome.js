@@ -159,7 +159,9 @@ function lightBeat(beat) {
 function renderDots() {
   const n = settings.beatsPerBar;
   dotsEl.style.setProperty('--cols', n <= 6 ? n : Math.ceil(n / 2));
+  dotsEl.style.setProperty('--n', n);           // computers: always one row
   dotsEl.classList.toggle('two-rows', n > 6);
+  dotsEl.classList.toggle('many', n > 8);
   while (dotsEl.children.length > n) dotsEl.lastElementChild.remove();
   while (dotsEl.children.length < n) {
     const i = dotsEl.children.length;
