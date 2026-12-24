@@ -109,3 +109,11 @@ body[data-theme="liquid"] .lang-menu button { border-radius: 17px; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass-light :is(i, b) { display: none; }
 }
+@media (min-width: 601px) {
+  /* The Beta tag clears the pictures; the ear's picture stands over the middle of its name. */
+  body[data-theme="liquid"] .beta-badge { top: 10px; right: 10px; }
+  body[data-theme="liquid"] .tool-grid > li:not(.wide, .featured) > a.tool-card { padding-top: 34px; }
+  body[data-theme="liquid"] a[href="ear-trainer/"] .card-glass { translate: -7px 0; }
+  /* At rest the neighbours' reflections are more frosted; the lit one is sharp. */
+  body[data-theme="liquid"] .glass-light i:not(.lit) { filter: blur(6px) saturate(1.25) brightness(1.15); }
+}

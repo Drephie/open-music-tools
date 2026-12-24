@@ -27,7 +27,7 @@ export const HUB_PAGE_STRINGS = {
     intervle: "Intervle", intervleDesc: "A daily ear puzzle: an interval, a note and a chord",
     fallsFlat: "Falls Flat", fallsFlatDesc: "A daily ear puzzle: find the note that is out of tune",
     theory: "Music Theory", theoryDesc: "A course from zero: read music, feel the beat, 5 minutes a day",
-    met: "Metronome", metDesc: "A steady click to practise with, and tap tempo",
+    met: "Metronome", metDesc: "A steady click for practice, with tap tempo",
     cho: "Choordination", choDesc: "Play chords with your hands, using your camera",
     chordigits: "Chordigits", chordigitsDesc: "Count chords on your fingers, I to VII, using your camera",
     instTuner: "Instrument Tuner", instTunerDesc: "Tune your guitar, bass, ukulele or violin, string by string",

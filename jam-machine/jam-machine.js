@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, showProblem, hideProblem, soundLine } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, showProblem, hideProblem, soundLine, goHome } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -858,7 +858,7 @@ function leaveStep(saved) {
 }
 $('leave-save').addEventListener('click', () => { saveJam(); leaveStep(true); });
 $('leave-stay').addEventListener('click', () => modals.hideAll());
-$('leave-anyway').addEventListener('click', () => { leaving = true; location.href = document.querySelector('.home-btn').href; });
+$('leave-anyway').addEventListener('click', () => { leaving = true; goHome(document.querySelector('.home-btn')); });
 
 // --- COPY, SAVE, OPEN ---
 const toastEl = $('toast');

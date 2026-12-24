@@ -423,3 +423,23 @@ export function closeOnBackdrop(modals) {
     e.stopImmediatePropagation();
   }, true);
 }
+
+// --- THE HOUSE BUTTON ---
+// When the page before this one is the home page, the house goes back to it: where you
+// were on it, on the card you opened. Otherwise it is a plain link.
+function homeEntry(link) {
+  const nav = window.navigation, now = nav?.currentEntry, entry = now && now.index > 0 ? nav.entries()[now.index - 1] : null;
+  return entry?.url && new URL(entry.url).pathname === new URL(link.href).pathname ? entry : null;
+}
+export function goHome(link) {
+  const entry = homeEntry(link);
+  if (!entry) { location.href = link.href; return; }
+  const jump = window.navigation.traverseTo(entry.key);   // cancelled by the person, or clicked twice: no error
+  jump.committed.catch(() => {}); jump.finished.catch(() => {});
+}
+document.addEventListener('click', (e) => {
+  const link = e.target.closest?.('a[href="../"]');
+  if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !homeEntry(link)) return;
+  e.preventDefault();
+  goHome(link);
+});

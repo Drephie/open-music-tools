@@ -51,19 +51,24 @@ export function startLiquid(main) {
   }
 
   // The light of the pointer, on every card it comes near.
-  let at = null, asked = false, lit = null;
+  let at = null, asked = false, lit = null, scrolled = false;
+  function mark(card) {
+    if (card === lit) return;
+    edges.get(lit)?.forEach((strip) => strip.classList.remove('lit'));
+    edges.get(card)?.forEach((strip) => strip.classList.add('lit'));
+    lit = card;
+  }
   function shine() {
     asked = false;
+    // Scrolling moves another card under a still mouse.
+    if (scrolled && at) mark(document.elementFromPoint(at.x, at.y)?.closest('a.tool-card') || null);
+    scrolled = false;
     for (const { card, x, y, w, h } of boxes) shineOn(card.firstElementChild, at, { x: x - scrollX, y: y - scrollY, w, h });
   }
   function light(point, card) {
     if (!ready || !isGlass()) return;
     at = point;
-    if (card !== lit) {
-      edges.get(lit)?.forEach((strip) => strip.classList.remove('lit'));
-      edges.get(card)?.forEach((strip) => strip.classList.add('lit'));
-      lit = card;
-    }
+    mark(card);
     if (!asked) { asked = true; requestAnimationFrame(shine); }
   }
   const follow = (e) => light({ x: e.clientX, y: e.clientY }, e.target.closest?.('a.tool-card') || null);
@@ -78,7 +83,11 @@ export function startLiquid(main) {
       card.prepend(span);
     }
     followPointer(follow, off);
-    addEventListener('scroll', () => { if (at) light(at, lit); }, { passive: true });
+    addEventListener('scroll', () => {
+      if (!at || !isGlass()) return;
+      scrolled = true;
+      if (!asked) { asked = true; requestAnimationFrame(shine); }
+    }, { passive: true });
     place();
     let wait = 0;
     new ResizeObserver(() => { cancelAnimationFrame(wait); wait = requestAnimationFrame(place); }).observe(main);

@@ -39,7 +39,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo, goHome } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -2033,9 +2033,9 @@ $('leave-save').addEventListener('click', async () => {
 });
 document.querySelector('.home-btn').addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // a new tab: this page stays
-  const { href } = e.currentTarget, opener = e.currentTarget;
+  const opener = e.currentTarget;
   e.preventDefault();
-  leaving(() => { location.href = href; }, opener, 'goHome');
+  leaving(() => { goHome(opener); }, opener, 'goHome');
 });
 $('leave-stay').addEventListener('click', () => modals.hideAll());
 $('leave-now').addEventListener('click', () => { song.changed = song.loose = false; modals.hideAll(false); leaveFor(); });

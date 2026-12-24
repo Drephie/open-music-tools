@@ -148,3 +148,10 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **Open looks open:** a button whose menu is open is filled, in every theme.
 - **What sounds now is told by shape too,** not by colour alone (Monochrome's ring around the beat).
 - **Light themes: a note to sing is hollow, a sung one solid.**
+
+## The home page (agreed by the home-page cabinet, 24 December 2026)
+
+- **The house goes back to where you were:** `goHome` (`shared/ui/page.js`) returns to the home page as it was left, on the card that was opened; without a home page before this one it is a plain link. A tool that asks before leaving calls `goHome`, never `location.href`.
+- **What lifts under the mouse still covers where it was,** so nothing trembles and a click at the edge counts.
+- **A focused card never touches the window's edge.**
+- **Light follows what is under the mouse, also while the page scrolls.** At rest reflections are frosted, only the lit one is sharp.
