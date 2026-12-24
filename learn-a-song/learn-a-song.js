@@ -26,7 +26,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -775,7 +775,8 @@ document.addEventListener('keydown', (e) => {
   if (el && el.closest && el.closest('.custom-select')) return;
   if ((e.key === 'o' || e.key === 'O') && !busy && !e.repeat) { stopPlaying(); fileInput.click(); return; }
   if (views.lesson.hidden || !song) return;
-  if (e.key === ' ' && !onButton) {
+  if (e.key === ' ') {
+    if (spaceIsFor($(step <= 2 ? 'hear-btn' : 'play-btn'))) return;
     e.preventDefault(); spaceHandled = true;
     if (e.repeat) return;
     if (step <= 2) hear(); else if (playing) stopPlaying(); else play();

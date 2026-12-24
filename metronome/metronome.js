@@ -8,7 +8,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -366,8 +366,9 @@ document.addEventListener('keydown', (e) => {
   const inSelect = !!(el && el.closest && el.closest('.custom-select'));
   if (e.key === ' ') {
     if (inSelect) return;
+    if (spaceIsFor(startBtn)) return;
     if (typing) bpmInput.blur();   // keeps the typed number, as Enter does
-    e.preventDefault();   // Space is start/stop everywhere; Enter still presses a focused button
+    e.preventDefault();   // start/stop, unless Tab brought the person to a button
     spaceHandled = true;
     if (!e.repeat) toggle();
     return;

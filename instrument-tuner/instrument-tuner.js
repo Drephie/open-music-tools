@@ -13,7 +13,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
@@ -476,8 +476,9 @@ let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
   if (e.key !== ' ' || modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const el = document.activeElement;
-  if (el && el.closest && el.closest('.custom-select, .seg')) return;
-  e.preventDefault();   // Space is start/stop everywhere; Enter still presses a focused button
+  if (el && el.closest && el.closest('.custom-select')) return;
+  if (spaceIsFor($('listen-btn'))) return;
+  e.preventDefault();   // start/stop, unless Tab brought the person to a button
   spaceHandled = true;
   if (!e.repeat) toggle();
 });

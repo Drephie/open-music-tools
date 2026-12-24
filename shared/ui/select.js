@@ -53,7 +53,7 @@ export function buildCustomSelect(container) {
   const hadFocus = container.contains(document.activeElement);
   container.querySelectorAll('.select-selected, .select-items').forEach(n => n.remove());
 
-  const labelEl = container.closest('.control-group')?.querySelector('label');
+  const labelEl = container.closest('.control-group')?.querySelector('label') || document.querySelector(`label[for="${sel.id}"]`);
   const listId = 'listbox-' + sel.id;
   const trigger = document.createElement('div');
   trigger.className = 'select-selected';

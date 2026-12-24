@@ -106,7 +106,7 @@
           </div>
           <div class="course-next-bar"><button id="course-next" class="btn btn-primary course-next"></button></div>
         </div>
-        <div id="course-path" class="course-path"></div>
+        <div id="course-path" class="course-path" data-i18n-aria="pathAria"></div>
       </section>
       <!-- Lessons screen: the three tabs, the lesson path, the game and free practice -->
       <section id="home" class="screen home">
@@ -153,7 +153,7 @@
         </div>
         <div class="panel quiz-panel">
           <p id="prompt" class="prompt"></p>
-          <button id="hear-btn" class="btn hear-btn">
+          <button id="hear-btn" aria-describedby="prompt" class="btn hear-btn">
             <svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="hear">Hear again</span>
           </button>
           <p id="loading" class="loading" role="status" hidden></p>
@@ -182,7 +182,7 @@
           <h2 id="learn-title" class="learn-title"></h2>
           <p id="learn-text" class="learn-text"></p>
           <div id="learn-demos" class="learn-demos"></div>
-          <button id="learn-go" class="btn btn-primary learn-go" data-i18n="gotIt">Got it</button>
+          <button id="learn-go" aria-describedby="learn-title learn-text" class="btn btn-primary learn-go" data-i18n="gotIt">Got it</button>
         </div>
       </section>
       <!-- End of a lesson or a game -->

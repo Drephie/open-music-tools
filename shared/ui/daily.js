@@ -116,8 +116,23 @@ export function fillPastGames(list, { today, day, modes, resultOf, dateText, t, 
     b.setAttribute('aria-label', `#${n}, ${dateText(n, { weekday: 'long', day: 'numeric', month: 'long' })}: ` +
       modes.map((m) => `${t(m)} ${({ won: '✓', lost: '✗', open: t('notPlayed') })[resultOf(n, m)]}`).join(', '));
     b.addEventListener('click', () => onPick(n));
+    b.tabIndex = n === (day >= 1 && day <= today ? day : today) ? 0 : -1;   // one stop for Tab, then the arrows
     li.appendChild(b);
     list.appendChild(li);
+  }
+  if (!list.dataset.keys) {
+    list.dataset.keys = 'on';
+    list.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const rows = [...list.querySelectorAll('.past-row')], i = rows.indexOf(document.activeElement);
+      const to = { ArrowUp: Math.max(0, i - 1), ArrowDown: Math.min(rows.length - 1, i + 1), Home: 0, End: rows.length - 1 }[e.key];
+      if (i < 0 || to === undefined) return;
+      e.preventDefault();
+      rows[i].tabIndex = -1;
+      rows[to].tabIndex = 0;
+      rows[to].focus({ preventScroll: true });
+      rows[to].scrollIntoView({ block: 'nearest' });
+    });
   }
   list.scrollTop = at;
   if (hadFocus) list.querySelector('.current')?.focus({ preventScroll: true });

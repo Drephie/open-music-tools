@@ -9,9 +9,9 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import {
-  pathHtml, goalTicks, showDays, allDone, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish,
+  pathHtml, goalTicks, showDays, allDone, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys,
 } from '../shared/ui/course-path.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -647,6 +647,7 @@ function countForGoal() {
 
 // The course path: a band per section, three lessons per unit winding left and right, a trophy per checkpoint.
 const pathEl2 = $('course-path');
+pathKeys(pathEl2);
 let scrollToNext = true;
 function renderCourse() {
   const c = settings.course, d = today();
@@ -1031,6 +1032,7 @@ function applyLanguage() {
 let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return; }   // a held Enter never skips a page
   const el = document.activeElement;
   if (el && el.closest && el.closest('.custom-select')) return;
   const screen = document.body.dataset.screen;
@@ -1041,7 +1043,8 @@ document.addEventListener('keydown', (e) => {
   if (screen === 'done' && e.key === 'Enter' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); pressFinish(document.querySelector('.done-actions')); return; }
   if (screen !== 'quiz' || !session) return;
   if (e.key === ' ') {
-    e.preventDefault();   // Space replays everywhere; Enter still presses a focused button
+    if (spaceIsFor(hearBtn)) return;
+    e.preventDefault();   // hear it again, unless Tab brought the person to a button
     spaceHandled = true;
     if (!e.repeat) playEvents(session.q.events);
     return;

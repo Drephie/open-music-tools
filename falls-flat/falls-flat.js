@@ -10,7 +10,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
@@ -453,7 +453,7 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   if (el && el.closest && el.closest('.custom-select, .past-side')) return;   // their own keys
   const at = cols.findIndex((c) => Object.values(c).includes(el));
-  if (e.key === ' ') { e.preventDefault(); if (!e.repeat) playMain(); return; }
+  if (e.key === ' ') { if (!cols.some((c) => c.note === el) && spaceIsFor(playBtn)) return; e.preventDefault(); if (!e.repeat) playMain(); return; }
   if (/^[1-5]$/.test(e.key) && cols[e.key - 1]) {
     e.preventDefault();
     if (!e.repeat) { cols[e.key - 1].note.focus(); playNote(e.key - 1); }

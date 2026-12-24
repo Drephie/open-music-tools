@@ -19,7 +19,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -520,7 +520,7 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   if (el && el.closest && el.closest('.custom-select')) return;
   if (e.key === ' ' && view === 'song') {
-    if (el && el.tagName === 'BUTTON' && el !== playBtn) return; // Space presses the focused button
+    if (spaceIsFor(playBtn)) return;
     e.preventDefault(); spaceHandled = true;
     if (!e.repeat) toggle();
   } else if ((e.key === 'o' || e.key === 'O') && !e.repeat && !splitting) fileInput.click();

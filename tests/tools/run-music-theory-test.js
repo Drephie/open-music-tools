@@ -8,10 +8,11 @@
 import * as theory from '../../shared/theory.js';
 import * as staff from '../../shared/ui/staff.js';
 import * as C from '../../music-theory/course.js';
+import { THEORY_STRINGS } from '../../music-theory/strings.js';
 import { checkCourse } from '../music-theory-cases.js';
 
 let failed = 0;
-for (const row of checkCourse(C, staff, theory)) {
+for (const row of checkCourse(C, staff, theory, THEORY_STRINGS)) {
   print(`${row.failed ? 'FAIL' : 'pass'}  ${row.section}: ${row.checked} checked, ${row.failed} failed`);
   row.examples.forEach(e => print('      ' + e));
   if (row.failed) failed++;

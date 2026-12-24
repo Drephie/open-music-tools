@@ -707,8 +707,7 @@ function applyLanguage() {
 let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-  const el = document.activeElement;
-  if (el && el.closest && el.closest('.custom-select')) return;
+  // A sound's list keeps its own keys while it is open (shared/ui/select.js); closed, the keys play.
   if (e.code === 'Space') {
     e.preventDefault();   // Space is the pedal everywhere; Enter still presses a focused button
     spaceHandled = true;

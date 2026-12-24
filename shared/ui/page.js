@@ -52,6 +52,15 @@
  *   atLimit(button, on)         a − or + that can go no further: faded, but the
  *                               keyboard keeps its place on it (never `disabled`);
  *                               the caller makes sure a press then does nothing
+ *   spaceIsFor(playBtn)        in a tool's Space key: true when the Tab key itself
+ *                               brought the person to a button or link, so the browser
+ *                               presses it; false: Space is the tool's own (play, stop),
+ *                               and the button clicked last lets go of the focus
+ *   tabbedTo(el)                el was reached with Tab (or an arrow inside its group)
+ *   showProblem(el, say) / hideProblem(el) / retellProblem(el)   what went wrong, in a
+ *                               .mic-msg line; say() gives the words
+ *   soundLine(el, t)            the line about the piano's sound: asked(), done(),
+ *                               failed(), retell(). Silent until a sound is asked for
  *   songSlider(input, { playing, show, jump })   where a song is, as a slider. While
  *                               a hand holds the handle it belongs to the hand: held()
  *                               (what this returns) is true, and the tool must not write
@@ -245,6 +254,46 @@ export function createSupportPrompt({
     show(now);
   }, 1000);
   return { locked: () => false };
+}
+
+// --- Space: the music's, or the button's the Tab key is on ---
+// tabbed: the element the Tab key itself brought the focus to, outside windows. It is
+// forgotten when the mouse is used or the tool is played with letters, digits or arrows;
+// arrows inside one group of choices move it along. Focus moved by code never counts.
+let tabbed = null, tabDown = false, groupStep = false, pointerLast = false;
+const clicked = new WeakSet();
+const GROUP = '[role=radiogroup], [role=tablist], .seg', PRESSED = 'button, a[href]';
+export const tabbedTo = (el) => !!el && el === tabbed;
+export function spaceIsFor(playBtn) {
+  const el = document.activeElement;
+  if (!el || el === playBtn) return false;
+  if (el === tabbed && el.matches(PRESSED)) return true;
+  if (clicked.has(el) && !el.matches('.note-col .note, .note-col.note')) el.blur();
+  return false;
+}
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('pointerdown', (e) => {
+    tabbed = null; tabDown = groupStep = false; pointerLast = true;
+    const b = e.target.closest?.(PRESSED);
+    if (b) clicked.add(b);
+  }, true);
+  window.addEventListener('keydown', (e) => {
+    pointerLast = groupStep = false;
+    tabDown = e.key === 'Tab';
+    if (tabDown || e.ctrlKey || e.metaKey || e.altKey) return;
+    const arrow = /^(Arrow|Home$|End$)/.test(e.key);
+    if (arrow && tabbed && document.activeElement === tabbed && tabbed.closest(GROUP)) { groupStep = true; return; }
+    if (!/^([\p{L}\p{N}]|Arrow.+)$/u.test(e.key) || e.target.closest?.('[role=dialog], .custom-select, .past-side, input:not([type=range]), textarea')) return;
+    tabbed = null;
+  }, true);
+  window.addEventListener('keyup', (e) => { if (e.key === 'Tab') tabDown = false; groupStep = false; }, true);
+  window.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (pointerLast) clicked.add(el);
+    if (tabDown) clicked.delete(el);
+    if (el.closest('[role=dialog]')) return;
+    if (tabDown || (groupStep && tabbed?.closest(GROUP)?.contains(el))) tabbed = el;
+  }, true);
 }
 
 // What went wrong, in a .mic-msg line. say() gives the words, again after a change of

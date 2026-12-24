@@ -19,7 +19,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
@@ -28,7 +28,7 @@ import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb, laneNam
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { dayKey, recordDay, streakNow, addToGoal, goalToday, readDays, GOALS } from '../shared/streak.js';
 import {
-  pathHtml, goalTicks, showDays, allDone, showFinished, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish,
+  pathHtml, goalTicks, showDays, allDone, showFinished, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
 import { buildExercise, roundPlan, backingPlan, keyIntro, VOICES, VOICE_ORDER, shiftRange, voiceFromSpeech } from './parts.js';
 import * as C from './course.js';
@@ -256,6 +256,12 @@ $('course-path').addEventListener('click', (e) => {
   if (!TRY_ALL && !C.lessonOpen(settings.stars, i)) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); lockTip(b, tf('lockTip', { name: lessonLabel(firstOpenBefore(C.LESSONS, settings.stars, i)) })); return; }
   openLesson(i);
 });
+pathKeys($('course-path'));
+keepPlace(() => ({
+  course: () => $('course-next').hidden ? $('course-path').querySelector('.note[tabindex="0"]') : $('course-next'),
+  setup: () => $('setup-voices').querySelector('[aria-pressed="true"]') || $('setup-voices').firstElementChild,
+  learn: () => $('learn-go'), quiz: () => $('hear-btn'), sing: () => $('go-btn'),
+}[document.body.dataset.screen]?.()));
 $('course-next').addEventListener('click', () => openLesson(C.nextLesson(settings.stars)));
 function goHome() {
   stopRound(); silence(); stopMic();
@@ -342,7 +348,7 @@ function renderSetup() {
   $('setup-go').disabled = !settings.voice || !settings.hearing;
   showFound();
 }
-$('setup-voices').addEventListener('click', (e) => { const b = e.target.closest('[data-voice]'); if (!b) return; settings.voice = b.dataset.voice; save(); renderSetup(); });
+$('setup-voices').addEventListener('click', (e) => { const b = e.target.closest('[data-voice]'); if (!b) return; settings.voice = b.dataset.voice; save(); renderSetup(); $('setup-voices').querySelector(`[data-voice="${settings.voice}"]`).focus({ preventScroll: true }); });
 [...$('setup-hear').children].forEach((b) => b.addEventListener('click', () => { settings.hearing = b.dataset.hear; save(); renderSetup(); showChoices(); }));
 // "Don't know your voice type?": 5 seconds of everyday talking -> its middle
 // pitch -> the voice type (parts.js voiceFromSpeech). Only the pitch numbers are
@@ -927,10 +933,12 @@ function applyLanguage() {
 let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return; }   // a held Enter never skips a page
   const el = document.activeElement;
   if (el && el.closest && el.closest('.custom-select, .seg')) return;
   const screen = document.body.dataset.screen;
   if (e.key === 'Escape' && screen !== 'course') { e.preventDefault(); if (run) { stopRound(); render(); } else goHome(); return; }
+  if (e.key === ' ' && (screen === 'sing' || screen === 'quiz') && spaceIsFor($(screen === 'sing' ? 'go-btn' : 'hear-btn'))) return;
   if (e.key === ' ' && screen === 'sing') {
     e.preventDefault();
     spaceHandled = true;

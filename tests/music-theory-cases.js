@@ -3,7 +3,7 @@
  * shared by tests/music-theory.html and tests/tools/run-music-theory-test.js.
  * checkCourse(C, staff, theory) -> [{ section, checked, failed, examples }]
  */
-export function checkCourse(C, staff, theory) {
+export function checkCourse(C, staff, theory, strings = null) {
   const out = [];
   const check = (section, items, fn) => {
     const row = { section, checked: 0, failed: 0, examples: [] };
@@ -220,6 +220,28 @@ export function checkCourse(C, staff, theory) {
   check('Every staff in a question draws (staff.staffSvg)', asked.filter((a) => a.q.view && (a.q.view.staff || a.q.view.type === 'sign')), ({ q }) => {
     const svg = staff.staffSvg(q.view.staff || { clef: 'treble', notes: [] });
     return svg.startsWith('<svg') && svg.includes('viewBox') ? null : `${q.kind}: ${svg.slice(0, 80)}`;
+  });
+
+  // --- The drawings in words, for screen readers ---
+  if (strings) for (const lang of ['en', 'es', 'it']) {
+    const t = (k) => { if (!(k in strings[lang])) throw new Error(`no string ${k}`); return strings[lang][k]; };
+    const tf = (k, v) => t(k).replace(/\{(\w+)\}/g, (m, x) => (x in v ? v[x] : m));
+    const say = (st) => staff.staffText(st, t, tf);
+    check(`Drawings in words (${lang}): every one has them, and the answers of a question all differ`, asked, ({ q }) => {
+      const words = [];
+      if (q.view && q.view.staff) words.push(say(q.view.staff));
+      const answers = q.input === 'choice' ? q.choices.filter((c) => c.label.staff).map((c) => say(c.label.staff)) : [];
+      if ([...words, ...answers].some((w) => !w || /undefined|NaN|\{/.test(w))) return `${q.kind}: ${[...words, ...answers]}`;
+      return new Set(answers).size === answers.length ? null : `${q.kind}: ${answers.join(' = ')}`;
+    });
+  }
+  if (strings) check('Drawings in words: places', [
+    ['treble', { letter: 2, octave: 4 }, 'Treble clef, line 1 from the bottom'], ['treble', { letter: 0, octave: 4 }, 'Treble clef, short line 1 below the staff'],
+    ['treble', { letter: 1, octave: 4 }, 'Treble clef, just below the staff'], ['treble', { letter: 4, octave: 5 }, 'Treble clef, just above the staff'],
+    ['treble', { letter: 5, octave: 5 }, 'Treble clef, short line 1 above the staff'], ['bass', { letter: 5, octave: 2, acc: 'b' }, 'Bass clef, space 1 from the bottom with a flat'],
+  ], ([clef, n, words]) => {
+    const got = staff.staffText({ clef, notes: [n] }, (k) => strings.en[k], (k, v) => strings.en[k].replace(/\{(\w+)\}/g, (m, x) => v[x]));
+    return got === words ? null : `${got} / ${words}`;
   });
 
   // --- Level 2: intervals, scales, key signatures, triads ---

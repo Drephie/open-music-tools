@@ -28,13 +28,14 @@
   import * as theory from '../shared/theory.js';
   import * as staff from '../shared/ui/staff.js';
   import * as C from '../music-theory/course.js';
+  import { THEORY_STRINGS } from '../music-theory/strings.js';
   import { checkCourse } from './music-theory-cases.js';
 
   const rows = document.getElementById('rows');
   const summary = document.getElementById('summary');
   let failed = 0, total = 0;
   try {
-    for (const row of checkCourse(C, staff, theory)) {
+    for (const row of checkCourse(C, staff, theory, THEORY_STRINGS)) {
       total++;
       if (row.failed) failed++;
       const tr = document.createElement('tr');

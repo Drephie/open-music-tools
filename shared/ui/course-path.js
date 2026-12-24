@@ -37,6 +37,10 @@
  *                    answer with that number, otherwise by its place in keys
  *   finishButtons(main, again, low)  the end of a lesson: after one star (low)
  *                    Again is the bright button and comes first
+ *   pathKeys(path)   the path is one stop for Tab: left and right go from note to
+ *                    note, Home and End to the first and last (once per page)
+ *   keepPlace(target)  a screen or question changed under a focused button: the
+ *                    focus goes to target() instead of nowhere (once per page)
  *   pressFinish(actions)  Enter there: the bright button, or the last one (Back)
  */
 export const lessonOpenIn = (lessons, stars, i) => i === 0 || (stars[i - 1] || 0) > 0 || (stars[i] || 0) > 0 || lessons[i].type === 'check';
@@ -57,12 +61,14 @@ export function skipSection(lessons, stars, i, got) {
 
 export function pathHtml({ lessons, sectionCount, sections = null, stars, next, starsHtml, names }) {
   const { t, tf } = names;
+  const shown = lessons.filter((l) => !sections || sections.includes(l.section)).map((l) => l.index);
+  const stop = shown.includes(next) ? next : shown.find((i) => lessonOpenIn(lessons, stars, i)) ?? shown[0];   // Tab lands here
   const note = (l, h) => {
     const i = l.index, open = lessonOpenIn(lessons, stars, i), isNext = i === next && !stars[i];
     const cls = ['note', stars[i] ? 'done' : '', open ? '' : 'locked', isNext ? 'next' : '', l.type === 'check' ? 'whole' : ''].join(' ');
     const full = names.label(l);
     const label = !open ? tf('nodeLocked', { name: full }) : stars[i] ? tf('nodeStars', { name: full, s: stars[i] }) : full;
-    return `<button type="button" class="${cls}" data-i="${i}" style="--h:${h}" aria-label="${label}"${open ? '' : ' aria-disabled="true"'}>`
+    return `<button type="button" class="${cls}" data-i="${i}" tabindex="${i === stop ? 0 : -1}" style="--h:${h}" aria-label="${label}"${open ? '' : ' aria-disabled="true"'}>`
       + `<span class="note-stars">${stars[i] ? starsHtml(stars[i]) : ''}</span><span class="note-head"></span>`
       + `<span class="lyric">${l.type === 'check' ? '' : names.lyric(l)}</span></button>`;
   };
@@ -171,4 +177,44 @@ export function finishButtons(main, again, low) {
 }
 export function pressFinish(actions) {
   ([...actions.children].find((b) => !b.hidden && b.classList.contains('btn-primary')) || actions.lastElementChild).click();
+}
+
+// --- The keyboard's place ---
+export function pathKeys(path) {
+  let at = null;   // the note the focus was on, to go back to after a redraw
+  const notes = () => [...path.querySelectorAll('.note')];
+  path.setAttribute('role', 'group');
+  path.addEventListener('focusin', (e) => {
+    const n = e.target.closest('.note');
+    if (!n) return;
+    at = n.dataset.i;
+    for (const x of notes()) x.tabIndex = x === n ? 0 : -1;
+  });
+  path.addEventListener('focusout', (e) => { if (e.relatedTarget && !path.contains(e.relatedTarget)) at = null; });
+  path.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const all = notes(), i = all.indexOf(e.target.closest('.note'));
+    const to = { ArrowLeft: Math.max(0, i - 1), ArrowRight: Math.min(all.length - 1, i + 1), Home: 0, End: all.length - 1 }[e.key];
+    if (i < 0 || to === undefined) return;
+    e.preventDefault();
+    all[to].focus({ preventScroll: true });
+    all[to].scrollIntoView({ block: 'nearest' });
+  });
+  new MutationObserver(() => {
+    if (at === null || document.activeElement !== document.body) return;
+    path.querySelector(`.note[data-i="${at}"]`)?.focus({ preventScroll: true });
+  }).observe(path, { childList: true });
+}
+
+export function keepPlace(target) {
+  let inside = false;
+  const note = () => { inside = !!document.activeElement?.closest('.screen'); };
+  const mend = () => {
+    if (!inside) return;
+    const el = document.activeElement;
+    if (el && el !== document.body && (el.checkVisibility?.() ?? true)) return;
+    target()?.focus({ preventScroll: true });
+  };
+  // Noted before the page's own listeners, mended after them.
+  for (const type of ['click', 'keydown']) { window.addEventListener(type, note, true); window.addEventListener(type, mend); }
 }

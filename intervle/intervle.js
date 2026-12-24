@@ -9,7 +9,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { MODES, ANSWERS, TYPES, TRIES, dayNumber, dateOf, puzzle, heard, parseAnswer, status } from './game.js';
@@ -462,7 +462,7 @@ document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const el = document.activeElement;
   if (el === typeBox || (el && el.closest && el.closest('.custom-select, .past-side'))) return;   // their own keys
-  if (e.key === ' ') { e.preventDefault(); if (!e.repeat) playPuzzle(); return; }
+  if (e.key === ' ') { if (spaceIsFor(playBtn)) return; e.preventDefault(); if (!e.repeat) playPuzzle(); return; }
   const i = settings.mode === 'hard' ? -1 : ANSWER_KEYS.indexOf(e.key);   // Hard has two rows: type instead
   const btn = i >= 0 ? answersEl.children[i] : null;
   if (btn && !e.repeat) { e.preventDefault(); choose(btn.answer); }

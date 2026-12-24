@@ -39,7 +39,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -2043,11 +2043,9 @@ document.addEventListener('keydown', (e) => {
     if (e.key === ' ' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); if (!snake.running) playGame(); else if (snake.paused) snake.resume(); else snake.pause(); return; }
   }
   const onResult = !views.result.hidden && song;
-  // A button reached with the keyboard is pressed by Space, and arrows move inside
-  // a choice; after a tap or a click they still play and step.
-  const byKeys = el && el !== playBtn && el !== document.body && el.matches(':focus-visible');
-  if (e.key === ' ' && byKeys && el.closest('button, a')) return;
+  // Space plays, unless Tab brought the person to a button.
   if (e.key === ' ' && onResult) {
+    if (spaceIsFor(playBtn)) return;
     e.preventDefault(); spaceHandled = true;
     if (!e.repeat) toggle();
     return;
@@ -2067,7 +2065,7 @@ document.addEventListener('keydown', (e) => {
 // Choices where one is on: one stop for Tab, the arrows go from one to the next.
 document.addEventListener('keydown', (e) => {
   const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], el = document.activeElement;
-  if (!dir || !el || el.getAttribute('role') !== 'radio' || !el.matches(':focus-visible')) return;
+  if (!dir || !el || el.getAttribute('role') !== 'radio' || !tabbedTo(el)) return;
   const all = [...el.closest('[role=radiogroup]').querySelectorAll('[role=radio]')].filter((b) => !b.disabled);
   const next = all[(all.indexOf(el) + dir + all.length) % all.length];
   e.preventDefault(); e.stopPropagation();

@@ -22,10 +22,15 @@ The rules every tool follows, agreed in the design overhaul (started 2026-12-23;
 
 ## Keys
 
-- **Space** plays and stops, whatever was clicked last. **Escape** closes the nearest thing: the list, then the window, then the lesson. While someone is singing it stops the round first.
+- **Space** plays and stops, whatever was clicked last. Only a button reached with Tab is pressed by it (`spaceIsFor` in `shared/ui/page.js`). The Piano's pedal and the Jam Machine keep Space always, and a chosen note in Falls Flat leaves it to the chord. **Escape** closes the nearest thing: the list, then the window, then the lesson. While someone is singing it stops the round first.
 - **Cmd or Ctrl+Z** brings back what was lost, wherever a tool holds people's work.
 - A key shown on a button does what the button says. When the answers are numbers, the number is the key.
 - About names every key. After a choice with the mouse the page's keys work again; after one with the keyboard the focus stays where it was.
+- Enter held down never skips a page of a lesson.
+- A long list is one stop for Tab, then arrows: the course path (left and right), past games (up and down). Home and End go to its ends.
+- The keyboard never loses its place: when a screen or a question changes under the focus, it goes to the main button of what is new (`keepPlace` in `shared/ui/course-path.js`).
+- The focus frame is whole and at least 3:1 against what is around it, also on a chosen button.
+- A drawing that asks a question is said in words for screen readers (`staffText`): its place and shape, never the answer.
 
 ## Windows
 

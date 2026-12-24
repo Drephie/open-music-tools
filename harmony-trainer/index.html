@@ -111,7 +111,7 @@
           </div>
           <div class="course-next-bar"><button id="course-next" class="btn btn-primary course-next"></button></div>
         </div>
-        <div id="course-path" class="course-path"></div>
+        <div id="course-path" class="course-path" data-i18n-aria="pathAria"></div>
       </section>
 
       <!-- Before the first lesson: voice type and headphones -->
@@ -149,7 +149,7 @@
           <p id="learn-text" class="learn-text"></p>
           <div id="learn-demos" class="learn-demos"></div>
           <p id="learn-loading" class="loading" role="status" hidden></p>
-          <button id="learn-go" class="btn btn-primary learn-go" data-i18n="gotIt">Got it</button>
+          <button id="learn-go" aria-describedby="learn-title learn-text" class="btn btn-primary learn-go" data-i18n="gotIt">Got it</button>
         </div>
       </section>
 
@@ -161,7 +161,7 @@
         </div>
         <div class="panel quiz-panel">
           <p id="prompt" class="prompt"></p>
-          <button id="hear-btn" class="btn hear-btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="hear">Hear again</span></button>
+          <button id="hear-btn" aria-describedby="prompt" class="btn hear-btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="hear">Hear again</span></button>
           <p id="quiz-loading" class="loading" role="status" hidden></p>
           <div id="answers" class="answers" role="group" aria-labelledby="prompt"></div>
           <div id="feedback" class="feedback" aria-live="polite"><p id="fb-main" class="fb-main"></p><p id="fb-detail" class="fb-detail"></p></div>

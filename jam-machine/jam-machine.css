@@ -9,6 +9,10 @@
 :is(.sec, .bar, .add-bar, .key-btn, .choice, .seg button, .switch, .round-btn) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 :is(.sec, .add-bar, .choice, .seg button, .key-btn):active { transform: scale(0.97); }
 :is(.sec, .bar, .add-bar, .key-btn, .choice, .seg button, .switch, .play-btn):focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
+body:not([data-theme="liquid"]) .seg button:focus-visible { outline-offset: -4px; }
+body:not([data-theme="liquid"]) .seg button[aria-pressed="true"]:focus-visible { outline-color: var(--color-text-pinched); }
+body[data-theme="pink"] .seg button:first-child:focus-visible { border-radius: 99px 0 0 99px; }
+body[data-theme="pink"] .seg button:last-child:focus-visible { border-radius: 0 99px 99px 0; }
 
 .jm { width: 100%; max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: clamp(8px, 1.6dvh, 14px); }
 .col { display: contents; }

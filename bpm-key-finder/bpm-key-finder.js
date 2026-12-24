@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -99,6 +99,7 @@ function startError(key, vars = {}) {
 }
 
 async function useBuffer(buffer, title, my) {
+  $('result-said').textContent = '';
   nameWait(title);
   setBusy('loadingEngine', { progress: 0 });
   const samples = await toMono(buffer);
@@ -114,7 +115,11 @@ async function useBuffer(buffer, title, my) {
   busy = false;
   showResult();
   show('result');
-  $('result-view').querySelector('.answer').focus?.();
+  // The answer is said once, and the keyboard lands on Play.
+  const r = song.result;
+  $('result-said').textContent = $('result-notice').hidden ? [r.beat ? `${$('bpm-num').textContent} BPM` : '', r.key ? keyPlain(r.key.key) : ''].filter(Boolean).join(', ') : $('result-notice').textContent;
+  const el = document.activeElement;
+  if (!el || el === document.body || !(el.checkVisibility?.() ?? true)) ($('player-box').hidden ? $('again-btn') : $('play-btn')).focus({ preventScroll: true });
 }
 
 async function openFile(file) {
@@ -627,6 +632,7 @@ document.addEventListener('keydown', (e) => {
   const inSelect = !!(el && el.closest && el.closest('.custom-select'));
   if (inSelect || (el && el.tagName === 'INPUT' && el.type !== 'range')) return;
   if (e.key === ' ' && !views.result.hidden) {
+    if (spaceIsFor($('play-btn'))) return;
     e.preventDefault(); spaceHandled = true;
     if (!e.repeat) toggle();
     return;

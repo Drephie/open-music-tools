@@ -30,6 +30,9 @@
  *     time   [top, bottom] e.g. [3, 4], drawn after the clef, or null
  *     bar    true: a final bar line (default false)
  *     label  the aria-label (the SVG is role="img"); without one aria-hidden
+ *   staffText(staff, t, tf) -> the same drawing in words, for screen readers: the
+ *     place and shape of everything, never a name (only names written under the
+ *     notes). Strings sf… in music-theory/strings.js.
  *   The SVG has class "staff-svg" (plus cls) and a viewBox only: size it with
  *   CSS (width; the height follows). Lines take .st-line, notes .st-note.
  */
@@ -212,4 +215,39 @@ export function staffSvg({ clef = 'treble', notes = [], sig = 0, time = null, ba
   const vb = `${f(left)} ${f(minY)} ${f(width - left)} ${f(maxY - minY)}`;
   const a11y = label ? `role="img" aria-label="${String(label).replace(/"/g, '&quot;')}"` : 'aria-hidden="true"';
   return `<svg class="staff-svg${cls ? ' ' + cls : ''}" viewBox="${vb}" ${a11y}>${out.join('')}</svg>`;
+}
+
+export function staffText({ clef = 'treble', notes = [], sig = 0, time = null } = {}, t, tf) {
+  const rhythm = clef === 'rhythm', grand = clef === 'grand', parts = [];
+  if (!rhythm) parts.push(t({ treble: 'sfTreble', bass: 'sfBass', grand: 'sfGrand' }[clef]));
+  if (sig && !rhythm) parts.push(tf(sig > 0 ? (sig === 1 ? 'sfSharp1' : 'sfSharps') : (sig === -1 ? 'sfFlat1' : 'sfFlats'), { n: Math.abs(sig) }));
+  if (time) parts.push(tf('sfTime', { a: time[0], b: time[1] }));
+  let first = true;
+  const place = (s) => {
+    if (s < -1) return tf(onLine(s) ? 'sfUnderLine' : 'sfUnderUnder', { n: onLine(s) ? -s / 2 : (-s - 1) / 2 });
+    if (s === -1) return t('sfJustUnder');
+    if (s === 9) return t('sfJustOver');
+    if (s > 9) return tf(onLine(s) ? 'sfOverLine' : 'sfOverOver', { n: onLine(s) ? (s - 8) / 2 : (s - 9) / 2 });
+    const from = first ? t('sfFromBottom') : '';
+    first = false;
+    return tf(onLine(s) ? 'sfLine' : 'sfSpace', { n: onLine(s) ? s / 2 + 1 : (s + 1) / 2 }) + from;
+  };
+  let line = '';
+  notes.forEach((n, i) => {
+    let words;
+    const dur = ['w', 'h', 'q', 'e'].includes(n.dur) ? n.dur : 'q';
+    if (n.rest) words = t('sfRest_' + dur);
+    else if (rhythm) words = t('sfDur_' + dur);
+    else {
+      const st = grand ? (n.staff || grandStaffOf(n.letter, n.octave)) : clef;
+      words = (grand ? `${t(st === 'bass' ? 'sfLower' : 'sfUpper')} ` : '') + place(staffStep(n.letter, n.octave, st));
+    }
+    if (n.dot) words += t('sfDot');
+    if (n.acc) words += t({ '#': 'sfWithSharp', b: 'sfWithFlat', n: 'sfWithNatural' }[n.acc]);
+    if (n.name) words += ` (${n.name})`;
+    if (/\bhl\b/.test(n.cls || '') && notes.length > 1) words += t('sfMarked');
+    line += (i ? (n.stack ? t('sfAbove') : t('sfThen')) : '') + words;
+  });
+  if (line) parts.push(line);
+  return parts.join(', ');
 }

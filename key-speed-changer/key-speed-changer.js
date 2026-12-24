@@ -17,7 +17,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, showProblem, hideProblem, retellProblem } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -577,7 +577,7 @@ document.addEventListener('keydown', (e) => {
   if (inSelect || (el && el.tagName === 'INPUT' && el.type !== 'range')) return;
   const onSong = !views.song.hidden;
   if (e.key === ' ' && onSong) {
-    if (el && el.tagName === 'BUTTON' && el !== playBtn) return; // Space presses the focused button
+    if (spaceIsFor(playBtn)) return;
     e.preventDefault(); spaceHandled = true;
     if (!e.repeat) toggle();
     return;

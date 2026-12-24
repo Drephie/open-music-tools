@@ -52,6 +52,7 @@ export const HUB_STRINGS = {
     iv7: "perfect 5th", iv8: "minor 6th", iv9: "major 6th", iv10: "minor 7th", iv11: "major 7th", iv12: "octave",
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
     goalLabel: "Daily goal (lessons)", streakShort: "Streak: {n}", goalShort: "{n}/{g} today", streakAria: "{n} days in a row", goalAria: "Today: {n} of {g} lessons", goalDone: "Goal done", sectionN: "Section {n}",
+    pathAria: "Lessons: the left and right arrows go from one to the next",
     checkpoint: "Checkpoint", type_meet: "Meet", type_practise: "Practise", type_mix: "Mix", nodeLocked: "{name}, locked", nodeStars: "{name}, {s} of 3 stars", dayN: "Day {n}!", goalReached: "Goal reached!", goalOf: "Today: {n} of {g}", lockTip: "First finish “{name}”", courseFinished: "Course finished. Repeat any lesson to keep it fresh.", toFix: "{n} to fix", backCourse: "Back to the course", again: "Again", wrong: "Not quite", right: "Right!",
   },
   es: {
@@ -93,6 +94,7 @@ export const HUB_STRINGS = {
     iv7: "quinta justa", iv8: "sexta menor", iv9: "sexta mayor", iv10: "séptima menor", iv11: "séptima mayor", iv12: "octava",
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
     goalLabel: "Meta diaria (lecciones)", streakShort: "Racha: {n}", goalShort: "{n}/{g} hoy", streakAria: "{n} días seguidos", goalAria: "Hoy: {n} de {g} lecciones", goalDone: "Meta cumplida", sectionN: "Sección {n}",
+    pathAria: "Lecciones: las flechas izquierda y derecha pasan de una a otra",
     checkpoint: "Prueba", type_meet: "Conocer", type_practise: "Practicar", type_mix: "Mezclar", nodeLocked: "{name}, bloqueada", nodeStars: "{name}, {s} de 3 estrellas", dayN: "¡Día {n}!", goalReached: "¡Meta cumplida!", goalOf: "Hoy: {n} de {g}", lockTip: "Primero termina «{name}»", courseFinished: "Curso terminado. Repite cualquier lección para no perder la práctica.", toFix: "{n} por corregir", backCourse: "Volver al curso", again: "Otra vez", wrong: "No es esa", right: "¡Bien!",
   },
   it: {
@@ -134,6 +136,7 @@ export const HUB_STRINGS = {
     iv7: "quinta giusta", iv8: "sesta minore", iv9: "sesta maggiore", iv10: "settima minore", iv11: "settima maggiore", iv12: "ottava",
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
     goalLabel: "Obiettivo del giorno (lezioni)", streakShort: "Serie: {n}", goalShort: "{n}/{g} oggi", streakAria: "{n} giorni di fila", goalAria: "Oggi: {n} di {g} lezioni", goalDone: "Obiettivo raggiunto", sectionN: "Sezione {n}",
+    pathAria: "Lezioni: le frecce sinistra e destra passano da una all'altra",
     checkpoint: "Verifica", type_meet: "Scopri", type_practise: "Esercitati", type_mix: "Mescola", nodeLocked: "{name}, bloccata", nodeStars: "{name}, {s} stelle su 3", dayN: "Giorno {n}!", goalReached: "Obiettivo raggiunto!", goalOf: "Oggi: {n} di {g}", lockTip: "Prima finisci «{name}»", courseFinished: "Corso finito. Ripeti le lezioni che vuoi per tenerti in allenamento.", toFix: "{n} da correggere", backCourse: "Torna al corso", again: "Di nuovo", wrong: "Non proprio", right: "Giusto!",
   },
 };

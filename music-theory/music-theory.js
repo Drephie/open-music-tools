@@ -13,11 +13,11 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import {
-  pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish,
+  pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
-import { staffSvg } from '../shared/ui/staff.js';
+import { staffSvg, staffText } from '../shared/ui/staff.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -212,11 +212,14 @@ function keyboardEl(view, { onPress = null, labels = false } = {}) {
   });
   return wrap;
 }
-function staffBox(staff, label = '') {
+function staffBox(staff, label = null) {
   const d = document.createElement('div');
   d.className = `staff-box clef-${staff.clef}`;
   const notes = staff.notes.map((n) => (n.named ? { ...n, name: noteText({ l: n.letter, o: n.octave, a: n.acc || '' }) } : n));
-  d.innerHTML = staffSvg({ ...staff, notes, label });
+  const words = label ?? staffText({ ...staff, notes }, t, tf);   // for screen readers: where and what shape, never the asked name
+  d.setAttribute('role', 'img');
+  d.setAttribute('aria-label', words);
+  d.innerHTML = staffSvg({ ...staff, notes });
   return d;
 }
 // A view: what a question or a Learn card shows above its answers.
@@ -227,7 +230,7 @@ function renderView(el, view, opts = {}) {
   if (!view) return null;
   let keys = null;
   if (view.type === 'staff') el.appendChild(staffBox(view.staff));
-  if (view.type === 'sign') el.appendChild(staffBox({ clef: 'treble', notes: [{ letter: 6, octave: 4, acc: view.acc, dur: 'w', cls: 'hl' }] }));
+  if (view.type === 'sign') el.appendChild(staffBox({ clef: 'treble', notes: [{ letter: 6, octave: 4, acc: view.acc, dur: 'w', cls: 'hl' }] }, t({ '#': 'sfSignSharp', b: 'sfSignFlat', n: 'sfSignNatural' }[view.acc])));
   if (view.type === 'both') el.appendChild(staffBox(view.staff));
   if (view.type === 'keys' || view.type === 'both') {
     keys = keyboardEl(view.type === 'both' ? view.keys : view, opts);
@@ -243,7 +246,7 @@ function labelHtml(label) {
   if (label.num) return `<span class="ans-num">${label.num}</span>`;
   if (label.key) return `<span class="ans-word">${tf('keyMajor', { key: noteHtml(label.key) })}</span>`;
   if (label.chord) return `<span class="ans-note">${noteHtml(label.chord)}<span class="ch-kind">${solfege() && label.chord.q !== 'maj' ? ' ' : ''}${CHORD_SUFFIX[label.chord.q]}</span></span>`;
-  if (label.staff) return `<span class="ans-staff">${staffSvg(label.staff)}</span>`;
+  if (label.staff) return `<span class="ans-staff">${staffSvg({ ...label.staff, label: staffText(label.staff, t, tf) })}</span>`;
   return '';
 }
 
@@ -313,6 +316,14 @@ pathEl.addEventListener('click', (e) => {
   if (!C.lessonOpenIn(settings.stars, i)) { pop(b, 'shake'); lockTip(b, tf('lockTip', { name: lessonName(firstOpenBefore(C.LESSONS, settings.stars, i)) })); return; }
   openLesson(i);
 });
+pathKeys(pathEl);
+// Where the focus goes on a new question: hearing it, else the first answer or key.
+const quizPlace = () => (!hearBtn.hidden ? hearBtn : answersEl.querySelector('button') || viewEl.querySelector('.key'));
+keepPlace(() => ({
+  course: () => $('course-next').hidden ? $('course-path').querySelector('.note[tabindex="0"]') : $('course-next'),
+  learn: () => $('learn-go'), quiz: quizPlace, cards: () => $('cards-back'),
+  done: () => [...document.querySelector('.done-actions').children].find((b) => !b.hidden && b.classList.contains('btn-primary')),
+}[document.body.dataset.screen]?.()));
 $('levels').addEventListener('click', (e) => {
   const b = e.target.closest('[data-level]');
   if (!b) return;
@@ -393,6 +404,9 @@ function renderLearn() {
   $('learn-go').textContent = t(unit ? 'gotIt' : 'start');
   $('learn-demos').innerHTML = '';
   renderView($('learn-view'), unit ? unit.learn.view : null, { labels: !!unit?.learn.view?.labels });
+  const drawn = $('learn-view').querySelector('.staff-box');
+  if (drawn) drawn.id = 'l-staff';
+  $('learn-go').setAttribute('aria-describedby', `learn-title learn-text${drawn ? ' l-staff' : ''}`);
   if (!unit) return;
   unit.learn.demos.forEach((d) => {
     const b = document.createElement('button');
@@ -492,7 +506,7 @@ function renderQuiz() {
       b.className = 'answer' + (c.label.staff ? ' with-staff' : '');
       b.dataset.id = c.id;
       b.innerHTML = `<span class="answer-key computer-only" aria-hidden="true">${numbers ? '' : k + 1}</span>${labelHtml(c.label)}`;
-      if (c.label.staff) b.setAttribute('aria-label', String(k + 1));
+      if (c.label.staff) b.setAttribute('aria-label', `${k + 1}: ${staffText(c.label.staff, t, tf)}`);
       b.addEventListener('click', () => answer(c.id));
       answersEl.appendChild(b);
     });
@@ -507,6 +521,11 @@ function renderQuiz() {
   fbMain.className = 'fb-main';
   fbDetail.textContent = '';
   nextBtn.hidden = true;
+  // Landing there reads the question, and the drawing in words.
+  $('quiz').querySelectorAll('[aria-describedby]').forEach((b) => b.removeAttribute('aria-describedby'));
+  const drawn = viewEl.querySelector('.staff-box');
+  if (drawn) drawn.id = 'q-staff';
+  quizPlace()?.setAttribute('aria-describedby', drawn ? 'prompt q-staff' : 'prompt');
 }
 // A tick or a cross on a piano key.
 const markKey = (k, id) => k.insertAdjacentHTML('beforeend', `<span class="key-mark" aria-hidden="true">${icon(id)}</span>`);
@@ -975,6 +994,7 @@ function midiOfKey(code, lo) {
 let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return; }   // a held Enter never skips a page
   const el = document.activeElement;
   if (el && el.closest && (el.closest('.custom-select') || el.tagName === 'INPUT')) return;
   const screen = document.body.dataset.screen;
@@ -984,6 +1004,7 @@ document.addEventListener('keydown', (e) => {
   if (screen !== 'quiz' || !session || !session.q) return;
   const q = session.q;
   if (e.key === ' ') {
+    if (el?.id !== 'tap-pad' && spaceIsFor(hearBtn)) return;
     e.preventDefault();
     spaceHandled = true;
     if (e.repeat) return;
