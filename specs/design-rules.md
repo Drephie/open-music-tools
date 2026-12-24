@@ -137,3 +137,14 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **A button names the number or thing you get:** "×2 240", "Back to 120", "Make the new version". A link for a value the other tool can't take isn't shown, and its room stays.
 - **What appears later never pushes what was there:** a note that comes after taps hangs under the buttons.
 - **A position bar lies exactly under the wave it moves in.**
+
+## Themes (agreed by the two themes cabinets, 24 December 2026)
+
+- **A fix goes into a variable of `themes.css`, not into a tool.** A theme exception in a tool only where the shape is the tool's own.
+- **A control's edge is seen, 3:1, in every theme** (`--border-panel`). In the light themes lines that aren't a control use `--border-soft`; in Monochrome the line around a panel is grey, around a button white.
+- **Bright fills are not text colours.** On light pages right, in tune and gold are written in `--color-good-ink`, `--color-tune-ink`, `--color-star-ink`. The right answer's name after a mistake is plain ink, never the colour of wrong.
+- **Red never means right:** in Rouge "In tune" is gold.
+- **Piano keys take the theme's own keys** (`--key-white`, `--key-black` and their texts). An answered key always has a dark ring, a tick or cross, and its letter on a plate.
+- **Open looks open:** a button whose menu is open is filled, in every theme.
+- **What sounds now is told by shape too,** not by colour alone (Monochrome's ring around the beat).
+- **Light themes: a note to sing is hollow, a sung one solid.**

@@ -27,6 +27,7 @@
 svg.star, svg.fb-icon { fill: currentColor; stroke: currentColor; stroke-width: 0; }
 svg.star:not(.on) { fill: none; stroke-width: 2.4px; color: var(--color-text-inactive); }
 svg.star.on { color: var(--color-star); }
+body:is([data-theme="snap"], [data-theme="pink"]) svg.star.on { stroke: var(--color-star-ink); stroke-width: 1.6px; }
 
 /* The path, drawn like a score: a rehearsal letter for each section, a staff
    for each unit, its three lessons as three rising notes with their names

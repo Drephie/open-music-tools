@@ -87,11 +87,13 @@ export function createGraphView(canvas) {
     layout.right = w;
   }
 
+  let wait = 0;   // light themes: a note not sung in tune yet is hollow, this full (0: a soft fill, as on dark pages)
   function setLook(look) {
     glass = !!look.glass;
     text = parseColor(look.text); accent = parseColor(look.accent); page = parseColor(look.page);
     line = look.line ? parseColor(look.line) : null;
     font = look.font || font;
+    wait = look.wait || 0;
     keys = look.keys && look.keys.white ? Object.fromEntries(Object.entries(look.keys).map(([k, v]) => [k, parseColor(v)])) : null;
   }
 
@@ -120,7 +122,8 @@ export function createGraphView(canvas) {
   // one that sounds or is in tune is lit. Liquid Glass adds the white shine of glass.
   function paintNote(state, y, h) {
     const lit = state === 'in' || state === 'sound', c = state === 'in' || state === 'close' ? accent : text, g = ctx.createLinearGradient(0, y, 0, y + h);
-    if (glass) {
+    const hollow = wait > 0 && !lit && state !== 'close';
+    if (hollow) { g.addColorStop(0, rgba(text, wait)); g.addColorStop(1, rgba(text, wait)); } else if (glass) {
       g.addColorStop(0, rgba(lit ? [255, 255, 255] : c, lit ? 1 : 0.42));
       g.addColorStop(0.45, rgba(c, lit ? (state === 'in' ? 1 : 0.8) : 0.13));
       g.addColorStop(1, rgba(c, lit ? 0.92 : 0.24));
@@ -131,7 +134,7 @@ export function createGraphView(canvas) {
     if (lit) { ctx.shadowColor = rgba(accent, glass ? 0.8 : 0.5); ctx.shadowBlur = glass ? 16 : 10; }
     ctx.fillStyle = g; ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = rgba(state === 'close' ? accent : text, state === 'turn' ? 0.75 : state === 'close' ? 1 : glass ? 0.34 : 0.5); ctx.lineWidth = state === 'close' ? 1.5 : 1; ctx.stroke();
+    ctx.strokeStyle = rgba(state === 'close' ? accent : text, hollow ? (state === 'turn' ? 1 : 0.75) : state === 'turn' ? 0.75 : state === 'close' ? 1 : glass ? 0.34 : 0.5); ctx.lineWidth = state === 'close' || hollow ? 1.5 : 1; ctx.stroke();
   }
 
   function drawTargets(targets, xOf, lane) {

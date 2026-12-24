@@ -26,6 +26,13 @@
  *   --frame-top / --frame-bottom / --frame-sides / --frame-radius (theme frame insets),
  *   --scrim (what dims the page behind a window: black on the dark themes, a
  *   tint of the theme's ink on the light ones),
+ *   --shadow-window (a window's shadow, in the light themes' ink),
+ *   --color-good-ink / --color-tune-ink / --color-star-ink (light themes: right, in tune
+ *     and gold as small text or a thin edge, where the fill colour can't be read),
+ *   --border-soft (light themes: lines that aren't a control's edge; --border-panel is
+ *     dark enough there to show a control, 3:1), --edge-mix (a tile's edge, 70% if unset),
+ *   --range-empty / --range-rim (a slider's empty part and the line around it),
+ *   --note-wait (light themes: how full a note not sung yet is drawn),
  *   --bg-page (solid page color for tools with no camera behind them) and
  *   --bg-image (its glow, or none),
  *   --color-warn-start / --color-warn-end (a warning that grows, e.g. volume
@@ -209,7 +216,7 @@ body[data-theme="pink"] {
   --color-btn-text: #461132;
   --color-text-inactive: #7d2462;
   --color-panel: rgba(255, 246, 251, 0.94);
-  --border-panel: #e987cf;
+  --border-panel: #c04aa0; --border-soft: #e987cf;
   --shadow-blur: 18px;
   --credit-shadow: 0 1px 2px rgba(255,255,255,0.55);
   --bg-select: #fff6fb;
@@ -220,6 +227,10 @@ body[data-theme="pink"] {
   --frame-bottom: 12px;
   --frame-sides: 12px;
   --frame-radius: 26px;
+  --color-tune-ink: #8e1f6a; --color-star-ink: #7d5200;
+  --shadow-window: rgba(70, 17, 50, 0.4);
+  --range-empty: color-mix(in srgb, var(--border-soft) 70%, transparent); --edge-mix: 100%;
+  --note-wait: 0.12;
 }
 
 /* Monochrome: a black poster, a wide grotesk and typewriter numbers. */
@@ -330,7 +341,7 @@ body[data-theme="rouge"] {
   --radius-panel: 4px 22px; --radius-control: 3px 14px;
 
   --color-tune-line: #f2c6c2;
-  --color-tune: #ff5468;
+  --color-tune: #f5c451;
   --bg-page: #580c1f;
   --bg-image: radial-gradient(110% 70% at 50% -10%, #74121d 0%, transparent 65%), radial-gradient(80% 50% at 50% 115%, #2a0610 0%, transparent 70%);
   --color-good: #7ad69a;
@@ -364,6 +375,7 @@ body[data-theme="rouge"] {
   --bg-select: #3d0815;
   --color-select-text: #f6e7e3;
   --color-select-hover: rgba(197, 34, 51, 0.3);
+  --range-empty: rgba(0, 0, 0, 0.45); --range-rim: 0 0 0 1px color-mix(in srgb, var(--color-text) 40%, transparent);
 }
 
 /* Retrosnap: 1970s instant photos. Drephie's palette (004777, A30000, FF7700,
@@ -396,7 +408,7 @@ body[data-theme="snap"] {
   --color-warn-start: #ff7700;
   --color-warn-end: #a30000;
   --bg-overlay: rgba(239, 210, 141, 0.92);
-  --scrim: rgba(0, 45, 78, 0.32);
+  --scrim: rgba(60, 36, 0, 0.38);
   --color-left: #ff7700;
   --color-right: #a30000;
   --color-text: #003a62;
@@ -406,12 +418,16 @@ body[data-theme="snap"] {
   --color-btn-text: #003a62;
   --color-text-inactive: #384b59;
   --color-panel: #fffcf2;
-  --border-panel: #d9b56a;
+  --border-panel: #946a1f; --border-soft: #d9b56a;
   --shadow-blur: 10px;
   --credit-shadow: 0 1px 2px rgba(255,252,242,0.6);
   --bg-select: #fffcf2;
   --color-select-text: #003a62;
   --color-select-hover: rgba(255, 119, 0, 0.16);
+  --color-good-ink: #005f63; --color-tune-ink: #005f63; --color-star-ink: #8a3c00;
+  --shadow-window: rgba(75, 48, 0, 0.5);
+  --range-empty: color-mix(in srgb, var(--border-soft) 70%, transparent); --edge-mix: 100%;
+  --note-wait: 0.12;
 }
 
 /* Christmas (seasonal: 1 Dec – 6 Jan, SEASONAL_THEMES in page.js; for now
@@ -461,4 +477,5 @@ body[data-theme="christmas"] {
   --bg-select: #3a2417;
   --color-select-text: #f6e9d6;
   --color-select-hover: rgba(204, 56, 44, 0.35);
+  --range-empty: rgba(0, 0, 0, 0.45); --range-rim: 0 0 0 1px color-mix(in srgb, var(--color-text) 40%, transparent);
 }

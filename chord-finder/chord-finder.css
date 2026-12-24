@@ -171,7 +171,7 @@
 .options-panel .hint { margin: -4px 0 10px; }
 .actions { display: flex; gap: var(--space-2); }
 .actions .btn { flex: 1 1 0; min-width: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: 4px 8px; font-size: 15px; line-height: 1.15; }
-#options-btn[aria-expanded="true"] { border-color: var(--color-right); }
+#options-btn[aria-expanded="true"] { border-color: var(--color-right); background: color-mix(in srgb, var(--color-left) 28%, transparent); }
 /* What just happened, right above the player. */
 .copy-msg { position: sticky; bottom: calc(var(--player, 130px) + 18px); z-index: 6; align-self: center; max-width: min(100%, 60ch); box-sizing: border-box; margin: 0; padding: 10px 16px; border: var(--border-width, 1px) solid var(--border-panel); border-radius: var(--radius-control, 10px); background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); color: var(--color-text); font-size: 15px; line-height: 1.35; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); }
 .copy-msg:empty { display: none; }
@@ -180,7 +180,7 @@
 .save-panel[hidden] { display: none; }
 .save-row { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: var(--space-3); align-items: center; }
 .save-row .btn { min-height: 48px; padding: 4px 12px; font-size: 15px; line-height: 1.15; }
-#save-btn[aria-expanded="true"] { border-color: var(--color-right); }
+#save-btn[aria-expanded="true"] { border-color: var(--color-right); background: color-mix(in srgb, var(--color-left) 28%, transparent); }
 @media (min-width: 820px) { .save-row { grid-template-columns: 220px minmax(0, 60ch); } }
 .hint-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2) var(--space-3); min-height: 44px; }
 .hint-row > .hint { flex: 1 1 130px; }
@@ -354,7 +354,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 #every-btn { padding-block: 4px; }
 
 /* Soft Pink's .btn text is white for its pink buttons: choices on the panel keep the theme's text. */
-body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:not(.on)) { color: var(--color-left); }
+body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:not(.on)) { color: var(--color-right); }
 
 @media (max-width: 600px) {
   .cf { gap: var(--space-3); }
@@ -417,6 +417,7 @@ body[data-theme="liquid"] .w-text.on { border-radius: 6px; background: linear-gr
 body[data-theme="liquid"] .chording .w-text.on { background: none; box-shadow: none; }
 body[data-theme="liquid"] .chording .w-chord.lifted { border-radius: 7px; background: linear-gradient(170deg, #ffffff, #cfe8f9); box-shadow: 0 0 0 4px #e6f4fe, 0 0 26px 4px rgba(154, 219, 255, 0.7), 0 14px 22px -4px rgba(0, 0, 0, 0.7); }
 body[data-theme="liquid"] .hint-row.editing { border-radius: 0 0 20px 20px; background: linear-gradient(rgba(214, 234, 252, 0.1), rgba(214, 234, 252, 0.05)), #1d2936; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 14px 24px -14px rgba(0, 0, 0, 0.9); }
+body[data-theme="bw"] :is(#options-btn, #save-btn, .mix-btn)[aria-expanded="true"] { background: var(--color-primary); color: var(--color-primary-text); border-color: var(--color-primary); }
 body[data-theme="liquid"] :is(#options-btn, #save-btn, .mix-btn)[aria-expanded="true"] { background: var(--clear), rgba(84, 126, 160, 0.62); box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85); }
 /* The player: floats, so it is blurred for real, and nearly solid. */
 body[data-theme="liquid"] :is(.player-bar, .copy-msg) {

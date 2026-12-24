@@ -246,7 +246,7 @@ body[data-theme="pink"] :is(.actions, .chord-actions, .file-actions, .section-ac
 .chord-actions svg { width: 18px; height: 18px; flex: none; }
 
 /* Soft Pink fills its .btn with pink and white text; our own panel buttons keep the theme's text colour. */
-body[data-theme="pink"] :is(.sec, .choice, .seg button):not([aria-pressed="true"]) { color: var(--color-left); }
+body[data-theme="pink"] :is(.sec, .choice, .seg button):not([aria-pressed="true"]) { color: var(--color-right); }
 
 @media (hover: hover) and (pointer: fine) {
   :is(.sec, .choice, .seg button, .add-bar):hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }

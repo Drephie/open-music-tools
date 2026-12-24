@@ -78,7 +78,7 @@
 
 /* Soft Pink's .btn text is white for its pink buttons */
 body[data-theme="pink"] .link-btn { color: var(--color-left); }
-body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--color-left); }
+body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--color-right); }
 
 @media (max-width: 600px) {
   .vs { gap: var(--space-3); }

@@ -131,6 +131,7 @@ body[data-theme="pink"] .seg button:last-child:focus-visible { border-radius: 0 
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 5px; font-size: 12px; line-height: 1;
 }
 .kletter:empty { display: none; }
+body[data-theme="bw"] .kletter { border-radius: 0; }
 .key.black .kletter { min-width: 20px; height: 20px; margin-bottom: 7px; font-size: 11px; }
 /* Computers: keys about as long for their width as on a real piano (Drephie, 2026-12-22: they were too tall). */
 @media (hover: hover) and (pointer: fine) { .keys-wrap { max-height: clamp(270px, 36dvh, 340px); } }
@@ -230,7 +231,7 @@ body.compact #settings-modal .setting-row { min-height: 44px; }
 body.compact #settings-modal .round-btn.small { width: 44px; height: 44px; }
 
 /* Theme shapes and sizes */
-body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { background: var(--color-panel); color: var(--color-left); }
+body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { background: var(--color-panel); color: var(--color-right); }
 body[data-theme="bw"] .key { border-radius: 0; }
 body[data-theme="y2k"] .chord-big, body[data-theme="retro"] .chord-big { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, var(--color-left) 60%, transparent); }
 /* Rouge: the blush accent vanishes on bone keys, so keys light up cherry. */

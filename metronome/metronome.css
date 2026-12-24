@@ -28,6 +28,8 @@
 .beat-dot[data-level="silent"]::before { border: 2px dashed var(--color-text-inactive); }
 .beat-dot.lit::before { background: var(--color-right); border-color: var(--color-right); box-shadow: 0 0 14px color-mix(in srgb, var(--color-right) 70%, transparent); animation: beat-pop 0.16s ease-out; }
 .beat-dot[data-level="silent"].lit::before { background: transparent; border: 2px dashed var(--color-right); box-shadow: none; }
+/* Monochrome: every dot is white or grey, so the one you hear has a ring. */
+body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { background: var(--color-left); border-color: var(--color-left); box-shadow: 0 0 0 4px var(--bg-page), 0 0 0 7px var(--color-left); }
 @keyframes beat-pop { from { transform: translate(-50%, -50%) scale(1.45); } to { transform: translate(-50%, -50%) scale(1); } }
 .beat-dot:focus-visible { outline: 2px solid var(--color-right); outline-offset: -2px; }
 .hint { margin: -6px 0 0; font-size: 13px; color: var(--color-text-inactive); }

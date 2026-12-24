@@ -200,9 +200,17 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 .hub-faq dd { margin: 2px 0 0; font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
 
 /* ---- Theme touches */
-body[data-theme="pink"] .tool-card:not(.soon) { box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--color-primary) 55%, transparent); }
+body[data-theme="pink"] .tool-card:not(.soon) { --border-panel: var(--border-soft); box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--color-primary) 55%, transparent); }
 body[data-theme="bw"] .hub-name { font-stretch: 115%; }
 body[data-theme="y2k"] .hub-name { text-shadow: 0 0 16px color-mix(in srgb, var(--color-left) 45%, transparent); }
+/* Y2K on a computer: a chrome title. */
+@media (min-width: 700px) and (forced-colors: none) {
+  body[data-theme="y2k"] .hub-name {
+    background: linear-gradient(#fff 0 30%, #9fd8ff 50%, #6f93e0 54%, #d6ecff 62%, #fff 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: none; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-left) 45%, transparent));
+  }
+}
+@media print { body[data-theme="y2k"] .hub-name { background: none; color: #000; filter: none; } }
 body[data-theme="retro"] .hub-name { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, var(--color-left) 60%, transparent); }
 body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box-shadow: 0 1px 0 rgba(75, 48, 0, 0.08), 0 10px 22px -12px rgba(75, 48, 0, 0.5); }
 

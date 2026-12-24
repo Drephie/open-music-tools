@@ -113,7 +113,7 @@
 .fb-main { min-height: 1.3em; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 800; }
 .fb-main:not(.good):not(.bad) .fb-icon { color: var(--color-star); }
 .fb-detail { font-size: 15px; }
-.fb-detail strong { color: var(--color-right); }
+.fb-detail strong { color: var(--color-text); }
 .fb-notes { min-height: 1.3em; font-size: 14px; letter-spacing: 0.02em; color: var(--color-text-inactive); }
 .quiz-actions { display: flex; gap: 10px; }
 .quiz-actions .btn { flex: 1; }

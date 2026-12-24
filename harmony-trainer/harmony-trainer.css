@@ -37,7 +37,7 @@
 .hear-choice { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
 .hear-choice span { font-size: 17px; font-weight: 700; }
 .hear-choice small, .after-row small { display: block; font-size: 12px; font-weight: 500; opacity: 0.85; line-height: 1.2; }
-body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria-pressed="true"]):not(.good, .bad) { color: var(--color-left); }
+body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria-pressed="true"]):not(.good, .bad) { color: var(--color-right); }
 
 /* The Learn card. */
 .learn-kicker { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--color-text); }
@@ -86,7 +86,7 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 .status { margin: 0; min-height: clamp(52px, 8dvh, 64px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--color-text); line-height: 1.25; }
 .status-main { font-size: 18px; font-weight: 700; }
 .status-sub { font-size: 14px; opacity: 0.85; margin-top: 2px; max-width: 32em; }
-.status.done .status-main { color: var(--color-good); }
+.status.done .status-main { color: var(--color-good-ink, var(--color-good)); }
 .status.msg .status-main { font-size: 15px; font-weight: 400; }
 .status .acc { width: 0.36em; height: 0.6em; margin: 0 0 0.25em 0.03em; vertical-align: middle; }
 .count i { font-style: normal; margin: 0 5px; opacity: 0.35; font-weight: 700; font-size: 17px; }

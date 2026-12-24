@@ -693,7 +693,7 @@ let low = 55, high = 70, glow = 0;
 function readLook() {
   const cs = getComputedStyle(document.body);
   view.setLook({
-    glass: isGlass(),
+    glass: isGlass(), wait: parseFloat(cs.getPropertyValue('--note-wait')) || 0,
     text: cs.getPropertyValue('--color-text'), accent: cs.getPropertyValue('--color-tune'), line: cs.getPropertyValue('--color-tune-line'),
     page: cs.getPropertyValue('--bg-page'), font: cs.getPropertyValue('--font-main'),
     keys: { white: cs.getPropertyValue('--key-white'), whiteText: cs.getPropertyValue('--key-white-text'), black: cs.getPropertyValue('--key-black'), blackText: cs.getPropertyValue('--key-black-text') },

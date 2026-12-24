@@ -151,9 +151,10 @@ export function fillPastGraph(el, options) {
     if (result === 'lost') return `<path class="g-lost" d="M${x(i) + 5} ${LINE + 9}l8 8m0-8l-8 8"/>`;
     return `<circle class="g-none" cx="${x(i) + COL / 2}" cy="${LINE}" r="1.5"/>`;
   };
-  // A date every week, counted back from today.
+  // A date every week, counted back from today: it starts under its day, so the first one in view is whole.
   const dates = days.map((d, i) => [d, i]).filter(([d, i]) => (today - d.n) % 7 === 0 && (i >= 2 || d.n === today))
-    .map(([d, i]) => `<text class="g-date" x="${x(i + 1) - 1}" y="${height - 3}" text-anchor="end">${d.n === today ? t('todayWord') : dateText(d.n, { day: 'numeric', month: 'short' })}</text>`).join('');
+    .map(([d, i]) => (d.n === today ? `<text class="g-date" x="${x(i + 1) - 1}" y="${height - 3}" text-anchor="end">${t('todayWord')}</text>`
+      : `<text class="g-date" x="${x(i) + 3}" y="${height - 3}">${dateText(d.n, { day: 'numeric', month: 'short' })}</text>`)).join('');
   el.classList.add('past-graph');
   el.innerHTML = `<div class="seg" role="group" aria-label="${t('levelAria')}">${modes.map((m) => `<button type="button" data-mode="${m}" aria-pressed="${m === mode}">${t(m)}</button>`).join('')}</div>
     <div class="g-box">

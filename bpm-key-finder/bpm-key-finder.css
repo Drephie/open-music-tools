@@ -54,7 +54,7 @@
 .alts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); }
 .alt-btn { min-width: 76px; min-height: 44px; padding: 0 16px; font-size: 16px; font-variant-numeric: var(--nums); }
 .alt-btn[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
-.key-big { font: var(--title-weight) clamp(30px, 9vw, 52px)/1.1 var(--font-display); color: var(--color-title); overflow-wrap: anywhere; }
+.key-big { font: var(--title-weight) clamp(30px, 9vw, 52px)/1.1 var(--font-display); color: var(--color-title); overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 0.24em; }
 .key-root .acc { width: 0.36em; height: 0.58em; vertical-align: 0.42em; margin-left: 0.02em; }
 .key-mode { font-size: 0.62em; white-space: nowrap; }
 .key-alt { margin: var(--space-2) 0 0; font-size: 17px; line-height: 1.3; color: var(--color-text-inactive); }
@@ -130,6 +130,7 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
   .big-btn { min-height: var(--btn-main); font-size: var(--text-lg); }
   .answers { flex: 1; align-items: center; }
   .bpm-num { font-size: 112px; }
+  body[data-theme="bw"] .bpm-num { font-size: 88px; line-height: 112px; }   /* its wide digits stay in their half */
   .key-big { font-size: 60px; }
   .tempo-name, .small-note { font-size: 15px; }
   .tempo-word { display: block; }   /* always two lines: another tempo moves nothing */

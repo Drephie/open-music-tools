@@ -131,7 +131,7 @@ svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
   :is(.card, .step, .mini, .pickable):not([aria-current], [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
 }
 :is(.card, .step, .mini, .pickable):active { transform: scale(0.97); }
-body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--color-left); }
+body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--color-right); }
 body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius: 0; }
 
 /* Computers: as wide as the header. */

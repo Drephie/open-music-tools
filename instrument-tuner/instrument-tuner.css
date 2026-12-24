@@ -24,7 +24,7 @@
 .tuning-row { padding: 2px 0 4px; }
 .tuning-select { min-width: min(250px, 72vw); font-size: 14px; }
 .tuning-select .select-selected {
-  justify-content: center; gap: 4px; min-height: 44px; box-sizing: border-box; padding: 6px 16px; border-radius: 999px;
+  justify-content: center; gap: 4px; min-height: 44px; box-sizing: border-box; padding: 6px 16px; border-radius: var(--radius-control);
   background: transparent; color: var(--color-text); border-color: color-mix(in srgb, var(--color-text) 45%, transparent);
 }
 .tuning-select .select-selected:after { color: var(--color-text); opacity: 0.7; }
@@ -40,7 +40,8 @@
 .note .acc { width: 0.36em; height: 0.58em; margin: 0.06em 0 0 0.05em; }
 .note .oct { font-size: 0.26em; margin: 0.12em 0 0 0.12em; opacity: 0.6; }
 .prompt { font-size: 18px; line-height: 1.3; text-align: center; color: var(--color-text); max-width: 20em; }
-.tuner.in-tune .note, .tuner.in-tune .say, .tuner.all-tuned .say { color: var(--color-tune); }
+.tuner.in-tune .note { color: var(--color-tune); }
+:is(.tuner.in-tune, .tuner.all-tuned) .say { color: var(--color-tune-ink, var(--color-tune)); }
 /* Monochrome has no accent colour: off the note is grey, in tune it lights up white. */
 body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: var(--color-tune-line); }
 
@@ -69,6 +70,8 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
 
 .readout { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 2px 0 18px; }
 .say { margin: 0; min-height: 1.3em; font-size: 16px; line-height: 1.3; text-align: center; transition: color 0.25s; }
+/* Read across the ball's lines. */
+.say:not(.mic-msg) { text-shadow: 0 0 4px var(--bg-page), 0 0 8px var(--bg-page), 0 0 12px var(--bg-page); }
 
 /* The thin line: a notch in the middle, the dot slides ±50 cents. */
 .line { position: relative; width: min(260px, 70vw); height: 1px; background: color-mix(in srgb, var(--color-text) 35%, transparent); }
@@ -134,7 +137,7 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
 /* Themes */
 body[data-theme="retro"] .note { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, currentColor 55%, transparent); }
 body[data-theme="y2k"] .note { text-shadow: 0 0 14px color-mix(in srgb, currentColor 55%, transparent); }
-body[data-theme="bw"] :is(.seg, .listen-btn, .zone, .tuning-select .select-selected) { border-radius: 0; }
+body[data-theme="bw"] :is(.seg, .listen-btn, .zone) { border-radius: 0; }
 
 /* Phones: everything on one screen; line heights pinned (theme fonts differ a lot in height). */
 /* Very small phones (320 px): six strings still fit without sideways scrolling. */
@@ -152,7 +155,7 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone, .tuning-select .select-selec
 }
 
 /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change): the strings are threads of light (strings-view.js), a tuned one lights its circle. */
-body[data-theme="liquid"] .tuning-select .select-selected { border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+body[data-theme="liquid"] .tuning-select .select-selected { border-radius: 999px; border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
 body[data-theme="liquid"] .string-btn { border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.72); box-shadow: var(--clear-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.12); transition: transform 0.45s var(--spring), background-color 0.2s ease-out; }
 body[data-theme="liquid"] .string-btn:active { transform: scale(0.92); transition-duration: 0.1s; }
 body[data-theme="liquid"] .string-btn.active { box-shadow: var(--clear-depth), inset 0 0 0 2px #fff, 0 0 20px -4px rgba(200, 232, 255, 0.7); }

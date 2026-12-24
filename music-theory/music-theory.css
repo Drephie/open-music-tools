@@ -80,7 +80,7 @@
 .st-note { transform-box: fill-box; transform-origin: center; animation: note-in 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
 .st-note:nth-of-type(2) { animation-delay: 0.06s; }
 .st-note.hl, .st-note.is-good { color: var(--color-right); }
-.st-note.is-good { color: var(--color-good); }
+.st-note.is-good { color: var(--color-good-ink, var(--color-good)); }
 .st-note.is-good { animation: note-yes 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes note-yes { 40% { transform: translateY(-6px) scale(1.18); } }
 .st-note.is-bad { color: var(--color-text); }
@@ -92,19 +92,19 @@
   border-radius: 10px; overflow: hidden; border: var(--border-width) solid var(--border-panel); touch-action: manipulation;
 }
 .key { position: relative; border: 0; padding: 0; cursor: pointer; font: 700 14px var(--font-main); -webkit-tap-highlight-color: transparent; transition: background 0.12s ease-out; }
-.key.white { flex: 1 1 0; min-width: 0; background: #f7f7f4; color: #2a2a2a; border-right: 1px solid #c9c9c4; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+.key.white { flex: 1 1 0; min-width: 0; background: var(--key-white); color: var(--key-white-text); border-right: 1px solid var(--key-edge); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
 .key.white:last-of-type { border-right: 0; }
-.key.black { position: absolute; top: 0; height: 60%; z-index: 2; background: #1d1f24; border-radius: 0 0 5px 5px; box-shadow: inset 0 -4px 0 rgba(255, 255, 255, 0.08); }
-.key.white:active, .key.white.pressed { background: #e2e2dc; }
-.key.black:active, .key.black.pressed { background: #3a3d45; }
+.key.black { position: absolute; top: 0; height: 60%; z-index: 2; background: var(--key-black); color: var(--key-black-text); border-radius: 0 0 5px 5px; box-shadow: inset 0 0 0 1px var(--key-black-edge); }
+.key.white:active, .key.white.pressed { background: color-mix(in srgb, var(--key-white-text) 20%, var(--key-white)); }
+.key.black:active, .key.black.pressed { background: color-mix(in srgb, var(--key-black-text) 25%, var(--key-black)); }
 .key.mark::after {
   content: ''; position: absolute; left: 50%; bottom: 26%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
-  background: var(--color-primary); border: 2px solid #fff;
+  background: var(--key-white-text); border: 2px solid var(--key-white);
 }
-.key.black.mark::after { bottom: 12%; }
+.key.black.mark::after { bottom: 12%; background: var(--key-black-text); border-color: var(--key-black); }
 /* After an answer: a tick on the right key, a cross on a wrong one, in the place of the marked key's dot. */
 .key:is(.good, .bad, .right).mark::after { display: none; }
-.key-mark { position: absolute; left: 50%; bottom: 26%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #10161c; pointer-events: none; }
+.key-mark { position: absolute; left: 50%; bottom: 26%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; display: grid; place-items: center; background: var(--key-black); color: var(--key-white); box-shadow: 0 0 0 2px var(--key-white); pointer-events: none; }
 .key.black .key-mark { bottom: 12%; }
 .key-mark svg { width: 12px; height: 12px; }
 .key.good { background: var(--color-good) !important; animation: pop 0.3s ease-out; }
@@ -123,14 +123,17 @@
 }
 .mystery.on { opacity: 1; color: var(--color-right); border-style: solid; background: color-mix(in srgb, var(--color-right) 18%, transparent); animation: pop 0.35s ease-out; }
 .key.sounding { animation: sounding 0.6s ease-out; }
-@keyframes sounding { 15%, 60% { background: color-mix(in srgb, var(--color-right) 45%, #f7f7f4); } }
+@keyframes sounding { 15%, 60% { background: color-mix(in srgb, var(--color-right) 45%, var(--key-white)); box-shadow: inset 0 0 0 3px var(--key-white-text); } }
 .key.black.sounding { animation-name: sounding-black; }
-@keyframes sounding-black { 15%, 60% { background: color-mix(in srgb, var(--color-right) 60%, #1d1f24); } }
+@keyframes sounding-black { 15%, 60% { background: color-mix(in srgb, var(--color-right) 60%, var(--key-black)); box-shadow: inset 0 0 0 2px var(--key-black-text); } }
 .key.bad { background: var(--color-bad) !important; }
-.key.right:not(.good) { animation: hint 0.9s ease-in-out 2; background: color-mix(in srgb, var(--color-good) 55%, #f7f7f4); }
-.key.black.right:not(.good) { background: color-mix(in srgb, var(--color-good) 70%, #1d1f24); }
+.key.right:not(.good) { animation: hint 0.9s ease-in-out 2; background: color-mix(in srgb, var(--color-good) 55%, var(--key-white)); }
+.key.black.right:not(.good) { background: color-mix(in srgb, var(--color-good) 70%, var(--key-black)); }
 @keyframes hint { 50% { filter: brightness(1.15); } }
 .key-name { font-size: 13px; line-height: 1; }
+/* An answered key: a dark ring, and its letter on a small plate, whatever the colours of the theme. */
+.key:is(.good, .bad, .right) { box-shadow: inset 0 0 0 3px var(--key-black); }
+.key:is(.good, .bad, .right) .key-name { margin: -2px -4px; padding: 2px 4px; border-radius: 4px; background: var(--key-white); color: var(--key-white-text); }
 
 #learn .keys { height: clamp(92px, 16dvh, 160px); }
 
@@ -176,7 +179,7 @@
 .fb-main.glow { animation: calm-glow 1.2s ease-out; }
 @keyframes calm-glow { 30% { background: color-mix(in srgb, var(--color-good) 18%, transparent); } }
 .fb-detail { font-size: 16px; }
-.fb-detail strong, .fb-detail .nn { color: var(--color-right); font-weight: 800; }
+.fb-detail strong, .fb-detail .nn { color: var(--color-text); font-weight: 800; }
 .combo { padding: 2px 9px; border-radius: 12px; background: color-mix(in srgb, var(--color-star) 24%, transparent); color: var(--color-text); font-size: 14px; }
 .next-btn { min-height: 52px; font-size: 18px; }
 .next-btn[hidden] { display: block; visibility: hidden; }
@@ -204,7 +207,7 @@
 .gift-card:active { transform: scale(0.95); }
 .gift-hint { margin: 0; font-size: 13px; color: var(--color-text-inactive); }
 .gift-tag { font-size: 12px; font-weight: 800; line-height: 1.2; }
-.gift-card.is-new .gift-tag { color: var(--color-star); }
+.gift-card.is-new .gift-tag { color: var(--color-star-ink, var(--color-star)); }
 .gift-card.is-again .holo { opacity: 0.75; }
 .gift-card.is-again .gift-tag { color: var(--color-text-inactive); font-weight: 700; }
 .gift-card.is-new .holo { box-shadow: 0 0 0 2px var(--color-star), 0 0 18px color-mix(in srgb, var(--color-star) 45%, transparent); }
@@ -306,17 +309,17 @@
 
 @media (hover: hover) and (pointer: fine) {
   .answer:not(.after):hover, .seg button:hover:not([aria-pressed="true"]), .pill-btn:hover { background: var(--color-hover); color: var(--color-hover-text); }
-  .key.white:hover { background: #ececE6; }
-  .key.black:hover { background: #2c2f36; }
+  .key.white:not(.good, .bad, .right, :active, .pressed):hover { background: color-mix(in srgb, var(--key-white-text) 8%, var(--key-white)); }
+  .key.black:not(.good, .bad, .right, :active, .pressed):hover { background: color-mix(in srgb, var(--key-black-text) 12%, var(--key-black)); }
   .gift-card:hover .holo, .card-btn:hover .holo:not(.locked) { transform: perspective(700px) rotateY(-8deg) rotateX(4deg) scale(1.03); }
 }
 
 /* Soft Pink's buttons are pink with white text: custom pieces on panels keep the theme's dark text. */
-body[data-theme="pink"] :is(.answer:not(.good, .bad), .seg button:not([aria-pressed="true"])) { color: var(--color-left); }
+body[data-theme="pink"] :is(.answer:not(.good, .bad), .seg button:not([aria-pressed="true"])) { color: var(--color-right); }
 body[data-theme="pink"] .answer.good, body[data-theme="pink"] .answer.bad { color: #fff; }
 body[data-theme="pink"] .pill-btn { color: var(--color-right); }
 body[data-theme="bw"] .bar { border-radius: 0; }
-body[data-theme="bw"] .key.white.mark::after { background: #000; }
+body[data-theme="bw"] :is(.keys, .key.black) { border-radius: 0; }
 /* Monochrome's "right" is white, as the white keys are: there the right one turns black. */
 body[data-theme="bw"] .key.white:is(.good, .right) { background: #000 !important; color: #fff; box-shadow: inset 0 0 0 3px #fff; }
 
@@ -378,6 +381,7 @@ body[data-theme="liquid"] .key.black:not(.good, .bad, .right):is(:active, .press
   body[data-theme="liquid"] .key.black:not(.good, .bad, .right, :active, .pressed):hover { filter: brightness(1.4); }
 }
 body[data-theme="liquid"] .key.mark::after { background: radial-gradient(70% 70% at 34% 20%, #fff, rgba(255, 255, 255, 0) 75%), #4fb0ee; box-shadow: 0 0 14px 1px rgba(80, 180, 245, 0.9); }
+body[data-theme="liquid"] .key.white.mark::after { background: radial-gradient(70% 70% at 34% 20%, #fff, transparent 45%), #0a6fb8; }
 body[data-theme="liquid"] .tap-pad { border: 0; border-radius: 28px; background: var(--clear), rgba(24, 54, 78, 0.7); box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.75), 0 0 34px -8px rgba(154, 219, 255, 0.6); }
 body[data-theme="liquid"] .tap-dots i.on { box-shadow: 0 0 10px rgba(154, 219, 255, 0.9); }
 body[data-theme="liquid"] .answer:is(.good, .bad) .staff-box { filter: none; }
