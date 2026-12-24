@@ -73,6 +73,9 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 
 - Say what happened and what to do next. A button that failed or worked says so itself, for 2 seconds.
 - A locked thing says why it is locked.
+- **In English it is "half step",** in every tool; "semitone" is taught once per course and stays in search texts. Keys are written "C major", "Do mayor", "Do maggiore".
+- **A text names a button by the button's real word.** Files the browser downloads are never called "tools".
+- **A cent is explained** where a setting counts in cents, and the harder choice says it is hard.
 - **In Spanish, pressing is «pulsar» and playing music is «tocar»;** piano keys and strings are «tocar». Words that work on both sides of the Atlantic: no «ordenador», «móvil» or «Intro» («Con el teclado», «teléfono», «Enter»).
 - **In Italian a beat is «battito»,** in every tool; «movimento» only where a Music Theory lesson teaches the word. «Tracciamento» only in the no-tracking promise.
 - **No sentence says the reader is a man or a woman,** nor a singer or Drephie; a natural sentence that avoids it, never an invented ending.

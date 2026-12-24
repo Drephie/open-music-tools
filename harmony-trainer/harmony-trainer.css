@@ -185,3 +185,6 @@ body[data-theme="liquid"] .btn.hear-choice { border-radius: 20px; }
 body[data-theme="liquid"] .find-box { border-color: transparent; border-radius: 20px; background: var(--groove); box-shadow: var(--groove-depth), 0 0 0 1px rgba(255, 255, 255, 0.12); }
 body[data-theme="liquid"] .after-row .btn { border-radius: 20px; }
 body[data-theme="liquid"] .status.done .status-main { color: #6fe892; }
+/* What a cent is: left out where the Settings window would have to scroll for it. */
+#settings-modal .about-small { margin-top: -2px; line-height: 1.3; }
+@media (max-height: 760px) { #settings-modal .about-small[data-i18n="centHint"] { display: none; } }

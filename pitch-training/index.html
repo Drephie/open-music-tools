@@ -94,9 +94,9 @@
             <div class="custom-select"><select id="voice-select"></select></div>
           </div>
           <div class="stepper" role="group" data-i18n-aria="startLabel" aria-label="Starting note">
-            <button type="button" id="start-down" class="step-btn" data-i18n-aria="startDown" aria-label="Half a step lower">−</button>
+            <button type="button" id="start-down" class="step-btn" data-i18n-aria="startDown" aria-label="Down a half step">−</button>
             <button type="button" id="start-note" class="start-note"><span id="start-name"></span><span id="start-oct" class="oct"></span></button>
-            <button type="button" id="start-up" class="step-btn" data-i18n-aria="startUp" aria-label="Half a step higher">+</button>
+            <button type="button" id="start-up" class="step-btn" data-i18n-aria="startUp" aria-label="Up a half step">+</button>
           </div>
         </div>
         <div id="speed-seg" class="seg" role="group" data-i18n-aria="speedLabel" aria-label="Speed">
@@ -156,15 +156,15 @@
       <div class="control-group">
         <span id="view-label" class="group-label" data-i18n="view">View</span>
         <div id="view-seg" class="seg" role="group" aria-labelledby="view-label">
-          <button type="button" data-view="whole" data-i18n="viewWhole">Whole</button>
-          <button type="button" data-view="scroll" data-i18n="viewScroll">Scroll</button>
+          <button type="button" data-view="whole" data-i18n="viewWhole">Whole exercise</button>
+          <button type="button" data-view="scroll" data-i18n="viewScroll">Moves as you sing</button>
         </div>
       </div>
     </div>
     <div class="control-group">
-      <span id="hear-label" class="group-label" data-i18n="hearing">Hearing</span>
+      <span id="hear-label" class="group-label" data-i18n="hearing">Listening and singing</span>
       <div id="hear-seg" class="seg" role="group" aria-labelledby="hear-label">
-        <button type="button" data-hear="listen" data-i18n="hearListen">Listen, then sing</button>
+        <button type="button" data-hear="listen" data-i18n="hearListen">Listen, then sing (speaker)</button>
         <button type="button" data-hear="along" data-i18n="hearAlong">Sing along (headphones)</button>
       </div>
     </div>
@@ -173,8 +173,9 @@
         <span id="tol-label" class="group-label" data-i18n="tol">In tune within</span>
         <div id="tol-seg" class="seg" role="group" aria-labelledby="tol-label">
           <button type="button" data-tol="normal" data-i18n="tolNormal">25 cents</button>
-          <button type="button" data-tol="precise" data-i18n="tolPrecise">10 cents</button>
+          <button type="button" data-tol="precise" data-i18n="tolPrecise">10 cents (hard)</button>
         </div>
+        <p class="about-small" data-i18n="centHint">A cent is a hundredth of a half step.</p>
       </div>
       <div class="control-group">
         <span id="far-label" class="group-label"><span data-i18n="far">How far up</span> <span class="unit" data-i18n="farHint">half steps</span></span>

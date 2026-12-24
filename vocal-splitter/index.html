@@ -103,7 +103,7 @@
             <p id="quality-hint" class="hint" role="status"></p>
           </div>
           <p class="pick-privacy" data-i18n="privacyLine">Nothing leaves your device: the song is split right here.</p>
-          <p class="hint" data-i18n="downloadNote">The first time, some tools are downloaded into your browser. We suggest using Wi-Fi.</p>
+          <p class="hint" data-i18n="downloadNote">The first time, this page downloads what it needs. We suggest using Wi-Fi.</p>
         </div>
         <p id="opening" class="visually-hidden" role="status"></p>
         <p id="start-error" class="mic-msg" role="alert" hidden></p>
@@ -136,9 +136,9 @@
         <div class="file-row"><p id="file-name" class="file-name"></p><button id="again-btn" class="btn small-btn" data-i18n="anotherSong">Another song</button></div>
         <div class="parts">
         <div class="part" data-part="voice">
-          <button id="voice-mute" class="icon-btn mute-btn" type="button" aria-pressed="false" data-i18n-aria="muteVoice" aria-label="Silence the voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-          <h2 class="part-name" data-i18n="voice">Voice</h2>
-          <input id="voice-volume" class="range" type="range" min="0" max="100" step="1" value="100" data-i18n-aria="voiceVolume" aria-label="Voice volume">
+          <button id="voice-mute" class="icon-btn mute-btn" type="button" aria-pressed="false" data-i18n-aria="muteVoice" aria-label="Silence the vocals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+          <h2 class="part-name" data-i18n="voice">Vocals</h2>
+          <input id="voice-volume" class="range" type="range" min="0" max="100" step="1" value="100" data-i18n-aria="voiceVolume" aria-label="Vocals volume">
           <output id="voice-now" class="part-now" for="voice-volume" aria-hidden="true">100%</output>
           <canvas id="voice-wave" class="part-wave" aria-hidden="true"></canvas>
         </div>

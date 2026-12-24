@@ -519,6 +519,7 @@ function ytCommand(func, args = []) {
   if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
 }
 $('yt-form').hidden = !canListenToTab();
+$('youtube-tip').hidden = canListenToTab();   // the way for phones
 $('yt-input').addEventListener('input', () => {
   if (!$('yt-input').hasAttribute('aria-invalid')) return;
   $('yt-input').removeAttribute('aria-invalid');
