@@ -12,10 +12,10 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
-import { MODES, ANSWERS, TYPES, TRIES, dayNumber, dateOf, puzzle, parseAnswer, status } from './game.js';
+import { MODES, ANSWERS, TYPES, TRIES, dayNumber, dateOf, puzzle, heard, parseAnswer, status } from './game.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
-import { daysInARow, bestDaysInARow } from '../shared/daily.js';
-import { icon, copyText, fillPastGames, fillPastGraph, pastBeside } from '../shared/ui/daily.js';
+import { daysInARow, bestDaysInARow, mergeResults } from '../shared/daily.js';
+import { icon, showStreak, copyText, fillPastGames, fillPastGraph, pastBeside } from '../shared/ui/daily.js';
 import { startGlass, lightEdges } from '../shared/ui/glass.js';
 import { INTERVLE_STRINGS } from './strings.js';
 
@@ -47,7 +47,9 @@ function readSettings() {
 }
 const settings = readSettings();
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));   // theme and language: the hub's one choice
-const save = () => saveSettings(SETTINGS_KEY, { mode: settings.mode, solfege: settings.solfege, results: settings.results });
+// The game may be open in another tab: what is saved there counts too, always.
+const mergeSaved = () => { settings.results = mergeResults(settings.results, readSettings().results, (n, mode, a) => status(a, puzzle(mode, n).answer) === 'won'); };
+const save = () => { mergeSaved(); saveSettings(SETTINGS_KEY, { mode: settings.mode, solfege: settings.solfege, results: settings.results }); };
 const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
 
 const i18n = createI18n({
@@ -175,7 +177,7 @@ hintBtn.addEventListener('click', () => playEvents(puzzle('hard', day).hint));
 
 // --- SCREEN ---
 const tabs = [...document.querySelectorAll('.tab')];
-const answersEl = $('answers'), typeBox = $('type-box'), triesEl = $('tries');
+const answersEl = $('answers'), typeBox = $('type-box'), hearLine = $('hear-line'), triesEl = $('tries');
 const fbMain = $('fb-main'), fbDetail = $('fb-detail'), copyBtn = $('copy-btn'), copiedEl = $('copied');
 const dateText = (n, opts) => dateOf(n).toLocaleDateString(settings.lang, opts);
 
@@ -200,9 +202,11 @@ function render() {
   triesEl.innerHTML = Array.from({ length: TRIES }, (_, i) => `<span class="try${i >= tr.length ? '' : tr[i] === p.answer ? ' good' : ' used'}"></span>`).join('');
   triesEl.setAttribute('aria-label', tf('triesAria', { n: st === 'open' ? left : 0 }));
 
+  // The tiles are drawn again: the keyboard keeps its place on the same one.
+  const was = answersEl.contains(document.activeElement) ? document.activeElement : null;
   answersEl.dataset.mode = mode;
   answersEl.innerHTML = '';
-  if (pickFor !== day + mode) { pick.root = pick.type = null; pickFor = day + mode; }
+  if (pickFor !== day + mode) { pick.root = pick.type = said = null; pickFor = day + mode; }
   if (mode === 'hard') renderChordTiles(p, st);
   else ANSWERS[mode].forEach((a, i) => {
     const tried = tr.includes(a), good = st !== 'open' && a === p.answer;
@@ -211,12 +215,18 @@ function render() {
     if (a === justAnswered) b.classList.add('flip');
     if (good) b.classList.add('good');
     else if (tried) b.classList.add('bad');
-    if (st !== 'open' || tried) b.classList.add('after');
-    b.disabled = tried && !good;
-    b.addEventListener('click', () => answer(a));
+    else if (st !== 'open') b.classList.add('rest');
+    if (st === 'open' && tried) { b.classList.add('tried'); b.setAttribute('aria-disabled', 'true'); }
+    b.addEventListener('click', () => choose(a));
     answersEl.appendChild(b);
   });
-  typeBox.disabled = st !== 'open';
+  if (was) [...answersEl.querySelectorAll('.answer')].find((b) => b.answer === was.answer && b.dataset.root === was.dataset.root && b.dataset.type === was.dataset.type)?.focus({ preventScroll: true });
+  // A finished level has nothing to type: its answers can be heard instead.
+  const typing = document.activeElement === typeBox;
+  typeBox.hidden = st !== 'open';
+  if (typing && typeBox.hidden) playBtn.focus({ preventScroll: true });
+  hearLine.hidden = st === 'open';
+  hearLine.textContent = t(mode === 'hard' ? 'hearHard' : 'hear');
   typeBox.placeholder = t('typeHint');
 
   fbMain.className = 'fb-main' + (st === 'won' ? ' good' : st === 'lost' || tr.length ? ' bad' : '');
@@ -227,22 +237,40 @@ function render() {
     fbMain.textContent = t('lost');
     fbDetail.textContent = tf('answerWas', { name: answerName(mode, p.answer) });
   } else {
-    fbMain.textContent = tr.length ? t('wrong') + ': ' + answerName(mode, tr[tr.length - 1]) : '';
-    fbDetail.textContent = tf('triesAria', { n: left });
+    // Hard's tiles are halves of an answer, so nothing on them says what was tried: it is written.
+    fbMain.textContent = tr.length ? t('wrong') + ': ' + (mode === 'hard' ? tr : tr.slice(-1)).map((a) => answerName(mode, a)).join(', ') : '';
+    fbDetail.textContent = said ? saidText() : tf('triesAria', { n: left });
   }
-  copyBtn.hidden = MODES.some((m) => resultOf(day, m) === 'open');
+  copyBtn.hidden = MODES.every((m) => resultOf(day, m) === 'open');
 
-  const st0 = streak(mode), best = tf('bestStreak', { n: bestStreak(mode) });
-  $('streak').innerHTML = `<svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg><span class="streak-num">${st0}</span>`;
-  $('streak').setAttribute('aria-label', tf('streak', { name: t(mode), n: st0 }) + ', ' + best);
-  $('streak').title = best;
+  showStreak($('streak'), { name: t(mode), n: streak(mode), best: bestStreak(mode), t, tf });
   beside.refresh([day, today, mode, settings.lang, JSON.stringify(settings.results[day])].join());
   showMatch();
 }
 
+// An answer that can't count says why, where the tries left are written; no try is used.
+let said = null;   // { a }: the answer already tried, or none for text it doesn't know; until the next answer or letter
+const EXAMPLE = { easy: () => answerName('easy', 3), medium: () => noteName(64), hard: () => answerName('hard', '6:m7') };
+const saidText = () => (said.a === undefined ? tf('notAnAnswer', { ex: EXAMPLE[settings.mode]() }) : tf('already', { name: answerName(settings.mode, said.a) }));
+function say(a) {
+  said = { a };
+  fbDetail.textContent = '\u00a0';   // emptied first: said twice, it is read twice
+  requestAnimationFrame(() => { if (said) fbDetail.textContent = saidText(); });
+  if (document.activeElement === typeBox) typeBox.select();
+}
+
+// A tile or its number key: an answer while the level is open, a sound when it is over.
+function choose(a) {
+  if (resultOf(day, settings.mode) === 'open') answer(a);
+  else playEvents(heard(puzzle(settings.mode, day), settings.mode, a));
+}
 function answer(a) {
-  const mode = settings.mode, p = puzzle(mode, day), tr = tries(day, mode);
-  if (status(tr, p.answer) !== 'open' || tr.includes(a)) return;
+  const mode = settings.mode, p = puzzle(mode, day);
+  mergeSaved();
+  const tr = tries(day, mode);
+  if (status(tr, p.answer) !== 'open') { render(); return; }   // finished in another tab
+  if (tr.includes(a)) { render(); say(a); return; }
+  pick.root = pick.type = said = null;
   const r = ((settings.results[day] ||= {})[mode] ||= { a: [], l: day === today ? 1 : 0 });
   r.a.push(a);
   save();
@@ -277,10 +305,10 @@ function renderChordTiles(p, st) {
     values.forEach((v) => {
       const b = tile(name(v), '');
       b.dataset[field] = v;
-      if (st !== 'open') b.classList.add('after');
-      if (st !== 'open' && String(v) === good[field === 'root' ? 0 : 1]) b.classList.add('good', ...(justAnswered ? ['flip'] : []));
+      const right = String(v) === good[field === 'root' ? 0 : 1];
+      if (st !== 'open') b.classList.add(...(right ? ['good', ...(justAnswered ? ['flip'] : [])] : ['rest']));
       if (field === 'type') b.title = t('chw_' + v);
-      b.setAttribute('aria-pressed', String(pick[field] === v));
+      if (st === 'open') b.setAttribute('aria-pressed', String(pick[field] === v));
       b.addEventListener('click', () => pickPart(field, v));
       g.appendChild(b);
     });
@@ -290,13 +318,19 @@ function renderChordTiles(p, st) {
   group('type', 'typeGroupAria', TYPES, (type) => t('ch_' + type));
 }
 function pickPart(field, v) {
-  if (resultOf(day, 'hard') !== 'open') return;
+  if (resultOf(day, 'hard') !== 'open') {   // over: this note or type with the right other half
+    const [root, type] = puzzle('hard', day).answer.split(':');
+    choose(field === 'root' ? `${v}:${type}` : `${root}:${v}`);
+    return;
+  }
   pick[field] = pick[field] === v ? null : v;
   if (pick.root !== null && pick.type !== null) {
     const a = `${pick.root}:${pick.type}`;
-    pick.type = null;
-    if (!tries(day, 'hard').includes(a)) { pick.root = null; answer(a); return; }
+    pick.type = null;   // an answer already tried keeps its note chosen
+    answer(a);
+    return;
   }
+  said = null;
   render();
 }
 
@@ -310,15 +344,19 @@ const typed = () => parseAnswer(settings.mode, typeBox.value, typedNames());
 function showMatch() {
   const a = typed(), hard = settings.mode === 'hard';
   const [root, type] = hard && a !== null ? a.split(':') : [];
-  answersEl.querySelectorAll('.answer').forEach((b) => b.classList.toggle('match', a !== null && !b.disabled &&
+  answersEl.querySelectorAll('.answer').forEach((b) => b.classList.toggle('match', a !== null && !b.hasAttribute('aria-disabled') &&
     (hard ? b.dataset.root === root || b.dataset.type === type : b.answer === a)));
 }
-typeBox.addEventListener('input', showMatch);
+typeBox.addEventListener('input', () => {
+  if (said) { said = null; fbDetail.textContent = tf('triesAria', { n: TRIES - tries(day, settings.mode).length }); }
+  showMatch();
+});
 typeBox.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   e.preventDefault();
   const a = typed();
   if (a !== null) answer(a);
+  else if (typeBox.value.trim()) say();
 });
 
 tabs.forEach((b) => b.addEventListener('click', () => { stopPlay(); settings.mode = b.dataset.mode; save(); render(); }));
@@ -334,7 +372,7 @@ $('today-btn').addEventListener('click', () => { stopPlay(); day = today; render
 
 // --- COPY RESULT: one line on the clipboard; nothing is sent anywhere ---
 copyBtn.addEventListener('click', async () => {
-  const parts = MODES.map((m) => {
+  const parts = MODES.filter((m) => resultOf(day, m) !== 'open').map((m) => {
     const r = resultOf(day, m);
     return `${t(m)} ${r === 'won' ? tries(day, m).length : 'X'}/${TRIES}`;
   });
@@ -358,6 +396,9 @@ $('past-btn').addEventListener('click', (e) => {
   modals.open(pastModal, e.currentTarget);
   renderPast();   // once it shows, so the graph can scroll to today
 });
+
+// Played in another tab: it shows here too.
+window.addEventListener('storage', (e) => { if (e.key === SETTINGS_KEY && e.newValue !== null) { mergeSaved(); render(); } });
 
 // A new day while the page is open (or coming back to it the next morning).
 function checkDay() {
@@ -424,7 +465,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === ' ') { e.preventDefault(); if (!e.repeat) playPuzzle(); return; }
   const i = settings.mode === 'hard' ? -1 : ANSWER_KEYS.indexOf(e.key);   // Hard has two rows: type instead
   const btn = i >= 0 ? answersEl.children[i] : null;
-  if (btn && !e.repeat) { e.preventDefault(); answer(btn.answer); }
+  if (btn && !e.repeat) { e.preventDefault(); choose(btn.answer); }
 });
 
 // --- START ---

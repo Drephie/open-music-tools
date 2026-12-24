@@ -2,6 +2,8 @@
  * shared by tests/intervle.html and tests/tools/run-intervle-test.js.
  * checkGame(game, theory) -> [{ section, checked, failed, examples }]
  */
+import { mergeResults } from '../shared/daily.js';
+
 export function checkGame(game, theory) {
   const out = [];
   const check = (section, items, fn) => {
@@ -76,6 +78,26 @@ export function checkGame(game, theory) {
     const got = game.parseAnswer(mode, text, names);
     if (got !== want) return `${mode} "${text}": ${got}, want ${want}`;
   });
+  check('An answer heard after the end: the right one is the puzzle itself, the others keep its first note and timing', game.MODES.flatMap((m) => days.slice(0, 40).map((n) => [m, n])), ([mode, n]) => {
+    const p = game.puzzle(mode, n);
+    if (JSON.stringify(game.heard(p, mode, p.answer)) !== JSON.stringify(p.events)) return `${mode} #${n}: the right answer sounds different`;
+    for (const a of game.ANSWERS[mode]) {
+      const [x, y] = game.heard(p, mode, a), first = p.events[0].notes[0], real = p.events[1].notes[0], note = y.notes[0];
+      if (x !== p.events[0] || y.at !== p.events[1].at || y.dur !== p.events[1].dur) return `${mode} #${n} ${a}: other timing`;
+      if (mode === 'easy' && note - first !== a) return `${mode} #${n} ${a}: ${note - first} half steps`;
+      if (mode === 'medium' && (note % 12 !== a || Math.sign(note - first) !== Math.sign(real - first) || Math.abs(note - first) > 12)) return `${mode} #${n} ${a}: note ${note}`;
+      if (mode === 'hard') { const [pc, type] = a.split(':'); if (note % 12 !== +pc || Math.abs(note - real) > 6 || y.notes.length !== game.CHORDS[type].length) return `${mode} #${n} ${a}: root ${note}`; }
+    }
+  });
+  const won = (n, mode, a) => a.includes('x');
+  check('Two tabs: nothing won or tried is lost', [
+    [{ 1: { easy: { a: ['x'], l: 1 } } }, { 2: { easy: { a: ['x'], l: 1 } } }, { 1: { easy: { a: ['x'], l: 1 } }, 2: { easy: { a: ['x'], l: 1 } } }],
+    [{ 1: { easy: { a: ['p', 'q', 'r'], l: 1 } } }, { 1: { easy: { a: ['x'], l: 1 } } }, { 1: { easy: { a: ['x'], l: 1 } } }],
+    [{ 1: { easy: { a: ['p', 'x'], l: 1 } } }, { 1: { easy: { a: ['p'], l: 1 }, hard: { a: ['q'], l: 0 } } }, { 1: { easy: { a: ['p', 'x'], l: 1 }, hard: { a: ['q'], l: 0 } } }],
+    [{ 1: { easy: { a: ['p', 'q'], l: 1 } } }, { 1: { easy: { a: ['p'], l: 1 } } }, { 1: { easy: { a: ['p', 'q'], l: 1 } } }],
+    [{ 1: { easy: { a: ['p'], l: 0 } } }, { 1: { easy: { a: ['q'], l: 1 } } }, { 1: { easy: { a: ['q'], l: 1 } } }],
+    [{}, {}, {}],
+  ], ([mine, stored, want]) => { const got = mergeResults(mine, stored, won); if (JSON.stringify(got) !== JSON.stringify(want)) return `${JSON.stringify(got)}, want ${JSON.stringify(want)}`; });
   check('Tries', [[[], 4, 'open'], [[3, 4], 4, 'won'], [[1, 2, 3], 4, 'lost'], [[1, 2, 4], 4, 'won']], ([tries, a, want]) => {
     const s = game.status(tries, a);
     if (s !== want) return `${tries}: ${s}, want ${want}`;

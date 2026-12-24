@@ -16,7 +16,7 @@ html { -webkit-text-size-adjust: 100%; }
 :is(.tab, .play-btn, .past-btn, .share-btn, .seg button, .past-row, .today-btn):focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
 
 /* --- The day: #6, the date, the streak, past games --- */
-.day-line { display: flex; align-items: center; gap: 12px; }
+.day-line { position: relative; display: flex; align-items: center; gap: 12px; }
 .day-num { font: var(--title-weight) 34px/1 var(--font-display); letter-spacing: calc(var(--title-spacing) - var(--tight)); color: var(--color-title); font-variant-numeric: var(--nums); }
 .day-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
 .day-date { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--color-text-inactive); }
@@ -25,9 +25,17 @@ html { -webkit-text-size-adjust: 100%; }
 .today-btn[hidden] { display: none; }
 .streak { display: inline-flex; align-items: center; gap: 3px; font: 700 20px/1 var(--font-num); font-variant-numeric: var(--nums); }
 .streak .flame { width: 22px; height: 22px; }
+.streak.out .flame { color: var(--color-text-inactive); }
+.streak-best { margin-left: 5px; font: 600 13px/1 var(--font-main); color: var(--color-text-inactive); white-space: nowrap; }
+.share-btn span { display: none; }
+/* Narrow: the best run goes under the number, so the date keeps its room. */
+@media (max-width: 600px) {
+  .day-line:has(.streak-best) { gap: 7px; }
+  .streak { flex-wrap: wrap; justify-content: center; max-width: min-content; min-width: 48px; }
+  .streak-best { flex: 0 0 100%; margin: 0; text-align: center; }
+}
 .past-btn svg, .share-btn svg { width: 20px; height: 20px; }
 .share-btn[hidden] { display: none; }
-.day-line { position: relative; }
 .copied { position: absolute; right: 0; top: 100%; z-index: 2; padding: 4px 10px; border-radius: var(--radius-control); background: var(--color-right); color: var(--bg-page); font-size: 13px; font-weight: 700; }
 .copied:empty { display: none; }
 
@@ -90,6 +98,7 @@ html { -webkit-text-size-adjust: 100%; }
 .g-scroll { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; cursor: pointer; border-radius: 4px; }
 .g-scroll::-webkit-scrollbar { display: none; }
 .g-scroll:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.g-scroll.more:not(:focus-visible) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px); mask-image: linear-gradient(90deg, transparent, #000 24px); }
 .g-scroll svg { display: block; margin-left: auto; }
 .g-day { fill: color-mix(in srgb, var(--color-text) 16%, transparent); }
 .g-grid { stroke: color-mix(in srgb, var(--color-text) 14%, transparent); }
@@ -136,6 +145,9 @@ html { -webkit-text-size-adjust: 100%; }
 @media (min-width: 1000px) and (min-height: 600px) {
   .daily { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: clamp(24px, 4vw, 56px); align-content: center; padding: clamp(4px, 2dvh, 24px) 0; }
   .past-btn { display: none; }
+  .day-line { min-height: 44px; }   /* the room Copy result takes when it comes */
+  .share-btn { width: auto; padding: 0 16px; gap: 8px; border-radius: 99px; font: 700 14px/1 var(--font-main); white-space: nowrap; }
+  .share-btn span { display: inline; }
   .game { gap: clamp(8px, 1.6dvh, 20px); }
   .day-num { font-size: 44px; }
   .day-date { font-size: var(--text-md); }

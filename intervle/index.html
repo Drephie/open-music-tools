@@ -92,7 +92,7 @@
           <span id="day-num" class="day-num"></span>
           <span class="day-text"><span id="day-date" class="day-date"></span><button id="today-btn" class="today-btn" data-i18n="backToday" hidden>Back to today</button></span>
           <span id="streak" class="streak" role="img"></span>
-          <button id="copy-btn" class="icon-btn share-btn" data-i18n-aria="copy" aria-label="Copy result" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+          <button id="copy-btn" class="icon-btn share-btn" data-i18n-aria="copy" aria-label="Copy result" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copy result</span></button>
           <span id="copied" class="copied" role="status"></span>
           <button id="past-btn" class="icon-btn past-btn" data-i18n-aria="past" aria-label="Past games"><svg aria-hidden="true"><use href="#i-calendar"/></svg></button>
         </div>
@@ -116,6 +116,7 @@
 
           <div id="answers" class="answers" role="group" aria-labelledby="prompt"></div>
           <input id="type-box" class="type-box computer-only" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-i18n-aria="typeAria" placeholder="Or type your answer, then Enter">
+          <p id="hear-line" class="hear-line computer-only" hidden></p>
           <div id="feedback" class="feedback" aria-live="polite">
             <div id="tries" class="tries" role="img"></div>
             <p id="fb-main" class="fb-main"></p>
@@ -166,7 +167,7 @@
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
     <div id="past-graph"></div>
-    <p class="about-small" data-i18n="pastNote">Past days don't count for your streak.</p>
+    <p class="about-small"><span class="computer-only" data-i18n="circles">Circles: Easy, Medium, Hard.</span> <span data-i18n="pastNote">Past days don't count for your streak.</span></p>
     <ul id="past-list" class="past-list"></ul>
   </div>
 

@@ -14,6 +14,9 @@
  *     whole chord on another root (within an octave), all at once: name its root
  *     and type. Hard also has `hint`: the same, with the chord one note at a time first. After the 365-day list it
  *     starts again, shifted to other notes.
+ *   heard(puzzle, mode, a) -> events   how the answer `a` would have sounded in this
+ *     puzzle: the same first note, the same timing. Medium: on the same side of the
+ *     first note as the real one. Hard: its root as near the real root as it gets
  *   parseAnswer(mode, text, names) -> answer or null. Typed answers: half steps or
  *     "m3", "maj 3", "P5"... (easy), "E", "Mi", "Eb", "Re#" (medium), "F#m7", "Fa#m7",
  *     "Bb7", "Lasus4", "C maj7" (hard). names: extra { answer: [words] } from the page (translated names).
@@ -55,6 +58,21 @@ export function puzzle(mode, n) {
   const first = { at: 0, dur: 1, notes: [ref] };
   const hint = [first, ...notes.map((m, k) => ({ at: 1.3 + k * 0.45, dur: 0.6, notes: [m] })), { at: 1.5 + notes.length * 0.45, dur: 2.2, notes }];
   return { answer: `${(root + 120) % 12}:${c}`, ref, events: [first, { at: 1.3, dur: 2.2, notes }], hint };
+}
+
+export function heard(p, mode, a) {
+  const [first, second] = p.events, ref = first.notes[0], real = second.notes[0];
+  let notes;
+  if (mode === 'easy') notes = [ref + a];
+  else if (mode === 'medium') {
+    const up = (a - ref % 12 + 12) % 12;   // half steps above the first note
+    notes = [real >= ref ? ref + (up || 12) : ref - (12 - up)];
+  } else {
+    const [pc, type] = a.split(':');
+    const root = real + ((+pc - real % 12 + 18) % 12) - 6;
+    notes = CHORDS[type].map((s) => root + s);
+  }
+  return [first, { ...second, notes }];
 }
 
 const LETTERS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11, do: 0, re: 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11 };

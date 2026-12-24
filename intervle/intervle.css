@@ -33,10 +33,10 @@
 .answers[data-mode="easy"] .answer { font-size: 14px; min-height: clamp(44px, 6dvh, 54px); }
 .answers:not([data-mode="easy"]) .answer-name { font-size: 18px; }
 .answer-sub { font-size: 11px; font-weight: 500; opacity: 0.88; }
-.answer:active:not(.after) { transform: scale(0.95); }
-.answer.after { cursor: default; }
-.answer.bad { opacity: 0.32; text-decoration: line-through; }
-.answer.after:not(.good):not(.bad) { opacity: 0.45; }
+.answer:active:not(.tried) { transform: scale(0.95); }
+.answer.tried { cursor: default; }
+.answer.bad { opacity: 0.75; text-decoration: line-through; }
+.answer.rest { opacity: 0.75; }   /* the level is over: they can still be heard */
 .answer.good { background: var(--color-good); color: var(--color-good-text); box-shadow: none; opacity: 1; }
 .answer.match { box-shadow: inset 0 0 0 2px var(--color-right); }
 .answer.flip { animation: flip 0.4s ease-out; }
@@ -49,10 +49,12 @@
 }
 .type-box::placeholder { color: var(--color-text-inactive); }
 .type-box:focus { outline: 2px solid var(--color-right); outline-offset: 1px; }
-.type-box:disabled { opacity: 0.4; }
+/* In the typing box's place once the level is over, exactly as tall, so nothing moves. */
+.hear-line { margin: 0; min-height: 56px; box-sizing: border-box; display: grid; place-items: center; text-align: center; font-size: 15px; line-height: 1.2; color: var(--color-text-inactive); }
+.hear-line[hidden] { display: none; }
 
 @media (hover: hover) and (pointer: fine) {
-  .answer:not(.after):hover { transform: translateY(-2px); background: var(--color-hover); color: var(--color-hover-text); }
+  .answer:not(.tried, .good):hover { transform: translateY(-2px); background: var(--color-hover); color: var(--color-hover-text); }
 }
 @media (prefers-reduced-motion: reduce) {
   .answer.flip { animation: none; }
@@ -73,6 +75,7 @@
   .tile-group.type .answer-name { font-size: 16px; }
   .hint-btn { min-height: 60px; }
   .type-box { min-height: 48px; padding: 8px 16px; }
+  .hear-line { min-height: 64px; }
 }
 @media (min-width: 1000px) and (min-height: 600px) and (max-height: 820px) {
   .answers, .tile-group { gap: 7px; }
@@ -81,6 +84,7 @@
   .answer-name { font-size: 15px; }
   .hint-btn { min-height: 48px; }
   .type-box { min-height: 44px; padding: 4px 16px; }
+  .hear-line { min-height: 52px; }
 }
 
 /* --- Liquid Glass (shared/ui/glass.css, daily-glass.css): each answer is a pane of frosted glass.
@@ -99,7 +103,7 @@ body[data-theme="liquid"] .answer::after {
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 body[data-theme="liquid"] .tile-group.type .answer { border-radius: 15px; }
-body[data-theme="liquid"] .answer:active:not(.after) { transform: scale(0.94); transition-duration: 0.1s; }
+body[data-theme="liquid"] .answer:active:not(.tried) { transform: scale(0.94); transition-duration: 0.1s; }
 body[data-theme="liquid"] .answer[aria-pressed="true"]:not(.good) {
   color: #0b1a26; background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(170deg, #ffffff, #d3e8f8);
   box-shadow: inset 0 1px 1px #fff, inset 0 -8px 12px -8px rgba(120, 190, 235, 0.6), 0 0 28px -6px rgba(200, 232, 255, 0.6);
@@ -117,7 +121,7 @@ body[data-theme="liquid"] .dot.was { background: rgba(154, 219, 255, 0.7); }
 body[data-theme="liquid"] .dot.on { background: #d9f1ff; box-shadow: 0 0 14px 2px rgba(154, 219, 255, 0.85); }
 body[data-theme="liquid"] .type-box { padding-inline: 20px; border-radius: 99px; background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 @media (hover: hover) and (pointer: fine) {
-  body[data-theme="liquid"] .answer:not(.after, [aria-pressed="true"]):hover { color: #fff; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(190, 230, 255, 0.26), transparent 70%), var(--frost-lit); }
+  body[data-theme="liquid"] .answer:not(.tried, .good, [aria-pressed="true"]):hover { color: #fff; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(190, 230, 255, 0.26), transparent 70%), var(--frost-lit); }
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-theme="liquid"] .answer { transition: opacity 0.2s ease-out; }

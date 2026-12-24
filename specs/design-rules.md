@@ -47,6 +47,12 @@ The rules every tool follows, agreed in the design overhaul (started 2026-12-23;
 - A volume shows its number with %. The empty part of a slider is `--range-empty`, the same in every tool.
 - Scroll bars are the text colour at 60 %.
 
+## Daily games
+
+- A finished puzzle is a quiet end and a place to listen: no push to the next one, nothing plays by itself.
+- No press is silent: an answer that doesn't count says why, and costs no try. What was tried stays written or marked.
+- People's results are never lost: two open tabs merge what they saved.
+
 ## Lessons
 
 See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned, corrections say what to do, and a counter says how much is left.

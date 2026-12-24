@@ -58,6 +58,8 @@
 .play-btn { min-height: 48px; }
 .feedback { min-height: 54px; }
 .fb-main { font-size: 17px; }
+.fb-detail span { display: block; }
+@media not ((min-width: 1000px) and (min-height: 600px)) { .fb-detail :is(.older, .brief) { display: none; } }
 @media (max-height: 700px) { .feedback { min-height: 46px; } }
 
 @media (hover: hover) and (pointer: fine) {
@@ -79,6 +81,8 @@
   .play-btn { min-height: 52px; }
   .check-btn { min-height: 54px; }
   .fb-main { font-size: 21px; }
+  /* Two notes off: room for the pairs tried, so the board never moves. */
+  .feedback.two { min-height: 84px; }
   .action { width: min(100%, 420px); margin: 0 auto; }
 }
 @media (min-width: 1000px) and (min-height: 600px) and (max-height: 820px) {

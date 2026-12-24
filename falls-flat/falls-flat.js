@@ -14,8 +14,8 @@ import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettin
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { prettyName as pretty } from '../shared/ui/accidentals.js';
-import { daysInARow, bestDaysInARow } from '../shared/daily.js';
-import { icon, copyText, fillPastGames, fillPastGraph, pastBeside } from '../shared/ui/daily.js';
+import { daysInARow, bestDaysInARow, mergeResults } from '../shared/daily.js';
+import { icon, showStreak, copyText, fillPastGames, fillPastGraph, pastBeside } from '../shared/ui/daily.js';
 import { startGlass, lightEdges } from '../shared/ui/glass.js';
 import { MODES, CHORDS, TRIES, dayNumber, dateOf, puzzle, status, answerOf, marksOf, validAnswer, rightMarks, nearest } from './game.js';
 import { FALLS_FLAT_STRINGS } from './strings.js';
@@ -47,7 +47,9 @@ function readSettings() {
 }
 const settings = readSettings();
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));   // theme and language: the hub's one choice
-const save = () => saveSettings(SETTINGS_KEY, { mode: settings.mode, solfege: settings.solfege, results: settings.results });
+// The game may be open in another tab: what is saved there counts too, always.
+const mergeSaved = () => { settings.results = mergeResults(settings.results, readSettings().results, (n, mode, a) => status(a, puzzle(mode, n).answer) === 'won'); };
+const save = () => { mergeSaved(); saveSettings(SETTINGS_KEY, { mode: settings.mode, solfege: settings.solfege, results: settings.results }); };
 const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
 
 const i18n = createI18n({
@@ -159,7 +161,7 @@ function setTuned(on) {
 
 // --- SCREEN ---
 const tabs = [...document.querySelectorAll('.tab')];
-const triesEl = $('tries'), fbMain = $('fb-main'), fbDetail = $('fb-detail'), copyBtn = $('copy-btn'), copiedEl = $('copied');
+const triesEl = $('tries'), fbMain = $('fb-main'), fbDetail = $('fb-detail'), markedEl = $('fb-marked'), copyBtn = $('copy-btn'), copiedEl = $('copied');
 const checkBtn = $('check-btn');
 const dateText = (n, opts) => dateOf(n).toLocaleDateString(settings.lang, opts);
 
@@ -302,27 +304,38 @@ function render() {
 
   triesEl.innerHTML = Array.from({ length: TRIES }, (_, i) => `<span class="try${i >= tr.length ? '' : tr[i] === p.answer ? ' good' : ' used'}"></span>`).join('');
   triesEl.setAttribute('aria-label', tf('triesAria', { n: open ? TRIES - tr.length : 0 }));
+  $('feedback').classList.toggle('two', p.count === 2);
   fbMain.className = 'fb-main' + (st === 'won' ? ' good' : st === 'lost' || tr.length ? ' bad' : '');
   if (open) {
     const half = p.count === 2 && tr.length && rightMarks(tr[tr.length - 1], p.answer) === 1;
+    const words = (m) => Object.keys(m).sort().map((i) => tf(m[i] > 0 ? 'tooHigh' : 'tooLow', { note: names[i] })).join(' · ');
+    const again = ready && tr.includes(answerOf(marks));   // this pair was tried already
     fbMain.textContent = tr.length ? t(half ? 'oneRight' : 'wrong') : '';
-    fbDetail.textContent = ready ? marked.slice().sort((a, b) => a - b).map((i) => tf(marks[i] > 0 ? 'tooHigh' : 'tooLow', { note: names[i] })).join(' · ') : marked.length ? t('markOne') : tr.length ? '' : t('markHow');
+    markedEl.textContent = half && ready && !again ? words(marks) : '';
+    if (half) {
+      // The pair goes back to the line, so it stays written. Narrow windows have
+      // one line: the latest pair (not .older), or what to do next (not .brief).
+      const halves = tr.filter((a) => rightMarks(a, p.answer) === 1), latest = again ? answerOf(marks) : halves[halves.length - 1];
+      const line = (a) => `<span${a !== latest ? ' class="older"' : marked.length === 1 ? ' class="brief"' : ''}>${again && a === latest ? tf('already', { name: words(marksOf(a)) }) : tf('tried', { pair: words(marksOf(a)) })}</span>`;
+      fbDetail.innerHTML = marked.length === 1 ? `${line(latest)}<span>${t('markOne')}</span>` : halves.map(line).join('');
+    } else fbDetail.textContent = again ? tf('already', { name: words(marks) }) : ready ? words(marks) : marked.length ? t('markOne') : tr.length ? tf('triesAria', { n: TRIES - tr.length }) : t('markHow');
   } else {
+    markedEl.textContent = '';
     fbMain.textContent = st === 'lost' ? t('lost') : tr.length === 1 ? t('right1') : tf('rightN', { n: tr.length });
     fbDetail.innerHTML = Object.keys(right).map((i) => tf(p.cents[i] > 0 ? 'wasHigh' : 'wasLow',
       { note: names[i], deg: t('deg_' + CHORDS[p.type][i]), n: Math.abs(p.cents[i]) })).join('<br>');
   }
-  copyBtn.hidden = MODES.some((m) => resultOf(day, m) === 'open');
+  copyBtn.hidden = MODES.every((m) => resultOf(day, m) === 'open');
 
-  const streak = daysInARow(today, liveResult(mode)), best = tf('bestStreak', { n: bestDaysInARow(today, liveResult(mode)) });
-  $('streak').innerHTML = `<svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg><span class="streak-num">${streak}</span>`;
-  $('streak').setAttribute('aria-label', tf('streak', { name: t(mode), n: streak }) + ', ' + best);
-  $('streak').title = best;
+  showStreak($('streak'), { name: t(mode), n: daysInARow(today, liveResult(mode)), best: bestDaysInARow(today, liveResult(mode)), t, tf });
   beside.refresh([day, today, mode, settings.lang, JSON.stringify(settings.results[day])].join());
 }
 
 function check() {
   if (checkBtn.disabled || done()) return;
+  mergeSaved();
+  if (done()) { render(); setTuned(true); return; }   // finished in another tab
+  if (tries(day, settings.mode).includes(answerOf(marks))) { render(); return; }
   const mode = settings.mode, hadFocus = document.activeElement === checkBtn;
   const r = ((settings.results[day] ||= {})[mode] ||= { a: [], l: day === today ? 1 : 0 });
   r.a.push(answerOf(marks));
@@ -349,7 +362,7 @@ $('today-btn').addEventListener('click', () => goTo(today));
 
 // --- COPY RESULT: one line on the clipboard; nothing is sent anywhere ---
 copyBtn.addEventListener('click', async () => {
-  const parts = MODES.map((m) => `${t(m)} ${resultOf(day, m) === 'won' ? tries(day, m).length : 'X'}/${TRIES}`);
+  const parts = MODES.filter((m) => resultOf(day, m) !== 'open').map((m) => `${t(m)} ${resultOf(day, m) === 'won' ? tries(day, m).length : 'X'}/${TRIES}`);
   const ok = await copyText(`Falls Flat #${day} · ${parts.join(' · ')}`);
   copiedEl.textContent = t(ok ? 'copied' : 'copyFailed');
   setTimeout(() => { copiedEl.textContent = ''; }, 2500);
@@ -368,6 +381,15 @@ $('past-btn').addEventListener('click', (e) => {
   delete pastGraph.dataset.mode;   // opens on the level being played
   modals.open(pastModal, e.currentTarget);
   renderPast();   // once it shows, so the graph can scroll to today
+});
+
+// Played in another tab: it shows here too.
+window.addEventListener('storage', (e) => {
+  if (e.key !== SETTINGS_KEY || e.newValue === null) return;
+  const was = done();
+  mergeSaved();
+  if (done() && !was) { stopSound(); setTuned(true); }
+  render();
 });
 
 // A new day while the page is open (or coming back to it the next morning).
@@ -440,8 +462,9 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     const d = e.key === 'ArrowRight' ? 1 : -1;
     cols[at < 0 ? (d > 0 ? 0 : cols.length - 1) : (at + d + cols.length) % cols.length].note.focus();
-  } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && at >= 0) {
+  } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
     e.preventDefault();
+    if (at < 0) { cols[0].note.focus(); return; }   // first choose a note, then move it
     if (!e.repeat) { cols[at].note.focus(); move(at, Math.max(-1, Math.min(1, (marks[at] || 0) + (e.key === 'ArrowUp' ? 1 : -1)))); }
   } else if (e.key === 'Enter' && !checkBtn.disabled && !done() && (!el || el === document.body || cols.some((c) => c.note === el))) {
     e.preventDefault();   // on any other button, Enter presses that button

@@ -73,3 +73,9 @@ Nothing is recorded or uploaded; no microphone. Salamander Grand Piano by Alexan
 ## Liquid Glass (Drephie, 2026-12-22: "tool by tool", starting with Intervle and Falls Flat)
 
 Only in the Liquid Glass theme; the layout, the words and the other themes stay as they were. "In tune" is a line of light. Each note has a groove cut across the line and is a tile of frosted glass that slides in it: on the line, the light enters the tile's sides; off the line, the tile itself is lit. A right answer is green glass, and it slides back into the light as you hear it. Check is unlit glass until a note has been moved. The levels, Play, the tries and the past games are the same as in Intervle (`shared/ui/glass.css`, `glass.js`, `shared/ui/daily-glass.css`); the board is at the end of `falls-flat/falls-flat.css`.
+
+## After the design overhaul (2026-12-24, agreed by its cabinet)
+
+- **Two notes off, one right:** the tiles go back to the line and the pair stays written ("You tried: D too high · F too high").
+- After a miss the tries left are written. Up and down with no note chosen go to the first note.
+- Copy result, the streak and two tabs: as in `intervle.md`.
