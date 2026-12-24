@@ -122,7 +122,12 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 .level-fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--level, 0%); background: var(--color-tune); border-radius: 4px; }
 .level-mark { position: absolute; top: -2px; bottom: -2px; left: var(--mark, 0%); width: 2px; margin-left: -1px; background: var(--color-text); }
 .sens-hint { margin: 6px 0 0; font-size: 12px; line-height: 1.3; opacity: 0.8; }
-@media (min-width: 900px) { .settings-body { padding-right: 14px; scrollbar-gutter: stable; } }   /* the scroll bar stays clear of the buttons */
+@media (min-width: 900px) {
+  .settings-body { margin-right: -20px; padding-right: 20px; }   /* the scroll bar runs in the window's margin */
+  .settings-body > .pair { display: contents; }
+  .settings-body > .sens-group { grid-row: span 2; }
+  .settings-body > .reset-group { grid-column: 1; padding-top: 0; border-top: 0; }
+}
 
 @media (hover: hover) and (pointer: fine) {
   :is(.chip, .seg button, .hear-choice):hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }

@@ -93,6 +93,7 @@ body[data-theme="pink"] .seg button:last-child:focus-visible { border-radius: 0 
 .adv-line .seg { flex: 1 1 210px; }
 .control-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .control-group > label, .group-label { font-size: 14px; font-weight: 700; color: var(--color-text-inactive); margin: 0; }
+#settings-modal .control-group > label, #settings-modal .group-label { color: inherit; }
 .seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; overflow-wrap: anywhere; border: 0; background: transparent; color: var(--color-text); font: 700 14px/1.1 var(--font-main); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--border-panel); }

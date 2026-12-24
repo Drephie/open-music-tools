@@ -9,7 +9,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import {
   pathHtml, goalTicks, showDays, allDone, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys,
 } from '../shared/ui/course-path.js';
@@ -90,6 +90,7 @@ const save = () => saveSettings(SETTINGS_KEY, {
   course: { ...settings.course, stars: Object.fromEntries(C.LESSONS.map((l, i) => [l.id, settings.course.stars[i]]).filter(([, v]) => v)) },
 });
 const courseOn = () => settings.course.on;
+if (hubNames()) settings.solfege = hubNames() === 'solfege';   // one choice for every tool
 const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
 
 const i18n = createI18n({
@@ -992,12 +993,13 @@ watchLook((look) => {
 function renderNames() {
   [...namesSeg.children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.names === 'solfege') === solfege())));
 }
-[...namesSeg.children].forEach((b) => b.addEventListener('click', () => {
-  settings.solfege = b.dataset.names === 'solfege';
-  save();
+function showNames(names) {
+  settings.solfege = names === 'solfege';
   renderNames();
   if (session && session.answered) renderFeedback();
-}));
+}
+[...namesSeg.children].forEach((b) => b.addEventListener('click', () => { showNames(b.dataset.names); save(); saveLook({ names: b.dataset.names }); }));
+watchNames(showNames);
 
 $('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-btn').hidden = true; $('reset-done').hidden = true; $('reset-no').focus(); });
 $('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').hidden = false; $('reset-btn').focus(); });

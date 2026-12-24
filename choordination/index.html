@@ -268,13 +268,30 @@
     .centered-modal::-webkit-scrollbar-thumb { background: var(--color-left); border-radius: 6px; border: 3px solid transparent; background-clip: padding-box; }
 
     .control-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 5px; position: relative; }
+    /* Settings: the wide window's numbers are those of .wide in shared/ui/page.css (this page has its own styles). */
+    .settings-cols, .settings-cols > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .cam-look input { accent-color: var(--color-left); }
+    #controls-panel .control-group { margin-bottom: 0; min-width: 0; }
+    @media (min-width: 900px) {
+      body:not(.mobile-mode) #controls-panel { width: min(460px, calc(100cqw - 24px)); max-height: calc(100cqh - 24px); scroll-padding-top: 96px; }
+      #controls-panel .control-group > label { font-size: var(--text-md); }
+      #controls-panel .row { gap: 12px; align-items: flex-end; }
+      #controls-panel .last-row { align-items: stretch; }
+      #controls-panel > .modal-header { position: sticky; top: -25px; z-index: 2; margin: -25px -25px 0; padding: 25px 25px 10px; background: var(--bg-select); }
+    }
+    @media (min-width: 1100px) {
+      body:not(.mobile-mode) #controls-panel { width: min(760px, calc(100cqw - 32px)); }
+      body:not(.mobile-mode) #controls-panel > .row { gap: 24px; }
+      body:not(.mobile-mode) #controls-panel .settings-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; align-items: start; }
+      body:not(.mobile-mode) #controls-panel .settings-cols > div { gap: 16px; }
+      body:not(.mobile-mode) #controls-panel .menu-divider { display: none; }
+    }
     .menu-divider { border: none; border-top: 1px solid var(--border-panel); opacity: 0.6; margin: 14px 0 12px; }
     label { font-size: 14px; font-weight: 600; color: var(--color-text); }
 
     input[type=range] { width: 100%; cursor: pointer; opacity: 0.8; } @media (hover: hover) and (pointer: fine) { input[type=range]:hover { opacity: 1; } }
     input[type=range]:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 
-    .highlight-label { color: var(--color-right); }
 
     .settings-action-btn { width: 100%; min-height: 44px; padding: 10px; margin-top: 5px; font-family: var(--font-main); font-size: 14px; font-weight: 600; cursor: pointer; background: transparent; color: var(--color-right); border: var(--border-width) solid var(--color-right); border-radius: var(--radius-control); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.1s ease-out; text-align: center; display: inline-block; text-decoration: none; box-sizing: border-box; }
     @media (hover: hover) and (pointer: fine) { .settings-action-btn:hover:not(:disabled) { background: var(--color-left); color: var(--color-text-pinched); } }
@@ -446,6 +463,7 @@
     body[data-theme="liquid"] :is(#record-btn, #touch-record-btn).recording { box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(255, 105, 97, 0.9), 0 0 24px -4px rgba(255, 69, 58, 0.7); }
     body[data-theme="liquid"] .centered-modal { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -20px 30px -26px rgba(154, 219, 255, 0.6), 0 34px 70px -20px rgba(0, 0, 0, 0.7); scrollbar-color: rgba(190, 226, 250, 0.5) transparent; }
     body[data-theme="liquid"] .centered-modal:not(.has-dropdowns) > .modal-header { margin-inline: 0; padding-inline: 0; background: none; }
+    @media (min-width: 900px) { body[data-theme="liquid"] #controls-panel > .modal-header { margin: -25px -25px 0; padding: 25px 25px 10px; border-bottom: 0; background: linear-gradient(rgba(48, 60, 73, 0.98) 78%, rgba(48, 60, 73, 0)); } }
     body[data-theme="liquid"] :is(.tutorial-content h2, .tutorial-content h3) { border-bottom-color: transparent; }
     body[data-theme="liquid"] .menu-divider { border-top-color: rgba(255, 255, 255, 0.16); }
     body[data-theme="liquid"] .tutorial-content li { border-radius: 16px; background: var(--groove); box-shadow: var(--groove-depth); }
@@ -499,7 +517,7 @@
     <button id="tutorial-toggle" class="menu-btn icon-btn" data-i18n-aria="helpAria" aria-label="How to play">
       <span class="circled-question" aria-hidden="true">?</span>
     </button>
-    <button id="settings-toggle" class="menu-btn" data-i18n="menu">Menu</button>
+    <button id="settings-toggle" class="menu-btn icon-btn" data-i18n-aria="settingsTitle" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 
   <!-- MAIN MENU -->
@@ -509,181 +527,9 @@
        <button class="close-btn modal-close" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
 
-    <!-- LANGUAGE & NOTATION -->
-    <div class="row row-gap-b">
-        <div class="control-group flex1">
-          <label data-i18n="lang">Language</label>
-          <div class="custom-select">
-            <select id="language-selector">
-              <option value="en" selected>English</option>
-              <option value="es">Español</option>
-              <option value="it">Italiano</option>
-            </select>
-          </div>
-        </div>
-        <div class="control-group flex1 mob-hide">
-          <label data-i18n="not">Notation</label>
-          <div class="custom-select">
-            <select id="notation-selector">
-              <option value="letter" selected>C, D, E...</option>
-              <option value="solfeggio">Do, Re, Mi...</option>
-            </select>
-          </div>
-        </div>
-    </div>
-
-    <hr class="menu-divider">
-
-    <!-- HARMONY -->
-    <div class="control-group">
-      <label data-i18n="key" class="highlight-label">Musical Key</label>
-      <div class="custom-select compact-grid">
-        <select id="mode-selector">
-          <!-- Options generated by JS (localized + notation-aware) -->
-        </select>
-      </div>
-    </div>
-
-    <div class="control-group">
-      <label data-i18n="chordStyle">Chord Style</label>
-      <div class="custom-select">
-        <select id="chord-style">
-          <option value="smooth" selected data-i18n="styleSmooth">Smooth (root in the bass)</option>
-          <option value="stacked" data-i18n="styleStacked">Stacked (root position)</option>
-        </select>
-      </div>
-    </div>
-
-    <button id="open-modifiers-btn" class="settings-action-btn mob-hide" data-i18n="mods">Chord Modifiers...</button>
-
-    <hr class="menu-divider">
-
-    <!-- SOUND: instrument, then volume + octave beneath it -->
-    <div class="control-group">
-      <label data-i18n="inst">Instrument Rack</label>
-      <div class="custom-select">
-        <select id="instrument-selector">
-          <option value="piano" data-i18n="instPiano">Grand Piano</option>
-          <option value="epiano" data-i18n="instEpiano">Classic Electric Piano</option>
-          <option value="esynth" data-i18n="instEsynth">Electric Synth</option>
-          <option value="pad" data-i18n="instPad">Smooth Analog Pad</option>
-          <option value="organ" data-i18n="instOrgan">Warm Organ</option>
-          <option value="harp" data-i18n="instHarp">Dream Harp</option>
-          <option value="dreamy" data-i18n="instDreamy">Dreamy Synth</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="row row-gap-t mob-hide">
-        <div class="control-group flex1">
-          <label data-i18n="vol">Volume</label>
-          <div class="custom-select">
-            <select id="volume-selector">
-              <option value="0">0%</option>
-              <option value="25">25%</option>
-              <option value="50">50%</option>
-              <option value="75">75%</option>
-              <option value="100" selected>100%</option>
-              <option value="125">125%</option>
-            </select>
-          </div>
-        </div>
-        <div class="control-group flex1">
-          <label data-i18n="oct">Octave</label>
-          <div class="custom-select">
-            <select id="octave-selector">
-              <option value="-1" data-i18n="octMellow">Mellow (-1)</option>
-              <option value="0" selected data-i18n="octNormal">Normal (0)</option>
-              <option value="1" data-i18n="octBright">Bright (+1)</option>
-            </select>
-          </div>
-        </div>
-    </div>
-
-    <hr class="menu-divider mob-hide">
-
-    <!-- INTERACTION: accessibility above the shapes -->
-    <div class="control-group mob-hide">
-      <label data-i18n="acc">Accessibility</label>
-      <div class="custom-select">
-        <select id="acc-mode">
-          <option value="none" data-i18n="accNone">Two-Handed Mode</option>
-          <option value="left" data-i18n="accLeft">Left Hand + Head Tilt</option>
-          <option value="right" data-i18n="accRight">Right Hand + Head Tilt</option>
-          <option value="keyboard" data-i18n="accKeyboard">Keyboard Only (camera optional)</option>
-          <option value="touch" data-i18n="accTouch">Touch Pads (no camera)</option>
-          <option value="handsfree" disabled data-i18n="accHandsfree">Hands-Free Mode (Coming Soon)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="row row-gap-t mob-hide">
-        <div class="control-group flex1">
-          <label data-i18n="leftShape">Left Shape</label>
-          <div class="custom-select">
-            <select id="left-shape">
-              <option value="wheel" selected data-i18n="shapeWheel">Donut</option>
-              <option value="slider" data-i18n="shapeSlider">Pill</option>
-              <option value="columns" data-i18n="shapeGrid">Grid</option>
-            </select>
-          </div>
-        </div>
-        <div class="control-group flex1">
-          <label data-i18n="rightShape">Right Shape</label>
-          <div class="custom-select">
-            <select id="right-shape">
-              <option value="wheel" selected data-i18n="shapeWheel">Donut</option>
-              <option value="slider" data-i18n="shapeSlider">Pill</option>
-              <option value="columns" data-i18n="shapeGrid">Grid</option>
-            </select>
-          </div>
-        </div>
-    </div>
-
-    <div class="control-group row-gap-t mob-hide">
-      <label data-i18n="handLayout">Hand Layout</label>
-      <div class="custom-select">
-        <select id="handedness-mode">
-          <option value="right" selected data-i18n="handRight">Right-Handed</option>
-          <option value="left" data-i18n="handLeft">Left-Handed</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="control-group row-gap-t mob-hide">
-      <label data-i18n="browSustain">Eyebrow Sustain</label>
-      <div class="custom-select">
-        <select id="brow-sustain">
-          <option value="on" data-i18n="onLabel">On</option>
-          <option value="off" selected data-i18n="offLabel">Off</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="control-group row-gap-t">
-      <label data-i18n="holdChord">Hold chord briefly</label>
-      <div class="custom-select">
-        <select id="hold-chord">
-          <option value="on" selected data-i18n="onLabel">On</option>
-          <option value="off" data-i18n="offLabel">Off</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="control-group row-gap-t">
-      <label data-i18n="rememberSettings">Remember my settings</label>
-      <div class="custom-select">
-        <select id="remember-settings">
-          <option value="on" selected data-i18n="onLabel">On</option>
-          <option value="off" data-i18n="offLabel">Off</option>
-        </select>
-      </div>
-    </div>
-
-    <hr class="menu-divider">
-
-    <!-- APPEARANCE -->
-    <div class="control-group">
+    <!-- The same order as in Chordigits; two columns from 1100 px. -->
+    <div class="row">
+    <div class="control-group flex1">
       <label data-i18n="theme">Theme</label>
       <div class="custom-select">
         <select id="theme-selector">
@@ -697,17 +543,179 @@
           <option value="y2k" data-i18n="themeY2k">Y2K Cyber</option>
         </select>
       </div>
-      <p id="season-note" class="season-note" data-i18n="seasonNote" hidden>New for the holidays: a Christmas theme, here until 6 January.</p>
     </div>
-    <div id="cam-look" class="cam-look row-gap-t"></div>
-
+    <div class="control-group flex1">
+          <label data-i18n="lang">Language</label>
+          <div class="custom-select">
+            <select id="language-selector">
+              <option value="en" selected>English</option>
+              <option value="es">Español</option>
+              <option value="it">Italiano</option>
+            </select>
+          </div>
+        </div>
+    </div>
+    <p id="season-note" class="season-note" data-i18n="seasonNote" hidden>New for the holidays: a Christmas theme, here until 6 January.</p>
+    <div class="settings-cols">
+    <div>
     <hr class="menu-divider">
-
-    <a class="settings-action-btn" href="../" data-i18n="home">Home: all the tools</a>
-
+    <div class="row">
+    <div class="control-group flex1">
+      <label data-i18n="key">Musical Key</label>
+      <div class="custom-select compact-grid">
+        <select id="mode-selector">
+          <!-- Options generated by JS (localized + notation-aware) -->
+        </select>
+      </div>
+    </div>
+    <div class="control-group flex1 mob-hide">
+          <label data-i18n="not">Note names</label>
+          <div class="custom-select">
+            <select id="notation-selector">
+              <option value="letter" selected>C D E</option>
+              <option value="solfeggio">Do Re Mi</option>
+            </select>
+          </div>
+        </div>
+    </div>
+    <div class="control-group">
+      <label data-i18n="chordStyle">Chord Style</label>
+      <div class="custom-select">
+        <select id="chord-style">
+          <option value="smooth" selected data-i18n="styleSmooth">Smooth (root in the bass)</option>
+          <option value="stacked" data-i18n="styleStacked">Stacked (root position)</option>
+        </select>
+      </div>
+    </div>
+    <button id="open-modifiers-btn" class="settings-action-btn mob-hide" data-i18n="mods">Chord Modifiers...</button>
+    <hr class="menu-divider">
+    <div class="control-group">
+      <label data-i18n="inst">Sound</label>
+      <div class="custom-select">
+        <select id="instrument-selector">
+          <option value="piano" data-i18n="instPiano">Grand Piano</option>
+          <option value="epiano" data-i18n="instEpiano">Classic Electric Piano</option>
+          <option value="esynth" data-i18n="instEsynth">Electric Synth</option>
+          <option value="pad" data-i18n="instPad">Smooth Analog Pad</option>
+          <option value="organ" data-i18n="instOrgan">Warm Organ</option>
+          <option value="harp" data-i18n="instHarp">Dream Harp</option>
+          <option value="dreamy" data-i18n="instDreamy">Dreamy Synth</option>
+        </select>
+      </div>
+    </div>
+    <div class="row mob-hide">
+    <div class="control-group flex1">
+          <label data-i18n="vol">Volume</label>
+          <div class="custom-select">
+            <select id="volume-selector">
+              <option value="0">0%</option>
+              <option value="25">25%</option>
+              <option value="50">50%</option>
+              <option value="75">75%</option>
+              <option value="100" selected>100%</option>
+              <option value="125">125%</option>
+            </select>
+          </div>
+        </div>
+    <div class="control-group flex1">
+          <label data-i18n="oct">Octave</label>
+          <div class="custom-select">
+            <select id="octave-selector">
+              <option value="-1" data-i18n="octMellow">Lower (−1)</option>
+              <option value="0" selected data-i18n="octNormal">Middle (0)</option>
+              <option value="1" data-i18n="octBright">Higher (+1)</option>
+            </select>
+          </div>
+        </div>
+    </div>
+    <hr class="menu-divider">
+    <div class="row">
+    <div class="control-group flex1">
+      <label data-i18n="holdChord">Hold chord briefly</label>
+      <div class="custom-select">
+        <select id="hold-chord">
+          <option value="on" selected data-i18n="onLabel">On</option>
+          <option value="off" data-i18n="offLabel">Off</option>
+        </select>
+      </div>
+    </div>
+    <div class="control-group flex1">
+      <label data-i18n="rememberSettings">Remember my settings</label>
+      <div class="custom-select">
+        <select id="remember-settings">
+          <option value="on" selected data-i18n="onLabel">On</option>
+          <option value="off" data-i18n="offLabel">Off</option>
+        </select>
+      </div>
+    </div>
+    </div>
+    </div>
+    <div>
     <hr class="menu-divider mob-hide">
-
-    <button id="open-ui-layout-btn" class="settings-action-btn mob-hide" data-i18n="uiPos">Move and resize the controls…</button>
+    <div class="control-group mob-hide">
+      <label data-i18n="acc">Accessibility</label>
+      <div class="custom-select">
+        <select id="acc-mode">
+          <option value="none" data-i18n="accNone">Two-Handed Mode</option>
+          <option value="left" data-i18n="accLeft">Left Hand + Head Tilt</option>
+          <option value="right" data-i18n="accRight">Right Hand + Head Tilt</option>
+          <option value="keyboard" data-i18n="accKeyboard">Keyboard Only (camera optional)</option>
+          <option value="touch" data-i18n="accTouch">Touch Pads (no camera)</option>
+          <option value="handsfree" disabled data-i18n="accHandsfree">Hands-Free Mode (Coming Soon)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row mob-hide">
+    <div class="control-group flex1">
+          <label data-i18n="leftShape">Left Shape</label>
+          <div class="custom-select">
+            <select id="left-shape">
+              <option value="wheel" selected data-i18n="shapeWheel">Donut</option>
+              <option value="slider" data-i18n="shapeSlider">Pill</option>
+              <option value="columns" data-i18n="shapeGrid">Grid</option>
+            </select>
+          </div>
+        </div>
+    <div class="control-group flex1">
+          <label data-i18n="rightShape">Right Shape</label>
+          <div class="custom-select">
+            <select id="right-shape">
+              <option value="wheel" selected data-i18n="shapeWheel">Donut</option>
+              <option value="slider" data-i18n="shapeSlider">Pill</option>
+              <option value="columns" data-i18n="shapeGrid">Grid</option>
+            </select>
+          </div>
+        </div>
+    </div>
+    <div class="row mob-hide">
+    <div class="control-group flex1">
+      <label data-i18n="handLayout">Hand Layout</label>
+      <div class="custom-select">
+        <select id="handedness-mode">
+          <option value="right" selected data-i18n="handRight">Right-Handed</option>
+          <option value="left" data-i18n="handLeft">Left-Handed</option>
+        </select>
+      </div>
+    </div>
+    <div class="control-group flex1">
+      <label data-i18n="browSustain">Eyebrow Sustain</label>
+      <div class="custom-select">
+        <select id="brow-sustain">
+          <option value="on" data-i18n="onLabel">On</option>
+          <option value="off" selected data-i18n="offLabel">Off</option>
+        </select>
+      </div>
+    </div>
+    </div>
+    <hr class="menu-divider">
+    <div id="cam-look" class="cam-look"></div>
+    </div>
+    </div>
+    <hr class="menu-divider">
+    <div class="row last-row">
+    <a class="settings-action-btn flex1" href="../" data-i18n="home">Home: all the tools</a>
+    <button id="open-ui-layout-btn" class="settings-action-btn flex1 mob-hide" data-i18n="uiPos">Move and resize the controls…</button>
+    </div>
   </div>
 
   <!-- SUB-MENU: MODIFIERS -->
@@ -719,7 +727,7 @@
     <div class="modifier-list" id="modifier-checkboxes">
       <!-- Generated by JS -->
     </div>
-    <button class="settings-action-btn back-to-menu-btn" data-i18n="back">Back to menu</button>
+    <button class="settings-action-btn back-to-menu-btn" data-i18n="back">Back to Settings</button>
   </div>
 
   <!-- SUB-MENU: UI POSITIONING -->
@@ -745,7 +753,7 @@
       </div>
     </div>
     <button id="reset-ui-btn" class="settings-action-btn compact-btn" data-i18n="reset">Back to the original places</button>
-    <button class="settings-action-btn back-to-menu-btn spaced-btn" data-i18n="back">Back to menu</button>
+    <button class="settings-action-btn back-to-menu-btn spaced-btn" data-i18n="back">Back to Settings</button>
   </div>
 
   <!-- Boot Up Modal: Step 1 (About / trust page) then Step 2 (How to play + Start) -->
@@ -862,7 +870,7 @@
   import { warmVision, openVision } from '../shared/vision-files.js';
   import { askMicrophone, watchVoice } from '../shared/microphone.js';
   import { createMicNotice } from '../shared/ui/mic-notice.js';
-  import { loadLook, saveLook, watchLook, themeFavicon, closeOnBackdrop, SEASONAL_THEMES, seasonalThemes } from '../shared/ui/page.js';
+  import { loadLook, saveLook, watchLook, hubNames, watchNames, themeFavicon, closeOnBackdrop, SEASONAL_THEMES, seasonalThemes } from '../shared/ui/page.js';
   import { mountLights } from '../shared/ui/xmas-lights.js';
   import { mountCameraLook } from '../shared/camera-look.js';
 
@@ -990,9 +998,9 @@
   // hub-wide ones (themes, instruments, footer...) are in shared/ui/strings.js ---
   const STRINGS = {
     en: {
-      menu: "Menu", settingsTitle: "Settings",
+      inst: "Sound", vol: "Volume", settingsTitle: "Settings",
       seasonNote: "New for the holidays: a Christmas theme, here until 6 January.",
-      not: "Notation", oct: "Octave shift",
+      not: "Note names", oct: "Octave",
       key: "Musical key", mods: "Kinds of chord…", modsTitle: "Kinds of chord",
       chordStyle: "Chord style", styleSmooth: "Smooth (root in the bass)", styleStacked: "Stacked (root position)",
       acc: "Accessibility",
@@ -1000,7 +1008,7 @@
       uiPos: "Move and resize the controls…", uiPosTitle: "Move and resize the controls", uiSide: "Sideways", uiUp: "Up / down", uiSize: "Size",
       uiEditBtn: "Drag & resize on screen", uiFineTune: "Or fine-tune precisely:",
       uiEditHint: "Drag a wheel to move it. Drag its corner to resize it. Esc or Done to finish.", uiEditDone: "Done",
-      reset: "Back to the original places", resetUndo: "Undo", back: "Back to menu", lh: "Left hand", rh: "Right hand",
+      reset: "Back to the original places", resetUndo: "Undo", back: "Back to Settings", lh: "Left hand", rh: "Right hand",
       helpAria: "How to play", recordAria: "Record audio", recStopAria: "Stop recording",
       aboutAria: "About Choordination", touchSettingsAria: "Settings",
       recChoiceTitle: "Record", recChoiceBody: "What would you like to capture?",
@@ -1008,7 +1016,7 @@
       recVoice: "Record my voice",
       recAudio: "Audio only", recScreen: "Screen + audio",
       ariaLX: "Left hand, sideways", ariaLY: "Left hand, up / down", ariaLS: "Left hand, size", ariaRX: "Right hand, sideways", ariaRY: "Right hand, up / down", ariaRS: "Right hand, size",
-      octMellow: "Mellow (-1)", octNormal: "Normal (0)", octBright: "Bright (+1)",
+      octMellow: "Lower (−1)", octNormal: "Middle (0)", octBright: "Higher (+1)",
       chromatic: "Chromatic", major: "Major", minor: "Minor",
       shapeWheel: "Donut", shapeSlider: "Pill", shapeGrid: "Grid",
       handRight: "Right-handed", handLeft: "Left-handed",
@@ -1016,7 +1024,7 @@
       accKeyboard: "Keyboard only (camera optional)", accTouch: "Touch pads (no camera)", accHandsfree: "Hands-free mode (coming soon)",
       rememberSettings: "Remember my settings", holdChord: "Hold chord briefly", browSustain: "Eyebrow sustain", onLabel: "On", offLabel: "Off",
       bootWelcome: "Welcome to Choordination",
-      bootProject: 'More in the menu, under How to play. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; nothing leaves your device. No ads, no trackers.',
+      bootProject: 'More in How to play, the ? at the top. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; nothing leaves your device. No ads, no trackers.',
       howToPlay: "How to play", startBtn: "Start the camera",
       calibNote: "When the camera starts, keep a relaxed, neutral face for 2 seconds — Choordination calibrates the eyebrow sustain to you.",
       leftHand: "Left hand", rightHand: "Right hand",
@@ -1065,9 +1073,9 @@
       modName_6: "6th", modName_Add9: "Add 9", modName_Maj9: "Major 9th", modName_Min9: "Minor 9th",
     },
     es: {
-      menu: "Menú", settingsTitle: "Ajustes",
+      inst: "Sonido", vol: "Volumen", settingsTitle: "Ajustes",
       seasonNote: "Novedad para las fiestas: un tema de Navidad, disponible hasta el 6 de enero.",
-      not: "Notación", oct: "Octava",
+      not: "Nombres de las notas", oct: "Octava",
       key: "Tonalidad", mods: "Tipos de acorde…", modsTitle: "Tipos de acorde",
       chordStyle: "Estilo de acordes", styleSmooth: "Suave (fundamental en el bajo)", styleStacked: "Apilado (posición fundamental)",
       acc: "Accesibilidad",
@@ -1075,7 +1083,7 @@
       uiPos: "Mover y cambiar el tamaño de los controles…", uiPosTitle: "Mover y cambiar el tamaño de los controles", uiSide: "De lado", uiUp: "Arriba / abajo", uiSize: "Tamaño",
       uiEditBtn: "Arrastrar y redimensionar en pantalla", uiFineTune: "O ajusta con precisión:",
       uiEditHint: "Arrastra una rueda para moverla. Arrastra su esquina para cambiar el tamaño. Esc o Listo para terminar.", uiEditDone: "Listo",
-      reset: "Volver a su sitio original", resetUndo: "Deshacer", back: "Volver al menú", lh: "Mano izquierda", rh: "Mano derecha",
+      reset: "Volver a su sitio original", resetUndo: "Deshacer", back: "Volver a Ajustes", lh: "Mano izquierda", rh: "Mano derecha",
       helpAria: "Cómo tocar", recordAria: "Grabar audio", recStopAria: "Detener la grabación",
       aboutAria: "Acerca de Choordination", touchSettingsAria: "Ajustes",
       recChoiceTitle: "Grabar", recChoiceBody: "¿Qué quieres capturar?",
@@ -1083,7 +1091,7 @@
       recVoice: "Grabar mi voz",
       recAudio: "Solo audio", recScreen: "Pantalla + audio",
       ariaLX: "Mano izquierda, de lado", ariaLY: "Mano izquierda, arriba / abajo", ariaLS: "Mano izquierda, tamaño", ariaRX: "Mano derecha, de lado", ariaRY: "Mano derecha, arriba / abajo", ariaRS: "Mano derecha, tamaño",
-      octMellow: "Grave (-1)", octNormal: "Normal (0)", octBright: "Brillante (+1)",
+      octMellow: "Más grave (−1)", octNormal: "Centro (0)", octBright: "Más aguda (+1)",
       chromatic: "Cromática", major: "Mayor", minor: "Menor",
       shapeWheel: "Dónut", shapeSlider: "Píldora", shapeGrid: "Cuadrícula",
       handRight: "Diestro", handLeft: "Zurdo",
@@ -1091,7 +1099,7 @@
       accKeyboard: "Solo teclado (cámara opcional)", accTouch: "Pads táctiles (sin cámara)", accHandsfree: "Manos libres (próximamente)",
       rememberSettings: "Recordar mis ajustes", holdChord: "Mantener el acorde un instante", browSustain: "Sustain con cejas", onLabel: "Activado", offLabel: "Desactivado",
       bootWelcome: "Bienvenido a Choordination",
-      bootProject: 'Más en el menú, en Cómo tocar. <a href="{repo}" target="_blank" rel="noopener noreferrer">Código abierto</a>; nada sale de tu dispositivo. Sin anuncios ni rastreadores.',
+      bootProject: 'Más en Cómo tocar, el ? de arriba. <a href="{repo}" target="_blank" rel="noopener noreferrer">Código abierto</a>; nada sale de tu dispositivo. Sin anuncios ni rastreadores.',
       howToPlay: "Cómo tocar", startBtn: "Encender la cámara",
       calibNote: "Cuando la cámara se active, mantén el rostro relajado y neutro durante 2 segundos: Choordination calibra el sustain de cejas a tu medida.",
       leftHand: "Mano izquierda", rightHand: "Mano derecha",
@@ -1140,9 +1148,9 @@
       modName_6: "Sexta", modName_Add9: "Add 9", modName_Maj9: "Novena mayor", modName_Min9: "Novena menor",
     },
     it: {
-      menu: "Menu", settingsTitle: "Impostazioni",
+      inst: "Suono", vol: "Volume", settingsTitle: "Impostazioni",
       seasonNote: "Novità per le feste: un tema Natale, disponibile fino al 6 gennaio.",
-      not: "Notazione", oct: "Ottava",
+      not: "Nomi delle note", oct: "Ottava",
       key: "Tonalità", mods: "Tipi di accordo…", modsTitle: "Tipi di accordo",
       chordStyle: "Stile degli accordi", styleSmooth: "Fluido (fondamentale al basso)", styleStacked: "Impilato (posizione fondamentale)",
       acc: "Accessibilità",
@@ -1150,7 +1158,7 @@
       uiPos: "Sposta e ridimensiona i comandi…", uiPosTitle: "Sposta e ridimensiona i comandi", uiSide: "Di lato", uiUp: "Su / giù", uiSize: "Grandezza",
       uiEditBtn: "Trascina e ridimensiona sullo schermo", uiFineTune: "Oppure regola con precisione:",
       uiEditHint: "Trascina una ruota per spostarla. Trascina il suo angolo per ridimensionarla. Esc o Fatto per terminare.", uiEditDone: "Fatto",
-      reset: "Riporta al posto originale", resetUndo: "Annulla", back: "Torna al menu", lh: "Mano sinistra", rh: "Mano destra",
+      reset: "Riporta al posto originale", resetUndo: "Annulla", back: "Torna a Impostazioni", lh: "Mano sinistra", rh: "Mano destra",
       helpAria: "Come si suona", recordAria: "Registra audio", recStopAria: "Interrompi la registrazione",
       aboutAria: "Informazioni su Choordination", touchSettingsAria: "Impostazioni",
       recChoiceTitle: "Registra", recChoiceBody: "Cosa vuoi registrare?",
@@ -1158,7 +1166,7 @@
       recVoice: "Registra la mia voce",
       recAudio: "Solo audio", recScreen: "Schermo + audio",
       ariaLX: "Mano sinistra, di lato", ariaLY: "Mano sinistra, su / giù", ariaLS: "Mano sinistra, grandezza", ariaRX: "Mano destra, di lato", ariaRY: "Mano destra, su / giù", ariaRS: "Mano destra, grandezza",
-      octMellow: "Scuro (-1)", octNormal: "Normale (0)", octBright: "Brillante (+1)",
+      octMellow: "Più grave (−1)", octNormal: "Centro (0)", octBright: "Più acuta (+1)",
       chromatic: "Cromatica", major: "Maggiore", minor: "Minore",
       shapeWheel: "Ciambella", shapeSlider: "Pillola", shapeGrid: "Griglia",
       handRight: "Destrimano", handLeft: "Mancino",
@@ -1166,7 +1174,7 @@
       accKeyboard: "Solo tastiera (fotocamera opzionale)", accTouch: "Pad touch (senza fotocamera)", accHandsfree: "Senza mani (prossimamente)",
       rememberSettings: "Ricorda le mie impostazioni", holdChord: "Tieni l'accordo un istante", browSustain: "Sustain con sopracciglia", onLabel: "Attivo", offLabel: "Disattivato",
       bootWelcome: "Benvenuto in Choordination",
-      bootProject: 'Trovi tutto nel menu, in “Come si suona”. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; tutto avviene sul tuo dispositivo. Niente pubblicità né tracker.',
+      bootProject: 'Trovi tutto in “Come si suona”, il ? in alto. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; tutto avviene sul tuo dispositivo. Niente pubblicità né tracker.',
       howToPlay: "Come si suona", startBtn: "Accendi la fotocamera",
       calibNote: "Quando la fotocamera si attiva, mantieni il viso rilassato e neutro per 2 secondi: Choordination calibra il sustain delle sopracciglia su di te.",
       leftHand: "Mano sinistra", rightHand: "Mano destra",
@@ -1263,6 +1271,11 @@
     document.body.setAttribute('data-theme', look.theme);
     syncThemeBar();
     languageSelector.value = look.lang;
+    showNames();
+  }
+  // Note names: one choice for every tool; until somebody chooses, they follow the language.
+  function showNames() {
+    notationSelector.value = (hubNames() || (languageSelector.value === 'en' ? 'letters' : 'solfege')) === 'solfege' ? 'solfeggio' : 'letter';
   }
 
   // --- CUSTOM SELECTS: shared/ui/select.js ---
@@ -1299,6 +1312,7 @@
   // --- LANGUAGE ---
   function updateLanguage() {
     applyI18n();
+    showNames();
     buildKeyOptions();
     buildModifierCheckboxes();
     setupCustomSelects();
@@ -2949,11 +2963,13 @@
     saveLook({ theme: e.target.value });
   });
   modeSelector.addEventListener('change', () => { updateKeyContext(); });
-  notationSelector.addEventListener('change', () => {
+  const redrawNames = () => {
     buildKeyOptions();
     updateKeyContext();
     setupCustomSelects();
-  });
+  };
+  notationSelector.addEventListener('change', () => { saveLook({ names: notationSelector.value === 'solfeggio' ? 'solfege' : 'letters' }); redrawNames(); });
+  watchNames(() => { showNames(); redrawNames(); });
   instrumentSelector.addEventListener('change', (e) => {
     releaseAudio();
     currentInstrument = e.target.value;

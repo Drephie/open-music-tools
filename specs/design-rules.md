@@ -99,3 +99,12 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **Only the main mouse button plays.** A double click never undoes itself.
 - **A button that is only a picture says its name** when the mouse rests on it (`title`, the same words as for screen readers; `i18n.js` writes it).
 - **A link in a sentence is underlined;** the line grows under the mouse.
+
+## Settings windows
+
+- **The same skeleton in every tool:** Theme | Language first, then what is changed most, the microphone or the camera picture last. Title and × stay in view.
+- **Nothing is folded away and nothing has to be scrolled** on a normal computer page (1440×780). A long window gets two columns (`wide` and `settings-cols` in `page.css`); a camera tool only from 1100 px, so the picture stays in view.
+- **Note names are one choice for all tools** (`hubNames`, `watchNames` in `page.js`), saved only when a person picks one. Until then: this tool's old choice, then the language.
+- **It is called Settings everywhere,** with the same gear; never Menu.
+- **A setting that isn't chosen yet says when it will be** (Harmony Trainer's Hearing), it never shows two empty buttons without a word.
+- What a person would be confused to find changed (octave, chord style) starts fresh; what they would have to set again every time (key) is remembered.

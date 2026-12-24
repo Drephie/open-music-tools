@@ -16,7 +16,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
@@ -57,6 +57,7 @@ const settings = readSettings();
 // Theme and language are one choice for the whole hub.
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
 const save = () => saveSettings(SETTINGS_KEY, settings);
+if (hubNames()) settings.solfege = hubNames() === 'solfege';   // one choice for every tool
 const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
 const tol = () => (settings.precise ? TOLERANCE.precise : TOLERANCE.normal);
 
@@ -685,7 +686,8 @@ const segChoice = (seg, key, apply, stops) => [...seg.children].forEach((b) => b
   render(true);
   requestDraw();
 }));
-segChoice(namesSeg, 'names', (v) => { settings.solfege = v === 'solfege'; });
+segChoice(namesSeg, 'names', (v) => { settings.solfege = v === 'solfege'; saveLook({ names: v }); });
+watchNames((v) => { settings.solfege = v === 'solfege'; showChoices(); render(true); requestDraw(); });
 segChoice(hearSeg, 'hear', (v) => { settings.hearing = v; }, true);
 segChoice(viewSeg, 'view', (v) => { settings.view = v; });
 segChoice(tolSeg, 'tol', (v) => { settings.precise = v === 'precise'; });

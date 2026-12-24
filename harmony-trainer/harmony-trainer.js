@@ -19,7 +19,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
@@ -67,6 +67,7 @@ function readSettings() {
 const settings = readSettings();
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
 const save = () => saveSettings(SETTINGS_KEY, { ...settings, stars: Object.fromEntries(C.LESSONS.map((l, i) => [l.id, settings.stars[i]]).filter(([, v]) => v)) });
+if (hubNames()) settings.solfege = hubNames() === 'solfege';   // one choice for every tool
 const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
 const tol = () => (settings.precise ? TOLERANCE.precise : TOLERANCE.normal);
 const today = () => dayKey(new Date());
@@ -859,7 +860,9 @@ watchLook((look) => {
 });
 const segChoice = (id, key, apply) => [...$(id).children].forEach((b) => b.addEventListener('click', () => { apply(b.dataset[key]); save(); showChoices(); render(); requestDraw(); }));
 $('sound-select').addEventListener('change', (e) => { settings.melodySound = e.target.value; save(); });
-segChoice('names-seg', 'names', (v) => { settings.solfege = v === 'solfege'; if (session && step().kind === 'sing') showKey(exOfStep()); });
+const showNames = (v) => { settings.solfege = v === 'solfege'; if (session && step().kind === 'sing') showKey(exOfStep()); };
+segChoice('names-seg', 'names', (v) => { showNames(v); saveLook({ names: v }); });
+watchNames((v) => { showNames(v); showChoices(); render(); requestDraw(); });
 segChoice('hear-seg', 'hear', (v) => { settings.hearing = v; stopRound(); lastRound = null; });
 segChoice('chords-seg', 'on', (v) => { settings.chords = v === '1'; });
 segChoice('tol-seg', 'tol', (v) => { settings.precise = v === 'precise'; });
@@ -872,6 +875,8 @@ function showChoices() {
   $('sound-select').value = settings.melodySound;
   press('names-seg', 'names', solfege() ? 'solfege' : 'letters');
   press('hear-seg', 'hear', settings.hearing || '');
+  $('hear-note').hidden = !!settings.hearing;
+  if (settings.hearing) $('hear-seg').removeAttribute('aria-describedby'); else $('hear-seg').setAttribute('aria-describedby', 'hear-note');
   press('chords-seg', 'on', settings.chords ? '1' : '0');
   press('tol-seg', 'tol', settings.precise ? 'precise' : 'normal');
   press('chime-seg', 'on', settings.chime ? '1' : '0');

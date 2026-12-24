@@ -13,7 +13,7 @@ import { cameraErrorKey } from '../shared/media-errors.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyChord } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { createMicNotice } from '../shared/ui/mic-notice.js';
@@ -35,10 +35,11 @@ const settings = {
   glide: saved.glide !== false,
   hand: pick(saved.hand, ['right', 'left'], 'right'),
   sixSeven: pick(saved.sixSeven, ['rock', 'asl'], 'rock'),
-  key: '0_maj', notation: 'letter', volume: 100, octave: 0, style: 'smooth', brow: true,
+  key: /^(\d|1[01])_(maj|min)$/.test(saved.key) ? saved.key : '0_maj', notation: hubNames(), volume: 100, octave: 0, style: 'smooth', brow: true,
 };
 Object.assign(settings, loadLook({}));
-const save = () => saveSettings(SETTINGS_KEY, { sound: settings.sound, glide: settings.glide, hand: settings.hand, sixSeven: settings.sixSeven, seenHow: true });
+const inSolfege = () => (settings.notation || (settings.lang === 'en' ? 'letters' : 'solfege')) === 'solfege';   // null: follows the language
+const save = () => saveSettings(SETTINGS_KEY, { sound: settings.sound, glide: settings.glide, hand: settings.hand, sixSeven: settings.sixSeven, key: settings.key, seenHow: true });
 
 const i18n = createI18n({
   strings: mergeStrings(HUB_STRINGS, CHORDIGITS_STRINGS),
@@ -70,7 +71,7 @@ let lastUpper = null;
 
 function keyContext() {
   key = parseKey(settings.key);
-  const solfege = settings.notation === 'solfege';
+  const solfege = inSolfege();
   names = keyChordNames(key, solfege);
   numerals = key.chromatic ? names.map(() => '') : names.map((_, d) => chordNumeral(d, getChordInfo({ key, degree: d, modifiers: ['Triad', null] }).suffix));
   if (degree >= names.length) degree = 0;
@@ -79,7 +80,7 @@ function keyContext() {
 }
 function chordNow() {
   const octave = Math.max(-1, Math.min(2, settings.octave + handOctave));
-  const info = getChordInfo({ key, degree, modifiers: [KINDS[quality][color], null], octave, solfege: settings.notation === 'solfege' });
+  const info = getChordInfo({ key, degree, modifiers: [KINDS[quality][color], null], octave, solfege: inSolfege() });
   info.numeral = key.chromatic ? '' : chordNumeral(degree, info.suffix);
   return settings.style === 'smooth' ? voiceChord(info, { prevUpper: lastUpper, tonicMidi: keyTonicMidi(key, octave) }) : info;
 }
@@ -660,7 +661,7 @@ $('how-ok').addEventListener('click', () => modals.hideAll());
 
 // --- SETTINGS WINDOW ---
 function keyOptions() {
-  const solfege = settings.notation === 'solfege';
+  const solfege = inSolfege();
   keySelect.innerHTML = `<option value="chromatic"${cameraOn ? ' disabled' : ''}>${t('chromatic')}</option>`
     + ['maj', 'min'].map((type) => Array.from({ length: 12 }, (_, i) => `<option value="${i}_${type}">${prettyChord(keyRootName(i, type, solfege))} ${t(type === 'maj' ? 'major' : 'minor')}</option>`).join('')).join('');
   keySelect.value = settings.key;
@@ -676,8 +677,10 @@ watchLook((l) => {
   if (l.lang !== settings.lang) { settings.lang = langSelect.value = l.lang; applyLanguage(); }
 });
 const onChange = (el, fn) => el.addEventListener('change', () => { fn(el.value); });
-onChange(keySelect, (v) => { settings.key = v; stop(); keyContext(); });
-onChange(notationSelect, (v) => { settings.notation = v; keyContext(); keyOptions(); });
+onChange(keySelect, (v) => { settings.key = v; save(); stop(); keyContext(); });
+const showNames = () => { notationSelect.value = inSolfege() ? 'solfege' : 'letters'; keyContext(); keyOptions(); };
+onChange(notationSelect, (v) => { settings.notation = v; saveLook({ names: v }); showNames(); });
+watchNames((v) => { settings.notation = v; showNames(); });
 onChange(soundSelect, (v) => { stop(); releaseAll(); settings.sound = v; save(); });
 onChange(glideSelect, (v) => { stop(); releaseAll(); settings.glide = v === 'on'; save(); });
 function showVolume() {
@@ -694,6 +697,7 @@ onChange(browSelect, (v) => { settings.brow = v === 'on'; sustainBrow = false; h
 
 function applyLanguage() {
   i18n.apply();
+  notationSelect.value = inSolfege() ? 'solfege' : 'letters';
   howToPlay();
   keyContext();
   keyOptions();

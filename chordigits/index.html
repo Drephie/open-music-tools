@@ -138,7 +138,7 @@
     </footer>
   </div>
 
-  <div id="settings-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+  <div id="settings-modal" class="centered-modal wide over-picture" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
     <div class="modal-header">
       <h2 id="settings-title" data-i18n="settings">Settings</h2>
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
@@ -153,17 +153,19 @@
         <div class="custom-select"><select id="lang-select"></select></div>
       </div>
     </div>
-    <div class="pair">
+    <div class="settings-cols">
+    <div>
+      <div class="pair">
       <div class="control-group">
         <label for="key-select" data-i18n="keyLabel">Musical key</label>
         <div class="custom-select"><select id="key-select"></select></div>
       </div>
       <div class="control-group">
         <label for="notation-select" data-i18n="notation">Note names</label>
-        <div class="custom-select"><select id="notation-select"><option value="letter">C D E</option><option value="solfege">Do Re Mi</option></select></div>
+        <div class="custom-select"><select id="notation-select"><option value="letters">C D E</option><option value="solfege">Do Re Mi</option></select></div>
       </div>
-    </div>
-    <div class="pair">
+      </div>
+      <div class="pair">
       <div class="control-group">
         <label for="sound-select" data-i18n="sound">Sound</label>
         <div class="custom-select"><select id="sound-select"></select></div>
@@ -172,22 +174,28 @@
         <label for="glide-select" data-i18n="glide">Glide (Dreamy synth)</label>
         <div class="custom-select"><select id="glide-select"><option value="on" data-i18n="on">On</option><option value="off" data-i18n="off">Off</option></select></div>
       </div>
-    </div>
-    <div class="control-group">
+      </div>
+      <div class="control-group">
       <div class="volume-top"><label for="volume-slider" data-i18n="volume">Volume</label><output id="volume-out" for="volume-slider">100%</output></div>
       <input id="volume-slider" class="range" type="range" min="0" max="125" step="5" value="100">
     </div>
-    <div class="pair">
+      <div class="pair">
       <div class="control-group">
         <label for="octave-select" data-i18n="octave">Octave</label>
         <div class="custom-select"><select id="octave-select"><option value="-1" data-i18n="octLow">Lower (−1)</option><option value="0" data-i18n="octMid">Middle (0)</option><option value="1" data-i18n="octHigh">Higher (+1)</option></select></div>
+      </div>
+      <div class="control-group">
+      <label for="brow-select" data-i18n="browSustain">Eyebrow sustain</label>
+      <div class="custom-select"><select id="brow-select"><option value="on" data-i18n="on">On</option><option value="off" data-i18n="off">Off</option></select></div>
+    </div>
       </div>
       <div class="control-group">
         <label for="style-select" data-i18n="chordStyle">Chord style</label>
         <div class="custom-select"><select id="style-select"><option value="smooth" data-i18n="styleSmooth">Smooth (root in the bass)</option><option value="stacked" data-i18n="styleStacked">Stacked (root position)</option></select></div>
       </div>
     </div>
-    <div class="pair">
+    <div>
+      <div class="pair">
       <div class="control-group">
         <label for="hand-select" data-i18n="handLayout">Hand layout</label>
         <div class="custom-select"><select id="hand-select"><option value="right" data-i18n="handRight">Right-handed</option><option value="left" data-i18n="handLeft">Left-handed</option></select></div>
@@ -196,12 +204,10 @@
         <label for="six-select" data-i18n="sixSeven">Six and seven</label>
         <div class="custom-select"><select id="six-select"><option value="rock" data-i18n="sixRock">🤙 and 🤘</option><option value="asl" data-i18n="sixAsl">Sign language</option></select></div>
       </div>
+      </div>
+      <div id="cam-look" class="cam-look"></div>
     </div>
-    <div class="control-group">
-      <label for="brow-select" data-i18n="browSustain">Eyebrow sustain</label>
-      <div class="custom-select"><select id="brow-select"><option value="on" data-i18n="on">On</option><option value="off" data-i18n="off">Off</option></select></div>
     </div>
-    <div id="cam-look" class="cam-look"></div>
   </div>
 
   <div id="how-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="how-title" tabindex="-1" style="display:none">

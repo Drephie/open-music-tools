@@ -28,6 +28,9 @@
  *   svg.acc: a drawn sharp or flat (shared/ui/accidentals.js); the tool sizes it.
  *   Rows: .setting-row (label left, control right; wraps when it doesn't fit);
  *     .pair: two .control-group side by side (Theme | Language in Settings).
+ *     A long Settings window: class "wide" on the window and "settings-cols" on
+ *     the part that gets two columns from 900 px (from 1100 px with
+ *     "over-picture" on the window: the camera stays in view beside it).
  *   Sliders: <input type="range" class="range">; set --fill (e.g. "40%") for
  *     the filled part, or --range-bg for a whole custom track, and --thumb
  *     for the thumb color.
@@ -249,6 +252,21 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); align-items: end; }
 .pair .control-group { min-width: 0; }
 /* The note that a seasonal theme is here (page.js adds it under the theme picker in its season). */
+@media (min-width: 900px) {
+  .centered-modal.has-dropdowns { max-height: calc(100dvh - 24px); }
+  .centered-modal.wide:not(.over-picture) { width: min(760px, calc(100vw - 32px)); }
+  .centered-modal.wide:not(.over-picture) > .pair { gap: 24px; }
+  .centered-modal.wide:not(.over-picture) .settings-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; align-items: start; }
+}
+@media (min-width: 1100px) {
+  .centered-modal.wide.over-picture { width: min(760px, calc(100vw - 32px)); }
+  .centered-modal.wide.over-picture > .pair { gap: 24px; }
+  .centered-modal.wide.over-picture .settings-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; align-items: start; }
+}
+/* A computer page at 200 %: the little room there is goes to the list. */
+@media (min-width: 600px) and (max-height: 600px) and (hover: hover) and (pointer: fine) { .centered-modal.has-dropdowns { max-height: calc(100dvh - 24px); } }
+/* Tab never leaves a control under the title that stays at the top. */
+.centered-modal:not(.has-dropdowns) { scroll-padding-top: 96px; }
 .season-note { margin: var(--space-2) 0 0; font-size: var(--text-sm); line-height: 1.45; color: var(--color-right); text-wrap: pretty; }
 .about-text { font-size: var(--text-md); line-height: 1.55; margin: 0; }
 .about-text a, .about-small a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; }

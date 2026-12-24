@@ -105,7 +105,7 @@
 .volume-note { font-size: 13px; font-weight: 700; color: var(--vol-color); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .actions .btn { flex: 1 1 150px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: 6px 18px; line-height: 1.2; text-decoration: none; }
-.names-group { margin-top: var(--space-3); }
+.centered-modal .names-group { margin-top: 0; }
 
 /* Soft Pink's .btn text is white for its pink buttons: a pressed ½ keeps its own colours,
    the switch thumb shows on pink. */

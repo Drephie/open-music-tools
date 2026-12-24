@@ -39,7 +39,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -70,9 +70,13 @@ function readSettings() {
 }
 const settings = readSettings();
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
-if (!settings.names) settings.names = settings.lang === 'en' ? 'letters' : 'solfege';
+// Note names: the hub's choice, else this tool's own, else the language's (null: follows the language).
+const langNames = () => (settings.lang === 'en' ? 'letters' : 'solfege');
+if (settings.names === langNames()) settings.names = null;   // older versions saved the language's own names as if chosen
+if (hubNames()) settings.names = hubNames();
+const noteNames = () => settings.names || langNames();
 const save = () => saveSettings(SETTINGS_KEY, settings);
-const solfege = () => settings.names === 'solfege';
+const solfege = () => noteNames() === 'solfege';
 
 const i18n = createI18n({
   strings: mergeStrings(HUB_STRINGS, CHORD_STRINGS),
@@ -238,7 +242,7 @@ const GAME_KEYS = [0, 7, 5, 2], GAME_ROUNDS = [[[0, 'maj'], [9, 'min'], [5, 'maj
 let tour = 0, hush = false; // hush: a video's sound is being recorded, so the game is silent
 const gameChords = new Map();
 function gameChord(k) {
-  const id = `${k} ${settings.names}`;
+  const id = `${k} ${noteNames()}`;
   if (!gameChords.has(id)) {
     const round = (k >> 2) + tour, key = { tonic: GAME_KEYS[round % GAME_KEYS.length], mode: 'maj' }, [up, type] = GAME_ROUNDS[round % GAME_ROUNDS.length][k % 4], root = (key.tonic + up) % 12;
     const tones = chordNotes({ root, type, bass: null }).slice(1).map((m) => m + 12);
@@ -2000,13 +2004,16 @@ themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" d
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
 themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); redraw(); wait.redraw(); snake.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
-namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); if (song) showResult(); });
+const showNames = () => { if (song) showResult(); };
+namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); saveLook({ names: settings.names }); showNames(); });
+watchNames((names) => { settings.names = namesSelect.value = names; setupCustomSelects(); showNames(); });
 watchLook((look) => {
   if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); redraw(); wait.redraw(); snake.redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 
 function applyLanguage() {
+  namesSelect.value = noteNames();
   retellProblem($('start-error'));
   i18n.apply();
   showWordsModel();
@@ -2077,7 +2084,7 @@ document.addEventListener('keyup', (e) => { if (e.key === ' ' && spaceHandled) {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
-namesSelect.value = settings.names;
+namesSelect.value = noteNames();
 soundsSwitch.setAttribute('aria-checked', String(settings.sounds));
 $('check-switch').setAttribute('aria-checked', String(settings.check));
 try {

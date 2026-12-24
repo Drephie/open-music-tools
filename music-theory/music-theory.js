@@ -13,7 +13,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, soundLine, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import {
   pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
@@ -64,6 +64,7 @@ const save = () => saveSettings(SETTINGS_KEY, {
   ...settings, theme: undefined, lang: undefined,
   stars: Object.fromEntries(C.LESSONS.map((l, i) => [l.id, settings.stars[i]]).filter(([, v]) => v)),
 });
+if (hubNames()) settings.solfege = hubNames() === 'solfege';   // one choice for every tool
 const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
 const today = () => C.dayKey(new Date());
 
@@ -933,12 +934,13 @@ function renderSettings() {
   [...goalSeg.children].forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.goal) === settings.goalSize)));
   [...$('sound-seg').children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.on === '1') === settings.sound)));
 }
-[...$('names-seg').children].forEach((b) => b.addEventListener('click', () => {
-  settings.solfege = b.dataset.names === 'solfege';
-  save();
+function showNames(names) {
+  settings.solfege = names === 'solfege';
   renderSettings();
   refreshScreen();
-}));
+}
+[...$('names-seg').children].forEach((b) => b.addEventListener('click', () => { showNames(b.dataset.names); save(); saveLook({ names: b.dataset.names }); }));
+watchNames(showNames);
 [...$('sound-seg').children].forEach((b) => b.addEventListener('click', () => {
   settings.sound = b.dataset.on === '1';
   save();

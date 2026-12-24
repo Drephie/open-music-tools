@@ -154,7 +154,8 @@
 .pick-hint { margin: 0; font-size: 13px; color: var(--color-text-inactive); }
 .pick-hint.warn { color: var(--color-bad); font-weight: 700; opacity: 1; }
 #practice-start { min-height: 52px; font-size: 18px; }
-.reset-group { padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
+.course-settings:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-4); }
+.reset-group { padding-top: var(--space-4); border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
 .reset-group > .btn { font-size: 14px; }
 
 /* --- The course (Beta): Course | Practice tabs and the Review button; the streak and goal bar and the path are shared/ui/course-path.css --- */

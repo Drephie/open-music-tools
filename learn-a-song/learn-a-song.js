@@ -26,7 +26,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -54,9 +54,13 @@ function readSettings() {
 }
 const settings = readSettings();
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
-if (!settings.names) settings.names = settings.lang === 'en' ? 'letters' : 'solfege';
+// Note names: the hub's choice, else this tool's own, else the language's (null: follows the language).
+const langNames = () => (settings.lang === 'en' ? 'letters' : 'solfege');
+if (settings.names === langNames()) settings.names = null;   // older versions saved the language's own names as if chosen
+if (hubNames()) settings.names = hubNames();
+const noteNames = () => settings.names || langNames();
 const save = () => saveSettings(SETTINGS_KEY, settings);
-const solfege = () => settings.names === 'solfege';
+const solfege = () => noteNames() === 'solfege';
 
 const i18n = createI18n({
   strings: mergeStrings(HUB_STRINGS, LEARN_STRINGS),
@@ -749,7 +753,9 @@ themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" d
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
 themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); wait.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
-namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); showAbout(); if (song) { saying = ''; render(); armEar(); } });
+const showNames = () => { showAbout(); if (song) { saying = ''; render(); armEar(); } };
+namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); saveLook({ names: settings.names }); showNames(); });
+watchNames((names) => { settings.names = namesSelect.value = names; setupCustomSelects(); showNames(); });
 watchLook((look) => {
   if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); wait.redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
@@ -758,6 +764,7 @@ wide.addEventListener('change', () => { if (song) render(); });
 
 const showAbout = () => { $('about-body').innerHTML = i18n.interp(tf('aboutBody', { middle: middleName() })); };
 function applyLanguage() {
+  namesSelect.value = noteNames();
   retellProblem($('start-error'));
   i18n.apply();
   wait.redraw(); showAbout(); showOptions(); showPlaying();
@@ -795,7 +802,7 @@ document.addEventListener('keyup', (e) => { if (e.key === ' ' && spaceHandled) {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
-namesSelect.value = settings.names;
+namesSelect.value = noteNames();
 setVolume();
 startGlass();
 applyLanguage();

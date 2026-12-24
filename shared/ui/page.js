@@ -44,7 +44,16 @@
  *   browserLang()     'en', 'es' or 'it' from the browser's language list
  *                     (navigator.languages), read on the device: nothing is
  *                     sent anywhere and nothing is saved.
- *   saveLook(changes) saves { theme } and/or { lang } for every tool
+ *   saveLook(changes) saves { theme }, { lang } and/or { names } for every tool
+ *   hubNames()        the note names chosen for the whole hub, 'solfege' (Do Re
+ *                     Mi) or 'letters' (C D E); null when nobody has chosen.
+ *                     A tool reads this first, then its own saved choice, then
+ *                     the language (letters in English, Do Re Mi in Spanish and
+ *                     Italian). Saved only when a person picks one:
+ *                     saveLook({ names }), never from an old saved value.
+ *   watchNames(fn)    fn('solfege' | 'letters') when they were chosen in
+ *                     another tab, or before coming Back to this page. Redraw
+ *                     only: don't save, don't stop sound or a round.
  *   watchLook(apply, options)  (options as loadLook's) calls apply({ theme, lang }) when another tab changes
  *                     them, and when the browser's Back or Forward button
  *                     brings this page back from its memory (it may show an
@@ -193,7 +202,21 @@ export function browserLang() {
   }
   return 'en';
 }
+const readNames = () => { const n = loadSettings(LOOK_KEY).names; return n === 'solfege' || n === 'letters' ? n : null; };
+let namesSeen = null;   // the names this page shows, to notice a choice made elsewhere
+export function hubNames() { return namesSeen = readNames(); }
+export function watchNames(fn) {
+  namesSeen = readNames();
+  const look = () => {
+    const n = readNames();
+    if (n && n !== namesSeen) fn(n);
+    namesSeen = n;
+  };
+  window.addEventListener('storage', (e) => { if (e.key === LOOK_KEY || e.key === null) look(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) look(); });
+}
 export function saveLook(changes) {
+  if (changes.names) namesSeen = changes.names;
   saveSettings(LOOK_KEY, { ...loadSettings(LOOK_KEY), ...changes });
   // A language picked by hand replaces the one the address asked for.
   if (changes.lang && urlLang()) {

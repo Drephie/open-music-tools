@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, showProblem, hideProblem, soundLine } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, showProblem, hideProblem, soundLine } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -51,6 +51,7 @@ function readSettings() {
 const settings = readSettings();
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));   // theme and language: the hub's one choice
 const save = () => saveSettings(SETTINGS_KEY, { style: settings.style, instrument: settings.instrument, kit: settings.kit, parts: settings.parts, countIn: settings.countIn, advOpen: settings.advOpen, solfege: settings.solfege });
+if (hubNames()) settings.solfege = hubNames() === 'solfege';   // one choice for every tool
 const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
 
 const i18n = createI18n({
@@ -979,12 +980,13 @@ function renderSettings() {
   [...namesSeg.children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.names === 'solfege') === solfege())));
   countInSwitch.setAttribute('aria-checked', String(settings.countIn));
 }
-[...namesSeg.children].forEach((b) => b.addEventListener('click', () => {
-  settings.solfege = b.dataset.names === 'solfege';
-  save();
+function showNames(names) {
+  settings.solfege = names === 'solfege';
   renderSettings();
   render();
-}));
+}
+[...namesSeg.children].forEach((b) => b.addEventListener('click', () => { showNames(b.dataset.names); save(); saveLook({ names: b.dataset.names }); }));
+watchNames(showNames);
 countInSwitch.addEventListener('click', () => { settings.countIn = !settings.countIn; save(); renderSettings(); });
 
 function applyLanguage() {

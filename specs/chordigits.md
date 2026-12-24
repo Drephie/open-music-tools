@@ -47,6 +47,8 @@ How to play: "Right hand: how many fingers = the chord's number. ðŸ¤™ is VI, ðŸ¤
 ## Remembered
 
 Theme and language (hub-wide), sound, glide, six and seven, hand layout *(Claude's pick)*. The rest starts fresh.
+- Also the **musical key** *(Claude's pick, 2026-12-24)*. Octave, chord style, volume and eyebrow sustain start fresh each time.
+- **Note names** (C D E or Do Re Mi) are one choice for every tool, like the theme and the language.
 
 ## Built on
 
