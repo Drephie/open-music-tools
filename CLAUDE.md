@@ -21,7 +21,7 @@ Free, open-source music tools that build musical literacy and help people make t
 - `sw.js` at the root: the one service worker for the whole hub. Pages open from the files it saved; a new version arrives in the background and shows on the next page opened (its header comment says how).
 - `tests/`: browser test pages (`theory.html`) and their fixtures.
 - One folder per new tool (see ROADMAP.md), e.g. `metronome/`. New tools build their page on `shared/ui/page.css` and `page.js`.
-- `specs/`: the one-page spec of each new tool, approved by Drephie before any code (the `tool-spec` skill).
+- `specs/`: the one-page spec of each new tool, approved by Drephie before any code (the `tool-spec` skill). `specs/design-rules.md` holds the design rules every tool follows.
 - `~/CLAUDE/choordination/` is the original folder, kept as an archive. Never edit it. Vochoorder (parked) only lives there.
 
 ## Tech
