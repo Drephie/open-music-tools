@@ -81,7 +81,7 @@ const keyTitle = () => tf('keyTitle', { key: prettyName(keyName(jam.key, solfege
 
 // --- SOUND ---
 let rack = null, rackLoading = null, band = null;
-const loadingEl = $('loading'), playBtn = $('play-btn');
+const loadingEl = $('loading'), playBtn = $('play-btn'), countEl = playBtn.querySelector('.count');
 function loadRack() {
   if (!rackLoading) {
     rackLoading = createRack()
@@ -116,7 +116,8 @@ async function play() {
   band.start({
     chords: songChords, key: () => jam.key, style: () => jam.style, meter: () => jam.meter, bpm: () => jam.bpm,
     instrument: () => settings.instrument, kit: () => settings.kit, parts: () => settings.parts, countIn: () => settings.countIn,
-    onChord: (i) => { playingBar = i; lightBars(0); renderSections(); },
+    onCount: (n) => { countEl.textContent = n; },
+    onChord: (i) => { countEl.textContent = ''; playingBar = i; lightBars(0); renderSections(); },
     onBeat: (b, i) => { playingBar = i; lightBars(b); },
   });
   keepScreenAwake(true);
@@ -124,6 +125,7 @@ async function play() {
 function stop() {
   wantPlay = false;
   if (band) band.stop();
+  countEl.textContent = '';
   playingBar = -1;
   setPlayBtn(false);
   lightBars(-1);
@@ -297,6 +299,7 @@ $('del-btn').addEventListener('click', () => {
   jam.cur = Math.min(jam.cur, jam.sections.length - 1);
   modals.hideAll();
   renderAll();
+  offerUndo(t('sectionDeleted'));
 });
 const moveSec = (by) => { const to = jam.cur + by; jam.sections = moveSection(jam.sections, jam.cur, by); jam.cur = Math.max(0, Math.min(jam.sections.length - 1, to)); renderSectionModal(); renderSections(); };
 $('earlier-btn').addEventListener('click', () => moveSec(-1));
@@ -502,9 +505,16 @@ $('meter-seg').innerHTML = METER_IDS.map((m) => `<button type="button" data-mete
 const setBpm = (v) => { jam.bpm = clampBpm(v); renderSpeed(); };
 holdRepeat($('slower'), () => setBpm(jam.bpm - 1));
 holdRepeat($('faster'), () => setBpm(jam.bpm + 1));
-const tapTempo = createTapTempo();
-$('tap').addEventListener('pointerdown', () => { const bpm = tapTempo.tap(); if (bpm) setBpm(bpm); });
-$('tap').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); const bpm = tapTempo.tap(); if (bpm) setBpm(bpm); } });
+const tapTempo = createTapTempo(), tapBtn = $('tap');
+function tap() {
+  tapBtn.classList.remove('tapped');
+  void tapBtn.offsetWidth;   // so the flash starts again on every tap
+  tapBtn.classList.add('tapped');
+  const bpm = tapTempo.tap();
+  if (bpm) setBpm(bpm);
+}
+tapBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) tap(); });
+tapBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); tap(); } });
 
 // --- SOUNDS: chord sound, and each part on or off with its volume ---
 function renderMixers() {
@@ -620,7 +630,7 @@ $('remove-btn').addEventListener('click', () => {
 
 // --- DRAG TO MOVE (chords and sections): a mouse drags at once; a finger holds
 // 0.3 s first, so a swipe still scrolls the page. A tap does the item's own thing.
-function draggable(container, selector, { canLift, onDrop, onTap }) {
+function draggable(container, selector, { canLift, onStuck, onDrop, onTap }) {
   let drag = null, noClickUntil = 0;
   const items = () => [...container.querySelectorAll(selector)];
   container.addEventListener('pointerdown', (e) => {
@@ -631,7 +641,7 @@ function draggable(container, selector, { canLift, onDrop, onTap }) {
   });
   function lift(x, y) {
     if (!drag || drag.active) return;
-    if (!canLift(drag.from)) { drag = null; noClickUntil = performance.now() + 500; return; }   // locked chords stay put
+    if (!canLift(drag.from)) { drag = null; noClickUntil = performance.now() + 500; if (onStuck) onStuck(); return; }   // locked chords stay put
     drag.active = true;
     const r = drag.el.getBoundingClientRect();
     const ghost = drag.el.cloneNode(true);
@@ -687,6 +697,7 @@ function draggable(container, selector, { canLift, onDrop, onTap }) {
 
 const barDrag = draggable(barsEl, '.bar', {
   canLift: (i) => !chords()[i].lock,
+  onStuck: () => { const word = t('lockedAria'); if (!toastUndo) toast(word[0].toUpperCase() + word.slice(1)); },
   onDrop: (from, to) => { if (to !== from) setChords(moveChord(chords(), from, to)); renderBars(); },
   onTap: (i, el) => openChord(i, el),
 });
@@ -737,23 +748,73 @@ barsEl.addEventListener('keydown', (e) => {
 // the page closes or reloads. New chords and a new style on a jam with no
 // changes of its own are a fresh jam, not unsaved work.
 const jamPrint = () => JSON.stringify([jam.style, jam.key, jam.bpm, jam.meter, jam.sections]);
+let toastTimer = null, toastUndo = false;   // see COPY, SAVE, OPEN
 let savedPrint = null, holdCheck = false, reminded = false, leaving = false;
 const unsaved = () => savedPrint !== null && jamPrint() !== savedPrint;
 function checkUnsaved() {
   if (holdCheck) return;
   if (savedPrint === null) savedPrint = jamPrint();
+  remember();
   const on = unsaved(), fileBtn = $('file-btn');
   fileBtn.classList.toggle('unsaved', on);
   fileBtn.setAttribute('aria-label', on ? t('fileTitleUnsaved') : t('fileTitle'));
-  if (on && !reminded) { reminded = true; toast(t('saveReminder'), 6000); }
+  // The line about saving is for chords and sections; a new speed or key only gets the dot.
+  if (on && !reminded && JSON.stringify(jam.sections) !== JSON.stringify(JSON.parse(savedPrint)[4])) { reminded = true; toast(t('saveReminder'), 6000); }
 }
 function markSaved() { savedPrint = jamPrint(); checkUnsaved(); }
 function freshJam(change) {
-  const clean = !unsaved();
+  const clean = !unsaved(), before = jamPrint();
   holdCheck = true;
   try { change(); } finally { holdCheck = false; }
-  if (clean) markSaved(); else checkUnsaved();
+  if (clean) { markSaved(); return; }
+  const told = reminded;
+  reminded = true;   // the Undo line below comes instead
+  checkUnsaved();
+  reminded = told;
+  if (jamPrint() !== before) offerUndo(t('replaced'));
 }
+
+// --- UNDO AND REDO: Cmd or Ctrl+Z, and Shift with it ---
+// In memory only. checkUnsaved runs after every change, so it is the one place that
+// notices them: `last` is the jam as it was, and moves to `past` when it changed.
+// clean: whether that jam had nothing to save, so undoing brings its dot back right.
+const past = [], future = [];
+let last = null, bpmStepAt = 0;
+function remember() {
+  const print = jamPrint();
+  if (last && print !== last.print) {
+    const was = JSON.parse(last.print), now = JSON.parse(print), at = performance.now();
+    was[2] = now[2];
+    const onlySpeed = JSON.stringify(was) === JSON.stringify(now);
+    if (!(onlySpeed && bpmStepAt && at - bpmStepAt < 2500 && past.length)) {   // taps and holds in a row are one step
+      past.push(last);
+      if (past.length > 50) past.shift();
+    }
+    bpmStepAt = onlySpeed ? at : 0;
+    future.length = 0;
+    if (toastUndo) toast('');
+  }
+  last = { print, cur: jam.cur, clean: print === savedPrint };
+}
+function timeTravel(from, to) {
+  if (!from.length) return;
+  const state = from.pop();
+  to.push(last);
+  const [style, key, bpm, meter, sections] = JSON.parse(state.print);
+  holdCheck = true;
+  try {
+    Object.assign(jam, { style, key, bpm, meter, sections, cur: Math.min(state.cur, sections.length - 1) });
+    settings.style = style;
+    save();
+    if (state.clean) savedPrint = state.print;
+    render();
+  } finally { holdCheck = false; }
+  last = state;
+  bpmStepAt = 0;
+  if (toastUndo) toast('');
+  checkUnsaved();
+}
+const undo = () => timeTravel(past, future), redo = () => timeTravel(future, past);
 window.addEventListener('beforeunload', (e) => { if (unsaved() && !leaving) { e.preventDefault(); e.returnValue = ''; } });
 const leaveModal = $('leave-modal');
 document.querySelector('.home-btn').addEventListener('click', (e) => {
@@ -766,11 +827,27 @@ $('leave-anyway').addEventListener('click', () => { leaving = true; location.hre
 
 // --- COPY, SAVE, OPEN ---
 const toastEl = $('toast');
-let toastTimer = null;
 function toast(text, ms = 2500) {
+  toastUndo = false;
+  toastEl.classList.remove('has-action');
   toastEl.textContent = text;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastEl.textContent = ''; }, ms);
+}
+// After a real loss the line has an Undo button. It goes at the next change, so it can
+// never undo something else, and it waits while the mouse or the keyboard is on it.
+function offerUndo(text) {
+  toast(text);
+  toastUndo = true;
+  toastEl.classList.add('has-action');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = t('undo');
+  b.addEventListener('click', () => { undo(); $('new-btn').focus({ preventScroll: true }); });
+  toastEl.appendChild(b);
+  const close = () => { if (toastEl.matches(':hover, :focus-within')) toastTimer = setTimeout(close, 1000); else toast(''); };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(close, 8000);
 }
 $('copy-btn').addEventListener('click', async () => {
   const bar = (list) => list.map((c) => plainName(c) + (c.beats && c.beats !== chordBeats({}, jam.meter) ? ` (${c.beats})` : '')).join(' ');
@@ -811,6 +888,7 @@ fileInput.addEventListener('change', async () => {
   let s = null;
   try { s = file.size < 200000 ? fromFile(await file.text(), INSTRUMENTS) : null; } catch { s = null; }
   if (!s) { toast(t('badFile')); return; }
+  const lost = unsaved();
   Object.assign(jam, { style: s.style, key: s.key, newKey: s.newKey, bpm: s.bpm, meter: s.meter, sections: s.sections, cur: 0 });
   settings.style = s.style;
   settings.instrument = s.sound.instrument;
@@ -821,7 +899,7 @@ fileInput.addEventListener('change', async () => {
   modals.hideAll();
   render();
   markSaved();
-  toast(t('opened'));
+  if (lost) offerUndo(t('opened')); else toast(t('opened'));
 });
 
 // --- SETTINGS, ABOUT, SOUNDS AND PATREON WINDOWS ---
@@ -861,6 +939,7 @@ countInSwitch.addEventListener('click', () => { settings.countIn = !settings.cou
 function applyLanguage() {
   i18n.apply();
   document.title = t('title');
+  tapBtn.title = t('tapAria');
   renderSettings();
   render();
   setPlayBtn(wantPlay);
@@ -870,13 +949,28 @@ function applyLanguage() {
   setupCustomSelects();
 }
 
-// --- KEYBOARD: Space plays or stops, N gives new chords ---
+// --- KEYBOARD: Space plays or stops wherever the focus is (Enter presses the focused
+// button), N gives new chords, T taps the speed, Cmd or Ctrl+Z undoes (Shift: again) ---
+let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
-  if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (modals.current() || e.defaultPrevented) return;
   const el = document.activeElement;
-  if (el && el.closest && (el.closest('.custom-select') || el.matches('input, textarea'))) return;
-  if (e.key === ' ' && !(el && el.matches && el.matches('button:not(#play-btn)'))) { e.preventDefault(); togglePlay(); return; }
+  if (el && el.closest && (el.closest('.custom-select') || el.matches('textarea, input:not([type="range"])'))) return;
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? redo : undo)(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ') {
+    e.preventDefault();
+    spaceHandled = true;
+    if (!e.repeat) togglePlay();
+    return;
+  }
+  if (e.repeat) return;
   if (e.key === 'n' || e.key === 'N') { e.preventDefault(); newChords(); }
+  else if (e.key === 't' || e.key === 'T') { e.preventDefault(); tap(); }
+});
+// Some browsers press a focused button on Space's keyup: stop that too.
+document.addEventListener('keyup', (e) => {
+  if (e.key === ' ' && spaceHandled) { e.preventDefault(); spaceHandled = false; }
 });
 playBtn.addEventListener('click', togglePlay);
 

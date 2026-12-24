@@ -12,7 +12,7 @@
  *     band.update()): chords(), key(), style(), meter(), bpm(),
  *     instrument(), kit(), parts() -> { chords|drums|bass: { on, vol } },
  *     countIn(); onChord(index): a chord starts (index into chords(); -1 =
- *     the count-in bar); onBeat(beat, index): each beat of it (0 = its
+ *     the count-in bar); onCount(n): each count-in beat, from 1; onBeat(beat, index): each beat of it (0 = its
  *     first). Both are drawn in time with the sound (Tone.Draw).
  *   band.update()    hear a change at once, mid-chord too: the chord playing now
  *                    (changed, moved, longer or shorter), the style, sounds,
@@ -215,7 +215,10 @@ export function createBand(rack) {
     } else if (barStep === 0) newBar(time);
     const stepTime = 60 / Tone.Transport.bpm.value / 4;
     if (counting) {   // a bar of drum sticks on the beats, then the first chord
-      if (barStep % bar.spb === 0) hit.rim(time, 0.7);
+      if (barStep % bar.spb === 0) {
+        hit.rim(time, 0.7);
+        if (source.onCount) { const n = barStep / bar.spb + 1; Tone.Draw.schedule(() => { if (source) source.onCount(n); }, time); }
+      }
     } else {
       if (!chord || stepInChord >= chord.steps) {
         newChord();

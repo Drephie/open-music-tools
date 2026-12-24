@@ -330,7 +330,17 @@ function scrollKeys(p, { glide = false, settle = true, remember = settle } = {})
   thumb.style.transition = anim ? `left ${EASE}` : 'none';
   kb.style.transform = `translateX(${-pos * W}px)`;
   drawThumb();
+  if (settle) nameCutKeys();
   if (remember && settings.firstWhite !== pos) { settings.firstWhite = pos; save(); }
+}
+// On computers a black key at the very edge is cut in half: it still plays, but half a
+// name reads as another name, so its letters go (its look stays).
+function nameCutKeys() {
+  const phone = document.body.classList.contains('phone');
+  for (const [m, el] of keyEls) {
+    const x = whiteIndex.get(m);
+    el.classList.toggle('cut', !phone && IS_BLACK[m % 12] && (x === pos || x === pos + visible));
+  }
 }
 function setKeySize(i) {
   settings.keySize = Math.max(0, Math.min(KEY_WIDTHS.length - 1, i));

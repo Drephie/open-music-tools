@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v157';
+const CACHE_NAME = 'open-music-tools-v158';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -150,16 +150,16 @@ const APP_SHELL = {
   'chordigits/favicon-liquid.png': '5c282b8b57',
   'chordigits/card-liquid.webp': '11ffcb0eb7',
   'metronome/index.html': '83fc31a628',
-  'metronome/metronome.css': '4c37d5f82a',
-  'metronome/metronome.js': '96767a8878',
+  'metronome/metronome.css': 'b1e473d810',
+  'metronome/metronome.js': '630ad2806c',
   'metronome/strings.js': '37964484e4',
   'metronome/favicon.svg': '1895c06f3b',
   'metronome/favicon-liquid.png': 'e62dda304e',
   'metronome/card-liquid.webp': '27da45c008',
   'metronome/icon-liquid.webp': 'c3591f32bf',
   'piano/index.html': '7c04fe72c6',
-  'piano/piano.css': 'c76ae36aaf',
-  'piano/piano.js': 'c8ee141b7b',
+  'piano/piano.css': '56769abd7e',
+  'piano/piano.js': '3b3aafc3ad',
   'piano/strings.js': 'b675ff3900',
   'piano/favicon.svg': 'a20d0cc86e',
   'piano/favicon-liquid.png': '97a18ef71f',
@@ -248,13 +248,13 @@ const APP_SHELL = {
   'vocal-splitter/favicon-liquid.png': 'dbda9f0a95',
   'vocal-splitter/card-liquid.webp': 'a6f45631fd',
   'vocal-splitter/icon-liquid.webp': '15f1f2f3f1',
-  'jam-machine/index.html': 'c0e79258db',
-  'jam-machine/jam-machine.css': '9180490f51',
-  'jam-machine/jam-machine.js': '95cc560254',
+  'jam-machine/index.html': 'b3605a7fc6',
+  'jam-machine/jam-machine.css': '3328db4633',
+  'jam-machine/jam-machine.js': '92b43da4be',
   'jam-machine/jam.js': '67ccea820d',
   'jam-machine/styles.js': 'c610b3b30a',
-  'jam-machine/band.js': '1e4465bb87',
-  'jam-machine/strings.js': '326859b978',
+  'jam-machine/band.js': '8a1533bca4',
+  'jam-machine/strings.js': '5026735de3',
   'jam-machine/favicon.svg': '6d688f4ea2',
   'jam-machine/favicon-liquid.png': '79a1cb181f',
   'jam-machine/card-liquid.webp': '1adebe67c1',

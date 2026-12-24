@@ -108,7 +108,7 @@
               <button id="slower" class="round-btn" data-i18n-aria="slower" aria-label="Slower">−</button>
               <div class="bpm"><span id="bpm" class="bpm-num">100</span><span id="tempo-word" class="bpm-word"></span></div>
               <button id="faster" class="round-btn plus" data-i18n-aria="faster" aria-label="Faster">+</button>
-              <button id="tap" class="btn tap-btn" data-i18n="tap">Tap</button>
+              <button id="tap" class="btn tap-btn" data-i18n-aria="tapAria" data-i18n="tap">Tap</button>
             </div>
           </div>
         </section>
@@ -135,7 +135,7 @@
         <p id="loading" class="loading" role="status" hidden></p>
         <div class="actions">
           <button id="new-btn" class="btn"><svg aria-hidden="true"><use href="#i-dice"/></svg><span data-i18n="newChords">New chords</span></button>
-          <button id="play-btn" class="btn btn-primary play-btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span class="play-label">Play</span></button>
+          <button id="play-btn" class="btn btn-primary play-btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span class="play-label">Play</span><span class="count" aria-hidden="true"></span></button>
           <button id="sounds-btn" class="btn sounds-btn" data-i18n-aria="sounds" aria-label="Sounds"><svg aria-hidden="true"><use href="#i-sliders"/></svg></button>
         </div>
         <section class="panel mixer-panel" data-i18n-aria="sounds" aria-label="Sounds">

@@ -281,8 +281,8 @@ function setVolume(v) {
   const at = `calc(12px + (100% - 24px) * ${v / 200})`;
   const warn = `color-mix(in srgb, var(--color-warn-end) ${over}%, var(--color-warn-start))`;
   volSlider.style.setProperty('--range-bg', over
-    ? `linear-gradient(90deg, var(--color-left) 0 50%, var(--color-warn-start) 50%, ${warn} ${at}, var(--border-panel) ${at})`
-    : `linear-gradient(90deg, var(--color-left) 0 ${at}, var(--border-panel) ${at})`);
+    ? `linear-gradient(90deg, var(--color-left) 0 50%, var(--color-warn-start) 50%, ${warn} ${at}, var(--range-empty, var(--border-panel)) ${at})`
+    : `linear-gradient(90deg, var(--color-left) 0 ${at}, var(--range-empty, var(--border-panel)) ${at})`);
   volSlider.style.setProperty('--thumb', over ? warn : 'var(--color-left)');
   volBox.style.setProperty('--vol-color', over ? warn : 'var(--color-text)');
   volOut.textContent = `${v}%`;
@@ -332,7 +332,8 @@ document.addEventListener('keydown', (e) => {
   const typing = el === bpmInput;
   const inSelect = !!(el && el.closest && el.closest('.custom-select'));
   if (e.key === ' ') {
-    if (typing || inSelect) return;
+    if (inSelect) return;
+    if (typing) bpmInput.blur();   // keeps the typed number, as Enter does
     e.preventDefault();   // Space is start/stop everywhere; Enter still presses a focused button
     spaceHandled = true;
     if (!e.repeat) toggle();

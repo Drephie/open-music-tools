@@ -121,6 +121,7 @@ a.icon-btn { box-sizing: border-box; }
   background: var(--color-right); box-shadow: 0 0 0 2px var(--key-black-text), 0 0 10px var(--color-right);
 }
 .kname { white-space: nowrap; }
+.key.cut .kname { color: transparent !important; text-shadow: none !important; }   /* see nameCutKeys */
 /* The computer key that plays it: a small keycap over the note's name. */
 .kletter {
   box-sizing: border-box; min-width: 22px; height: 22px; margin-bottom: 9px; padding: 0 3px; display: grid; place-items: center;
