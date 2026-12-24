@@ -72,7 +72,7 @@ const { t, tf } = i18n;
 const views = { start: $('start-view'), busy: $('busy-view'), lesson: $('lesson-view') };
 function show(view) { for (const [name, el] of Object.entries(views)) el.hidden = name !== view; }
 const optionsModal = $('options-modal'), settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
-const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSelect = $('names-select'), shapeSelect = $('shape-select');
+const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg = $('names-seg'), shapeSelect = $('shape-select');
 
 // --- THE SONG ---
 // song: { title, buffer, seconds, chords, keys, beats, per, speed, anchors, shift, simple,
@@ -745,8 +745,9 @@ langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAM
 themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); wait.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
 const showNames = () => { showAbout(); if (song) { saying = ''; render(); armEar(); } };
-namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); saveLook({ names: settings.names }); showNames(); });
-watchNames((names) => { settings.names = namesSelect.value = names; setupCustomSelects(); showNames(); });
+const pressNames = () => [...namesSeg.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.names === noteNames())));
+[...namesSeg.children].forEach((b) => b.addEventListener('click', () => { settings.names = b.dataset.names; save(); saveLook({ names: settings.names }); pressNames(); showNames(); }));
+watchNames((names) => { settings.names = names; pressNames(); showNames(); });
 watchLook((look) => {
   if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); wait.redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
@@ -755,7 +756,7 @@ wide.addEventListener('change', () => { if (song) render(); });
 
 const showAbout = () => { $('about-body').innerHTML = i18n.interp(tf('aboutBody', { middle: middleName() })); };
 function applyLanguage() {
-  namesSelect.value = noteNames();
+  pressNames();
   retellProblem($('start-error'));
   i18n.apply();
   wait.redraw(); showAbout(); showOptions(); showPlaying();
@@ -793,7 +794,6 @@ document.addEventListener('keyup', (e) => { if (e.key === ' ' && spaceHandled) {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
-namesSelect.value = noteNames();
 setVolume();
 startGlass();
 applyLanguage();

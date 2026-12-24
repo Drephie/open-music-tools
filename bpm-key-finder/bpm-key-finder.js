@@ -63,7 +63,7 @@ const posSlider = $('pos-slider'), timesEl = $('times'), beatDot = $('beat-dot')
 const halfBtn = $('half-btn'), doubleBtn = $('double-btn');
 const clicksSwitch = $('clicks-switch'), soundSelect = $('sound-select');
 const volSlider = $('volume-slider'), volOut = $('volume-out'), volNote = $('volume-note'), volBox = document.querySelector('.volume');
-const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSelect = $('names-select');
+const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg = $('names-seg');
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
 
 function show(view) {
@@ -622,15 +622,16 @@ langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAM
 themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); wait.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
 const showNames = () => { if (song) showResult(); };
-namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); saveLook({ names: settings.names }); showNames(); });
-watchNames((names) => { settings.names = namesSelect.value = names; setupCustomSelects(); showNames(); });
+const pressNames = () => [...namesSeg.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.names === noteNames())));
+[...namesSeg.children].forEach((b) => b.addEventListener('click', () => { settings.names = b.dataset.names; save(); saveLook({ names: settings.names }); pressNames(); showNames(); }));
+watchNames((names) => { settings.names = names; pressNames(); showNames(); });
 watchLook((look) => {
   if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); wait.redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 
 function applyLanguage() {
-  namesSelect.value = noteNames();
+  pressNames();
   retellProblem($('start-error'));
   retellProblem($('song-error'));
   i18n.apply();
@@ -663,7 +664,6 @@ document.addEventListener('keyup', (e) => { if (e.key === ' ' && spaceHandled) {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
-namesSelect.value = noteNames();
 soundSelect.value = settings.sound;
 volSlider.value = settings.volume;
 setClicks(settings.clicks);

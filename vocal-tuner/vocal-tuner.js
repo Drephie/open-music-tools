@@ -20,10 +20,11 @@ import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettin
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
+import { withMouse } from '../shared/media-errors.js';
 import { pageSound, soundType } from '../shared/audio-session.js';
 import { waveShape } from '../shared/wave.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { createHearing, showHearing } from '../shared/ui/hearing.js';
+import { createHearing, showHearing, createSteadyWords } from '../shared/ui/hearing.js';
 import { createTrace, laneNames, fitView, KEY_CHOICES, keyLabel, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { createWaveBall, RING_POINTS } from './ball.js';
@@ -101,6 +102,8 @@ let lineShown = null;        // { freq } for the note at the top of the Graph, o
 const loudness = createLoudnessGate();
 let rms = 0;
 
+const idleText = () => t(withMouse() ? 'idleMouse' : 'idle');
+const neverHeard = () => hearing.quiet && hearing.never;
 const hearing = createHearing();   // a muted microphone shows: the line in the button, then a hint
 function onFrame(frame) {
   rms = frame.rms;
@@ -282,6 +285,7 @@ const prettyHtml = accidentalHtml;
 const render = (force = false) => (curView === 'graph' ? renderGraph(force) : renderTuner(force));
 
 let tMidi = null, cents = 0, glow = 0, level = 0;
+const steady = createSteadyWords(), steadyCents = createSteadyWords();   // what the Tuner's words and the Graph's number say; the dot, the ball and the line follow every reading
 let tLast = { name: null, oct: null, prompt: null, say: null, at: null, note: null, tune: null, idle: null };
 let lastSpoken = '', lastSpokenAt = 0;
 
@@ -295,18 +299,23 @@ function renderTuner(force = false) {
   const c = Math.round(cents);
   const hasNote = tMidi !== null;
   const inTune = hasNote && Math.abs(c) <= tolerance();
+  let words = null;
+  if (hasNote) words = steady.update(inTune ? 'tune' : c < 0 ? 'low' : 'high', c, tMidi, performance.now());
+  else steady.reset();
+  const saysTune = hasNote && words.state === 'tune';
 
   // No note: a prompt inside the ball; a problem with the microphone: the words under it.
-  let name = '', oct = '', say = '', prompt = '';
+  let name = '', oct = '', say = '', prompt = '', quiet = false;
   if (errorKey) say = tf(errorKey, { button: t('start') });
-  else if (!wanted) prompt = t('idle');
+  else if (!wanted) prompt = idleText();
   else if (!listener) prompt = t('waiting');
-  else if (!hasNote) { prompt = t('sing'); if (hearing.quiet) say = t('micQuiet'); }
+  else if (!hasNote) { prompt = t('sing'); if (neverHeard()) { say = t('micQuiet'); quiet = true; } }
   else {
     const n = commonNoteName(tMidi, solfege());
     name = n.name;
     oct = String(n.octave);
-    say = inTune ? t('inTune') : t(c < 0 ? (c === -1 ? 'low1' : 'low') : (c === 1 ? 'high1' : 'high')).replace('{n}', Math.abs(c));
+    const off = Math.abs(words.cents);
+    say = saysTune ? t('inTune') : t(off === 1 ? `${words.state}1` : words.state).replace('{n}', off);
   }
   if (force || name !== tLast.name) { nameEl.innerHTML = prettyHtml(name); tLast.name = name; }
   if (force || oct !== tLast.oct) { octEl.textContent = oct; tLast.oct = oct; }
@@ -314,10 +323,11 @@ function renderTuner(force = false) {
   if (force || say !== tLast.say) { sayEl.textContent = say; tLast.say = say; }
   if (force || !wanted !== tLast.idle) { tunerEl.classList.toggle('idle', !wanted); tLast.idle = !wanted; }
   sayEl.classList.toggle('mic-msg', !!errorKey);
+  sayEl.classList.toggle('quiet-msg', quiet);
   const at = hasNote ? 50 + Math.max(-50, Math.min(50, cents)) : 50;
   if (force || Math.abs(at - tLast.at) > 0.05) { dotEl.style.setProperty('--at', `${at}%`); tLast.at = at; }
   if (force || hasNote !== tLast.note) { tunerEl.classList.toggle('has-note', hasNote); tLast.note = hasNote; }
-  if (force || inTune !== tLast.tune) { tunerEl.classList.toggle('in-tune', inTune); tLast.tune = inTune; }
+  if (force || saysTune !== tLast.tune) { tunerEl.classList.toggle('in-tune', saysTune); tLast.tune = saysTune; }
 
   // Screen readers: the note and the words, at most once a second.
   const spoken = hasNote ? `${prettyName(name)} ${oct}: ${say}` : say || prompt;
@@ -341,9 +351,9 @@ function renderGraph(force = false) {
   else if (pianoMsg && !(live && lineShown)) prompt = t(pianoMsg);
   else if (live && now < quietUntil) prompt = t('listen');
   else if (paused) prompt = t('paused');
-  else if (!wanted) prompt = trace.size > 1 ? t('stopped') : t('idle');
+  else if (!wanted) prompt = trace.size > 1 ? t('stopped') : idleText();
   else if (!listener) prompt = t('waiting');
-  else if (!lineShown) prompt = t(hearing.quiet ? 'micQuiet' : 'sing');
+  else if (!lineShown) prompt = t(neverHeard() ? 'micQuiet' : 'sing');
   else {
     // The note at the top keeps the line's octave (the line corrects octave slips).
     let f = lineShown.freq;
@@ -351,14 +361,14 @@ function renderGraph(force = false) {
     if (!Number.isNaN(line)) f *= Math.pow(2, Math.round((line - toMidi(f)) / 12));
     const n = nearestNote(f, 440, gMidi);
     gMidi = n.midi;
-    const c = Math.round(n.cents);
+    const c = steadyCents.update('tune', Math.round(n.cents), gMidi, performance.now()).cents;
     const nn = commonNoteName(gMidi, solfege());
     name = nn.name;
     oct = String(nn.octave);
     const sign = c > 0 ? '+' : c < 0 ? '−' : '';
     centsText = t(Math.abs(c) === 1 ? 'cents1' : 'cents').replace('{n}', `${sign}${Math.abs(c)}`);
   }
-  if (!name) gMidi = null;
+  if (!name) { gMidi = null; steadyCents.reset(); }
   if (force || name !== gLast.name) { gNameEl.innerHTML = accidentalHtml(name); gNoteEl.hidden = !name; gLast.name = name; }
   if (force || oct !== gLast.oct) { gOctEl.textContent = oct; gLast.oct = oct; }
   if (force || centsText !== gLast.cents) { gCentsEl.textContent = centsText; gLast.cents = centsText; }

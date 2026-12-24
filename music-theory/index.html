@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/course-path.css">
   <link rel="stylesheet" href="../shared/ui/lesson.css">
@@ -187,7 +188,7 @@
         <div id="cert" class="panel cert" hidden>
           <h3 id="cert-head" class="cert-head"></h3>
           <label for="cert-name" class="cert-label" data-i18n="certName">Your name</label>
-          <input id="cert-name" class="cert-name" type="text" maxlength="40" autocomplete="off">
+          <input id="cert-name" class="cert-name" type="text" maxlength="40" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="words">
           <button id="cert-btn" class="btn btn-primary"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="certDownload">Download certificate</span></button>
         </div>
         <div id="card-grid" class="card-grid"></div>
@@ -236,12 +237,9 @@
       <span id="goal-label" class="group-label" data-i18n="goalLabel">Daily goal (lessons)</span>
       <div id="goal-seg" class="seg" role="group" aria-labelledby="goal-label"></div>
     </div>
-    <div class="control-group">
-      <span id="sound-label" class="group-label" data-i18n="soundsLabel">Sounds for right and wrong</span>
-      <div id="sound-seg" class="seg" role="group" aria-labelledby="sound-label">
-        <button type="button" data-on="1" data-i18n="on">On</button>
-        <button type="button" data-on="0" data-i18n="off">Off</button>
-      </div>
+    <div class="switch-row">
+      <label id="sound-label" for="sound-switch" class="group-label" data-i18n="soundsLabel">Sounds for right and wrong</label>
+      <button type="button" id="sound-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="sound-label"></button>
     </div>
     <div class="control-group reset-group">
       <button id="reset-btn" class="btn" data-i18n="reset">Start the course over</button>

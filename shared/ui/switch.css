@@ -1,0 +1,53 @@
+/* shared/ui/switch.css: an on/off switch with its words, and the two buttons for the note names.
+ * Load right after select.css. Uses only theme variables; how they look in Liquid Glass is in glass.css.
+ *
+ *   A setting that is on or off (the whole row, words and switch, is pressed):
+ *     <div class="switch-row">   (or "setting-row switch-row", with page.css's line between rows)
+ *       <label id="x-label" for="x-switch">…</label>
+ *       <button id="x-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="x-label"></button></div>
+ *     A hint: a <p class="hint"> after the switch (its own line), or next to the label, both in one <span>.
+ *   Do Re Mi or C D E, where the tool has no .seg buttons of its own:
+ *     <div id="names-seg" class="names-seg lens" role="group" aria-labelledby="…">
+ *       <button type="button" data-names="solfege" aria-pressed="false">…</button>
+ *       <button type="button" data-names="letters" aria-pressed="true">…</button></div>
+ */
+.switch {
+  --switch-ring: color-mix(in srgb, var(--color-text) 55%, transparent);
+  flex: none; width: 48px; height: 30px; padding: 3px; border: 0; border-radius: 15px; cursor: pointer; position: relative;
+  background: color-mix(in srgb, var(--color-text) 25%, transparent); box-shadow: inset 0 0 0 1px var(--switch-ring);
+  display: flex; justify-content: flex-start; transition: background 0.15s;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+}
+.switch::before { content: ''; position: absolute; inset: -7px 0; }   /* a 44 px touch area */
+.switch::after { content: ''; width: 24px; height: 24px; border-radius: 50%; background: var(--color-text); transition: transform 0.15s; }
+.switch[aria-checked="true"] { background: var(--color-left); }
+.switch[aria-checked="true"]::after { background: var(--color-text-pinched); transform: translateX(18px); }
+.switch:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
+/* It answers the mouse with a ring around its track (no theme's colours can hide it). */
+@media (hover: hover) and (pointer: fine) { .switch:hover:not(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--color-text) 30%, transparent); outline-offset: 1px; } }
+.switch:active:not(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--color-text) 60%, transparent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
+
+/* The words are part of the switch. (:where: a row that already has a height keeps it.) */
+:where(.switch-row) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+:where(.switch-row) > .switch { flex: none; }
+.switch-row label { flex: 1 1 0; align-self: stretch; display: flex; align-items: center; min-width: 0; min-height: 44px; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.switch-row:has(> .hint) > label { margin-block: -7px; }   /* the row stays as low as the switch, its hint close under it */
+.switch-row > span { flex: 1; min-width: 0; }
+.switch-row > span > label { flex: none; min-height: 0; }
+
+/* Do Re Mi | C D E */
+.names-seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
+.names-seg button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; border: 0; background: var(--color-panel); color: var(--color-btn-text); font: 600 14px/1.15 var(--font-main); cursor: pointer; }
+.names-seg button + button { border-left: 1px solid var(--border-panel); }
+.names-seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
+@media (hover: hover) and (pointer: fine) { .names-seg button:hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); } }
+.names-seg button:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .names-seg button:active { transform: none; } }
+.names-seg button:focus-visible { outline: 2px solid var(--color-right); outline-offset: -4px; }
+body:not([data-theme="liquid"]) .names-seg button[aria-pressed="true"]:focus-visible { outline-color: var(--color-text-pinched); }
+body:is([data-theme="rouge"], [data-theme="christmas"]) .names-seg button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-left) 70%, var(--color-text)); }
+body[data-theme="pink"] .names-seg button:not([aria-pressed="true"]) { color: var(--color-right); }
+body[data-theme="pink"] .names-seg button:first-child:focus-visible { border-radius: 99px 0 0 99px; }
+body[data-theme="pink"] .names-seg button:last-child:focus-visible { border-radius: 0 99px 99px 0; }
+body[data-theme="bw"] .names-seg { border-radius: 0; }

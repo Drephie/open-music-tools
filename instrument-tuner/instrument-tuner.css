@@ -40,6 +40,10 @@
 .note .acc { width: 0.36em; height: 0.58em; margin: 0.06em 0 0 0.05em; }
 .note .oct { font-size: 0.26em; margin: 0.12em 0 0 0.12em; opacity: 0.6; }
 .prompt { font-size: 18px; line-height: 1.3; text-align: center; color: var(--color-text); max-width: 20em; }
+/* In tune is told by shape too: a tick beside the note, which stays where it is. */
+.note { position: relative; }
+.note .tick { position: absolute; left: calc(100% + 0.1em); top: 0.25em; width: 0.5em; height: 0.5em; display: none; }
+.tuner.in-tune .note .tick { display: block; }
 .tuner.in-tune .note { color: var(--color-tune); }
 :is(.tuner.in-tune, .tuner.all-tuned) .say { color: var(--color-tune-ink, var(--color-tune)); }
 /* Monochrome has no accent colour: off the note is grey, in tune it lights up white. */
@@ -69,7 +73,7 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
 .string-btn:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
 
 .readout { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 2px 0 18px; }
-.say { margin: 0; min-height: 1.3em; font-size: 16px; line-height: 1.3; text-align: center; transition: color 0.25s; }
+.say { margin: 0; min-height: 1.3em; font-size: 16px; line-height: 1.3; text-align: center; font-variant-numeric: var(--nums); transition: color 0.25s; }
 /* Read across the ball's lines. */
 .say:not(.mic-msg) { text-shadow: 0 0 4px var(--bg-page), 0 0 8px var(--bg-page), 0 0 12px var(--bg-page); }
 
@@ -83,11 +87,11 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
 }
 .tuner.in-tune .zone { background: var(--color-tune); }
 .dot {
-  position: absolute; left: var(--at, 50%); top: -8.5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
-  background: var(--color-tune-line); opacity: 0; transition: opacity 0.2s, background 0.25s;
+  position: absolute; left: var(--at, 50%); top: -8.5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; box-sizing: border-box;
+  background: transparent; border: 4px solid var(--color-tune-line); opacity: 0; transition: opacity 0.2s, background 0.25s, border-color 0.25s;
 }
 .tuner.has-note .dot { opacity: 1; }
-.tuner.in-tune .dot { background: var(--color-tune); box-shadow: 0 0 12px var(--color-tune); }
+.tuner.in-tune .dot { background: var(--color-tune); border-color: var(--color-tune); box-shadow: 0 0 12px var(--color-tune); }
 
 /* The main button, at the bottom. */
 .listen-btn {
@@ -124,11 +128,15 @@ body[data-theme="bw"] .tuner.has-note:not(.in-tune) :is(.note, .say) { color: va
   .string-btns { gap: 48px; }
   .string-btn { width: 56px; height: 56px; font-size: 21px; }
   .prompt { font-size: 22px; }
-  .say { font-size: 20px; }
-  .line { width: 420px; height: 2px; }
+  /* The words are read from where the instrument or the voice is: big, one line, always the same room. */
+  .say { font-size: 20px; min-height: 42px; }
+  .say:not(.mic-msg, .quiet-msg) { font-size: 32px; font-weight: 600; }
+  .line { width: min(520px, 60vw); height: 2px; }
+  .dot { top: -12px; width: 26px; height: 26px; margin-left: -13px; }
+  .zone { top: -4px; height: 10px; border-radius: 5px; }
   /* No microphone: the message lies over the empty place of the line, so nothing moves.
      (.say three times: the rule in page.css is stronger than .say.mic-msg.) */
-  .readout:has(> .say.mic-msg)::before { content: ''; height: 26px; }
+  .readout:has(> .say.mic-msg)::before { content: ''; height: 42px; }
   .readout > .say.say.say.mic-msg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; width: max-content; max-width: min(52em, calc(100vw - 48px)); padding-block: 8px; font-size: var(--text-md); }
   .readout:has(> .say.mic-msg) .line { visibility: hidden; }
   .listen-btn { min-width: 300px; min-height: var(--btn-main); font-size: var(--text-lg); }
@@ -164,3 +172,10 @@ body[data-theme="liquid"] .string-btn.tuned.active { box-shadow: inset 0 1px 1px
 body[data-theme="liquid"] .tuner.in-tune .note { text-shadow: 0 0 40px rgba(120, 204, 255, 0.75); }
 @media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] .string-btn { transition: none; } }
 body[data-theme="liquid"] .note-oct { opacity: 0.9; }
+/* The dot: a ring of glass off tune, the full bead in tune (glass.css). */
+body[data-theme="liquid"] .tuner:not(.in-tune) .line:not(.option) .dot { background: transparent; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+body[data-theme="liquid"] .tuner.in-tune .line:not(.option) .dot { border-color: transparent; background-origin: border-box; }
+@media (min-width: 1000px) and (min-height: 700px) and (hover: hover) and (pointer: fine) {
+  body[data-theme="liquid"] .tuner .line:not(.option) .dot { top: calc(50% - 13px); width: 26px; height: 26px; margin-left: -13px; }
+  body[data-theme="liquid"] .tuner .line:not(.option) .zone { top: calc(50% - 5px); height: 10px; }
+}

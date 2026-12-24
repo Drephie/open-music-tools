@@ -29,12 +29,14 @@
   import * as trace from '../shared/pitch-line.js';
   import * as core from '../shared/pitch-worklet.js';
   import { checkDetector } from './pitch-detector-cases.js';
+  import * as hearing from '../shared/ui/hearing.js';
+  import { checkSteadyWords } from './steady-words-cases.js';
 
   const rows = document.getElementById('rows');
   const summary = document.getElementById('summary');
   let failed = 0, total = 0;
   try {
-    for (const row of checkDetector(trace, core)) {
+    for (const row of [...checkDetector(trace, core), ...checkSteadyWords(hearing)]) {
       total++;
       if (row.failed) failed++;
       const tr = document.createElement('tr');

@@ -9,7 +9,7 @@ import { readFingers, countFingers, chordNumber, palmFacing, heightBand, createS
 import { startAudio, createRack, INSTRUMENTS } from '../shared/sound.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
-import { cameraErrorKey } from '../shared/media-errors.js';
+import { cameraErrorKey, withMouse } from '../shared/media-errors.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyChord } from '../shared/ui/accidentals.js';
@@ -81,7 +81,8 @@ function keyContext() {
 function chordNow() {
   const octave = Math.max(-1, Math.min(2, settings.octave + handOctave));
   const info = getChordInfo({ key, degree, modifiers: [KINDS[quality][color], null], octave, solfege: inSolfege() });
-  info.numeral = key.chromatic ? '' : chordNumeral(degree, info.suffix);
+  // The number without the colour: iii also when it sounds with an add9.
+  info.numeral = key.chromatic ? '' : chordNumeral(degree, getChordInfo({ key, degree, modifiers: [KINDS[quality][0], null] }).suffix);
   return settings.style === 'smooth' ? voiceChord(info, { prevUpper: lastUpper, tonicMidi: keyTonicMidi(key, octave) }) : info;
 }
 
@@ -298,6 +299,8 @@ async function startCamera() {
   if (key.chromatic) { settings.key = keySelect.value = '0_maj'; keyContext(); }
   keyOptions();
   document.body.classList.add('camera-on');
+  lastHandMs = performance.now();
+  showCamSwitch();
   waitFor(null);
   sizeCanvas();
 }
@@ -316,7 +319,24 @@ function pauseCamera(why) {
   stop();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (why === 'away') { showMsg('cameraPaused'); $('start-camera').focus(); }
+  showCamSwitch();
 }
+// Settings: the camera off, and on again. Turned off here it stays off, also
+// after coming back to the tab; the numbers below play on.
+const camSwitch = document.createElement('button');
+camSwitch.type = 'button';
+camSwitch.className = 'cam-look-reset cam-switch';
+function showCamSwitch() { camSwitch.textContent = t(cameraOn ? 'stopCamera' : 'startCamera'); }
+camSwitch.addEventListener('click', () => {
+  if (!cameraOn) { modals.hideAll(); startCamera(); return; }
+  pauseCamera('off');
+  document.body.classList.remove('camera-on');
+  face.present = sustainBrow = false;
+  endSustain();
+  handOctave = 0;
+  status(null);
+  keyOptions();
+});
 setInterval(() => {
   const now = performance.now();
   if (!cameraOn || isRecording) lastSeenMs = now;
@@ -329,7 +349,16 @@ document.addEventListener('visibilitychange', () => {
   if (cameraPause === 'hidden') startCamera();
 });
 let statusKey = null;
-function status(k) { statusKey = k; statusEl.textContent = k ? t(k) : ''; statusEl.classList.toggle('piano-keys', k === 'loadingSound'); }
+function status(k) { statusKey = k; statusEl.textContent = k ? t(k) : ''; statusEl.classList.toggle('piano-keys', k === 'loadingSound'); statusEl.classList.toggle('hint', HINTS.includes(k)); }
+// One line that says how to begin, until chords have sounded for 2 seconds in
+// all: then never again in this visit. Never while recording.
+const HINTS = ['showHands', 'playNumbers'], KNOWS_MS = 2000, NO_HAND_MS = 2000;
+let heardMs = 0, lastHandMs = 0, lastTickMs = 0;
+function hint(nowMs) {
+  if (heardMs >= KNOWS_MS || isRecording) return null;
+  if (cameraOn) return nowMs - lastHandMs >= NO_HAND_MS ? 'showHands' : null;
+  return withMouse() && !starting && startCard.hidden ? 'playNumbers' : null;
+}
 
 // Each hand's reading is one number, held steady (createSteady), so a chord
 // changes only once both hands are still:
@@ -391,7 +420,13 @@ const numberSide = () => (settings.hand === 'right' ? 'Right' : 'Left');
 
 function tick(nowMs) {
   requestAnimationFrame(tick);
-  if (!cameraOn || !handLandmarker) return;
+  if (sounding && rack) heardMs += Math.min(100, nowMs - lastTickMs);
+  lastTickMs = nowMs;
+  if (!cameraOn || !handLandmarker) {
+    const k = hint(nowMs);
+    if (k !== statusKey && (!statusKey || HINTS.includes(statusKey))) status(k);
+    return;
+  }
   readHands(nowMs);
   if (hands.length && nowMs - frameAt > 1000) hands = []; // the camera froze: never hold notes on an old picture
   let numberRaw = null, typeRaw = null;
@@ -415,8 +450,9 @@ function tick(nowMs) {
   endSustain();
   if (handsPlaying) play(); else if (sounding && !held.size && !keysDown.length) stop();
   // Browsers start sound only after a tap or a key: hands alone can't do it.
-  const soundOff = !window.Tone || Tone.context.state !== 'running';
-  status(soundOff ? 'tapForSound' : !rack && handsPlaying ? 'loadingSound' : !calib.done && settings.brow ? 'calibrating' : sustain() && sounding ? 'sustainOn' : null);
+  const soundOff = !window.Tone || Tone.context.state !== 'running', calibrating = !calib.done && settings.brow;
+  if (hands.length || calibrating) lastHandMs = nowMs;
+  status(soundOff ? 'tapForSound' : !rack && handsPlaying ? 'loadingSound' : calibrating ? 'calibrating' : sustain() && sounding ? 'sustainOn' : hint(nowMs));
   draw();
 }
 
@@ -496,7 +532,8 @@ let look = {};
 function readLook() {
   const cs = getComputedStyle(document.body);
   const g = (v) => cs.getPropertyValue(v).trim();
-  look = { left: g('--color-left'), right: g('--color-right'), text: g('--color-text'), bg: g('--bg-page'), font: g('--font-display'), blur: parseInt(g('--shadow-blur'), 10) || 0 };
+  look = { left: g('--color-left'), right: g('--color-right'), text: g('--color-text'), bg: g('--bg-page'), font: g('--font-display'), blur: parseInt(g('--shadow-blur'), 10) || 0,
+    under: ['snap', 'pink'].includes(document.body.dataset.theme) ? 'rgba(255, 255, 255, 0.75)' : 'rgba(0, 0, 0, 0.55)' };   // under the hand's lines, so they show on any picture
 }
 function sizeCanvas() { canvas.width = stageW; canvas.height = stageH; }
 // The picture fills the window (object-fit: cover) and is mirrored, like a mirror.
@@ -511,10 +548,14 @@ function draw() {
   for (const h of hands) {
     const pts = h.lm.map(toCanvas);
     const col = h.side === numberSide() ? look.right : look.left;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.lineWidth = 7; ctx.strokeStyle = look.under; ctx.beginPath();
+    for (const [a, b] of BONES) { ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); }
+    ctx.stroke();
     ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = look.blur;
     for (const [a, b] of BONES) { ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); ctx.stroke(); }
-    ctx.shadowBlur = 0; ctx.fillStyle = look.text;
-    for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.shadowBlur = 0; ctx.fillStyle = look.text; ctx.lineWidth = 1.5; ctx.strokeStyle = look.under;
+    for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(p.x, p.y, 4.75, 0, Math.PI * 2); ctx.stroke(); }
     if (h.code == null) continue;
     let text;
     if (h.side === numberSide()) {
@@ -532,7 +573,8 @@ function draw() {
     const x = pts[9].x, y = Math.min(...pts.map((p) => p.y)) - 12, w = ctx.measureText(text).width + 20 * k, hgt = (big ? 44 : 30) * k;
     ctx.fillStyle = look.bg; ctx.globalAlpha = 0.72;
     ctx.beginPath(); (ctx.roundRect || ctx.rect).call(ctx, x - w / 2, y - hgt + 4, w, hgt, 10); ctx.fill();
-    ctx.globalAlpha = 1; ctx.fillStyle = col;
+    ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();   // whose label: the box has the hand's colour
+    ctx.fillStyle = look.text;
     ctx.fillText(text, x, y);
   }
 }
@@ -703,6 +745,11 @@ function applyLanguage() {
   keyOptions();
   updateRecordButton();
   mountCameraLook($('cam-look'), t);
+  showCamSwitch();
+  const camTop = document.createElement('div'), camTitle = document.querySelector('.cam-look-title');   // its title and the button on one row
+  camTop.className = 'cam-top';
+  camTitle.replaceWith(camTop);
+  camTop.append(camTitle, camSwitch);
   if (msgKey) showMsg(msgKey);
   if (statusKey) status(statusKey);
   if (waitKey) waitFor(waitKey);

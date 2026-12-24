@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/course-path.css">
   <link rel="stylesheet" href="../shared/ui/lesson.css">
@@ -235,24 +236,18 @@
         <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
       </div>
     </div>
-    <div class="control-group">
-      <span id="beta-label" class="group-label" data-i18n="betaLabel">The course (Beta)</span>
-      <div id="beta-seg" class="seg" role="group" aria-labelledby="beta-label">
-        <button type="button" data-on="1" data-i18n="on">On</button>
-        <button type="button" data-on="0" data-i18n="off">Off</button>
-      </div>
+    <div class="switch-row">
+      <label id="beta-label" for="beta-switch" class="group-label" data-i18n="betaLabel">The course (Beta)</label>
+      <button type="button" id="beta-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="beta-label"></button>
     </div>
     <div id="course-settings" class="course-settings" hidden>
       <div class="control-group">
         <span id="goal-label" class="group-label" data-i18n="goalLabel">Daily goal (lessons)</span>
         <div id="goal-seg" class="seg" role="group" aria-labelledby="goal-label"></div>
       </div>
-      <div class="control-group">
-        <span id="chime-label" class="group-label" data-i18n="chimeLabel">Sounds for right and wrong</span>
-        <div id="chime-seg" class="seg" role="group" aria-labelledby="chime-label">
-          <button type="button" data-on="1" data-i18n="on">On</button>
-          <button type="button" data-on="0" data-i18n="off">Off</button>
-        </div>
+      <div class="switch-row">
+        <label id="chime-label" for="chime-switch" class="group-label" data-i18n="chimeLabel">Sounds for right and wrong</label>
+        <button type="button" id="chime-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="chime-label"></button>
       </div>
     </div>
     <div class="control-group reset-group">

@@ -4,7 +4,7 @@
  * #course, #setup (the first lesson's questions), #learn, #quiz (an ear
  * question), #sing (a round), #done; body[data-screen] says which one shows.
  */
-.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.visually-hidden { -webkit-user-select: none; user-select: none; position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tool-title { white-space: nowrap; overflow: hidden; }
 .tool-title.two-lines { white-space: normal; line-height: 1.2; }
 .harmony { position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }

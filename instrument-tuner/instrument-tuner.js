@@ -17,11 +17,12 @@ import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettin
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
+import { withMouse } from '../shared/media-errors.js';
 import { pageSound } from '../shared/audio-session.js';
 import { TUNINGS, tuningById, stringsOf, stringName, rangeOf, matchString, createTunedMarks } from './tunings.js';
 import { createStringsView } from './strings-view.js';
 import { TUNER_STRINGS } from './strings.js';
-import { createHearing, showHearing } from '../shared/ui/hearing.js';
+import { createHearing, showHearing, createSteadyWords } from '../shared/ui/hearing.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'instrument-tuner.settings.v1';
@@ -72,6 +73,8 @@ const smoother = createPitchSmoother({ speed: 'calm', holdMs: 1000 });
 let shown = null;          // { freq } from the smoother, or null
 let rms = 0, marksChanged = false;
 
+const idleText = () => t(withMouse() ? 'idleMouse' : 'idle');
+const neverHeard = () => hearing.quiet && hearing.never;
 const hearing = createHearing();   // a muted microphone shows: the line in the button, then a hint
 function onFrame(frame) {
   rms = frame.rms;
@@ -229,12 +232,13 @@ function setTuning(id) {
 
 // --- THE SCREEN ---
 let midi = null, cents = 0, glow = 0, level = 0;
+const steady = createSteadyWords();   // what the words say; the dot and the strings follow every reading
 let lastText = { name: null, oct: null, prompt: null, say: null, at: null, note: null, tune: null, idle: null, all: null };
 let lastSpoken = '', lastSpokenAt = 0;
 
 // Text and classes change only when they need to; called every frame.
 function render(force = false) {
-  let name = '', oct = '', say = '', prompt = '', hasNote = false, active = -1;
+  let name = '', oct = '', say = '', prompt = '', hasNote = false, active = -1, quiet = false;
   const chromatic = !strings.length;
   if (shown && chromatic) {
     const n = nearestNote(shown.freq, 440, midi);
@@ -249,17 +253,21 @@ function render(force = false) {
   } else midi = null;
   const c = Math.round(cents);
   const inTune = hasNote && Math.abs(c) <= tolerance();
-  const allTuned = !chromatic && marks.all && (!hasNote || inTune);
+  let words = null;
+  if (hasNote) words = steady.update(inTune ? 'tune' : Math.abs(c) > 50 ? (c < 0 ? 'muchLow' : 'muchHigh') : c < 0 ? 'low' : 'high', c, chromatic ? midi : `s${active}`, performance.now());
+  else steady.reset();
+  const saysTune = hasNote && words.state === 'tune';
+  const allTuned = !chromatic && marks.all && (!hasNote || saysTune);
 
   if (errorKey) say = tf(errorKey, { button: t('start') });
-  else if (!wanted) prompt = t('idle');
+  else if (!wanted) prompt = idleText();
   else if (!listener) prompt = t('waiting');
   else if (!hasNote) {
     if (allTuned) say = t('allTuned');
     else if (chromatic) prompt = t('playNote');
     else if (lock !== null) prompt = t('playString').replace('{note}', prettyName(stringName(strings[lock], solfege())));
     else prompt = t('play');
-    if (!allTuned && hearing.quiet) say = t('micQuiet');
+    if (!allTuned && neverHeard()) { say = t('micQuiet'); quiet = true; }
   } else {
     if (chromatic) {
       const n = commonNoteName(midi, solfege());
@@ -272,9 +280,9 @@ function render(force = false) {
     // Strings say which way to turn the peg; any note just says how far.
     const k = chromatic ? 'plain' : '';
     const key = (base) => (k ? k + base[0].toUpperCase() + base.slice(1) : base);
-    if (inTune) say = allTuned ? t('allTuned') : t(chromatic ? 'inTuneNote' : 'inTune');
-    else if (Math.abs(c) > 50) say = t(key(c < 0 ? 'muchLow' : 'muchHigh'));
-    else say = t(key(c < 0 ? (c === -1 ? 'low1' : 'low') : (c === 1 ? 'high1' : 'high'))).replace('{n}', Math.abs(c));
+    const n = Math.abs(words.cents);
+    if (saysTune) say = allTuned ? t('allTuned') : t(chromatic ? 'inTuneNote' : 'inTune');
+    else say = t(key(n === 1 ? `${words.state}1` : words.state)).replace('{n}', n);
   }
   if (lock !== null && active < 0 && wanted) active = lock;
   if (force || name !== lastText.name) { nameEl.innerHTML = accidentalHtml(name); lastText.name = name; }
@@ -283,10 +291,11 @@ function render(force = false) {
   if (force || say !== lastText.say) { sayEl.textContent = say; lastText.say = say; }
   if (force || !wanted !== lastText.idle) { tunerEl.classList.toggle('idle', !wanted); lastText.idle = !wanted; }
   sayEl.classList.toggle('mic-msg', !!errorKey);
+  sayEl.classList.toggle('quiet-msg', quiet);
   const at = hasNote ? 50 + Math.max(-50, Math.min(50, cents)) : 50;
   if (force || Math.abs(at - lastText.at) > 0.05) { dotEl.style.setProperty('--at', `${at}%`); lastText.at = at; }
   if (force || hasNote !== lastText.note) { tunerEl.classList.toggle('has-note', hasNote); lastText.note = hasNote; }
-  if (force || inTune !== lastText.tune) { tunerEl.classList.toggle('in-tune', inTune); lastText.tune = inTune; }
+  if (force || saysTune !== lastText.tune) { tunerEl.classList.toggle('in-tune', saysTune); lastText.tune = saysTune; }
   if (force || allTuned !== lastText.all) { tunerEl.classList.toggle('all-tuned', allTuned); lastText.all = allTuned; }
   if (force || marksChanged || active !== lastActive) { marksChanged = false; showStrings(active); }
 

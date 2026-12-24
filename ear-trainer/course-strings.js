@@ -10,7 +10,7 @@
 export const COURSE_STRINGS = {
   en: {
     modeAria: "Course or practice", modeCourse: "Course", modePractice: "Practice",
-    betaLabel: "The course (Beta)", on: "On", off: "Off",
+    betaLabel: "The course (Beta)",
     chimeLabel: "Sounds for right and wrong",
     reviewN: "Review ({n})",
     stepN: "Step {n}",
@@ -83,7 +83,7 @@ export const COURSE_STRINGS = {
   },
   es: {
     modeAria: "Curso o práctica", modeCourse: "Curso", modePractice: "Práctica",
-    betaLabel: "El curso (Beta)", on: "Sí", off: "No",
+    betaLabel: "El curso (Beta)",
     chimeLabel: "Sonidos de acierto y error",
     reviewN: "Repasar ({n})",
     stepN: "Grado {n}",
@@ -156,7 +156,7 @@ export const COURSE_STRINGS = {
   },
   it: {
     modeAria: "Corso o pratica", modeCourse: "Corso", modePractice: "Pratica",
-    betaLabel: "Il corso (Beta)", on: "Sì", off: "No",
+    betaLabel: "Il corso (Beta)",
     chimeLabel: "Suoni per giusto e sbagliato",
     reviewN: "Ripassa ({n})",
     stepN: "Grado {n}",

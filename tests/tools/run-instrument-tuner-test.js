@@ -9,9 +9,11 @@ import * as tunings from '../../instrument-tuner/tunings.js';
 import * as core from '../../shared/pitch-worklet.js';
 import * as main from '../../shared/pitch.js';
 import { checkTuner } from '../instrument-tuner-cases.js';
+import * as hearing from '../../shared/ui/hearing.js';
+import { checkSteadyWords } from '../steady-words-cases.js';
 
 let failed = 0;
-for (const row of checkTuner(tunings, core, main)) {
+for (const row of [...checkTuner(tunings, core, main), ...checkSteadyWords(hearing)]) {
   print(`${row.failed ? 'FAIL' : 'pass'}  ${row.section}: ${row.checked} checked, ${row.failed} failed`);
   if (row.stats) print('      ' + row.stats);
   row.examples.forEach((e) => print('      ! ' + e));

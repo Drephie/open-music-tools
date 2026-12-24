@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="../shared/ui/song-wait.css">
@@ -89,8 +90,8 @@
           <button id="yt-close" class="btn" data-i18n="ytClose">Close the video</button>
         </div>
         <p id="yt-whole-hint" class="hint" data-i18n="ytWholeHint">Find listens to 30 seconds. The whole song (up to 10 minutes) is more accurate and shows key and tempo changes.</p>
-        <div id="yt-silent-row" class="yt-silent setting-row" hidden>
-          <span id="yt-silent-label" class="setting-label" data-i18n="ytSilent">Listen in silence</span>
+        <div id="yt-silent-row" class="yt-silent setting-row switch-row" hidden>
+          <label id="yt-silent-label" for="yt-silent" class="setting-label" data-i18n="ytSilent">Listen in silence</label>
           <button id="yt-silent" class="switch" role="switch" aria-checked="false" aria-labelledby="yt-silent-label" aria-describedby="yt-silent-hint"></button>
           <p id="yt-silent-hint" class="hint" data-i18n="ytSilentHint">Nothing from your speakers: only the tool hears the video.</p>
         </div>
@@ -209,8 +210,8 @@
               <span id="play-label" data-i18n="play">Play</span>
             </button>
           </div>
-          <div class="setting-row">
-            <span id="clicks-label" class="setting-label" data-i18n="clicks">Clicks</span>
+          <div class="setting-row switch-row">
+            <label id="clicks-label" for="clicks-switch" class="setting-label" data-i18n="clicks">Clicks</label>
             <button id="clicks-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="clicks-label"></button>
           </div>
           <div class="setting-row">
@@ -263,11 +264,11 @@
       </div>
     </div>
     <div class="control-group names-group">
-      <label for="names-select" data-i18n="names">Note names</label>
-      <div class="custom-select"><select id="names-select">
-        <option value="letters" data-i18n="namesLetters">C D E</option>
-        <option value="solfege" data-i18n="namesSolfege">Do Re Mi</option>
-      </select></div>
+      <span id="names-label" class="setting-label" data-i18n="names">Note names</span>
+      <div id="names-seg" class="names-seg lens" role="group" aria-labelledby="names-label">
+        <button type="button" data-names="solfege" data-i18n="namesSolfege">Do Re Mi</button>
+        <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
+      </div>
     </div>
   </div>
 

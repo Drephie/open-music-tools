@@ -82,12 +82,12 @@ Accounts, sign-in, payments, a shop, forms, newsletters, comments, reviews, ads,
 
 | Asset | Licence | Credited? |
 |---|---|---|
-| Logos, favicons and card artwork (SVG drawn in the repo; the Liquid Glass pictures of the site's logo and the tools are PNG and WebP, rendered with our own code from our own shapes; the letters on them are Familjen Grotesk, already credited) | Drephie's own work. The `LICENSE` AGPL covers the code; the Terms say the name and logo artwork belong to Drephie | n/a |
+| Logos, favicons and card artwork (SVG drawn in the repo; the Liquid Glass pictures of the site's logo and the tools are PNG and WebP, rendered with our own code from our own shapes; the letters on them are Familjen Grotesk, SIL OFL 1.1, which asks no credit for pictures; the font itself is no longer on the site) | Drephie's own work. The `LICENSE` AGPL covers the code; the Terms say the name and logo artwork belong to Drephie | n/a |
 | No photographs, no icon fonts | n/a | n/a |
 | Salamander Grand Piano (samples, our own copy in `shared/vendor/salamander/`) | CC BY 3.0, Alexander Holm | Yes: in every tool that plays it (About window), in the README and the Terms |
 | Tone.js 14.8.49 (cdnjs) | MIT | README and Terms |
 | MediaPipe tasks-vision 0.10.3 and the hand and face models | Apache-2.0 | README and Terms. (Models are Google's; the README says Apache-2.0 but I could not re-check Google's model card online: **not verified**.) |
-| 12 fonts (Familjen Grotesk, Rajdhani, Sora, Roundo, Nunito, Archivo, Azeret Mono, JetBrains Mono, Literata, Epilogue, Red Hat Display, Asap) | SIL OFL 1.1, from Fontshare's open-source shelf; an `OFL-*.txt` sits beside each font | README, Terms (generally) |
+| 11 fonts (Rajdhani, Sora, Roundo, Nunito, Archivo, Azeret Mono, JetBrains Mono, Literata, Epilogue, Red Hat Display, Asap) | SIL OFL 1.1, from Fontshare's open-source shelf; an `OFL-*.txt` sits beside each font | README, Terms (generally) |
 | The clicks and tones (metronome, tuners, synths) | Generated in code by Tone.js, no sound files | n/a |
 
 **Not verified:** that each Fontshare font is really OFL upstream as the repo's `OFL-*.txt` files claim (the licence texts were copied by an earlier session; Fontshare publishes some fonts under its own "ITF Free Font License" instead). **Drephie or a lawyer should re-check each font's page on fontshare.com once.** If one is not OFL, replace it before launch.

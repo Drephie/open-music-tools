@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="../shared/ui/song-wait.css">
@@ -110,8 +111,8 @@
           <button id="yt-close" class="btn" data-i18n="ytClose">Close the video</button>
         </div>
         <p id="yt-whole-hint" class="yt-how"></p>
-        <div id="yt-silent-row" class="yt-silent setting-row" hidden>
-          <span id="yt-silent-label" class="setting-label" data-i18n="ytSilent">Listen in silence</span>
+        <div id="yt-silent-row" class="yt-silent setting-row switch-row" hidden>
+          <label id="yt-silent-label" for="yt-silent" class="setting-label" data-i18n="ytSilent">Listen in silence</label>
           <button id="yt-silent" class="switch" role="switch" aria-checked="false" aria-labelledby="yt-silent-label" aria-describedby="yt-silent-hint"></button>
           <p id="yt-silent-hint" class="hint" data-i18n="ytSilentHint">Nothing from your speakers: only the tool hears the video.</p>
         </div>
@@ -198,7 +199,7 @@
         </div>
         <div class="actions">
           <button id="options-btn" class="btn" aria-expanded="false" aria-controls="options-panel" data-i18n="options">Options</button>
-          <button id="save-btn" class="btn" aria-expanded="false" aria-controls="save-panel" data-i18n="save">Save</button>
+          <button id="save-btn" class="btn" aria-expanded="false" aria-controls="save-panel" data-i18n="save">Save or copy</button>
           <button id="again-btn" class="btn" data-i18n="anotherSong">Another song</button>
         </div>
         <div id="save-panel" class="save-panel" hidden>
@@ -224,13 +225,13 @@
             </div>
           </div>
           <div id="chord-options">
-          <div class="setting-row">
-            <span id="sounds-label" class="setting-label" data-i18n="chordSounds">Play the chords too</span>
+          <div class="setting-row switch-row">
+            <label id="sounds-label" for="sounds-switch" class="setting-label" data-i18n="chordSounds">Play the chords too</label>
             <button id="sounds-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="sounds-label" aria-describedby="sounds-hint"></button>
           </div>
           <p id="sounds-hint" class="hint" data-i18n="chordSoundsHint">A soft piano plays each chord with the song, to check it by ear.</p>
-          <div id="check-row" class="setting-row" hidden>
-            <span id="check-label" class="setting-label" data-i18n="checkUnsure">Show the less sure chords</span>
+          <div id="check-row" class="setting-row switch-row" hidden>
+            <label id="check-label" for="check-switch" class="setting-label" data-i18n="checkUnsure">Show the less sure chords</label>
             <button id="check-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="check-label" aria-describedby="unsure-note"></button>
           </div>
           <p id="unsure-note" class="hint" hidden></p>
@@ -273,8 +274,8 @@
             <textarea id="words-input" class="words-input" rows="9" spellcheck="false" autocomplete="off"></textarea>
             <div id="hear-more" class="hear-more">
               <p class="hint" data-i18n="wordsLanguages">Finding the words works best with songs in English and Spanish, then Italian, and it tries many other languages too. The language you use the site in doesn't matter.</p>
-              <div id="big-row" class="setting-row">
-                <span id="big-label" class="setting-label" data-i18n="bigWords">More accurate words</span>
+              <div id="big-row" class="setting-row switch-row">
+                <label id="big-label" for="big-switch" class="setting-label" data-i18n="bigWords">More accurate words</label>
                 <button id="big-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="big-label" aria-describedby="big-hint"></button>
               </div>
               <p id="big-hint" class="hint" data-i18n="bigWordsHint"></p>
@@ -418,14 +419,14 @@
       </div>
     </div>
     <div class="control-group names-group">
-      <label for="names-select" data-i18n="names">Note names</label>
-      <div class="custom-select"><select id="names-select">
-        <option value="letters" data-i18n="namesLetters">C D E</option>
-        <option value="solfege" data-i18n="namesSolfege">Do Re Mi</option>
-      </select></div>
+      <span id="names-label" class="setting-label" data-i18n="names">Note names</span>
+      <div id="names-seg" class="names-seg lens" role="group" aria-labelledby="names-label">
+        <button type="button" data-names="solfege" data-i18n="namesSolfege">Do Re Mi</button>
+        <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
+      </div>
     </div>
-    <div id="auto-row" class="setting-row auto-words">
-      <span id="auto-label" class="setting-label" data-i18n="autoWords">Find the words too</span>
+    <div id="auto-row" class="setting-row auto-words switch-row">
+      <label id="auto-label" for="auto-switch" class="setting-label" data-i18n="autoWords">Find the words too</label>
       <button id="auto-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="auto-label" aria-describedby="auto-hint"></button>
       <p id="auto-hint" class="hint" data-i18n="autoWordsHint">With every new song, on the loading screen. Without them the chords come sooner.</p>
     </div>

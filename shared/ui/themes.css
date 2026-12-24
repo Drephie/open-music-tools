@@ -7,7 +7,8 @@
  * through these variables, so every theme works everywhere:
  *   Fonts: --font-main (reading text), --font-display (titles, big numbers and
  *     note names), --font-num (numbers that should line up; the display font
- *     unless a theme sets one).
+ *     unless a theme sets one). Most have no ♭ or ♯: system-ui comes before the
+ *     last generic name, whose own ♭ stands far from its letter.
  *   Title look: --color-title, --title-transform / --title-spacing / --title-weight.
  *   Shapes: --radius-panel (panels, windows), --radius-control (buttons,
  *     dropdowns, segments), --radius-round (icon and − / + buttons: 50%, or
@@ -60,8 +61,8 @@
 
 /* Liquid Glass: calm night glass, one ice-blue accent. */
 :root {
-  --font-main: 'Familjen Grotesk', system-ui, sans-serif;
-  --font-display: 'Familjen Grotesk', system-ui, sans-serif;
+  --font-main: 'Red Hat Display', system-ui, sans-serif;
+  --font-display: 'Red Hat Display', system-ui, sans-serif;
   --color-title: #f1f5f9;
   --title-transform: none; --title-spacing: -0.01em; --title-weight: 700;
   --radius-panel: 20px; --radius-control: 14px; --radius-round: 50%; --border-width: 1px;
@@ -136,7 +137,7 @@ body {
 body[data-theme="y2k"] {
   --tight: 0em;
   --font-main: 'Sora', system-ui, sans-serif;
-  --font-display: 'Rajdhani', 'Sora', sans-serif;
+  --font-display: 'Rajdhani', 'Sora', system-ui, sans-serif;
   --color-title: #eaf6ff;
   --title-transform: uppercase; --title-spacing: 0.06em; --title-weight: 700;
   --radius-panel: 16px; --radius-control: 12px;
@@ -181,7 +182,7 @@ body[data-theme="y2k"] {
    it stays readable. Rounded fonts, pill buttons. */
 body[data-theme="pink"] {
   --font-main: 'Nunito', system-ui, sans-serif;
-  --font-display: 'Roundo', 'Nunito', sans-serif;
+  --font-display: 'Roundo', 'Nunito', system-ui, sans-serif;
   --color-title: #8e1f6a;
   --title-spacing: -0.01em;
   --radius-panel: 26px; --radius-control: 999px; --border-width: 2px;
@@ -237,7 +238,7 @@ body[data-theme="pink"] {
 body[data-theme="bw"] {
   --font-main: 'Archivo', system-ui, sans-serif;
   --font-display: 'Archivo', system-ui, sans-serif;
-  --font-num: 'Azeret Mono', ui-monospace, monospace;
+  --font-num: 'Azeret Mono', ui-monospace, system-ui, monospace;
   --color-title: #ffffff;
   --title-spacing: -0.02em; --title-weight: 800;
   --radius-panel: 0px; --radius-control: 0px; --radius-round: 0px;
@@ -335,7 +336,7 @@ body[data-theme="retro"] {
    a bordeaux night, cherry fills, bone-white text, blade-shaped corners. */
 body[data-theme="rouge"] {
   --font-main: 'Epilogue', system-ui, sans-serif;
-  --font-display: 'Literata', Georgia, serif;
+  --font-display: 'Literata', Georgia, system-ui, serif;
   --color-title: #f6e7e3;
   --title-spacing: -0.015em; --title-weight: 800;
   --radius-panel: 4px 22px; --radius-control: 3px 14px;
@@ -383,7 +384,7 @@ body[data-theme="rouge"] {
 body[data-theme="snap"] {
   --nums: normal;
   --font-main: 'Asap', system-ui, sans-serif;
-  --font-display: 'Red Hat Display', 'Asap', sans-serif;
+  --font-display: 'Red Hat Display', 'Asap', system-ui, sans-serif;
   --color-title: #004777;
   --title-spacing: -0.02em; --title-weight: 800;
   --radius-panel: 4px; --radius-control: 8px;
@@ -436,7 +437,7 @@ body[data-theme="snap"] {
    bookish serif for titles. Its string of lights is the tool's own. */
 body[data-theme="christmas"] {
   --font-main: 'Nunito', system-ui, sans-serif;
-  --font-display: 'Literata', Georgia, serif;
+  --font-display: 'Literata', Georgia, system-ui, serif;
   --color-title: #f2c14e;
   --title-spacing: -0.01em; --title-weight: 700;
   --radius-panel: 16px; --radius-control: 10px;

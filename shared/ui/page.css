@@ -50,8 +50,8 @@
  *     overscroll-behavior: contain, so the page behind it never moves.
  *   - Every <button> (and role="button") is a control: a long press never
  *     selects its label or opens the callout, and a quick second tap never
- *     zooms. Text that isn't a control stays selectable: never put
- *     user-select: none on body. A tool's own tappable things that aren't
+ *     zooms. What you read or would paste can be selected; what you press,
+ *     drag or set cannot. Results always can. Never user-select: none on body. A tool's own tappable things that aren't
  *     buttons (piano keys, a canvas) set it themselves.
  *   - Hover looks only where there is a mouse: @media (hover: hover) and
  *     (pointer: fine); on a touch screen a hover sticks after the tap. Every
@@ -65,6 +65,9 @@
    growing when a phone is turned sideways. */
 html, body { overscroll-behavior: none; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* A link that looks like a button, and a picture, are never dragged away as a ghost (Firefox: page.js). */
+a.tool-card, a.icon-btn, a.btn, .page img, .page svg { -webkit-user-drag: none; }
+summary { -webkit-user-select: none; user-select: none; }
 button, [role="button"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 :where(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea) { font-size: max(16px, 1em); }
 /* Hints in typing boxes in the theme's hint colour (the browser's grey was 3.7:1 on dark pages). */
@@ -117,7 +120,7 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 .page > main { flex: 1; min-width: 0; }
 
 /* Read by screen readers and search engines, not shown (#seo-about, shared/ui/seo.js). */
-.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.visually-hidden { -webkit-user-select: none; user-select: none; position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tool-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 /* The Upload button while its song is being opened: a small wave goes by in place of its picture. */
 .pick-main.opening { pointer-events: none; }
@@ -220,6 +223,9 @@ body[data-theme="bw"] { --range-empty: color-mix(in srgb, var(--color-text) 45%,
 /* Behind an open window (modal.js): the page dims, and holds still. */
 .modal-scrim { position: fixed; inset: 0; z-index: 70; background: var(--scrim); touch-action: none; transition: opacity 0.2s ease-out; }
 html.window-open { overflow: hidden; }
+/* Select all takes the window's words, not the page's behind it. */
+html.window-open .page { -webkit-user-select: none; user-select: none; }
+html.window-open :is(.modal-overlay, .centered-modal) { -webkit-user-select: text; user-select: text; }
 html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 .centered-modal.has-dropdowns { overflow: visible; }
 .modal-overlay { position: fixed; inset: 0; z-index: 80; box-sizing: border-box; padding: var(--space-4); align-items: center; justify-content: center; background: var(--scrim); }
@@ -377,17 +383,14 @@ body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main)::before { backgrou
 }
 
 /* Reduce motion (a phone or computer setting): no pressing bounce. */
-/* A switch answers the mouse with a ring around its track (no theme's colours can hide it). */
-@media (hover: hover) and (pointer: fine) { .switch:hover:not(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--color-text) 30%, transparent); outline-offset: 1px; } }
-.switch:active:not(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--color-text) 60%, transparent); outline-offset: 1px; }
 /* Links in sentences and buttons that are only words: the line under them grows. */
 @media (hover: hover) and (pointer: fine) { :is(p, .about-text, .about-small) a:not(.btn):hover, .link-btn:hover { text-decoration-thickness: 2px; } }
 :is(p, .about-text, .about-small) a:not(.btn):active, .link-btn:active { text-decoration-thickness: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .icon-btn:active, .round-btn:active, :is(.chip, .choice, .step-btn, .review-btn, .num-btn):active:not(:disabled), .btn.patreon-btn:hover, .seg button:active { transform: none; }
+  .btn:active, .icon-btn:active, .round-btn:active, :is(.chip, .choice, .step-btn, .review-btn, .num-btn):active:not(:disabled), .btn.patreon-btn:hover, :is(.seg, .names-seg) button:active { transform: none; }
   /* A press still answers: a still ring instead of shrinking. */
-  :is(.btn, .icon-btn, .round-btn, .close-btn, .chip, .choice, .step-btn, .review-btn, .num-btn, .pill-btn, .answer, .tab, .card-btn, .title-btn, .tool-card, .seg button):active:not(:disabled, [aria-disabled="true"], .after, .tried, :focus-visible) { outline: 2px solid currentColor; outline-offset: -2px; }
+  :is(.btn, .icon-btn, .round-btn, .close-btn, .chip, .choice, .step-btn, .review-btn, .num-btn, .pill-btn, .answer, .tab, .card-btn, .title-btn, .tool-card, .seg button, .names-seg button):active:not(:disabled, [aria-disabled="true"], .after, .tried, :focus-visible) { outline: 2px solid currentColor; outline-offset: -2px; }
   /* Windows are just there; only the page behind them dims. */
   @starting-style {
     .centered-modal { transform: translate(-50%, -50%); }

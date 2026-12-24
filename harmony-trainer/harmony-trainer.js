@@ -868,9 +868,10 @@ const showNames = (v) => { settings.solfege = v === 'solfege'; if (session && st
 segChoice('names-seg', 'names', (v) => { showNames(v); saveLook({ names: v }); });
 watchNames((v) => { showNames(v); showChoices(); render(); requestDraw(); });
 segChoice('hear-seg', 'hear', (v) => { settings.hearing = v; stopRound(); lastRound = null; });
-segChoice('chords-seg', 'on', (v) => { settings.chords = v === '1'; });
+const onOff = (id, flip) => $(id).addEventListener('click', () => { flip(); save(); showChoices(); render(); requestDraw(); });
+onOff('chords-switch', () => { settings.chords = !settings.chords; });
 segChoice('tol-seg', 'tol', (v) => { settings.precise = v === 'precise'; });
-segChoice('chime-seg', 'on', (v) => { settings.chime = v === '1'; if (settings.chime) chime(true); });
+onOff('chime-switch', () => { settings.chime = !settings.chime; if (settings.chime) chime(true); });
 segChoice('sens-seg', 'sens', (v) => { settings.sens = v; });
 $('goal-seg').innerHTML = GOALS.map((g) => `<button type="button" data-goal="${g}">${g}</button>`).join('');
 segChoice('goal-seg', 'goal', (v) => { settings.goalSize = Number(v); renderCourse(); });
@@ -881,9 +882,9 @@ function showChoices() {
   press('hear-seg', 'hear', settings.hearing || '');
   $('hear-note').hidden = !!settings.hearing;
   if (settings.hearing) $('hear-seg').removeAttribute('aria-describedby'); else $('hear-seg').setAttribute('aria-describedby', 'hear-note');
-  press('chords-seg', 'on', settings.chords ? '1' : '0');
+  $('chords-switch').setAttribute('aria-checked', String(!!settings.chords));
   press('tol-seg', 'tol', settings.precise ? 'precise' : 'normal');
-  press('chime-seg', 'on', settings.chime ? '1' : '0');
+  $('chime-switch').setAttribute('aria-checked', String(!!settings.chime));
   press('sens-seg', 'sens', settings.sens);
   press('goal-seg', 'goal', String(settings.goalSize));
   $('level').style.setProperty('--mark', `${levelPercent(SENSITIVITY[settings.sens])}%`);

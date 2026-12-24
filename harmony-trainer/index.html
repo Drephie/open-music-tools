@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/course-path.css">
   <link rel="stylesheet" href="../shared/ui/lesson.css">
@@ -249,12 +250,9 @@
         <button type="button" data-names="letters" data-i18n="namesLetters"></button>
       </div>
     </div>
-    <div class="control-group">
-      <span id="chords-label" class="group-label" data-i18n="chordsLabel"></span>
-      <div id="chords-seg" class="seg" role="group" aria-labelledby="chords-label">
-        <button type="button" data-on="1" data-i18n="on"></button>
-        <button type="button" data-on="0" data-i18n="off"></button>
-      </div>
+    <div class="switch-row">
+      <label id="chords-label" for="chords-switch" class="group-label" data-i18n="chordsLabel"></label>
+      <button type="button" id="chords-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="chords-label"></button>
     </div>
     </div>
     <div class="control-group">
@@ -286,12 +284,9 @@
       </div>
       <p class="about-small" data-i18n="centHint">A cent is a hundredth of a half step.</p>
     </div>
-    <div class="control-group">
-      <span id="chime-label" class="group-label" data-i18n="chimeLabel"></span>
-      <div id="chime-seg" class="seg" role="group" aria-labelledby="chime-label">
-        <button type="button" data-on="1" data-i18n="on"></button>
-        <button type="button" data-on="0" data-i18n="off"></button>
-      </div>
+    <div class="switch-row">
+      <label id="chime-label" for="chime-switch" class="group-label" data-i18n="chimeLabel"></label>
+      <button type="button" id="chime-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="chime-label"></button>
     </div>
     </div>
       <div class="control-group">

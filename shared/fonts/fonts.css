@@ -7,9 +7,6 @@
  * Link it before shared/ui/themes.css. Every file is listed in /sw.js.
  */
 
-/* Liquid Glass */
-@font-face { font-family: 'Familjen Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(familjen-grotesk.woff2) format('woff2'); }
-
 /* Y2K: titles, text */
 @font-face { font-family: 'Rajdhani'; font-style: normal; font-weight: 300 700; font-display: swap; src: url(rajdhani.woff2) format('woff2'); }
 @font-face { font-family: 'Sora'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(sora.woff2) format('woff2'); }
@@ -25,10 +22,12 @@
 /* Retro CRT */
 @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(jetbrains-mono.woff2) format('woff2'); }
 
-/* Rouge: titles, text. Literata draws # as a small ornament, so "#44" takes its # from the next font. */
-@font-face { font-family: 'Literata'; font-style: normal; font-weight: 200 900; font-display: swap; src: url(literata.woff2) format('woff2'); unicode-range: U+0-22, U+24-10FFFF; }
-@font-face { font-family: 'Epilogue'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(epilogue.woff2) format('woff2'); }
+/* Rouge: titles, text. Literata draws # as a small ornament, so "#44" takes its # from the next font.
+   Both fonts sit off the middle of their line: the ascent and descent here put capitals in the
+   middle of a button. Safari may ignore them, then it looks as before. */
+@font-face { font-family: 'Literata'; font-style: normal; font-weight: 200 900; font-display: swap; src: url(literata.woff2) format('woff2'); ascent-override: 111%; descent-override: 38%; unicode-range: U+0-22, U+24-10FFFF; }
+@font-face { font-family: 'Epilogue'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(epilogue.woff2) format('woff2'); ascent-override: 88%; descent-override: 14.5%; }
 
-/* Retrosnap: titles, text */
+/* Liquid Glass: titles and text (Red Hat Display). Retrosnap: titles, text */
 @font-face { font-family: 'Red Hat Display'; font-style: normal; font-weight: 300 900; font-display: swap; src: url(red-hat-display.woff2) format('woff2'); }
 @font-face { font-family: 'Asap'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(asap.woff2) format('woff2'); }

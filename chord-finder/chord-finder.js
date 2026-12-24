@@ -88,7 +88,7 @@ const { t, tf } = i18n;
 const views = { start: $('start-view'), busy: $('busy-view'), result: $('result-view') };
 const playBtn = $('play-btn'), playLabel = $('play-label'), posSlider = $('pos-slider'), timesEl = $('times');
 const soundsSwitch = $('sounds-switch'), sheetEl = $('sheet');
-const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSelect = $('names-select');
+const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg = $('names-seg');
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal'), editModal = $('edit-modal'), leaveModal = $('leave-modal');
 
 function show(view) {
@@ -1896,9 +1896,19 @@ $('pdf-btn').addEventListener('click', () => {
 });
 $('file-name').addEventListener('input', () => { if (song) { song.title = $('file-name').value; song.loose = true; } });
 $('file-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('file-name').blur(); });
+const copyText = () => (keyFact() ? `${keyFact()}\n` : '') + (showsWords() ? `\n${songText({ rows: song.rows, name: shortOf })}` : chartText(song.chart, shortOf));
 $('copy-btn').addEventListener('click', async () => {
-  const text = (keyFact() ? `${keyFact()}\n` : '') + (showsWords() ? `\n${songText({ rows: song.rows, name: shortOf })}` : chartText(song.chart, shortOf));
-  try { await navigator.clipboard.writeText(text); tell(t(showsWords() ? 'copiedWords' : 'copied')); } catch { tell(t('copyFailed')); }
+  try { await navigator.clipboard.writeText(copyText()); tell(t(showsWords() ? 'copiedWords' : 'copied')); } catch { tell(t('copyFailed')); }
+});
+// Select all and copy: the page's own text would be a heap of loose names, so it gives what Copy gives.
+// A part that was selected by hand stays the browser's.
+document.addEventListener('copy', (e) => {
+  if (!song || views.result.hidden || modals.current() || document.activeElement?.closest('input, textarea, [contenteditable]')) return;
+  const sel = getSelection(), shown = [sheetEl, wordsEl].find((el) => el.getClientRects().length);
+  if (!shown || sel.isCollapsed || !sel.containsNode(shown, false)) return;
+  e.preventDefault();
+  e.clipboardData.setData('text/plain', copyText());
+  tell(t(showsWords() ? 'copiedWords' : 'copied'));
 });
 
 // --- GIVING IT A SONG ---
@@ -2072,15 +2082,16 @@ langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAM
 themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); redraw(); wait.redraw(); snake.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
 const showNames = () => { if (song) showResult(); };
-namesSelect.addEventListener('change', () => { settings.names = namesSelect.value; save(); saveLook({ names: settings.names }); showNames(); });
-watchNames((names) => { settings.names = namesSelect.value = names; setupCustomSelects(); showNames(); });
+const pressNames = () => [...namesSeg.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.names === noteNames())));
+[...namesSeg.children].forEach((b) => b.addEventListener('click', () => { settings.names = b.dataset.names; save(); saveLook({ names: settings.names }); pressNames(); showNames(); }));
+watchNames((names) => { settings.names = names; pressNames(); showNames(); });
 watchLook((look) => {
   if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); redraw(); wait.redraw(); snake.redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 
 function applyLanguage() {
-  namesSelect.value = noteNames();
+  pressNames();
   retellProblem($('start-error'));
   i18n.apply();
   showWordsModel();
@@ -2151,7 +2162,6 @@ document.addEventListener('keyup', (e) => { if (e.key === ' ' && spaceHandled) {
 applyTheme(settings.theme);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
-namesSelect.value = noteNames();
 soundsSwitch.setAttribute('aria-checked', String(settings.sounds));
 $('check-switch').setAttribute('aria-checked', String(settings.check));
 try {

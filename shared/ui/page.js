@@ -452,3 +452,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   goHome(link);
 });
+
+// No ghost picture when a card, a button that is a link, or a picture is dragged (page.css does
+// it for Chrome and Safari). Links in sentences can still be dragged.
+document.addEventListener('dragstart', (e) => { if (e.target.closest?.('a.tool-card, a.icon-btn, a.btn, img')) e.preventDefault(); });

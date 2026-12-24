@@ -939,7 +939,7 @@ function renderCourseDone() {
 
 // Settings: the Beta switch, the daily goal, the chime.
 function renderCourseSettings() {
-  [...$('beta-seg').children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.on === '1') === courseOn())));
+  $('beta-switch').setAttribute('aria-checked', String(courseOn()));
   $('course-settings').hidden = !courseOn();
   const goalSeg = $('goal-seg');
   if (!goalSeg.children.length) {
@@ -953,22 +953,22 @@ function renderCourseSettings() {
     });
   }
   [...goalSeg.children].forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.goal) === settings.course.goalSize)));
-  [...$('chime-seg').children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.on === '1') === settings.course.chime)));
+  $('chime-switch').setAttribute('aria-checked', String(settings.course.chime));
 }
-[...$('beta-seg').children].forEach((b) => b.addEventListener('click', () => {
-  settings.course.on = b.dataset.on === '1';
+$('beta-switch').addEventListener('click', () => {
+  settings.course.on = !courseOn();
   settings.course.chose = true;
   if (settings.course.on) { settings.course.view = 'course'; scrollToNext = true; }
   save();
   renderCourseSettings();
   if (!session) showHome();
-}));
-[...$('chime-seg').children].forEach((b) => b.addEventListener('click', () => {
-  settings.course.chime = b.dataset.on === '1';
+});
+$('chime-switch').addEventListener('click', () => {
+  settings.course.chime = !settings.course.chime;
   save();
   renderCourseSettings();
   if (settings.course.chime) chime(true);
-}));
+});
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({

@@ -6,8 +6,7 @@
 .cf { display: grid; gap: var(--space-4); align-content: start; width: 100%; max-width: 1040px; margin: 0 auto; }
 .cf.has-song { display: flex; flex-direction: column; }
 @media (min-width: 820px) { .cf:not(.has-song) { max-width: 560px; } #busy-view.cf { max-width: 860px; } }
-:is(.switch, .big-btn, .seg, .choice, .compare-part) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
-.switch:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
+:is(.big-btn, .seg, .choice, .compare-part) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .hint { margin: 0; font-size: 13px; line-height: 1.3; color: var(--color-text-inactive); }
 .notice {
   margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-control, 12px); font-size: 15px; line-height: 1.4; text-align: center;
@@ -87,18 +86,10 @@
 
 .name-box { margin: 0; }
 .file-name { width: 100%; box-sizing: border-box; min-height: 34px; padding: 0; border: 0; border-bottom: 1px dashed transparent; background: none; border-radius: 0; font: var(--title-weight) 20px/1.25 var(--font-display); color: var(--color-title); letter-spacing: var(--title-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.switch {
-  flex: none; width: 48px; height: 30px; padding: 3px; border: 0; border-radius: 15px; cursor: pointer; position: relative;
-  background: color-mix(in srgb, var(--color-text) 25%, transparent); display: flex; justify-content: flex-start; transition: background 0.15s;
-}
-.switch::before { content: ''; position: absolute; inset: -7px 0; }
-.switch::after { content: ''; width: 24px; height: 24px; border-radius: 50%; background: var(--color-text); transition: transform 0.15s; }
-.switch[aria-checked="true"] { background: var(--color-left); }
-.switch[aria-checked="true"]::after { background: var(--color-text-pinched); transform: translateX(18px); }
 /* A YouTube video (computers) */
 .yt-form { display: flex; flex-direction: column; gap: var(--space-2); width: min(100%, 340px); margin-top: var(--space-2); text-align: left; }
 .yt-row { display: flex; gap: var(--space-2); }
-.yt-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: 15px; color: var(--color-text); background: var(--bg-select); border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: var(--radius-control, 12px); }
+.yt-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--color-text); background: var(--bg-select); border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: var(--radius-control, 12px); }
 .yt-input:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 .yt { display: flex; flex-direction: column; gap: var(--space-3); align-items: center; text-align: center; }
 .yt-frame { width: 100%; aspect-ratio: 16 / 9; border-radius: min(16px, var(--radius-control, 12px)); overflow: hidden; background: #000; }
@@ -180,6 +171,7 @@
 .save-panel[hidden] { display: none; }
 .save-row { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: var(--space-3); align-items: center; }
 .save-row .btn { min-height: 48px; padding: 4px 12px; font-size: 15px; line-height: 1.15; }
+@media (min-width: 1000px) { #save-btn { flex: 1 1 auto; white-space: nowrap; } }
 #save-btn[aria-expanded="true"] { border-color: var(--color-right); background: color-mix(in srgb, var(--color-left) 28%, transparent); }
 @media (min-width: 820px) { .save-row { grid-template-columns: 220px minmax(0, 60ch); } }
 .hint-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2) var(--space-3); min-height: 44px; }
@@ -240,7 +232,6 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .rough[hidden] { display: none; }
 .rough p { margin: 0; flex: 1 1 220px; }
 .rough .close-btn { flex: none; }
-.auto-words .setting-label { flex: 1 1 0; min-width: 0; }
 .words-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .words-actions .btn { flex: 1 1 180px; }
 @media (min-width: 820px) { .words-actions .btn { flex: 0 0 auto; } }

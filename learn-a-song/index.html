@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/keyboard.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
@@ -207,20 +208,20 @@
         <button data-v="both" data-i18n="handsBoth">Both hands</button><button data-v="right" data-i18n="handsRight">Right hand only</button>
       </div>
     </div>
-    <div class="option line">
-      <span><span id="simple-label" class="setting-label" data-i18n="simple">Simple chords</span><span id="simple-hint" class="option-hint" data-i18n="simpleHint"></span></span>
+    <div class="option line switch-row">
+      <span><label id="simple-label" for="simple-switch" class="setting-label" data-i18n="simple">Simple chords</label><span id="simple-hint" class="option-hint" data-i18n="simpleHint"></span></span>
       <button id="simple-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="simple-label" aria-describedby="simple-hint"></button>
     </div>
     <div class="option">
       <span id="piece-label" class="setting-label" data-i18n="piece">Piece to practise</span>
       <div id="piece-seg" class="seg" role="group" aria-labelledby="piece-label"><button data-v="2"></button><button data-v="4"></button><button data-v="8"></button></div>
     </div>
-    <div class="option line">
-      <span id="sounds-label" class="setting-label" data-i18n="chordSounds">Play the chords too</span>
+    <div class="option line switch-row">
+      <label id="sounds-label" for="sounds-switch" class="setting-label" data-i18n="chordSounds">Play the chords too</label>
       <button id="sounds-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="sounds-label"></button>
     </div>
-    <div class="option line">
-      <span id="keynames-label" class="setting-label" data-i18n="keyNames">Names on the keys</span>
+    <div class="option line switch-row">
+      <label id="keynames-label" for="keynames-switch" class="setting-label" data-i18n="keyNames">Names on the keys</label>
       <button id="keynames-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="keynames-label"></button>
     </div>
     <div class="option slide-row">
@@ -240,8 +241,11 @@
       <div class="control-group"><label for="lang-select" data-i18n="lang">Language</label><div class="custom-select"><select id="lang-select"></select></div></div>
     </div>
     <div class="control-group">
-      <label for="names-select" data-i18n="names">Note names</label>
-      <div class="custom-select"><select id="names-select"><option value="letters" data-i18n="namesLetters">C D E</option><option value="solfege" data-i18n="namesSolfege">Do Re Mi</option></select></div>
+      <span id="names-label" class="setting-label" data-i18n="names">Note names</span>
+      <div id="names-seg" class="seg" role="group" aria-labelledby="names-label">
+        <button type="button" data-names="solfege" data-i18n="namesSolfege">Do Re Mi</button>
+        <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
+      </div>
     </div>
   </div>
 

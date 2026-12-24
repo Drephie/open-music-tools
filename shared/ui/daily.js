@@ -112,7 +112,8 @@ export function fillPastGames(list, { today, day, modes, resultOf, dateText, t, 
     b.className = 'past-row' + (n === day ? ' current' : '');
     const marks = modes.map((m) => { const r = resultOf(n, m); return `<span class="past-mark" data-result="${r}" title="${t(m)}">${r === 'won' ? icon('check') : r === 'lost' ? icon('cross') : ''}</span>`; }).join('');
     b.innerHTML = `<span class="past-num">#${n}</span><span class="past-date"></span><span class="past-marks" aria-hidden="true">${marks}</span>`;
-    b.querySelector('.past-date').textContent = dateText(n, { weekday: 'short', day: 'numeric', month: 'short' });
+    const date = dateText(n, { weekday: 'short', day: 'numeric', month: 'short' });
+    b.querySelector('.past-date').textContent = date.charAt(0).toLocaleUpperCase(document.documentElement.lang || undefined) + date.slice(1);
     b.setAttribute('aria-label', `#${n}, ${dateText(n, { weekday: 'long', day: 'numeric', month: 'long' })}: ` +
       modes.map((m) => `${t(m)} ${({ won: '✓', lost: '✗', open: t('notPlayed') })[resultOf(n, m)]}`).join(', '));
     b.addEventListener('click', () => onPick(n));

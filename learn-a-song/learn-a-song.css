@@ -6,8 +6,8 @@
 [hidden] { display: none !important; }
 .las { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; max-width: 860px; margin: 0 auto; }
 .las.narrow { max-width: 560px; }
-:is(.card, .step, .mini, .pickable, .switch, .seg button) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
-:is(.card, .step, .mini, .pickable, .switch, .seg button):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+:is(.card, .step, .mini, .pickable, .seg button) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+:is(.card, .step, .mini, .pickable, .seg button):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 @media (max-width: 600px) { .small-btn { padding: 0 14px; } }   /* Options and Another song in one row */
 svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
 
@@ -116,16 +116,10 @@ svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
 .seg button + button { border-left: 1px solid var(--border-panel); }
 .seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
 .seg button:focus-visible { outline-offset: -4px; }
-.switch {
-  flex: none; width: 48px; height: 30px; padding: 3px; border: 0; border-radius: 15px; cursor: pointer; position: relative;
-  background: color-mix(in srgb, var(--color-text) 25%, transparent); display: flex; justify-content: flex-start; transition: background 0.15s;
-}
-.switch::before { content: ''; position: absolute; inset: -7px 0; }
-.switch::after { content: ''; width: 24px; height: 24px; border-radius: 50%; background: var(--color-text); transition: transform 0.15s; }
-.switch[aria-checked="true"] { background: var(--color-left); }
-.switch[aria-checked="true"]::after { background: var(--color-text-pinched); transform: translateX(18px); }
+body:not([data-theme="liquid"]) #names-seg { border-radius: var(--radius-control); }   /* as in the other tools' Settings */
 
 @media (hover: hover) and (pointer: fine) {
+  .seg button:hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }
   :is(.card, .step, .mini, .pickable):not([aria-current], [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
 }
 :is(.card, .step, .mini, .pickable):active { transform: scale(0.97); }
@@ -174,7 +168,6 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
   .hands-hint { display: none; }
   .song-name { font-size: var(--text-sm); }
 }
-@media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
 
 /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change).
  * The keys are frosted glass and smoked glass; the ones to play are lit from inside, blue for the right hand and amber for the left. */

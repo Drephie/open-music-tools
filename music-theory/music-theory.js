@@ -936,7 +936,7 @@ function renderSettings() {
     });
   }
   [...goalSeg.children].forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.goal) === settings.goalSize)));
-  [...$('sound-seg').children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.on === '1') === settings.sound)));
+  $('sound-switch').setAttribute('aria-checked', String(settings.sound));
 }
 function showNames(names) {
   settings.solfege = names === 'solfege';
@@ -945,12 +945,12 @@ function showNames(names) {
 }
 [...$('names-seg').children].forEach((b) => b.addEventListener('click', () => { showNames(b.dataset.names); save(); saveLook({ names: b.dataset.names }); }));
 watchNames(showNames);
-[...$('sound-seg').children].forEach((b) => b.addEventListener('click', () => {
-  settings.sound = b.dataset.on === '1';
+$('sound-switch').addEventListener('click', () => {
+  settings.sound = !settings.sound;
   save();
   renderSettings();
   if (settings.sound) { unlockAudio(); if (!rack) sound.asked(); loadRack().then(() => { if (rack) playNow(72); }); }
-}));
+});
 $('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-btn').hidden = true; $('reset-done').hidden = true; $('reset-no').focus(); });
 $('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').hidden = false; $('reset-btn').focus(); });
 $('reset-yes').addEventListener('click', () => {

@@ -13,7 +13,7 @@ body { min-height: 0; }
 /* The keys and the scroll bar are controls: a long press never selects or opens
    the callout. The chord name stays selectable. */
 .keys-wrap, .track { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden { -webkit-user-select: none; user-select: none; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The safe areas (notch, home bar) follow the turn: on an upright phone the
    screen's top edge is the stage's left edge. */
@@ -266,9 +266,14 @@ body[data-theme="liquid"] .seg::after {
   content: ''; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--w, 0);
   transform: translateX(var(--x, 0)); transition: transform 0.42s var(--spring), width 0.42s var(--spring), scale 0.3s var(--spring);
 }
-body[data-theme="liquid"] .seg:has(button:active)::after { scale: 1.03 1.08; }
-body[data-theme="liquid"] .seg button { border: 0; border-radius: 99px; background: transparent; color: var(--color-text-inactive); }
+body[data-theme="liquid"] .seg:has(button[aria-pressed="true"]:active)::after { scale: 1.03 1.08; }
+body[data-theme="liquid"] .seg button { position: relative; border: 0; border-radius: 99px; background: transparent; color: var(--color-text-inactive); }
 body[data-theme="liquid"] .seg button[aria-pressed="true"] { color: #fff; }
+body[data-theme="liquid"] .seg button::before { content: ''; position: absolute; inset: -3px 0; }   /* no dead edges */
+body[data-theme="liquid"] .seg button:first-child::before { left: -3px; }
+body[data-theme="liquid"] .seg button:last-child::before { right: -3px; }
+@media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] .seg button:not([aria-pressed="true"]):hover { background: rgba(214, 234, 252, 0.1); color: #fff; } }
+body[data-theme="liquid"] .seg button:not([aria-pressed="true"]):active { background: rgba(214, 234, 252, 0.18); }
 body[data-theme="liquid"] .track { border-color: transparent; border-radius: 99px; background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(214, 234, 252, 0.17); }
 /* The octave names lie on the scroll bar's lens, also on its edge: it is a little darker, and they are white. */
 body[data-theme="liquid"] .thumb { background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(170deg, rgba(240, 248, 255, 0.28), rgba(206, 226, 244, 0.17) 55%, rgba(200, 230, 252, 0.25)); }

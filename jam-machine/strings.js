@@ -82,7 +82,7 @@ export const JAM_STRINGS = {
     bars: "Compases", fewerBars: "Un compás menos", moreBars: "Un compás más", divide: "Dividir en secciones",
     sectionsAria: "Secciones de la canción", addSection: "Añadir una sección", secName: "Nombre", duplicate: "Duplicar", deleteSection: "Borrar", moveEarlier: "Mover antes", moveLater: "Mover después",
     sec_intro: "Intro", sec_verse: "Estrofa", sec_prechorus: "Preestribillo", sec_chorus: "Estribillo", sec_bridge: "Puente", sec_outro: "Final", secPlaying: "sonando",
-    kit: "Batería", kitAcoustic: "Batería acústica", kitSynth: "Batería sintética",
+    kit: "Batería", kitAcoustic: "Acústica", kitSynth: "Sintética",
     fileTitle: "Copiar, guardar o abrir", fileHint: "Un archivo .omt guardado conserva toda la jam: secciones, acordes, tonalidad, velocidad y sonidos. Se queda en tu dispositivo; ábrelo aquí cuando quieras.",
     meter: "Tipo de compás", chordLen: "Duración", fewerBeats: "Un tiempo menos", moreBeats: "Un tiempo más", beat1: "1 tiempo", beatsN: "{n} tiempos",
     shortBar: "Faltan {beats} para completar el compás: el ritmo se desplazará en cada repetición.", shortBar1: "Falta 1 tiempo para completar el compás: el ritmo se desplazará en cada repetición.", fillBar: "Completar",

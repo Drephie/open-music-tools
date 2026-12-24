@@ -21,6 +21,7 @@
  * Less transparency, more contrast and less motion (device settings): at the end.
  */
 .glass-sky { display: none; }
+body[data-theme="liquid"]::selection, body[data-theme="liquid"] ::selection { background: color-mix(in srgb, var(--color-right) 25%, transparent); }
 
 body[data-theme="liquid"] {
   --font-main: 'Red Hat Display', system-ui, sans-serif;
@@ -127,9 +128,13 @@ body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .le
   transform: translateX(calc(var(--at) * (100% + 4px))); transition: transform 0.42s var(--spring), scale 0.3s var(--spring), opacity 0.2s ease-out;
 }
 body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):not(:has(> :is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current])))::after { opacity: 0; }
-/* Under the finger the lens swells a little, as if pressed. */
-body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:active)::after { scale: 1.03 1.1; }
-body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button { min-width: 0; border: 0; border-radius: 99px; background: transparent; box-shadow: none; color: var(--color-text-inactive); }
+/* The chosen one under the finger: the lens swells a little, as if pressed. Another one is lit while it is held (below). */
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]):active)::after { scale: 1.03 1.1; }
+/* No dead edges: each button is pressed as far as the rim and the middle of the gap. */
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button::before { content: ''; position: absolute; inset: -4px -2px; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:first-child::before { left: -4px; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:last-child::before { right: -4px; }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button { position: relative; min-width: 0; border: 0; border-radius: 99px; background: transparent; box-shadow: none; color: var(--color-text-inactive); }
 body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]) { color: #fff; }
 
 /* A slider: light runs along a groove up to a bead of glass. The two colours are for
@@ -143,9 +148,10 @@ body[data-theme="liquid"] .range::-webkit-slider-thumb { background: radial-grad
 body[data-theme="liquid"] .range::-moz-range-thumb { width: 26px; height: 26px; background: linear-gradient(180deg, #fff, var(--thumb, #a9d8f5)); border: 0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), 0 0 16px -2px rgba(154, 219, 255, 0.55); }
 
 /* On and off: the groove fills with light. */
-body[data-theme="liquid"] .switch { background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.2); transition: background-color 0.25s ease-out, box-shadow 0.25s ease-out; }
+body[data-theme="liquid"] .switch { background: var(--groove); box-shadow: inset 0 0 0 1px var(--switch-ring), var(--groove-depth); transition: background-color 0.25s ease-out, box-shadow 0.25s ease-out; }
 body[data-theme="liquid"] .switch::after { background: linear-gradient(180deg, #ffffff, #bcd6e8); box-shadow: inset 0 1px 1px #fff, 0 2px 6px rgba(0, 0, 0, 0.5); transition: transform 0.4s var(--spring); }
-body[data-theme="liquid"] .switch[aria-checked="true"] { background: #6fc4f7; box-shadow: inset 0 1px 2px rgba(10, 60, 100, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 18px -3px rgba(120, 204, 255, 0.75); }
+body[data-theme="liquid"] .switch[aria-checked="true"] { background: #6fc4f7; box-shadow: inset 0 0 0 1px var(--switch-ring), inset 0 1px 2px rgba(10, 60, 100, 0.5), 0 0 18px -3px rgba(120, 204, 255, 0.75); }
+body[data-theme="liquid"] .switch[aria-checked="true"]::after { box-shadow: 0 0 0 1px rgba(10, 40, 70, 0.7), inset 0 1px 1px #fff, 0 2px 6px rgba(0, 0, 0, 0.5); }
 
 /* A tile to choose; the chosen one is lit white. */
 body[data-theme="liquid"] :not(.lens) > .choice {
@@ -186,6 +192,7 @@ body[data-theme="liquid"] :is(.yt-input, .words-input) { background: var(--groov
   body[data-theme="liquid"] .btn-primary:is(.playing, .on, .busy):hover { filter: none; background: var(--clear), rgba(70, 104, 134, 0.7); }
   body[data-theme="liquid"] .round-btn:where(:not(:disabled, [aria-disabled="true"])):hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
 }
+body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:not([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current], :disabled):active { background: rgba(214, 234, 252, 0.18); }
 
 /* ---- The song tools' first screen: the place to drop a file is a hollow in the glass */
 @media (min-width: 1000px) {
@@ -244,7 +251,7 @@ body[data-theme="liquid"] .btn.patreon-btn { border-color: transparent; box-shad
   body[data-theme="liquid"] :is(.icon-btn, .close-btn, .btn, .round-btn, .choice):is(:hover, :active) { transform: none; }
   body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens)::after, body[data-theme="liquid"] :is(.switch, .choice, .round-btn) { transition: none; }
   body[data-theme="liquid"] .switch::after { transition: none; }
-  body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:active)::after { scale: none; }
+  body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens):has(> button:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]):active)::after { scale: none; }
   @starting-style {
     body[data-theme="liquid"] .centered-modal { transform: translate(-50%, -50%); }
     body[data-theme="liquid"] .modal-overlay > .centered-modal { transform: none; }

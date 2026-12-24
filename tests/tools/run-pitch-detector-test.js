@@ -8,9 +8,11 @@
 import * as trace from '../../shared/pitch-line.js';
 import * as core from '../../shared/pitch-worklet.js';
 import { checkDetector } from '../pitch-detector-cases.js';
+import * as hearing from '../../shared/ui/hearing.js';
+import { checkSteadyWords } from '../steady-words-cases.js';
 
 let failed = 0;
-for (const row of checkDetector(trace, core)) {
+for (const row of [...checkDetector(trace, core), ...checkSteadyWords(hearing)]) {
   print(`${row.failed ? 'FAIL' : 'pass'}  ${row.section}: ${row.checked} checked, ${row.failed} failed`);
   if (row.stats) print('      ' + row.stats);
   row.examples.forEach((e) => print('      ! ' + e));

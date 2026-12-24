@@ -83,7 +83,6 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
 .volume-track { position: relative; padding-bottom: 18px; }
 .volume-track .range { display: block; position: relative; z-index: 1; }
 .volume-mark { position: absolute; left: 50%; top: -6px; width: 2px; height: 20px; margin-left: -1px; background: var(--color-text-inactive); }
-.volume-mark-label { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 12px; color: var(--color-text-inactive); }
 .volume-note { font-size: 13px; font-weight: 700; color: var(--vol-color); }
 
 /* Phones: the whole Metronome fits on one screen (about 375 × 667 and up).
@@ -114,9 +113,8 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
   .volume { padding-top: 6px; }
   .volume-head { margin-bottom: 8px; }
   .volume-track { padding-bottom: 21px; }
-  .volume-mark-label { top: 19px; font-size: 12px; line-height: 1; }
 }
-@media (max-width: 600px) and (max-height: 700px) { .volume-track { padding-bottom: 14px; } .volume-mark-label { top: 16px; } }   /* small phones: as little to scroll as before */
+@media (max-width: 600px) and (max-height: 700px) { .volume-track { padding-bottom: 14px; } }   /* small phones: as little to scroll as before */
 
 /* Smaller windows: a second row of beats grows downward only. */
 @media (min-width: 820px) and (max-width: 999px) { .met { align-content: start; padding-top: clamp(0px, calc((100dvh - 630px) / 2), 325px); } }

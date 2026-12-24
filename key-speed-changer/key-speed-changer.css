@@ -25,7 +25,7 @@
 .file-name { margin: 0; min-width: 0; text-align: center; font-size: 14px; line-height: 1.3; color: var(--color-text-inactive); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .control { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .control + .control { border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); padding-top: var(--space-3); }
-.control-label { margin: 0 0 var(--space-1); font: 700 12px/1.2 var(--font-main); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-inactive); }
+.control-label { margin: 0 0 var(--space-1); font: 600 var(--text-sm)/1.2 var(--font-main); letter-spacing: 0; text-transform: none; color: var(--color-text-inactive); }
 .key-row { display: flex; align-items: center; justify-content: center; gap: var(--space-5); }
 .key-out { min-width: 2.4ch; font: 800 clamp(52px, 15vw, 76px)/1 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: var(--nums); color: var(--color-text); text-align: center; }
 .key-out.changed { color: var(--color-right); }
@@ -142,4 +142,10 @@ body[data-theme="liquid"] .key-out.changed { text-shadow: 0 0 30px rgba(154, 219
   .download-again { align-items: flex-start; }
   .again-text { display: flex; flex-direction: column; align-items: flex-start; }
   #download-again-name { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+}
+/* Computers: small words a size bigger. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .hint, .times { font-size: var(--text-sm); }
+  .pick-privacy { font-size: var(--text-md); }
+  .pick-title { font-size: var(--text-xl); }
 }

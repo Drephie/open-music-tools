@@ -30,12 +30,14 @@
   import * as core from '../shared/pitch-worklet.js';
   import * as main from '../shared/pitch.js';
   import { checkTuner } from './instrument-tuner-cases.js';
+  import * as hearing from '../shared/ui/hearing.js';
+  import { checkSteadyWords } from './steady-words-cases.js';
 
   const rows = document.getElementById('rows');
   const summary = document.getElementById('summary');
   let failed = 0, total = 0;
   try {
-    for (const row of checkTuner(tunings, core, main)) {
+    for (const row of [...checkTuner(tunings, core, main), ...checkSteadyWords(hearing)]) {
       total++;
       if (row.failed) failed++;
       const tr = document.createElement('tr');

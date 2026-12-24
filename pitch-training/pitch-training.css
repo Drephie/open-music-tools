@@ -3,7 +3,7 @@
  * bottom: the exercise, voice type and starting note, speed; one status line;
  * the graph (a canvas) filling the middle; Start/Stop. */
 
-.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.visually-hidden { -webkit-user-select: none; user-select: none; position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tool-title { white-space: nowrap; overflow: hidden; }
 .tool-title.two-lines { white-space: normal; line-height: 1.2; }
 
