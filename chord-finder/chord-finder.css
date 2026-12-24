@@ -167,7 +167,7 @@
 .options-panel .pick-row { flex: none; display: flex; gap: 6px; }
 .options-panel .pick-row .choice { min-width: 56px; }
 .options-panel .choice:disabled { opacity: 0.4; cursor: default; }
-#bar-options + .setting-row, .options-panel .hint + .setting-row { border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
+#chord-options > .setting-row:first-child, .options-panel .hint + .setting-row { border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
 .options-panel .hint { margin: -4px 0 10px; }
 .actions { display: flex; gap: var(--space-2); }
 .actions .btn { flex: 1 1 0; min-width: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: 4px 8px; font-size: 15px; line-height: 1.15; }
@@ -248,7 +248,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 @media (min-width: 820px) { .words-actions .btn { flex: 0 0 auto; } }
 .words-wrap { position: relative; }
 /* Changing the words where they stand: the sheet stays as it is. */
-.word-field { position: absolute; box-sizing: border-box; margin: 0; padding: 0 4px; border: 0; border-radius: 5px; font: inherit; font-size: 17px; line-height: 1.35; color: var(--color-text); background: var(--bg-select); outline: 2px solid var(--color-right); }
+.word-field { position: absolute; box-sizing: border-box; margin: 0; padding: 0 1px; border: 0; border-radius: 5px; font: inherit; font-size: 17px; line-height: 1.35; color: var(--color-text); background: var(--bg-select); outline: 1px solid var(--color-right); }
 .w-text.unsung { opacity: 0.6; }
 .editing .w-text { position: relative; text-decoration: underline dotted color-mix(in srgb, var(--color-text) 55%, transparent) 1px; text-underline-offset: 4px; }
 .editing .w-text::before { content: ''; position: absolute; inset: -2px -3px -9px; }
@@ -293,6 +293,8 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .w-text { cursor: pointer; border-radius: 4px; white-space: nowrap; }
 .w-text.on { color: var(--color-text-pinched); background: var(--color-left); box-shadow: 0 0 0 2px var(--color-left); }
 
+/* The chord being fixed, seen beside the window. */
+:is(.seg, .w-chord).fixing { outline: 2px solid var(--color-right); outline-offset: 2px; z-index: 2; }
 /* The player stays at the bottom of the screen while the chart scrolls. */
 .player-bar {
   position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-direction: column; gap: 2px; padding: 6px 12px 12px;
@@ -440,6 +442,59 @@ body[data-theme="liquid"] .song-words { letter-spacing: -0.022em; }
   body[data-theme="liquid"] .mix .split-btn { padding-inline: 8px; letter-spacing: -0.03em; }
 }
 @media (min-width: 820px) { body[data-theme="liquid"] .view-row { justify-self: start; align-self: flex-start; width: 280px; } }
+/* Back to the row that plays, after looking ahead. */
+.follow-btn { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; white-space: nowrap; background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); }
+.follow-btn[hidden] { display: none; }
+.copy-msg:not(:empty) + .player-bar .follow-btn { bottom: calc(100% + 76px); }
+body[data-theme="liquid"] .follow-btn.btn.small-btn { background: var(--clear), #2a3a4a; }
+.sheet-bar { display: contents; }
+.split-now { display: none; }
+@media (min-width: 1000px) {
+  /* One bar over the chart. It stays in sight while the song stands still or something is edited. */
+  .sheet-bar { display: flex; align-items: center; gap: 16px; margin: 0 -6px; padding: 8px 6px; border-radius: 0 0 8px 8px; }
+  .sheet-bar .hint-row { flex: 1; }
+  .sheet-bar .view-row, body[data-theme="liquid"] .sheet-bar .view-row { flex: none; align-self: center; }
+  .sheet-bar .hint-row.editing, body[data-theme="liquid"] .sheet-bar .hint-row.editing { position: static; margin: 0; padding: 0; background: none; box-shadow: none; }
+  .sheet-bar:not(.free), .sheet-bar:has(.hint-row.editing) { position: sticky; top: 0; z-index: 3; }
+  .sheet-bar.stuck { background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); }
+  body[data-theme="liquid"] .sheet-bar { border-radius: 0 0 20px 20px; }
+  body[data-theme="liquid"] .sheet-bar.stuck { background: linear-gradient(rgba(214, 234, 252, 0.1), rgba(214, 234, 252, 0.05)), #1d2936; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 14px 24px -14px rgba(0, 0, 0, 0.9); }
+  #options-panel:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; }
+  #chord-options > .setting-row:first-child { border-top: 0; }
+  .song-words, .word-field { font-size: 20px; }
+  .w-line { line-height: 30px; }
+  .w-chord { font-size: 20px; line-height: 30px; }
+}
+/* Wide: the song's place on its own line, everything else on one line under it, always the same height. */
+@media (min-width: 1200px) {
+  .player-bar { gap: 4px; padding: 6px 16px 12px; }
+  .big-row { height: 52px; }
+  .mix-btn { display: none; }
+  .now-box { flex: none; width: 240px; height: 52px; flex-direction: row; align-items: baseline; gap: 6px; }
+  .now-chord { flex: none; font-size: 44px; line-height: 52px; min-height: 0; }
+  .next-line { flex: none; align-items: baseline; min-height: 0; }
+  .next-chord { font-size: 30px; line-height: 52px; color: var(--color-text); }
+  .then { margin: 0 2px 0 0; position: relative; top: -2px; }
+  .now-box[data-fit="2"] .next-chord { font-size: 22px; }
+  .now-box[data-fit="3"] .now-chord { font-size: 36px; } .now-box[data-fit="3"] .next-chord { font-size: 20px; }
+  .now-box[data-fit="two"] { flex-direction: column; align-items: stretch; gap: 0; }
+  .now-box[data-fit="two"] .now-chord { font-size: 30px; line-height: 30px; }
+  .now-box[data-fit="two"] .next-line { height: 20px; }
+  .now-box[data-fit="two"] .next-chord { flex: 1; min-width: 0; font-size: 18px; line-height: 20px; }
+  .mix { flex: 1; min-width: 0; flex-wrap: nowrap; justify-content: center; gap: 16px; margin: 0 8px; padding: 0; }
+  .mix .step-row { flex: none; }
+  .stem-row, .mix .split-btn, .mix .split-busy { flex: 1 1 0; max-width: 400px; }   /* the same room for all three: the key stays where it is */
+  .stem-row { gap: 16px; }
+  .stem { grid-template: "name now" 16px "range range" 28px / 1fr auto; min-height: 44px; gap: 0; font-size: 13px; white-space: nowrap; }
+  .stem .range { grid-area: range; }
+  .stem output { grid-area: now; font-size: 12px; padding-left: 4px; }
+  body[data-theme="y2k"] .stem { font-size: 12px; }
+  body[data-theme="y2k"] .stem output { font-size: 11px; }
+  .split-now { display: block; flex: none; width: 40px; text-align: right; font-size: 13px; font-variant-numeric: var(--nums); }
+  #split-note { position: absolute; left: 16px; bottom: calc(100% + 8px); max-width: 380px; box-sizing: border-box; padding: 8px 12px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); }
+  #split-note.read { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body[data-theme="liquid"] #split-note { border-color: rgba(255, 255, 255, 0.25); background: var(--milk), #1a2634; }
+}
 /* Play is as wide as its longer word, in every language: pressing it moves nothing beside it. */
 @media (min-width: 1000px) {
   #play-label { display: flex; flex-direction: column; align-items: center; }

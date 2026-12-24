@@ -322,6 +322,7 @@ function render() {
   $('kb-left').setAttribute('aria-label', t('leftHand'));
   $('main-label-text').textContent = t('rightHand');
   $('main-label').classList.toggle('both', settings.hands === 'both' && wide.matches);
+  $('which-hand').hidden = !(settings.hands === 'both' && wide.matches);
   $('middle-hint').textContent = tf('middleHint', { middle: middleName() });
   document.querySelector('.hands').classList.toggle('no-names', !settings.keyNames);
   const learning = step <= 2;
@@ -695,7 +696,7 @@ const dropZone = $('drop-zone');
 document.addEventListener('drop', (e) => {
   if (!e.dataTransfer || !e.dataTransfer.files.length) return;
   e.preventDefault(); // or the browser leaves the page to show the file
-  if (!busy && !modals.current() && !song) openFile(e.dataTransfer.files[0]);
+  if (!busy && !modals.current()) openFile(e.dataTransfer.files[0]);
 });
 
 // --- OPTIONS, SETTINGS, ABOUT AND PATREON WINDOWS ---

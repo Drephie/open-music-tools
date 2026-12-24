@@ -109,3 +109,14 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **It is called Settings everywhere,** with the same gear; never Menu.
 - **A setting that isn't chosen yet says when it will be** (Harmony Trainer's Hearing), it never shows two empty buttons without a word.
 - What a person would be confused to find changed (octave, chord style) starts fresh; what they would have to set again every time (key) is remembered.
+
+## Tools that play a song
+
+- **The page never snatches itself away.** Who scrolls ahead while the song plays stays there; a button goes back to the song, and Play or a seek follows it again.
+- **The player keeps its height,** whatever happens in it: long chord names, a wait, new volumes. The names get smaller, the box doesn't.
+- **A message over the chart is brief** (8 seconds, once per sentence); the progress stays in the player.
+- **What is being changed is marked on the page** behind its window; nothing else is lit then.
+- **Ask before leaving only when something would be lost,** and always then.
+- **A colour that means something is explained where it is used** (left hand, right hand).
+- **The main button is whole on a 1280×720 screen,** in every theme.
+- Pause is two bars in every tool.

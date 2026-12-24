@@ -103,3 +103,7 @@ Nothing is uploaded, recorded or kept: the song stays on the device, and the mic
 ## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
 
 Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The keys are frosted white and smoked black glass, lit from inside for the notes to play. The shared parts are in `shared/ui/glass.css`; the tool's own part is at the end of `learn-a-song/learn-a-song.css`.
+
+## On a computer (design overhaul, December 2026)
+
+Where both hands stand on one keyboard, the line under it says which mark is which hand and what the finger numbers mean. On a low window the sliders share a line, so the main button is always whole on the screen. A new song file can be dropped at any moment of a lesson.

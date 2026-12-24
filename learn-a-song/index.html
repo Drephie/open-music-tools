@@ -105,10 +105,10 @@
           <svg class="pick-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M8.8 12.5V19M15.2 12.5V19"/><path d="M6.8 5h4v7.5h-4zM13.2 5h4v7.5h-4z" fill="currentColor"/></svg>
           <p id="choose-hint" class="pick-lead" data-i18n="chooseHint">It finds the chords and shows your hands how to play them on a piano.</p>
           <button id="choose-btn" class="btn btn-primary pick-main" aria-describedby="choose-hint" data-i18n="chooseSong">Choose a song</button>
+          <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
           <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm,.mp4,.mov,.omt" hidden>
           <button id="open-project" class="btn small-btn" data-i18n="openProject">Open a saved project</button>
           <input id="project-input" type="file" hidden>
-          <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
           <p id="start-error" class="mic-msg" role="alert" hidden></p>
         </div>
         <div class="pick-about">
@@ -144,7 +144,7 @@
         <div class="now">
           <div id="now-names" class="now-names"></div>
           <div id="shape-box" class="shape-box control-group">
-            <label for="shape-select" class="visually-hidden" data-i18n="shape">Shape</label>
+            <label for="shape-select" class="shape-label" data-i18n="shape">Shape</label>
             <div class="custom-select"><select id="shape-select"></select></div>
           </div>
           <p id="next-box" class="next-box" hidden></p>
@@ -158,7 +158,7 @@
             <p class="hand-label"><span class="hand-mark left" aria-hidden="true"></span><span data-i18n="leftHand">Left hand, 2 octaves lower</span></p>
             <div id="kb-left"></div>
           </div>
-          <p class="hands-hint"><span id="middle-hint"></span> <span data-i18n="fingersHint">The fingers are a suggestion.</span></p>
+          <p class="hands-hint"><span id="which-hand" class="which-hand" hidden><span class="hand-mark left" aria-hidden="true"></span><span data-i18n="leftHandName">Left hand</span><span class="hand-mark right" aria-hidden="true"></span><span data-i18n="rightHand">Right hand</span></span><span id="middle-hint"></span> <span class="fingers-which" data-i18n="fingersWhich">1 is the thumb, 5 the little finger.</span> <span data-i18n="fingersHint">The fingers are a suggestion.</span></p>
         </div>
         <div id="learn-row" class="learn-row">
           <button id="hear-btn" class="btn" data-i18n="hear">Hear it</button>
@@ -182,7 +182,7 @@
           </div>
           <button id="play-btn" class="btn btn-primary play-btn" aria-pressed="false">
             <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
-            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
             <span id="play-label" data-i18n="play">Play</span>
           </button>
         </div>

@@ -126,10 +126,10 @@
           <svg class="pick-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v10M16 4v10"/><path d="M6.5 4h3v7h-3zM14.5 4h3v7h-3z" fill="currentColor"/></svg>
           <button id="choose-btn" class="btn btn-primary pick-main" aria-describedby="choose-hint"><span data-i18n="chooseSong">Choose a song</span></button>
           <p id="choose-hint" class="hint" data-i18n="chooseHint">An MP3, WAV or other song file from your device</p>
+          <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
           <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm,.mp4,.mov,.omt" hidden>
           <button id="open-project" class="btn small-btn" data-i18n="openProject">Open a saved project</button>
           <input id="project-input" type="file" hidden>
-          <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
         </div>
         <div class="pick-about">
           <form id="yt-form" class="yt-form" novalidate hidden>
@@ -223,6 +223,7 @@
               </div>
             </div>
           </div>
+          <div id="chord-options">
           <div class="setting-row">
             <span id="sounds-label" class="setting-label" data-i18n="chordSounds">Play the chords too</span>
             <button id="sounds-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="sounds-label" aria-describedby="sounds-hint"></button>
@@ -234,10 +235,12 @@
           </div>
           <p id="unsure-note" class="hint" hidden></p>
           <button id="review-btn" class="btn small-btn review-btn" data-i18n="reviewUnsure" hidden>Check them one by one</button>
+          </div>
         </div>
         <p id="result-notice" class="notice" hidden></p>
         <p id="simple-note" class="notice" data-i18n="simpleReading" hidden></p>
         <div id="sheet-panel" class="sheet-panel">
+          <div id="sheet-bar" class="sheet-bar">
           <div class="view-row lens" role="radiogroup" data-i18n-aria="viewLabel" aria-label="Show">
             <button type="button" class="choice" role="radio" data-view="bars" data-i18n="viewBars">Bars</button>
             <button type="button" class="choice" role="radio" data-view="words" data-i18n="viewWords">Words</button>
@@ -250,6 +253,7 @@
             <button id="words-edit" class="btn small-btn" aria-pressed="false" hidden>Edit the words</button>
             <button id="add-btn" class="btn small-btn" aria-pressed="false" data-i18n="addChord" hidden>Add a chord</button>
             <button id="chords-edit" class="btn small-btn" aria-pressed="false">Edit the chords</button>
+          </div>
           </div>
           <p id="no-beat-note" class="hint" data-i18n="noSteadyBeat" hidden>No steady beat found, so each slash is half a second.</p>
           <ol id="sheet" class="sheet" data-i18n-aria="chordsTitle" aria-label="Chords"></ol>
@@ -290,6 +294,7 @@
       </section>
       <p id="copy-msg" class="copy-msg" role="status"></p>
       <section id="player-box" class="player-bar">
+        <button id="follow-btn" class="btn small-btn follow-btn" data-i18n="follow" hidden>Follow the song</button>
         <div id="mix" class="mix">
           <div class="step-row" role="group" data-i18n-aria="moveKey" aria-label="Change the key">
             <button id="key-down" class="btn icon-btn" data-i18n-aria="keyDown" aria-label="Lower, half a step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
@@ -299,6 +304,7 @@
           <button id="split-btn" class="btn split-btn"><span data-i18n="split">Separate the vocals</span></button>
           <div id="split-busy" class="split-busy" hidden>
             <div class="progress"><div id="split-bar" class="progress-bar"></div></div>
+            <span id="split-now" class="split-now" aria-hidden="true"></span>
             <button id="split-cancel" class="btn" data-i18n="cancel">Cancel</button>
           </div>
           <div id="stem-row" class="stem-row" role="group" data-i18n-aria="splitLabel" aria-label="Vocals and instrumental" hidden>
