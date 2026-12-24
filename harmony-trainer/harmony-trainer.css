@@ -93,6 +93,7 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 .count i.on { opacity: 1; color: var(--color-tune); }
 .controls { display: flex; justify-content: center; padding: 2px 0; }
 .go-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: min(240px, 62vw); min-height: 50px; font-size: 16px; }
+@media (min-width: 1000px) { .go-btn { min-height: var(--btn-main); font-size: var(--text-lg); } }
 .go-btn[hidden] { display: none; }
 .go-btn.on { background: transparent; color: var(--color-text); border-color: color-mix(in srgb, var(--color-text) 55%, transparent); }
 .go-btn svg { width: 20px; height: 20px; flex: none; }
@@ -100,7 +101,7 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 .go-btn.on .stop-icon { display: block; }
 .after-row { width: 100%; display: grid; grid-template-columns: 1.6fr 1fr 1.2fr; gap: 8px; }
 .after-row[hidden] { display: none; }
-.after-row .btn { min-height: 52px; padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; line-height: 1.15; }
+.after-row .btn { min-height: 52px; padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--text-sm); line-height: 1.15; }
 #back-listen > span { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
 #back-listen:disabled { opacity: 0.45; }
 
@@ -127,7 +128,6 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
   :is(.chip, .seg button, .hear-choice):hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }
   .answer:not(.after):hover { background: var(--color-hover); color: var(--color-hover-text); }
   .step-btn:hover:not(:disabled) { background: var(--color-select-hover); }
-  .go-btn:not(.on):hover { filter: brightness(1.05); }
 }
 /* Computers: the same in a centred column, the graph wider and taller. */
 @media (min-width: 700px) {
@@ -163,7 +163,6 @@ body[data-theme="bw"] .flame, body[data-theme="bw"] .star.on { color: var(--colo
   .sing-title { font-size: 14px; }
   .status-main { font-size: 16px; }
   .status-sub { font-size: 13px; line-height: 1.25; }
-  .after-row .btn { font-size: 14px; }
   #settings-modal { gap: 9px; padding: 18px 18px 16px; }
   #settings-modal .seg button { min-height: 44px; font-size: 13px; padding: 3px 4px; }
   #settings-modal .group-label, #settings-modal .control-group > label { font-size: 12px; }

@@ -95,13 +95,13 @@ body[data-theme="liquid"] .btn-primary {
   background: var(--grain, linear-gradient(transparent, transparent)), radial-gradient(90% 90% at 26% -12%, rgba(255, 255, 255, 0.85), transparent 62%), linear-gradient(180deg, #a9dffc, #78c6f6 58%, #a4dcfd);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -10px 16px -10px rgba(235, 250, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 14px 34px -14px rgba(120, 204, 255, 0.75);
 }
-body[data-theme="liquid"] .btn:active { transform: scale(0.95); transition-duration: 0.1s; }
+body[data-theme="liquid"] .btn:where(:not(:disabled)):active { transform: scale(0.95); transition-duration: 0.1s; }
 @media (hover: hover) and (pointer: fine) {
-  body[data-theme="liquid"] .icon-btn:hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; transform: scale(1.06); }
+  body[data-theme="liquid"] .icon-btn:where(:not(:disabled)):hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; transform: scale(1.06); }
   body[data-theme="liquid"] .btn:not(.btn-primary, .patreon-btn, :disabled):hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
-  body[data-theme="liquid"] .btn-primary:hover { filter: brightness(1.06); }
+  body[data-theme="liquid"] .btn-primary:where(:not(:disabled)):hover { filter: brightness(1.06); }
 }
-body[data-theme="liquid"] .icon-btn:active { transform: scale(0.92); transition-duration: 0.1s; }
+body[data-theme="liquid"] .icon-btn:where(:not(:disabled)):active { transform: scale(0.92); transition-duration: 0.1s; }
 
 
 /* ---- Controls ----
@@ -163,7 +163,7 @@ body[data-theme="liquid"] .round-btn { border-color: transparent; background: va
 body[data-theme="liquid"] .round-btn:where(:not(:disabled, [aria-disabled="true"])):active { transform: scale(0.92); transition-duration: 0.1s; }
 body[data-theme="liquid"] :is(.notice, .error-msg, .start-error) { border-radius: 18px; border-color: transparent; background: linear-gradient(165deg, rgba(255, 224, 120, 0.2), rgba(255, 200, 60, 0.1)), rgba(30, 28, 20, 0.6); box-shadow: inset 0 1px 1px rgba(255, 240, 190, 0.35), inset 0 0 0 1px rgba(255, 220, 110, 0.28); }
 /* A main button that can't be pressed yet is unlit glass; one that is playing gives its light away and keeps a ring. */
-body[data-theme="liquid"] .btn-primary:disabled { opacity: 1; filter: none; color: rgba(232, 242, 250, 0.66); background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
+body[data-theme="liquid"] .btn-primary:disabled { opacity: 1; filter: none; color: rgba(232, 242, 250, 0.66); background: rgba(18, 28, 40, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
 body[data-theme="liquid"] .btn-primary:is(.playing, .on) { color: #fff; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85), 0 0 30px -8px rgba(154, 219, 255, 0.55); }
 /* The tuners' line: a bead of glass in a groove; the part that is in tune is lit. */
 body[data-theme="liquid"] .line:not(.option) { background: none; }
@@ -182,6 +182,8 @@ body[data-theme="liquid"] :is(.yt-input, .words-input) { background: var(--groov
 @media (hover: hover) and (pointer: fine) {
   body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:not([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current], :disabled):hover { background: rgba(214, 234, 252, 0.1); color: #fff; }
   body[data-theme="liquid"] :not(.lens) > .choice:not([aria-checked="true"], [aria-pressed="true"], :disabled):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.3), rgba(200, 220, 240, 0.17)); color: #fff; }
+  /* Stop answers the mouse like the plain buttons, and keeps its ring. */
+  body[data-theme="liquid"] .btn-primary:is(.playing, .on, .busy):hover { filter: none; background: var(--clear), rgba(70, 104, 134, 0.7); }
   body[data-theme="liquid"] .round-btn:where(:not(:disabled, [aria-disabled="true"])):hover { background: var(--clear), rgba(70, 104, 134, 0.7); color: #fff; }
 }
 

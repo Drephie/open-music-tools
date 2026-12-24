@@ -155,7 +155,7 @@
     <!-- 3. The answer and the player -->
     <main id="result-view" class="bkf has-song" hidden>
       <section class="panel answer">
-        <p id="file-name" class="file-name"></p>
+        <div class="file-row"><p id="file-name" class="file-name"></p><button id="again-btn" class="btn small-btn" data-i18n="anotherSong">Another song</button></div>
         <p id="result-notice" class="notice" hidden></p>
         <div class="answers">
           <div class="answer-box" id="bpm-box">
@@ -198,12 +198,12 @@
           </div>
           <div id="key-map" class="key-map" role="group" data-i18n-aria="keyMapAria" aria-label="Keys through the song" hidden></div>
           <div class="big-row">
+            <button id="tap-btn" class="btn big-btn" data-i18n-aria="tapAria" aria-label="Tap tempo: tap with the beat to set the speed"><span data-i18n="tap">Tap tempo</span></button>
             <button id="play-btn" class="btn btn-primary big-btn" aria-pressed="false">
               <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
               <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
               <span id="play-label" data-i18n="play">Play</span>
             </button>
-            <button id="tap-btn" class="btn big-btn" data-i18n-aria="tapAria" aria-label="Tap with the beat to set the speed"><span data-i18n="tap">Tap</span></button>
           </div>
           <div class="setting-row">
             <span id="clicks-label" class="setting-label" data-i18n="clicks">Clicks</span>
@@ -231,7 +231,6 @@
         </div>
         <div class="actions">
           <a id="metronome-link" class="btn" href="../metronome/" data-i18n="openMetronome">Open in Metronome</a>
-          <button id="again-btn" class="btn" data-i18n="anotherSong">Another song</button>
         </div>
       </section>
     </main>

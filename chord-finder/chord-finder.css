@@ -116,7 +116,6 @@
 .facts { margin: 4px 0 0; font-size: 15px; line-height: 1.3; display: flex; flex-wrap: wrap; gap: 2px var(--space-4); }
 .facts strong { color: var(--color-right); }
 .acc { width: 0.4em; height: 0.64em; vertical-align: 0.3em; }
-.small-btn { flex: none; min-height: 44px; padding: 0 18px; font-size: 15px; }
 .sheet-panel { display: flex; flex-direction: column; gap: var(--space-2); }
 .sheet { --name: 30px; --staff: 36px; list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .row-time { display: block; font-size: 12px; line-height: 16px; font-variant-numeric: var(--nums); color: var(--color-text-inactive); }
@@ -310,6 +309,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .next-chord { font: 400 16px/1.2 var(--font-display); color: var(--color-text-inactive); overflow: hidden; text-overflow: ellipsis; }
 .then { flex: none; margin-left: -4px; width: 16px; height: 16px; color: var(--color-text-inactive); }
 .big-btn { flex: none; min-height: 52px; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; }
+@media (min-width: 1000px) { .big-btn { min-height: var(--btn-main); font-size: var(--text-lg); } }
 .big-btn svg { flex: none; width: 22px; height: 22px; }
 .side-btn { width: 52px; padding: 0; }
 .side-btn svg { width: 18px; height: 18px; }

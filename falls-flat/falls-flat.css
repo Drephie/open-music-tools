@@ -78,8 +78,7 @@
   .notes { grid-auto-columns: minmax(0, 124px); gap: 14px; }
   .note-col .note { font-size: 26px; }
   .band { font-size: var(--text-md); }
-  .play-btn { min-height: 52px; }
-  .check-btn { min-height: 54px; }
+  .play-btn, .check-btn { min-height: var(--btn-main); font-size: var(--text-lg); }
   .fb-main { font-size: 21px; }
   /* Two notes off: room for the pairs tried, so the board never moves. */
   .feedback.two { min-height: 84px; }

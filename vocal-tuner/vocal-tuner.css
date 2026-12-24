@@ -141,7 +141,7 @@ body.looking .graph canvas { cursor: grab; }
 .seg button:focus-visible { outline: 2px solid var(--color-right); outline-offset: -3px; }
 @media (hover: hover) and (pointer: fine) {
   .seg button:hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }
-  .listen-btn:hover, .pause-btn:hover { background: color-mix(in srgb, var(--color-text) 12%, transparent); color: var(--color-text); }
+  .pause-btn:hover { background: color-mix(in srgb, var(--color-text) 12%, transparent); color: var(--color-text); }
 }
 
 /* Wide windows: the ball, the words and the cents line grow with the room there is. */
@@ -151,7 +151,7 @@ body.looking .graph canvas { cursor: grab; }
   .say { font-size: 20px; }
   .line { width: 420px; height: 2px; }
   .view-bar .seg { width: 300px; }
-  .listen-btn { min-width: 300px; min-height: 54px; font-size: 18px; }
+  .listen-btn { min-width: 300px; min-height: var(--btn-main); font-size: var(--text-lg); }
 }
 
 /* Themes */

@@ -157,29 +157,35 @@ html[data-piano="loading"] .piano-keys::before { display: block; margin: 0 auto 
 }
 .panel:has(.select-arrow-active) { position: relative; z-index: 5; }
 
+/* Main buttons on computers: alone on the screen, or beside other things (specs/design-rules.md). */
+:root { --btn-alone: 64px; --btn-main: 52px; }
 .btn, .icon-btn, .round-btn {
-  font-family: var(--font-main); font-weight: 700; color: var(--color-btn-text);
+  box-sizing: border-box; font-family: var(--font-main); font-weight: 700; color: var(--color-btn-text);
   background: var(--color-panel); border: var(--border-width) solid var(--border-panel); cursor: pointer;
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: background 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out, transform 0.08s ease-out;
 }
 .btn { min-height: 48px; padding: 10px 20px; border-radius: var(--radius-control); font-size: var(--text-md); line-height: 1.15; letter-spacing: 0; overflow-wrap: break-word; }
+/* A smaller one, beside a name or in a row of tools. */
+.small-btn { flex: none; min-height: 44px; padding: 0 18px; font-size: var(--text-sm); }
 .btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); }
 /* 19 px bold counts as large text, so white on the Patreon coral (3.4:1) passes. */
-.btn.patreon-btn { display: flex; align-items: center; justify-content: center; font-size: var(--text-lg); text-decoration: none; background: var(--color-patreon); border-color: var(--color-patreon); color: var(--color-patreon-text); box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-patreon) 60%, transparent); }
+.btn.patreon-btn { min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: var(--text-lg); text-decoration: none; background: var(--color-patreon); border-color: var(--color-patreon); color: var(--color-patreon-text); box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-patreon) 60%, transparent); }
 .btn:disabled { opacity: 0.55; cursor: default; }
-.icon-btn { width: 44px; height: 44px; padding: 0; border-radius: var(--radius-round); display: inline-flex; align-items: center; justify-content: center; }
+/* A main button that can't be pressed yet: its colour fades, its words stay readable (Liquid Glass: glass.css). */
+body:not([data-theme="liquid"]) .btn-primary:disabled { opacity: 1; background: color-mix(in srgb, var(--color-primary) 30%, var(--color-panel)); border-color: transparent; color: var(--color-text); }
+.icon-btn { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: var(--radius-round); display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn svg { width: 22px; height: 22px; }
 /* A − or + that can go no further (page.js, atLimit). */
 .round-btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.4; cursor: default; }
 .round-btn { width: 48px; height: 48px; flex: none; padding: 0; border-radius: var(--radius-round); font-size: 24px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-.btn:active, .icon-btn:active, .round-btn:where(:not(:disabled, [aria-disabled="true"])):active, :is(.chip, .choice, .step-btn, .review-btn, .num-btn):active:not(:disabled) { transform: scale(0.96); }
+/* What can't be pressed doesn't answer the mouse. */
+:is(.btn, .icon-btn):where(:not(:disabled)):active, .round-btn:where(:not(:disabled, [aria-disabled="true"])):active, :is(.chip, .choice, .step-btn, .review-btn, .num-btn):active:not(:disabled) { transform: scale(0.96); }
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover, .icon-btn:hover, .round-btn:where(:not(:disabled, [aria-disabled="true"])):hover { background: var(--color-hover); color: var(--color-hover-text); }
+  :is(.btn, .icon-btn):where(:not(:disabled)):hover, .round-btn:where(:not(:disabled, [aria-disabled="true"])):hover { background: var(--color-hover); color: var(--color-hover-text); }
   /* A little darker, never lighter: the text on it keeps its contrast in every theme. */
-  .btn-primary:hover { background: color-mix(in srgb, var(--color-primary) 86%, black); border-color: transparent; color: var(--color-primary-text); }
+  .btn-primary:where(:not(:disabled)):hover { background: color-mix(in srgb, var(--color-primary) 86%, black); border-color: transparent; color: var(--color-primary-text); }
   .btn.patreon-btn:hover { background: var(--color-patreon); color: var(--color-patreon-text); transform: scale(1.03); }
-  .btn:disabled:hover { background: var(--color-panel); color: var(--color-btn-text); }
 }
 :is(.btn, .icon-btn, .round-btn, .close-btn, a):focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
 
@@ -270,6 +276,7 @@ body[data-theme="y2k"] .panel { box-shadow: 0 10px 30px -14px color-mix(in srgb,
 body[data-theme="retro"] :is(.tool-title, .modal-header h2) { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, var(--color-left) 60%, transparent); }
 body[data-theme="pink"] .panel { box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--color-primary) 55%, transparent); }
 body[data-theme="pink"] :is(.btn:not(.btn-primary):not(.patreon-btn), .icon-btn, .round-btn) { background: var(--bg-select); }
+@media (hover: hover) and (pointer: fine) { body[data-theme="pink"] :is(.btn:not(.btn-primary):not(.patreon-btn), .icon-btn, .round-btn):where(:not(:disabled, [aria-disabled="true"], [aria-pressed="true"])):hover { background: var(--color-hover); } }
 body[data-theme="bw"] .tool-title { font-stretch: 115%; }
 body[data-theme="bw"] .panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
 body[data-theme="rouge"] .panel { box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.3), 0 14px 30px -18px rgba(0, 0, 0, 0.7); }
@@ -343,11 +350,20 @@ body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main)::before { backgrou
 /* A drawn sharp or flat (shared/ui/accidentals.js): strokes in the text colour. */
 svg.acc { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; overflow: visible; }
 
+/* The song's name with Another song beside it. */
+.file-row { display: flex; align-items: center; justify-content: center; gap: 4px 12px; min-width: 0; }
+.file-row .file-name { min-width: 0; }
+@media (max-width: 600px) {
+  .file-row .small-btn { min-height: 36px; padding: 0 12px; position: relative; }
+  .file-row .small-btn::after { content: ''; position: absolute; inset: -4px 0; }   /* a 44 px touch area */
+}
+
 /* --- The song tools' first screen: a .panel.pick with .pick-do (add a song) and .pick-about
  * (other ways in, what stays on the device). One column on phones, as if the two weren't
  * there; on computers two halves side by side, the first a drop area, in the middle of the page. */
 .pick-do, .pick-about { display: contents; }
 @media (min-width: 1000px) {
+  .btn.pick-main { min-height: var(--btn-alone); font-size: var(--text-lg); width: min(100%, 340px); }
   .page > main:has(> :is(.pick, .busy, .split)) { align-content: center; justify-content: center; grid-template-columns: minmax(0, 1fr); }
   .page > main:has(> .pick) { max-width: 640px; }
   .page > main:has(> .pick > .pick-do) { max-width: 920px; }

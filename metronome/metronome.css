@@ -52,6 +52,7 @@
 .tempo-row { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 460px; }
 .big-row { display: flex; gap: 12px; width: 100%; max-width: 460px; }
 .big-btn { flex: 1; min-height: 68px; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+@media (min-width: 1000px) { .big-btn { min-height: var(--btn-alone); font-size: var(--text-lg); } }
 .big-btn svg { width: 22px; height: 22px; }
 #start-btn .stop-icon, #start-btn.playing .play-icon { display: none; }
 #start-btn.playing .stop-icon { display: block; }

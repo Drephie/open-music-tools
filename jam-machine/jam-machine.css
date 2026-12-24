@@ -278,6 +278,7 @@ body[data-theme="pink"] :is(.sec, .choice, .seg button):not([aria-pressed="true"
 }
 /* Wide enough for the mixer's two halves side by side. */
 @media (min-width: 1000px) {
+  .actions .btn { min-height: var(--btn-main); font-size: var(--text-lg); }
   .mixer-panel .mixer { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 var(--space-6); }
   .mixer-panel .mix-row { grid-template-columns: 84px auto minmax(0, 1fr) 4ch; }
   .mixer-panel .mixer > .control-group { grid-column: 1; grid-row: 1 / span 3; }

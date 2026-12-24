@@ -68,7 +68,6 @@ body[data-theme="christmas"].compact .piano-page { padding-top: calc(var(--fy-to
 .sound-group { flex: none; width: 190px; }
 .bar-home, .bar-icons { display: none; }
 .bar-icons { flex: none; gap: 8px; margin-left: 4px; }
-a.icon-btn { box-sizing: border-box; }
 
 /* A segmented switch (the mode, and the name settings): 44 px tall, its border included. */
 .seg { display: flex; box-sizing: border-box; height: calc(44px + 2 * var(--border-width)); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }

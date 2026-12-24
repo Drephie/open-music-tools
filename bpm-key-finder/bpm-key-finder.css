@@ -123,6 +123,7 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
 @media (min-width: 1000px) {
   .page > .bkf.has-song { max-width: none; align-content: center; align-items: stretch; gap: 20px; }
   .answer { padding: 28px; }
+  .big-btn { min-height: var(--btn-main); font-size: var(--text-lg); }
   .answers { flex: 1; align-items: center; }
   .bpm-num { font-size: 112px; }
   .key-big { font-size: 60px; }

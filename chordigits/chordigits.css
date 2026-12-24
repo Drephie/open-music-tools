@@ -101,7 +101,7 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .cdg-start-btns .btn { flex: 1 1 200px; }
 /* Before the camera is asked for: a plain line, and Start the camera first. */
 .cdg-intro { margin: 0; font-size: var(--text-md); line-height: 1.5; text-wrap: pretty; }
-.cdg-start.intro #start-camera { order: -1; }
+@media (max-width: 999px) { .cdg-start.intro #start-camera { order: -1; } }   /* on computers it stands on the right */
 
 /* While the camera and hand tracking load: a ring that fills with what has arrived, and a light
    that goes round it also while a file is slow. The numbers below already play. */

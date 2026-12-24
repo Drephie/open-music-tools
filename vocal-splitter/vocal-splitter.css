@@ -39,8 +39,6 @@
 
 /* 3. Listen */
 .listen, .save { display: flex; flex-direction: column; gap: var(--space-3); }
-.file-row { display: flex; align-items: center; justify-content: center; gap: 4px 12px; min-width: 0; }
-.file-row .link-btn { flex: none; }
 /* The two parts share their columns, so their sliders line up. */
 .parts, .part { display: grid; grid-template-columns: 44px max-content minmax(0, 1fr) 44px; align-items: center; gap: var(--space-1) var(--space-2); }
 .parts { row-gap: var(--space-3); }
@@ -98,8 +96,6 @@ body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--co
   .save-btn { min-height: 48px; }
   #save-mix { min-height: 44px; }
   .hint { font-size: var(--text-xs); }
-  .file-row .link-btn { min-height: 36px; position: relative; }
-  .file-row .link-btn::after { content: ''; position: absolute; inset: -4px 0; }
   /* Retro's wide letters put the long Spanish name on three lines */
   body[data-theme="retro"] .tool-title { font-size: calc(var(--text-2xl) * 0.72); }
 }
@@ -107,6 +103,7 @@ body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--co
 
 /* Computers: both panels as wide as the header together, the same height, in the middle of the page. */
 @media (min-width: 1000px) {
+  .play-btn { min-height: var(--btn-main); font-size: var(--text-lg); }
   .page > .vs.has-song { max-width: none; align-content: center; align-items: stretch; gap: 20px; }
   .listen, .save { padding: 28px; }
   .save { justify-content: center; }

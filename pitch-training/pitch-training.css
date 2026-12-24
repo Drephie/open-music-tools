@@ -76,6 +76,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-width: min(240px, 62vw); min-height: 48px; border-radius: var(--radius-control); font-size: 16px;
 }
+@media (min-width: 1000px) { .go-btn { min-height: var(--btn-main); font-size: var(--text-lg); } }
 /* The main action is filled; while it runs it turns into an outline. */
 .go-btn.on { background: transparent; color: var(--color-text); border-color: color-mix(in srgb, var(--color-text) 55%, transparent); }
 @media (hover: hover) and (pointer: fine) { .go-btn.on:hover { background: var(--color-hover); color: var(--color-hover-text); } }
@@ -106,7 +107,6 @@
 .setup .seg button { min-height: 44px; }
 @media (hover: hover) and (pointer: fine) {
   .seg button:hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }
-  .go-btn:hover { background: color-mix(in srgb, var(--color-text) 12%, transparent); color: var(--color-text); }
   .stepper button:hover:not(:disabled) { background: var(--color-select-hover); }
 }
 

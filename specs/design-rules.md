@@ -47,6 +47,13 @@ The rules every tool follows, agreed in the design overhaul (started 2026-12-23;
 - A volume shows its number with %. The empty part of a slider is `--range-empty`, the same in every tool.
 - Scroll bars are the text colour at 60 %.
 
+## Buttons
+
+- On computers a main button is 64 px high when it is the only thing to do on the screen (`--btn-alone`), 52 px otherwise (`--btn-main`), its words `--text-lg`; a small one is `.small-btn`, 44 px.
+- One bright button at a time. Two side by side: the main one on the right, in the HTML too. The one that erases never takes the place of Next.
+- A button that can be pressed gets stronger under the mouse; one that can't be pressed yet has a faded fill, readable words and no reaction.
+- An underlined link goes to another page or puts one value back; anything else is a button.
+
 ## Daily games
 
 - A finished puzzle is a quiet end and a place to listen: no push to the next one, nothing plays by itself.
