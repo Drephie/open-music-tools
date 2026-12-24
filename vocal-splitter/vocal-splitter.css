@@ -118,3 +118,14 @@ body[data-theme="liquid"] .mute-btn[aria-pressed="true"] { color: rgba(232, 242,
   #play-label { display: flex; flex-direction: column; align-items: center; }
   #play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
 }
+/* Leaving a split with nothing downloaded */
+.leave-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.leave-actions .btn { flex: 1 1 calc(50% - var(--space-2)); min-height: 48px; padding: 6px 10px; }
+/* Computers: the position bar is as wide as the waves, its handle right under their line (it travels 12 px inside its track). */
+@media (min-width: 1000px) {
+  .player { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; }
+  .pos { display: contents; }
+  #pos-slider { grid-column: 1 / -1; grid-row: 1; width: calc(100% + 24px); margin: 10px -12px 12px; }
+  .play-btn { grid-row: 2; }
+  .times { grid-row: 2; align-self: center; }
+}

@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -98,6 +98,7 @@ function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
 }
 
 function startError(key, vars = {}) {
+  if (song) { show('result'); passingProblem($('song-error'), () => tf(key, vars)); return; }   // the song before is still there
   showProblem($('start-error'), () => tf(key, vars));
   show('start');
 }
@@ -115,7 +116,7 @@ async function useBuffer(buffer, title, my) {
   if (my !== job) return;
   if (player) { player.dispose(); player = null; }
   song = { title, buffer, seconds: buffer.duration, result };
-  factor = 1; tapped = null; position = 0;
+  factor = 1; tapped = null; taps = []; position = 0;
   busy = false;
   showResult();
   show('result');
@@ -127,7 +128,7 @@ async function useBuffer(buffer, title, my) {
 }
 
 async function openFile(file) {
-  if (!file) return;
+  if (!file || busy) return;
   const my = ++job;
   busy = true;
   hideProblem($('start-error'));
@@ -205,8 +206,8 @@ function cancelBusy() {
   job++;
   busy = false;
   if (listener) { listener.cancel(); listener = null; }
-  show('start');
-  $('choose-btn').focus({ preventScroll: true });
+  show(song ? 'result' : 'start');   // the song before is still there
+  (song ? playBtn : $('choose-btn')).focus({ preventScroll: true });
 }
 
 // --- THE ANSWERS ---
@@ -269,7 +270,7 @@ function showBpm() {
   const word = tempoMarking(clampBpm(whole));
   document.querySelector('.tempo-word').textContent = word;
   document.querySelector('.tempo-meaning').textContent = t('t' + word);
-  const halfOf = Math.round(base) / 2, doubleOf = Math.round(base) * 2;
+  const halfOf = Math.round(base * 0.5), doubleOf = Math.round(base * 2);   // the number the big figure will show
   // ½ and ×2 of the found speed; the one in use reads as pressed, and pressing it again goes back.
   halfBtn.innerHTML = `½ <span class="alt-num">${halfOf}</span>`;
   doubleBtn.innerHTML = `×2 <span class="alt-num">${doubleOf}</span>`;
@@ -282,9 +283,15 @@ function showBpm() {
   if (tapped) { note.hidden = false; note.textContent = t('tapped'); }
   else if (range && range.changes) { note.hidden = false; note.textContent = tf('tempoChanges', { low: Math.round(range.low * factor), high: Math.round(range.high * factor) }); }
   else note.hidden = true;
+  $('tap-back').hidden = !(tapped && r.beat);
+  if (r.beat) $('tap-back').textContent = tf('backTo', { n: Math.round(r.beat.bpm) });
   const link = $('metronome-link');
   link.hidden = false;
   link.href = `../metronome/?bpm=${clampBpm(whole)}`;
+  // Only for a speed the Metronome has; its room stays, so nothing moves.
+  const has = clampBpm(whole) === whole;
+  if (!has && document.activeElement === link) playBtn.focus();
+  link.style.visibility = has ? '' : 'hidden';
 }
 
 function setFactor(f) {
@@ -294,10 +301,18 @@ function setFactor(f) {
 }
 halfBtn.addEventListener('click', () => setFactor(0.5));
 doubleBtn.addEventListener('click', () => setFactor(2));
+// From your taps back to what was found.
+$('tap-back').addEventListener('click', () => {
+  tapped = null; taps = []; factor = 1;
+  showBpm();
+  if (playing) rescheduleFrom(currentTime());
+  playBtn.focus();
+});
 
 // --- PLAYING WITH CLICKS ---
 let player = null, clicks = null, playing = false, position = 0;
 let startedAt = 0, startedFrom = 0, scheduler = null, nextBeat = 0, endTimer = null;
+let queued = -Infinity; // the last click given to the sound clock
 
 async function ensureAudio() {
   await Tone.start();
@@ -319,9 +334,12 @@ function schedule() {
   const now = currentTime(), ahead = now + 0.35;
   while (nextBeat < beats.length && beats[nextBeat] <= ahead) {
     const at = startedAt + (beats[nextBeat] - startedFrom);
-    if (at >= Tone.now() - 0.01) {
-      if (settings.clicks) clicks.play(settings.sound, Math.max(at, Tone.now()), 'normal');
-      Tone.Draw.schedule(flashBeat, at);
+    // After ½, ×2 or a tap the beats are laid out again: none twice, none on top of the last.
+    const when = Math.max(at, Tone.now()), gap = Math.min(0.12, 30 / shownBpm());
+    if (at >= Tone.now() - 0.01 && when > queued + gap) {
+      queued = when;
+      if (settings.clicks) clicks.play(settings.sound, when, 'normal');
+      Tone.Draw.schedule(flashBeat, when);
     }
     nextBeat++;
   }
@@ -584,18 +602,8 @@ $('again-btn').addEventListener('click', () => {
   show('start');
   $('choose-btn').focus();
 });
-// Drop a file anywhere on the start screen (computers).
-const dropZone = $('drop-zone');
-['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (views.start.hidden || !e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
-  e.preventDefault(); dropZone.classList.add('dropping');
-}));
-['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, () => dropZone.classList.remove('dropping')));
-document.addEventListener('drop', (e) => {
-  if (views.start.hidden || !e.dataTransfer || !e.dataTransfer.files.length) return;
-  e.preventDefault();
-  openFile(e.dataTransfer.files[0]);
-});
+// Drop a file anywhere on the page (computers): on a result it is the next song.
+songDrop({ zone: $('drop-zone'), onStart: () => !views.start.hidden, can: () => !busy && !modals.current(), take: openFile });
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
@@ -624,6 +632,7 @@ watchLook((look) => {
 function applyLanguage() {
   namesSelect.value = noteNames();
   retellProblem($('start-error'));
+  retellProblem($('song-error'));
   i18n.apply();
   wait.redraw();
   showPlaying();

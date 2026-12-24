@@ -334,6 +334,34 @@ export function hideProblem(el) {
 }
 export function retellProblem(el) { const p = problems.get(el); if (p && !el.hidden) el.textContent = p.say(); }
 
+// The same, over the bottom of the page (class over-page): the page stays as it was.
+// Gone at the next press, key or drop.
+export function passingProblem(el, say) {
+  showProblem(el, say);
+  for (const ev of ['pointerdown', 'keydown', 'drop']) window.addEventListener(ev, () => hideProblem(el), { capture: true, once: true });
+}
+// A song file dropped anywhere on the page. can(): would it be taken now? take(file).
+// While it is held over the page the start card (zone) is marked, or the open song
+// it would replace (body.dropping, in page.css). The browser never leaves to show the file.
+export function songDrop({ zone, onStart, can, take }) {
+  const off = () => { zone.classList.remove('dropping'); document.body.classList.remove('dropping'); };
+  const files = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, (e) => {
+    if (!files(e)) return;
+    e.preventDefault();
+    const yes = can(), start = onStart();
+    zone.classList.toggle('dropping', yes && start);
+    document.body.classList.toggle('dropping', yes && !start);
+  });
+  document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) off(); });
+  document.addEventListener('drop', (e) => {
+    off();
+    if (!files(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer.files.length && can()) take(e.dataTransfer.files[0]);
+  });
+}
+
 // The line about the piano's sound (#loading). A load nobody asked for fails in silence:
 // the next press tries again. asked() when a sound is wanted and isn't there yet.
 export function soundLine(el, t) {

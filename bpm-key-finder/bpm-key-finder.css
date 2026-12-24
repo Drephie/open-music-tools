@@ -174,3 +174,15 @@ body[data-theme="liquid"] #volume-out { font-variant-numeric: normal; }
 /* This font is a little wider. */
 @media (max-width: 600px) { body[data-theme="liquid"] :is(.small-note, .tempo-name, .actions .btn) { letter-spacing: -0.025em; } }
 @media (max-width: 370px) { body[data-theme="liquid"] .big-btn { letter-spacing: -0.04em; } }
+/* From your taps back to what was found. On computers the note and it hang under the buttons, so tapping moves nothing. */
+.link-btn { position: relative; padding: 2px 4px; min-height: 24px; border: 0; background: none; color: var(--color-right); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn[hidden] { display: none; }
+.link-btn:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+body[data-theme="pink"] .link-btn { color: var(--color-left); }
+#tempo-foot { display: flex; flex-direction: column; align-items: center; text-align: center; }
+@media (max-width: 999.98px) { #tap-back { min-height: 44px; } }
+@media (min-width: 1000px) {
+  #bpm-found { position: relative; }
+  #tempo-foot { position: absolute; top: 100%; left: 50%; translate: -50% 0; width: max-content; max-width: 30ch; margin-top: 8px; }
+  #tempo-foot .small-note { margin: 0; }
+}

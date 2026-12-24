@@ -17,7 +17,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -61,6 +61,7 @@ let song = null, semitones = 0, speed = 100, opening = 0;
 
 function startError(key, vars) {
   showOpening(false);
+  if (song) { passingProblem($('song-error'), () => tf(key, vars || {})); return; }   // the song before stays as it was
   showProblem($('start-error'), () => tf(key, vars || {}));
   show('start');
 }
@@ -80,9 +81,11 @@ function showOpening(on) {
   $('upload-btn').classList.toggle('opening', on);
   $('upload-btn').lastElementChild.textContent = t(on ? 'opening' : 'upload');
   $('opening').textContent = on ? t('opening') : '';
+  if (song) $('file-name').textContent = on ? t('opening') : song.name;
 }
 async function openFile(file) {
-  if (!file) return;
+  if (!file || making) return;
+  stopPlaying();
   const my = ++opening;
   hideProblem($('start-error'));
   showOpening(true);
@@ -353,7 +356,7 @@ function finishMaking(result) {
   }
   progress = 1;
   dropMade();
-  made = { blob: result.blob, url: '', name: outputName(song.name, result.semitones, result.speed), semitones: result.semitones, speed: result.speed };
+  made = { taken: false, blob: result.blob, url: '', name: outputName(song.name, result.semitones, result.speed), semitones: result.semitones, speed: result.speed };
   // A long song name is shortened in the middle, so what changed and the kind of file still show.
   const base = song.name.replace(/\.[^.]*$/, '');
   const short = base.length > 18 ? base.slice(0, 14).trimEnd() + '…' + made.name.slice(base.length) : made.name;
@@ -384,7 +387,7 @@ cancelBtn.addEventListener('click', () => { cancelMaking(); changeBtn.focus(); }
 
 // The file made stays, to download as often as wanted, until a new one is
 // made or another song is opened. With its own key and speed on screen it is
-// the big Download button; with others, a link under Change the song.
+// the big Download button; with others, a link under Make the new version.
 function showMade(justMade = false) {
   const same = !!made && made.semitones === semitones && made.speed === speed;
   downloadBtn.hidden = making || !same;
@@ -402,7 +405,9 @@ function freshUrl() {
   downloadBtn.href = againLink.href = made.url;
   if (old) setTimeout(() => URL.revokeObjectURL(old), 60000);
 }
-for (const link of [downloadBtn, againLink]) link.addEventListener('click', () => { if (made) freshUrl(); });
+for (const link of [downloadBtn, againLink]) link.addEventListener('click', () => { if (made) { made.taken = true; freshUrl(); } });
+// Closing the page would lose a file not downloaded yet.
+window.addEventListener('beforeunload', (e) => { if (making || (made && !made.taken)) { e.preventDefault(); e.returnValue = ''; } });
 function dropMade() {
   if (made) { const old = made.url; setTimeout(() => URL.revokeObjectURL(old), 60000); made = null; }
   for (const link of [downloadBtn, againLink]) { link.hidden = true; link.removeAttribute('href'); }
@@ -514,27 +519,15 @@ const fileInput = $('file-input');
 $('upload-btn').addEventListener('click', () => { hideProblem($('start-error')); fileInput.click(); });
 fileInput.addEventListener('change', () => { const f = fileInput.files && fileInput.files[0]; fileInput.value = ''; openFile(f); });
 $('again-btn').addEventListener('click', () => {
+  opening++;
+  showOpening(false);
   forgetSong();
   hideProblem($('start-error'));
   show('start');
   $('upload-btn').focus();
 });
 // Drop a file anywhere on the page (on the song screen too: it replaces the song).
-const dropZone = $('drop-zone');
-['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (making || !e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
-  e.preventDefault(); dropZone.classList.add('dropping'); document.body.classList.add('dropping');
-}));
-['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (ev === 'dragleave' && e.relatedTarget) return;
-  dropZone.classList.remove('dropping'); document.body.classList.remove('dropping');
-}));
-document.addEventListener('drop', (e) => {
-  if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-  e.preventDefault();
-  if (making) return;
-  openFile(e.dataTransfer.files[0]);
-});
+songDrop({ zone: $('drop-zone'), onStart: () => !views.start.hidden, can: () => !making && !modals.current(), take: openFile });
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
@@ -561,6 +554,7 @@ function redrawStage() { setTimeout(() => { if (!stage.hidden && !anim) anim = r
 
 function applyLanguage() {
   retellProblem($('start-error'));
+  retellProblem($('song-error'));
   i18n.apply();
   showPlaying();
   if (song) showControls();

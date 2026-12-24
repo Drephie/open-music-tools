@@ -39,7 +39,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -2048,18 +2048,9 @@ $('again-btn').addEventListener('click', (e) => leaving(() => {
   $('choose-btn').focus();
 }, e.currentTarget));
 // Drop a file anywhere on the start screen (computers).
-const dropZone = $('drop-zone');
-['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
-  e.preventDefault(); if (!views.start.hidden) dropZone.classList.add('dropping');
-}));
-['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, () => dropZone.classList.remove('dropping')));
-document.addEventListener('drop', (e) => {
-  if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-  e.preventDefault(); // or the browser leaves the page to show the file
-  const file = e.dataTransfer.files[0];
-  if (busy || modals.current()) return;
-  if (!views.start.hidden) openFile(file); else if (song) leaving(() => { stopPlaying(); openFile(file); });
+songDrop({
+  zone: $('drop-zone'), onStart: () => !views.start.hidden, can: () => !busy && !modals.current(),
+  take: (file) => { if (!views.start.hidden) openFile(file); else if (song) leaving(() => { stopPlaying(); openFile(file); }); },
 });
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---

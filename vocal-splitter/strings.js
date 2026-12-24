@@ -13,6 +13,7 @@ export const SPLITTER_STRINGS = {
   en: {
     title: "Vocal Splitter",
     aboutTitle: "About the Vocal Splitter",
+    leaveTitle: "Leave this song?", leaveBody: "The voice and the instrumental are only here, and you haven't downloaded them. You would have to split the song again.", stay: "Stay", leaveNow: "Leave without downloading",
     aboutBody: `Free, ${ours('open-source')} music tools by ${DRE}. No ads, no trackers, nothing uploaded: everything runs in your browser.<br><br>Open a song and get two files: the <strong>voice</strong> alone, and the <strong>instrumental</strong> (the music without the voice) to sing over. Slide the volumes to hear each part. <strong>My mix</strong> saves the song with the volumes as you set them, for example with a quiet guide voice. No splitter is perfect: a little of one part can stay in the other. "Upload" only opens the song in your browser: it is never sent anywhere or kept.`,
     aboutCredits: `The voice is separated by ${POLAR} (Best) or ${SC} (Quick), both from Roman Solovyev's collection, MIT licence, run by ${ORT} (Microsoft, MIT licence); MP3s made by ${LAME} in JavaScript (lamejs, LGPL-3.0).`,
     aboutKeys: "On a computer: Space plays or pauses, O opens a song.",
@@ -46,6 +47,7 @@ export const SPLITTER_STRINGS = {
   es: {
     title: "Separa voz y música",
     aboutTitle: "Acerca de Separa voz y música",
+    leaveTitle: "¿Salir de esta canción?", leaveBody: "La voz y el instrumental solo están aquí y no los has descargado. Tendrías que separar la canción otra vez.", stay: "Quedarme", leaveNow: "Salir sin descargar",
     aboutBody: `Herramientas musicales gratis y de ${ours('código abierto')} de ${DRE}. Sin anuncios, sin rastreadores, sin subir nada: todo funciona en tu navegador.<br><br>Abre una canción y consigue dos archivos: la <strong>voz</strong> sola y el <strong>instrumental</strong> (la música sin la voz) para cantar encima. Mueve los volúmenes para oír cada parte. <strong>Mi mezcla</strong> guarda la canción con los volúmenes como los has puesto, por ejemplo con una voz guía bajita. Ningún separador es perfecto: puede quedar un poco de una parte en la otra. «Subir» solo abre la canción en tu navegador: nunca se envía a ningún sitio ni se guarda.`,
     aboutCredits: `La voz la separa ${POLAR} (Mejor) o ${SC} (Rápida), los dos de la colección de Roman Solovyev, licencia MIT, con ${ORT} (Microsoft, licencia MIT); los MP3 los hace ${LAME} en JavaScript (lamejs, LGPL-3.0).`,
     aboutKeys: "Con el teclado: Espacio reproduce o pausa, O abre una canción.",
@@ -79,6 +81,7 @@ export const SPLITTER_STRINGS = {
   it: {
     title: "Separa voce e base",
     aboutTitle: "Informazioni su Separa voce e base",
+    leaveTitle: "Lasciare questa canzone?", leaveBody: "La voce e lo strumentale sono solo qui e non li hai scaricati. Dovresti separare di nuovo la canzone.", stay: "Resta", leaveNow: "Esci senza scaricare",
     aboutBody: `Strumenti musicali gratuiti e ${ours('open source')} di ${DRE}. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.<br><br>Apri una canzone e ottieni due file: la <strong>voce</strong> da sola e la <strong>base</strong> (la musica senza la voce) per cantarci sopra. Sposta i volumi per sentire ogni parte. <strong>Il mio mix</strong> salva la canzone con i volumi come li hai messi, per esempio con una voce guida bassa. Nessun separatore è perfetto: un po' di una parte può restare nell'altra. «Carica» apre la canzone solo nel tuo browser: non viene mai inviata da nessuna parte né conservata.`,
     aboutCredits: `La voce la separa ${POLAR} (Migliore) o ${SC} (Veloce), tutti e due dalla raccolta di Roman Solovyev, licenza MIT, con ${ORT} (Microsoft, licenza MIT); gli MP3 li crea ${LAME} in JavaScript (lamejs, LGPL-3.0).`,
     aboutKeys: "Al computer: Spazio avvia o mette in pausa, O apre una canzone.",

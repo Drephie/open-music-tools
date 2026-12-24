@@ -137,3 +137,9 @@ body[data-theme="liquid"] .key-out.changed { text-shadow: 0 0 30px rgba(154, 219
   .control-words { min-height: 32px; align-items: center; }
   #change-row:not([hidden]) ~ #change-hint[hidden] { display: block; visibility: hidden; }
 }
+/* Computers: "Download again:" on its own line, the whole short name under it. */
+@media (min-width: 1000px) {
+  .download-again { align-items: flex-start; }
+  .again-text { display: flex; flex-direction: column; align-items: flex-start; }
+  #download-again-name { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+}

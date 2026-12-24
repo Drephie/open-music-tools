@@ -19,7 +19,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -52,7 +52,7 @@ const { t, tf } = i18n;
 const views = { start: $('start-view'), split: $('split-view'), song: $('song-view') };
 const playBtn = $('play-btn'), posSlider = $('pos-slider'), timesEl = $('times');
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal'), leaveModal = $('leave-modal');
 
 let view = 'start';
 function show(name) { view = name; for (const [key, el] of Object.entries(views)) el.hidden = key !== name; }
@@ -75,6 +75,7 @@ let song = null, opening = 0;
 
 function startError(key, vars = {}) {
   showOpening(false);
+  if (key && view === 'song') { passingProblem($('song-error'), () => tf(key, vars)); return; }   // the song before stays as it was
   if (key) showProblem($('start-error'), () => tf(key, vars)); else hideProblem($('start-error'));
 }
 
@@ -90,15 +91,15 @@ function showOpening(on) {
   $('upload-btn').classList.toggle('opening', on);
   $('upload-btn').lastElementChild.textContent = t(on ? 'opening' : 'upload');
   $('opening').textContent = on ? t('opening') : '';
+  if (song && view === 'song') $('file-name').textContent = on ? t('opening') : song.name;
 }
 const channelsOf = (buffer) => [0, Math.min(1, buffer.numberOfChannels - 1)].map((c) => buffer.getChannelData(c));
 
 async function openFile(file) {
-  if (!file || splitting) return;
+  if (!file || splitting || making) return;
   const my = ++opening;
-  forgetSong();
   startError(null);
-  show('start');
+  if (view === 'song') stopPlaying(); else { forgetSong(); show('start'); }
   if (!canSplit()) { startError('tooOld'); return; }
   showOpening(true);
   let buffer = null;
@@ -113,10 +114,26 @@ async function openFile(file) {
   if (!buffer || !buffer.length) { startError('badFile'); return; }
   if (buffer.duration > MAX_SECONDS + 0.5) { startError('tooLong', { max: MAX_SECONDS / 60 }); return; }
   showOpening(false);
-  song = { name: file.name, buffer, wave: shape(channelsOf(buffer), 400) };
-  for (const id of ['file-name', 'split-name']) { $(id).textContent = file.name; $(id).title = file.name; }
-  splitIt();
+  // Only now, so a file that can't be opened never asks.
+  leaving(() => {
+    forgetSong();
+    song = { name: file.name, buffer, wave: shape(channelsOf(buffer), 400), taken: false };
+    for (const id of ['file-name', 'split-name']) { $(id).textContent = file.name; $(id).title = file.name; }
+    splitIt();
+  });
 }
+// A split takes minutes: with nothing downloaded from it, ask before it is let go.
+const unsaved = () => !!song && !!song.voice && !song.taken;
+let leaveFor = null;
+function leaving(go, opener) {
+  if (!unsaved()) { go(); return; }
+  stopPlaying();
+  leaveFor = go;
+  modals.open(leaveModal, opener);
+}
+$('leave-stay').addEventListener('click', () => modals.hideAll());
+$('leave-now').addEventListener('click', () => { modals.hideAll(false); leaveFor(); });
+window.addEventListener('beforeunload', (e) => { if (splitting || unsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
 function forgetSong() {
   stopPlaying();
@@ -127,6 +144,7 @@ function forgetSong() {
   song = null; position = 0;
 }
 function startAgain() {
+  opening++;
   forgetSong();
   startError(null);
   show('start');
@@ -423,6 +441,7 @@ function hand({ url, name }) {
   document.body.append(a);
   a.click();
   a.remove();
+  song.taken = true;
   saveNote(() => tf('made', { name }));
 }
 async function saveFile(part, button) {
@@ -461,26 +480,12 @@ document.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('clic
 const fileInput = $('file-input');
 $('upload-btn').addEventListener('click', () => { startError(null); fileInput.click(); });
 fileInput.addEventListener('change', () => { const f = fileInput.files && fileInput.files[0]; fileInput.value = ''; openFile(f); });
-$('again-btn').addEventListener('click', startAgain);
-const dropZone = $('drop-zone');
-['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
-  e.preventDefault();
-  if (!splitting) dropZone.classList.add('dropping');
-}));
-['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (ev === 'dragleave' && e.relatedTarget) return;
-  dropZone.classList.remove('dropping');
-}));
-document.addEventListener('drop', (e) => {
-  if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-  e.preventDefault();
-  openFile(e.dataTransfer.files[0]);
-});
+$('again-btn').addEventListener('click', (e) => leaving(startAgain, e.currentTarget));
+songDrop({ zone: $('drop-zone'), onStart: () => view !== 'song', can: () => !splitting && !making && !modals.current(), take: openFile });
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal],
+  modals: [settingsModal, aboutModal, supportModal, leaveModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
@@ -507,6 +512,7 @@ function applyLanguage() {
   showSplitting();
   showSaving();
   retellProblem($('start-error'));
+  retellProblem($('song-error'));
   if (splitProblem) $('split-error').textContent = t(splitProblem);
   if ($('opening').textContent) showOpening(true);
   if (!$('save-error').hidden) $('save-error').textContent = t('makeFailed');
@@ -524,7 +530,7 @@ document.addEventListener('keydown', (e) => {
     if (spaceIsFor(playBtn)) return;
     e.preventDefault(); spaceHandled = true;
     if (!e.repeat) toggle();
-  } else if ((e.key === 'o' || e.key === 'O') && !e.repeat && !splitting) fileInput.click();
+  } else if ((e.key === 'o' || e.key === 'O') && !e.repeat && !splitting && !making) fileInput.click();
 });
 document.addEventListener('keyup', (e) => { if (e.key === ' ' && spaceHandled) { e.preventDefault(); spaceHandled = false; } });
 

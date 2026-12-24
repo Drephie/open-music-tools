@@ -339,6 +339,11 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
 @media (min-width: 1000px) {
   .loading.loading.mic-msg.mic-msg { position: fixed; z-index: 900; top: auto; right: auto; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(38em, calc(100vw - 32px)); margin: 0; pointer-events: none; }
 }
+/* A file that can't be opened while a song is open: the same place, and the song stays. */
+.over-page.over-page.mic-msg.mic-msg { position: fixed; z-index: 900; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(38em, calc(100vw - 32px)); margin: 0; }
+/* A file held over the page: the open song it would replace. */
+body.dropping .has-song > .panel:has(> .file-row), body.dropping .has-song .chart-panel { outline: 2px dashed var(--color-right); outline-offset: -8px; }
+body.dropping #lesson-view .song-bar { outline: 2px dashed var(--color-right); outline-offset: 4px; }
 /* What was typed can't be used. */
 [aria-invalid="true"] { border-color: var(--color-bad) !important; }
 body[data-theme="bw"] [aria-invalid="true"] { border: 2px solid var(--color-text) !important; }

@@ -14,10 +14,10 @@ Open a song from your phone or computer, move it into another key (higher or low
 - **Speed:** a slider with − and +, in %, with words under it: "Slower", "Faster", "Original speed" at 100%. Changing the speed never changes the key.
 - **Reset:** tap "Original key" or "Original speed" to go back. A new song starts at the original key and speed *(Claude's pick)*.
 - **Try it first:** Play / Pause and a bar showing where you are (tap or drag it); key and speed changes are heard at once while it plays *(Claude's pick: hear it before making the file)*.
-- **Make it:** the main button, **Change the song**. While the file is made on the device, a cool loading animation (Drephie): the song's wave rolling and stretching to the new speed and rising or falling with the key, in the theme's colours, with the % done and Cancel.
+- **Make it:** the main button, **Make the new version**. While the file is made on the device, a cool loading animation (Drephie): the song's wave rolling and stretching to the new speed and rising or falling with the key, in the theme's colours, with the % done and Cancel.
 - **Download:** once done, one big **Download** button. The download is **the same kind of file as the one added** (Drephie): an MP3 stays an MP3, a WAV stays a WAV, at the same quality *(Claude's pick: the MP3 at the original's bitrate, 192 kbps if it can't be read; the WAV at the original's sample rate and 16 or 24 bits)*. The whole song.
 - **File name** (Drephie): `Filename_Transposed+2.mp3`, `Filename_Transposed-3.wav`. With a speed change too *(Claude's pick)*: `Filename_Transposed+2_Speed80.mp3`; speed only: `Filename_Speed80.mp3`.
-- Changing the key or speed after making the file brings **Change the song** back (the old file is gone).
+- Changing the key or speed after making the file brings **Make the new version** back (the old file is gone).
 - **Another song:** back to the start.
 - Keyboard *(Claude's pick)*: Space = play / pause, O = upload a song. In About, on computers only.
 - Patreon window as in the other tools (never while playing or making a file).
@@ -37,12 +37,12 @@ Looping a part, A to B (Drephie: not now; it belongs to the Practice Player). Sh
 
 ## Layout
 
-**Phone (375 × 667 and up):** header (house, "Key & Speed Changer", About, Settings). Before a song: a big drop area ("Drop an MP3 or WAV here") with the **Upload** button (main button) and the "nothing leaves your device" line. After: the file name; **Key** (− +2 +) and its words; **Speed** (−, slider, +) and its words; the player (bar, times, **Play**); **Change the song** (main button), which turns into the loading animation, then **Download**; **Another song**. Fits one screen (built): Another song and Cancel are small links, the file name sits inside Download, and on short phones the finished wave folds away.
+**Phone (375 × 667 and up):** header (house, "Key & Speed Changer", About, Settings). Before a song: a big drop area ("Drop an MP3 or WAV here") with the **Upload** button (main button) and the "nothing leaves your device" line. After: the file name; **Key** (− +2 +) and its words; **Speed** (−, slider, +) and its words; the player (bar, times, **Play**); **Make the new version** (main button), which turns into the loading animation, then **Download**; **Another song**. Fits one screen (built): Another song and Cancel are small links, the file name sits inside Download, and on short phones the finished wave folds away.
 **Computer:** the same, in two panels side by side of the same height (the controls, then the player and Download), as wide as the header *(2026-12-20)*.
 
 ## Wording (English)
 
-Upload · Drop an MP3 or WAV here · Nothing leaves your device: the song is changed right here · Key · {n} semitones higher / lower · Original key · Speed · Slower · Faster · Original speed · Play · Pause · Change the song · Changing… {n}% · Cancel · Download · Please choose an MP3 or WAV file · Another song · This song is too long: up to 10 minutes · Couldn't open this file. Spanish (Cambia tono y velocidad) and Italian (Cambia tonalità e velocità) at build time.
+Upload · Drop an MP3 or WAV here · Nothing leaves your device: the song is changed right here · Key · {n} semitones higher / lower · Original key · Speed · Slower · Faster · Original speed · Play · Pause · Make the new version · Changing… {n}% · Cancel · Download · Please choose an MP3 or WAV file · Another song · This song is too long: up to 10 minutes · Couldn't open this file. Spanish (Cambia tono y velocidad) and Italian (Cambia tonalità e velocità) at build time.
 
 ## Remembered
 

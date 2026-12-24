@@ -168,7 +168,10 @@
                 <button id="half-btn" class="btn alt-btn"></button>
                 <button id="double-btn" class="btn alt-btn"></button>
               </div>
-              <p id="tempo-note" class="small-note" hidden></p>
+              <div id="tempo-foot">
+                <p id="tempo-note" class="small-note" hidden></p>
+                <button id="tap-back" class="link-btn" type="button" hidden></button>
+              </div>
             </div>
             <div id="bpm-none" class="none" hidden>
               <p class="none-title" data-i18n="noBeat">Couldn't find a beat</p>
@@ -243,6 +246,7 @@
     </footer>
   </div>
 
+  <p id="song-error" class="mic-msg over-page" role="alert" hidden></p>
   <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
     <div class="modal-header">
       <h2 id="settings-title" data-i18n="settings">Settings</h2>

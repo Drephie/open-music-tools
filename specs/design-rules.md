@@ -128,3 +128,12 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **A colour that means something is explained where it is used** (left hand, right hand).
 - **The main button is whole on a 1280×720 screen,** in every theme.
 - Pause is two bars in every tool.
+
+## A song file (agreed by the song-files cabinet, 24 December 2026)
+
+- **A dropped file never costs anything.** `songDrop` (`shared/ui/page.js`) in every song tool: the browser never leaves to show the file; a drop is taken only when nothing is being made and no window is open; the dashed outline is on what the file would replace.
+- **The song before stays until the new one has been read.** A file that can't be opened says so over the bottom of the page (`passingProblem`) and changes nothing.
+- **Ask before losing work that took minutes** (a split with nothing downloaded, a file made and not downloaded), and only then. A quick thing to make again never asks.
+- **A button names the number or thing you get:** "×2 240", "Back to 120", "Make the new version". A link for a value the other tool can't take isn't shown, and its room stays.
+- **What appears later never pushes what was there:** a note that comes after taps hangs under the buttons.
+- **A position bar lies exactly under the wave it moves in.**
