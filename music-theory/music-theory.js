@@ -198,7 +198,7 @@ function keyboardEl(view, { onPress = null, labels = false } = {}) {
     if (view.middle && m === 60) b.classList.add('middle');
     if (labels && !black) b.innerHTML = `<span class="key-name">${accidentalHtml(name)}</span>`;
     if ((view.marks || []).includes(m)) b.classList.add('mark');
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (onPress) onPress(m, b); else playNow(m); });
+    b.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); if (onPress) onPress(m, b); else playNow(m); });
     b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (onPress) onPress(m, b); else playNow(m); } });
     return b;
   };
@@ -513,7 +513,7 @@ function renderQuiz() {
   } else if (q.input === 'tap') {
     answersEl.innerHTML = `<button class="tap-pad" id="tap-pad"><span class="tap-word">${t('tapPad')}</span><span class="tap-dots" id="tap-dots">${q.answer.map(() => '<i></i>').join('')}</span></button>`
       + `<p class="tap-hint"><span id="tap-count">${t('tapHint')}</span> <button class="link-btn" id="tap-restart">${t('tapRestart')}</button></p>`;
-    $('tap-pad').addEventListener('pointerdown', (e) => { e.preventDefault(); tap(); });
+    $('tap-pad').addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); tap(); });
     $('tap-pad').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tap(); } });
     $('tap-restart').addEventListener('click', () => { session.taps = []; renderTaps(); });
   }

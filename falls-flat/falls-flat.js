@@ -190,11 +190,11 @@ function buildNotes(p) {
       col.appendChild(b);
       return b;
     };
-    const up = button('place', 'tooHigh', '', () => move(i, marks[i] === 1 ? 0 : 1));
+    const up = button('place', 'tooHigh', '', (e) => { if (e.detail > 1) return; move(i, marks[i] === 1 ? 0 : 1); });
     const mid = button('place mid', 'noteInTune', '', () => { move(i, 0); note.focus(); });
     const note = button('note', 'playNote', '<span></span>', () => { if (!justDragged) playNote(i); });
     note.firstChild.textContent = name;
-    const down = button('place', 'tooLow', '', () => move(i, marks[i] === -1 ? 0 : -1));
+    const down = button('place', 'tooLow', '', (e) => { if (e.detail > 1) return; move(i, marks[i] === -1 ? 0 : -1); });
     makeDraggable(note, i);
     notesEl.appendChild(col);
     return { up, mid, note, down };

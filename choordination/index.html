@@ -225,6 +225,7 @@
     @media (prefers-reduced-motion: reduce) {
       .boot-mid, .boot-ring::before, .boot-steps .active .turns, .busy-dots i, #record-btn.recording, #touch-record-btn.recording { animation: none; }
       :is(.menu-btn, .settings-action-btn, button.start-btn, .boot-cta, #sustain-latch, #touch-record-btn, #touch-settings-btn, #touch-home-btn, #choordination-watermark):active { transform: none; }
+      :is(.menu-btn, .settings-action-btn, button.start-btn, .boot-cta, #sustain-latch, #touch-record-btn, #touch-settings-btn, #touch-home-btn, #choordination-watermark):active:not(:disabled, :focus-visible) { outline: 2px solid currentColor; outline-offset: -2px; }
     }
 
     .icon-btn { padding: 0; width: 44px; height: 44px; border-radius: var(--radius-round); display: flex; align-items: center; justify-content: center; }
@@ -330,6 +331,8 @@
     .boot-project a { color: var(--color-right); }
     .about-text { font-size: 15px; line-height: 1.6; padding: 10px; margin: 0; }
     .about-text a { color: var(--color-right); font-weight: bold; }
+    @media (hover: hover) and (pointer: fine) { :is(.tutorial-content, .about-text, .about-credits, .boot-project) a:hover { text-decoration-thickness: 2px; } }
+    :is(.tutorial-content, .about-text, .about-credits, .boot-project) a:active { text-decoration-thickness: 3px; }
     .about-credits { font-size: 13px; line-height: 1.5; padding: 0 10px 10px; margin: 0; color: var(--color-text-inactive); }
     .about-credits a { color: var(--color-right); }
 

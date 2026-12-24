@@ -19,6 +19,9 @@
 }
 /* Pressed: the dot gives a little under the finger. */
 .beat-dot:active::before { transform: translate(-50%, -50%) scale(0.86); }
+/* The mouse gets a ring around the place; the dot itself keeps its size, which means how loud the beat is. */
+@media (hover: hover) and (pointer: fine) { .beat-dot:hover:not(:focus-visible) { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-text) 50%, transparent); } }
+.beat-dot:active:not(:focus-visible) { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--color-text) 75%, transparent); }
 .beat-dot[data-level="strong"]::before { width: 34px; height: 34px; background: var(--color-left); }
 /* The strong beat sounding: a ring around it, so the bar's start is seen at a glance. */
 .beat-dot[data-level="strong"].lit::before { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-right) 45%, transparent), 0 0 16px color-mix(in srgb, var(--color-right) 70%, transparent); }
@@ -132,6 +135,7 @@ body[data-theme="pink"] .beat-dot[data-level="strong"]:not(.lit)::before { box-s
 /* Reduce motion: the beat still lights up, without the pop. */
 @media (prefers-reduced-motion: reduce) {
   .beat-dot.lit::before { animation: none; }
+  .beat-dot:active::before { transform: translate(-50%, -50%); }
 }
 
 /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change): each beat is a bead of glass; the one you hear is lit. */

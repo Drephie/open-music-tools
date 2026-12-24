@@ -162,6 +162,7 @@
     + '.bug-start svg { width: 20px; height: 20px; }'
     + '.bug-start button:focus-visible { opacity: 1; outline: 2px solid var(--color-right); outline-offset: -2px; }'
     + '@media (hover: hover) { .bug-start button:hover { opacity: 1; } }'
+    + '.bug-start button:active { opacity: 1; border-radius: 50%; background: color-mix(in srgb, currentColor 16%, transparent); }'
     + '.bug-actions { display: flex; gap: 10px; } .bug-actions button { flex: 1; margin: 0; }'
     // No dropdown lists while the report is open, so the window itself can scroll.
     + '.bug-open.bug-open { overflow-x: hidden; overflow-y: auto; }';

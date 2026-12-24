@@ -488,7 +488,7 @@ function holdRepeat(btn, step, calm = null) {
   });
   ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((ev) => btn.addEventListener(ev, stopIt));
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
-  btn.addEventListener('click', () => { if (held) { held = false; return; } step(); });
+  btn.addEventListener('click', (e) => { if (held && e.detail) { held = false; return; } held = false; step(); });   // detail 0: Enter, after a press that slid off
 }
 holdRepeat($('more-bars'), addBar, CALM);
 holdRepeat($('fewer-bars'), removeBar, CALM);
@@ -777,7 +777,8 @@ function checkUnsaved() {
   remember();
   const on = unsaved(), fileBtn = $('file-btn');
   fileBtn.classList.toggle('unsaved', on);
-  fileBtn.setAttribute('aria-label', on ? t('fileTitleUnsaved') : t('fileTitle'));
+  fileBtn.title = on ? t('fileTitleUnsaved') : t('fileTitle');
+  fileBtn.setAttribute('aria-label', fileBtn.title);
   // The line about saving is for chords and sections; a new speed or key only gets the dot.
   if (on && !reminded && JSON.stringify(jam.sections) !== JSON.stringify(JSON.parse(savedPrint)[4])) { reminded = true; toast(t('saveReminder'), 6000); }
 }

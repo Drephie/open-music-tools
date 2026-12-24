@@ -13,7 +13,7 @@
  *                    tf('lessonN', { n: 3 }); a {name} not in values stays as it is
  *     apply()        sets <html lang>, fills every [data-i18n] element's
  *                    innerHTML with interp(t(key)) and every [data-i18n-aria]
- *                    element's aria-label with t(key), then the page's search
+ *                    element's aria-label (and an icon button's title) with t(key), then the page's search
  *                    texts and canonical link (applySeo in seo.js)
  *
  * Strings may contain HTML (links, <strong>); they are trusted, never user input.
@@ -54,7 +54,10 @@ export function createI18n({ strings, getLang, vars = {} }) {
       el.innerHTML = interp(t(el.getAttribute('data-i18n')));
     });
     document.querySelectorAll('[data-i18n-aria]').forEach(el => {
-      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+      const name = t(el.getAttribute('data-i18n-aria'));
+      el.setAttribute('aria-label', name);
+      // A button that is only a picture says its name when the mouse rests on it.
+      if (el.matches('.icon-btn, .bug-start button') && !el.textContent.trim()) el.title = name;
     });
     applySeo(getLang(), urlLang());
   };

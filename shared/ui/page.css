@@ -345,8 +345,17 @@ body[data-theme="bw"] :is(.mic-msg, .status.msg .status-main)::before { backgrou
 }
 
 /* Reduce motion (a phone or computer setting): no pressing bounce. */
+/* A switch answers the mouse with a ring around its track (no theme's colours can hide it). */
+@media (hover: hover) and (pointer: fine) { .switch:hover:not(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--color-text) 30%, transparent); outline-offset: 1px; } }
+.switch:active:not(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--color-text) 60%, transparent); outline-offset: 1px; }
+/* Links in sentences and buttons that are only words: the line under them grows. */
+@media (hover: hover) and (pointer: fine) { :is(p, .about-text, .about-small) a:not(.btn):hover, .link-btn:hover { text-decoration-thickness: 2px; } }
+:is(p, .about-text, .about-small) a:not(.btn):active, .link-btn:active { text-decoration-thickness: 3px; }
+
 @media (prefers-reduced-motion: reduce) {
   .btn:active, .icon-btn:active, .round-btn:active, :is(.chip, .choice, .step-btn, .review-btn, .num-btn):active:not(:disabled), .btn.patreon-btn:hover, .seg button:active { transform: none; }
+  /* A press still answers: a still ring instead of shrinking. */
+  :is(.btn, .icon-btn, .round-btn, .close-btn, .chip, .choice, .step-btn, .review-btn, .num-btn, .pill-btn, .answer, .tab, .card-btn, .title-btn, .tool-card, .seg button):active:not(:disabled, [aria-disabled="true"], .after, .tried, :focus-visible) { outline: 2px solid currentColor; outline-offset: -2px; }
   /* Windows are just there; only the page behind them dims. */
   @starting-style {
     .centered-modal { transform: translate(-50%, -50%); }

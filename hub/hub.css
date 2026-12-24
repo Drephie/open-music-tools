@@ -188,6 +188,7 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 .hub-about-box[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
 @media (hover: hover) and (pointer: fine) { .hub-about-box > summary:hover { background: var(--color-hover); } }
 .hub-about-box > summary:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
+.hub-about-box > summary:active:not(:focus-visible) { outline: 2px solid currentColor; outline-offset: -4px; }
 .hub-about .hub-section-title { margin: 0; font-family: var(--font-main); font-size: var(--text-md); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--color-text); }
 .hub-about h3.hub-section-title { margin: var(--space-5) 0 var(--space-3); text-align: left; }
 .hub-about-body { max-width: 46em; margin: 0 auto; padding: var(--space-3) 20px var(--space-5); }

@@ -79,7 +79,8 @@ const flag = (l) => `<svg class="flag" viewBox="0 0 60 40" aria-hidden="true">${
 const langBtn = $('lang-btn'), langMenu = $('lang-menu');
 function showFlag() {
   langBtn.innerHTML = flag(look.lang);
-  langBtn.setAttribute('aria-label', `${t('lang')}: ${LANGUAGE_NAMES[look.lang]}`);
+  langBtn.title = `${t('lang')}: ${LANGUAGE_NAMES[look.lang]}`;
+  langBtn.setAttribute('aria-label', langBtn.title);
   langMenu.innerHTML = LANGUAGES.map((l) => `<button role="menuitemradio" aria-checked="${l === look.lang}" data-lang="${l}">${flag(l)}<span>${LANGUAGE_NAMES[l]}</span></button>`).join('');
 }
 const openMenu = (open) => { langMenu.hidden = !open; langBtn.setAttribute('aria-expanded', String(open)); if (open) langMenu.querySelector('[aria-checked="true"]').focus(); };

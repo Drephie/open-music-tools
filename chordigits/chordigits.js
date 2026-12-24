@@ -189,6 +189,7 @@ function showMsg(k) {
 // --- PLAYING WITHOUT THE CAMERA: hold a number; tap major/minor and colour ---
 const held = new Map(); // pointerId -> degree
 numbersEl.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
   const b = e.target.closest('.num-btn');
   if (!b) return;
   e.preventDefault();
@@ -543,7 +544,8 @@ const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s /
 function updateRecordButton() {
   recTime.textContent = isRecording ? fmtTime(Date.now() - recStart) : '';
   recordBtn.classList.toggle('recording', isRecording);
-  recordBtn.setAttribute('aria-label', t(isRecording ? 'recStopAria' : 'recordAria'));
+  recordBtn.title = t(isRecording ? 'recStopAria' : 'recordAria');
+  recordBtn.setAttribute('aria-label', recordBtn.title);
 }
 const micNotice = createMicNotice({ t });
 let doneVoice = () => {}, stopWatching = () => {};

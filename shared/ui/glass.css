@@ -206,6 +206,7 @@ body[data-theme="liquid"] .centered-modal { border-radius: 32px; transition: tra
 body[data-theme="liquid"] .centered-modal:not(.has-dropdowns) > .modal-header { margin-inline: calc(-1 * var(--space-5)); padding-inline: var(--space-5); background: linear-gradient(rgba(48, 60, 73, 0.98) 78%, rgba(48, 60, 73, 0)); border-bottom: 0; }
 body[data-theme="liquid"] .modal-header { border-bottom: 0; }
 body[data-theme="liquid"] .close-btn { border-radius: 50%; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.24); transition: transform 0.4s var(--spring), background-color 0.2s ease-out; }
+@media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] .close-btn:hover { background: rgba(255, 255, 255, 0.2); } }
 body[data-theme="liquid"] .close-btn:active { transform: scale(0.9); }
 body[data-theme="liquid"] .select-selected { min-height: 48px; background: var(--groove); border-color: rgba(255, 255, 255, 0.2); box-shadow: var(--groove-depth); }
 /* A list opens over glass: nearly solid, or two layers of words would mix. */

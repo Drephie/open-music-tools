@@ -532,6 +532,7 @@ stageEl.addEventListener('click', () => { if (!wanted) startListening(); });
 // paused or stopped, dragging sideways looks back.
 let drag = null;
 graphCanvas.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
   const r = graphCanvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (graph.onKeys(x)) { playKey(Math.round(graph.midiAt(y))); return; }
   drag = { id: e.pointerId, x: e.clientX, end: viewEnd, moved: false };

@@ -29,8 +29,11 @@ body[data-theme="liquid"] .past-row.current { background: linear-gradient(170deg
 body[data-theme="liquid"] .past-num { color: #bfe7ff; }
 body[data-theme="liquid"] .past-row.current .past-num { color: #e4f5ff; }
 @media (hover: hover) and (pointer: fine) {
-  body[data-theme="liquid"] .past-row:not(.current):hover { transform: none; background: rgba(214, 234, 252, 0.1); }
+  body[data-theme="liquid"] .past-row:hover { transform: none; }
+  body[data-theme="liquid"] .past-row:not(.current):hover { background: rgba(214, 234, 252, 0.1); }
 }
+body[data-theme="liquid"] .past-row:active { transform: none; }
+body[data-theme="liquid"] .past-row:not(.current):active, body[data-theme="liquid"] .past-row.current:active { background: rgba(214, 234, 252, 0.24); }
 
 /* ---- What the person's device asks for */
 @media (prefers-reduced-motion: reduce) {

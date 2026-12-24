@@ -246,6 +246,7 @@ async function startRun() {
   noMic = false;
   micErr = null;
   lastRun = null;
+  canvas.style.cursor = '';
   startAudio();                 // inside the tap: the sound system may start
   showButtons();
   render(true);
@@ -551,9 +552,11 @@ function frame(nowMs) {
 
 // A piano key on the graph plays its note when nothing runs.
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
   const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
   if (!wanted && view.onKeys(x)) playNote(Math.round(view.midiAt(y)));
 });
+canvas.addEventListener('pointermove', (e) => { canvas.style.cursor = !wanted && view.onKeys(e.clientX - canvas.getBoundingClientRect().left) ? 'pointer' : ''; });
 
 window.addEventListener('resize', () => { measure(); requestDraw(); });
 document.fonts?.ready.then(() => { measure(); requestDraw(); });

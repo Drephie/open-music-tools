@@ -90,3 +90,12 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **A window's problem is shown inside that window.**
 - **Nothing found is one panel with one main button,** never empty panels.
 - **A page that didn't load is dimmed** behind its card; after × a small line with Reload stays in the corner.
+
+## What a press answers
+
+- **Every press is seen, in every theme,** also with the mouse resting on the button and with reduced motion (then a still ring instead of shrinking).
+- **Nothing moves under a resting mouse.** Hover changes colour or adds a ring; it doesn't grow or lift things whose size means something (a beat's dot) or that hold work (tiles, rows).
+- **No cue that a theme can hide:** a ring in the text colour, never only brightness.
+- **Only the main mouse button plays.** A double click never undoes itself.
+- **A button that is only a picture says its name** when the mouse rests on it (`title`, the same words as for screen readers; `i18n.js` writes it).
+- **A link in a sentence is underlined;** the line grows under the mouse.

@@ -90,6 +90,8 @@ svg.star.on { color: var(--color-star); }
 @media (hover: hover) and (pointer: fine) {
   .note:not(.locked):hover .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(1.15); }
   .note.whole:not(.locked):hover .note-head { transform: translate(-50%, -50%) scale(1.15); }
+  .note:not(.locked):active .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(0.94); }
+  .note.whole:not(.locked):active .note-head { transform: translate(-50%, -50%) scale(0.94); }
 }
 
 /* The side: on a phone its parts are laid out as if it weren't there, with Start
@@ -126,4 +128,5 @@ svg.star.on { color: var(--color-star); }
 @media (prefers-reduced-motion: reduce) {
   .note:not(.locked):is(:hover, :active) .note-head { transform: translate(-50%, -50%) rotate(-22deg); }
   .note.whole:not(.locked):is(:hover, :active) .note-head { transform: translate(-50%, -50%); }
+  .note:not(.locked):active:not(:focus-visible) .note-head { outline: 2px solid var(--color-text); outline-offset: 3px; }
 }

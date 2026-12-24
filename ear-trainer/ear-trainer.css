@@ -253,6 +253,7 @@ body[data-theme="bw"] :is(.flame, .heart:not(.lost)) { color: var(--color-text);
   .step.next .step-circle { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-right) 30%, transparent); }
   .done-stars .star, .pop, .shake, .burst span { animation: none; }
   .answer:active:not(.after), .card-btn:active, .step[aria-pressed="true"] .step-circle, .step:active .step-circle, :is(.tab, .seg button, .chip):active { transform: none; }
+  .step:active:not(:disabled, :focus-visible) .step-circle { outline: 2px solid currentColor; outline-offset: -2px; }
 }
 
 /* ---- Liquid Glass (after shared/ui/glass.css and lesson-glass.css; the other themes never change): a lesson is a bead of glass, lit when done. */

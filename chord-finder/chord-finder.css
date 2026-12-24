@@ -149,6 +149,7 @@
 .c-ask { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 3px; vertical-align: 3px; border-radius: 50%; font: 700 11px/1 var(--font-main); background: var(--color-text); color: var(--bg-select); }
 .seg:focus-visible { outline: 2px solid var(--color-right); outline-offset: 1px; z-index: 2; }
 @media (hover: hover) { .seg:not(.now):hover { background: color-mix(in srgb, var(--color-left) 10%, transparent); } }
+.seg:not(.now):active { background: color-mix(in srgb, var(--color-left) 22%, transparent); }
 @media (min-width: 820px) {
   .chart-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .chart-panel > :not(.chart-head):not(.actions) { grid-column: 1 / -1; }
@@ -407,6 +408,7 @@ body[data-theme="liquid"] .sheet { --line: rgba(226, 240, 252, 0.62); --string: 
 body[data-theme="liquid"] .seg.now { border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, rgba(200, 234, 255, 0.36), rgba(154, 219, 255, 0.13)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(200, 234, 255, 0.24), 0 0 26px -8px rgba(154, 219, 255, 0.8); }
 body[data-theme="liquid"] .beat.on { background: #dff4ff; border-radius: 3px; box-shadow: 0 0 12px 1px rgba(154, 219, 255, 0.95); }
 @media (hover: hover) { body[data-theme="liquid"] .seg:not(.now):hover { border-radius: 10px 10px 4px 4px; background: rgba(214, 234, 252, 0.1); } }
+body[data-theme="liquid"] .seg:not(.now):active { background: rgba(214, 234, 252, 0.2); }
 body[data-theme="liquid"] .w-line { border-radius: 14px; }
 body[data-theme="liquid"] .w-line.now { background: linear-gradient(170deg, rgba(226, 242, 255, 0.17), rgba(200, 226, 248, 0.09)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.11); }
 body[data-theme="liquid"] .w-text.on { border-radius: 6px; background: linear-gradient(170deg, #ffffff, #cfe8f9); box-shadow: 0 0 0 2px #e6f4fe, 0 0 18px 1px rgba(154, 219, 255, 0.7); }
