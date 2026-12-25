@@ -185,5 +185,5 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 
 - **The camera is asked for after a press,** and the page says first what it watches and that the picture stays on the device. Every camera tool can be played without it.
 - **The words over the stage say the next thing to do** and go once it is done.
-- **A tuner's words keep still:** they change only when the pitch has really moved for a moment (`steadyWords` in `shared/ui/hearing.js`), and never tell someone to tighten a string from an old reading.
+- **A tuner's words keep still:** they change only when the pitch has really moved for a moment (`createSteadyWords` in `shared/ui/hearing.js`), and never tell someone to tighten a string from an old reading.
 
