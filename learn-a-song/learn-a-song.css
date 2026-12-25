@@ -210,3 +210,8 @@ body[data-theme="bw"] .hand-mark { outline: 1px solid var(--color-text); }   /* 
   .play-box > .play-btn { grid-column: 1 / -1; }
   .lesson { padding-block: var(--space-4); gap: var(--space-2); }
 }
+
+/* Computers: small words a size up (not on a phone held sideways). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .hands-hint, .hand-label { font-size: var(--text-sm); }
+}

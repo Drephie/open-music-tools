@@ -137,3 +137,4 @@ body[data-theme="liquid"] .beat-dot { background: #bfe7ff; box-shadow: 0 0 14px 
 /* What a cent is: left out where the Settings window would have to scroll for it. */
 #settings-modal .about-small { margin-top: -2px; line-height: 1.3; }
 @media (max-height: 760px) { #settings-modal .about-small[data-i18n="centHint"] { display: none; } }
+@media (min-width: 900px) and (min-height: 760px) { .sens-hint { font-size: var(--text-sm); opacity: 1; color: var(--color-text-inactive); } }

@@ -581,7 +581,7 @@ function keepChoice(...lists) {
 function renderChordModal() {
   const c = chords()[editing];
   if (!c) return;
-  $('chord-title').innerHTML = tf('changeTitle', { n: editing + 1, name: nameHtml(c) });
+  $('chord-title').innerHTML = tf('changeTitle', { n: editing + 1, name: `<span class="chord-sym">${nameHtml(c)}</span>` });
   const { fit, more } = suggestions(jam.style, jam.key), keep = keepChoice(fitList, moreList);
   const fill = (el, list) => {
     el.innerHTML = '';

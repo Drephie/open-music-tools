@@ -231,3 +231,12 @@ body[data-theme="liquid"] .cam-look-reset { border-color: transparent; border-ra
 html[lang="it"] body[data-theme="retro"] label[for="glide-select"] { letter-spacing: -0.04em; }
 /* The microphone's message stands above the numbers: they go on playing. */
 @media (min-width: 1000px) { body #mic-notice { bottom: 200px; } }
+
+/* Computers: small words a size up (not on a phone held sideways). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .num-btn { font-size: var(--text-md); }
+  .num-btn b { font-size: var(--text-2xl); }
+  .cdg-numbers.chromatic .num-btn { font-size: 13px; }
+  .cdg-numbers.chromatic .num-btn b { font-size: 16px; }
+  .cdg-how li { text-wrap: pretty; }
+}

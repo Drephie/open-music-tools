@@ -495,3 +495,9 @@ body[data-theme="liquid"] .follow-btn.btn.small-btn { background: var(--clear), 
   #play-label { display: flex; flex-direction: column; align-items: center; }
   #play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
 }
+
+/* Computers: small words a size up (not on a phone held sideways). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .hint, .pick-tip, .times { font-size: var(--text-sm); }
+  body[data-theme="liquid"] .song-words { letter-spacing: 0; }
+}

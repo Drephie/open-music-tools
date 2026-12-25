@@ -166,3 +166,24 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **Words in bold are the real names of buttons.**
 - **The Patreon window never covers a result:** a tool that works by itself (reads a song, makes a file) says so with `isWorking`, and that time doesn't count as use. Someone on the keyboard gets their button back when it closes.
 - **The Privacy page names every tool that listens or sees.** A new tool with the microphone or camera changes `legal/strings.js` and `legal/details.js` in the same commit.
+
+## Switches, choices and selecting text
+
+- **On or off is one switch** (`.switch` in `shared/ui/switch.css`), its name on the left; the whole row is pressed. Its edge stays at 3:1 in every theme. Two things with names of their own (Do Re Mi and C D E, Acoustic and Synth) are two buttons, Do Re Mi first.
+- Choordination's Settings window stays as it is (Drephie likes it as it looks).
+- **What you read or would paste can be selected; what you press, drag or set cannot.** Results always can. Never `user-select: none` on the page.
+- Select all and copy in the Chord Finder gives the chords, the same text as Copy.
+
+## Letters
+
+- **A chord symbol is never put in capitals by a theme:** in capitals E♭m would read E♭M. Wrap it in `.chord-sym`.
+- **♭ and ♯ come from a font that has them:** `system-ui` stands before the last generic name in every font list.
+- On computers nothing to read is under 12 px, and small words are 14 px (`--text-sm`). A bigger size goes in a `min-width: 900px` and `min-height: 600px` rule, never where it makes a page or a window scroll more.
+- Names of settings and results are written as words, not in spaced capitals. No slanted letters: no theme's font has real ones.
+
+## Camera tools and tuners
+
+- **The camera is asked for after a press,** and the page says first what it watches and that the picture stays on the device. Every camera tool can be played without it.
+- **The words over the stage say the next thing to do** and go once it is done.
+- **A tuner's words keep still:** they change only when the pitch has really moved for a moment (`steadyWords` in `shared/ui/hearing.js`), and never tell someone to tighten a string from an old reading.
+

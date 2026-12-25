@@ -276,3 +276,9 @@ body[data-theme="liquid"] .reset-group { border-top-color: rgba(255, 255, 255, 0
   body[data-theme="liquid"] #settings-modal .control-group { gap: 4px; }
   body[data-theme="liquid"] #settings-modal .seg { padding: 3px; }
 }
+
+/* Computers: small words a size up (not on a phone held sideways). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .card-sub { font-size: var(--text-sm); }
+  .learn-text { max-width: 66ch; }
+}

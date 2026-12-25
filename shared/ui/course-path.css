@@ -42,7 +42,7 @@ body:is([data-theme="snap"], [data-theme="pink"]) svg.star.on { stroke: var(--co
 .sec-name { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.15; font-weight: var(--title-weight); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); }
 .unit { padding-top: 14px; }
 .unit-name { margin: 0 0 12px; font-size: var(--text-md); font-weight: 700; line-height: 1.25; color: var(--color-text); }
-.unit.check .unit-name { font-style: italic; color: var(--color-text-inactive); }
+.unit.check .unit-name { color: var(--color-text-inactive); }
 .staff {
   position: relative; height: 41px; margin-bottom: 44px;
   background: repeating-linear-gradient(to bottom, var(--staff-line) 0 1px, transparent 1px 10px);
@@ -131,4 +131,9 @@ body:is([data-theme="snap"], [data-theme="pink"]) svg.star.on { stroke: var(--co
   .note:not(.locked):is(:hover, :active) .note-head { transform: translate(-50%, -50%) rotate(-22deg); }
   .note.whole:not(.locked):is(:hover, :active) .note-head { transform: translate(-50%, -50%); }
   .note:not(.locked):active:not(:focus-visible) .note-head { outline: 2px solid var(--color-text); outline-offset: 3px; }
+}
+
+/* Computers: small words a size up (not on a phone held sideways). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .next-what { font-size: var(--text-sm); }
 }

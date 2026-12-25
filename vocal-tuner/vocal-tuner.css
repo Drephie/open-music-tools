@@ -212,3 +212,8 @@ body[data-theme="liquid"] .tuner-view.in-tune .line:not(.option) .dot { border-c
   body[data-theme="liquid"] .tuner-view .line:not(.option) .dot { top: calc(50% - 13px); width: 26px; height: 26px; margin-left: -13px; }
   body[data-theme="liquid"] .tuner-view .line:not(.option) .zone { top: calc(50% - 5px); height: 10px; }
 }
+
+/* Computers: small words a size up (not on a phone held sideways). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .sens-hint { font-size: var(--text-sm); opacity: 1; color: var(--color-text-inactive); }
+}

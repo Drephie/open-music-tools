@@ -150,6 +150,10 @@ html { -webkit-text-size-adjust: 100%; }
   .day-line { min-height: 44px; }   /* the room Copy result takes when it comes */
   .share-btn { width: auto; padding: 0 16px; gap: 8px; border-radius: 99px; font: 700 14px/1 var(--font-main); white-space: nowrap; }
   .share-btn span { display: inline; }
+  .g-names, .g-counts, .past-num { font-size: var(--text-sm); }
+  .g-counts small, .g-date { font-size: var(--text-xs); }
+  .g-counts small { padding-top: 2px; }
+  .past-side .about-small { text-wrap: balance; }
   .game { gap: clamp(8px, 1.6dvh, 20px); }
   .day-num { font-size: 44px; }
   .day-date { font-size: var(--text-md); }

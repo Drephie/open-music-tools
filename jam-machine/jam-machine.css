@@ -319,3 +319,14 @@ body[data-theme="liquid"] .advanced { border-color: transparent; border-radius: 
   body[data-theme="liquid"] .add-bar:hover { background: rgba(214, 234, 252, 0.1); color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] :is(.bar, .sec) { transition: none; } }
+
+/* Computers: small words a size up (not on a phone held sideways). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .choice b { font-size: var(--text-lg); }
+  .choice .sfx { font-size: 0.74em; }
+  .choice small { font-size: var(--text-sm); }
+  .bar-num, .mix-row .pct, .bar-deg { font-size: var(--text-sm); }
+  .bars.few .bar-deg { font-size: var(--text-md); }
+  .divide-btn { font-size: var(--text-md); }
+  .adv-line .custom-select { flex-basis: 140px; min-width: 130px; }
+}

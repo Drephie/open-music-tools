@@ -190,3 +190,12 @@ body[data-theme="liquid"] .status.done .status-main { color: #6fe892; }
 /* What a cent is: left out where the Settings window would have to scroll for it. */
 #settings-modal .about-small { margin-top: -2px; line-height: 1.3; }
 @media (max-height: 760px) { #settings-modal .about-small[data-i18n="centHint"] { display: none; } }
+
+/* Computers: small words a size up (not on a phone held sideways). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .hear-choice small, .after-row small { font-size: var(--text-sm); opacity: 1; }
+  .key-name small { font-size: 12px; letter-spacing: 0; }
+  .setup-hint { max-width: 62ch; font-size: var(--text-md); text-wrap: pretty; }
+  .learn-text { max-width: 66ch; }
+}
+@media (min-width: 900px) and (min-height: 760px) { .sens-hint { font-size: var(--text-sm); opacity: 1; color: var(--color-text-inactive); } }
