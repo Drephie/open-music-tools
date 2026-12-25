@@ -61,11 +61,24 @@ body[data-theme="bw"] .answer.bad :is(.answer-name, .ans-word) { text-decoration
 /* Computers: the same sizes and the same places in the three tools. "body" makes
    these win over the tools' own sizes, which are for phones. */
 @media (min-width: 1000px) {
-  body .quiz { padding-top: clamp(0px, calc(20dvh - 150px), 80px); margin-bottom: auto; }   /* not centred: questions differ in height */
+  body :is(.quiz, .learn) { padding-top: clamp(0px, calc(20dvh - 150px), 80px); margin-bottom: auto; }   /* not centred: questions differ in height */
   body .hear-btn { min-height: 60px; font-size: var(--text-md); }
   body :is(.next-btn, #next-btn, #quiz-next) { width: 100%; min-height: 52px; font-size: var(--text-md); }
   body .quiz-actions .btn { min-height: 52px; font-size: var(--text-md); }
   body .quiz-actions #compare-btn[hidden] { display: none; }
   body .feedback { min-height: 76px; justify-content: flex-start; }
   body .fb-detail { font-size: 15px; }
+  /* Start the course over: the question lies over the button and the setting above it, so the
+     window keeps its height. Cancel is where the button was pressed (guardStartOver in course-path.js). */
+  .reset-group { position: relative; }
+  .reset-group > #reset-btn[hidden] { display: block; visibility: hidden; }
+  .reset-ask:not([hidden]) { position: absolute; left: 0; right: 0; bottom: 0; gap: 8px; }
+  .reset-actions #reset-yes { flex: 0 0 auto; padding: 8px 14px; }
+  .reset-actions #reset-no { flex: 1; }
+  .reset-done:not([hidden]) { position: absolute; left: 0; right: 0; bottom: 52px; text-align: center; }
+  body .reset-group:has(> :is(.reset-ask, .reset-done):not([hidden])) { border-top-color: transparent; }
+  :is(.control-group:not(.sens-group), .switch-row):has(+ .reset-group > :is(.reset-ask, .reset-done):not([hidden])),
+  .course-settings:has(+ .reset-group > :is(.reset-ask, .reset-done):not([hidden])) > :last-child,
+  .switch-row:has(+ .course-settings[hidden] + .reset-group > :is(.reset-ask, .reset-done):not([hidden])) { visibility: hidden; }
 }
+@media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }

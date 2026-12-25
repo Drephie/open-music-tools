@@ -72,9 +72,8 @@ body[data-theme="liquid"] .hub-about-box > summary { min-height: 60px; }
 body[data-theme="liquid"] .tool-footer { --glass-border: 0px; padding: 16px 24px; border-radius: 30px; background: var(--frost); color: var(--color-text); }
 
 /* ---- The language menu */
-body[data-theme="liquid"] .lang-menu { top: calc(100% + 10px); padding: 7px; border-radius: 24px; transition: transform 0.36s var(--spring); }
+body[data-theme="liquid"] .lang-menu { top: calc(100% + 10px); padding: 7px; border-radius: 24px; }
 body[data-theme="liquid"] .lang-menu button { border-radius: 17px; }
-@starting-style { body[data-theme="liquid"] .lang-menu { transform: translateY(-6px) scale(0.9); } }
 
 @media (max-width: 900px) {
   body[data-theme="liquid"] .featured .tool-name { font-size: 27px; }
@@ -102,9 +101,8 @@ body[data-theme="liquid"] .lang-menu button { border-radius: 17px; }
 
 /* ---- What the person's device asks for */
 @media (prefers-reduced-motion: reduce) {
-  body[data-theme="liquid"] :is(.tool-card, .card-glass, .lang-menu) { transition: background-color 0.2s ease-out; }
+  body[data-theme="liquid"] :is(.tool-card, .card-glass) { transition: background-color 0.2s ease-out; }
   body[data-theme="liquid"] a.tool-card:is(:hover, :active), body[data-theme="liquid"] a.tool-card:hover .card-glass { transform: none; }
-  @starting-style { body[data-theme="liquid"] .lang-menu { transform: none; } }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass-light :is(i, b) { display: none; }

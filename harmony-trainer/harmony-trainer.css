@@ -127,6 +127,8 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
   .settings-body > .pair { display: contents; }
   .settings-body > .sens-group { grid-row: span 2; }
   .settings-body > .reset-group { grid-column: 1; padding-top: 0; border-top: 0; }
+  /* Start over's question lies over the daily goal (lesson.css), which stands above it here. */
+  .settings-body:has(> .reset-group > :is(.reset-ask, .reset-done):not([hidden])) > .control-group:has(> #goal-seg) { visibility: hidden; }
 }
 
 @media (hover: hover) and (pointer: fine) {

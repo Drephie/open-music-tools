@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
-import {
+import { guardStartOver,
   pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
 import { staffSvg, staffText } from '../shared/ui/staff.js';
@@ -432,6 +432,7 @@ function startLesson(i) {
     parked = null;
     s.started += Date.now() - s.leftAt;
     showScreen('quiz');
+    reserveRoom(() => C.createRun(C.LESSONS[i].pools));
     if (s.answered) { nextQuestion(); return; }
     s.taps = [];
     askQuestion();
@@ -441,6 +442,7 @@ function startLesson(i) {
   const l = C.LESSONS[i];
   session = { kind: 'lesson', lesson: i, run: C.createRun(l.pools), combo: 0, bestRow: 0, right: 0, started: Date.now(), before: snapshot() };
   showScreen('quiz');
+  reserveRoom(() => C.createRun(l.pools));
   nextQuestion();
 }
 function startReview() {
@@ -449,6 +451,7 @@ function startReview() {
   stopSound();
   session = { kind: 'review', run, combo: 0, bestRow: 0, right: 0, started: Date.now(), before: snapshot() };
   showScreen('quiz');
+  reserveRoom(() => C.reviewRun(settings.mistakes));
   nextQuestion();
 }
 // What the band and the cards were before the lesson, to show what is new after it.
@@ -492,10 +495,24 @@ const choiceNames = (q) => q.choices.map((c) => String(c.label.num ?? ''));
 function renderQuiz() {
   const s = session, q = s.q;
   renderCount();
+  s.keys = drawQuestion(q);
+  fbMain.textContent = '';
+  fbMain.className = 'fb-main';
+  fbDetail.textContent = '';
+  nextBtn.hidden = true;
+  growRoom();
+  // Landing there reads the question, and the drawing in words.
+  $('quiz').querySelectorAll('[aria-describedby]').forEach((b) => b.removeAttribute('aria-describedby'));
+  const drawn = viewEl.querySelector('.staff-box');
+  if (drawn) drawn.id = 'q-staff';
+  quizPlace()?.setAttribute('aria-describedby', drawn ? 'prompt q-staff' : 'prompt');
+}
+// The question, its drawing and its answers; gives back the piano keys.
+function drawQuestion(q) {
   $('prompt').innerHTML = `<span>${tf(q.prompt.key, varsHtml(q.prompt.vars))}</span>`;
   hearBtn.hidden = !q.sound;
   const keysInput = q.input === 'keys';
-  s.keys = renderView(viewEl, q.view, keysInput ? { onPress: pressKey } : {});
+  const keys = renderView(viewEl, q.view, keysInput ? { onPress: pressKey } : {});
   if (q.sound && q.sound.some((e) => e.mystery)) {
     viewEl.hidden = false;
     viewEl.insertAdjacentHTML('afterbegin', '<div class="mystery" aria-hidden="true">?</div>');
@@ -522,16 +539,55 @@ function renderQuiz() {
     $('tap-pad').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tap(); } });
     $('tap-restart').addEventListener('click', () => { session.taps = []; renderTaps(); });
   }
-  fbMain.textContent = '';
-  fbMain.className = 'fb-main';
-  fbDetail.textContent = '';
-  nextBtn.hidden = true;
-  // Landing there reads the question, and the drawing in words.
-  $('quiz').querySelectorAll('[aria-describedby]').forEach((b) => b.removeAttribute('aria-describedby'));
-  const drawn = viewEl.querySelector('.staff-box');
-  if (drawn) drawn.id = 'q-staff';
-  quizPlace()?.setAttribute('aria-describedby', drawn ? 'prompt q-staff' : 'prompt');
+  return keys;
 }
+// Computers: Hear, the answers and Next stay in one place through a lesson. A few runs that
+// are thrown away show how tall its questions get (each look is drawn once), before the first one is seen; the panel and the
+// answers keep that room (--quiz-h, --answers-h, music-theory.css) and only ever grow.
+const wide = matchMedia('(min-width: 1000px)'), quizPanel = document.querySelector('.quiz-panel');
+let roomFor = null;   // what makes a run of this lesson, to measure again
+const freeRoom = () => ['--quiz-h', '--answers-h'].forEach((v) => quizPanel.style.removeProperty(v));
+function reserveRoom(makeRun) {
+  roomFor = makeRun;
+  freeRoom();
+  if (!wide.matches) return;
+  try {
+    const looks = new Map(), t0 = performance.now();
+    for (let n = 0; n < 8 && (n < 2 || performance.now() - t0 < 12); n++) {
+      const run = makeRun();
+      for (let q = run.next(); q; q = run.next()) {
+        run.answer(q, true);
+        looks.set([q.kind, q.view?.type, q.view?.staff?.clef, (q.view?.keys || q.view)?.from, (q.view?.keys || q.view)?.to, !!q.sound, q.input, q.choices?.length, !!q.choices?.some((c) => c.label.staff), q.prompt.key].join(), q);
+      }
+    }
+    const tallest = (el) => Math.max(...[...looks.values()].map((q) => {
+      drawQuestion(q);
+      fbMain.textContent = t('wrong');
+      fbDetail.innerHTML = wrongDetail(q, 0);
+      return el(q);
+    }));
+    const answers = tallest(() => (answersEl.childElementCount ? answersEl.offsetHeight : 0));
+    if (answers) quizPanel.style.setProperty('--answers-h', `${answers}px`);
+    let h = tallest(() => quizPanel.offsetHeight);
+    if (h > innerHeight - 146) { quizPanel.style.removeProperty('--answers-h'); h = tallest(() => quizPanel.offsetHeight); }
+    quizPanel.style.setProperty('--quiz-h', `${h}px`);
+  } catch (e) { console.warn('The lesson starts without its room', e); freeRoom(); }
+}
+function growRoom() {
+  const grow = (name, h) => { const old = parseFloat(quizPanel.style.getPropertyValue(name)); if (old && h > old) quizPanel.style.setProperty(name, `${h}px`); };
+  if (answersEl.childElementCount) grow('--answers-h', answersEl.offsetHeight);
+  grow('--quiz-h', quizPanel.offsetHeight);
+}
+// The window or the letters changed: measured again, or, once a question is answered, from here on.
+function roomAgain() {
+  const s = session;
+  if (document.body.dataset.screen !== 'quiz' || !s?.run || !roomFor) return;
+  if (s.right || s.answered || s.run.redoCount || s.run.asked > 1) { freeRoom(); if (wide.matches) quizPanel.style.setProperty('--quiz-h', `${quizPanel.offsetHeight}px`); return; }
+  reserveRoom(roomFor);
+  renderQuiz();
+}
+let roomTimer = 0, roomWidth = innerWidth;
+addEventListener('resize', () => { if (innerWidth === roomWidth && !wide.matches) return; roomWidth = innerWidth; clearTimeout(roomTimer); roomTimer = setTimeout(roomAgain, 150); });
 // A tick or a cross on a piano key.
 const markKey = (k, id) => k.insertAdjacentHTML('beforeend', `<span class="key-mark" aria-hidden="true">${icon(id)}</span>`);
 function pressKey(m, el) {
@@ -610,19 +666,20 @@ function settle(ok) {
   const combo = ok && [3, 5, 8, 10, 15].includes(s.combo) ? ` <span class="combo">${tf('combo', { n: s.combo })}</span>` : '';
   fbMain.innerHTML = `${icon(ok ? 'check' : 'cross', 'fb-icon')}<span>${t(ok ? 'right' : 'wrong')}</span>${combo}`;
   fbDetail.innerHTML = ok ? '' : wrongDetail(q);
+  growRoom();
   if (ok) pop(fbMain, 'pop');
   if (ok && STREAK_SPARKS[s.combo]) sparks(fbMain, STREAK_SPARKS[s.combo]);
   viewEl.querySelectorAll('.st-note').forEach((n) => n.classList.add(ok ? 'is-good' : 'is-bad'));
   nextBtn.hidden = false;
   nextBtn.focus({ preventScroll: true });
 }
-function wrongDetail(q) {
+function wrongDetail(q, played = session.played) {
   if (q.input === 'tap') return t('tapWrong');
   if (q.input === 'keys') {
     const n = q.answer.note || q.prompt.vars?.note || (q.view?.staff?.notes?.[0] && { l: q.view.staff.notes[0].letter, o: q.view.staff.notes[0].octave, a: q.view.staff.notes[0].acc });
     if (!n) return '';
     // The key that was played, a black one as a flat when the answer has a flat, else as a sharp.
-    const pc = session.played % 12, flat = /b$|♭/.test(nameOf(n));
+    const pc = played % 12, flat = /b$|♭/.test(nameOf(n));
     const y = spellOnLetter((flat ? [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6] : [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6])[pc], pc, solfege());
     return tf('youPlayed', { y: `<span class="nn">${accidentalHtml(y)}</span>`, x: noteHtml(n) });
   }
@@ -915,10 +972,10 @@ $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.curren
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
-themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); save(); saveLook({ theme: settings.theme }); });
+themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); save(); saveLook({ theme: settings.theme }); roomAgain(); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; save(); saveLook({ lang: settings.lang }); applyLanguage(); });
 watchLook((look) => {
-  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); setupCustomSelects(); }
+  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); setupCustomSelects(); roomAgain(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 
@@ -951,6 +1008,7 @@ $('sound-switch').addEventListener('click', () => {
   renderSettings();
   if (settings.sound) { unlockAudio(); if (!rack) sound.asked(); loadRack().then(() => { if (rack) playNow(72); }); }
 });
+guardStartOver();
 $('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-btn').hidden = true; $('reset-done').hidden = true; $('reset-no').focus(); });
 $('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').hidden = false; $('reset-btn').focus(); });
 $('reset-yes').addEventListener('click', () => {
@@ -973,6 +1031,7 @@ function refreshScreen() {
   if (screen === 'course') renderCourse();
   if (screen === 'learn' && session) renderLearn();
   if (screen === 'quiz' && session && !session.answered) renderQuiz();
+  if (screen === 'quiz') roomAgain();
   if (screen === 'done' && session) renderDone();
   if (screen === 'cards') renderCards();
 }

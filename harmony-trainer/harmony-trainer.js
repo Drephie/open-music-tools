@@ -27,7 +27,7 @@ import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb, laneNames } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { dayKey, recordDay, streakNow, addToGoal, goalToday, readDays, GOALS } from '../shared/streak.js';
-import {
+import { guardStartOver,
   pathHtml, goalTicks, showDays, allDone, showFinished, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
 import { buildExercise, roundPlan, backingPlan, keyIntro, VOICES, VOICE_ORDER, shiftRange, voiceFromSpeech } from './parts.js';
@@ -889,6 +889,7 @@ function showChoices() {
   press('goal-seg', 'goal', String(settings.goalSize));
   $('level').style.setProperty('--mark', `${levelPercent(SENSITIVITY[settings.sens])}%`);
 }
+guardStartOver();
 $('reset-btn').addEventListener('click', () => { $('reset-ask').hidden = false; $('reset-btn').hidden = true; $('reset-done').hidden = true; $('reset-no').focus(); });
 $('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; $('reset-btn').hidden = false; $('reset-btn').focus(); });
 $('reset-yes').addEventListener('click', () => {

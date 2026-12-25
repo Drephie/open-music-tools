@@ -27,6 +27,8 @@
  *   allDone(stars)   every lesson has stars
  *   showFinished(nextBtn, done, text)  the whole course is done: the Start
  *                    button goes, and on a computer this line takes its place
+ *   guardStartOver()  Settings' "Start the course over": a second click in the same place
+ *                    never erases, and "Everything starts over" goes after 4 s
  *   reviewUnderStart(btn)  on a computer the Review button sits under Start,
  *                    below 1000px it goes back to the bar
  *   firstOpenBefore(lessons, stars, i)  the lesson to finish before locked lesson i
@@ -217,4 +219,16 @@ export function keepPlace(target) {
   };
   // Noted before the page's own listeners, mended after them.
   for (const type of ['click', 'keydown']) { window.addEventListener(type, note, true); window.addEventListener(type, mend); }
+}
+
+export function guardStartOver() {
+  const [ask, yes, done] = ['reset-btn', 'reset-yes', 'reset-done'].map((id) => document.getElementById(id));
+  let at = null, timer = 0;
+  ask.addEventListener('click', (e) => { at = e.detail ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+  // Before the tool's own listener: this must be called first.
+  yes.addEventListener('click', (e) => {
+    if (e.detail && at && performance.now() - at.t < 2000 && Math.hypot(e.clientX - at.x, e.clientY - at.y) < 8) { e.stopImmediatePropagation(); return; }
+    clearTimeout(timer);
+    timer = setTimeout(() => { done.hidden = true; }, 4000);
+  });
 }

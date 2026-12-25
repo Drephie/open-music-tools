@@ -87,6 +87,9 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **What someone presses never moves because of the press.** First make it fit in the same room, then let things grow downward, and keep empty room only for something that will come in this view, 20 px at most. A button whose word changes is as wide as its longer word, in every language.
 - Back from a lesson left halfway: the course is where it was. From a finished one: at the next lesson.
 - With "reduce motion" nothing grows, shakes or sparks.
+- **A jump is cured with room or by staying in place,** never by animating it, and a page's height is never animated. The page scrolls by itself only to keep or return to your place, to take you to the next lesson, to follow a song or a drag, or to show what a press just made; none of it slides when reduce motion is on.
+- **Through a lesson the Hear button, the answers and Next stay in one place** (computers); the picture has its room under the question. A lesson may keep more than 20 px of empty room for its picture.
+- **What already moves by itself stays as Drephie approved it:** the Liquid sky, the Christmas lights, the Pitch Detection ball, the mark on the next lesson, the shine on a won card in Music Theory, the camera look's grain, and the signs that something is waiting or recording. The sky and the lights rest behind a window. Nothing new moves by itself in a practice screen, and anything new is still with reduce motion.
 
 ## Error messages
 

@@ -86,7 +86,6 @@ body {
   -webkit-tap-highlight-color: transparent;
   accent-color: var(--color-left); caret-color: var(--color-right);
   scrollbar-color: color-mix(in srgb, var(--color-text) 60%, transparent) transparent;
-  transition: background-color 0.4s ease, color 0.4s ease;
 }
 ::selection { background: color-mix(in srgb, var(--color-left) 40%, transparent); color: var(--color-text); }
 /* Phones: thinner theme frames and 16 px margins, so nothing eats the screen. */

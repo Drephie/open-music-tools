@@ -747,7 +747,7 @@ function showView() {
   $('add-btn').hidden = !song.chording;
   $('add-btn').textContent = t(song.adding ? 'cancel' : 'addChord');
   $('add-btn').setAttribute('aria-pressed', String(!!song.adding));
-  $('chords-edit').textContent = t(song.chording ? 'doneEditing' : 'editChords');
+  [...$('chords-edit').children].forEach((w, i) => w.classList.toggle('off', !!i !== !!song.chording));
   $('chords-edit').setAttribute('aria-pressed', String(!!song.chording));
   $('words-edit').textContent = t(song.editing ? 'doneEditing' : 'editWords');
   $('words-edit').setAttribute('aria-pressed', String(!!song.editing));

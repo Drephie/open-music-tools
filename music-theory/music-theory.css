@@ -157,6 +157,9 @@
 .answer.with-staff { padding: 6px 4px; }
 .nn .acc, .ans-note .acc { width: 0.36em; height: 0.62em; vertical-align: 0.05em; }
 
+/* A staff as an answer: its tick or cross lies in the corner, so the button doesn't grow. */
+.answer.with-staff { position: relative; }
+.answer.with-staff .answer-mark { position: absolute; top: 4px; right: 6px; }
 /* Tapping a rhythm */
 .answers.input-tap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .tap-pad {
@@ -349,6 +352,12 @@ body[data-theme="bw"] .key.white:is(.good, .right) { background: #000 !important
   .band-note { font-size: 14px; }
   .levels { margin: 0; }
   .quiz-panel, .learn-panel { gap: 16px; padding: 28px 36px; }
+  /* One place for Hear, the answers and Next (reserveRoom in music-theory.js): the room is under the question. */
+  .quiz-panel { box-sizing: border-box; min-height: min(var(--quiz-h, 0px), calc(100dvh - 146px)); }
+  .quiz-panel > #answers { min-height: var(--answers-h, 0px); align-content: start; }
+  .quiz-panel[style*="--answers-h"] > #answers.input-keys { display: grid; }   /* no answers here, but Hear stays where it is */
+  .quiz-panel > #hear-btn:not([hidden]), .quiz-panel > #hear-btn[hidden] ~ #answers:not(:empty) { margin-top: auto; }
+  .quiz-panel:has(> #hear-btn[hidden]):has(> #answers:empty) > #view { margin-top: auto; }
   .prompt { font-size: 24px; min-height: 1.6em; }
   .keys { max-width: 600px; }
   .answer { min-height: 60px; font-size: 18px; }
@@ -392,3 +401,5 @@ body[data-theme="liquid"] .gift-next { background: var(--groove); box-shadow: va
 body[data-theme="liquid"] .holo:not(.locked) { border-color: transparent; background: radial-gradient(90% 60% at 30% 0%, rgba(154, 219, 255, 0.34), transparent 70%), linear-gradient(155deg, #234a69, #101f30 55%, #1c4460); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(214, 238, 255, 0.4), 0 12px 24px -12px rgba(0, 0, 0, 0.9); }
 body[data-theme="liquid"] .holo:not(.locked)::before { opacity: 0.4; }
 body[data-theme="liquid"] .holo .card-text { opacity: 1; }
+
+@media (min-width: 1000px) and (max-height: 800px) { .quiz-panel { padding: 18px 36px; gap: 12px; } }

@@ -103,7 +103,8 @@ body:is([data-theme="snap"], [data-theme="pink"]) svg.star.on { stroke: var(--co
 .lock-tip { display: none; }
 @media (min-width: 1000px) {
   body[data-screen="course"] main { max-width: none; }
-  body:is([data-screen="learn"], [data-screen="setup"], [data-screen="done"]) main { justify-content: center; }
+  body:is([data-screen="setup"], [data-screen="done"]) main { justify-content: center; }
+  body[data-screen="learn"] main { justify-content: flex-start; }   /* as high as the question that follows (lesson.css) */
   .course:not([hidden]) { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 0 clamp(36px, 5vw, 64px); align-items: start; }
   .course-side { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
   .course-next-bar { position: static; padding: 0; }

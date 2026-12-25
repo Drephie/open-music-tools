@@ -59,6 +59,11 @@
 .game-sound { flex: none; }
 .game-sound[aria-pressed=true] .off, .game-sound[aria-pressed=false] .on { display: none; }
 .game-box { grid-area: box; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: min(16px, var(--radius-control, 12px)); border: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent); background: color-mix(in srgb, var(--color-text) 5%, transparent); }
+/* A button with two words is as wide as the longer one. */
+.btn.two-words { display: inline-grid; place-items: center; }
+.btn.two-words[hidden] { display: none; }
+.two-words > span { grid-area: 1 / 1; }
+.two-words > .off { visibility: hidden; }
 .game-box > * { grid-area: 1 / 1; }
 .game-canvas { display: block; width: 100%; aspect-ratio: 19 / 11; font-family: var(--font-display); font-weight: 700; transition: opacity 0.2s; }
 .game:not(.on) .game-canvas { opacity: 0.4; }

@@ -44,6 +44,7 @@ body:not([data-theme="christmas"]) .xmas-lights { display: none; }
 .xmas-lights.flare .xb { animation: xmas-flare 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--fd, 0s) both; }
 @keyframes xmas-twinkle { from { opacity: 1; } to { opacity: 0.5; } }
 @keyframes xmas-flare { 0% { opacity: 1; transform: scale(1); } 25% { opacity: 1; transform: scale(1.4); } 100% { opacity: 1; transform: scale(1); } }
+html.window-open .xmas-lights:not(.flare) .xb { animation-play-state: paused; }   /* a window is open: nothing moves behind it */
 @media (prefers-reduced-motion: reduce) { .xmas-lights .xb, .xmas-lights.flare .xb { animation: none; } }
 `;
 
