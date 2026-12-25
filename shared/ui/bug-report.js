@@ -173,9 +173,9 @@
     + '<textarea id="bug-text" tabindex="0" maxlength="4000" autocapitalize="sentences"></textarea>'
     + '<p data-i18n="bugNote">Drephie reads every report. Please leave out names and contact details: there is no way to reply.</p>'
     + '<details><summary tabindex="0" data-i18n="bugWith">See what goes with it</summary>'
-    + '<p data-i18n="bugWithNote">The page, your device, any errors and the last things you tapped. Delete anything you don\'t want to share.</p>'
+    + '<p data-i18n="bugWithNote">The page, your device, any errors and the last things you tapped. Delete anything you don’t want to share.</p>'
     + '<textarea class="bug-details" tabindex="0" spellcheck="false" data-i18n-aria="bugWith" aria-label="See what goes with it"></textarea></details>'
-    + '<p class="bug-status" role="status"><span data-say="sending" data-i18n="bugSending" hidden>Sending…</span><span data-say="sent" data-i18n="bugSent" hidden>Sent. Thank you!</span><span data-say="fail" data-i18n="bugFail" hidden>It couldn\'t be sent. Check your connection and try again, or copy it.</span><span data-say="copied" data-i18n="bugCopied" hidden>Copied</span></p>'
+    + '<p class="bug-status" role="status"><span data-say="sending" data-i18n="bugSending" hidden>Sending…</span><span data-say="sent" data-i18n="bugSent" hidden>Sent. Thank you!</span><span data-say="fail" data-i18n="bugFail" hidden>It couldn’t be sent. Check your connection and try again, or copy it.</span><span data-say="copied" data-i18n="bugCopied" hidden>Copied</span></p>'
     + '<div class="bug-actions"><button type="button" class="btn settings-action-btn bug-back" data-i18n="bugBack">Back</button>'
     + '<button type="button" class="btn settings-action-btn bug-copy" data-i18n="bugCopy">Copy</button>'
     + '<button type="button" class="btn btn-primary settings-action-btn bug-send" data-i18n="bugSend">Send</button></div>';

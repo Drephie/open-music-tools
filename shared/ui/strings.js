@@ -18,7 +18,7 @@ export const HUB_STRINGS = {
     lang: "Language", vol: "Master Volume", closeAria: "Close", retry: "Retry", waitReady: "Ready",
     settings: "Settings", about: "About", home: "Home: all the tools",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
-    bugReport: "Report a bug", bugAsk: "What went wrong?", bugNote: "Drephie reads every report. Please leave out names and contact details: there is no way to reply.", bugWith: "See what goes with it", bugWithNote: "The page, your device, any errors and the last things you tapped. Delete anything you don't want to share.", bugSend: "Send", bugSending: "Sending…", bugSent: "Sent. Thank you!", bugFail: "It couldn't be sent. Check your connection and try again, or copy it.", bugCopy: "Copy", bugCopied: "Copied", bugBack: "Back",
+    bugReport: "Report a bug", bugAsk: "What went wrong?", bugNote: "Drephie reads every report. Please leave out names and contact details: there is no way to reply.", bugWith: "See what goes with it", bugWithNote: "The page, your device, any errors and the last things you tapped. Delete anything you don’t want to share.", bugSend: "Send", bugSending: "Sending…", bugSent: "Sent. Thank you!", bugFail: "It couldn’t be sent. Check your connection and try again, or copy it.", bugCopy: "Copy", bugCopied: "Copied", bugBack: "Back",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     aboutSite: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. No ads, no trackers, nothing uploaded: everything runs in your browser.',   // every tool's About window
     supportContinue: "Continue", supportWait: "Continue in {s} s…",
@@ -30,24 +30,24 @@ export const HUB_STRINGS = {
     metClick: "Click", metBeep: "Beep", metWood: "Wood", metHat: "Hi-hat",
     // Camera picture (shared/camera-look.js, the camera tools)
     // While listening: nothing has come in for a while (shared/ui/hearing.js)
-    micQuiet: "Can't hear anything yet. Is the microphone on and not muted?",
+    micQuiet: "Can’t hear anything yet. Is the microphone on and not muted?",
     // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
     // Refused: with a mouse, on a touch screen, by the computer itself (micErrorKey in shared/ui/mic-notice.js)
     errDenied: "The microphone is blocked. Click the icon next to the web address, allow the microphone, then click {button}.",
     errDeniedTouch: "The microphone is blocked. Tap the icon next to the web address (on an iPhone: aA, then Website Settings), set the microphone to Allow, then tap {button}.",
-    errDeniedSystem: "This computer doesn't let your browser use the microphone. Allow it in the computer's privacy settings, then click {button}.",
+    errDeniedSystem: "This computer doesn’t let your browser use the microphone. Allow it in the computer’s privacy settings, then click {button}.",
     camDenied: "The camera is blocked. Click the icon next to the web address, allow the camera, then click Retry. All video stays on your device.",
     micAgain: "Try again",
     micSilent: "No sound is coming from the microphone. Another app or another page may be using it: close it, then try again.",
-    micNoAnswer: "The browser hasn't opened the microphone. If it's asking you about it, choose Allow. Then try again.",
+    micNoAnswer: "The browser hasn’t opened the microphone. If it’s asking you about it, choose Allow. Then try again.",
     micStopped: "The microphone stopped. Try again to go on.",
-    micNoVoice: "Your voice isn't being recorded: the microphone is blocked or sends no sound. The instruments are still recorded.",
+    micNoVoice: "Your voice isn’t being recorded: the microphone is blocked or sends no sound. The instruments are still recorded.",
     camLook: "Camera picture", camBrightness: "Brightness", camContrast: "Contrast", camSaturation: "Saturation", camHue: "Hue", camNoise: "Noise", camReset: "Reset the picture",
     // A camera that didn't start, other than refused (shared/media-errors.js cameraErrorKey; refused is the tool's own errCamera)
     camNone: "No camera was found. Connect one, then press Retry, or play without the camera.",
     camBusy: "Another app is using the camera (a video call, perhaps). Close it, then press Retry.",
     camInsecure: "The camera only works on a secure page. Open this page from its https address.",
-    camFailed: "The camera couldn't start. Press Retry to try again, or play without the camera.",
+    camFailed: "The camera couldn’t start. Press Retry to try again, or play without the camera.",
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
     iv0: "octave", iv1: "minor 2nd", iv2: "major 2nd", iv3: "minor 3rd", iv4: "major 3rd", iv5: "perfect 4th", iv6: "tritone",
     iv7: "perfect 5th", iv8: "minor 6th", iv9: "major 6th", iv10: "minor 7th", iv11: "major 7th", iv12: "octave",
@@ -107,7 +107,7 @@ export const HUB_STRINGS = {
     lang: "Lingua", vol: "Volume", closeAria: "Chiudi", retry: "Riprova", waitReady: "Pronto",
     settings: "Impostazioni", about: "Informazioni", home: "Home: tutti gli strumenti",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
-    bugReport: "Segnala un errore", bugAsk: "Cosa non ha funzionato?", bugNote: "Drephie legge tutte le segnalazioni. Non scrivere nomi o contatti: non c'è modo di rispondere.", bugWith: "Vedi cosa viene inviato insieme", bugWithNote: "La pagina, il tuo dispositivo, gli eventuali errori e le ultime cose che hai toccato. Cancella ciò che non vuoi condividere.", bugSend: "Invia", bugSending: "Invio…", bugSent: "Inviato. Grazie!", bugFail: "Invio non riuscito. Controlla la connessione e riprova, oppure copia il testo.", bugCopy: "Copia", bugCopied: "Copiato", bugBack: "Indietro",
+    bugReport: "Segnala un errore", bugAsk: "Cosa non ha funzionato?", bugNote: "Drephie legge tutte le segnalazioni. Non scrivere nomi o contatti: non c’è modo di rispondere.", bugWith: "Vedi cosa viene inviato insieme", bugWithNote: "La pagina, il tuo dispositivo, gli eventuali errori e le ultime cose che hai toccato. Cancella ciò che non vuoi condividere.", bugSend: "Invia", bugSending: "Invio…", bugSent: "Inviato. Grazie!", bugFail: "Invio non riuscito. Controlla la connessione e riprova, oppure copia il testo.", bugCopy: "Copia", bugCopied: "Copiato", bugBack: "Indietro",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     aboutSite: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.',   // every tool's About window
     supportContinue: "Continua", supportWait: "Continua tra {s} s…",
@@ -120,18 +120,18 @@ export const HUB_STRINGS = {
     micQuiet: "Non si sente ancora niente. Il microfono è acceso e non silenziato?",
     // The microphone doesn't work, and no setting says why (shared/ui/mic-notice.js)
     // Refused: with a mouse, on a touch screen, by the computer itself (micErrorKey in shared/ui/mic-notice.js)
-    errDenied: "Il microfono è bloccato. Clicca l'icona accanto all'indirizzo web, consenti il microfono, poi clicca {button}.",
-    errDeniedTouch: "Il microfono è bloccato. Tocca l'icona accanto all'indirizzo web (su iPhone: aA, poi Impostazioni sito web), imposta il microfono su Consenti, poi tocca {button}.",
+    errDenied: "Il microfono è bloccato. Clicca l’icona accanto all’indirizzo web, consenti il microfono, poi clicca {button}.",
+    errDeniedTouch: "Il microfono è bloccato. Tocca l’icona accanto all’indirizzo web (su iPhone: aA, poi Impostazioni sito web), imposta il microfono su Consenti, poi tocca {button}.",
     errDeniedSystem: "Questo computer non permette al browser di usare il microfono. Consentilo nelle impostazioni di privacy del computer, poi clicca {button}.",
-    camDenied: "La fotocamera è bloccata. Clicca l'icona accanto all'indirizzo web, consenti la fotocamera, poi clicca Riprova. Tutto il video resta sul tuo dispositivo.",
+    camDenied: "La fotocamera è bloccata. Clicca l’icona accanto all’indirizzo web, consenti la fotocamera, poi clicca Riprova. Tutto il video resta sul tuo dispositivo.",
     micAgain: "Riprova",
-    micSilent: "Dal microfono non arriva nessun suono. Forse lo sta usando un'altra app o un'altra pagina: chiudila, poi riprova.",
+    micSilent: "Dal microfono non arriva nessun suono. Forse lo sta usando un’altra app o un’altra pagina: chiudila, poi riprova.",
     micNoAnswer: "Il browser non ha aperto il microfono. Se ti sta chiedendo il permesso, scegli Consenti. Poi riprova.",
     micStopped: "Il microfono si è fermato. Riprova per continuare.",
     micNoVoice: "La tua voce non viene registrata: il microfono è bloccato o non manda suono. Gli strumenti vengono registrati lo stesso.",
-    camLook: "Immagine della fotocamera", camBrightness: "Luminosità", camContrast: "Contrasto", camSaturation: "Saturazione", camHue: "Tinta", camNoise: "Rumore", camReset: "Ripristina l'immagine",
+    camLook: "Immagine della fotocamera", camBrightness: "Luminosità", camContrast: "Contrasto", camSaturation: "Saturazione", camHue: "Tinta", camNoise: "Rumore", camReset: "Ripristina l’immagine",
     camNone: "Nessuna fotocamera trovata. Collegane una e premi Riprova, oppure suona senza fotocamera.",
-    camBusy: "Un'altra app sta usando la fotocamera (forse una videochiamata). Chiudila, poi premi Riprova.",
+    camBusy: "Un’altra app sta usando la fotocamera (forse una videochiamata). Chiudila, poi premi Riprova.",
     camInsecure: "La fotocamera funziona solo su una pagina sicura. Apri questa pagina dal suo indirizzo https.",
     camFailed: "La fotocamera non è partita. Premi Riprova per riprovare, oppure suona senza fotocamera.",
     // Interval names by semitones (shared/theory.js INTERVAL_SHORT; iv0 and iv12 are the octave)
@@ -139,7 +139,7 @@ export const HUB_STRINGS = {
     iv7: "quinta giusta", iv8: "sesta minore", iv9: "sesta maggiore", iv10: "settima minore", iv11: "settima maggiore", iv12: "ottava",
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
     goalLabel: "Obiettivo del giorno (lezioni)", streakShort: "Serie: {n}", goalShort: "{n}/{g} oggi", streakAria: "{n} giorni di fila", goalAria: "Oggi: {n} di {g} lezioni", goalDone: "Obiettivo raggiunto", sectionN: "Sezione {n}",
-    pathAria: "Lezioni: le frecce sinistra e destra passano da una all'altra",
+    pathAria: "Lezioni: le frecce sinistra e destra passano da una all’altra",
     checkpoint: "Verifica", type_meet: "Scopri", type_practise: "Esercitati", type_mix: "Mescola", nodeLocked: "{name}, bloccata", nodeStars: "{name}, {s} stelle su 3", dayN: "Giorno {n}!", goalReached: "Obiettivo raggiunto!", goalOf: "Oggi: {n} di {g}", lockTip: "Prima finisci «{name}»", courseFinished: "Corso finito. Ripeti le lezioni che vuoi per tenerti in allenamento.", toFix: "{n} da correggere", backCourse: "Torna al corso", again: "Di nuovo", wrong: "Non è questa", right: "Giusto!",
   },
 };

@@ -168,7 +168,7 @@ export const SEO = {
   },
   "bpm-key-finder": {
     "en": {
-      "title": "BPM & Key Finder – Find a Song's Tempo and Key | Open Music Tools",
+      "title": "BPM & Key Finder – Find a Song’s Tempo and Key | Open Music Tools",
       "desc": "Find the BPM and the key of any song on your device, free. Choose a file, or listen with the microphone or to another tab; check the tempo with clicks over the song. Nothing is uploaded.",
       "about": "Find the tempo in BPM and the key of a song you have, on your own device: choose a song or video file, or listen with the microphone or to another browser tab. Check the tempo with a click on every beat, halve or double it, or tap along."
     },
@@ -179,8 +179,8 @@ export const SEO = {
     },
     "it": {
       "title": "Trova BPM e tonalità – Tempo e tonalità di una canzone | Open Music Tools",
-      "desc": "Trova gratis i BPM e la tonalità di qualsiasi canzone sul tuo dispositivo. Scegli un file, o ascolta con il microfono o un'altra scheda; controlla il tempo con i clic sulla canzone. Niente viene caricato.",
-      "about": "Trova il tempo in BPM e la tonalità di una canzone che hai, sul tuo dispositivo: scegli un file audio o video, o ascolta con il microfono o un'altra scheda del browser. Controlla il tempo con un clic su ogni battito, dimezzalo o raddoppialo, o battilo tu."
+      "desc": "Trova gratis i BPM e la tonalità di qualsiasi canzone sul tuo dispositivo. Scegli un file, o ascolta con il microfono o un’altra scheda; controlla il tempo con i clic sulla canzone. Niente viene caricato.",
+      "about": "Trova il tempo in BPM e la tonalità di una canzone che hai, sul tuo dispositivo: scegli un file audio o video, o ascolta con il microfono o un’altra scheda del browser. Controlla il tempo con un clic su ogni battito, dimezzalo o raddoppialo, o battilo tu."
     }
   },
   "key-speed-changer": {
@@ -315,7 +315,7 @@ export const SEO = {
     },
     "it": {
       "title": "Armonie vocali – Impara a cantare le armonie | Open Music Tools",
-      "desc": "Corso gratuito per cantare le armonie online: l'app suona una melodia e i suoi accordi, tu canti la seconda voce e vedi la tua voce sulla tua parte. Niente viene registrato.",
+      "desc": "Corso gratuito per cantare le armonie online: l’app suona una melodia e i suoi accordi, tu canti la seconda voce e vedi la tua voce sulla tua parte. Niente viene registrato.",
       "about": "Un corso gratuito per cantare le armonie: senti una melodia e i suoi accordi, canta la seconda voce, una terza sopra, sotto, per quinte o come coro, e guarda la tua voce su un grafico."
     }
   },

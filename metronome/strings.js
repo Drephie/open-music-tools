@@ -10,7 +10,7 @@ export const METRONOME_STRINGS = {
   en: {
     title: "Metronome",
     aboutTitle: "About the Metronome",
-    aboutBody: 'A steady click to play or sing along with. Don\'t know the speed? Press <strong>Tap tempo</strong> in time with the song. With <strong>In-between clicks</strong> you also hear clicks between the beats.',
+    aboutBody: 'A steady click to play or sing along with. Don’t know the speed? Press <strong>Tap tempo</strong> in time with the song. With <strong>In-between clicks</strong> you also hear clicks between the beats.',
     supportTitle: "Support the Metronome",
     supportBody: "Enjoying practising with it? Help keep these music tools free, ad-free and growing!",
     aboutKeys: "On a computer: Space starts and stops, T taps the tempo, the arrow keys make it slower or faster (hold Shift for steps of 10).",
@@ -54,7 +54,7 @@ export const METRONOME_STRINGS = {
   it: {
     title: "Metronomo",
     aboutTitle: "Informazioni sul Metronomo",
-    aboutBody: 'Un clic regolare su cui suonare o cantare. Non sai la velocità? Premi <strong>Batti il tempo</strong> a ritmo con la canzone. Con <strong>Clic intermedi</strong> senti anche dei clic tra un battito e l\'altro.',
+    aboutBody: 'Un clic regolare su cui suonare o cantare. Non sai la velocità? Premi <strong>Batti il tempo</strong> a ritmo con la canzone. Con <strong>Clic intermedi</strong> senti anche dei clic tra un battito e l’altro.',
     supportTitle: "Sostieni il Metronomo",
     supportBody: "Ti piace esercitarti con il Metronomo? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!",
     aboutKeys: "Al computer: Spazio avvia e ferma, T batte il tempo, le frecce lo rendono più lento o più veloce (con Maiusc, di 10 in 10).",
