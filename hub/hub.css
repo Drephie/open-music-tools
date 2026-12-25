@@ -28,7 +28,7 @@ body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color
 body[data-theme="liquid"] .hub-logo-glass { display: block; width: 96px; aspect-ratio: 1; background: url(logo-liquid.webp) center / contain no-repeat; }
 body[data-theme="liquid"] .hub-logo { display: none; }
 .hub-name {
-  margin: var(--space-4) 0 0; font-family: var(--font-display); font-size: 56px; line-height: 1.02; font-weight: var(--title-weight);
+  margin: var(--space-4) 0 0; font-family: var(--font-display); font-size: calc(56 * var(--u)); line-height: 1.02; font-weight: var(--title-weight);
   text-transform: var(--title-transform); letter-spacing: calc(var(--title-spacing) - var(--tight)); color: var(--color-title); text-wrap: balance;
 }
 .hub-tagline { margin: var(--space-4) 0 0; max-width: 34em; font-size: var(--text-lg); line-height: 1.45; text-wrap: balance; }
@@ -234,7 +234,7 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
 @media (max-width: 600px) {
   .hub-hero { padding: var(--space-2) 0 var(--space-4); }
   .hub-logo, body[data-theme="liquid"] .hub-logo-glass { width: 72px; }
-  .hub-name { margin-top: var(--space-3); font-size: 34px; }
+  .hub-name { margin-top: var(--space-3); font-size: calc(34 * var(--u)); }
   .hub-tagline { margin-top: var(--space-2); font-size: var(--text-md); line-height: 1.4; }
   .hub-privacy { font-size: var(--text-sm); }
   .hub-main { gap: 40px; }

@@ -53,16 +53,16 @@ svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
 
 .now { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 50px; }
 .now-names { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.now-name { margin: 0; font: var(--title-weight) 38px/1.1 var(--font-display); color: var(--color-title); white-space: nowrap; }
+.now-name { margin: 0; font: var(--title-weight) calc(38 * var(--u))/1.1 var(--font-display); color: var(--color-title); white-space: nowrap; }
 /* Do♯m7/Sol♯ */
-.now-name.long { font-size: 29px; }
-.pickable.long { font-size: 22px; }
-.now-name.longest { font-size: 22px; }
-.pickable.longest { font-size: 16px; padding: 0 8px; }
+.now-name.long { font-size: calc(29 * var(--u)); }
+.pickable.long { font-size: calc(22 * var(--u)); }
+.now-name.longest { font-size: calc(22 * var(--u)); }
+.pickable.longest { font-size: calc(16 * var(--u)); padding: 0 8px; }
 .now-names:has(> p) { flex: none; }
-.pickable { min-height: 48px; min-width: 60px; padding: 0 12px; border: 2px solid color-mix(in srgb, var(--color-text) 26%, transparent); border-radius: min(14px, var(--radius-control, 12px)); background: transparent; cursor: pointer; font-size: 28px; color: var(--color-text); }
+.pickable { min-height: 48px; min-width: 60px; padding: 0 12px; border: 2px solid color-mix(in srgb, var(--color-text) 26%, transparent); border-radius: min(14px, var(--radius-control, 12px)); background: transparent; cursor: pointer; font-size: calc(28 * var(--u)); color: var(--color-text); }
 .pickable[aria-pressed="true"] { border-color: var(--color-right); background: color-mix(in srgb, var(--color-right) 18%, transparent); color: var(--color-title); }
-.arrow { font-size: 22px; opacity: 0.7; }
+.arrow { font-size: calc(22 * var(--u)); opacity: 0.7; }
 .shape-box { flex: 0 1 190px; min-width: 150px; }
 .next-box { margin: 0; text-align: right; font-size: var(--text-md); line-height: 1.25; font-variant-numeric: var(--nums); }
 .next-box strong { font-size: var(--text-lg); }
@@ -130,7 +130,7 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
 @media (min-width: 1000px) { .page > #lesson-view { max-width: none; } }
 @media (min-width: 720px) {
   .lesson { padding: var(--space-5); gap: var(--space-4); }
-  .now-name, .now-name.long { font-size: 48px; } .now-name.longest { font-size: 40px; } .pickable, .pickable.long { font-size: 34px; min-height: 60px; }
+  .now-name, .now-name.long { font-size: calc(48 * var(--u)); } .now-name.longest { font-size: calc(40 * var(--u)); } .pickable, .pickable.long { font-size: calc(34 * var(--u)); min-height: 60px; }
   .step, .say, .also { font-size: var(--text-md); }
   #kb-main { --kb-height: clamp(150px, 24dvh, 230px); }
   #main-label.both { display: none; }
@@ -156,7 +156,7 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
   .now { min-height: 48px; }
   .learn-row { gap: 6px; } .learn-row .btn { min-height: 44px; } #got-btn, .play-btn { min-height: 48px; }
   .play-box { gap: 4px; }
-  .step { font-size: 13px; } .step-n { display: none; }
+  .step { font-size: calc(13 * var(--u)); } .step-n { display: none; }
   .also { min-height: 36px; }
   .shape-box { min-width: 126px; }
   .also:has(.mini) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .mini { flex: none; padding: 0 10px; }

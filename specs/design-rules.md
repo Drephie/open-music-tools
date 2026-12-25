@@ -193,6 +193,7 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - One low window: at most 740 px high (Jam Machine 820). One zoomed laptop: 680 to 999 px wide and at most 560 px high, with a mouse. In both, the main button is seen without scrolling.
 - On a tall screen the page hangs from the top, a little lower; it is never centred, so nothing moves when a page grows.
 - A rule for computers stands behind `min-width: 1000px` or `(hover: hover) and (pointer: fine)`: phones never get it by accident.
+- **Text sizes are written `calc(N * var(--u))`** (`--u` is in `themes.css`): on computers the text grows for people who chose bigger letters in their browser, and is N px for everyone else. Names inside a drawn key, icons and canvases stay in px. Choordination, Chord Finder, Pitch Training and Chordigits keep their size (`--u: 1px` on `:root`).
 - A drawn staff follows printed music: a note head is one space high, the time signature's numbers two. The black keys sit where a real piano has them (`BLACK_KEY_LEAN` in `shared/theory.js`).
 
 ## One sign, one meaning

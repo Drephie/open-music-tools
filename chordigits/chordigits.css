@@ -79,7 +79,7 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .title-btn:active { transform: scale(0.98); transition-duration: 0.1s; }
 @media (hover: hover) and (pointer: fine) { .title-btn:hover { transform: scale(1.03); } }
 .title-btn:focus-visible { outline: 2px solid var(--color-right); outline-offset: 4px; border-radius: 6px; }
-.tool-header .tool-title { font-size: clamp(30px, 5cqw, 58px); line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: var(--credit-shadow); }
+.tool-header .tool-title { font-size: clamp(calc(30 * var(--u)), 5cqw, calc(58 * var(--u))); line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: var(--credit-shadow); }
 .tool-header { flex-wrap: wrap; } /* a narrow window: the buttons go under the name, on the right */
 .header-actions { margin-left: auto; }
 .tool-header .home-btn + .tool-title { flex: 1 0 auto; }   /* the name is never squeezed under the buttons: they go below it */
@@ -92,16 +92,16 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .cdg-chord { text-align: center; padding: var(--space-2) var(--space-5); border-radius: var(--radius-panel); }
 .cdg-name {
   font-family: var(--font-display); font-weight: var(--title-weight); letter-spacing: var(--title-spacing);
-  color: var(--color-title); font-size: clamp(34px, 9cqh, 72px); line-height: 1.05;
+  color: var(--color-title); font-size: clamp(calc(34 * var(--u)), 9cqh, calc(72 * var(--u))); line-height: 1.05;
 }
-.cdg-sub { font-size: 16px; font-weight: 700; color: var(--color-right); margin-top: 2px; }
+.cdg-sub { font-size: calc(16 * var(--u)); font-weight: 700; color: var(--color-right); margin-top: 2px; }
 .cdg-chord.fading { opacity: 0; transition: opacity 0.7s ease; }   /* it keeps its room */
 :is(body.compact, body.phone) .cdg-chord.fading { opacity: 0.35; }
 
 /* Only when the camera or hand tracking fails: what happened, and the way on without it. */
 .cdg-start { width: min(560px, 100%); display: flex; flex-direction: column; gap: var(--space-3); margin: auto 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .cdg-start[hidden] { display: none; }
-.cdg-how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: 15px; line-height: 1.45; }
+.cdg-how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: calc(15 * var(--u)); line-height: 1.45; }
 .cdg-how strong { color: var(--color-right); }
 .cdg-start-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .cdg-start-btns .btn { flex: 1 1 200px; }
@@ -119,7 +119,7 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .wait-ring::before { background: conic-gradient(var(--color-right) calc(var(--p, 0) * 1turn), color-mix(in srgb, var(--color-text) 16%, transparent) 0); }
 .wait-ring::after { background: conic-gradient(transparent 62%, var(--color-right) 98%, transparent 98%); animation: wait-round 1.6s linear infinite; }
 @keyframes wait-round { to { transform: rotate(1turn); } }
-.wait-word { margin: 0; font: var(--title-weight) calc(var(--size) * 0.105)/1.1 var(--font-display); font-size: max(15px, calc(var(--size) * 0.105)); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); }
+.wait-word { margin: 0; font: var(--title-weight) calc(var(--size) * 0.105)/1.1 var(--font-display); font-size: max(calc(15 * var(--u)), calc(var(--size) * 0.105)); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); }
 .wait-num { margin: 0; font: var(--title-weight) calc(var(--size) * 0.32)/1 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: var(--nums); color: var(--color-title); }
 .wait-num small { font-size: 0.5em; font-weight: inherit; letter-spacing: 0; margin-left: 0.06em; }
 .wait-say { margin: 0; max-width: 34ch; font-size: var(--text-md); line-height: 1.4; text-wrap: balance; }
@@ -129,10 +129,10 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .cdg-wait:not([hidden]) ~ .cdg-status { display: none; }
 body:has(#wait:not([hidden])) #wave { opacity: 0; }   /* its line would run through the ring */
 body.compact .cdg-wait { --size: clamp(108px, 33cqh, 150px); flex-direction: row; gap: var(--space-5); text-align: left; }
-body.compact .wait-say { font-size: 15px; max-width: 27ch; } body.compact .wait-word { font-size: 13px; }
+body.compact .wait-say { font-size: calc(15 * var(--u)); max-width: 27ch; } body.compact .wait-word { font-size: calc(13 * var(--u)); }
 body.compact :is(.wait-ring::before, .wait-ring::after) { -webkit-mask-image: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask-image: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
 
-.cdg-status { margin: 0; min-height: 1.3em; font-size: 15px; font-weight: 700; color: var(--color-right); text-align: center; padding: 2px 12px; border-radius: var(--radius-control); }
+.cdg-status { margin: 0; min-height: 1.3em; font-size: calc(15 * var(--u)); font-weight: 700; color: var(--color-right); text-align: center; padding: 2px 12px; border-radius: var(--radius-control); }
 .cdg-status.hint { color: var(--color-text); animation: hint-in 0.2s ease-out; }
 @keyframes hint-in { from { opacity: 0; } }
 /* One fixed place, just above the numbers, with or without a chord. */
@@ -144,13 +144,13 @@ body:not(.compact, .phone) .cdg-status { margin-top: auto; }
 .cdg-bar { width: min(980px, 100%); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
 .cdg-numbers { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); }
 .cdg-numbers.chromatic { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-1); }
-.num-btn { min-height: 54px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 13px; }
-.num-btn b { font-family: var(--font-display); font-size: 22px; line-height: 1; }
+.num-btn { min-height: 54px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: calc(13 * var(--u)); }
+.num-btn b { font-family: var(--font-display); font-size: calc(22 * var(--u)); line-height: 1; }
 .num-btn span { font-weight: 600; color: var(--color-text-inactive); overflow-wrap: anywhere; }
-.cdg-numbers.chromatic .num-btn b { font-size: 16px; }
+.cdg-numbers.chromatic .num-btn b { font-size: calc(16 * var(--u)); }
 .cdg-kinds { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-5); }
 .cdg-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1); }
-.chip { min-height: 44px; padding: 6px 12px; font-size: 14px; }
+.chip { min-height: 44px; padding: 6px 12px; font-size: calc(14 * var(--u)); }
 /* Lit: specific enough to beat a theme's own button colours (Soft Pink's). */
 body[data-theme] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); }
 .num-btn.on span { color: inherit; }
@@ -161,13 +161,13 @@ body[data-theme] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) { backgro
 #record-btn svg { width: 16px; height: 16px; color: var(--color-bad); }
 #record-btn:not(.recording) svg { width: 22px; height: 22px; }
 #record-btn.recording { width: auto; padding: 0 12px; gap: 6px; border-radius: var(--radius-control); }
-.rec-time { font-size: 14px; font-variant-numeric: var(--nums); }
+.rec-time { font-size: calc(14 * var(--u)); font-variant-numeric: var(--nums); }
 .rec-voice { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; min-height: 44px; }
 .rec-voice input { width: 20px; height: 20px; }
 
 .cdg-busy { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; gap: 20px; align-items: center; justify-content: center; padding: 24px; text-align: center; background: var(--bg-overlay); color: var(--color-title); }
 .cdg-busy[hidden] { display: none; }
-.cdg-busy p { margin: 0; font: var(--title-weight) clamp(22px, 4cqw, 40px)/1.15 var(--font-display); letter-spacing: var(--title-spacing); word-spacing: 0.05em; text-transform: var(--title-transform); text-wrap: balance; }
+.cdg-busy p { margin: 0; font: var(--title-weight) clamp(calc(22 * var(--u)), 4cqw, calc(40 * var(--u)))/1.15 var(--font-display); letter-spacing: var(--title-spacing); word-spacing: 0.05em; text-transform: var(--title-transform); text-wrap: balance; }
 .busy-dots { display: flex; gap: 10px; }
 .busy-dots i { width: 10px; height: 10px; border-radius: min(var(--radius-control), 50%); background: var(--color-right); animation: busy-dot 1.2s ease-in-out infinite; }
 .busy-dots i:nth-child(2) { animation-delay: 0.16s; } .busy-dots i:nth-child(3) { animation-delay: 0.32s; }
@@ -180,17 +180,17 @@ body.compact .page { gap: var(--space-2); padding-top: calc(var(--fy-top) + var(
 /* Christmas: the string of lights hangs over the picture, above the name and buttons. */
 #xmas-lights { z-index: 1; }
 body[data-theme="christmas"].compact .page { padding-top: calc(var(--fy-top) + max(22px, var(--safe-t) + 18px)); }
-body.compact .tool-header .tool-title { font-size: 28px; }
-body.compact .cdg-name { font-size: clamp(24px, 9cqh, 36px); }
-body.compact .cdg-sub { font-size: 12px; }
+body.compact .tool-header .tool-title { font-size: calc(28 * var(--u)); }
+body.compact .cdg-name { font-size: clamp(calc(24 * var(--u)), 9cqh, calc(36 * var(--u))); }
+body.compact .cdg-sub { font-size: calc(12 * var(--u)); }
 body.compact .cdg-kinds { gap: var(--space-1) var(--space-4); }
 body.compact .cdg-start { padding: var(--space-4); }
 body.compact .cdg-bar { width: min(600px, 100%); padding: 6px; gap: 4px; }
 body.compact.camera-on .cdg-bar { background: color-mix(in srgb, var(--bg-page) 55%, transparent); }
 body.compact .cdg-numbers { gap: 4px; }
-body.compact .num-btn { min-height: 36px; padding: 2px; font-size: 10px; }
-body.compact .num-btn b { font-size: 15px; }
-body.compact .chip { min-height: 30px; padding: 2px 9px; font-size: 12px; }
+body.compact .num-btn { min-height: 36px; padding: 2px; font-size: calc(10 * var(--u)); }
+body.compact .num-btn b { font-size: calc(15 * var(--u)); }
+body.compact .chip { min-height: 30px; padding: 2px 9px; font-size: calc(12 * var(--u)); }
 body.compact .tool-header .icon-btn { position: relative; width: 36px; height: 36px; }
 /* Small on a short stage, with a 44 px touch area each. */
 body.compact :is(.tool-header .icon-btn, .chip, .num-btn)::after { content: ''; position: absolute; inset: calc(-4px - var(--border-width)); }
@@ -199,12 +199,12 @@ body.compact .num-btn { position: relative; } body.compact .num-btn::after { ins
 body.compact .tool-header .icon-btn svg { width: 18px; height: 18px; }
 body.compact .header-actions { gap: 8px; }
 body.compact .cdg-chord { padding: 2px 14px; }
-body.compact .tool-footer { font-size: 11px; }
+body.compact .tool-footer { font-size: calc(11 * var(--u)); }
 /* How to play on a short stage: small enough to read whole, its button always in view. */
 body.compact #how-modal { padding: 14px 16px; gap: 8px; }
-body.compact #how-modal .cdg-how { font-size: 13px; line-height: 1.35; gap: 4px; }
-body.compact #how-modal .about-small { font-size: 12px; }
-body.compact #how-modal .modal-header h2 { font-size: 17px; }
+body.compact #how-modal .cdg-how { font-size: calc(13 * var(--u)); line-height: 1.35; gap: 4px; }
+body.compact #how-modal .about-small { font-size: calc(12 * var(--u)); }
+body.compact #how-modal .modal-header h2 { font-size: calc(17 * var(--u)); }
 #how-ok { position: sticky; bottom: 0; flex: none; }
 body.narrow .cdg-numbers.chromatic { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
@@ -230,13 +230,13 @@ body[data-theme="liquid"] .cam-look-reset { border-color: transparent; border-ra
 /* Two switches share a line where the window has two columns; on a phone each has its own. */
 .pair > .switch-row { align-self: center; }
 #names-seg button { padding: 0 4px; }
-@media (min-width: 1000px) { #settings-modal .switch-row { gap: 8px; } html[lang="it"] body[data-theme="retro"] .switch-row label { font-size: 14px; } }   /* its longest word */
+@media (min-width: 1000px) { #settings-modal .switch-row { gap: 8px; } html[lang="it"] body[data-theme="retro"] .switch-row label { font-size: calc(14 * var(--u)); } }   /* its longest word */
 @media (max-width: 999px) { .pair:has(> .switch-row) { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .cam-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-2); }
 .cam-switch { margin-top: 0; }
 .volume-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .volume-top label { font-size: var(--text-md); font-weight: 600; }
-#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 17px; font-weight: 700; }
+#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: calc(17 * var(--u)); font-weight: 700; }
 /* The microphone's message stands above the numbers: they go on playing. */
 @media (min-width: 1000px) { body #mic-notice { bottom: 200px; } }
 
@@ -244,7 +244,10 @@ body[data-theme="liquid"] .cam-look-reset { border-color: transparent; border-ra
 @media (min-width: 900px) and (min-height: 600px) {
   .num-btn { font-size: var(--text-md); }
   .num-btn b { font-size: var(--text-2xl); }
-  .cdg-numbers.chromatic .num-btn { font-size: 13px; }
-  .cdg-numbers.chromatic .num-btn b { font-size: 16px; }
+  .cdg-numbers.chromatic .num-btn { font-size: calc(13 * var(--u)); }
+  .cdg-numbers.chromatic .num-btn b { font-size: calc(16 * var(--u)); }
   .cdg-how li { text-wrap: pretty; }
 }
+
+/* Bigger text has no room on this page, so the text size chosen in the browser does not change it (--u: themes.css). */
+:root { --u: 1px; }

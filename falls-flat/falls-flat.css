@@ -3,14 +3,14 @@
  * of the page is shared/ui/page.css and shared/ui/daily.css (the daily games);
  * colours and fonts only from the theme.
  */
-.chord-name { margin: 0; text-align: center; font: var(--title-weight) clamp(22px, 3.6dvh, 30px)/1.15 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); text-wrap: balance; }
-.prompt { min-height: 0; font-size: 16px; color: var(--color-text); }
+.chord-name { margin: 0; text-align: center; font: var(--title-weight) clamp(calc(22 * var(--u)), 3.6dvh, calc(30 * var(--u)))/1.15 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); text-wrap: balance; }
+.prompt { min-height: 0; font-size: calc(16 * var(--u)); color: var(--color-text); }
 .prompt[hidden] { display: none; }
 
 /* The board: the in-tune line in the middle, a note's tile on it, a place above (too high) and one under (too low).
  * --place: the height of a row; the tile's --at says where it is, from 1 (above) to -1 (under). */
 .board { --place: clamp(44px, calc(8dvh - 9px), 74px); --row-gap: 5px; display: grid; gap: 1px; }
-.band { margin: 0; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--color-text); }
+.band { margin: 0; text-align: center; font-size: calc(13 * var(--u)); font-weight: 700; line-height: 1.2; color: var(--color-text); }
 .notes { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 84px); justify-content: center; gap: 8px; }
 .notes::before { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--color-text) 45%, transparent); }
 .note-col { position: relative; display: grid; grid-template-rows: repeat(3, var(--place)); gap: var(--row-gap); }
@@ -31,7 +31,7 @@
 .note-col .place.good { background: var(--color-good); color: var(--color-good-text); border-color: transparent; }
 .note-col .place.mid { grid-row: 2; grid-column: 1; }
 .note-col .note {
-  position: relative; z-index: 1; grid-row: 2; grid-column: 1; font: 700 22px/1 var(--font-display); color: var(--color-btn-text); cursor: grab; touch-action: pinch-zoom;
+  position: relative; z-index: 1; grid-row: 2; grid-column: 1; font: 700 calc(22 * var(--u))/1 var(--font-display); color: var(--color-btn-text); cursor: grab; touch-action: pinch-zoom;
   background: linear-gradient(var(--color-panel), var(--color-panel)) var(--bg-page); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-panel) var(--edge-mix, 70%), transparent);
   transform: translateY(calc(var(--at, 0) * -1 * (var(--place) + var(--row-gap))));
 }
@@ -53,11 +53,11 @@
 .action { min-height: 52px; display: grid; }
 .action > * { grid-area: 1 / 1; }
 .action [hidden] { display: none; }
-.check-btn { font-size: 18px; font-weight: 700; touch-action: manipulation; }
-.action .seg button { min-height: 50px; font-size: 16px; font-weight: 700; }
+.check-btn { font-size: calc(18 * var(--u)); font-weight: 700; touch-action: manipulation; }
+.action .seg button { min-height: 50px; font-size: calc(16 * var(--u)); font-weight: 700; }
 .play-btn { min-height: 48px; }
 .feedback { min-height: 54px; }
-.fb-main { font-size: 17px; }
+.fb-main { font-size: calc(17 * var(--u)); }
 .fb-detail span { display: block; }
 @media not ((min-width: 1000px) and (min-height: 600px)) { .fb-detail :is(.older, .brief) { display: none; } }
 @media (max-height: 700px) { .feedback { min-height: 46px; } }
@@ -78,21 +78,21 @@
 @media (min-width: 1000px) and (min-height: 821px) { .daily { --daily-top: max(4px, calc((100dvh - 932px) / 2), calc(55px + (100dvh - 900px) * .25)); } }   /* the board grows with the window */
 @media (min-width: 1000px) and (min-height: 600px) {
   #prompt[hidden] { display: grid; }   /* the question stays when the puzzle is finished */
-  .chord-name { font-size: clamp(26px, 4dvh, 40px); }
+  .chord-name { font-size: clamp(calc(26 * var(--u)), 4dvh, calc(40 * var(--u))); }
   .prompt { font-size: var(--text-lg); min-height: 0; }
   .board { --place: clamp(44px, calc(12dvh - 49px), 92px); --row-gap: 6px; gap: 2px; }
   .notes { grid-auto-columns: minmax(0, 124px); gap: 14px; }
-  .note-col .note { font-size: 26px; }
+  .note-col .note { font-size: calc(26 * var(--u)); }
   .band { font-size: var(--text-md); }
   .play-btn, .check-btn { min-height: var(--btn-main); font-size: var(--text-lg); }
-  .fb-main { font-size: 21px; }
+  .fb-main { font-size: calc(21 * var(--u)); }
   /* Two notes off: room for the pairs tried, so the board never moves. */
   .feedback.two { min-height: 84px; }
   .action { width: min(100%, 420px); margin: 0 auto; }
 }
 @media (min-width: 1000px) and (min-height: 600px) and (max-height: 820px) {
   .board { --place: 44px; --row-gap: 4px; gap: 0; }
-  .note-col .note { font-size: 22px; }   /* the arrows keep clear of the name */
+  .note-col .note { font-size: calc(22 * var(--u)); }   /* the arrows keep clear of the name */
   .prompt { font-size: var(--text-md); }
   .play-btn, .check-btn { min-height: 46px; }
 }

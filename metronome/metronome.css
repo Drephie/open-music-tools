@@ -32,7 +32,7 @@
 body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { background: var(--color-left); border-color: var(--color-left); box-shadow: 0 0 0 4px var(--bg-page), 0 0 0 7px var(--color-left); }
 @keyframes beat-pop { from { transform: translate(-50%, -50%) scale(1.45); } to { transform: translate(-50%, -50%) scale(1); } }
 .beat-dot:focus-visible { outline: 2px solid var(--color-right); outline-offset: -2px; }
-.hint { margin: -6px 0 0; font-size: 13px; color: var(--color-text-inactive); }
+.hint { margin: -6px 0 0; font-size: calc(13 * var(--u)); color: var(--color-text-inactive); }
 
 /* The tempo number is an input you can type into (its width follows the digits, set in JS). */
 .tempo { display: flex; flex-direction: column; align-items: center; }
@@ -40,13 +40,13 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
 .bpm-input {
   width: 3.3ch; padding: 0; margin: 0; border: none; border-bottom: 2px solid transparent; border-radius: 0;
   background: transparent; color: var(--color-text); font-family: var(--font-num); font-weight: 800; letter-spacing: -0.03em;
-  font-variant-numeric: var(--nums); font-size: clamp(76px, 24vw, 128px); line-height: 1; text-align: center;
+  font-variant-numeric: var(--nums); font-size: clamp(calc(76 * var(--u)), 24vw, calc(128 * var(--u))); line-height: 1; text-align: center;
   -moz-appearance: textfield; appearance: textfield;
 }
 .bpm-input::-webkit-outer-spin-button, .bpm-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .bpm-input:focus { outline: none; border-bottom-color: var(--color-right); }
-.bpm-unit { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: var(--color-text-inactive); }
-.tempo-name { margin: 8px 0 0; font-size: 16px; min-height: 1.4em; }
+.bpm-unit { font-size: calc(14 * var(--u)); font-weight: 700; letter-spacing: 0.12em; color: var(--color-text-inactive); }
+.tempo-name { margin: 8px 0 0; font-size: calc(16 * var(--u)); min-height: 1.4em; }
 /* The tempo's name, or the limits while you type: one place, so nothing moves. */
 .tempo-name { display: grid; justify-items: center; }
 .tempo-name > span { grid-area: 1 / 1; }
@@ -56,7 +56,7 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
 
 .tempo-row { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 460px; }
 .big-row { display: flex; gap: 12px; width: 100%; max-width: 460px; }
-.big-btn { flex: 1; min-height: 68px; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.big-btn { flex: 1; min-height: 68px; font-size: calc(20 * var(--u)); display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 @media (min-width: 1000px) { .big-btn { min-height: var(--btn-alone); font-size: var(--text-lg); } }
 .big-btn svg { width: 22px; height: 22px; }
 #start-btn .stop-icon, #start-btn.playing .play-icon { display: none; }
@@ -72,18 +72,18 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
 .setting-row.stacked .custom-select { min-width: 0; }
 .stepper { display: flex; align-items: center; gap: 10px; }
 .round-btn.small { width: 44px; height: 44px; font-size: 22px; }
-.stepper output { min-width: 2ch; text-align: center; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 24px; font-weight: 700; }
+.stepper output { min-width: 2ch; text-align: center; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: calc(24 * var(--u)); font-weight: 700; }
 
 /* Volume: 0–200%. Above 100% the track, thumb, number and note go from
    --color-warn-start to --color-warn-end (set in JS). */
 .volume { padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
 .volume-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; }
 .volume-head > label { margin-right: auto; }
-#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 19px; font-weight: 700; color: color-mix(in srgb, var(--vol-color, var(--color-text)) var(--warn-ink), var(--color-text)); }
+#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: calc(19 * var(--u)); font-weight: 700; color: color-mix(in srgb, var(--vol-color, var(--color-text)) var(--warn-ink), var(--color-text)); }
 .volume-track { position: relative; padding-bottom: 18px; }
 .volume-track .range { display: block; position: relative; z-index: 1; }
 .volume-mark { position: absolute; left: 50%; top: -6px; width: 2px; height: 20px; margin-left: -1px; background: var(--color-text-inactive); }
-.volume-note { font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--vol-color, var(--color-text)) var(--warn-ink), var(--color-text)); }
+.volume-note { font-size: calc(13 * var(--u)); font-weight: 700; color: color-mix(in srgb, var(--vol-color, var(--color-text)) var(--warn-ink), var(--color-text)); }
 
 /* Phones: the whole Metronome fits on one screen (about 375 × 667 and up).
    The number and the big buttons grow with the screen's height. */
@@ -91,24 +91,24 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
   .met { gap: 6px; }
   .met-main { gap: clamp(5px, 1dvh, 12px); }
   /* Line heights are pinned: theme fonts differ a lot in height (Literata, Nunito). */
-  .hint { margin: -2px 0 0; font-size: 13px; line-height: 1.25; }
+  .hint { margin: -2px 0 0; font-size: calc(13 * var(--u)); line-height: 1.25; }
   .tempo-number { flex-direction: row; align-items: baseline; gap: 6px; }
-  .bpm-input { font-size: clamp(50px, 9.5dvh, 112px); height: 1.05em; }
-  .bpm-unit { font-size: 13px; letter-spacing: 2px; }
-  .tempo-name { margin-top: 2px; font-size: 14px; line-height: 1.3; }
+  .bpm-input { font-size: clamp(calc(50 * var(--u)), 9.5dvh, calc(112 * var(--u))); height: 1.05em; }
+  .bpm-unit { font-size: calc(13 * var(--u)); letter-spacing: 2px; }
+  .tempo-name { margin-top: 2px; font-size: calc(14 * var(--u)); line-height: 1.3; }
   .round-btn { width: 44px; height: 44px; }
-  .big-btn { min-height: clamp(46px, 7dvh, 68px); font-size: 18px; }
+  .big-btn { min-height: clamp(46px, 7dvh, 68px); font-size: calc(18 * var(--u)); }
   /* Retro CRT's monospace is wide: "Batti il tempo" stays on one line. */
-  body[data-theme="retro"] .big-btn { font-size: 15px; letter-spacing: -0.02em; padding-inline: 8px; }
+  body[data-theme="retro"] .big-btn { font-size: calc(15 * var(--u)); letter-spacing: -0.02em; padding-inline: 8px; }
   .beat-dots.two-rows { max-width: calc(var(--cols) * 42px - 4px); }
   .beat-dots.two-rows .beat-dot { max-width: 38px; }
   .met-settings { padding-top: 2px; padding-bottom: 6px; }
   .select-pair { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); column-gap: 10px; }
   .select-pair > .setting-row + .setting-row { border-top: none; }
   .setting-row.stacked { padding: 8px 0; gap: 5px; }
-  .setting-row.stacked > label { font-size: 13px; line-height: 1.2; }
+  .setting-row.stacked > label { font-size: calc(13 * var(--u)); line-height: 1.2; }
   .setting-label, .stepper output, #volume-out { line-height: 1.2; }
-  .select-pair .select-selected { padding: 10px 30px 10px 12px; font-size: 14px; line-height: 1.2; }
+  .select-pair .select-selected { padding: 10px 30px 10px 12px; font-size: calc(14 * var(--u)); line-height: 1.2; }
   .select-pair .select-selected:after { right: 12px; }
   .volume { padding-top: 6px; }
   .volume-head { margin-bottom: 8px; }
@@ -129,10 +129,10 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
   .beat-dot[data-level="strong"]::before { width: 46px; height: 46px; }
   .many .beat-dot::before { width: 26px; height: 26px; }
   .many .beat-dot[data-level="strong"]::before { width: 34px; height: 34px; }
-  .bpm-input { font-size: clamp(120px, 20dvh, 176px); height: 1em; box-sizing: border-box; }
-  .tempo-name { margin-top: 28px; font-size: 18px; }
+  .bpm-input { font-size: clamp(calc(120 * var(--u)), 20dvh, calc(176 * var(--u))); height: 1em; box-sizing: border-box; }
+  .tempo-name { margin-top: 28px; font-size: calc(18 * var(--u)); }
   .tempo-row, .big-row { max-width: 520px; }
-  .bpm-unit { font-size: 18px; }
+  .bpm-unit { font-size: calc(18 * var(--u)); }
   .met-settings { display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 20px 28px; }
   .met-settings .volume { padding-top: 24px; }
   .met-settings .select-pair { padding-top: 12px; }
@@ -145,11 +145,11 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
   .tool-footer a::after { bottom: -6px; }   /* the links' click areas end with the page */
   .met { grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); align-items: start; padding-top: 0; align-content: start; }
   .met-main { gap: 8px; padding: 12px; }
-  .bpm-input { font-size: 72px; height: 1em; }
+  .bpm-input { font-size: calc(72 * var(--u)); height: 1em; }
   .tempo-name { margin-top: 0; }
   .met-main .hint { margin: 0; }
   .big-btn { min-height: 52px; }
-  body[data-theme="retro"] .big-btn { font-size: 15px; letter-spacing: -0.02em; padding-inline: 8px; }
+  body[data-theme="retro"] .big-btn { font-size: calc(15 * var(--u)); letter-spacing: -0.02em; padding-inline: 8px; }
 }
 
 body[data-theme="pink"] .beat-dot[data-level="strong"]:not(.lit)::before { box-shadow: 0 2px 8px color-mix(in srgb, var(--color-left) 50%, transparent); }

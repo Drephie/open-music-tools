@@ -55,6 +55,8 @@
   <link rel="modulepreload" href="../shared/camera-look.js">
   <!-- /Modules -->
   <style>
+    /* The camera view fills the screen: its text keeps its size (--u: themes.css). */
+    :root { --u: 1px; }
     body { caret-color: var(--color-right); accent-color: var(--color-left); }
     ::selection { background: color-mix(in srgb, var(--color-right) 35%, transparent); }
     body { margin: 0; overflow: hidden; background: var(--bg-page); color: var(--color-text); font-family: var(--font-main); transition: all 0.5s ease; }

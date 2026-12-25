@@ -22,26 +22,26 @@
 .done-stars .star:nth-child(2) { width: 66px; height: 66px; margin-bottom: 8px; animation-delay: 0.15s; }
 .done-stars .star:nth-child(3) { animation-delay: 0.3s; }
 @keyframes star-in { from { transform: scale(0.5) rotate(-40deg); opacity: 0; } }
-.done-title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
-.done-text { margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.done-title { margin: 0; font-family: var(--font-display); font-size: calc(28 * var(--u)); line-height: 1.1; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
+.done-text { margin: 0; font-size: calc(16 * var(--u)); line-height: 1.5; text-wrap: pretty; }
 .done-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
 .done-actions .btn[hidden] { display: none; }
 .shake { animation: shake 0.35s ease-in-out; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-.group-label { font-size: 15px; font-weight: 600; }
+.group-label { font-size: calc(15 * var(--u)); font-weight: 600; }
 .seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button + button { border-left: 1px solid var(--border-panel); }
 .seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
 .reset-ask { display: flex; flex-direction: column; gap: 8px; }
 .reset-ask[hidden], .reset-done[hidden] { display: none; }
-.reset-ask p, .reset-done { margin: 0; font-size: 14px; line-height: 1.4; }
+.reset-ask p, .reset-done { margin: 0; font-size: calc(14 * var(--u)); line-height: 1.4; }
 .reset-actions { display: flex; gap: 8px; }
-.reset-actions .btn { flex: 1; min-height: 44px; padding: 8px; font-size: 14px; }
-.learn-kicker .sec-mark { width: 26px; height: 26px; font-size: 15px; color: var(--color-title); }
+.reset-actions .btn { flex: 1; min-height: 44px; padding: 8px; font-size: calc(14 * var(--u)); }
+.learn-kicker .sec-mark { width: 26px; height: 26px; font-size: calc(15 * var(--u)); color: var(--color-title); }
 .done-stats { display: flex; gap: 10px; width: 100%; max-width: 360px; }
 .done-stat {
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 6px;
-  font-weight: 700; font-size: 15px; line-height: 1.2;
+  font-weight: 700; font-size: calc(15 * var(--u)); line-height: 1.2;
 }
 .done-stat + .done-stat { border-left: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent); }
 
@@ -67,7 +67,7 @@ body[data-theme="bw"] .answer.bad :is(.answer-name, .ans-word) { text-decoration
   body .quiz-actions .btn { min-height: 52px; font-size: var(--text-md); }
   body .quiz-actions #compare-btn[hidden] { display: none; }
   body .feedback { min-height: 76px; justify-content: flex-start; }
-  body .fb-detail { font-size: 15px; }
+  body .fb-detail { font-size: calc(15 * var(--u)); }
   /* Start the course over: the question lies over the button and the setting above it, so the
      window keeps its height. Cancel is where the button was pressed (guardStartOver in course-path.js). */
   .reset-group { position: relative; }

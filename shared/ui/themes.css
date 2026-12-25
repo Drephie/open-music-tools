@@ -120,10 +120,18 @@
      (bold 19 px counts as large text for contrast), xl 21 window titles and
      titles on phones, 2xl 24 page titles, 3xl 32 and 4xl 40 big display text.
      A tool's own giant numbers and note names (a BPM, a tuner's note) may size
-     themselves with clamp(); everything else uses a step. */
-  --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 19px;
-  --text-xl: 21px; --text-2xl: 24px; --text-3xl: 32px; --text-4xl: 40px;
+     themselves with clamp(); everything else uses a step.
+     --u is one pixel of text. Someone who chose a bigger text size in the
+     browser's settings gets a bigger one (on computers; text never shrinks), so
+     a text size is written calc(18 * var(--u)), never 18px, here and in every
+     tool. Signs on round buttons, names on a drawn key and text with no room to
+     grow keep their px. A page without room sets :root { --u: 1px; }. */
+  --u: 1px;
+  --text-xs: calc(12 * var(--u)); --text-sm: calc(14 * var(--u)); --text-md: calc(16 * var(--u)); --text-lg: calc(19 * var(--u));
+  --text-xl: calc(21 * var(--u)); --text-2xl: calc(24 * var(--u)); --text-3xl: calc(32 * var(--u)); --text-4xl: calc(40 * var(--u));
 }
+
+@media (hover: hover) and (pointer: fine) { :root { --u: max(1px, 0.0625rem); } }
 
 /* Worked out on body, so they follow the theme set there. */
 /* The flame of the days in a row, one colour in every tool (yellow is only for stars). Here, not in :root, so it follows the theme. */

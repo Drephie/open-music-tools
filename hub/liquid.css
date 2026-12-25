@@ -30,7 +30,7 @@ body[data-theme="liquid"] .glass-light { display: block; position: absolute; ins
 .glass-light i.bottom { bottom: 1px; transform: scaleY(-1); -webkit-mask: linear-gradient(to bottom, #000, transparent), linear-gradient(to right, transparent, #000 18% 82%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to bottom, #000, transparent) intersect, linear-gradient(to right, transparent, #000 18% 82%, transparent); }
 
 /* ---- The top */
-body[data-theme="liquid"] .hub-name { font-size: clamp(36px, 5.2vw, 68px); font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+body[data-theme="liquid"] .hub-name { font-size: clamp(calc(36 * var(--u)), 5.2vw, calc(68 * var(--u))); font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
 body[data-theme="liquid"] .hub-tagline { font-weight: 500; }
 body[data-theme="liquid"] .hub-logo-glass { width: 112px; }
 body[data-theme="liquid"] .icon-btn { width: 48px; height: 48px; }
@@ -38,10 +38,10 @@ body[data-theme="liquid"] .header-actions { gap: 10px; }
 
 /* ---- Words */
 @media (min-width: 601px) { body[data-theme="liquid"] .tool-list::before { display: none; } }
-body[data-theme="liquid"] .hub-section-title { font-size: 28px; letter-spacing: -0.028em; }
+body[data-theme="liquid"] .hub-section-title { font-size: calc(28 * var(--u)); letter-spacing: -0.028em; }
 body[data-theme="liquid"] .tool-name { letter-spacing: -0.018em; }
 body[data-theme="liquid"] .tool-desc { font-weight: 500; color: color-mix(in srgb, var(--color-text) 93%, transparent); }
-body[data-theme="liquid"] .featured .tool-name { font-size: 34px; letter-spacing: -0.03em; }
+body[data-theme="liquid"] .featured .tool-name { font-size: calc(34 * var(--u)); letter-spacing: -0.03em; }
 
 /* ---- Cards */
 body[data-theme="liquid"] .tool-grid > li:not(.wide, .featured) > a.tool-card { padding-inline: 14px; }
@@ -65,7 +65,7 @@ body[data-theme="liquid"] .tool-card.soon::before { opacity: 0.45; }
 
 /* ---- The mission, About, the foot of the page */
 body[data-theme="liquid"] .hub-mission { --glass-border: 0px; padding: 52px 32px 56px; border-radius: 36px; }
-body[data-theme="liquid"] .hub-mission h2 { font-size: 40px; letter-spacing: -0.034em; line-height: 1.05; }
+body[data-theme="liquid"] .hub-mission h2 { font-size: calc(40 * var(--u)); letter-spacing: -0.034em; line-height: 1.05; }
 body[data-theme="liquid"] .hub-about .hub-section-title { font-size: var(--text-md); letter-spacing: 0; }
 body[data-theme="liquid"] .hub-about-box > summary { min-height: 60px; }
 @media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] .hub-about-box > summary:hover { background: rgba(154, 219, 255, 0.1); } }
@@ -76,16 +76,16 @@ body[data-theme="liquid"] .lang-menu { top: calc(100% + 10px); padding: 7px; bor
 body[data-theme="liquid"] .lang-menu button { border-radius: 17px; }
 
 @media (max-width: 900px) {
-  body[data-theme="liquid"] .featured .tool-name { font-size: 27px; }
+  body[data-theme="liquid"] .featured .tool-name { font-size: calc(27 * var(--u)); }
 }
 @media (max-width: 600px) {
   body[data-theme="liquid"] .hub-logo-glass { width: 84px; }
-  body[data-theme="liquid"] .hub-name { font-size: 37px; }
-  body[data-theme="liquid"] .hub-section-title { font-size: 24px; }
+  body[data-theme="liquid"] .hub-name { font-size: calc(37 * var(--u)); }
+  body[data-theme="liquid"] .hub-section-title { font-size: calc(24 * var(--u)); }
   body[data-theme="liquid"] .beta-badge { top: 9px; right: 9px; padding: 2px 7px; }
   body[data-theme="liquid"] .wide .tool-card { padding-top: 32px; }
   body[data-theme="liquid"] .hub-mission { padding: 34px 20px 36px; border-radius: 30px; }
-  body[data-theme="liquid"] .hub-mission h2 { font-size: 30px; }
+  body[data-theme="liquid"] .hub-mission h2 { font-size: calc(30 * var(--u)); }
   body[data-theme="liquid"] .tool-footer { padding: 16px 20px; border-radius: 26px; }
   .glass-light i:is(.top, .bottom) { height: 20px; }
   /* Courses and Tools: one sheet of glass, its rows split by a thin line. */

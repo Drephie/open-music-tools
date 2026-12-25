@@ -4,7 +4,7 @@
  */
 .answer { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .answer:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
-.hint-btn { min-height: 52px; padding: 10px 18px; font-size: 16px; font-weight: 700; }
+.hint-btn { min-height: 52px; padding: 10px 18px; font-size: calc(16 * var(--u)); font-weight: 700; }
 .hint-btn[hidden] { display: none; }
 .note-dots { display: flex; gap: 6px; min-height: 8px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--color-right) 30%, transparent); transition: background 0.15s, transform 0.15s; }
@@ -20,8 +20,8 @@
 .tile-group.root { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .tile-group.type { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .tile-group .answer { min-height: 44px; padding: 2px; }
-.answers[data-mode="hard"] .answer-name { font-size: 16px; }
-.tile-group.type .answer-name { font-size: 13px; letter-spacing: -0.01em; }
+.answers[data-mode="hard"] .answer-name { font-size: calc(16 * var(--u)); }
+.tile-group.type .answer-name { font-size: calc(13 * var(--u)); letter-spacing: -0.01em; }
 .answer[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); box-shadow: none; transform: translateY(-2px); }
 .answer {
   position: relative; min-width: 0; min-height: clamp(44px, 7dvh, 58px); padding: 4px; border: 0; border-radius: var(--radius-control);
@@ -31,8 +31,8 @@
   transition: background 0.15s ease-out, color 0.15s ease-out, opacity 0.2s ease-out, transform 0.15s ease-out, box-shadow 0.15s ease-out;
 }
 .answers[data-mode="easy"] .answer { font-size: 14px; min-height: clamp(44px, 6dvh, 54px); }
-.answers:not([data-mode="easy"]) .answer-name { font-size: 18px; }
-.answer-sub { font-size: 11px; font-weight: 500; opacity: 0.88; }
+.answers:not([data-mode="easy"]) .answer-name { font-size: calc(18 * var(--u)); }
+.answer-sub { font-size: calc(11 * var(--u)); font-weight: 500; opacity: 0.88; }
 .answer:active:not(.tried) { transform: scale(0.95); }
 .answer.tried { cursor: default; }
 .answer.bad { opacity: 0.75; text-decoration: line-through; }
@@ -45,12 +45,12 @@
 
 .type-box {
   min-height: 44px; padding: 6px 12px; border-radius: var(--radius-control); border: 0; box-shadow: inset 0 0 0 1px var(--border-panel);
-  background: var(--color-panel); color: var(--color-text); font: 500 16px var(--font-main); -webkit-user-select: text; user-select: text;   /* 16px: iPad Safari zooms into smaller inputs */
+  background: var(--color-panel); color: var(--color-text); font: 500 calc(16 * var(--u)) var(--font-main); -webkit-user-select: text; user-select: text;   /* 16px: iPad Safari zooms into smaller inputs */
 }
 .type-box::placeholder { color: var(--color-text-inactive); }
 .type-box:focus { outline: 2px solid var(--color-right); outline-offset: 1px; }
 /* In the typing box's place once the level is over, exactly as tall, so nothing moves. */
-.hear-line { margin: 0; min-height: 56px; box-sizing: border-box; display: grid; place-items: center; text-align: center; font-size: 15px; line-height: 1.2; color: var(--color-text-inactive); }
+.hear-line { margin: 0; min-height: 56px; box-sizing: border-box; display: grid; place-items: center; text-align: center; font-size: calc(15 * var(--u)); line-height: 1.2; color: var(--color-text-inactive); }
 .hear-line[hidden] { display: none; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -65,8 +65,8 @@
   .answers, .tile-group { gap: 10px; }
   .answers[data-mode="easy"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .answer, .answers[data-mode="easy"] .answer { min-height: clamp(50px, calc(14dvh - 52px), 76px); font-size: 17px; }
-  .answers:not([data-mode="easy"]) .answer-name { font-size: 24px; }
-  .answer-sub { font-size: 13px; }
+  .answers:not([data-mode="easy"]) .answer-name { font-size: calc(24 * var(--u)); }
+  .answer-sub { font-size: calc(13 * var(--u)); }
   body[data-theme="pink"] .answer { border-radius: 18px; }   /* the key's number stays inside the corner */
   /* Spanish and Italian names reach the corner: the key's number stands above them. */
   html:is([lang="es"], [lang="it"]) .answers[data-mode="easy"] .answer { padding-top: 10px; }
@@ -79,8 +79,8 @@
   .tile-group.type { gap: 8px; }
   .tile-group .answer { min-height: clamp(50px, calc(14dvh - 52px), 76px); }
   .answers[data-mode="hard"] { gap: 18px; }
-  .answers[data-mode="hard"] .answer-name { font-size: 20px; }
-  .tile-group.type .answer-name { font-size: 16px; }
+  .answers[data-mode="hard"] .answer-name { font-size: calc(20 * var(--u)); }
+  .tile-group.type .answer-name { font-size: calc(16 * var(--u)); }
   .hint-btn { min-height: var(--btn-main); }
   .type-box { min-height: 48px; padding: 8px 16px; }
   .hear-line { min-height: 64px; }

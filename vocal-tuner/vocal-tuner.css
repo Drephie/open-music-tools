@@ -42,7 +42,7 @@ body[data-view="graph"] .pitch-main { grid-template-rows: auto minmax(160px, 1fr
 /* The note: its name big, the octave small beside it. Colour eases into the accent in tune. */
 .note {
   margin: 0; display: flex; align-items: flex-start; line-height: 1; white-space: nowrap;
-  font-family: var(--font-display); font-weight: 800; font-size: var(--note-size, clamp(64px, min(26vw, 15dvh), 150px));
+  font-family: var(--font-display); font-weight: 800; font-size: var(--note-size, clamp(calc(64 * var(--u)), min(26vw, 15dvh), calc(150 * var(--u))));
   color: var(--color-text); transition: color 0.25s;
   text-shadow: 0 0 18px var(--bg-page), 0 0 6px var(--bg-page);
 }
@@ -60,13 +60,13 @@ body[data-theme="bw"] .tuner-view.has-note:not(.in-tune) :is(.note, .say) { colo
 /* No note: a prompt inside the resting ball. Before listening, the ball starts it. */
 .prompt {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
-  width: var(--prompt-w, 60%); text-align: center; font-size: 18px; line-height: 1.3;
+  width: var(--prompt-w, 60%); text-align: center; font-size: calc(18 * var(--u)); line-height: 1.3;
   color: var(--color-text); text-shadow: 0 0 12px var(--bg-page), 0 0 4px var(--bg-page); pointer-events: none;
 }
 .tuner-view.idle .stage { cursor: pointer; }
 
 .readout { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 6px 0 18px; }
-.say { margin: 0; min-height: 1.3em; font-size: 16px; line-height: 1.3; text-align: center; font-variant-numeric: var(--nums); transition: color 0.25s; }
+.say { margin: 0; min-height: 1.3em; font-size: calc(16 * var(--u)); line-height: 1.3; text-align: center; font-variant-numeric: var(--nums); transition: color 0.25s; }
 /* Read across the ball's lines. */
 .say:not(.mic-msg) { text-shadow: 0 0 4px var(--bg-page), 0 0 8px var(--bg-page), 0 0 12px var(--bg-page); }
 
@@ -93,11 +93,11 @@ body[data-theme="bw"] .tuner-view.has-note:not(.in-tune) :is(.note, .say) { colo
   margin: 0; height: clamp(46px, 8dvh, 64px); display: flex; align-items: center; justify-content: center; gap: 0.5em;
   white-space: nowrap; color: var(--color-text);
 }
-.g-note { display: flex; align-items: flex-start; font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 6.5dvh, 52px); line-height: 1; }
+.g-note { display: flex; align-items: flex-start; font-family: var(--font-display); font-weight: 800; font-size: clamp(calc(34 * var(--u)), 6.5dvh, calc(52 * var(--u))); line-height: 1; }
 .g-note .oct { font-size: 0.34em; margin: 0.1em 0 0 0.1em; opacity: 0.6; }
-.g-cents { font-size: 16px; opacity: 0.85; font-variant-numeric: var(--nums); }
+.g-cents { font-size: calc(16 * var(--u)); opacity: 0.85; font-variant-numeric: var(--nums); }
 .g-cents:not(:empty)::before { content: '·'; margin-right: 0.5em; opacity: 0.6; }
-.g-prompt { font-size: 17px; line-height: 1.25; text-align: center; white-space: normal; }
+.g-prompt { font-size: calc(17 * var(--u)); line-height: 1.25; text-align: center; white-space: normal; }
 .g-readout [hidden] { display: none; }
 /* A microphone message may take a few lines: the top grows, the graph gives way. */
 .g-readout.msg { height: auto; min-height: clamp(46px, 8dvh, 64px); padding: 4px 8px; }
@@ -114,7 +114,7 @@ body.looking .graph canvas { cursor: grab; }
 .controls { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 6px 0 4px; }
 .listen-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-width: min(260px, 70vw); min-height: 48px; border-radius: var(--radius-control); font-size: 16px;
+  min-width: min(260px, 70vw); min-height: 48px; border-radius: var(--radius-control); font-size: calc(16 * var(--u));
 }
 /* The main action is filled; while it runs it turns into an outline. */
 .listen-btn.on { background: transparent; color: var(--color-text); border-color: color-mix(in srgb, var(--color-text) 55%, transparent); }
@@ -133,10 +133,10 @@ body.looking .graph canvas { cursor: grab; }
 .level { position: relative; height: 8px; margin-top: 10px; border-radius: 4px; background: color-mix(in srgb, var(--color-text) 15%, transparent); overflow: hidden; }
 .level-fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--level, 0%); background: var(--color-tune); border-radius: 4px; }
 .level-mark { position: absolute; top: -2px; bottom: -2px; left: var(--mark, 0%); width: 2px; margin-left: -1px; background: var(--color-text); }
-.sens-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.35; opacity: 0.8; }
+.sens-hint { margin: 8px 0 0; font-size: calc(12 * var(--u)); line-height: 1.35; opacity: 0.8; }
 
 /* Settings and the view switch: segmented choices. */
-.group-label { font-size: 15px; font-weight: 600; }
+.group-label { font-size: calc(15 * var(--u)); font-weight: 600; }
 .seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; border: 0; background: var(--color-panel); color: var(--color-btn-text); cursor: pointer;
@@ -159,11 +159,11 @@ body.looking .graph canvas { cursor: grab; }
   body[data-view="graph"] .pitch-main > :is(.controls, .graph) { order: 0; }
   .controls { position: relative; }
   .pause-btn { position: absolute; left: calc(50% + 162px); }   /* beside Stop, which stays in the middle */
-  .prompt { font-size: 22px; }
-  .g-cents { font-size: 24px; }
+  .prompt { font-size: calc(22 * var(--u)); }
+  .g-cents { font-size: calc(24 * var(--u)); }
   /* The words are read from where the instrument or the voice is: big, one line, always the same room. */
-  .say { font-size: 20px; min-height: 42px; }
-  .say:not(.mic-msg, .quiet-msg) { font-size: 32px; font-weight: 600; }
+  .say { font-size: calc(20 * var(--u)); min-height: 42px; }
+  .say:not(.mic-msg, .quiet-msg) { font-size: calc(32 * var(--u)); font-weight: 600; }
   .line { width: min(520px, 60vw); height: 2px; }
   .dot { top: -12px; width: 26px; height: 26px; margin-left: -13px; }
   .zone { top: -4px; height: 10px; border-radius: 5px; }
@@ -185,13 +185,13 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone) { border-radius: 0; }
 /* Phones: everything on one screen; line heights pinned (theme fonts differ a lot in height). */
 @media (max-width: 600px) {
   .readout { gap: 16px; padding-bottom: 14px; }
-  .say { font-size: 15px; line-height: 1.25; }
-  .prompt { font-size: 16px; line-height: 1.25; }
-  .g-prompt { font-size: 15px; }
-  .g-cents { font-size: 15px; }
+  .say { font-size: calc(15 * var(--u)); line-height: 1.25; }
+  .prompt { font-size: calc(16 * var(--u)); line-height: 1.25; }
+  .g-prompt { font-size: calc(15 * var(--u)); }
+  .g-cents { font-size: calc(15 * var(--u)); }
   .listen-btn { min-height: 46px; margin-bottom: 4px; }
   .view-bar { padding-bottom: 6px; }
-  #about-modal .about-text { font-size: 14px; line-height: 1.4; }
+  #about-modal .about-text { font-size: calc(14 * var(--u)); line-height: 1.4; }
   /* Soft Pink's tall font: Settings still fits one screen. */
   body[data-theme="pink"] #settings-modal .seg button { min-height: 42px; }
   body[data-theme="pink"] .sens-hint { line-height: 1.12; }

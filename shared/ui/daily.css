@@ -18,16 +18,16 @@ html { -webkit-text-size-adjust: 100%; }
 
 /* --- The day: #6, the date, the streak, past games --- */
 .day-line { position: relative; display: flex; align-items: center; gap: 12px; }
-.day-num { font: var(--title-weight) 34px/1 var(--font-display); letter-spacing: calc(var(--title-spacing) - var(--tight)); color: var(--color-title); font-variant-numeric: var(--nums); }
+.day-num { font: var(--title-weight) calc(34 * var(--u))/1 var(--font-display); letter-spacing: calc(var(--title-spacing) - var(--tight)); color: var(--color-title); font-variant-numeric: var(--nums); }
 .day-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
-.day-date { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--color-text-inactive); }
+.day-date { font-size: calc(14 * var(--u)); font-weight: 600; line-height: 1.2; color: var(--color-text-inactive); }
 .day-date::first-letter { text-transform: uppercase; }
-.today-btn { padding: 2px 0; border: 0; background: none; font: 700 13px var(--font-main); color: var(--color-right); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.today-btn { padding: 2px 0; border: 0; background: none; font: 700 calc(13 * var(--u)) var(--font-main); color: var(--color-right); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .today-btn[hidden] { display: none; }
-.streak { display: inline-flex; align-items: center; gap: 3px; font: 700 20px/1 var(--font-num); font-variant-numeric: var(--nums); }
+.streak { display: inline-flex; align-items: center; gap: 3px; font: 700 calc(20 * var(--u))/1 var(--font-num); font-variant-numeric: var(--nums); }
 .streak .flame { width: 22px; height: 22px; }
 .streak.out .flame { color: var(--color-text-inactive); }
-.streak-best { margin-left: 5px; font: 600 13px/1 var(--font-main); color: var(--color-text-inactive); white-space: nowrap; }
+.streak-best { margin-left: 5px; font: 600 calc(13 * var(--u))/1 var(--font-main); color: var(--color-text-inactive); white-space: nowrap; }
 .share-btn span { display: none; }
 /* Narrow: the best run goes under the number, so the date keeps its room. */
 @media (max-width: 600px) {
@@ -37,7 +37,7 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .past-btn svg, .share-btn svg { width: 20px; height: 20px; }
 .share-btn[hidden] { display: none; }
-.copied { position: absolute; right: 0; top: 100%; z-index: 2; padding: 4px 10px; border-radius: var(--radius-control); background: var(--color-right); color: var(--bg-page); font-size: 13px; font-weight: 700; }
+.copied { position: absolute; right: 0; top: 100%; z-index: 2; padding: 4px 10px; border-radius: var(--radius-control); background: var(--color-right); color: var(--bg-page); font-size: calc(13 * var(--u)); font-weight: 700; }
 .copied:empty { display: none; }
 
 /* --- Modes --- */
@@ -45,7 +45,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tab {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 6px; border: 0; border-radius: var(--radius-control); background: transparent; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  font: 700 15px/1.1 var(--font-main); color: var(--color-text-inactive); transition: background 0.2s, color 0.2s, transform 0.1s ease-out;
+  font: 700 calc(15 * var(--u))/1.1 var(--font-main); color: var(--color-text-inactive); transition: background 0.2s, color 0.2s, transform 0.1s ease-out;
 }
 .tab[aria-selected="true"] { background: var(--color-left); color: var(--color-text-pinched); }
 .tab-mark svg { width: 14px; height: 14px; display: block; }
@@ -55,15 +55,15 @@ html { -webkit-text-size-adjust: 100%; }
 
 /* --- The puzzle --- */
 .play-panel { display: flex; flex-direction: column; align-items: stretch; gap: clamp(6px, 1.2dvh, 14px); }
-.prompt { margin: 0; min-height: 2.5em; display: grid; place-items: center; text-align: center; font: 600 19px/1.25 var(--font-display); color: var(--color-title); text-wrap: balance; }
+.prompt { margin: 0; min-height: 2.5em; display: grid; place-items: center; text-align: center; font: 600 calc(19 * var(--u))/1.25 var(--font-display); color: var(--color-title); text-wrap: balance; }
 .play-row { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .play-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.play-btn { min-width: 160px; min-height: 52px; padding: 10px 28px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 700; touch-action: manipulation; transition: transform 0.12s ease-out, background 0.15s ease-out; }
+.play-btn { min-width: 160px; min-height: 52px; padding: 10px 28px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: calc(18 * var(--u)); font-weight: 700; touch-action: manipulation; transition: transform 0.12s ease-out, background 0.15s ease-out; }
 .play-btn svg { width: 18px; height: 18px; flex: none; }
 .play-btn:active { transform: scale(0.96); }
 /* Playing: the same button, turned to Stop, with a quiet outline instead of the fill. */
 .play-btn.busy { background: transparent; color: var(--color-text); box-shadow: inset 0 0 0 2px var(--color-primary); }
-.loading { margin: -4px 0 0; text-align: center; font-size: 13px; font-weight: 700; }
+.loading { margin: -4px 0 0; text-align: center; font-size: calc(13 * var(--u)); font-weight: 700; }
 .loading[hidden] { display: none; }
 
 /* --- Tries and the result --- */
@@ -74,18 +74,18 @@ html { -webkit-text-size-adjust: 100%; }
 .try.used { background: var(--color-bad); }
 .try.good { background: var(--color-good); }
 .fb-main:empty { display: none; }
-.fb-main { font: 800 19px/1.2 var(--font-display); }
+.fb-main { font: 800 calc(19 * var(--u))/1.2 var(--font-display); }
 .fb-main.good { color: var(--color-good-ink, var(--color-good)); }
 .fb-main.bad { color: var(--color-bad); }
-.fb-detail { font-size: 14px; color: var(--color-text-inactive); }
+.fb-detail { font-size: calc(14 * var(--u)); color: var(--color-text-inactive); }
 .fb-main:is(.good, .bad) + .fb-detail { color: var(--color-text); }
 
 /* --- Windows --- */
-.group-label { font-size: 15px; font-weight: 600; }
+.group-label { font-size: calc(15 * var(--u)); font-weight: 600; }
 .seg { display: flex; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); overflow: hidden; }
 .seg button {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; border: 0; background: var(--color-panel); color: var(--color-btn-text); cursor: pointer;
-  font: 600 14px/1.15 var(--font-main); touch-action: manipulation;
+  font: 600 calc(14 * var(--u))/1.15 var(--font-main); touch-action: manipulation;
 }
 .seg button + button { border-left: 1px solid var(--border-panel); }
 .seg button[aria-pressed="true"] { background: var(--color-left); color: var(--color-text-pinched); }
@@ -108,17 +108,17 @@ html { -webkit-text-size-adjust: 100%; }
 .g-lost { fill: none; stroke: var(--color-bad); stroke-width: 2.5; stroke-linecap: round; }
 .g-none { fill: color-mix(in srgb, var(--color-text) 55%, transparent); }
 .g-date { fill: var(--color-text-inactive); font: 600 11px var(--font-main); }
-.g-read { margin: 0; min-height: 2.5em; font-size: 14px; line-height: 1.25; text-align: center; text-wrap: balance; }
+.g-read { margin: 0; min-height: 2.5em; font-size: calc(14 * var(--u)); line-height: 1.25; text-align: center; text-wrap: balance; }
 .g-read::first-letter { text-transform: uppercase; }
 /* The window fits the screen and only the list scrolls in it. */
 .past-list { flex: 1 1 auto; min-height: 136px; list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; }
 .past-row {
   width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; text-align: left; border: 0;
-  border-radius: var(--radius-control); background: var(--color-panel); color: var(--color-btn-text); font: 600 14px var(--font-main); cursor: pointer;
+  border-radius: var(--radius-control); background: var(--color-panel); color: var(--color-btn-text); font: 600 calc(14 * var(--u)) var(--font-main); cursor: pointer;
   transition: background 0.15s, transform 0.15s;
 }
 .past-row.current { box-shadow: inset 0 0 0 2px var(--color-right); }
-.past-num { min-width: 3ch; font: 700 15px var(--font-display); color: var(--color-right); }
+.past-num { min-width: 3ch; font: 700 calc(15 * var(--u)) var(--font-display); color: var(--color-right); }
 .past-date { flex: 1; }
 .past-marks { display: flex; gap: 4px; }
 .past-mark { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--border-panel); display: grid; place-items: center; }
@@ -148,22 +148,22 @@ html { -webkit-text-size-adjust: 100%; }
     padding: var(--daily-top) 0 0; --daily-top: clamp(4px, calc((100dvh - 790px) / 2), 400px); }
   .past-btn { display: none; }
   .day-line { min-height: 44px; }   /* the room Copy result takes when it comes */
-  .share-btn { width: auto; padding: 0 16px; gap: 8px; border-radius: 99px; font: 700 14px/1 var(--font-main); white-space: nowrap; }
+  .share-btn { width: auto; padding: 0 16px; gap: 8px; border-radius: 99px; font: 700 calc(14 * var(--u))/1 var(--font-main); white-space: nowrap; }
   .share-btn span { display: inline; }
-  .g-names, .g-counts, .past-num { font-size: var(--text-sm); }
-  .g-counts small, .g-date { font-size: var(--text-xs); }
+  .g-names, .g-counts, .past-num { font-size: 14px; }
+  .g-counts small, .g-date { font-size: 12px; }
   .g-counts small { padding-top: 2px; }
   .past-side .about-small { text-wrap: balance; }
   .game { gap: clamp(8px, 1.6dvh, 20px); }
-  .day-num { font-size: 44px; }
+  .day-num { font-size: calc(44 * var(--u)); }
   .day-date { font-size: var(--text-md); }
-  .streak { font-size: 24px; }
+  .streak { font-size: calc(24 * var(--u)); }
   .streak .flame { width: 26px; height: 26px; }
   .tab { min-height: 48px; font-size: var(--text-md); }
   .play-panel { gap: clamp(8px, 1.6dvh, 20px); }
-  .prompt { font-size: 24px; min-height: 1.6em; }
+  .prompt { font-size: calc(24 * var(--u)); min-height: 1.6em; }
   .play-btn { min-width: 220px; min-height: var(--btn-main); font-size: var(--text-lg); }
-  .fb-main { font-size: 24px; }
+  .fb-main { font-size: calc(24 * var(--u)); }
   .fb-detail { font-size: var(--text-md); }
   .try { width: 28px; height: 6px; }
   /* As tall as the game, never taller: the list scrolls in it. */
@@ -175,9 +175,9 @@ html { -webkit-text-size-adjust: 100%; }
 @media (min-width: 1000px) and (min-height: 600px) and (max-height: 820px) {
   .daily { padding: var(--daily-top) 0 0; --daily-top: clamp(0px, calc((100dvh - 676px) / 2), 72px); }
   .game, .play-panel { gap: 7px; }
-  .day-num { font-size: 34px; }
+  .day-num { font-size: calc(34 * var(--u)); }
   .tab { min-height: 44px; }
-  .prompt, .fb-main { font-size: 20px; }
+  .prompt, .fb-main { font-size: calc(20 * var(--u)); }
   .play-btn { min-height: 48px; }
 }
 @media (min-width: 1000px) and (max-height: 740px) { .game, .play-panel { gap: 4px; } }

@@ -11,7 +11,7 @@
 .hint.center { text-align: center; }
 .link-btn { padding: 2px 4px; min-height: 44px; border: 0; background: none; color: var(--color-right); font: inherit; font-size: var(--text-sm); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-btn:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
-.file-name { margin: 0; min-width: 0; text-align: center; font-size: var(--text-sm); line-height: 1.3; color: var(--color-text-inactive); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-name { margin: 0; min-width: 0; text-align: center; font-size: 14px; line-height: 1.3; color: var(--color-text-inactive); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 1. Add a song */
 .pick { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; padding: var(--space-6) var(--space-4); border: 2px dashed color-mix(in srgb, var(--color-text) 28%, transparent); transition: border-color 0.15s, background 0.15s; }
@@ -47,7 +47,7 @@
 .part-wave { grid-column: 1 / -1; }
 .part-name { margin: 0; font: 700 var(--text-md)/1.2 var(--font-main); color: var(--color-text); }
 .part .range { min-width: 0; --range-bg: linear-gradient(90deg, var(--part) 0 var(--fill, 100%), var(--range-empty, color-mix(in srgb, var(--border-panel) 70%, transparent)) var(--fill, 100%)); }
-.part-now { text-align: right; font-size: var(--text-sm); font-variant-numeric: var(--nums); color: var(--color-text-inactive); }
+.part-now { text-align: right; font-size: 14px; font-variant-numeric: var(--nums); color: var(--color-text-inactive); }
 .mute-btn .off, .mute-btn[aria-pressed="true"] .on { display: none; }
 .mute-btn[aria-pressed="true"] .off { display: inline; }
 .part-wave { width: 100%; height: clamp(44px, 9dvh, 84px); display: block; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: opacity 0.15s; }
