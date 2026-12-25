@@ -9,11 +9,11 @@
 .tool-title.two-lines { white-space: normal; line-height: 1.2; }
 .harmony { position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
 .screen[hidden] { display: none !important; }
-.flame { color: var(--color-star); }
+.flame { color: var(--color-flame); }
 :is(.answer, .chip, .seg button, .demo-btn, .hear-choice):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 
 /* Top of a lesson: × and the progress. */
-.back-btn svg, #setup-back svg { width: 20px; height: 20px; }
+.back-btn svg, #setup-back svg { width: 24px; height: 24px; }
 .progress { flex: 1; display: flex; align-items: center; gap: 10px; }
 .bar-text { min-width: 5ch; text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 15px; font-weight: 700; }
 
@@ -149,8 +149,15 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
   .screen:not(.sing, .course) { max-width: 720px; }
   .screen.course { max-width: none; }
   .setup-panel, .learn-panel, .quiz-panel { gap: 16px; padding: 28px 36px; }
+  .learn-panel .learn-title { font-size: 32px; }
+  .learn-text { font-size: 18px; }
   .prompt { font-size: 24px; }
   .answer { min-height: 60px; font-size: 18px; }
+}
+@media (min-width: 1000px) and (max-height: 740px) {
+  .setup-panel, .learn-panel { gap: 12px; padding: 16px 28px; }
+  .setup-panel { gap: 7px; padding-block: 12px; }   /* Start in view at 600 */
+  .setup-panel .setup-hint { max-width: none; font-size: 14px; }
 }
 body[data-theme="retro"] .status-main { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, currentColor 55%, transparent); }
 body[data-theme="bw"] :is(.seg, .go-btn, .stepper, .bar, .chip, .answer) { border-radius: 0; }
@@ -186,7 +193,6 @@ body[data-theme="liquid"] .chips .chip { border-radius: 99px; }
 body[data-theme="liquid"] .btn.hear-choice { border-radius: 20px; }
 body[data-theme="liquid"] .find-box { border-color: transparent; border-radius: 20px; background: var(--groove); box-shadow: var(--groove-depth), 0 0 0 1px rgba(255, 255, 255, 0.12); }
 body[data-theme="liquid"] .after-row .btn { border-radius: 20px; }
-body[data-theme="liquid"] .status.done .status-main { color: #6fe892; }
 /* What a cent is: left out where the Settings window would have to scroll for it. */
 #settings-modal .about-small { margin-top: -2px; line-height: 1.3; }
 @media (max-height: 760px) { #settings-modal .about-small[data-i18n="centHint"] { display: none; } }

@@ -57,9 +57,9 @@ const numbersEl = $('numbers'), chordEl = $('chord'), chordName = $('chord-name'
 const statusEl = $('status'), startMsg = $('start-msg'), howList = $('how-list');
 const startCard = $('start-card'), recordBtn = $('record-btn'), recTime = $('rec-time');
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), recModal = $('rec-modal'), supportModal = $('support-modal'), howModal = $('how-modal');
-const themeSelect = $('theme-select'), langSelect = $('lang-select'), keySelect = $('key-select'), notationSelect = $('notation-select');
-const soundSelect = $('sound-select'), glideSelect = $('glide-select'), volumeSlider = $('volume-slider'), octaveSelect = $('octave-select');
-const styleSelect = $('style-select'), handSelect = $('hand-select'), sixSelect = $('six-select'), browSelect = $('brow-select');
+const themeSelect = $('theme-select'), langSelect = $('lang-select'), keySelect = $('key-select'), namesSeg = $('names-seg');
+const soundSelect = $('sound-select'), glideSwitch = $('glide-switch'), volumeSlider = $('volume-slider'), octaveSelect = $('octave-select');
+const styleSelect = $('style-select'), handSelect = $('hand-select'), sixSelect = $('six-select'), browSwitch = $('brow-switch');
 
 // --- THE CHORD: number (degree), major/minor (quality) and colour ---
 // quality 0 = as in the key, 1 = major, -1 = minor; colour 0 plain, 1 7th, 2 sus4, 3 add9.
@@ -122,6 +122,7 @@ function play() {
   if (sounding && sounding.freqs.join() === info.freqs.join()) return;
   if (info.upper) lastUpper = info.upper;
   sounding = info;
+  wakeWave();
   showChord(info);
   const now = Tone.immediate();
   if (gliding()) rack.glideTo(info.freqs, now);
@@ -133,6 +134,7 @@ function play() {
 function stop() {
   if (!sounding) return;
   sounding = null;
+  wakeWave();
   if (sustain()) sustained = true; else releaseAll();
   showChord(null);
 }
@@ -266,11 +268,14 @@ function waitFor(k) {
   waitKey = k;
   waitEl.hidden = !k;
   $('wait-say').textContent = k ? t(k) : '';
+  $('wait-skip').classList.toggle('on', k === 'askCamera' || k === 'waitSlow');
   clearTimeout(slowTimer);
   if (k === 'waitTip') slowTimer = setTimeout(() => waitFor('waitSlow'), SLOW_MS);
 }
+let camJob = 0; // one more with every start, and when the wait is left: what an older one brings is dropped
 async function startCamera() {
   if (starting || cameraOn) return;
+  const my = ++camJob;
   starting = true;
   loadRack();
   showMsg(null);
@@ -281,16 +286,21 @@ async function startCamera() {
   let asking = true;
   const cam = navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } }).finally(() => { asking = false; });
   const failed = (what, key) => (err) => { console.warn(`Chordigits: ${what}`, err); throw Object.assign(new Error(what), { key: key(err) }); };
-  const models = loadTracking().then(() => { if (asking) waitFor('askCamera'); });
+  const models = loadTracking().then(() => { if (asking && my === camJob) waitFor('askCamera'); });
+  const giveBack = () => cam.then((late) => late.getTracks().forEach((tr) => tr.stop()), () => {}); // also when Allow is pressed later
   waitFor(handLandmarker && faceLandmarker ? 'askCamera' : 'waitTip');
   try { // what goes wrong is said at once, not after the rest has loaded
-    [stream] = await Promise.all([cam.catch(failed('camera', (err) => cameraErrorKey(err, 'errCamera'))), models.catch(failed('tracking', () => 'errModels'))]);
+    const [got] = await Promise.all([cam.catch(failed('camera', (err) => cameraErrorKey(err, 'errCamera'))), models.catch(failed('tracking', () => 'errModels'))]);
+    if (my !== camJob) { giveBack(); return; }
+    stream = got;
   } catch (err) {
-    cam.then((late) => late.getTracks().forEach((tr) => tr.stop()), () => {});
+    giveBack();
+    if (my !== camJob) return;
     starting = false; waitFor(null); showMsg(err.key); return;
   }
   video.srcObject = stream;
   await new Promise((res) => (video.readyState >= 2 ? res() : video.addEventListener('loadeddata', res, { once: true })));
+  if (my !== camJob) return;
   starting = false;
   cameraOn = true;
   cameraPause = null;
@@ -304,6 +314,17 @@ async function startCamera() {
   waitFor(null);
   sizeCanvas();
 }
+// The wait is left: the numbers play on. Hand tracking goes on loading for the next time.
+$('wait-skip').addEventListener('click', () => {
+  camJob++;
+  starting = false;
+  if (stream) { stream.getTracks().forEach((tr) => tr.stop()); stream = video.srcObject = null; }
+  cameraPause = null;
+  withoutCamera();
+  waitFor(null);
+  showMsg(null);
+  numbersEl.querySelector('button').focus({ preventScroll: true });
+});
 // The camera pauses (Drephie, 2026-12-07; as in Choordination) after 15 s in a
 // hidden tab (back by itself on return) or 2 min with no hand or face in view
 // (back on a tap). Never while recording.
@@ -330,13 +351,16 @@ function showCamSwitch() { camSwitch.textContent = t(cameraOn ? 'stopCamera' : '
 camSwitch.addEventListener('click', () => {
   if (!cameraOn) { modals.hideAll(); startCamera(); return; }
   pauseCamera('off');
+  withoutCamera();
+});
+function withoutCamera() {
   document.body.classList.remove('camera-on');
   face.present = sustainBrow = false;
   endSustain();
   handOctave = 0;
   status(null);
   keyOptions();
-});
+}
 setInterval(() => {
   const now = performance.now();
   if (!cameraOn || isRecording) lastSeenMs = now;
@@ -490,10 +514,20 @@ addEventListener('orientationchange', () => setTimeout(layout, 250));
 const waveCanvas = $('wave'), wctx = waveCanvas.getContext('2d');
 const stillWave = matchMedia('(prefers-reduced-motion: reduce)');
 const waveNotes = []; // { f, a } shown now, low to high
-let waveLevel = 0, waveTime = 0, waveLast = 0;
-function sizeWave() { const r = devicePixelRatio || 1; waveCanvas.width = stageW * r; waveCanvas.height = stageH * r; }
+let waveLevel = 0, waveTime = 0, waveLast = 0, waveFrame = 0, waveSkip = false;
+function sizeWave() { const r = devicePixelRatio || 1; waveCanvas.width = stageW * r; waveCanvas.height = stageH * r; wakeWave(); }
+// With no chord it is drawn every second frame; behind a window, or with reduce motion on,
+// once and then not until something changes. The next frame after this one is always drawn.
+function wakeWave() {
+  waveSkip = true;
+  if (!waveFrame) { waveLast = performance.now(); waveFrame = requestAnimationFrame(drawWave); }
+}
+stillWave.addEventListener('change', wakeWave);
 function drawWave(now) {
-  requestAnimationFrame(drawWave);
+  const rests = !sounding && waveLevel <= 0.01;
+  waveSkip = rests && !waveSkip;
+  waveFrame = waveSkip || !rests || !(stillWave.matches || document.documentElement.classList.contains('window-open')) ? requestAnimationFrame(drawWave) : 0;
+  if (waveSkip) return;
   const dt = Math.min(0.05, Math.max(0, (now - waveLast) / 1000)); waveLast = now;
   const target = sounding ? sounding.freqs : [];
   waveLevel += ((sounding ? 1 : 0) - waveLevel) * Math.min(1, dt * (sounding ? 7 : 2.2));
@@ -534,6 +568,7 @@ function readLook() {
   const g = (v) => cs.getPropertyValue(v).trim();
   look = { left: g('--color-left'), right: g('--color-right'), text: g('--color-text'), bg: g('--bg-page'), font: g('--font-display'), blur: parseInt(g('--shadow-blur'), 10) || 0,
     under: ['snap', 'pink'].includes(document.body.dataset.theme) ? 'rgba(255, 255, 255, 0.75)' : 'rgba(0, 0, 0, 0.55)' };   // under the hand's lines, so they show on any picture
+  wakeWave();
 }
 function sizeCanvas() { canvas.width = stageW; canvas.height = stageH; }
 // The picture fills the window (object-fit: cover) and is mirrored, like a mirror.
@@ -686,6 +721,7 @@ async function stopRecording() {
 // --- WINDOWS ---
 const modals = createModalManager({
   modals: [settingsModal, aboutModal, recModal, supportModal, howModal],
+  onHidden: wakeWave,
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
@@ -720,11 +756,13 @@ watchLook((l) => {
 });
 const onChange = (el, fn) => el.addEventListener('change', () => { fn(el.value); });
 onChange(keySelect, (v) => { settings.key = v; save(); stop(); keyContext(); });
-const showNames = () => { notationSelect.value = inSolfege() ? 'solfege' : 'letters'; keyContext(); keyOptions(); };
-onChange(notationSelect, (v) => { settings.notation = v; saveLook({ names: v }); showNames(); });
+const pressNames = () => [...namesSeg.children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.names === 'solfege') === inSolfege())));
+const showNames = () => { pressNames(); keyContext(); keyOptions(); };
+[...namesSeg.children].forEach((b) => b.addEventListener('click', () => { settings.notation = b.dataset.names; saveLook({ names: settings.notation }); showNames(); }));
 watchNames((v) => { settings.notation = v; showNames(); });
 onChange(soundSelect, (v) => { stop(); releaseAll(); settings.sound = v; save(); });
-onChange(glideSelect, (v) => { stop(); releaseAll(); settings.glide = v === 'on'; save(); });
+const showSwitches = () => { glideSwitch.setAttribute('aria-checked', String(settings.glide)); browSwitch.setAttribute('aria-checked', String(settings.brow)); };
+glideSwitch.addEventListener('click', () => { stop(); releaseAll(); settings.glide = !settings.glide; showSwitches(); save(); });
 function showVolume() {
   volumeSlider.style.setProperty('--fill', `calc(12px + (100% - 24px) * ${settings.volume / 125})`);
   $('volume-out').textContent = `${settings.volume}%`;
@@ -735,11 +773,11 @@ onChange(octaveSelect, (v) => { settings.octave = Number(v); lastUpper = null; s
 onChange(styleSelect, (v) => { settings.style = v; lastUpper = null; stop(); });
 onChange(handSelect, (v) => { settings.hand = v; save(); howToPlay(); numberSteady.reset(); typeSteady.reset(); });
 onChange(sixSelect, (v) => { settings.sixSeven = v; save(); howToPlay(); });
-onChange(browSelect, (v) => { settings.brow = v === 'on'; sustainBrow = false; howToPlay(); });
+browSwitch.addEventListener('click', () => { settings.brow = !settings.brow; showSwitches(); sustainBrow = false; howToPlay(); });
 
 function applyLanguage() {
   i18n.apply();
-  notationSelect.value = inSolfege() ? 'solfege' : 'letters';
+  pressNames();
   howToPlay();
   keyContext();
   keyOptions();
@@ -763,7 +801,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(readLook);
 themeSelect.value = settings.theme;
 langSelect.value = settings.lang;
 soundSelect.value = settings.sound;
-glideSelect.value = settings.glide ? 'on' : 'off';
+showSwitches();
 handSelect.value = settings.hand;
 sixSelect.value = settings.sixSeven;
 octaveSelect.value = String(settings.octave);
@@ -780,5 +818,5 @@ navigator.permissions?.query({ name: 'camera' }).then((p) => { if (p.state === '
 if (!saved.seenHow) { openHow(); save(); } // How to play, on the first visit only
 layout();
 requestAnimationFrame(tick);
-requestAnimationFrame(drawWave);
+wakeWave();
 registerHubWorker('../');

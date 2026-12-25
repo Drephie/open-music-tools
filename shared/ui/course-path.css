@@ -14,7 +14,7 @@
 }
 .course { --staff-line: color-mix(in srgb, var(--color-text) 30%, transparent); }
 .streak, .goal { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-.streak .flame { width: 20px; height: 20px; color: var(--color-star); }
+.streak .flame { width: 20px; height: 20px; color: var(--color-flame); }
 .streak.cold .flame { color: var(--color-text-inactive); }
 .goal-ticks { display: inline-flex; gap: 3px; }
 .goal-ticks .tick { width: 12px; height: 6px; border-radius: 2px; background: color-mix(in srgb, var(--color-text) 22%, transparent); }
@@ -25,9 +25,10 @@
    so the shape tells them apart, not only the colour. The star in a feedback
    line (.fb-icon) is always filled. */
 svg.star, svg.fb-icon { fill: currentColor; stroke: currentColor; stroke-width: 0; }
-svg.star:not(.on) { fill: none; stroke-width: 2.4px; color: var(--color-text-inactive); }
+svg.star { stroke-width: 2.4px; }   /* earned or not, the same size */
+svg.star:not(.on) { fill: none; color: var(--color-text-inactive); }
 svg.star.on { color: var(--color-star); }
-body:is([data-theme="snap"], [data-theme="pink"]) svg.star.on { stroke: var(--color-star-ink); stroke-width: 1.6px; }
+body:is([data-theme="snap"], [data-theme="pink"]) svg.star.on { stroke: var(--color-star-ink); }
 
 /* The path, drawn like a score: a rehearsal letter for each section, a staff
    for each unit, its three lessons as three rising notes with their names
@@ -67,9 +68,9 @@ body:is([data-theme="snap"], [data-theme="pink"]) svg.star.on { stroke: var(--co
   position: absolute; left: 50%; top: calc(45px - var(--h) * 10px); width: 17px; height: 12px; border-radius: 50%;
   transform: translate(-50%, -50%) rotate(-22deg); background: var(--color-text); transition: transform 0.15s;
 }
-.note.whole .note-head { top: 30px; width: 20px; height: 13px; transform: translate(-50%, -50%); background: transparent; border: 3.5px solid var(--color-text); border-left-width: 2px; border-right-width: 2px; }
+.note.whole .note-head { top: 30px; width: 20px; height: 13px; transform: translate(-50%, -50%); background: transparent; border: 2px solid var(--color-text); border-width: 2px 3.5px; }
 .note.next .note-head { background: transparent; border: 2.5px solid var(--color-primary); width: 19px; height: 14px; }
-.note.next.whole .note-head { border-width: 3.5px 2px; }
+.note.next.whole .note-head { border-width: 2px 3.5px; }
 .note.locked { cursor: default; }
 .note.locked .note-head { background: transparent; border: 1.5px solid var(--staff-line); }
 .note:active:not(.locked) .note-head { transform: translate(-50%, -50%) rotate(-22deg) scale(0.88); }
@@ -119,9 +120,17 @@ body:is([data-theme="snap"], [data-theme="pink"]) svg.star.on { stroke: var(--co
     font-size: var(--text-sm); line-height: 1.3; text-align: center; pointer-events: none;
   }
   .course-bar { padding-top: 0; }
-  .course-path { padding-bottom: 0; }
+  .course-path { padding: 0; }
+  /* The heads one space high, as in printed music. */
+  .course-path .note .note-head { box-sizing: border-box; width: 15px; height: 11px; }
+  .course-path .note.next .note-head { width: 17px; height: 12px; }
+  .course-path .note.whole .note-head { width: 18px; height: 12px; }
+  .note::before { left: calc(50% + 6px); }
+  .note.next::before { left: calc(50% + 7px); }
+  .note[style*="--h:2"]::before { left: calc(50% - 7.5px); }
+  .note.next[style*="--h:2"]::before { left: calc(50% - 8.5px); }
   .sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(24px, 3vw, 40px); margin-top: 26px; }
-  .sec:first-child { margin-top: 8px; }
+  .sec:first-child { margin-top: 11px; }
   .sec-head { grid-column: 1 / -1; }
 }
 

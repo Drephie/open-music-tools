@@ -5,7 +5,7 @@
  * settings, windows and computer keys.
  */
 import { startAudio, createRack, INSTRUMENTS } from '../shared/sound.js';
-import { nameNotes, midiToFreq, INTERVAL_SHORT, SHARP_LETTERS, SHARP_SOLFEGE } from '../shared/theory.js';
+import { nameNotes, midiToFreq, INTERVAL_SHORT, SHARP_LETTERS, SHARP_SOLFEGE, BLACK_KEY_LEAN } from '../shared/theory.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
@@ -292,6 +292,7 @@ function letterKeys() {
 // the edge. pos: white keys scrolled past the left edge.
 let W = 54, visible = 12, pos = 0, fitted = false;
 const keysOut = $('keys-out');
+const realKeys = matchMedia('(min-width: 1000px) and (pointer: fine)');   // black keys where a real piano has them
 function fitKeys() {
   const avail = keysWrap.clientWidth;
   if (!avail) return;
@@ -303,7 +304,7 @@ function fitKeys() {
   const BW = W * 0.62;
   for (const [m, el] of keyEls) {
     const x = whiteIndex.get(m) * W;
-    if (IS_BLACK[m % 12]) { el.style.left = `${x - BW / 2}px`; el.style.width = `${BW}px`; }
+    if (IS_BLACK[m % 12]) { el.style.left = `${x - BW / 2 + (realKeys.matches ? BLACK_KEY_LEAN[m % 12] * W : 0)}px`; el.style.width = `${BW}px`; }
     else { el.style.left = `${x}px`; el.style.width = `${W - 1.5}px`; }
   }
   kb.style.width = `${whites * W}px`;

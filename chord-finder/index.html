@@ -124,7 +124,7 @@
     <main id="start-view" class="cf">
       <section id="drop-zone" class="panel pick">
         <div class="pick-do">
-          <svg class="pick-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v10M16 4v10"/><path d="M6.5 4h3v7h-3zM14.5 4h3v7h-3z" fill="currentColor"/></svg>
+          <svg class="pick-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M8.8 12.5V19M15.2 12.5V19"/><path d="M6.8 5h4v7.5h-4zM13.2 5h4v7.5h-4z" fill="currentColor"/></svg>
           <button id="choose-btn" class="btn btn-primary pick-main" aria-describedby="choose-hint"><span data-i18n="chooseSong">Choose a song</span></button>
           <p id="choose-hint" class="hint" data-i18n="chooseHint">An MP3, WAV or other song file from your device</p>
           <p class="pick-tip computer-only" data-i18n="dropHint">Or drop a song file here.</p>
@@ -140,8 +140,8 @@
               <button id="yt-load" class="btn" type="submit" data-i18n="ytLoad">Load</button>
             </div>
           </form>
-          <p class="pick-privacy" data-i18n="privacyLine">Nothing is uploaded: the song stays on your device.</p>
-          <p id="download-note" class="pick-tip" data-i18n="downloadNote">Everything runs on your device, so the first time this page downloads what it needs. We suggest using Wi-Fi.</p>
+          <p class="pick-privacy" data-i18n="privacyLine">Your song stays on your device.</p>
+          <p id="download-note" class="pick-tip" data-i18n="downloadNote">The first time, this page downloads what it needs. We suggest using Wi-Fi.</p>
           <p id="youtube-tip" class="pick-tip" data-i18n="youtubeTip"></p>
         </div>
         <p id="start-error" class="mic-msg" role="alert" hidden></p>
@@ -169,7 +169,7 @@
           <div class="game-top">
             <p class="game-goal"><strong id="goal-name" class="goal-name"></strong><span id="goal-notes" class="goal-notes"></span></p>
             <p class="game-score"><strong id="game-score">0</strong><span class="game-best"><span data-i18n="gameBest">Best</span> <span id="game-best">0</span></span></p>
-            <button id="game-sound" type="button" class="icon-btn game-sound" aria-pressed="true" data-i18n-aria="gameSound" aria-label="Game sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+            <button id="game-sound" type="button" class="icon-btn game-sound" aria-pressed="true" data-i18n-aria="gameSound" aria-label="Game sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
           </div>
           <div id="game-box" class="game-box">
             <canvas id="game-canvas" class="game-canvas" role="img" data-i18n-aria="gameAria" aria-label="Chord Snake"></canvas>
@@ -326,7 +326,7 @@
             <span class="next-line"><svg class="then" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span class="visually-hidden" data-i18n="nextLabel">Next</span> <span id="next-chord" class="next-chord"></span></span>
           </p>
           <button id="prev-btn" class="btn big-btn side-btn" data-i18n-aria="prevAria" aria-label="Previous chord">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           </button>
           <button id="play-btn" class="btn btn-primary big-btn" aria-pressed="false">
             <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
@@ -334,7 +334,7 @@
             <span id="play-label" data-i18n="play">Play</span>
           </button>
           <button id="next-btn" class="btn big-btn side-btn" data-i18n-aria="nextAria" aria-label="Next chord">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           </button>
         </div>
       </section>
@@ -356,7 +356,7 @@
     <div class="compare" role="group" data-i18n-aria="compareLabel" aria-label="Hear the song, then the chord">
       <button id="compare-btn" class="btn btn-primary compare-play" aria-pressed="false" data-i18n-aria="compareLabel" aria-label="Hear the song, then the chord">
         <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
-        <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+        <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
       </button>
       <button id="compare-song" class="compare-part"><span data-i18n="compareSong">The song</span><small id="compare-voice"></small></button>
       <button id="compare-chord" class="compare-part"><span id="compare-name"></span><small data-i18n="compareChord">the chord</small></button>

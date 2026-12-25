@@ -67,9 +67,10 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
     <symbol id="i-review" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-cards" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3.5" width="11" height="15" rx="2" transform="rotate(10 13.5 11)"/><rect x="4.5" y="5.5" width="11" height="15" rx="2" transform="rotate(-8 10 13)"/></g></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="7" width="11" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/></g></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
   <div id="theme-frame" aria-hidden="true"></div>
@@ -119,7 +120,7 @@
       <section id="learn" class="screen learn" hidden>
         <div class="quiz-top">
           <button id="learn-back" class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
           </button>
           <span id="learn-kicker" class="learn-kicker"></span>
         </div>
@@ -136,7 +137,7 @@
       <section id="quiz" class="screen quiz" hidden>
         <div class="quiz-top">
           <button id="back-btn" class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
           </button>
           <div id="progress" class="progress" role="img">
             <div class="bar"><div id="bar-fill" class="bar-fill"></div></div>
@@ -180,7 +181,7 @@
       <section id="cards" class="screen cards-screen" hidden>
         <div class="quiz-top">
           <button id="cards-back" class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
           </button>
           <h2 class="cards-title" data-i18n="cardsTitle">Your cards</h2>
         </div>

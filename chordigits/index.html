@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/camera-look.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
@@ -76,7 +77,7 @@
       <p id="seo-about" class="visually-hidden">Chordigits is a free online chord instrument: hold up fingers in front of your camera to play the chords of a key by number, from I to VII, and show your palm or the back of your hand to switch between major and minor. A simple way to learn chord numbers.</p>
       <div class="header-actions">
         <button id="record-btn" class="icon-btn" data-i18n-aria="recordAria" aria-label="Record">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg><span id="rec-time" class="rec-time"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg><span id="rec-time" class="rec-time"></span>
         </button>
         <button id="help-btn" class="icon-btn" data-i18n-aria="howTitle" aria-label="How to play">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
@@ -110,6 +111,7 @@
           <p class="wait-num"><span id="wait-num">0</span><small>%</small></p>
         </div>
         <p id="wait-say" class="wait-say" role="status"></p>
+        <button type="button" id="wait-skip" class="btn" data-i18n="noCamera">Play without the camera</button>
       </section>
 
       <p id="status" class="cdg-status" role="status"></p>
@@ -161,8 +163,11 @@
         <div class="custom-select"><select id="key-select"></select></div>
       </div>
       <div class="control-group">
-        <label for="notation-select" data-i18n="notation">Note names</label>
-        <div class="custom-select"><select id="notation-select"><option value="letters">C D E</option><option value="solfege">Do Re Mi</option></select></div>
+        <span id="names-label" class="setting-label" data-i18n="notation">Note names</span>
+        <div id="names-seg" class="names-seg lens" role="group" aria-labelledby="names-label">
+          <button type="button" data-names="solfege" aria-pressed="false">Do Re Mi</button>
+          <button type="button" data-names="letters" aria-pressed="true">C D E</button>
+        </div>
       </div>
       </div>
       <div class="pair">
@@ -171,8 +176,8 @@
         <div class="custom-select"><select id="sound-select"></select></div>
       </div>
       <div class="control-group">
-        <label for="glide-select" data-i18n="glide">Glide (Dreamy Synth)</label>
-        <div class="custom-select"><select id="glide-select"><option value="on" data-i18n="on">On</option><option value="off" data-i18n="off">Off</option></select></div>
+        <label for="octave-select" data-i18n="octave">Octave</label>
+        <div class="custom-select"><select id="octave-select"><option value="-1" data-i18n="octLow">Lower (−1)</option><option value="0" data-i18n="octMid">Middle (0)</option><option value="1" data-i18n="octHigh">Higher (+1)</option></select></div>
       </div>
       </div>
       <div class="control-group">
@@ -180,14 +185,14 @@
       <input id="volume-slider" class="range" type="range" min="0" max="125" step="5" value="100">
     </div>
       <div class="pair">
-      <div class="control-group">
-        <label for="octave-select" data-i18n="octave">Octave</label>
-        <div class="custom-select"><select id="octave-select"><option value="-1" data-i18n="octLow">Lower (−1)</option><option value="0" data-i18n="octMid">Middle (0)</option><option value="1" data-i18n="octHigh">Higher (+1)</option></select></div>
+      <div class="switch-row">
+        <label id="glide-label" for="glide-switch" class="setting-label" data-i18n="glide">Glide (Dreamy Synth)</label>
+        <button type="button" id="glide-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="glide-label"></button>
       </div>
-      <div class="control-group">
-      <label for="brow-select" data-i18n="browSustain">Eyebrow sustain</label>
-      <div class="custom-select"><select id="brow-select"><option value="on" data-i18n="on">On</option><option value="off" data-i18n="off">Off</option></select></div>
-    </div>
+      <div class="switch-row">
+        <label id="brow-label" for="brow-switch" class="setting-label" data-i18n="browSustain">Eyebrow sustain</label>
+        <button type="button" id="brow-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="brow-label"></button>
+      </div>
       </div>
       <div class="control-group">
         <label for="style-select" data-i18n="chordStyle">Chord style</label>
@@ -202,7 +207,7 @@
       </div>
       <div class="control-group">
         <label for="six-select" data-i18n="sixSeven">Hand signs for 6 and 7</label>
-        <div class="custom-select"><select id="six-select"><option value="rock" data-i18n="sixRock">🤙 and 🤘</option><option value="asl" data-i18n="sixAsl">Sign language</option></select></div>
+        <div class="custom-select"><select id="six-select"><option value="rock" data-i18n="sixRock">Little finger + thumb or index</option><option value="asl" data-i18n="sixAsl">Sign language</option></select></div>
       </div>
       </div>
       <div id="cam-look" class="cam-look"></div>

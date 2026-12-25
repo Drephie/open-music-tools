@@ -357,3 +357,7 @@ body[data-theme="liquid"].compact .mode-hint { border-color: rgba(255, 255, 255,
   .key.black { font-size: clamp(7px, calc(var(--kw) * 0.23), 13px); }
   .key.white { font-size: clamp(9px, calc(var(--kw) * 0.26), 16px); }
 }
+@media (min-width: 1000px) {
+  .key.black { font-size: clamp(9px, calc(var(--kw) * 0.23), 13px); }
+  .key.white { font-size: clamp(11px, calc(var(--kw) * 0.26), 16px); }
+}

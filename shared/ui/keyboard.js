@@ -19,9 +19,11 @@
  *   keyboard.flash(midi)     lights a key for a moment, as when it is heard
  */
 import { accidentalHtml, prettyName } from './accidentals.js';
+import { BLACK_KEY_LEAN } from '../theory.js';
 
 const BLACK = [1, 3, 6, 8, 10];
 const black = (midi) => BLACK.includes(midi % 12);
+const realKeys = matchMedia('(min-width: 1000px) and (pointer: fine)');   // black keys where a real piano has them
 
 export function createKeyboard(el, { lo, hi, label = '', onPress = () => {}, middle = '' }) {
   let keys = new Map(), shown = [], names = () => '';
@@ -42,14 +44,20 @@ export function createKeyboard(el, { lo, hi, label = '', onPress = () => {}, mid
       b.tabIndex = -1;
       b.dataset.midi = midi;
       if (midi === 60) b.classList.add('middle');
-      // White keys before it: where a key stands.
-      b.style.setProperty('--at', whites.filter((w) => w < midi).length);
       b.innerHTML = '<span class="kb-finger" aria-hidden="true"></span><span class="kb-name" aria-hidden="true"></span>';
       keys.set(midi, b);
       el.append(b);
     }
+    place();
     show(shown, names);
   }
+
+  // Where a key stands: the white keys before it.
+  function place() {
+    const whites = [...keys.keys()].filter((m) => !black(m));
+    keys.forEach((b, midi) => b.style.setProperty('--at', whites.filter((w) => w < midi).length + (black(midi) && realKeys.matches ? BLACK_KEY_LEAN[midi % 12] : 0)));
+  }
+  realKeys.addEventListener('change', place);
 
   function show(list, nameOf = names) {
     shown = list; names = nameOf;

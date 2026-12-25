@@ -97,6 +97,13 @@
   .play-btn, .check-btn { min-height: 46px; }
 }
 
+@media (min-width: 1000px) and (max-height: 620px) { .play-btn, .check-btn { min-height: 44px; } }
+
+/* A computer page zoomed in: Check stays in view, on a solid strip over the end of the page. */
+@media (min-width: 680px) and (max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine) {
+  .action { position: sticky; bottom: var(--fy-bottom); z-index: 5; padding: 8px 0; background: var(--bg-page); }
+}
+
 /* ---- Liquid Glass (after shared/ui/glass.css and daily-glass.css; the other themes never change).
  * "In tune" is a line of light. Each note has a groove cut across it and is a tile of frosted glass that
  * slides in the groove: on the line, the light enters the tile's sides (--line, 1 to 0); off it, the tile
@@ -116,7 +123,7 @@ body[data-theme="liquid"] .note-col::before {
 body[data-theme="liquid"] .note-col button { border-radius: 18px; }
 body[data-theme="liquid"] .note-col .place { border-color: transparent; color: rgba(214, 234, 252, 0.72); }
 body[data-theme="liquid"] .note-col .place.over { background: rgba(154, 219, 255, 0.24); color: #fff; box-shadow: inset 0 0 18px -4px rgba(154, 219, 255, 0.9); }
-body[data-theme="liquid"] .note-col .place.bad { color: #ff7d74; }
+body[data-theme="liquid"] .note-col .place.bad { color: var(--color-bad-ink); }
 body[data-theme="liquid"] .note-col .place.good { background: rgba(48, 209, 88, 0.2); color: #8df5a8; box-shadow: inset 0 0 0 1px rgba(125, 240, 156, 0.4), inset 0 0 20px -6px rgba(48, 209, 88, 0.9); }
 
 body[data-theme="liquid"] .note-col .note {

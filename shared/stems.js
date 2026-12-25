@@ -7,7 +7,7 @@
  *   await splitIsHere()  true when the model is already on the device: no download
  *   await canSplitBest()  true where quality 'best' can run (below)
  *   await splitFiles()  the files it needs here, for fetchAhead (./model-files.js)
- *   await splitSong(buffer, { onDownload(0..1), onProgress(0..1), signal, engine, quality }) -> { vocals, instrumental, engine, quality }
+ *   await splitSong(buffer, { onDownload(0..1), onStart(), onProgress(0..1), signal, engine, quality }) -> { vocals, instrumental, engine, quality }
  *     buffer: the song, an AudioBuffer (shared/analysis.js decodeFile)
  *     vocals, instrumental: AudioBuffers, stereo, the song's length and sample
  *       rate. The instrumental is the song without the vocals, with the music that
@@ -16,6 +16,8 @@
  *       hear both, play the song itself.
  *     onDownload: the model and the engine, the first time; then the browser
  *       keeps them (sw.js MODEL_CACHE) and it is called with 1 at once
+ *     onStart: everything is ready and the first piece begins (again, when the
+ *       processor has to take over)
  *     signal: an AbortSignal; stops the work (rejects with Error('cancelled'))
  *     engine: 'webgpu' (the graphics chip, many times faster) or 'wasm' (the
  *       processor: every browser); leave it out and the best one that works is used
@@ -82,7 +84,7 @@ export async function splitSong(buffer, options = {}) {
   }
 }
 
-async function split(buffer, { onDownload, onProgress, signal, engine, quality }) {
+async function split(buffer, { onDownload, onStart, onProgress, signal, engine, quality }) {
   const [wasm, model] = await download([ENGINES[engine], quality === 'best' ? BEST : MODEL], onDownload, signal);
   const cancelled = () => { if (signal && signal.aborted) throw new Error('cancelled'); };
   cancelled();
@@ -102,6 +104,7 @@ async function split(buffer, { onDownload, onProgress, signal, engine, quality }
     const total = song[0].length, starts = pieces(total);
     const both = (part) => [0, 1].map((side) => (same ? part.getChannelData(side) : new Float32Array(total)));
     const sung = both(vocals), extra = both(instrumental);
+    if (onStart) onStart();
     for (let k = 0; k < starts.length; k++) {
       const at = starts[k], end = Math.min(total, at + PIECE);
       const [left, right] = song.map((x) => { const part = new Float32Array(PIECE); part.set(x.subarray(at, end)); return part; });

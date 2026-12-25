@@ -79,11 +79,11 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
 .volume { padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
 .volume-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; }
 .volume-head > label { margin-right: auto; }
-#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 19px; font-weight: 700; color: var(--vol-color, var(--color-text)); }
+#volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 19px; font-weight: 700; color: color-mix(in srgb, var(--vol-color, var(--color-text)) var(--warn-ink), var(--color-text)); }
 .volume-track { position: relative; padding-bottom: 18px; }
 .volume-track .range { display: block; position: relative; z-index: 1; }
 .volume-mark { position: absolute; left: 50%; top: -6px; width: 2px; height: 20px; margin-left: -1px; background: var(--color-text-inactive); }
-.volume-note { font-size: 13px; font-weight: 700; color: var(--vol-color); }
+.volume-note { font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--vol-color, var(--color-text)) var(--warn-ink), var(--color-text)); }
 
 /* Phones: the whole Metronome fits on one screen (about 375 × 667 and up).
    The number and the big buttons grow with the screen's height. */
@@ -120,7 +120,7 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
 @media (min-width: 820px) and (max-width: 999px) { .met { align-content: start; padding-top: clamp(0px, calc((100dvh - 630px) / 2), 325px); } }
 /* Computers: two panels of the same height, with a bigger number, dots and buttons. */
 @media (min-width: 1000px) and (min-height: 640px) {
-  .met { align-items: stretch; gap: 20px; }
+  .met { align-items: stretch; gap: 20px 24px; }
   .met-main { gap: clamp(12px, 2.4dvh, 20px); padding: clamp(20px, 3.4dvh, 32px) 32px; justify-content: center; }
   /* One row, always: another beat makes the row longer, never the panel taller. */
   .beat-dots { flex-wrap: nowrap; max-width: calc(var(--n, 4) * 64px - 4px); min-height: 60px; }
@@ -132,7 +132,24 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
   .bpm-input { font-size: clamp(120px, 20dvh, 176px); height: 1em; box-sizing: border-box; }
   .tempo-name { margin-top: 28px; font-size: 18px; }
   .tempo-row, .big-row { max-width: 520px; }
-  .met-settings { display: flex; flex-direction: column; justify-content: space-evenly; padding: 20px 28px; }
+  .bpm-unit { font-size: 18px; }
+  .met-settings { display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 20px 28px; }
+  .met-settings .volume { padding-top: 24px; }
+  .met-settings .select-pair { padding-top: 12px; }
+  .met-settings .select-pair > :last-child { padding-bottom: 0; }
+}
+@media (min-width: 1000px) and (max-height: 639px) { .met-main { gap: 10px; } }   /* nothing to scroll at 600 */
+/* A computer page zoomed in: both panels beside each other, Start in view. */
+@media (min-width: 680px) and (max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine) {
+  .page { gap: 8px; padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
+  .tool-footer a::after { bottom: -6px; }   /* the links' click areas end with the page */
+  .met { grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); align-items: start; padding-top: 0; align-content: start; }
+  .met-main { gap: 8px; padding: 12px; }
+  .bpm-input { font-size: 72px; height: 1em; }
+  .tempo-name { margin-top: 0; }
+  .met-main .hint { margin: 0; }
+  .big-btn { min-height: 52px; }
+  body[data-theme="retro"] .big-btn { font-size: 15px; letter-spacing: -0.02em; padding-inline: 8px; }
 }
 
 body[data-theme="pink"] .beat-dot[data-level="strong"]:not(.lit)::before { box-shadow: 0 2px 8px color-mix(in srgb, var(--color-left) 50%, transparent); }

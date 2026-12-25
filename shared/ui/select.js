@@ -45,6 +45,8 @@ export function closeAllSelect(except) {
   });
 }
 document.addEventListener('click', () => closeAllSelect(null));
+// A list was measured for the window it opened in (a phone's keyboard also resizes the page, so not there).
+window.addEventListener('resize', () => { if (computer.matches) closeAllSelect(null); });
 
 export function buildCustomSelect(container) {
   const sel = container.querySelector('select');

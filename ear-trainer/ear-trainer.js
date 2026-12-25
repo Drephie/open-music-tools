@@ -389,6 +389,7 @@ function renderTop() {
     livesEl.innerHTML = Array.from({ length: LIVES }, (_, i) => icon('heart', i < s.lives ? 'heart' : 'heart lost')).join('');
     livesEl.setAttribute('aria-label', tf('livesAria', { n: s.lives }));
     scoreNum.textContent = s.score;
+    scoreEl.classList.toggle('none', !s.score);   // the tick turns green with the first right answer
     scoreEl.setAttribute('aria-label', tf('scoreAria', { n: s.score }));
   } else {
     tallyEl.textContent = tf('tally', { r: s.right, n: s.asked });
@@ -526,6 +527,7 @@ function renderDone() {
     again.textContent = t('again');
   } else {
     $('done-score-num').textContent = r.score;
+    scoreBox.classList.toggle('none', !r.score);
     scoreBox.setAttribute('aria-label', tf('gameScore', { n: r.score }));
     $('done-title').textContent = t('gameOver');
     $('done-text').textContent = `${tf('gameScore', { n: r.score })}. ${r.newBest ? t('newBest') : tf('bestIs', { n: settings.best[s.ex] })}`;

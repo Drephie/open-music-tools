@@ -26,7 +26,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -70,7 +70,11 @@ const i18n = createI18n({
 const { t, tf } = i18n;
 
 const views = { start: $('start-view'), busy: $('busy-view'), lesson: $('lesson-view') };
-function show(view) { for (const [name, el] of Object.entries(views)) el.hidden = name !== view; }
+function show(view) {
+  for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
+  keepScreenAwake(wantsAwake());
+  if (view !== 'busy') waitTitle(null);
+}
 const optionsModal = $('options-modal'), settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
 const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg = $('names-seg'), shapeSelect = $('shape-select');
 
@@ -88,7 +92,7 @@ function startError(key, vars = {}) {
   showProblem($('start-error'), () => tf(key, vars));
   show('start');
 }
-const wait = createSongWait($('busy-wait'));
+const wait = createSongWait($('busy-wait'), { tool: () => t('title') });
 function setBusy(key, p = null) {
   wait.sound(null); wait.say(() => t(key)); wait.progress(p);
 }
@@ -136,6 +140,7 @@ async function openFile(file) {
   step = 1; at = 0; side = 0; piece = null; position = 0;
   plan();
   show('lesson');
+  waitTitle.done(t);
   render();
   loadPiano().catch(() => {});
   $('hear-btn').focus({ preventScroll: true });
@@ -463,7 +468,7 @@ function stopEar() {
   clearTimeout(nextTimer);
   const was = ear;
   ear = null;
-  if (was) { was.stop(); keepScreenAwake(false); }
+  if (was) { was.stop(); keepScreenAwake(wantsAwake()); }
   listenUi(false);
   $('listen-btn').style.removeProperty('--level');
   if (lit && (lit.heard || lit.missing.length)) showKeys(lit.chord, lit.shape, { other: lit.other });
@@ -560,7 +565,7 @@ function stopPlaying() {
   player.stop();
   if (rack) rack.instruments.piano.releaseAll();
   showPlaying();
-  if (!ear) keepScreenAwake(false);
+  keepScreenAwake(wantsAwake());
 }
 $('play-btn').addEventListener('click', () => (playing ? stopPlaying() : play()));
 function showPlaying() {
@@ -654,24 +659,25 @@ function setSpeed(n) {
 }
 $('speed-slider').addEventListener('input', () => setSpeed(Number($('speed-slider').value)));
 
-// Keep the phone's screen on while playing or listening (where allowed).
+// Keep the screen on while playing, listening or reading a song (where allowed).
+const wantsAwake = () => playing || !!ear || !views.busy.hidden;
 let wakeLock = null, wakeWanted = false;
 async function keepScreenAwake(on) {
   wakeWanted = on;
   try {
     if (on && !wakeLock && 'wakeLock' in navigator) {
       const lock = await navigator.wakeLock.request('screen');
-      if (!wakeWanted) { lock.release(); return; }
+      if (!wakeWanted || wakeLock) { lock.release(); return; }   // asked for twice at once: one is enough
       wakeLock = lock;
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
     } else if (!on && wakeLock) { const lock = wakeLock; wakeLock = null; await lock.release(); }
-  } catch { wakeLock = null; }
+  } catch { /* not allowed now */ }
 }
 let hiddenTimer = 0;
 document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden') hiddenTimer = setTimeout(() => { if (ear) { stopEar(); say(''); } }, 1000);
-  else if (playing || ear) keepScreenAwake(true);
+  else if (wantsAwake()) keepScreenAwake(true);
 });
 
 // --- GIVING IT A SONG ---

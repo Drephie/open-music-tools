@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -72,6 +72,8 @@ function show(view) {
   $('yt-view').classList.toggle('listening', view === 'busy');
   if (view === 'result') ytCommand('pauseVideo');
   if (view !== 'result') stopPlaying();
+  keepScreenAwake(wantsAwake());
+  if (view !== 'busy') waitTitle(null);
 }
 
 // --- THE SONG ---
@@ -87,7 +89,7 @@ function currentBeats() {
   return scaleBeats(song.result.beat.beats, factor);
 }
 
-const wait = createSongWait($('busy-wait'));
+const wait = createSongWait($('busy-wait'), { tool: () => t('title') });
 const nameWait = (name) => { $('busy-song').textContent = $('busy-song').title = name; };
 function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
   if (live) wait.live(true); else wait.sound(null);
@@ -120,6 +122,7 @@ async function useBuffer(buffer, title, my) {
   busy = false;
   showResult();
   show('result');
+  waitTitle.done(t);
   // The answer is said once, and the keyboard lands on Play.
   const r = song.result;
   $('result-said').textContent = $('result-notice').hidden ? [r.beat ? `${$('bpm-num').textContent} BPM` : '', r.key ? keyPlain(r.key.key) : ''].filter(Boolean).join(', ') : $('result-notice').textContent;
@@ -382,7 +385,7 @@ function stopPlaying() {
   if (window.Tone) Tone.Draw.cancel(0);
   beatDot.classList.remove('lit');
   showPlaying();
-  keepScreenAwake(false);
+  keepScreenAwake(wantsAwake());
 }
 const toggle = () => (playing ? stopPlaying() : play());
 playBtn.addEventListener('click', toggle);
@@ -438,21 +441,22 @@ function updatePosition() {
 }
 const posHeld = songSlider(posSlider, { playing: () => playing, show: updatePosition, jump: jumpTo });
 
-// Keep the phone screen on while playing (where the browser allows it).
+// Keep the screen on while a song plays, is heard or is read (where the browser allows it).
+const wantsAwake = () => playing || !views.busy.hidden;
 let wakeLock = null, wakeWanted = false;
 async function keepScreenAwake(on) {
   wakeWanted = on;
   try {
     if (on && !wakeLock && 'wakeLock' in navigator) {
       const lock = await navigator.wakeLock.request('screen');
-      if (!wakeWanted) { lock.release(); return; }
+      if (!wakeWanted || wakeLock) { lock.release(); return; }   // asked for twice at once: one is enough
       wakeLock = lock;
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
     } else if (!on && wakeLock) { const lock = wakeLock; wakeLock = null; await lock.release(); }
-  } catch { wakeLock = null; }
+  } catch { /* not allowed now */ }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && playing) keepScreenAwake(true);
+  if (document.visibilityState === 'visible' && wantsAwake()) keepScreenAwake(true);
   // Leaving the page stops listening, so the phone's microphone sign goes off.
   if (document.visibilityState === 'hidden' && listener) setTimeout(() => { if (document.visibilityState === 'hidden' && listener) listener.stop(); }, 1000);
 });

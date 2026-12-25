@@ -66,7 +66,7 @@ function clefSvg(kind, x, top, g) {
 
 function accSvg(acc, x, y, g) {
   const L = (x1, y1, x2, y2, w) => `<line x1="${f(x + x1 * g)}" y1="${f(y + y1 * g)}" x2="${f(x + x2 * g)}" y2="${f(y + y2 * g)}" stroke="currentColor" stroke-width="${f(w * g)}"/>`;
-  if (acc === '#') return L(-0.25, -1.25, -0.25, 1.35, 0.1) + L(0.25, -1.4, 0.25, 1.2, 0.1) + L(-0.6, -0.3, 0.6, -0.6, 0.28) + L(-0.6, 0.55, 0.6, 0.25, 0.28);
+  if (acc === '#') return L(-0.25, -1.25, -0.25, 1.35, 0.1) + L(0.25, -1.4, 0.25, 1.2, 0.1) + L(-0.5, -0.3, 0.5, -0.6, 0.28) + L(-0.5, 0.55, 0.5, 0.25, 0.28);
   if (acc === 'b') return L(-0.35, -2, -0.35, 0.55, 0.12) + `<path d="M${f(x - 0.35 * g)} ${f(y + 0.5 * g)}C${f(x + 0.75 * g)} ${f(y - 0.15 * g)} ${f(x + 0.45 * g)} ${f(y - 1.05 * g)} ${f(x - 0.35 * g)} ${f(y - 0.3 * g)}" fill="none" stroke="currentColor" stroke-width="${f(0.2 * g)}"/>`;
   if (acc === 'n') return L(-0.32, -1.4, -0.32, 0.55, 0.1) + L(0.32, -0.55, 0.32, 1.4, 0.1) + L(-0.32, -0.3, 0.32, -0.55, 0.26) + L(-0.32, 0.55, 0.32, 0.3, 0.26);
   return '';
@@ -103,16 +103,18 @@ function noteSvg(n, x, bottom, g, clef) {
   if (n.acc) parts.push(accSvg(n.acc, x - (1.75 + 1.35 * (n.accCol || 0)) * g, y, g));
   const hollow = dur === 'w' || dur === 'h';
   if (dur === 'w') {
-    parts.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(0.78 * g)}" ry="${f(0.5 * g)}" fill="none" stroke="currentColor" stroke-width="${f(0.24 * g)}"/>`);
+    // A wide oval with a slanted hole, thick at its sides, as engraved.
+    const A = (rx, ry, turn, dx, dy) => `M${f(x - dx * g)} ${f(y - dy * g)}A${f(rx * g)} ${f(ry * g)} ${turn} 1 0 ${f(x + dx * g)} ${f(y + dy * g)}A${f(rx * g)} ${f(ry * g)} ${turn} 1 0 ${f(x - dx * g)} ${f(y - dy * g)}Z`;
+    parts.push(`<path d="${A(0.85, 0.54, 0, 0.85, 0)}${A(0.46, 0.3, 50, 0.296, 0.352)}" fill="currentColor" fill-rule="evenodd"/>`);
   } else {
-    parts.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(0.62 * g)}" ry="${f(0.44 * g)}" transform="rotate(-22 ${f(x)} ${f(y)})"`
-      + (hollow ? ` fill="none" stroke="currentColor" stroke-width="${f(0.2 * g)}"/>` : ' fill="currentColor"/>'));
+    parts.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f((hollow ? 0.53 : 0.62) * g)}" ry="${f((hollow ? 0.36 : 0.44) * g)}" transform="rotate(-22 ${f(x)} ${f(y)})"`
+      + (hollow ? ` fill="none" stroke="currentColor" stroke-width="${f(0.18 * g)}"/>` : ' fill="currentColor"/>'));
     const up = rhythm || step < 4;
     const sx = up ? x + 0.58 * g : x - 0.58 * g, tip = up ? y - 3.4 * g : y + 3.4 * g;
     parts.push(`<line x1="${f(sx)}" y1="${f(y + (up ? -0.1 : 0.1) * g)}" x2="${f(sx)}" y2="${f(tip)}" stroke="currentColor" stroke-width="${f(0.12 * g)}"/>`);
     if (dur === 'e') {
       const d = up ? 1 : -1;
-      parts.push(`<path d="M${f(sx)} ${f(tip)}C${f(sx)} ${f(tip + d * 1.1 * g)} ${f(sx + 1.4 * g)} ${f(tip + d * 1.3 * g)} ${f(sx + 0.9 * g)} ${f(tip + d * 2.8 * g)}" fill="none" stroke="currentColor" stroke-width="${f(0.2 * g)}" stroke-linecap="round"/>`);
+      parts.push(`<path d="M${f(sx)} ${f(tip)}C${f(sx)} ${f(tip + d * g)} ${f(sx + 1.55 * g)} ${f(tip + d * 1.5 * g)} ${f(sx + 0.95 * g)} ${f(tip + d * 2.9 * g)}C${f(sx + 1.15 * g)} ${f(tip + d * 2 * g)} ${f(sx + 0.55 * g)} ${f(tip + d * 1.45 * g)} ${f(sx)} ${f(tip + d * g)}Z" fill="currentColor"/>`);
     }
   }
   if (n.dot) parts.push(`<circle cx="${f(x + 1.15 * g)}" cy="${f(y - (rhythm || onLine(step) ? 0.5 * g : 0))}" r="${f(0.18 * g)}" fill="currentColor"/>`);
@@ -127,7 +129,7 @@ export function staffSvg({ clef = 'treble', notes = [], sig = 0, time = null, ba
   let x = 0.6 * g;
   const out = [];
   const clefX = x;
-  if (!rhythm) x += 3.2 * g;
+  if (!rhythm) x += (clef === 'bass' || grand ? 3.9 : 3.2) * g;   // the bass clef's dots reach further
   const sigX = x;
   if (sig && !rhythm) x += (1.1 * Math.abs(sig) + 0.5) * g;
   const timeX = x;
@@ -177,8 +179,8 @@ export function staffSvg({ clef = 'treble', notes = [], sig = 0, time = null, ba
     for (const s of staves) {
       const top = rhythm ? 0 : s.top;
       const tx = timeX + 1.1 * g;
-      out.push(`<g class="st-time" font-size="${f(2.15 * g)}" font-weight="800" text-anchor="middle" fill="currentColor">`
-        + `<text x="${f(tx)}" y="${f(top + 1.78 * g)}">${Number(time[0])}</text><text x="${f(tx)}" y="${f(top + 3.78 * g)}">${Number(time[1])}</text></g>`);
+      out.push(`<g class="st-time" font-size="${f(2.85 * g)}" font-weight="800" text-anchor="middle" fill="currentColor">`
+        + `<text x="${f(tx)}" y="${f(top + 2 * g)}">${Number(time[0])}</text><text x="${f(tx)}" y="${f(top + 4 * g)}">${Number(time[1])}</text></g>`);
     }
   }
   notes.forEach((n, i) => {

@@ -3,7 +3,9 @@
  * drawn the way each theme draws things. Under it, what is happening and how far.
  * Its looks are in song-wait.css (load it too); it makes its own HTML in `host`.
  *
- *   const wait = createSongWait(host)        host class "big": the page-wide wave
+ *   const wait = createSongWait(host, { tool })   host class "big": the page-wide wave.
+ *                            tool: () => the tool's name, and the browser tab says how
+ *                            far it is while it is hidden (waitTitle in page.js)
  *   wait.say(text, note)     what is happening, and a smaller line under it. A
  *                            function (() => t('key')) is asked again by redraw()
  *   wait.progress(p, label)  0..1 (it may start again for a new step), or null: not
@@ -25,6 +27,8 @@
  * It costs next to nothing while a song is read: both pictures are drawn once, then
  * only the bar that lights up is copied. What moves by itself is CSS opacity.
  */
+import { waitTitle } from './page.js';
+
 const SHAPE = 360;
 // The width of a bar and of the air after it, at the small size.
 const LOOKS = { liquid: [3, 3], pink: [6, 4], bw: [3, 2], retro: [6, 2], y2k: [6, 3], rouge: [6, 3], snap: [7, 2], christmas: [5, 5] };
@@ -62,7 +66,7 @@ function shapeOf(buffer) {
   return out.map((v) => (most ? (v / most) ** 1.25 : 0));
 }
 
-export function createSongWait(host) {
+export function createSongWait(host, { tool = null } = {}) {
   host.classList.add('song-wait');
   host.innerHTML = `<div class="wait-wave" role="progressbar" aria-valuemin="0" aria-valuemax="100"><canvas aria-hidden="true"></canvas><i class="wait-next"></i></div>
     <p class="wait-line"><span class="wait-doing" role="status"></span><span class="wait-num" aria-hidden="true"></span></p><p class="wait-note" role="status"></p>`;
@@ -177,6 +181,7 @@ export function createSongWait(host) {
       box.classList.toggle('waiting', p === null);
       if (p === null) box.removeAttribute('aria-valuenow'); else box.setAttribute('aria-valuenow', n);
       if (label !== null) num.innerHTML = label.replace('%', '<small>%</small>'); else if (p === null) num.textContent = ''; else num.innerHTML = `${n}<small>%</small>`;
+      if (tool) waitTitle(label ?? (p === null ? '' : `${n}%`), tool());
       light();
     },
     sound(buffer) {

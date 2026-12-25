@@ -465,18 +465,23 @@ function clampView(end) {
   return Math.max(earliest, Math.min(frozenAt, end));
 }
 
-let frameId = 0, lastTime = 0, ringClock = 0;
+let frameId = 0, lastTime = 0, ringClock = 0, skipped = true;
+// Nobody is heard and the ball only breathes: every second frame is enough, and none behind a window.
+const resting = () => curView !== 'graph' && !listener && level <= 0.005 && glow <= 0.01;
 function run() {
+  skipped = true;   // the next frame is drawn
   if (!frameId) { lastTime = performance.now(); frameId = requestAnimationFrame(tick); }
 }
 
 function tick(nowMs) {
   frameId = 0;
+  skipped = resting() && !skipped;
+  if (skipped) { frameId = requestAnimationFrame(tick); return; }
   const dt = Math.min(0.1, (nowMs - lastTime) / 1000);
   lastTime = nowMs;
   const keepGoing = curView === 'graph' ? tickGraph(dt) : tickTuner(dt);
   showHearing(listenBtn, hearing);
-  if (keepGoing) frameId = requestAnimationFrame(tick);
+  if (keepGoing && !(resting() && document.documentElement.classList.contains('window-open'))) frameId = requestAnimationFrame(tick);
 }
 
 function tickTuner(dt) {
@@ -588,6 +593,7 @@ function setView(next, { remember = true } = {}) {
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
   modals: [settingsModal, aboutModal, supportModal],
+  onHidden: run,
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);

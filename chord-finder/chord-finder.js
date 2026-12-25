@@ -39,7 +39,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo, goHome } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo, goHome, waitTitle } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -97,6 +97,8 @@ function show(view) {
   $('yt-view').classList.toggle('listening', view === 'busy');
   if (view === 'result') ytCommand('pauseVideo');
   if (view !== 'result') stopPlaying();
+  keepScreenAwake(wantsAwake());
+  if (view !== 'busy') waitTitle(null);
   if (view === 'busy') snake.demo(); // once it can be measured
 }
 
@@ -115,7 +117,7 @@ function show(view) {
 //   editing: the words are being changed where they stand, history: [{ words, chords, fixed, anchors, keys }], fixed: Set of start times }
 let song = null, job = 0, stopHearing = null, listener = null, busy = false;
 
-const wait = createSongWait($('busy-wait'));
+const wait = createSongWait($('busy-wait'), { tool: () => t('title') });
 const nameWait = (name) => { $('busy-song').textContent = $('busy-song').title = name; };
 function setBusy(titleKey, { progress = null, tip = '', live = false } = {}) {
   if (live) wait.live(true); else wait.sound(null);
@@ -208,6 +210,7 @@ function showStage() {
   const p = ahead ? ahead.p : hearingWords ? wordsAt : 1;
   wait.progress(1, stage === 'all' ? '' : `${Math.floor(p * 100)}%`);
   wait.say(() => t(stage === 'all' ? 'chordsReady' : ahead || !hearingWords ? 'loadingMore' : 'findingWords'));
+  if (stage === 'all') waitTitle.done(t);
 }
 function songReady() {
   if (!ahead && !hearingWords) { allReady(); return; }
@@ -219,6 +222,7 @@ function allReady() {
   if (!snake.running) { openResult(); return; }
   stage = 'all';
   snake.pause(); showStage();
+  keepScreenAwake(wantsAwake());
   $('game-see').focus({ preventScroll: true });
 }
 // fields: a song just heard, or from a project file.
@@ -232,6 +236,7 @@ function openSong(fields, buffer, source) {
 function openResult() {
   closeGame();
   show('result'); // first, so the chart knows how wide it can be
+  waitTitle.done(t);
   showResult();
   (playBtn.offsetParent ? playBtn : $('again-btn')).focus({ preventScroll: true });
 }
@@ -310,6 +315,7 @@ $('ready-btn').addEventListener('click', openResult);
 $('game-see').addEventListener('click', openResult);
 $('game-on').addEventListener('click', () => { snake.resume(); $('game-on').blur(); });
 
+let readStarted = 0; // when the song now being read was given
 let heard = false;   // the song came from a video that was heard, not from a file
 async function openFile(file) {
   if (!file) return;
@@ -317,6 +323,7 @@ async function openFile(file) {
   busy = true;
   hideProblem($('start-error'));
   show('busy');
+  readStarted = performance.now();
   nameWait(file.name.replace(/\.[a-z0-9]{2,4}$/i, ''));
   setBusy('reading');
   let buffer, source;
@@ -410,6 +417,7 @@ async function listenToVideo(total, from) {
   busy = true;
   hideProblem($('start-error'));
   show('busy');
+  readStarted = performance.now();
   setBusy('hearing', { progress: 0, tip: t('ytBusyTip'), live: true });
   nameWait(ytTitle || t('sourceYoutube'));
   let tip = '';
@@ -533,11 +541,20 @@ function fitNow() {
     if (box.scrollWidth <= box.clientWidth) break;
   }
 }
+// On a computer page zoomed in there is only room for the chords: they start put away, and that isn't saved.
+const zoomed = window.matchMedia('(max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine)');
+let zoomedOpen = false;
 function showMix() {
-  $('mix').hidden = !settings.mixOpen && !widePlayer.matches;
-  $('mix-btn').setAttribute('aria-expanded', String(settings.mixOpen));
+  const open = zoomed.matches ? zoomedOpen : settings.mixOpen;
+  $('mix').hidden = !open && !widePlayer.matches;
+  $('mix-btn').setAttribute('aria-expanded', String(open));
 }
-$('mix-btn').addEventListener('click', () => { settings.mixOpen = !settings.mixOpen; save(); showMix(); });
+$('mix-btn').addEventListener('click', () => {
+  if (zoomed.matches) zoomedOpen = !zoomedOpen;
+  else { settings.mixOpen = !settings.mixOpen; save(); }
+  showMix();
+});
+zoomed.addEventListener('change', showMix);
 // What stands above the player, and where the page scrolls to, go by its height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--player', `${$('player-box').offsetHeight}px`)).observe($('player-box'));
 
@@ -1465,7 +1482,7 @@ function stopPlaying() {
   player.stop();
   if (rack) rack.instruments.piano.releaseAll();
   showPlaying();
-  keepScreenAwake(false);
+  keepScreenAwake(wantsAwake());
 }
 const toggle = () => (playing ? stopPlaying() : play());
 playBtn.addEventListener('click', toggle);
@@ -1516,21 +1533,22 @@ function setSounds(on) {
 }
 soundsSwitch.addEventListener('click', () => setSounds(!settings.sounds));
 
-// Keep the phone screen on while playing (where the browser allows it).
+// Keep the screen on while a song plays or is read (where the browser allows it).
+const reading = () => !views.busy.hidden && stage !== 'all', wantsAwake = () => playing || reading();
 let wakeLock = null, wakeWanted = false;
 async function keepScreenAwake(on) {
   wakeWanted = on;
   try {
     if (on && !wakeLock && 'wakeLock' in navigator) {
       const lock = await navigator.wakeLock.request('screen');
-      if (!wakeWanted) { lock.release(); return; }
+      if (!wakeWanted || wakeLock) { lock.release(); return; }   // asked for twice at once: one is enough
       wakeLock = lock;
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
     } else if (!on && wakeLock) { const lock = wakeLock; wakeLock = null; await lock.release(); }
-  } catch { wakeLock = null; }
+  } catch { /* not allowed now */ }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && playing) keepScreenAwake(true);
+  if (document.visibilityState === 'visible' && wantsAwake()) keepScreenAwake(true);
 });
 
 // --- FIXING A CHORD ---
@@ -2049,7 +2067,8 @@ document.querySelector('.home-btn').addEventListener('click', (e) => {
 });
 $('leave-stay').addEventListener('click', () => modals.hideAll());
 $('leave-now').addEventListener('click', () => { song.changed = song.loose = false; modals.hideAll(false); leaveFor(); });
-window.addEventListener('beforeunload', (e) => { if (song && unsavedWork()) { e.preventDefault(); e.returnValue = ''; } });
+// Work not saved, or a minute of reading, would be lost.
+window.addEventListener('beforeunload', (e) => { if ((song && unsavedWork()) || (reading() && performance.now() - readStarted >= 60000)) { e.preventDefault(); e.returnValue = ''; } });
 $('again-btn').addEventListener('click', (e) => leaving(() => {
   stopPlaying();
   dropSong();

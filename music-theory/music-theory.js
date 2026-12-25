@@ -8,7 +8,7 @@
  * question (course.js KINDS) that saves nothing.
  */
 import { startAudio, createRack } from '../shared/sound.js';
-import { midiToFreq, spellOnLetter } from '../shared/theory.js';
+import { midiToFreq, spellOnLetter, BLACK_KEY_LEAN } from '../shared/theory.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
@@ -182,11 +182,13 @@ function playNow(midi) {
 // question's own notes play, and a right answer lights up instead (settle, sparks).
 
 // --- DRAWING: staves, the keyboard, a sign ---
+const realKeys = matchMedia('(min-width: 1000px) and (pointer: fine)');   // black keys where a real piano has them
 function keyboardEl(view, { onPress = null, labels = false } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'keys';
   const whites = [], blacks = [];
   for (let m = view.lo; m <= view.hi; m++) ([1, 3, 6, 8, 10].includes(m % 12) ? blacks : whites).push(m);
+  wrap.style.setProperty('--whites', whites.length);
   const W = whites.length, wide = view.hi - view.lo >= 12;   // more than an octave: two keys can have the same name
   const btn = (m, black) => {
     const b = document.createElement('button');
@@ -206,7 +208,7 @@ function keyboardEl(view, { onPress = null, labels = false } = {}) {
   whites.forEach((m) => wrap.appendChild(btn(m, false)));
   blacks.forEach((m) => {
     const b = btn(m, true);
-    const left = whites.filter((w) => w < m).length;
+    const left = whites.filter((w) => w < m).length + (realKeys.matches ? BLACK_KEY_LEAN[m % 12] : 0);
     b.style.left = `${(left / W) * 100 - (0.3 / W) * 100}%`;
     b.style.width = `${(0.6 / W) * 100}%`;
     wrap.appendChild(b);

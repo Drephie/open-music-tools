@@ -15,6 +15,8 @@
  * Spelling
  *   spellOnLetter(letterIdx, targetPc, solfege)  spells a pitch class on a given
  *     letter: (3, 6) -> 'F#', (4, 6) -> 'Gb'. Letter indices wrap around.
+ *   BLACK_KEY_LEAN[pc]  how far each black key stands from the middle of the
+ *     line between its two white keys, in white-key widths, as on a real piano
  *   accSym(acc), pc(n), ivLetterOffset(semitones), pcLetterIdx(pc)
  *   commonNoteName(midi, solfege) -> { name, octave }  one note with no key
  *     around it (the tuners): one name per note, the spelling singers use
@@ -95,6 +97,7 @@ export const SHARP_SOLFEGE = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol'
 export const FLAT_SOLFEGE  = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
 export const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 export const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+export const BLACK_KEY_LEAN = { 1: -0.09, 3: 0.09, 6: -0.12, 8: 0, 10: 0.12 };
 export const SOLFEGE_OF = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
 // Whether each key (by chromatic root 0=C..11=B) is spelled with sharps.
 export const KEY_SHARP = {

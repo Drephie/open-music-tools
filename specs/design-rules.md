@@ -187,3 +187,24 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **The words over the stage say the next thing to do** and go once it is done.
 - **A tuner's words keep still:** they change only when the pitch has really moved for a moment (`createSteadyWords` in `shared/ui/hearing.js`), and never tell someone to tighten a string from an old reading.
 
+## Space and size (computers)
+
+- A computer page is 992 px wide when it has panels, 720 px when there is one thing to answer. Panels side by side are 24 px apart, groups inside a panel 16 px.
+- One low window: at most 740 px high (Jam Machine 820). One zoomed laptop: 680 to 999 px wide and at most 560 px high, with a mouse. In both, the main button is seen without scrolling.
+- On a tall screen the page hangs from the top, a little lower; it is never centred, so nothing moves when a page grows.
+- A rule for computers stands behind `min-width: 1000px` or `(hover: hover) and (pointer: fine)`: phones never get it by accident.
+- A drawn staff follows printed music: a note head is one space high, the time signature's numbers two. The black keys sit where a real piano has them (`BLACK_KEY_LEAN` in `shared/theory.js`).
+
+## One sign, one meaning
+
+- The flame is days in a row, the tick a right answer. One drawing each for play, stop, pause, the microphone, the piano and the close X, the same in every tool.
+- A glow means "this is next" or "this is on", never decoration. What is still to win is drawn quieter, not dashed.
+- No emoji where words say it: hands are described in words.
+- Nobody writes in Drephie's name.
+
+## Waiting
+
+- A wait can always be left or stopped, and says how far it really is; no bar that creeps by itself.
+- `waitTitle` in `shared/ui/page.js` puts the progress in the browser tab, only while the tab is hidden. The computer stays awake while a song is read.
+- A page at rest draws at half rate or not at all, and nothing is drawn behind an open window.
+

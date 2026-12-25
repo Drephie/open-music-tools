@@ -114,11 +114,19 @@ body[data-theme="pink"] .link-btn { color: var(--color-left); }
 /* Computers: both panels as wide as the header together, the same height, in the middle of the page. */
 @media (min-width: 1000px) {
   .big-btn, .play-btn { min-height: var(--btn-main); font-size: var(--text-lg); }
-  .page > .ksc.has-song { max-width: none; align-content: center; align-items: stretch; gap: 20px; }
+  .page > .ksc.has-song { max-width: none; align-content: center; align-items: stretch; gap: 20px 24px; }
   .controls, .make { padding: 28px; min-height: 400px; box-sizing: border-box; }
   .control { flex: 1; justify-content: center; }
+  .speed-row { max-width: none; }
   .key-out { font-size: 92px; }
   .make { justify-content: center; }
+}
+
+/* A computer page zoomed in: both panels beside each other, the main button in view. */
+@media (min-width: 680px) and (max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine) {
+  .page { gap: 8px; padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
+  .tool-footer a::after { bottom: -6px; }   /* the links' click areas end with the page */
+  .ksc.has-song { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
 
 /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change): the place to drop a song is a dashed line in the glass. */

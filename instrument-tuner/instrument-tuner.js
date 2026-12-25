@@ -315,6 +315,7 @@ const canvas = $('strings');
 const view = createStringsView(canvas);
 const wave = new Float32Array(WAVEFORM_SIZE), shape = new Float32Array(160);
 let geometry = [];
+const computer = matchMedia('(min-width: 701px) and (hover: hover) and (pointer: fine)');   // as in select.js
 
 // Where each string runs: from the top of the strings' area to its bottom, above its circle.
 function measure() {
@@ -322,7 +323,9 @@ function measure() {
   const box = canvas.getBoundingClientRect(), st = stageEl.getBoundingClientRect();
   const top = st.top - box.top + 4, bottom = st.bottom - box.top - 4;
   const scale = window.innerWidth > 700 ? 1.25 : 1;
-  const widthOf = (m) => scale * Math.max(1, Math.min(3.4, 3.4 - (m - 28) * 0.055));
+  // On a computer the thicknesses are shared out over this tuning, from its lowest string to its highest.
+  const midis = strings.map((s) => s.midi), hi = Math.max(...midis), lo = Math.min(...midis), spread = strings.length > 1 && computer.matches;
+  const widthOf = (m) => scale * (spread ? 1 + 2.2 * (hi - m) / ((hi - lo) || 1) : Math.max(1, Math.min(3.4, 3.4 - (m - 28) * 0.055)));
   geometry = strings.length
     ? buttons.map((b, i) => { const r = b.getBoundingClientRect(); return { x: r.left - box.left + r.width / 2, top, bottom, width: widthOf(strings[i].midi), tuned: false }; })
     : [{ x: st.left - box.left + st.width / 2, top, bottom, width: widthOf(52), tuned: false }];

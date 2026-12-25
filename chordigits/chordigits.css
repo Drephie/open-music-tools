@@ -123,6 +123,9 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 .wait-num { margin: 0; font: var(--title-weight) calc(var(--size) * 0.32)/1 var(--font-num); letter-spacing: -0.03em; font-variant-numeric: var(--nums); color: var(--color-title); }
 .wait-num small { font-size: 0.5em; font-weight: inherit; letter-spacing: 0; margin-left: 0.06em; }
 .wait-say { margin: 0; max-width: 34ch; font-size: var(--text-md); line-height: 1.4; text-wrap: balance; }
+/* The way on without the camera. Its room is there from the start, so the ring never moves. */
+#wait-skip { display: none; }
+@media (min-width: 1000px) { #wait-skip { display: inline-flex; visibility: hidden; } #wait-skip.on { visibility: visible; } }
 .cdg-wait:not([hidden]) ~ .cdg-status { display: none; }
 body:has(#wait:not([hidden])) #wave { opacity: 0; }   /* its line would run through the ring */
 body.compact .cdg-wait { --size: clamp(108px, 33cqh, 150px); flex-direction: row; gap: var(--space-5); text-align: left; }
@@ -156,6 +159,7 @@ body[data-theme] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) { backgro
 
 /* Record button: a dot, the running time while recording. */
 #record-btn svg { width: 16px; height: 16px; color: var(--color-bad); }
+#record-btn:not(.recording) svg { width: 22px; height: 22px; }
 #record-btn.recording { width: auto; padding: 0 12px; gap: 6px; border-radius: var(--radius-control); }
 .rec-time { font-size: 14px; font-variant-numeric: var(--nums); }
 .rec-voice { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; min-height: 44px; }
@@ -223,12 +227,16 @@ body[data-theme="liquid"] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) 
 body[data-theme="liquid"] #record-btn.recording { border-radius: 99px; box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(255, 105, 97, 0.9), 0 0 24px -4px rgba(255, 69, 58, 0.7); }
 body[data-theme="liquid"] .cam-look-reset { border-color: transparent; border-radius: 99px; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
 @media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] .cdg-bar :is(.num-btn, .chip):not(.on, [aria-pressed="true"]):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.36), rgba(200, 220, 240, 0.2)); color: #fff; } }
+/* Two switches share a line where the window has two columns; on a phone each has its own. */
+.pair > .switch-row { align-self: center; }
+#names-seg button { padding: 0 4px; }
+@media (min-width: 1000px) { #settings-modal .switch-row { gap: 8px; } html[lang="it"] body[data-theme="retro"] .switch-row label { font-size: 14px; } }   /* its longest word */
+@media (max-width: 999px) { .pair:has(> .switch-row) { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .cam-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-2); }
 .cam-switch { margin-top: 0; }
 .volume-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .volume-top label { font-size: var(--text-md); font-weight: 600; }
 #volume-out { font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: 17px; font-weight: 700; }
-html[lang="it"] body[data-theme="retro"] label[for="glide-select"] { letter-spacing: -0.04em; }
 /* The microphone's message stands above the numbers: they go on playing. */
 @media (min-width: 1000px) { body #mic-notice { bottom: 200px; } }
 

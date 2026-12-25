@@ -19,7 +19,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -152,22 +152,23 @@ function startAgain() {
 }
 
 // --- SPLITTING ---
-// splitting: { stop, p, loading (fetching the tools), slow }
+// splitting: { stop, p, loading (fetching what it needs), begun (the first piece is being split), slow }
 let splitting = null, splitProblem = null;
 
 function showSplitting() {
   if (!splitting) return;
-  const { p, loading, slow } = splitting, n = Math.floor(p * 100);
-  const doing = t(loading ? 'loadingTools' : !p ? 'starting' : 'splitting');
+  const { p, loading, begun, slow } = splitting, n = Math.floor(p * 100);
+  const doing = t(loading ? 'loadingTools' : begun || p ? 'splitting' : 'starting');
   if ($('split-text').textContent !== doing) $('split-text').textContent = doing;
   $('split-num').innerHTML = loading || p ? `${n}<small>%</small>` : '';
   const why = t(loading ? 'loadingWhy' : slow ? 'splitSlow' : 'splitWhy');
   if ($('split-why').textContent !== why) $('split-why').textContent = why;
   $('split-track').setAttribute('aria-valuenow', n);
+  waitTitle(loading || p ? `${n}%` : '', t('title'));
 }
 
 async function splitIt() {
-  const mine = song, job = splitting = { stop: new AbortController(), p: 0, loading: false, slow: false };
+  const mine = song, job = splitting = { stop: new AbortController(), p: 0, loading: false, begun: false, slow: false };
   const asked = performance.now();
   let began = asked; // when the splitting itself started
   splitProblem = null;
@@ -193,6 +194,7 @@ async function splitIt() {
         if (p >= 1) began = performance.now();
         showSplitting();
       },
+      onStart() { job.loading = false; job.begun = true; showSplitting(); },
       onProgress(p) {
         job.loading = false;
         job.p = p;
@@ -207,6 +209,7 @@ async function splitIt() {
   }
   if (splitting !== job) return;
   splitting = null;
+  waitTitle(null);
   stopStage();
   keepAwake();
   if (!out) {
@@ -240,6 +243,7 @@ function ready(voice, music) {
   $('said').textContent = '';
   setTimeout(() => { $('said').textContent = t('ready'); }, 100);
   playBtn.focus({ preventScroll: true });
+  waitTitle.done(t);
 }
 
 // --- THE WAVE THAT SPLITS IN TWO, while it works ---

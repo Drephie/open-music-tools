@@ -68,6 +68,10 @@
  *   tabbedTo(el)                el was reached with Tab (or an arrow inside its group)
  *   showProblem(el, say) / hideProblem(el) / retellProblem(el)   what went wrong, in a
  *                               .mic-msg line; say() gives the words
+ *   waitTitle(text, tool)       how far a wait is ('45%'), in the browser tab's title, only
+ *                               while the tab is hidden; '' or null: over, its own title
+ *                               is back. waitTitle.done(t): it ended well, and a hidden
+ *                               tab says so until it is seen
  *   soundLine(el, t)            the line about the piano's sound: asked(), done(),
  *                               failed(), retell(). Silent until a sound is asked for
  *   songSlider(input, { playing, show, jump })   where a song is, as a slider. While
@@ -349,6 +353,21 @@ export function passingProblem(el, say) {
   showProblem(el, say);
   for (const ev of ['pointerdown', 'keydown', 'drop']) window.addEventListener(ev, () => hideProblem(el), { capture: true, once: true });
 }
+// How far a wait is, in the title of the browser's tab while the page can't be seen.
+let ownTitle = '', putTitle = null, waitText = null, waitOver = false;
+function showWaitTitle() {
+  if (waitOver && !document.hidden) { waitText = null; waitOver = false; }
+  if (document.title !== putTitle) ownTitle = document.title;   // also in a language chosen meanwhile
+  const say = document.hidden && waitText, next = say || ownTitle;
+  if (document.title !== next) document.title = next;
+  putTitle = say ? document.title : null;
+}
+export function waitTitle(text, tool) {
+  waitText = text ? `${text} · ${tool}` : null; waitOver = false;
+  showWaitTitle();
+}
+waitTitle.done = (t) => { waitText = `${t('waitReady')} · ${t('title')}`; waitOver = true; showWaitTitle(); };
+document.addEventListener('visibilitychange', showWaitTitle);
 // A song file dropped anywhere on the page. can(): would it be taken now? take(file).
 // While it is held over the page the start card (zone) is marked, or the open song
 // it would replace (body.dropping, in page.css). The browser never leaves to show the file.

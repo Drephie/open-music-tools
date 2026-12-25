@@ -81,6 +81,7 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10v5.5a5 5 0 0 1-10 0zM7 5.5H4v1.8a3.6 3.6 0 0 0 3.4 3.6M17 5.5h3v1.8a3.6 3.6 0 0 1-3.4 3.6M12 14v3.5M8.5 20.5h7M9.5 17.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-review" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
   </svg>
 
@@ -117,7 +118,7 @@
 
       <!-- Before the first lesson: voice type and headphones -->
       <section id="setup" class="screen setup" hidden>
-        <div class="quiz-top"><button id="setup-back" class="icon-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg></button></div>
+        <div class="quiz-top"><button id="setup-back" class="icon-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button></div>
         <div class="panel setup-panel">
           <h2 class="learn-title" data-i18n="setupTitle">Before we start</h2>
           <p class="setup-q" id="setup-voice-label" data-i18n="setupVoice">What's your voice?</p>
@@ -142,7 +143,7 @@
       <!-- A Learn card: the start of a unit -->
       <section id="learn" class="screen learn" hidden>
         <div class="quiz-top">
-          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg></button>
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
         <div class="panel learn-panel">
           <span id="learn-kicker" class="learn-kicker"></span>
@@ -157,7 +158,7 @@
       <!-- An ear question: hear before you sing -->
       <section id="quiz" class="screen quiz" hidden>
         <div class="quiz-top">
-          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg></button>
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
           <div id="quiz-progress" class="progress" role="img"><div class="bar"><div id="quiz-fill" class="bar-fill"></div></div><span id="quiz-count" class="bar-text" aria-hidden="true"></span></div>
         </div>
         <div class="panel quiz-panel">
@@ -173,7 +174,7 @@
       <!-- Singing: the round, voice type and key, the chords over the graph, the step, Listen back and Next -->
       <section id="sing" class="screen sing" hidden>
         <div class="quiz-top">
-          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg></button>
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Back to the course"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
           <div id="sing-progress" class="progress" role="img"><div class="bar"><div id="sing-fill" class="bar-fill"></div></div><span id="sing-count" class="bar-text" aria-hidden="true"></span></div>
         </div>
         <p id="sing-title" class="sing-title"></p>
@@ -196,8 +197,8 @@
         <p id="sr-status" class="visually-hidden" aria-live="polite"></p>
         <div class="controls">
           <button id="go-btn" class="btn btn-primary go-btn" aria-pressed="false">
-            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
-            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
             <span id="go-label" data-i18n="start">Start</span>
           </button>
           <div id="after-row" class="after-row" hidden>

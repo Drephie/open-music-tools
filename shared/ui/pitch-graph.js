@@ -67,6 +67,7 @@ const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
 export function createGraphView(canvas) {
   const ctx = canvas.getContext('2d');
+  const big = matchMedia('(min-width: 1000px) and (pointer: fine)');   // wider keys, for whole names
   let w = 0, h = 0, dpr = 1;
   let text = [255, 255, 255], accent = [138, 212, 255], line = null, page = [15, 20, 25], font = 'sans-serif', keys = null;
   let glass = false;
@@ -80,7 +81,7 @@ export function createGraphView(canvas) {
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
     // 50 px a second: about 6 seconds on a phone, more on a computer.
-    layout.keysWidth = w > 600 ? 52 : 44;
+    layout.keysWidth = big.matches ? 72 : w > 600 ? 52 : 44;
     layout.pxPerSecond = 50;
     layout.seconds = Math.max(1, (w - layout.keysWidth - 4) / layout.pxPerSecond);
     layout.left = layout.keysWidth + 4;
@@ -189,7 +190,7 @@ export function createGraphView(canvas) {
       if (pc === 0) { ctx.fillStyle = rgba(text, 0.22); ctx.fillRect(gx, y + lane / 2 - 0.5, gr - gx, 1); }
       // Like a real keyboard in every theme: the theme's piano-key colours (or, without
       // them, white keys in the lighter of the text and page colours, black in the darker).
-      const black = BLACK[pc], kWidth = black ? kw * 0.72 : kw;
+      const black = BLACK[pc], kWidth = black ? kw * (big.matches ? 0.63 : 0.72) : kw;
       const [light, dark] = keys ? [keys.white, keys.black] : luma(text) > luma(page) ? [text, page] : [page, text];
       ctx.fillStyle = n === pressed ? rgba(accent, 1) : black ? rgba(dark, 1) : rgba(light, keys ? 1 : 0.7);
       ctx.fillRect(0, y - lane / 2 + 0.5, kWidth, lane - 1);

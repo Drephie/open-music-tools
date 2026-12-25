@@ -61,6 +61,7 @@
 
 /* Liquid Glass: calm night glass, one ice-blue accent. */
 :root {
+  --warn-ink: 60%;   /* a warning's words: how much of its colour, the rest is the text's */
   --font-main: 'Red Hat Display', system-ui, sans-serif;
   --font-display: 'Red Hat Display', system-ui, sans-serif;
   --color-title: #f1f5f9;
@@ -125,6 +126,11 @@
 }
 
 /* Worked out on body, so they follow the theme set there. */
+/* The flame of the days in a row, one colour in every tool (yellow is only for stars). Here, not in :root, so it follows the theme. */
+body { --color-flame: color-mix(in srgb, var(--color-warn-end) 40%, var(--color-warn-start)); }
+body:is([data-theme="snap"], [data-theme="pink"]) { --color-flame: #c25400; }
+body[data-theme="bw"] { --color-flame: var(--color-text); }
+
 body {
   --font-num: var(--font-display);
   --nums: tabular-nums;   /* digits of one width; normal where the font crosses its zeros then */
@@ -135,6 +141,7 @@ body {
 
 /* Y2K: midnight, cyan and bubblegum pink, a chrome title. */
 body[data-theme="y2k"] {
+  --warn-ink: 85%;
   --tight: 0em;
   --font-main: 'Sora', system-ui, sans-serif;
   --font-display: 'Rajdhani', 'Sora', system-ui, sans-serif;
@@ -149,7 +156,7 @@ body[data-theme="y2k"] {
   --color-good: #39ff14;
   --color-good-text: #001a00;
   --color-bad: #ff3366;
-  --color-bad-text: #ffffff;
+  --color-bad-text: #1a0008;
   --color-star: #ffe600;
   --key-white: #eef4ff;
   --key-white-text: #2b3a66;
@@ -181,6 +188,7 @@ body[data-theme="y2k"] {
    461132); D83BA8 is a touch deeper as an accent (C42F97) so white text on
    it stays readable. Rounded fonts, pill buttons. */
 body[data-theme="pink"] {
+  --warn-ink: 55%;
   --font-main: 'Nunito', system-ui, sans-serif;
   --font-display: 'Roundo', 'Nunito', system-ui, sans-serif;
   --color-title: #8e1f6a;
@@ -236,6 +244,7 @@ body[data-theme="pink"] {
 
 /* Monochrome: a black poster, a wide grotesk and typewriter numbers. */
 body[data-theme="bw"] {
+  --warn-ink: 85%;
   --font-main: 'Archivo', system-ui, sans-serif;
   --font-display: 'Archivo', system-ui, sans-serif;
   --font-num: 'Azeret Mono', ui-monospace, system-ui, monospace;
@@ -282,6 +291,7 @@ body[data-theme="bw"] {
 
 /* Retro CRT: green phosphor terminal with an amber second colour. */
 body[data-theme="retro"] {
+  --warn-ink: 85%;
   --tight: 0em;
   --font-main: 'JetBrains Mono', ui-monospace, monospace;
   --font-display: 'JetBrains Mono', ui-monospace, monospace;
@@ -335,6 +345,7 @@ body[data-theme="retro"] {
 /* Rouge: spooky. Drephie's palette (C52233, A51C30, A7333F, 74121D, 580C1F):
    a bordeaux night, cherry fills, bone-white text, blade-shaped corners. */
 body[data-theme="rouge"] {
+  --warn-ink: 85%;
   --font-main: 'Epilogue', system-ui, sans-serif;
   --font-display: 'Literata', Georgia, system-ui, serif;
   --color-title: #f6e7e3;
@@ -382,6 +393,7 @@ body[data-theme="rouge"] {
 /* Retrosnap: 1970s instant photos. Drephie's palette (004777, A30000, FF7700,
    EFD28D, 00AFB5): a peach page, photo-paper panels, round 1970s-style titles. */
 body[data-theme="snap"] {
+  --warn-ink: 55%;
   --nums: normal;
   --font-main: 'Asap', system-ui, sans-serif;
   --font-display: 'Red Hat Display', 'Asap', system-ui, sans-serif;
@@ -436,6 +448,7 @@ body[data-theme="snap"] {
    walnut room in firelight, cranberry red fills, candle gold, cream text, a
    bookish serif for titles. Its string of lights is the tool's own. */
 body[data-theme="christmas"] {
+  --warn-ink: 85%;
   --font-main: 'Nunito', system-ui, sans-serif;
   --font-display: 'Literata', Georgia, system-ui, serif;
   --color-title: #f2c14e;

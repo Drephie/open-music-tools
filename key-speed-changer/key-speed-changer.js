@@ -17,7 +17,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -322,7 +322,9 @@ async function makeIt() {
   cancelBtn.hidden = false;
   showControls(); showPlaying();
   lockControls(true);
+  cancelBtn.focus({ preventScroll: true });
   startStage();
+  waitTitle('0%', t('title'));
   keepScreenAwake(true);
   const job = { semitones, speed, song };
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -330,7 +332,7 @@ async function makeIt() {
   const channels = song.channels.map((c) => c.slice());
   w.onmessage = ({ data }) => {
     if (w !== worker) return;
-    if (data.progress !== undefined) { progress = data.progress; return; }
+    if (data.progress !== undefined) { progress = data.progress; waitTitle(`${Math.floor(progress * 100)}%`, t('title')); return; }
     w.terminate(); worker = null;
     if (data.error || !data.blob) { console.error(data.error); finishMaking(null); return; }
     finishMaking({ ...job, blob: data.blob });
@@ -349,6 +351,7 @@ function finishMaking(result) {
   lockControls(false);
   keepScreenAwake(false);
   if (!result || result.song !== song) {
+    waitTitle(null);
     showMade();
     if (!result) { $('make-error').textContent = t('makeFailed'); $('make-error').hidden = false; }
     showControls(); showPlaying();
@@ -366,6 +369,7 @@ function finishMaking(result) {
   }
   freshUrl();
   showMade(true);
+  waitTitle.done(t);
   stageText.textContent = t('ready');
   settleStage();
   showControls(); showPlaying();
@@ -377,6 +381,7 @@ function cancelMaking() {
   if (!making) return;
   if (worker) { worker.terminate(); worker = null; }
   making = false;
+  waitTitle(null);
   cancelBtn.hidden = true;
   lockControls(false);
   showMade();

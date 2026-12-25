@@ -118,6 +118,11 @@ body[data-theme="retro"] #theme-frame { border: var(--fy-top) solid rgb(14, 16, 
 /* A touch screen on its side: its rounded corners sit at the left and right
    ends, where some phones report no safe area: keep a little extra room. */
 @media (pointer: coarse) and (orientation: landscape) { body { --corner-x: 14px; } }
+/* A low computer window: the daily games and the Metronome in one view. */
+@media (min-width: 1000px) and (max-height: 740px) {
+  .page:has(> main:is(.daily, .met)) { gap: 4px; padding-top: calc(var(--fy-top) + 4px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 4px + env(safe-area-inset-bottom)); }
+  .page:has(> main:is(.daily, .met)) .tool-footer a::after { bottom: -2px; }   /* the links' click areas end with the page */
+}
 .page > main { flex: 1; min-width: 0; }
 
 /* Read by screen readers and search engines, not shown (#seo-about, shared/ui/seo.js). */
@@ -273,6 +278,8 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
   .centered-modal.wide.over-picture > .pair { gap: 24px; }
   .centered-modal.wide.over-picture .settings-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; align-items: start; }
 }
+/* Computers: every window may use the page's height (:where: a tool's own height still wins). */
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) { .centered-modal:where(:not(.has-dropdowns)) { max-height: calc(100dvh - 24px); } }
 /* A computer page at 200 %: the little room there is goes to the list. */
 @media (min-width: 600px) and (max-height: 600px) and (hover: hover) and (pointer: fine) { .centered-modal.has-dropdowns { max-height: calc(100dvh - 24px); } }
 /* Tab never leaves a control under the title that stays at the top. */
@@ -298,6 +305,11 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 /* Links to the Privacy and Terms pages, between the support link and the credit. */
 .legal-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .legal-links a { color: var(--color-right); }
+/* Computers: Privacy and Terms in the middle of the page, whatever the words beside them. */
+@media (min-width: 1000px) {
+  .tool-footer:has(.legal-links) { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .designer-credit { justify-self: end; }
+}
 
 /* Theme touches: depth and lettering that belong to each world. Glows are kept only where the
  * thing imitated glows: Retro's phosphor screen and Y2K's neon (titles, frame, a faint one under
@@ -420,9 +432,9 @@ svg.acc { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; o
   .btn.pick-main { min-height: var(--btn-alone); font-size: var(--text-lg); width: min(100%, 340px); }
   .page > main:has(> :is(.pick, .busy, .split)) { align-content: center; justify-content: center; grid-template-columns: minmax(0, 1fr); }
   .page > main:has(> .pick) { max-width: 640px; }
-  .page > main:has(> .pick > .pick-do) { max-width: 920px; }
+  .page > main:has(> .pick > .pick-do) { max-width: none; }   /* as wide as the header */
   main > .pick { min-height: min(440px, 56dvh); box-sizing: border-box; justify-content: center; }
-  main > .pick:has(.pick-do) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 20px; align-items: stretch; border: var(--border-width) solid var(--border-panel); }
+  main > .pick:has(.pick-do) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px; align-items: stretch; border: var(--border-width) solid var(--border-panel); }
   .pick-do, .pick-about { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); min-width: 0; }
   .pick-do { padding: var(--space-5) var(--space-4); border: 2px dashed color-mix(in srgb, var(--color-text) 28%, transparent); border-radius: calc(var(--radius-panel) * 0.7); }
   /* A problem lies under the box: nothing that was just pressed moves. */
