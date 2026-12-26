@@ -37,6 +37,7 @@
  *            'scaleUp', 'scaleDown', 'scale8' (whole-exercise scales),
  *            'echo', 'answer' (backing vocals), or 'voices' (three voices, no melody)
  *     melody.on  for hold/halves/neighbor: 'root' | 'third' | 'fifth' | 'near'
+ *     melody.turn for neighbor: 'up' = the note above both times (above, then below, when left out)
  *     melody.end true: the last chord is one held note (an ending)
  *     rule   your part:
  *            { kind: 'interval', by, oct }  by steps from the melody (2 = a 3rd
@@ -166,7 +167,7 @@ function member(deg, on, near, center = 2) {
 
 // One chord's melody notes, times from the chord's start (beats). center keeps
 // the melody from wandering away: patterns go up when below it, down when above.
-function segment(pat, on, deg, beats, prev, center) {
+function segment(pat, on, deg, beats, prev, center, turn) {
   const q = (list, len = 1) => list.map((s, i) => ({ s, b0: i * len, b1: (i + 1) * len }));
   switch (pat) {
     case 'hold': return [{ s: member(deg, on || 'near', prev, center), b0: 0, b1: beats }];
@@ -179,7 +180,7 @@ function segment(pat, on, deg, beats, prev, center) {
     }
     case 'neighbor': {
       const c = member(deg, on || 'near', prev, center);
-      return q([c, c + 1, c, c - 1]);
+      return q([c, c + 1, c, turn === 'up' ? c + 1 : c - 1]);
     }
     case 'steps': {
       // Up from the root or the 3rd, down from the 5th or the 3rd: the 3rd note is a chord note too.
@@ -252,7 +253,7 @@ function makeMelody(spec, chords) {
   chords.forEach((c, i) => {
     const last = end && i === chords.length - 1;
     // An ending rests on the chord's root or 3rd (a 5th sounds unfinished).
-    const notes = segment(last ? 'hold' : pat, last ? (on === 'fifth' || on === 'root' ? on : 'rest') : on, c.deg, c.b1 - c.b0, prev, center);
+    const notes = segment(last ? 'hold' : pat, last ? (on === 'fifth' || on === 'root' ? on : 'rest') : on, c.deg, c.b1 - c.b0, prev, center, spec.melody.turn);
     for (const n of notes) out.push({ s: n.s, b0: c.b0 + n.b0, b1: c.b0 + n.b1 });
     prev = out[out.length - 1].s;
   });

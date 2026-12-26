@@ -92,3 +92,33 @@ Only in the Liquid Glass theme; the layout, the words, the sound and the other t
 ## The three courses work alike (2026-12-24)
 
 Answers, number keys, the counter, going on where you left, checkpoint cards and the end of the course: see the section with this name in `ear-trainer-course.md`.
+
+## Review and corrections (2026-12-26)
+
+What the course teaches, and how it looks and works, on the phone and the computer equally. Checked by building every exercise for every voice type and measuring the notes, by measuring the question and singing screens (a small phone in several themes and all three languages, and a computer), and by looking at several screens. By the Impeccable checklist (by hand) and the UI UX Pro Max rules.
+
+**Found and fixed, most important first:**
+1. **A by-ear round never said what to sing.** In "Moving together" you saw the melody and had to remember "a 3rd above" from an earlier lesson. Now every round says it: "You sing: a 3rd above", "the middle voice", "long chord notes below". It is read from the exercise itself, so it always matches the notes.
+2. **"Which interval?" asked the 3rd and the 6th without ever playing them first.** The Learn card now has all five to hear.
+3. **Some "5ths above" and "4ths above" were tritones** (Si against Fa), in two units and their checkpoint. Those melodies now turn the other way, and a test keeps it so.
+4. **Some questions had the wrong name:** a 6th below was called a 3rd below. Fixed, with a test.
+5. **Yes-or-no questions often had the same answer over and over** (about 1 lesson in 5 had it 5 or 6 times out of 6). Now 4 at most, and never more than 3 in a row. The "Major or minor?" tunes come in different keys.
+6. **On phones, answers and Next** now stay at the bottom by the thumb and Hear at the top, as in the other courses. On computers Hear stays put too, and singing in Retro fits a 720-high window.
+
+**Look and use, by the Impeccable checklist** (ten points, 0 to 4 each, scored by hand by Claude): **27 of 40 before, 29 after.** Showing where you are 3, plain words 3, a way out 3, sameness 3, avoiding slips 2 → 3, not needing to remember 2 → 3, ways to go faster 3, calm look 3, help after a mistake 3, help on demand 2.
+
+**Left as it is, for Drephie's ear:** in "Hold while it moves" (Mix) the melody passes a half step from your held note for one beat. That is normal in real songs, but is it too hard here? In "Faster, mixed" your part leaps an octave: too much for the fourth section?
+
+**Not checked:** a real phone, real singing, and anything by ear.
+
+## What comes next (roadmap, 2026-12-26)
+
+In this order, each piece with a short plan for Drephie to approve first:
+1. **The Learn card one tap away during a lesson**, the same piece as in Music Theory and the Ear Trainer. Why first: when a round goes wrong, you want to hear your part again next to the melody.
+2. **After a wrong "Which interval?", hear your answer and the right one**, like the Ear Trainer's Compare.
+3. **Only the bar that went wrong:** repeat one or two bars slowly before singing it all again.
+4. **Choose the speed** of a round, slower or faster.
+5. **Real tunes** (public domain, checked one by one) sung with a second part, after section F.
+6. **Free practice** outside the course, with any rule and any chords.
+
+**For Drephie to choose:** does the course keep its own place, or do its sung lessons move into Music Theory's Level 3, as the roadmap says? Claude's pick: it stays here, and Music Theory links to the right lesson.

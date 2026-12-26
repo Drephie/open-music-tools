@@ -27,6 +27,7 @@
  *     ear. Section A: Learn card and 6 questions; checkpoint 8. Section I (minor):
  *     its first unit (earOnly: Major or minor?) is questions only, 6 a lesson;
  *     the checkpoint adds 2 of them to its exercises.
+ *   partName(spec)  what you sing in it, a strings key ('w_3up'), read from the exercise's rule
  *   FEEDBACK_LATE(type, help)  true: the bars fill only after the round (by ear, mix, check)
  *   makeQuestion(qspec, { random, voice }) -> { kind, prompt, what, choices, answer, events, key }
  *     kinds: 'updown' (is the second voice above or below: 'above' | 'below'),
@@ -39,6 +40,7 @@
  *     events: [{ at, dur, kind: 'melody' | 'part' | 'other' | 'chord', midi | notes, opt }]
  *     in seconds; opt: 1 or 2 for the two versions of 'clash' and 'pick'.
  *     key: the transpose (parts.js midiOf), for the key played first (keyIntro).
+ *   fairQuestion(qspec, before, opts)  makeQuestion, but no answer so often that it can be guessed
  *   learnDemos(unit, voice) -> [{ label, events }]  the Learn card's buttons
  *   STAR_3 = 0.9, STAR_2 = 0.7, CHECK_PASS = 0.85
  *   starsFor(share)  3 (90% in tune or right at the first try), 2 (70%), 1
@@ -57,11 +59,12 @@ const voices = (part) => ({ kind: 'voice', part });
 const UP3 = by(2), DOWN3 = by(-2);
 const SING = ['melody', 'part', 'both'];
 
+// Open sounds: the note below would make the 5th or the 4th a tritone (Si–Fa), so those melodies turn upwards ('up').
 export const SECTIONS = [
   { id: 'hear', ear: true, units: [
     { id: 'updown', learn: ['melody', 'part', 'both'] },
     { id: 'clash', learn: ['both', 'clash'] },
-    { id: 'interval', learn: ['uni', 'oct', '5th'] },
+    { id: 'interval', learn: ['uni', 'oct', '5th', '3rd', '6th'] },
   ] },
   { id: 'hold', units: [
     { id: 'unison', what: 'w_uni', ear: ['pick', 'pick'], meet: ex('I2', 'hold', by(0), 60, { on: 'root' }),
@@ -91,9 +94,9 @@ export const SECTIONS = [
   ] },
   { id: 'open', units: [
     { id: 'fifth-open', what: 'w_5up', ear: ['updown', 'pick'], meet: ex('I-IV-V-I', 'hold', by(4), 60, { on: 'root' }),
-      practise: [ex('I-vi-IV-V', 'hold', by(4), 72, { on: 'root' }), ex('I-IV-I-V', 'neighbor', by(4), 80, { on: 'root' })] },
+      practise: [ex('I-vi-IV-V', 'hold', by(4), 72, { on: 'root' }), ex('I-IV-I-V', 'neighbor', by(4), 80, { on: 'root', turn: 'up' })] },
     { id: 'fourth', what: 'w_4up', ear: ['updown', 'pick'], meet: ex('I-IV-V-I', 'hold', by(3), 72, { on: 'fifth' }),
-      practise: [ex('I-V-vi-IV', 'hold', by(3), 80, { on: 'fifth' }), ex('I-IV-I-V', 'neighbor', by(3), 84, { on: 'fifth' })] },
+      practise: [ex('I-V-vi-IV', 'hold', by(3), 80, { on: 'fifth' }), ex('I-IV-I-V', 'neighbor', by(3), 84, { on: 'fifth', turn: 'up' })] },
     { id: 'open-moving', what: 'w_open', ear: ['pick', 'pick'], meet: ex('I-IV-V-I', 'rootFifth', { kind: 'open' }, 80),
       practise: [ex('I-vi-IV-V', 'rootFifth4', { kind: 'open' }, 92), ex('I-IV-I-V', 'rootFifth4', { kind: 'open' }, 100)] },
   ] },
@@ -173,6 +176,14 @@ const EAR_Q = {
   interval: { meet: { kind: 'interval', ivs: ['uni', 'oct', '5th'] }, practise: { kind: 'interval', ivs: ['uni', 'oct', '5th', '3rd'] }, mix: { kind: 'interval', ivs: ['uni', 'oct', '5th', '3rd', '6th'] } },
 };
 
+// What you sing in an exercise, as a strings key: from its rule, so the words always match the notes.
+export function partName(spec) {
+  const { kind, by, oct, dir, part } = spec.rule;
+  if (kind === 'interval') return oct === -1 ? 'w_6down' : { 0: 'w_same', 7: 'w_octup', '-7': 'w_octdown', 2: 'w_3up', '-2': 'w_3down', 3: 'w_4up', 4: 'w_5up' }[by];
+  if (kind === 'voice') return Array.isArray(part) ? `w_parts_${part.join('')}` : ['w_bottom', 'w_middle', 'w_top'][part];
+  return kind === 'alt' ? 'w_alt' : kind === 'open' ? 'w_5or4' : kind === 'hold' ? (dir > 0 ? 'w_holdup' : 'w_holddown') : 'w_3down';
+}
+
 export function lessonPlan(i) {
   const lesson = LESSONS[i], sec = SECTIONS[lesson.section], unit = lesson.unit === null ? null : sec.units[lesson.unit];
   if (sec.ear) {
@@ -191,12 +202,12 @@ export function lessonPlan(i) {
     const qs = lesson.type === 'mix' ? Array.from({ length: 6 }, (_, k) => EAR_Q[unit.id][k % 2 ? 'practise' : 'mix']) : Array.from({ length: 6 }, () => EAR_Q[unit.id][lesson.type]);
     return { lesson, learn: lesson.type === 'meet' ? unit : null, ear: true, questions: qs, exercises: [] };
   }
-  const q = (u, kind) => ({ kind, unit: u.id, spec: u.meet, what: u.what });
+  const q = (u, kind, spec = u.meet) => ({ kind, unit: u.id, spec, what: spec.rule.kind === 'interval' ? partName(spec) : u.what });
   if (lesson.type === 'meet') {
     return { lesson, learn: unit, ear: false, questions: unit.ear.map((k) => q(unit, k)), exercises: [{ spec: unit.meet, unit: unit.id, rounds: ['with', 'shown', 'ear'] }] };
   }
   if (lesson.type === 'practise') {
-    return { lesson, learn: null, ear: false, questions: [{ ...q(unit, unit.ear[unit.ear.length - 1]), spec: unit.practise[0] }],
+    return { lesson, learn: null, ear: false, questions: [q(unit, unit.ear[unit.ear.length - 1], unit.practise[0])],
       exercises: unit.practise.map((spec) => ({ spec, unit: unit.id, rounds: ['shown', 'ear'] })) };
   }
   if (lesson.type === 'mix') {
@@ -261,7 +272,8 @@ export function makeQuestion(qs, { random = Math.random, voice = 'soprano' } = {
     let events;
     if (qs.what === 'tune') {
       const spec = minor ? ex('i-iv-v-i', 'steps', UP3, 92, { end: true, ...MIN }) : ex('I-IV-V-I', 'steps', UP3, 92, { end: true });
-      const e = buildExercise(spec, { voice }), beat = 60 / e.bpm;
+      // In a different key each time: always Do and La would tell.
+      const e = buildExercise(spec, { voice, shift: Math.floor(random() * 9) - 4 }), beat = 60 / e.bpm;
       events = [...e.chords.map((c) => ({ at: c.b0 * beat, dur: (c.b1 - c.b0) * beat, kind: 'chord', notes: c.notes })),
         ...e.melody.map((n) => ({ at: n.b0 * beat, dur: (n.b1 - n.b0) * beat, kind: 'melody', midi: n.midi }))];
     } else if (qs.what === 'arp') {
@@ -300,6 +312,15 @@ export function makeQuestion(qs, { random = Math.random, voice = 'soprano' } = {
   throw new Error(`unknown question ${qs.kind}`);
 }
 
+// A question for a lesson that has had others: before = the answers of the same kind so far.
+// Never the same answer more than 3 times in a row, nor more than 4 times when there are two to choose from.
+export function fairQuestion(qs, before = [], opts = {}) {
+  const fair = (q) => !(before.length >= 3 && before.slice(-3).every((a) => a === q.answer)) && before.filter((a) => a === q.answer).length < 4;
+  let q = makeQuestion(qs, opts);
+  for (let k = 0; k < 30 && !fair(q); k++) q = makeQuestion(qs, opts);
+  return q;
+}
+
 // --- THE LEARN CARD'S BUTTONS ---
 export function learnDemos(unit, voice = 'soprano') {
   if (unit.id === 'majmin') {
@@ -313,7 +334,7 @@ export function learnDemos(unit, voice = 'soprano') {
   if (!unit.meet) {
     const T = questionKey(voice, () => 0.4);
     const mel = midiOf(0, T), part = midiOf(2, T);
-    if (unit.id === 'interval') return ['uni', 'oct', '5th'].map((iv) => ({ label: iv, events: [{ at: 0, dur: 1.6, kind: 'melody', midi: mel }, { at: 0, dur: 1.6, kind: 'part', midi: mel + IV_SEMIS[iv] }] }));
+    if (unit.id === 'interval') return unit.learn.map((iv) => ({ label: iv, events: [{ at: 0, dur: 1.6, kind: 'melody', midi: mel }, { at: 0, dur: 1.6, kind: 'part', midi: mel + IV_SEMIS[iv] }] }));
     const chord = { at: 0, dur: 1.8, kind: 'chord', notes: triad(T, 0) };
     if (unit.id === 'clash') return [{ label: 'both', events: [chord, { at: 0, dur: 1.8, kind: 'melody', midi: mel }, { at: 0, dur: 1.8, kind: 'part', midi: part }] },
       { label: 'clash', events: [chord, { at: 0, dur: 1.8, kind: 'melody', midi: mel }, { at: 0, dur: 1.8, kind: 'part', midi: part + 1 }] }];

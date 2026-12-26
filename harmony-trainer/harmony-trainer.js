@@ -325,7 +325,7 @@ function nextStep() {
 function showStep() {
   const s = step();
   if (s.kind === 'learn') { showScreen('learn'); renderLearn(); }
-  else if (s.kind === 'q') { s.q = s.q || C.makeQuestion(s.qs, { voice: voice() }); showScreen('quiz'); renderQuiz(); playQuestion(); }
+  else if (s.kind === 'q') { s.q = s.q || C.fairQuestion(s.qs, session.steps.slice(0, session.at).filter((x) => x.q && x.q.kind === s.qs.kind).map((x) => x.q.answer), { voice: voice() }); showScreen('quiz'); renderQuiz(); playQuestion(); }
   else { lastRound = null; showScreen('sing'); renderSing(); }
   renderProgress();
 }
@@ -601,7 +601,8 @@ function phaseAt(now) {
 // --- THE SING SCREEN ---
 function renderSing() {
   const s = step(), ex = exOfStep();
-  $('sing-title').textContent = `${t('u_' + s.unit)} · ${tf('roundN', { n: s.round + 1 })}: ${t('help_' + s.help)}`;
+  $('sing-title').textContent = `${t('u_' + s.unit)} · ${s.rounds > 1 ? `${tf('roundN', { n: s.round + 1 })}: ` : ''}${t('help_' + s.help)}`;
+  $('sing-part').textContent = tf('youSing', { what: t(C.partName(ex.spec)) });
   voiceSelect.value = voice();
   setupCustomSelects();
   showKey(ex);

@@ -180,6 +180,40 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
       check(r, meets.every((b, i) => i === 0 || b >= meets[i - 1]), `${s.id}: meet speeds ${meets}`);
     }
     for (const s of C.SECTIONS) for (const u of s.units) check(r, Array.isArray(u.learn) && u.learn.length >= 2, `${u.id}: Learn card buttons`);
+    // What a question or a round says you sing is what the notes do (2026-12-26: a 6th below was called a 3rd below).
+    const STEPS_OF = { w_same: 0, w_octup: 7, w_octdown: -7, w_3up: 2, w_3down: -2, w_4up: 3, w_5up: 4, w_6down: -5 };
+    for (const l of C.LESSONS) {
+      const plan = C.lessonPlan(l.index);
+      for (const x of plan.exercises) check(r, /^w_[a-z0-9_]+$/.test(C.partName(x.spec) || ''), `${l.id}: part name ${C.partName(x.spec)}`);
+      for (const x of [...plan.exercises.map((e) => ({ spec: e.spec, what: C.partName(e.spec) })), ...plan.questions.filter((q) => q.spec && q.what)]) {
+        if (x.spec.rule.kind === 'interval') check(r, STEPS_OF[x.what] === x.spec.rule.by + 7 * (x.spec.rule.oct || 0), `${l.id}: called ${x.what}, by ${x.spec.rule.by} ${x.spec.rule.oct || ''}`);
+      }
+    }
+    // Every interval asked in the unit is on its Learn card (2026-12-26: the 3rd and the 6th were not).
+    const ivUnit = C.SECTIONS[0].units.find((u) => u.id === 'interval');
+    for (const l of C.LESSONS.filter((x) => x.id.startsWith('hear.interval.'))) for (const q of C.lessonPlan(l.index).questions) if (q.ivs) check(r, q.ivs.every((iv) => ivUnit.learn.includes(iv)), `${l.id}: ${q.ivs} not all on the card`);
+    // Singing "a 5th above" or "a 4th above" never means a tritone.
+    for (const l of C.LESSONS) for (const x of C.lessonPlan(l.index).exercises) {
+      if (x.spec.rule.kind !== 'interval' || ![3, 4].includes(x.spec.rule.by)) continue;
+      const e = P.buildExercise(x.spec, { voice: 'alto' });
+      for (const n of e.part) { const m = e.melody.find((y) => Math.abs(y.b0 - n.b0) < 1e-9); check(r, !m || mod(n.midi - m.midi, 12) !== 6, `${l.id}: a tritone at beat ${n.b0}`); }
+    }
+    // No answer so often that it can be guessed; "Major or minor?" tunes in more than one key.
+    const rnd = seeded(41), keys = new Set();
+    for (const l of C.LESSONS) {
+      const plan = C.lessonPlan(l.index);
+      if (!plan.ear) continue;
+      for (let k = 0; k < 40; k++) {
+        const got = {};
+        for (const qs of plan.questions) {
+          const q = C.fairQuestion(qs, got[qs.kind] || [], { random: rnd, voice: 'alto' });
+          (got[qs.kind] ||= []).push(q.answer);
+          if (qs.what === 'tune') keys.add(q.events.find((x) => x.kind === 'chord').notes[0]);
+        }
+        for (const [kind, a] of Object.entries(got)) check(r, !a.some((x) => a.filter((y) => y === x).length > 4) && !a.some((x, i) => i >= 3 && a.slice(i - 3, i).every((y) => y === x)), `${l.id} ${kind}: ${a}`);
+      }
+    }
+    check(r, keys.size >= 8, `Major or minor tunes start on ${keys.size} notes`);
   }
 
   // 6. Questions.
