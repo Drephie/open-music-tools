@@ -11,6 +11,13 @@
 .bar { flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; border: 1px solid var(--border-panel); background: var(--color-panel); overflow: hidden; }
 .bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-good); transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
 .quiz-panel { display: flex; flex-direction: column; gap: 12px; }
+/* The lesson's card, one tap away (lesson-card.js): its book in the top bar, its window. */
+.book-btn { flex: none; }
+.book-btn[hidden], .lesson-card > [hidden] { display: none; }
+.lesson-card { gap: 14px; }
+@media (min-width: 700px) { .lesson-card.lesson-card { width: 580px; } .lesson-card .learn-demos { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
+@media (max-width: 600px) { .lesson-card.lesson-card { gap: 10px; max-height: calc(100dvh - 24px); } .lesson-card .learn-demos { grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); } .lesson-card .demo-btn { padding-inline: 8px; } }
+.lesson-card > :is(.learn-text, .learn-demos) { margin: 0; }
 .loading[hidden] { display: none; }
 .answers { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 8px; }
 .answer:active:not(.after) { transform: scale(0.96); }

@@ -18,6 +18,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
+import { createLessonCard } from '../shared/ui/lesson-card.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -450,6 +451,7 @@ function renderQuiz() {
   fb.innerHTML = !s.answered ? '' : `${icon(s.ok ? 'check' : 'cross', 'fb-icon')}<span>${t(s.ok ? 'right' : 'wrong')}</span>`;
   $('fb-detail').textContent = !s.answered ? '' : [s.ok ? '' : tf('itWas', { a: choiceName(q, q.answer) }), canReplay(q) ? t('tapToHear') : ''].join(' ').trim();
   $('quiz-next').hidden = !s.answered;
+  lessonCard.refresh();
 }
 function playQuestion(opt = null) {
   const q = step().q;
@@ -608,7 +610,9 @@ function phaseAt(now) {
 }
 
 // --- THE SING SCREEN ---
+let cardFor = null;
 function renderSing() {
+  cardFor = null;
   const s = step(), ex = exOfStep();
   $('sing-title').textContent = `${t('u_' + s.unit)} · ${s.rounds > 1 ? `${tf('roundN', { n: s.round + 1 })}: ` : ''}${t('help_' + s.help)}`;
   $('sing-part').textContent = tf('youSing', { what: t(C.partName(ex.spec)) });
@@ -693,6 +697,7 @@ function render() {
   $('key-down').disabled = $('key-up').disabled = !!run;
   if (!run && session) showKey(exOfStep());
   voiceSelect.disabled = !!run;
+  if (cardFor !== !run) { cardFor = !run; lessonCard.refresh(); }   // the book is there before and after a round
   if (after) announce(main);
 }
 
@@ -851,11 +856,26 @@ function showLoading(on, failed = false) {
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
-const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal],
-  escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
-  onHidden: () => { $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
+// The card of the unit a question or a round is about, one tap away; not in a checkpoint (a test) nor while a round runs.
+const lessonCard = createLessonCard({
+  tops: ['quiz', 'sing'].map((id) => document.querySelector(`#${id} .quiz-top`)), t, icon, stop: silence,
+  place: () => (document.body.dataset.screen === 'quiz' ? (step().answered ? $('quiz-next') : $('hear-btn')) : lastRound ? $('sing-next') : goBtn),
+  content: () => {
+    const l = session && !run ? C.LESSONS[session.lesson] : null, s = l && l.type !== 'check' ? step() : null;
+    if (!s || s.kind === 'learn') return null;
+    const units = C.SECTIONS[l.section].units, u = units.find((x) => x.id === (s.unit || s.qs?.unit)) || units[l.unit];
+    return u && {
+      title: t('u_' + u.id), text: t('u_' + u.id + '_t'),
+      demos: C.learnDemos(u, voice()).map((d) => ({ label: t('demo_' + d.label), play: () => withSound(() => { silence(); startQueue(eventSounds(d.events), nowS() + 0.1); }) })),
+    };
+  },
 });
+const modals = createModalManager({
+  modals: [settingsModal, aboutModal, supportModal, lessonCard.modal],
+  escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
+  onHidden: (wasOpen) => { lessonCard.closed(wasOpen); $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
+});
+lessonCard.connect(modals);
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => !!run || !!session });
@@ -958,6 +978,7 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   if (el && el.closest && el.closest('.custom-select, .seg')) return;
   const screen = document.body.dataset.screen;
+  if (e.key === '?' && (screen === 'quiz' || screen === 'sing')) { if (lessonCard.open()) e.preventDefault(); return; }
   if (e.key === 'Escape' && screen !== 'course') { e.preventDefault(); if (run) { stopRound(); render(); } else goHome(); return; }
   if (e.key === ' ' && (screen === 'sing' || screen === 'quiz') && spaceIsFor($(screen === 'sing' ? 'go-btn' : 'hear-btn'))) return;
   if (e.key === ' ' && screen === 'sing') {

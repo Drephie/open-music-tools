@@ -17,6 +17,7 @@ import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettin
 import { guardStartOver,
   pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
+import { createLessonCard } from '../shared/ui/lesson-card.js';
 import { staffSvg, staffText } from '../shared/ui/staff.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -498,6 +499,7 @@ function renderQuiz() {
   const s = session, q = s.q;
   renderCount();
   s.keys = drawQuestion(q);
+  lessonCard.refresh();
   fbMain.textContent = '';
   fbMain.className = 'fb-main';
   fbDetail.textContent = '';
@@ -960,11 +962,25 @@ $('cert-btn').addEventListener('click', makeCertificate);
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
-const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal, cardModal],
-  escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
-  onHidden: () => { $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
+// The card of the unit the question comes from, one tap away; not in a checkpoint (a test) nor a shared try.
+const lessonCard = createLessonCard({
+  tops: [document.querySelector('#quiz .quiz-top')], t, icon, stop: stopSound,
+  place: () => (session?.answered ? nextBtn : quizPlace()),
+  content: () => {
+    const s = session, u = s && s.q && (s.kind === 'review' || (s.kind === 'lesson' && C.LESSONS[s.lesson].type !== 'check')) ? C.unitById(s.q.unit) : null;
+    return u && {
+      title: t('u_' + u.id), text: t('u_' + u.id + '_t'),
+      draw: u.learn.view ? (el) => renderView(el, u.learn.view, { labels: !!u.learn.view.labels }) : null,
+      demos: u.learn.demos.map((d) => ({ label: labelHtml(d.label), play: () => playEvents(d.sound) })),
+    };
+  },
 });
+const modals = createModalManager({
+  modals: [settingsModal, aboutModal, supportModal, cardModal, lessonCard.modal],
+  escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
+  onHidden: (wasOpen) => { lessonCard.closed(wasOpen); $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
+});
+lessonCard.connect(modals);
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => isPlaying() || ['quiz', 'learn'].includes(document.body.dataset.screen) });
@@ -1070,6 +1086,7 @@ document.addEventListener('keydown', (e) => {
   if (screen === 'done' && e.key === 'Enter' && !(el && el.tagName === 'BUTTON')) { e.preventDefault(); pressFinish(document.querySelector('.done-actions')); return; }
   if (screen !== 'quiz' || !session || !session.q) return;
   const q = session.q;
+  if (e.key === '?') { if (lessonCard.open()) e.preventDefault(); return; }
   if (e.key === ' ') {
     if (el?.id !== 'tap-pad' && spaceIsFor(hearBtn)) return;
     e.preventDefault();

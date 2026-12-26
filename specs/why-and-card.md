@@ -1,6 +1,6 @@
 # "Why?" and the card: plan
 
-**Status:** draft, 2026-12-26. Waiting for Drephie's yes: no code before that. It is the first step of three roadmaps (Music Theory, Ear Trainer, Harmony Trainer), written once for all three. Items marked *(Claude's pick)* can be changed.
+**Status:** being built, 2026-12-26. Drephie asked for the courses to go on without waiting for a yes on each plan, so Claude chose; anything here can still be changed. Built: step 1 (the card). It is the first step of three roadmaps (Music Theory, Ear Trainer, Harmony Trainer), written once for all three. Items marked *(Claude's pick)* can be changed.
 
 ## What it is for
 
@@ -20,7 +20,7 @@ When you get something wrong, you learn why, and you can look at or hear the les
 It is worked out from the notes by rule, never written by an AI. A kind of question with nothing useful to add keeps today's line.
 
 **2. The card, one tap away (Music Theory, Ear Trainer, Harmony Trainer).** A small button with a book in the lesson's top row opens the unit's Learn card in a window, with its text and its Hear buttons. Closing it brings you back to the same question.
-- In a Mix it opens the card of the unit the question comes from *(Claude's pick)*.
+- In a Mix, Music Theory opens the card of the unit the question comes from; the Ear Trainer and the Harmony Trainer open the lesson's own card, because their questions belong to several units at once *(Claude's pick)*.
 - **In questions, before you answer, it is there too, and costs nothing** *(Claude's pick: looking something up is learning)*. Not in a Checkpoint, which is a test.
 - In the Harmony Trainer it can't be opened while a round is running; it is there before and after.
 

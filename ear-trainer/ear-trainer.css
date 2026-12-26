@@ -231,6 +231,7 @@ body[data-theme="bw"] :is(.flame, .heart:not(.lost)) { color: var(--color-text);
 
 /* Phones: everything on one screen; line heights pinned (theme fonts differ a lot in height). */
 @media (max-width: 600px) {
+  .learn-demos .demo-btn { padding-inline: 6px; gap: 6px; font-size: calc(14 * var(--u)); }   /* "Semidisminuido" fits */
   /* A question has the whole screen, as in the spec's mock-up: × and the progress on top. */
   body[data-screen="quiz"] .tool-header, body[data-screen="learn"] .tool-header { display: none; }
   body[data-screen="quiz"] .tool-footer, body[data-screen="learn"] .tool-footer { display: none; }

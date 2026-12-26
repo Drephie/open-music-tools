@@ -449,6 +449,16 @@ export function checkCourse(C, staff, theory, strings = null) {
     if (!run || run.total !== 6) return `review length ${run && run.total}`;
     if (C.forgetMistake(list, list[3]).length !== 29) return 'forget';
   });
+  check('Every question knows the unit whose card explains it; a mistake kept before units were is still the same one', C.LESSONS, (l) => {
+    const run = C.createRun(l.pools, { random: seeded(l.index + 1) });
+    for (let k = 0; k < 15; k++) {
+      const q = run.next(), u = C.unitById(q.unit);
+      if (!u || !u.kinds.some(([kind]) => kind === q.kind)) return `${l.id}: ${q.kind} from ${q.unit}`;
+      const { unit, ...old } = q;
+      if (C.noteMistake([old], q).length !== 1 || C.forgetMistake([old], q).length) return `${l.id}: a mistake without its unit isn't found`;
+      run.answer(q, true);
+    }
+  });
   check('Checkpoints can always be tried; passing one gives its section its stars', [0], () => {
     const stars = C.LESSONS.map(() => 0);
     const ck = C.LESSONS.find((l) => l.type === 'check' && l.section === 1);

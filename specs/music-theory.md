@@ -131,7 +131,7 @@ Drephie asked for a full review: what the course teaches, and how it looks and w
 ## What comes next (roadmap, 2026-12-26)
 
 In this order, each piece with a short plan for Drephie to approve first:
-1. **"Why?" after a wrong answer.** (plan: `why-and-card.md`, waiting for Drephie) One short line with the reason ("the second line from the bottom is G"), and the unit's card one tap away. Why first: it helps in all 93 lessons, and it is the weakest point today.
+1. **"Why?" after a wrong answer.** (plan: `why-and-card.md`) One short line with the reason ("the second line from the bottom is G"), and the unit's card one tap away. Why first: it helps in all 93 lessons, and it is the weakest point today.
 2. **The order of sharps and flats, and the circle of fifths.** Why: key signatures are now only counted and named; writing one needs the order.
 3. **Level 3, first half: the chords of a key** (one chord on each note, major, minor or diminished, with Roman numerals), then **tonic and dominant** and how phrases end.
 4. **Minor keys**, then **7th chords and inversions**. Before inversions, check the "which one is a triad?" question: today it counts them as wrong.

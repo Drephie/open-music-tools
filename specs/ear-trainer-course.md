@@ -104,7 +104,7 @@ What the course teaches, and how it looks and works, on the phone and the comput
 ## What comes next (roadmap, 2026-12-26)
 
 In this order, each piece with a short plan for Drephie to approve first:
-1. **The Learn card one tap away during a lesson** (plan: `why-and-card.md`, waiting for Drephie), as in Music Theory's plan: one piece of work for both courses. Why first: today you can't hear the new sound again once you have pressed Got it.
+1. **The Learn card one tap away during a lesson** (plan: `why-and-card.md`), as in Music Theory's plan: one piece of work for both courses. Why first: today you can't hear the new sound again once you have pressed Got it.
 2. **Review for every kind of question.** Today only "Which is it?" mistakes are remembered; melodies, chord progressions and "Pick the one" are not.
 3. **"Going down" and "Both at once" in smaller steps:** two or three new intervals per unit, as going up already does. Stars already won stay.
 4. **Chord inversions**, after Music Theory teaches them.

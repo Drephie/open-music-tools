@@ -12,7 +12,8 @@
  *                    (its title and text are strings 'u_<id>' and 'u_<id>_t')
  *   LESSONS          every lesson in path order: { id, index, section, unit,
  *                    type: 'meet' | 'practise' | 'mix' | 'check', pools }
- *                    pools: [{ w, kind, opts }] (what its questions are made of)
+ *                    pools: [{ w, kind, opts, unit }] (what its questions are made of; unit: whose they are)
+ *   unitById(id)     the unit, or null
  *   LESSON_LENGTH    15 questions; CHECK_PASS 14 first tries skip a section
  *   KINDS            the kinds of question (makers below)
  *   makeQuestion(kind, opts, random) -> a question (plain data, JSON-safe, so a
@@ -33,6 +34,7 @@
  *              { pc } any octave, or { midi }; note: its name), 'tap' (tap a rhythm: answer
  *              the lengths in beats)
  *     after    sound played once answered (the note that was shown)
+ *     unit     (added by createRun) the id of the unit it comes from: its Learn card
  *   isRight(q, entered)   entered: a choice id, a MIDI number (keys) or the tap
  *                         times in seconds (tap)
  *   sameLetter(q, midi)   on a keyboard question: the right note in another octave
@@ -661,20 +663,21 @@ export const carryStars = (saved) => {
 export const LEVELS = [{ id: 'l1', sections: [0, 1, 2, 3, 4] }, { id: 'l2', sections: [5, 6, 7, 8] }];
 export const levelOfSection = (si) => LEVELS.findIndex((l) => l.sections.includes(si));
 
+export const unitById = (id) => SECTIONS.flatMap((s) => s.units).find((u) => u.id === id) || null;
 export const LESSONS = [];
 SECTIONS.forEach((sec, si) => {
   sec.units.forEach((unit, ui) => {
-    const own = (easy) => unit.kinds.map(([kind, opts]) => ({ w: 1, kind, opts: { ...opts, easy } }));
+    const own = (easy) => unit.kinds.map(([kind, opts]) => ({ w: 1, kind, opts: { ...opts, easy }, unit: unit.id }));
     const earlier = [];
-    SECTIONS.forEach((s2, sj) => s2.units.forEach((u2, uj) => { if (sj < si || (sj === si && uj < ui)) earlier.push(...u2.kinds); }));
+    SECTIONS.forEach((s2, sj) => s2.units.forEach((u2, uj) => { if (sj < si || (sj === si && uj < ui)) earlier.push(...u2.kinds.map(([kind, opts]) => [kind, opts, u2.id])); }));
     const mix = earlier.length
-      ? [...own(false), ...earlier.map(([kind, opts]) => ({ w: unit.kinds.length / earlier.length, kind, opts }))]
+      ? [...own(false), ...earlier.map(([kind, opts, from]) => ({ w: unit.kinds.length / earlier.length, kind, opts, unit: from }))]
       : own(false);
     [['meet', own(true)], ['practise', own(false)], ['mix', mix]].forEach(([type, pools]) => {
       LESSONS.push({ id: `${unit.id}-${type}`, index: LESSONS.length, section: si, unit: ui, type, pools });
     });
   });
-  const pools = sec.units.flatMap((u) => u.kinds.map(([kind, opts]) => ({ w: 1, kind, opts })));
+  const pools = sec.units.flatMap((u) => u.kinds.map(([kind, opts]) => ({ w: 1, kind, opts, unit: u.id })));
   LESSONS.push({ id: `${sec.id}-check`, index: LESSONS.length, section: si, unit: -1, type: 'check', pools });
 });
 
@@ -697,6 +700,7 @@ export function createRun(pools, { random = Math.random, length = LESSON_LENGTH,
       const q = makeQuestion(p.kind, p.opts, random), at = seen.get(askedAs(q)) ?? -1;
       if (at < age) { best = q; age = at; }
     }
+    if (p.unit) best.unit = p.unit;   // whose card explains it (kept with a mistake, for Review)
     return best;
   };
   const run = {
@@ -850,7 +854,9 @@ export function nextCard(state, owned) {
 }
 
 // --- Review: the questions missed, kept as they were asked ---
-const sameQuestion = (a, b) => JSON.stringify({ ...a, first: 0 }) === JSON.stringify({ ...b, first: 0 });
+// The unit isn't compared: mistakes kept before 2026-12-26 don't have it.
+const bare = ({ first, unit, ...q }) => JSON.stringify(q);
+const sameQuestion = (a, b) => bare(a) === bare(b);
 export function noteMistake(list, q) {
   const clean = { ...q };
   delete clean.first;

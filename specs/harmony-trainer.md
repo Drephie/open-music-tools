@@ -115,7 +115,7 @@ What the course teaches, and how it looks and works, on the phone and the comput
 ## What comes next (roadmap, 2026-12-26)
 
 In this order, each piece with a short plan for Drephie to approve first:
-1. **The Learn card one tap away during a lesson** (plan: `why-and-card.md`, waiting for Drephie), the same piece as in Music Theory and the Ear Trainer. Why first: when a round goes wrong, you want to hear your part again next to the melody.
+1. **The Learn card one tap away during a lesson** (plan: `why-and-card.md`), the same piece as in Music Theory and the Ear Trainer. Why first: when a round goes wrong, you want to hear your part again next to the melody.
 2. **After a wrong "Which interval?", hear your answer and the right one**, like the Ear Trainer's Compare.
 3. **Only the bar that went wrong:** repeat one or two bars slowly before singing it all again.
 4. **Choose the speed** of a round, slower or faster.
