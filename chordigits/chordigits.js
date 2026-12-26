@@ -13,7 +13,7 @@ import { cameraErrorKey, withMouse } from '../shared/media-errors.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyChord } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, TIKTOK_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { createMicNotice } from '../shared/ui/mic-notice.js';
@@ -56,7 +56,7 @@ const video = $('webcam'), canvas = $('overlay'), ctx = canvas.getContext('2d');
 const numbersEl = $('numbers'), chordEl = $('chord'), chordName = $('chord-name'), chordSub = $('chord-sub'), chordLive = $('chord-live');
 const statusEl = $('status'), startMsg = $('start-msg'), howList = $('how-list');
 const startCard = $('start-card'), recordBtn = $('record-btn'), recTime = $('rec-time');
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), recModal = $('rec-modal'), supportModal = $('support-modal'), howModal = $('how-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), recModal = $('rec-modal'), supportModal = $('support-modal'), helpModal = $('help-modal');
 const themeSelect = $('theme-select'), langSelect = $('lang-select'), keySelect = $('key-select'), namesSeg = $('names-seg');
 const soundSelect = $('sound-select'), glideSwitch = $('glide-switch'), volumeSlider = $('volume-slider'), octaveSelect = $('octave-select');
 const styleSelect = $('style-select'), handSelect = $('hand-select'), sixSelect = $('six-select'), browSwitch = $('brow-switch');
@@ -720,7 +720,7 @@ async function stopRecording() {
 
 // --- WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, recModal, supportModal, howModal],
+  modals: [settingsModal, aboutModal, recModal, supportModal, helpModal],
   onHidden: wakeWave,
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
@@ -729,12 +729,9 @@ document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventL
 // The Patreon window waits for a pause after playing (never during a chord).
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => !!sounding });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
-$('title-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+aboutAndHelp(modals);
 $('start-camera').addEventListener('click', startCamera);
 $('no-camera').addEventListener('click', () => { loadRack(); showMsg(null); });
-// Open at the top: on a short screen the focused button would scroll the first line away.
-const openHow = (opener) => { modals.open(howModal, opener); howModal.scrollTop = 0; };
-$('help-btn').addEventListener('click', (e) => openHow(e.currentTarget));
 $('how-ok').addEventListener('click', () => modals.hideAll());
 
 // --- SETTINGS WINDOW ---
@@ -815,7 +812,7 @@ loadRack();
 // starts at once: no question is shown then.
 showMsg('intro');
 navigator.permissions?.query({ name: 'camera' }).then((p) => { if (p.state === 'granted' && msgKey === 'intro') startCamera(); }).catch(() => {});
-if (!saved.seenHow) { openHow(); save(); } // How to play, on the first visit only
+if (!saved.seenHow) { modals.open(helpModal); helpModal.scrollTop = 0; save(); } // How to play, on the first visit only
 layout();
 requestAnimationFrame(tick);
 wakeWave();

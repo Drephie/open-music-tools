@@ -16,7 +16,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createVoiceFinder } from '../shared/ui/voice-finder.js';
@@ -79,7 +79,7 @@ const startDown = $('start-down'), startUp = $('start-up'), startNote = $('start
 const canvas = $('graph-canvas');
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 const namesSeg = $('names-seg'), hearSeg = $('hear-seg'), viewSeg = $('view-seg'), tolSeg = $('tol-seg'), farSeg = $('far-seg'), sensSeg = $('sens-seg'), levelEl = $('level');
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), supportModal = $('support-modal');
 
 // --- SOUND: the piano, the clicks and the gliding tone for slides ---
 let rack = null, rackLoading = null, clicks = null, glide = null, pianoMsg = null;
@@ -727,7 +727,7 @@ const finder = createVoiceFinder({
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal, voiceModal],
+  modals: [settingsModal, aboutModal, helpModal, supportModal, voiceModal],
   onHidden: (was) => { if (was.includes(voiceModal)) { finder.stop(); micNotice.hide(); if (!settings.asked) { settings.asked = true; save(); } } },   // closed without choosing: not asked twice
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
@@ -737,7 +737,7 @@ document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventL
 // A running warm-up counts as use, so it never interrupts singing.
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => wanted || finder.busy() });
 $('settings-btn').addEventListener('click', (e) => { modals.open(settingsModal, e.currentTarget); requestDraw(); });
-$('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+aboutAndHelp(modals);
 goBtn.addEventListener('click', toggle);
 
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');

@@ -16,7 +16,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
@@ -81,7 +81,7 @@ const graphEl = $('graph'), graphCanvas = $('graph-canvas');
 const viewSeg = $('view-seg');
 const themeSelect = $('theme-select'), langSelect = $('lang-select'), keySelect = $('key-select'), namesSeg = $('names-seg'), movementSeg = $('movement-seg'), toleranceSeg = $('tolerance-seg'), sensSeg = $('sens-seg');
 const levelEl = $('level');
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), supportModal = $('support-modal');
 
 // --- THE LINE (the Graph's) ---
 // Times are on the page's clock (performance.now, in seconds). Frames carry the
@@ -592,7 +592,7 @@ function setView(next, { remember = true } = {}) {
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal],
+  modals: [settingsModal, aboutModal, helpModal, supportModal],
   onHidden: run,
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
@@ -602,7 +602,7 @@ document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventL
 // Listening counts as use, so it never interrupts someone singing.
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => !!listener });
 $('settings-btn').addEventListener('click', (e) => { modals.open(settingsModal, e.currentTarget); run(); });
-$('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+aboutAndHelp(modals);
 listenBtn.addEventListener('click', toggle);
 pauseBtn.addEventListener('click', () => setPaused(!paused));
 

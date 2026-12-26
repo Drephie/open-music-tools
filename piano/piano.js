@@ -10,7 +10,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects, setSelectRoom } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, atLimit, soundLine } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, atLimit, soundLine } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
 import { prettyChord as pretty, prettyChordHtml as prettyHtml } from '../shared/ui/accidentals.js';
@@ -73,7 +73,7 @@ const soundSelect = $('sound-select'), modeSeg = $('mode-seg'), notationSeg = $(
 const sound = soundLine($('loading'), t);
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 const volSlider = $('volume-slider'), volOut = $('volume-out');
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), supportModal = $('support-modal');
 
 // --- NOTE NAMES ---
 // Theory spells with '#' and 'b'; the screen shows ♯ and ♭.
@@ -674,7 +674,7 @@ volSlider.addEventListener('input', () => setVolume(Number(volSlider.value)));
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal],
+  modals: [settingsModal, aboutModal, helpModal, supportModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
@@ -684,7 +684,9 @@ document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventL
 // Players pause between phrases: 8 s without a touch before the window may come.
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => sounding.size > 0 || holds.size > 0 });
 document.querySelectorAll('.settings-btn').forEach((b) => b.addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget)));
-document.querySelectorAll('.about-btn').forEach((b) => b.addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget)));
+aboutAndHelp(modals);
+// The phone layout has no name to press: its Help window leads to About.
+$('help-about').addEventListener('click', () => modals.open(aboutModal, document.querySelector('.bar-icons .help-btn')));
 
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');

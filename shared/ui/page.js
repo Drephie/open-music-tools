@@ -81,6 +81,11 @@
  *                               song plays on, and jump(seconds) is called once the
  *                               handle has rested for 150 ms or is let go. Arrow keys,
  *                               and a song that isn't playing, jump at once
+ *   aboutAndHelp(modals)        the two windows every tool explains itself with (rules:
+ *                               specs/design-rules.md). The tool's name (#title-btn, a
+ *                               button in the h1) opens #about-modal; the "?" beside
+ *                               Settings (#help-btn or .help-btn, only in a tool that
+ *                               needs one) opens #help-modal. Both windows are in `modals`
  *   closeOnBackdrop(modals)     a tap outside the open window closes it, and only
  *                               that: the page under the finger doesn't get the tap
  *                               (modals: a shared/ui/modal.js manager)
@@ -451,6 +456,17 @@ export function closeOnBackdrop(modals) {
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
+}
+
+// --- ABOUT (the tool's name) AND HELP (the "?") ---
+export function aboutAndHelp(modals) {
+  const opens = (buttons, id) => document.querySelectorAll(buttons).forEach((b) => b.addEventListener('click', () => {
+    const win = document.getElementById(id);
+    modals.open(win, b);
+    win.scrollTop = 0;   // on a short screen the focused button would scroll the first line away
+  }));
+  opens('#title-btn', 'about-modal');
+  opens('#help-btn, .help-btn', 'help-modal');
 }
 
 // --- THE HOUSE BUTTON ---

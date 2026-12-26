@@ -73,13 +73,13 @@
       <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: all the tools">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
       </a>
-      <h1 class="tool-title"><button id="title-btn" class="title-btn" data-i18n-aria="aboutTitle" aria-label="About Chordigits"><span data-i18n="title">Chordigits</span></button></h1>
+      <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="About Chordigits"><span data-i18n="title">Chordigits</span></button></h1>
       <p id="seo-about" class="visually-hidden">Chordigits is a free online chord instrument: hold up fingers in front of your camera to play the chords of a key by number, from I to VII, and show your palm or the back of your hand to switch between major and minor. A simple way to learn chord numbers.</p>
       <div class="header-actions">
         <button id="record-btn" class="icon-btn" data-i18n-aria="recordAria" aria-label="Record">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg><span id="rec-time" class="rec-time"></span>
         </button>
-        <button id="help-btn" class="icon-btn" data-i18n-aria="howTitle" aria-label="How to play">
+        <button id="help-btn" class="icon-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="How it works">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
         </button>
         <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Settings">
@@ -215,13 +215,13 @@
     </div>
   </div>
 
-  <div id="how-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="how-title" tabindex="-1" style="display:none">
+  <div id="help-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" tabindex="-1" style="display:none">
     <div class="modal-header">
-      <h2 id="how-title" data-i18n="howTitle">How to play</h2>
+      <h2 id="help-title" data-i18n="help">How it works</h2>
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
     <ul id="how-list" class="cdg-how"></ul>
-    <p class="about-small computer-only" data-i18n="aboutKeys"></p>
+    <p class="about-small computer-only" data-i18n="helpKeys"></p>
     <p class="about-small" data-i18n="howProject"></p>
     <button id="how-ok" class="btn btn-primary" data-i18n="howOk">Got it</button>
   </div>
@@ -232,7 +232,6 @@
       <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
     <p class="about-text" data-i18n="aboutBody"></p>
-    <p class="about-small computer-only" data-i18n="aboutKeys"></p>
     <p class="about-small" data-i18n="aboutThanks"></p>
     <p class="about-small" data-i18n="aboutCredits"></p>
     <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>

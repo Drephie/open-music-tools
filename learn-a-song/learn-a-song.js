@@ -26,7 +26,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -75,7 +75,7 @@ function show(view) {
   keepScreenAwake(wantsAwake());
   if (view !== 'busy') waitTitle(null);
 }
-const optionsModal = $('options-modal'), settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
+const optionsModal = $('options-modal'), settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), supportModal = $('support-modal');
 const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg = $('names-seg'), shapeSelect = $('shape-select');
 
 // --- THE SONG ---
@@ -697,7 +697,7 @@ songDrop({ zone: $('drop-zone'), onStart: () => !views.start.hidden, can: () => 
 
 // --- OPTIONS, SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [optionsModal, settingsModal, aboutModal, supportModal],
+  modals: [optionsModal, settingsModal, aboutModal, helpModal, supportModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
@@ -705,7 +705,7 @@ document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventL
 // Playing, listening or reading a song counts as use, so the Patreon window never interrupts it.
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing || !!ear, isWorking: () => busy });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
-$('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+aboutAndHelp(modals);
 $('options-btn').addEventListener('click', (e) => modals.open(optionsModal, e.currentTarget));
 
 function showOptions() {
@@ -750,7 +750,7 @@ themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" d
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
 themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); wait.redraw(); save(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
-const showNames = () => { showAbout(); if (song) { saying = ''; render(); armEar(); } };
+const showNames = () => { showHelp(); if (song) { saying = ''; render(); armEar(); } };
 const pressNames = () => [...namesSeg.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.names === noteNames())));
 [...namesSeg.children].forEach((b) => b.addEventListener('click', () => { settings.names = b.dataset.names; save(); saveLook({ names: settings.names }); pressNames(); showNames(); }));
 watchNames((names) => { settings.names = names; pressNames(); showNames(); });
@@ -760,12 +760,12 @@ watchLook((look) => {
 });
 wide.addEventListener('change', () => { if (song) render(); });
 
-const showAbout = () => { $('about-body').innerHTML = i18n.interp(tf('aboutBody', { middle: middleName() })); };
+const showHelp = () => { $('help-body').innerHTML = i18n.interp(tf('helpBody', { middle: middleName() })); };
 function applyLanguage() {
   pressNames();
   retellProblem($('start-error'));
   i18n.apply();
-  wait.redraw(); showAbout(); showOptions(); showPlaying();
+  wait.redraw(); showHelp(); showOptions(); showPlaying();
   listenUi(!!ear);
   shapeDrawn = ''; saying = '';
   if (song) render();

@@ -14,7 +14,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, showProblem, hideProblem, soundLine, goHome } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, atLimit, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, showProblem, hideProblem, soundLine, goHome } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -949,9 +949,9 @@ fileInput.addEventListener('change', async () => {
 });
 
 // --- SETTINGS, ABOUT, SOUNDS AND PATREON WINDOWS ---
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), soundsModal = $('sounds-modal'), supportModal = $('support-modal'), fileModal = $('file-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), soundsModal = $('sounds-modal'), supportModal = $('support-modal'), fileModal = $('file-modal');
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, soundsModal, chordModal, sectionModal, fileModal, leaveModal, supportModal],
+  modals: [settingsModal, aboutModal, helpModal, soundsModal, chordModal, sectionModal, fileModal, leaveModal, supportModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
   // The chord or section that opened its window was drawn again meanwhile.
   onHidden: (was) => {
@@ -964,7 +964,7 @@ closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: isPlaying });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
-$('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+aboutAndHelp(modals);
 $('sounds-btn').addEventListener('click', (e) => modals.open(soundsModal, e.currentTarget));
 
 const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg = $('names-seg'), countInSwitch = $('countin-switch');

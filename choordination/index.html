@@ -537,7 +537,7 @@
   <div id="top-right-menu">
     <a class="menu-btn icon-btn home-link" href="../" data-i18n-aria="home" aria-label="Home: all the tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a>
     <button id="record-btn" class="menu-btn" data-i18n-aria="recordAria" aria-label="Record audio">REC</button>
-    <button id="tutorial-toggle" class="menu-btn icon-btn" data-i18n-aria="helpAria" aria-label="How to play">
+    <button id="tutorial-toggle" class="menu-btn icon-btn" data-i18n-aria="helpAria" aria-label="How it works">
       <span class="circled-question" aria-hidden="true">?</span>
     </button>
     <button id="settings-toggle" class="menu-btn icon-btn" data-i18n-aria="settingsTitle" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -798,7 +798,7 @@
   <!-- Dynamic Tutorial Modal (Menu) -->
   <div id="tutorial-modal" class="centered-modal tutorial-content" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" tabindex="-1">
     <div class="modal-header">
-       <h2 id="tutorial-title" data-i18n="howToPlay">How to Play</h2>
+       <h2 id="tutorial-title" data-i18n="howToPlay">How it works</h2>
        <button class="close-btn modal-close" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
     <div id="menu-tutorial-text">
@@ -1040,7 +1040,7 @@
       uiEditBtn: "Drag & resize on screen", uiFineTune: "Or fine-tune precisely:",
       uiEditHint: "Drag a wheel to move it. Drag its corner to resize it. Esc or Done to finish.", uiEditDone: "Done",
       reset: "Back to the original places", resetUndo: "Undo", back: "Back to Settings", lh: "Left hand", rh: "Right hand",
-      helpAria: "How to play", recordAria: "Record audio", recStopAria: "Stop recording",
+      helpAria: "How it works", recordAria: "Record audio", recStopAria: "Stop recording",
       aboutAria: "About Choordination", touchSettingsAria: "Settings",
       recChoiceTitle: "Record", recChoiceBody: "What would you like to capture?",
       recHeadphones: "Recording your voice? Wear headphones. With the sound on speakers, the microphone picks up the instruments and your voice ends up very quiet in the recording.",
@@ -1055,8 +1055,8 @@
       accKeyboard: "Without the camera", accTouch: "Touch pads (no camera)", accHandsfree: "Hands-free mode (coming soon)",
       rememberSettings: "Remember my settings", holdChord: "Hold chord briefly", browSustain: "Eyebrow sustain", onLabel: "On", offLabel: "Off",
       bootWelcome: "Welcome to Choordination",
-      bootProject: 'More in How to play, the ? at the top. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; nothing leaves your device. No ads, no trackers.',
-      howToPlay: "How to play", startBtn: "Start the camera",
+      bootProject: 'More in “How it works”, the ? at the top. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; nothing leaves your device. No ads, no trackers.',
+      howToPlay: "How it works", startBtn: "Start the camera",
       calibNote: "When the camera starts, keep a relaxed, neutral face for 2 seconds: Choordination calibrates the eyebrow sustain to you.",
       leftHand: "Left hand", rightHand: "Right hand",
       tutRoot: "Picks the chord’s main note (the root).", tutMod: "Changes the chord: plain, 7th, sus4 or add9.",
@@ -1102,7 +1102,7 @@
       nagBody: "Love creating with Choordination? Help keep the studio alive, ad-free, and full of new features!",
       nagPatreon: "Support on Patreon", nagContinue: "Continue playing", nagSkip: "Skip in {s}s…",
       aboutTitle: "About Choordination",
-      aboutBody: 'Play chords with your hands in front of the camera: one hand picks the note, the other the kind of chord. Choordination is designed and curated by Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), to make music tools available to everyone: every line of code is public in the <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>It is <strong>100% private</strong>: all video is processed on your device, in your browser, and is never uploaded or stored. It is <strong>completely ad-free</strong> and user-supported.<br><br>To follow updates and other projects, or to <u><b>get rid of the watermark</b></u>, check out the <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
+      aboutBody: 'Play chords with your hands in front of the camera: one hand picks the note, the other the kind of chord. Choordination is designed and curated by Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), to make music tools available to everyone: every line of code is public in the <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>It is <strong>100% private</strong>: all video is processed on your device, in your browser, and is never uploaded or stored. It is <strong>completely ad-free</strong> and user-supported.<br><br>To follow updates and other projects, check out the <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> by Alexander Holm, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
       sustainLatch: "SUSTAIN",
       modTriadShort: "Plain", mod7Short: "7th",
@@ -1124,7 +1124,7 @@
       uiEditBtn: "Arrastrar y redimensionar en pantalla", uiFineTune: "O ajusta con precisión:",
       uiEditHint: "Arrastra una rueda para moverla. Arrastra su esquina para cambiar el tamaño. Esc o Listo para terminar.", uiEditDone: "Listo",
       reset: "Volver a su sitio original", resetUndo: "Deshacer", back: "Volver a Ajustes", lh: "Mano izquierda", rh: "Mano derecha",
-      helpAria: "Cómo tocar", recordAria: "Grabar audio", recStopAria: "Detener la grabación",
+      helpAria: "Cómo funciona", recordAria: "Grabar audio", recStopAria: "Detener la grabación",
       aboutAria: "Acerca de Choordination", touchSettingsAria: "Ajustes",
       recChoiceTitle: "Grabar", recChoiceBody: "¿Qué quieres grabar?",
       recHeadphones: "¿Vas a grabar tu voz? Usa auriculares. Con el sonido por los altavoces, el micrófono capta los instrumentos y tu voz queda muy baja en la grabación.",
@@ -1139,8 +1139,8 @@
       accKeyboard: "Sin la cámara", accTouch: "Pads táctiles (sin cámara)", accHandsfree: "Manos libres (próximamente)",
       rememberSettings: "Recordar mis ajustes", holdChord: "Mantener el acorde un instante", browSustain: "Sustain con las cejas", onLabel: "Activado", offLabel: "Desactivado",
       bootWelcome: "Te damos la bienvenida a Choordination",
-      bootProject: 'Más en Cómo tocar, el ? de arriba. <a href="{repo}" target="_blank" rel="noopener noreferrer">Código abierto</a>; nada sale de tu dispositivo. Sin anuncios ni rastreadores.',
-      howToPlay: "Cómo tocar", startBtn: "Encender la cámara",
+      bootProject: 'Más en «Cómo funciona», el ? de arriba. <a href="{repo}" target="_blank" rel="noopener noreferrer">Código abierto</a>; nada sale de tu dispositivo. Sin anuncios ni rastreadores.',
+      howToPlay: "Cómo funciona", startBtn: "Encender la cámara",
       calibNote: "Cuando la cámara se active, mantén el rostro relajado y neutro durante 2 segundos: Choordination calibra el sustain de cejas a tu medida.",
       leftHand: "Mano izquierda", rightHand: "Mano derecha",
       tutRoot: "Elige la nota principal del acorde (la fundamental).", tutMod: "Cambia el acorde: simple, 7.ª, sus4 o add9.",
@@ -1186,7 +1186,7 @@
       nagBody: "¿Te encanta crear con Choordination? ¡Ayuda a mantener el estudio vivo, sin anuncios y lleno de novedades!",
       nagPatreon: "Apóyanos en Patreon", nagContinue: "Seguir tocando", nagSkip: "Saltar en {s} s…",
       aboutTitle: "Acerca de Choordination",
-      aboutBody: 'Toca acordes con las manos delante de la cámara: una mano elige la nota y la otra, el tipo de acorde. Choordination está diseñado y cuidado por Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), para poner herramientas musicales al alcance de todo el mundo: cada línea de código es pública en el <a href="{repo}" target="_blank" rel="noopener noreferrer">repositorio</a>.<br><br>Es <strong>100% privado</strong>: todo el vídeo se procesa en tu dispositivo, dentro de tu navegador, y nunca se sube ni se almacena. Además es <strong>totalmente libre de anuncios</strong> y se financia gracias a la comunidad.<br><br>Para seguir las novedades y otros proyectos, o para <u><b>quitar la marca de agua</b></u>, ¡pásate por el <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
+      aboutBody: 'Toca acordes con las manos delante de la cámara: una mano elige la nota y la otra, el tipo de acorde. Choordination está diseñado y cuidado por Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), para poner herramientas musicales al alcance de todo el mundo: cada línea de código es pública en el <a href="{repo}" target="_blank" rel="noopener noreferrer">repositorio</a>.<br><br>Es <strong>100% privado</strong>: todo el vídeo se procesa en tu dispositivo, dentro de tu navegador, y nunca se sube ni se almacena. Además es <strong>totalmente libre de anuncios</strong> y se financia gracias a la comunidad.<br><br>Para seguir las novedades y otros proyectos, ¡pásate por el <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
       sustainLatch: "SUSTAIN",
       modTriadShort: "Simple", mod7Short: "7ª",
@@ -1208,7 +1208,7 @@
       uiEditBtn: "Trascina e ridimensiona sullo schermo", uiFineTune: "Oppure regola con precisione:",
       uiEditHint: "Trascina una ruota per spostarla. Trascina il suo angolo per ridimensionarla. Esc o Fatto per terminare.", uiEditDone: "Fatto",
       reset: "Riporta al posto originale", resetUndo: "Annulla", back: "Torna a Impostazioni", lh: "Mano sinistra", rh: "Mano destra",
-      helpAria: "Come si suona", recordAria: "Registra audio", recStopAria: "Interrompi la registrazione",
+      helpAria: "Come funziona", recordAria: "Registra audio", recStopAria: "Interrompi la registrazione",
       aboutAria: "Informazioni su Choordination", touchSettingsAria: "Impostazioni",
       recChoiceTitle: "Registra", recChoiceBody: "Cosa vuoi registrare?",
       recHeadphones: "Registri la tua voce? Usa le cuffie. Con il suono dalle casse, il microfono capta gli strumenti e la tua voce risulta molto bassa nella registrazione.",
@@ -1223,8 +1223,8 @@
       accKeyboard: "Senza fotocamera", accTouch: "Pad touch (senza fotocamera)", accHandsfree: "Senza mani (prossimamente)",
       rememberSettings: "Ricorda le mie impostazioni", holdChord: "Tieni l’accordo un istante", browSustain: "Sustain con le sopracciglia", onLabel: "Attivo", offLabel: "Disattivato",
       bootWelcome: "Ecco Choordination",
-      bootProject: 'Trovi tutto in “Come si suona”, il ? in alto. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; tutto avviene sul tuo dispositivo. Niente pubblicità né tracciamento.',
-      howToPlay: "Come si suona", startBtn: "Accendi la fotocamera",
+      bootProject: 'Trovi tutto in “Come funziona”, il ? in alto. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; tutto avviene sul tuo dispositivo. Niente pubblicità né tracciamento.',
+      howToPlay: "Come funziona", startBtn: "Accendi la fotocamera",
       calibNote: "Quando la fotocamera si attiva, mantieni il viso rilassato e neutro per 2 secondi: Choordination calibra il sustain delle sopracciglia su di te.",
       leftHand: "Mano sinistra", rightHand: "Mano destra",
       tutRoot: "Sceglie la nota principale dell’accordo (la fondamentale).", tutMod: "Cambia l’accordo: semplice, 7ª, sus4 o add9.",
@@ -1270,7 +1270,7 @@
       nagBody: "Ti piace creare con Choordination? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!",
       nagPatreon: "Sostienici su Patreon", nagContinue: "Continua a suonare", nagSkip: "Salta tra {s} s…",
       aboutTitle: "Informazioni su Choordination",
-      aboutBody: 'Suona accordi con le mani davanti alla fotocamera: una mano sceglie la nota, l’altra il tipo di accordo. Choordination è progettato e curato da Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), per rendere gli strumenti musicali accessibili a tutti: ogni riga di codice è pubblica nel <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>È <strong>100% privato</strong>: tutto il video viene elaborato sul tuo dispositivo, nel tuo browser, e non viene mai caricato né salvato. È inoltre <strong>completamente senza pubblicità</strong> e sostenuto dagli utenti.<br><br>Per seguire aggiornamenti e altri progetti, o per <u><b>rimuovere la filigrana</b></u>, dai un’occhiata al <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
+      aboutBody: 'Suona accordi con le mani davanti alla fotocamera: una mano sceglie la nota, l’altra il tipo di accordo. Choordination è progettato e curato da Drephie (<a href="{instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{tiktok}" target="_blank" rel="noopener noreferrer">TikTok</a>), per rendere gli strumenti musicali accessibili a tutti: ogni riga di codice è pubblica nel <a href="{repo}" target="_blank" rel="noopener noreferrer">repository</a>.<br><br>È <strong>100% privato</strong>: tutto il video viene elaborato sul tuo dispositivo, nel tuo browser, e non viene mai caricato né salvato. È inoltre <strong>completamente senza pubblicità</strong> e sostenuto dagli utenti.<br><br>Per seguire aggiornamenti e altri progetti, dai un’occhiata al <a href="{patreon}" target="_blank" rel="noopener noreferrer">Patreon</a>!',
       aboutCredits: 'Suono di pianoforte: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
       sustainLatch: "SUSTAIN",
       modTriadShort: "Semplice", mod7Short: "7ª",

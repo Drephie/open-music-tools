@@ -159,10 +159,14 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **A focused card never touches the window's edge.**
 - **Light follows what is under the mouse, also while the page scrolls.** At rest reflections are frosted, only the lit one is sharp.
 
-## Help and About windows (agreed by their cabinet, 25 December 2026)
+## Help and About windows (agreed by their cabinet, 25 December 2026; two windows since Drephie, 26 December 2026)
 
-- **One order in every About:** what the tool does, the keyboard keys, the line about the site (`aboutSite`, one text for all), credits, Patreon last. The first words are about the tool.
-- **A long text is cut in blocks with headings** (`.about-blocks`), and what a stuck person needs shows without scrolling at 1280 × 720.
+- **The tool's name opens About:** a button inside the `h1` (`#title-btn`, `.title-btn` in `page.css`) with no icon after the name (Drephie, 2026-12-26). No About button beside it. `aboutAndHelp` in `page.js` opens both windows. Choordination, the model, has its own markup.
+- **"?" opens Help,** just before Settings, always called "How it works" (`help` in `strings.js`): steps, controls, then the keyboard keys (`helpBody`, `helpKeys`). Nothing about the site, no Patreon.
+- **No "?" where the page explains itself** or its lessons do: Ear Trainer, Harmony Trainer, Music Theory, Metronome, Instrument Tuner, Key & Speed Changer, Vocal Splitter. Their keyboard keys stay in About (`aboutKeys`), so nothing is lost.
+- **One order in every About:** what the tool does in a few sentences, what happens to your sound or song, (the keyboard keys, without a "?"), the line about the site (`aboutSite`, one text for all), credits, Patreon last. The first words are about the tool.
+- **A layout without the name still leads to About:** the Piano on a phone has a button for it at the end of Help.
+- **A long text is cut in blocks with headings** (`.about-blocks`; steps are an `ol`, choices a `ul`), and what a stuck person needs shows without scrolling at 1280 × 720.
 - **Words in bold are the real names of buttons.**
 - **The Patreon window never covers a result:** a tool that works by itself (reads a song, makes a file) says so with `isWorking`, and that time doesn't count as use. Someone on the keyboard gets their button back when it closes.
 - **The Privacy page names every tool that listens or sees.** A new tool with the microphone or camera changes `legal/strings.js` and `legal/details.js` in the same commit.

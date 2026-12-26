@@ -4,7 +4,7 @@
  * what shows: .t-only is the Tuner's (the wave ball, the note, the cents line),
  * .g-only the Graph's (the note and cents on one line, the graph, Pause). */
 
-.tool-title { white-space: nowrap; overflow: hidden; }
+.tool-title { white-space: nowrap; }
 .tool-title.two-lines { white-space: normal; line-height: 1.2; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

@@ -17,10 +17,10 @@ The Metronome (`metronome/`) is the working example: copy its structure, not its
 `<tool>/index.html`, `<tool>.css`, `<tool>.js` (ES module), `strings.js` (en/es/it), `favicon.svg`. In Liquid Glass the home card, the phone list's icon and the favicon are glass pictures (`card-liquid.webp`, `icon-liquid.webp`, `favicon-liquid.png`; see `.card-glass` in `hub/hub.css`, `data-liquid` on the icon link); the other themes show the same shapes drawn flat, in the theme's colours (`.card-art`, `.tool-icon` and their classes `i0` to `it` in `hub/hub.css`; `favicon.svg` uses only the colours in `faviconRole`, `shared/ui/page.js`). Start from the Metronome's files:
 
 - **Head:** Tone.js 14.8.49 from cdnjs with its SRI hash (only if the tool makes sound), the fonts (`../shared/fonts/fonts.css`, our own copies: never a font service), then `themes.css`, `select.css`, `page.css`, then the tool's CSS.
-- **Body:** `<body data-theme="liquid">`, `#theme-frame`, `.page` with `.tool-header` (the house button `<a class="icon-btn home-btn" href="../" data-i18n-aria="home">` to the home page, title, About and Settings icon buttons), `<main>` with `.panel`s, `.tool-footer` (Support on Patreon, Designed by @drephie).
+- **Body:** `<body data-theme="liquid">`, `#theme-frame`, `.page` with `.tool-header` (the house button `<a class="icon-btn home-btn" href="../" data-i18n-aria="home">` to the home page, the title as a button in the `h1` that opens About, the "?" for Help if the tool needs one, and Settings), `<main>` with `.panel`s, `.tool-footer` (Support on Patreon, Designed by @drephie).
 - **Windows** (all from `shared/ui/page.css`/`page.js`; see the Metronome's markup):
   - Settings: `.centered-modal.has-dropdowns` with Theme and Language. Their lists must show on top of the window.
-  - About: a short text (name linked to Instagram via `{instagram}`), a `.btn.patreon-btn`, keyboard tips in `.computer-only`.
+  - About (the name opens it): a short text about the tool, `aboutSite`, credits, a `.btn.patreon-btn`. Help ("?"): how it works, keyboard tips in `.computer-only`; only when the page doesn't explain itself. Both opened by `aboutAndHelp(modals)`; see "Help and About windows" in `specs/design-rules.md`, and the Piano's markup.
   - Patreon window: `.modal-overlay` with `.support-card`, `.support-close`, `.support-continue`.
 
 ## 2. JavaScript wiring (copy from `metronome/metronome.js`)

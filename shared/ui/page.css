@@ -158,6 +158,13 @@ html[data-piano="loading"] .piano-keys::before { display: block; margin: 0 auto 
   text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title);
   text-wrap: balance; overflow-wrap: break-word;
 }
+/* The tool's name is a button: it opens About (aboutAndHelp in page.js). */
+.title-btn { all: unset; position: relative; display: inline-block; box-sizing: border-box; max-width: 100%; cursor: pointer; border-radius: 6px; transition: transform 0.2s ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.title-btn::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }   /* a 44 px touch area */
+.title-btn:active { transform: scale(0.98); transition-duration: 0.1s; }
+@media (hover: hover) and (pointer: fine) { .title-btn:hover { transform: scale(1.02); } }
+.title-btn:focus-visible { outline: 2px solid var(--color-right); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .title-btn:is(*, :hover, :active) { transform: none; transition: none; } }
 .home-btn { flex: none; text-decoration: none; }
 .home-btn + .tool-title { flex: 1; min-width: 0; }
 .header-actions { display: flex; gap: var(--space-2); flex: none; }
@@ -290,6 +297,10 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 /* A long About text in blocks, each with its heading. */
 .about-blocks { display: flex; flex-direction: column; gap: var(--space-2); }
 .about-blocks h3 { margin: var(--space-2) 0 0; font-size: var(--text-md); font-weight: 700; line-height: 1.3; }
+/* Steps and lists in a Help window. */
+.about-blocks :is(ol, ul) { padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; }
+.about-blocks ol { list-style: decimal; } .about-blocks ul { list-style: disc; }
+.about-blocks li::marker { color: var(--color-right); font-weight: 700; }
 .about-text a, .about-small a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; }
 .about-lead { font-size: var(--text-lg); line-height: 1.45; font-weight: 600; text-wrap: pretty; }
 .about-small { font-size: var(--text-sm); line-height: 1.5; margin: 0; color: var(--color-text-inactive); }

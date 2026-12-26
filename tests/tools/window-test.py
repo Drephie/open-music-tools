@@ -3,9 +3,11 @@
 Chrome on this Mac. Run it from the repo root after changing shared/ui/modal.js,
 select.js, page.css or a tool's windows:
 
-    python3 tests/tools/window-test.py            every page, computer and phone (about 2 minutes)
-    python3 tests/tools/window-test.py piano/     one page
+    python3 tests/tools/window-test.py            every page, computer and phone (about 2 minutes; name a
+                                               third of the pages in each of three terminals to be quicker)
+    python3 tests/tools/window-test.py piano/     one page or more
 
+In every tool the name opens About, and the "?" (where there is one) stands before Settings.
 Each header button that opens a window is clicked with a real mouse: the window is
 solid, the focus goes in (not on the Patreon button) and stays in with Tab, the page
 behind doesn't scroll; Escape closes an open list first, then the window; Escape, × and
@@ -86,8 +88,11 @@ def try_page(page, folder, size):
         time.sleep(0.1)
     if page.js('now().open'):
         page.js("[...document.querySelectorAll('[role=dialog]')].filter((m) => m.offsetHeight).forEach((m) => { m.style.display = 'none'; })")
-    page.js("""(() => { window.openers = [...document.querySelectorAll('.header-actions button, .past-btn, #cards-btn, #settings-toggle, #tutorial-toggle, #choordination-watermark')].filter((b) => b.offsetParent && !b.disabled && !b.matches('#record-btn, #lang-btn')); })()""")
+    page.js("""(() => { window.openers = [...document.querySelectorAll('.title-btn, .header-actions button, .bar-icons button, .past-btn, #cards-btn, #settings-toggle, #tutorial-toggle, #choordination-watermark')].filter((b) => b.offsetParent && !b.disabled && !b.matches('#record-btn, #lang-btn')); })()""")
     count, tried = page.js('openers.length'), 0
+    if folder and folder not in ('privacy/', 'terms/', 'choordination/'):   # the name opens About; nothing else does (Choordination has its own markup)
+        check(f'{folder} {size[0]}: the name is a button in the h1, with a window', page.js("!!document.querySelector('h1 > #title-btn') && !!document.getElementById('about-modal') && !document.getElementById('about-btn')"))
+        check(f'{folder} {size[0]}: a ? stands just before Settings, or there is no Help window', page.js("!document.getElementById('help-modal') === !document.querySelector('.header-actions > :is(#help-btn, .help-btn) + :is(#settings-btn, .settings-btn)')"))
     for i in range(count):
         button = f'openers[{i}]'
         if not page.js(f'{button}.offsetParent !== null'):
