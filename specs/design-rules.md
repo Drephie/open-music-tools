@@ -161,7 +161,7 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 
 ## Help and About windows (agreed by their cabinet, 25 December 2026; two windows since Drephie, 26 December 2026)
 
-- **The tool's name opens About:** a button inside the `h1` (`#title-btn`, `.title-btn` in `page.css`) with a small circled i after the name. No About button beside it. `aboutAndHelp` in `page.js` opens both windows. Choordination, the model, has its own markup and no i: its name shows in people's videos (Chordigits hides the i over the camera).
+- **The tool's name opens About:** a button inside the `h1` (`#title-btn`, `.title-btn` in `page.css`) with no icon after the name (Drephie, 2026-12-26). No About button beside it. `aboutAndHelp` in `page.js` opens both windows. Choordination, the model, has its own markup.
 - **"?" opens Help,** just before Settings, always called "How it works" (`help` in `strings.js`): steps, controls, then the keyboard keys (`helpBody`, `helpKeys`). Nothing about the site, no Patreon.
 - **No "?" where the page explains itself** or its lessons do: Ear Trainer, Harmony Trainer, Music Theory, Metronome, Instrument Tuner, Key & Speed Changer, Vocal Splitter. Their keyboard keys stay in About (`aboutKeys`), so nothing is lost.
 - **One order in every About:** what the tool does in a few sentences, what happens to your sound or song, (the keyboard keys, without a "?"), the line about the site (`aboutSite`, one text for all), credits, Patreon last. The first words are about the tool.
