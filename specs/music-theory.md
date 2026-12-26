@@ -113,7 +113,7 @@ Answers, number keys, the counter, going on where you left, checkpoint cards and
 
 ## Review and corrections (2026-12-26)
 
-Drephie asked for a full review: what the course teaches, and how it looks and works, on the phone and the computer equally. How it was checked: every lesson's questions with the test page, the questions counted over 200 runs of each lesson, every Learn card and most kinds of question looked at at 375 × 667 and 1280 × 720, and the Impeccable checklist (scored by hand, its program was not run) and UI UX Pro Max rules for the look.
+Drephie asked for a full review: what the course teaches, and how it looks and works, on the phone and the computer equally. How it was checked: every lesson's questions with the test page, the questions counted over 200 runs of each lesson, every lesson measured on a small phone in all 8 themes and 3 languages and on a computer in 3 themes, several cards and questions looked at at 375 × 667 and 1280 × 720, and the Impeccable checklist (scored by hand, its program was not run) and UI UX Pro Max rules for the look.
 
 **Found and fixed, most important first:**
 1. **The bass staff asked nine notes at once**, three of them never shown. Now three at a time, like the treble staff, each named on its card. Stars earned before count for the new lessons too, so nobody loses a musician, a card or a level.
@@ -124,7 +124,7 @@ Drephie asked for a full review: what the course teaches, and how it looks and w
 6. **"Earlier mistakes first" in a Mix** was promised here but not built. Now a Mix starts with up to three.
 7. Smaller: "is it a G?" could show a note below the staff before those are taught; a first whole step could need a black key not yet explained; a rhythm of two taps could not be wrong; "Start again" was too small for a finger; the rhythm signs were tiny; "Got it" was below the edge of a small phone in some themes; the band's names were 11 px.
 
-**Look and use, by the Impeccable checklist:** before 28 of 40, after 32. Strong: one clear thing to do per screen, the same look everywhere, answers marked by a sign and not only by colour. Weakest, and still open: a wrong answer gives the right one but not the reason, and the Learn card can't be opened again from inside a lesson.
+**Look and use, by the Impeccable checklist** (ten points, 0 to 4 each, scored by hand by Claude): **26 of 40 before, 28 after.** Showing where you are 3, plain words 3, a way out 3, sameness 2 → 3 (nothing jumps on phones now), avoiding slips 3, not needing to remember 1 → 2 (cards show what is asked), ways to go faster 4, calm look 3, help after a mistake 2, help on demand 2. The last two are the weakest and still open: a wrong answer gives the right one but not the reason, and the Learn card can't be opened again from inside a lesson.
 
 **Not checked:** a real phone, and anything by ear.
 
