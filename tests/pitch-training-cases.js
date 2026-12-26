@@ -41,6 +41,21 @@ export function checkTraining(E, S, line = null, core = null) {
       check(r, E.span(ex) === sp, `${id}: span ${E.span(ex)}, expected ${sp}`);
       check(r, E.buildRound(ex, 60, 80).beats === beats, `${id}: ${E.buildRound(ex, 60, 80).beats} beats, expected ${beats}`);
     }
+    // The drafts in minor (only with ?new): their notes from La, against the scale's own.
+    const minor = { minorFive: [9, 11, 0, 2, 4], minorArp: [9, 0, 4], minorScale: [9, 11, 0, 2, 4, 5, 7], minorHarm: [9, 11, 0, 2, 4, 5, 8] };
+    const drafts = E.ALL_EXERCISES.filter((e) => e.draft);
+    check(r, drafts.length === 4 && drafts.every((e) => minor[e.id] && E.LEVELS.includes(e.level)) && (E.NEW || !E.EXERCISES.some((e) => e.draft)), 'the four minor drafts, out of the list');
+    for (const ex of drafts) {
+      const parts = E.buildRound(ex, 57, 80).parts, pcs = [...new Set(parts.map((p) => p.m0 % 12))].sort((x, y) => x - y), names = E.keyNames(57, false, ex);
+      check(r, pcs.join() === [...minor[ex.id]].sort((x, y) => x - y).join() && parts[0].m0 === 57 && parts[parts.length - 1].m0 === 57, `${ex.id}: ${pcs.join()}`);
+      for (let st = 41; st < 65; st++) {
+        const nm = E.keyNames(st, false, ex), n = E.startName(st, false, ex), on = E.buildRound(ex, st, 80).parts.map((p) => nm[p.m0 % 12]);
+        check(r, on.every(Boolean) && nm[st % 12] === n.name, `${ex.id} from ${st}: a note with no name: ${on}`);
+        if (ex.kind === 'scale') check(r, on.slice(0, on.length >> 1).every((x, i, all) => !i || (all[i].charCodeAt(0) - all[i - 1].charCodeAt(0) + 7) % 7 === 1), `${ex.id} from ${st}: letters ${on}`);
+      }
+      for (const far of E.FAR_CHOICES) for (const note of Object.values(E.VOICES)) { const g = E.startRange(ex, far); check(r, note >= g.min && note <= g.max, `${ex.id}: ${note} outside ${g.min}..${g.max}`); }
+      check(r, names[8] === (ex.id === 'minorHarm' ? 'G#' : null), `${ex.id}: A minor's G sharp: ${names[8]}`);
+    }
     check(r, E.exerciseById('nonsense').id === 'five', 'an unknown id should give the first exercise');
     // The five-note scale on Re4 at 80: D E F# G A G F# E D, a beat (0.75 s) each, the last two beats.
     const five = E.buildRound(E.exerciseById('five'), 62, 80);

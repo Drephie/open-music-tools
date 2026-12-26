@@ -25,7 +25,7 @@ import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
-import { EXERCISES, LEVELS, exerciseById, digits, VOICES, SPEEDS, FAR_CHOICES, clampStart, startRange, roundStarts, roundPlan, keyNames, startName } from './exercises.js';
+import { EXERCISES, NEW, LEVELS, exerciseById, digits, VOICES, SPEEDS, FAR_CHOICES, clampStart, startRange, roundStarts, roundPlan, keyNames, startName } from './exercises.js';
 import { TOLERANCE, LATE, judgeRound, judgePart, prepare, fillOf, summary } from './score.js';
 import { TRAINING_STRINGS } from './strings.js';
 
@@ -60,7 +60,7 @@ function readSettings() {
 const settings = readSettings();
 // Theme and language are one choice for the whole hub.
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
-const save = () => saveSettings(SETTINGS_KEY, settings);
+const save = () => !NEW && saveSettings(SETTINGS_KEY, settings);   // with ?new (exercises Drephie hasn't tried yet) nothing is saved
 if (hubNames()) settings.solfege = hubNames() === 'solfege';   // one choice for every tool
 const solfege = () => (settings.solfege === null ? settings.lang !== 'en' : settings.solfege);
 const tol = () => (settings.precise ? TOLERANCE.precise : TOLERANCE.normal);
@@ -354,7 +354,7 @@ async function keepScreenAwake(on) {
 }
 
 // --- THE STATUS LINE ---
-function noteName(r, m) { return prettyName(keyNames(r.start, solfege())[pcOf(m)] || ''); }
+function noteName(r, m) { return prettyName(keyNames(r.start, solfege(), exerciseById(settings.ex))[pcOf(m)] || ''); }
 
 // A few notes low or high: named when they are one or two ("Mi and Sol were a little low").
 function fewText(tip, names) {
@@ -407,7 +407,7 @@ function lastRoundText(ph) {
 }
 
 const roundsText = () => tf('idleSub', { n: 2 * settings.far + 1, far: settings.far });
-const startLabel = (midi) => { const n = startName(midi, solfege()); return { name: n.name, octave: n.octave, text: `${prettyName(n.name)}${n.octave}` }; };
+const startLabel = (midi) => { const n = startName(midi, solfege(), exerciseById(settings.ex)); return { name: n.name, octave: n.octave, text: `${prettyName(n.name)}${n.octave}` }; };
 
 let last = { main: null, sub: null, again: null, dot: null, msg: null };
 let lastSpoken = '';
@@ -574,7 +574,7 @@ function frame(nowMs) {
   const k = r.result ? r.result.octave : r.octave;
   const line = !ph && !r.result ? { forEach() {} } : k ? { forEach: (a, b, fn) => trace.forEach(a, b, (time, m) => fn(time, m - 12 * k)) } : trace;
   const pcs = [...new Set(r.plan.parts.flatMap((p) => [pcOf(p.m0), pcOf(p.m1)]))];
-  const names = keyNames(r.start, solfege());
+  const names = keyNames(r.start, solfege(), exerciseById(settings.ex));
   view.draw({ trace: line, start, end, low, high, names, cName: keyNames(60, solfege())[0], keyPcs: pcs, pressed, dot, targets, cursor, traceShift: shift });
   const metering = showLevel(dt);
   if (run || moving || metering || pressed !== null) frameId = requestAnimationFrame(frame);

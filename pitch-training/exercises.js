@@ -6,10 +6,13 @@
  *     and to are steps of the major scale (1 = the starting note, 8 the octave
  *     above, up to 10; 0 is the 7th just below the starting note); a part with
  *     from ≠ to is a slide. An exercise with half: true counts its parts in half
- *     steps from the starting note (the chromatic scales; top: the step reached). kind: 'scale' | 'arpeggio' |
+ *     steps from the starting note (the chromatic scales; top: the step reached).
+ *     minor: 'natural' or 'harmonic' (the 7th raised) counts them in that minor scale. kind: 'scale' | 'arpeggio' |
  *     'interval' | 'slide'.
  *     level: 'easy' | 'medium' | 'hard' (the list is grouped by it). A part
  *     [null, null, beats] is a rest.
+ *   ALL_EXERCISES  with the drafts too (draft: true): exercises Drephie hasn't tried yet,
+ *     in the list only with ?new in the address (NEW), and then nothing is saved
  *   LEVELS  ['easy', 'medium', 'hard']
  *   exerciseById(id)  the exercise, or the five-note scale for an unknown id
  *   digits(ex)        '1 2 3 4 5 4 3 2 1', or '1 ↗ 5 ↘ 1' for a slide: for the list
@@ -50,19 +53,19 @@
  *       In 'along' the count-in also sounds the first note on the piano, for two beats.
  *   COUNT_IN = 4, RESULT_BEATS = 4
  *
- *   keyNames(start, solfege) -> 12 names by pitch class: the round's major key
+ *   keyNames(start, solfege, ex) -> 12 names by pitch class: the round's key, major or minor,
  *     spelled as the key spells it (Fa# in Re major), null off the scale
- *   startName(midi, solfege) -> { name, octave }  a starting note as its key spells it
+ *   startName(midi, solfege, ex) -> { name, octave }  a starting note as its key spells it
  *     (Reb4, not Do#4: it starts Reb major). Names use ASCII # and b.
  */
 import { laneNames } from '../shared/pitch-line.js';
-import { keyRootName } from '../shared/theory.js';
+import { keyRootName, spellOnLetter, tonicLetterIdx } from '../shared/theory.js';
 
 const MAJOR = [-1, 0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
-const semis = (step) => MAJOR[step];
+const MINOR = { natural: [-2, 0, 2, 3, 5, 7, 8, 10, 12, 14, 15], harmonic: [-1, 0, 2, 3, 5, 7, 8, 11, 12, 14, 15] };
 // A chromatic exercise ({ half: true }) counts its parts in half steps from the
 // starting note instead of steps of the scale; `top` is the step it reaches.
-const offs = (ex, v) => (ex.half ? v : semis(v));
+const offs = (ex, v) => (ex.half ? v : (MINOR[ex.minor] || MAJOR)[v]);
 const notes = (ex) => ex.parts.filter((p) => p[0] !== null);
 // One beat per step, the last held for two; '-' is a one-beat rest.
 const seq = (steps) => steps.map((v, i) => (v === '-' ? [null, null, 1] : [v, v, i === steps.length - 1 ? 2 : 1]));
@@ -71,7 +74,7 @@ const chrom = (id, n, top) => {
   return { id, kind: 'scale', half: true, top, parts: up.concat(up.slice(0, -1).reverse()).map((v, i, a) => [v, v, i === a.length - 1 ? 2 : 1]) };
 };
 
-export const EXERCISES = [
+export const ALL_EXERCISES = [
   // easy
   { id: 'repeat', kind: 'scale', parts: seq([1, 1, 1, 1, 1, 1, 1, 1]), level: 'easy' },
   { id: 'steps12', kind: 'scale', parts: seq([1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1]), level: 'easy' },
@@ -81,6 +84,8 @@ export const EXERCISES = [
   { id: 'fifth', kind: 'interval', parts: [[1, 1, 2], [5, 5, 2], [1, 1, 2]], level: 'easy' },
   { id: 'slide5', kind: 'slide', parts: [[1, 1, 1], [1, 5, 2], [5, 5, 1], [5, 1, 2], [1, 1, 1]], level: 'easy' },
   { ...chrom('chrom3', 4, 3), level: 'easy' },
+  { id: 'minorFive', kind: 'scale', minor: 'natural', parts: seq([1, 2, 3, 4, 5, 4, 3, 2, 1]), level: 'easy', draft: true },
+  { id: 'minorArp', kind: 'arpeggio', minor: 'natural', parts: seq([1, 3, 5, 3, 1]), level: 'easy', draft: true },
   // medium
   { id: 'groups3', kind: 'scale', parts: seq([1, 2, 3, '-', 1, 2, 3, '-', 1, 2, 3, 2, 1, 0, 1]), level: 'medium' },
   { id: 'scale', kind: 'scale', parts: [1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2].map((s) => [s, s, 1]).concat([[1, 1, 2]]), level: 'medium' },
@@ -90,11 +95,15 @@ export const EXERCISES = [
   { id: 'octave', kind: 'interval', parts: [[1, 1, 2], [8, 8, 2], [1, 1, 2]], level: 'medium' },
   { id: 'slide8', kind: 'slide', parts: [[1, 1, 1], [1, 8, 2], [8, 8, 1], [8, 1, 2], [1, 1, 1]], level: 'medium' },
   { ...chrom('chrom5', 7, 5), level: 'medium' },
+  { id: 'minorScale', kind: 'scale', minor: 'natural', parts: seq([1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1]), level: 'medium', draft: true },
   // hard
   { id: 'thirds10', kind: 'scale', parts: [1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 8, 10, 8, 9, 7, 8, 6, 7, 5, 6, 4, 5, 3, 4, 2].map((s) => [s, s, 1]).concat([[1, 1, 2]]), level: 'hard' },
   { id: 'fours', kind: 'scale', parts: [5, 4, 3, 2, 5, 4, 3, 2, 5, 4, 3, 2, 1, 0, 1, 2].map((s) => [s, s, 1]).concat([[1, 1, 2]]), level: 'hard' },
   { ...chrom('chrom8', 12, 8), level: 'hard' },
+  { id: 'minorHarm', kind: 'scale', minor: 'harmonic', parts: seq([1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1]), level: 'hard', draft: true },
 ];
+export const NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).has('new');
+export const EXERCISES = ALL_EXERCISES.filter((e) => NEW || !e.draft);
 
 export const LEVELS = ['easy', 'medium', 'hard'];
 export const exerciseById = (id) => EXERCISES.find((e) => e.id === id) || EXERCISES.find((e) => e.id === 'five');
@@ -174,8 +183,17 @@ export function roundPlan(ex, start, bpm, hearing = 'listen') {
   return { parts, beat, demo, countIn, sing, result, end, sounds };
 }
 
-export const keyNames = (start, solfege) => laneNames(`${((start % 12) + 12) % 12}_maj`, solfege);
+const pcOf = (m) => ((m % 12) + 12) % 12;
+const modeOf = (ex) => (ex?.minor ? 'min' : 'maj');
+export function keyNames(start, solfege, ex = null) {
+  const root = pcOf(start), names = laneNames(`${root}_${modeOf(ex)}`, solfege);
+  if (ex?.minor === 'harmonic') {   // the raised 7th, on its own letter, in place of the scale's
+    names[(root + 10) % 12] = null;
+    names[(root + 11) % 12] = spellOnLetter(tonicLetterIdx(root, 'min') + 6, (root + 11) % 12, solfege);
+  }
+  return names;
+}
 
-export function startName(midi, solfege) {
-  return { name: keyRootName(((midi % 12) + 12) % 12, 'maj', solfege), octave: Math.floor(midi / 12) - 1 };
+export function startName(midi, solfege, ex = null) {
+  return { name: keyRootName(pcOf(midi), modeOf(ex), solfege), octave: Math.floor(midi / 12) - 1 };
 }
