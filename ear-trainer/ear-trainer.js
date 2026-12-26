@@ -9,7 +9,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import { guardStartOver,
   pathHtml, goalTicks, showDays, allDone, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys,
 } from '../shared/ui/course-path.js';
@@ -985,7 +985,7 @@ document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventL
 // In use while a question is on screen: the window may come when a lesson or game ends.
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => isPlaying() || document.body.dataset.screen === 'quiz' || document.body.dataset.screen === 'learn' });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
-$('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+aboutAndHelp(modals);
 
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');

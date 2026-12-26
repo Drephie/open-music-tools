@@ -227,6 +227,8 @@ Levels 2–5 (building blocks, harmony in a key with the Harmony Trainer's sung 
   - Checks, all pass: `release-check.sh` (19 terminal tests); `window-test.py`, `loading-test.py`, `sound-test.py` over every tool; `snake-test.py` with a real song (no frame over 33 ms); every page in 8 themes × 3 languages at 1280 × 720 and 1440 × 900 (1008 loads) and at the two phone sizes (1008 loads); 20 test pages (not `lyrics.html` and `chord-ear.html`; the words' terminal test ran).
   - Fails, also on the version published before: `webkit-check.swift`, the metronome brought back from memory is suspended (it plays at the next tap).
   - Not checked: a real phone, by ear, a real camera, Windows, Firefox.
+- **About and Help apart, 2026-12-26 (`CACHE_NAME` open-music-tools-v160; not pushed yet).** Drephie: as in Choordination, the tool's name opens a brief (About), and a "?" beside Settings opens "How it works" where the page doesn't explain itself (11 tools with it, 7 without; the list and the rules are in `specs/design-rules.md`). Texts split in the three languages. Not looked at on a real phone.
+
 ## Found in the hub phone test (2026-10-24), not yet looked at
 
 - **Piano:** with the iPhone's silent switch on, the first sound comes about 10 seconds late, then it plays normally. The Piano sets up sound like the Metronome, which works with the switch on, so this needs its own look on Drephie's phone.

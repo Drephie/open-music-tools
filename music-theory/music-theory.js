@@ -13,7 +13,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import { guardStartOver,
   pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
@@ -969,7 +969,7 @@ closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => isPlaying() || ['quiz', 'learn'].includes(document.body.dataset.screen) });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
-$('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+aboutAndHelp(modals);
 
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');

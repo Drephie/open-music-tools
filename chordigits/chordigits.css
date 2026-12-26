@@ -71,14 +71,10 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
   background: color-mix(in srgb, var(--bg-page) 72%, transparent);
 }
 /* The name big at the top left, as Choordination's; the links free in the bottom corners. */
-/* The name, big and in capitals: it shows in the videos people share. A tap on
-   it opens About, as Choordination's name does. */
-.title-btn { all: unset; cursor: pointer; display: inline-block; transition: transform 0.2s ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
-.title-btn { position: relative; }
-.title-btn::after { content: ''; position: absolute; inset: -8px 0; }
-.title-btn:active { transform: scale(0.98); transition-duration: 0.1s; }
-@media (hover: hover) and (pointer: fine) { .title-btn:hover { transform: scale(1.03); } }
-.title-btn:focus-visible { outline: 2px solid var(--color-right); outline-offset: 4px; border-radius: 6px; }
+/* The name, big and in capitals: it shows in the videos people share, so over
+   the camera it goes without the small i that page.css puts after it. */
+body.camera-on .title-btn { --i-room: 0px; }
+body.camera-on .title-btn > span::after { display: none; }
 .tool-header .tool-title { font-size: clamp(calc(30 * var(--u)), 5cqw, calc(58 * var(--u))); line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: var(--credit-shadow); }
 .tool-header { flex-wrap: wrap; } /* a narrow window: the buttons go under the name, on the right */
 .header-actions { margin-left: auto; }
@@ -201,16 +197,15 @@ body.compact .header-actions { gap: 8px; }
 body.compact .cdg-chord { padding: 2px 14px; }
 body.compact .tool-footer { font-size: calc(11 * var(--u)); }
 /* How to play on a short stage: small enough to read whole, its button always in view. */
-body.compact #how-modal { padding: 14px 16px; gap: 8px; }
-body.compact #how-modal .cdg-how { font-size: calc(13 * var(--u)); line-height: 1.35; gap: 4px; }
-body.compact #how-modal .about-small { font-size: calc(12 * var(--u)); }
-body.compact #how-modal .modal-header h2 { font-size: calc(17 * var(--u)); }
+body.compact #help-modal { padding: 14px 16px; gap: 8px; }
+body.compact #help-modal .cdg-how { font-size: calc(13 * var(--u)); line-height: 1.35; gap: 4px; }
+body.compact #help-modal .about-small { font-size: calc(12 * var(--u)); }
+body.compact #help-modal .modal-header h2 { font-size: calc(17 * var(--u)); }
 #how-ok { position: sticky; bottom: 0; flex: none; }
 body.narrow .cdg-numbers.chromatic { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
 /* Reduce motion: the title button doesn't grow or shrink, nothing goes round. */
 @media (prefers-reduced-motion: reduce) {
-  .title-btn, .title-btn:active, .title-btn:hover { transform: none; transition: none; }
   .cdg-wait, .busy-dots i, .cdg-status.hint { animation: none; } .wait-ring::after { display: none; }
 }
 

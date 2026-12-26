@@ -180,6 +180,7 @@ body.narrow .controls { margin-left: 0; align-items: flex-start; }
 body.compact .tool-header, body.compact .tool-footer { display: none; }
 body.compact .bar-home { display: inline-flex; }
 body.compact .bar-icons { display: flex; }
+body:not(.compact) #help-about { display: none; }
 body.compact .scrub-link { display: block; }
 body.compact .piano-page {
   gap: 6px;

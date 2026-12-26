@@ -39,7 +39,7 @@ import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo, goHome, waitTitle } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo, goHome, waitTitle } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -89,7 +89,7 @@ const views = { start: $('start-view'), busy: $('busy-view'), result: $('result-
 const playBtn = $('play-btn'), playLabel = $('play-label'), posSlider = $('pos-slider'), timesEl = $('times');
 const soundsSwitch = $('sounds-switch'), sheetEl = $('sheet');
 const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg = $('names-seg');
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal'), editModal = $('edit-modal'), leaveModal = $('leave-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), supportModal = $('support-modal'), editModal = $('edit-modal'), leaveModal = $('leave-modal');
 
 function show(view) {
   for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
@@ -2084,7 +2084,7 @@ songDrop({
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal, editModal, leaveModal],
+  modals: [settingsModal, aboutModal, helpModal, supportModal, editModal, leaveModal],
   // A changed chord was drawn again: the focus goes to the new one.
   onHidden: (was) => { if (was.includes(editModal)) { stopCompare(); dropClip(); reviewing = null; relight(); } setTimeout(() => { if ((document.activeElement === document.body || !document.activeElement.getClientRects().length) && song && !modals.current() && editing >= 0) { const el = (song.view === 'words' ? wordsEl : sheetEl).querySelector(`[data-i="${editing}"]:not(.held)`); if (el) el.focus({ preventScroll: true }); } }); },
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
@@ -2094,7 +2094,7 @@ document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventL
 // Listening or playing counts as use, so the Patreon window never interrupts it.
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => playing, isWorking: () => busy || !views.busy.hidden || !!splitting || !!hearingWords });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
-$('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
+aboutAndHelp(modals);
 
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
