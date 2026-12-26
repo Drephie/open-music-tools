@@ -3,7 +3,7 @@
  * shared by tests/music-theory.html and tests/tools/run-music-theory-test.js.
  * checkCourse(C, staff, theory) -> [{ section, checked, failed, examples }]
  */
-import { whyOf, WITHOUT_WHY, signatureNotes } from '../music-theory/why.js';
+import { whyOf, WITHOUT_WHY } from '../music-theory/why.js';
 export function checkCourse(C, staff, theory, strings = null) {
   const out = [];
   const check = (section, items, fn) => {
@@ -544,7 +544,7 @@ export function checkCourse(C, staff, theory, strings = null) {
     const lab = (l) => (l.note ? nm(l.note) : l.key ? `${nm(l.key)} major` : l.chord ? nm(l.chord) + { maj: '', min: 'm', dim: 'dim', aug: 'aug' }[l.chord.q] : l.num || strings.en[l.t]);
     const word = (v) => (v && v.list ? v.list.map(nm).join(' ') : v && v.label ? lab(v.label) : v && v.t ? strings.en[v.t] : v && typeof v === 'object' ? nm(v) : String(v));
     const say = (w) => strings.en[w.key].replace(/\{(\w+)\}/g, (m, k) => (w.vars && k in w.vars ? word(w.vars[k]) : m));
-    const units = C.SECTIONS.flatMap((s) => s.units), every = [];
+    const units = C.ALL_SECTIONS.flatMap((s) => s.units), every = [];   // the drafts too
     units.forEach((u, k) => u.kinds.forEach(([kind, o]) => { for (let n = 0; n < 40; n++) every.push(C.makeQuestion(kind, { ...o, easy: n % 2 === 0 }, seeded(k * 1000 + n))); }));
     check('Why?: every kind of question has a reason, or is on the list of those without; its words exist in three languages', every, (q) => {
       const w = whyOf(q);
@@ -560,8 +560,29 @@ export function checkCourse(C, staff, theory, strings = null) {
       if (/[{}]|undefined|NaN|null/.test(text)) return `${q.kind}: ${text}`;
       if (text.split(' ').length > 14) return `${q.kind}: too long: ${text}`;
       const c = q.choices && q.choices.find((x) => String(x.id) === String(q.answer));
-      if (c && (c.label.note || c.label.key || c.label.chord || c.label.num) && !text.includes(lab(c.label))) return `${q.kind}: "${text}" does not say ${lab(c.label)}`;
+      if (c && (c.label.note || c.label.key || c.label.chord || c.label.num) && !text.includes(q.kind === 'circleFifth' ? nm(c.label.key) + '.' : lab(c.label))) return `${q.kind}: "${text}" does not say ${lab(c.label)}`;
       if (q.input === 'keys' && !text.includes(nm(q.answer.note || q.prompt.vars.note))) return `${q.kind}: "${text}" does not say the key`;
+    });
+    // The drafts: the order of sharps and flats, and the circle, against the scales themselves.
+    const signsOf = (n) => { const sig = Object.keys(C.KEY_NOTES_BY_SIG).find((x) => nm(C.KEY_NOTES_BY_SIG[x]) === nm(n)); return C.majorScale(sig).slice(0, 7).filter((x) => x.a).map(nm); };
+    check('The order of sharps and flats, and the circle of fifths: every answer is true, and only one is', every.filter((q) => /^(sigNext|sigCount|sigLast|circle)/.test(q.kind)), (q) => {
+      const c = q.choices.find((x) => String(x.id) === String(q.answer)), v = q.prompt.vars || {}, order = q.prompt.key.includes('Sharp') ? 'F#C#G#D#A#E#' : 'BbEbAbDbGbCb';
+      if (new Set(q.choices.map((x) => (x.label.key ? pc(C.midiOf(x.label.key)) : lab(x.label)))).size !== 4) return `${q.kind}: choices ${q.choices.map((x) => lab(x.label))}`;
+      const fifthUp = (a, b) => (C.midiOf(b) - C.midiOf(a) + 24) % 12 === 7 && (b.l - a.l + 7) % 7 === 4;
+      const ok = {
+        sigNext: () => nm(c.label.note) === order.slice(2 * Math.abs(q.view.staff.sig), 2 * Math.abs(q.view.staff.sig) + 2),
+        sigCount: () => signsOf(v.key).length === Number(c.label.num) && signsOf(v.key).every((x) => x[1] === (q.prompt.key === 'askCountSharps' ? '#' : 'b')),
+        sigLast: () => { const mine = signsOf(v.key); return nm(c.label.note) === order.slice(2 * mine.length - 2, 2 * mine.length) && mine.includes(nm(c.label.note)); },
+        circleMore: () => { const a = signsOf(v.key), b = signsOf(c.label.key); return b.length === a.length + 1 && b.every((x) => x[1] === (q.prompt.key === 'askMoreSharp' ? '#' : 'b')); },
+        circleFifth: () => (q.prompt.key === 'askFifthUp' ? fifthUp(v.note, c.label.key) : fifthUp(c.label.key, v.note)),
+        circleGap: () => { const k = C.CIRCLE.indexOf(q.view.gap), at = (i) => C.KEY_NOTES_BY_SIG[C.CIRCLE[(i + 12) % 12]]; return pc(C.midiOf(c.label.key) - C.midiOf(at(k - 1))) === 7 && pc(C.midiOf(at(k + 1)) - C.midiOf(c.label.key)) === 7; },
+      }[q.kind]();
+      return ok ? null : `${q.kind}: ${JSON.stringify(q.prompt)} -> ${lab(c.label)}`;
+    });
+    check('Drafts are out of the course, and finished sections stay finished when they come in', [0], () => {
+      if (C.SECTIONS.some((s) => s.units.some((u) => u.draft)) || C.LESSONS.some((l) => /^(sigOrder|circle)/.test(l.id))) return 'a draft is in the course';
+      const c = C.carryStars({ 'sigFlats-meet': 2, 'sigFlats-practise': 3, 'sigFlats-mix': 1 });
+      return c['circle-mix'] === 1 && c['sigOrder-practise'] === 3 ? null : JSON.stringify(c);
     });
     // Every place on the staves, written out by hand.
     const treble = { 28: 'The short line under the staff is middle C.', 29: 'Just under the bottom line is D.', 30: 'The bottom line is E.', 31: 'The first space from the bottom is F.', 32: 'The second line from the bottom is G.', 33: 'The second space from the bottom is A.', 34: 'The middle line is B.', 35: 'The third space from the bottom is C.', 36: 'The fourth line from the bottom is D.', 37: 'The top space is E.', 38: 'The top line is F.', 39: 'Just above the top line is G.' };
@@ -579,7 +600,7 @@ export function checkCourse(C, staff, theory, strings = null) {
     });
     // The signatures: the notes named are the scale's own sharps or flats, in the order they are written.
     check('Why?: key signatures', [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6], (sig) => {
-      const signs = signatureNotes(sig).map(nm), scale = C.majorScale(sig).slice(0, 7).filter((n) => n.a).map(nm);
+      const signs = C.signatureNotes(sig).map(nm), scale = C.majorScale(sig).slice(0, 7).filter((n) => n.a).map(nm);
       if ([...signs].sort().join() !== [...scale].sort().join()) return `${sig}: ${signs} for ${scale}`;
       if (signs.join(' ') !== (sig > 0 ? 'F# C# G# D# A# E#' : 'Bb Eb Ab Db Gb Cb').split(' ').slice(0, Math.abs(sig)).join(' ')) return `${sig}: order ${signs}`;
       const w = whyOf({ kind: 'sigName', answer: String(sig) }), y = w.vars.y && nm(w.vars.y);

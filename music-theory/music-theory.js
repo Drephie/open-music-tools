@@ -62,7 +62,8 @@ function readSettings() {
 const settings = readSettings();
 // Theme and language are one choice for the whole hub.
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
-const save = () => saveSettings(SETTINGS_KEY, {
+// With ?new in the address (lessons Drephie hasn't tried yet) every lesson is open and nothing is saved.
+const save = () => !C.NEW && saveSettings(SETTINGS_KEY, {
   ...settings, theme: undefined, lang: undefined,
   stars: Object.fromEntries(C.LESSONS.map((l, i) => [l.id, settings.stars[i]]).filter(([, v]) => v)),
 });
@@ -228,6 +229,18 @@ function staffBox(staff, label = null) {
   return d;
 }
 // A view: what a question or a Learn card shows above its answers.
+// The circle of fifths: the twelve keys like the hours of a clock, C at the top. gap: this one shows "?";
+// counts: how many sharps or flats each one has, inside.
+function circleSvg({ gap = null, counts = false }) {
+  const place = (k, r) => { const a = k * Math.PI / 6; return `x="${(120 + r * Math.sin(a)).toFixed(1)}" y="${(120 - r * Math.cos(a)).toFixed(1)}"`; };
+  // The bottom key has two names: the one of the side the gap is on.
+  const name = (sig) => noteText(C.KEY_NOTES_BY_SIG[sig === 6 && gap < 0 ? -6 : sig]);
+  const list = C.CIRCLE.map((sig) => (sig === gap ? t('circleGapWord') : name(sig))).join(', ');
+  return `<svg class="circle5" viewBox="0 0 240 240" role="img" aria-label="${tf('circleAria', { list })}"><circle class="c5-ring" cx="120" cy="120" r="74"/>`
+    + C.CIRCLE.map((sig, k) => `<text class="c5-key${sig === gap ? ' is-gap' : ''}${sig ? '' : ' is-top'}" ${place(k, 100)}>${sig === gap ? '?' : name(sig)}</text>`
+      + (counts && sig ? `<text class="c5-n" ${place(k, 54)}>${Math.abs(sig)}${sig > 0 ? '♯' : '♭'}</text>` : '')
+      + `<circle class="c5-dot" ${place(k, 74).replace('x=', 'cx=').replace('y=', 'cy=')} r="3"/>`).join('') + '</svg>';
+}
 function renderView(el, view, opts = {}) {
   el.innerHTML = '';
   el.hidden = !view;
@@ -236,6 +249,7 @@ function renderView(el, view, opts = {}) {
   let keys = null;
   if (view.type === 'staff') el.appendChild(staffBox(view.staff));
   if (view.type === 'sign') el.appendChild(staffBox({ clef: 'treble', notes: [{ letter: 6, octave: 4, acc: view.acc, dur: 'w', cls: 'hl' }] }, t({ '#': 'sfSignSharp', b: 'sfSignFlat', n: 'sfSignNatural' }[view.acc])));
+  if (view.type === 'circle') el.insertAdjacentHTML('beforeend', circleSvg(view));
   if (view.type === 'both') el.appendChild(staffBox(view.staff));
   if (view.type === 'keys' || view.type === 'both') {
     keys = keyboardEl(view.type === 'both' ? view.keys : view, opts);
@@ -322,7 +336,7 @@ pathEl.addEventListener('click', (e) => {
   const b = e.target.closest('.note');
   if (!b) return;
   const i = Number(b.dataset.i);
-  if (!C.lessonOpenIn(settings.stars, i)) { pop(b, 'shake'); lockTip(b, tf('lockTip', { name: lessonName(firstOpenBefore(C.LESSONS, settings.stars, i)) })); return; }
+  if (!C.NEW && !C.lessonOpenIn(settings.stars, i)) { pop(b, 'shake'); lockTip(b, tf('lockTip', { name: lessonName(firstOpenBefore(C.LESSONS, settings.stars, i)) })); return; }
   openLesson(i);
 });
 pathKeys(pathEl);

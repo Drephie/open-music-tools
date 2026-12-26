@@ -150,6 +150,8 @@ const triadOn = (n, q) => [n, above(n, 2, TRIADS[q][0]), above(n, 4, TRIADS[q][1
 // Major keys by signature (1..6 sharps, -1..-6 flats), the tonic where its scale fits the treble staff.
 export const KEY_NOTES_BY_SIG = { 0: N(0, 4), 1: N(4, 4), 2: N(1, 4), 3: N(5, 4), 4: N(2, 4), 5: N(6, 3), 6: N(3, 4, '#'), '-1': N(3, 4), '-2': N(6, 3, 'b'), '-3': N(2, 4, 'b'), '-4': N(5, 4, 'b'), '-5': N(1, 4, 'b'), '-6': N(4, 4, 'b') };
 export const majorScale = (sig) => [0, 2, 4, 5, 7, 9, 11, 12].map((st, i) => above(KEY_NOTES_BY_SIG[sig], i, st));
+// The sharps (sig > 0) or flats of a signature, in the order they are always written.
+export const signatureNotes = (sig) => Array.from({ length: Math.abs(sig) }, (_, i) => N((sig > 0 ? 3 + 4 * i : 6 + 3 * i) % 7, 4, sig > 0 ? '#' : 'b'));
 const WHITES = range(28, 34);
 const STARTS = [...WHITES, N(6, 4, 'b'), N(2, 4, 'b'), N(5, 4, 'b'), N(3, 4, '#'), N(0, 4, '#')];
 const tw = (key) => ({ t: key });
@@ -165,6 +167,15 @@ function byEar(ids, right, soundOf, length, easy) {
 }
 const stackOf = (notes, extra = {}) => notes.map((n, i) => ({ ...whole(n), ...extra, ...(i ? { stack: true } : {}) }));
 const sigStaff = (sig, notes = []) => ({ clef: 'treble', sig, notes });
+// The circle of fifths, clockwise from the top: each key a 5th above the one before.
+export const CIRCLE = [0, 1, 2, 3, 4, 5, 6, -5, -4, -3, -2, -1];
+// Four keys to choose from: the right one and its nearest neighbours on the circle (never two names of one key).
+function keyChoices(sig, from, r) {
+  const at = (x) => ((x % 12) + 12) % 12, near = [-2, -1, 1, 2, 3, -3, 4, -4].map((d) => sig + d).filter((x) => Math.abs(x) <= 6 && x !== from && at(x) !== at(sig));
+  const ids = shuffle([sig, ...shuffle(near.filter((x, i) => near.findIndex((y) => at(y) === at(x)) === i), r).slice(0, 3)], r);
+  return { choices: ids.map((k) => ({ id: String(k), label: { key: KEY_NOTES_BY_SIG[k] } })), answer: String(sig) };
+}
+const fifthSound = (a, b) => [...chordSound(triadOn(KEY_NOTES_BY_SIG[a], 'maj'), 0, 0.7), ...chordSound(triadOn(KEY_NOTES_BY_SIG[b], 'maj'), 0.8, 1.1)];
 const sigFrom = (o, r) => pick(o.easy ? o.easySigs : o.sigs, r);
 // Wrong notes that could be mistaken for n: its letter with another sign, and its neighbours.
 const lookalikes = (n) => ['', '#', 'b'].map((a) => ({ ...n, a })).concat([above(n, 1, 1), above(n, 1, 2), N((n.l + 6) % 7, 4)])
@@ -508,6 +519,42 @@ const MAKERS = {
     const { choices, answer } = choicesOf(n, lookalikes(n), 3, r);
     return { prompt: { key: 'askSigNote' }, view: { type: 'staff', staff: sigStaff(sig, [{ ...whole(n), acc: '' }]) }, sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n))] };
   },
+  // A signature on the staff: which sharp (flat) is added next?
+  sigNext(o, r) {
+    const dir = r() < 0.5 ? 1 : -1, shown = 1 + Math.floor(r() * (o.easy ? 2 : 5)), n = signatureNotes(dir * (shown + 1))[shown];
+    const { choices, answer } = choicesOf(n, signatureNotes(dir * 6).filter((x) => x.l !== n.l), 4, r);
+    return { prompt: { key: dir > 0 ? 'askNextSharp' : 'askNextFlat' }, view: { type: 'staff', staff: sigStaff(dir * shown) }, sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n))] };
+  },
+  // How many sharps (flats) does A major have?
+  sigCount(o, r) {
+    const n = 1 + Math.floor(r() * (o.easy ? 3 : 6)), sig = r() < 0.5 ? n : -n;
+    const lo = Math.max(1, Math.min(3, n - Math.floor(r() * 4)));
+    return { prompt: { key: sig > 0 ? 'askCountSharps' : 'askCountFlats', vars: { key: KEY_NOTES_BY_SIG[sig] } }, view: null, sound: null, auto: false, input: 'choice',
+      choices: range(lo, lo + 3).map((_, i) => ({ id: String(lo + i), label: { num: String(lo + i) } })), answer: String(n), after: chordSound(triadOn(KEY_NOTES_BY_SIG[sig], 'maj')) };
+  },
+  // Which is the last sharp (flat) of A major?
+  sigLast(o, r) {
+    const n = 2 + Math.floor(r() * (o.easy ? 2 : 5)), sig = r() < 0.5 ? n : -n, all = signatureNotes(sig), last = all[n - 1];
+    const { choices, answer } = choicesOf(last, signatureNotes(Math.sign(sig) * 6).filter((x) => x.l !== last.l), 4, r);
+    return { prompt: { key: sig > 0 ? 'askLastSharp' : 'askLastFlat', vars: { key: KEY_NOTES_BY_SIG[sig] } }, view: null, sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(last))] };
+  },
+  // Which key has one sharp (flat) more than D major?
+  circleMore(o, r) {
+    const dir = r() < 0.5 ? 1 : -1, from = dir * Math.floor(r() * (o.easy ? 3 : 6));
+    return { prompt: { key: dir > 0 ? 'askMoreSharp' : 'askMoreFlat', vars: { key: KEY_NOTES_BY_SIG[from] } }, view: null, sound: null, auto: false, input: 'choice',
+      ...keyChoices(from + dir, from, r), after: fifthSound(from, from + dir) };
+  },
+  // Up (down) a 5th from D: which key?
+  circleFifth(o, r) {
+    const up = r() < 0.5, dir = up ? 1 : -1, reach = o.easy ? 2 : 5, from = Math.floor(r() * (2 * reach + 1)) - reach;
+    return { prompt: { key: up ? 'askFifthUp' : 'askFifthDown', vars: { note: KEY_NOTES_BY_SIG[from] } }, view: null, sound: null, auto: false, input: 'choice',
+      ...keyChoices(from + dir, from, r), after: fifthSound(from, from + dir) };
+  },
+  // The circle with a gap: which key is missing?
+  circleGap(o, r) {
+    const sig = pick(o.easy ? [-3, -2, -1, 1, 2, 3] : CIRCLE.filter((x) => x), r);
+    return { prompt: { key: 'askCircleGap' }, view: { type: 'circle', gap: sig }, sound: null, auto: false, input: 'choice', ...keyChoices(sig, null, r), after: fifthSound(sig - 1, sig) };
+  },
   // Which of three stacks is a triad (every other note)?
   triadPick(o, r) {
     const a = pick(range(29, 33), r), up = (...st) => [a, ...st.map((k) => N((dia(a) + k) % 7, Math.floor((dia(a) + k) / 7)))];
@@ -598,7 +645,11 @@ export const sameLetter = (q, midi) => q.input === 'keys' && q.answer.midi !== u
 const U = (id, kinds, learn) => ({ id, kinds, learn });
 const S = (id, units) => ({ id, units });
 const play = (...ms) => ms.map((m, i) => one(m, i * 0.6, 0.55));
-export const SECTIONS = [
+// Units with draft: true are only there with ?new in the address, until Drephie has tried them
+// (music-theory.js: every lesson is open then, and nothing is saved).
+export const NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).has('new');
+const draft = (unit) => ({ ...unit, draft: true });
+export const ALL_SECTIONS = [
   S('keyboard', [
     U('highLow', [['hearHL', {}], ['hearKey', {}], ['hearContour', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 71] }, demos: [{ label: { t: 'demoLow' }, sound: [one(60)] }, { label: { t: 'demoHigh' }, sound: [one(71)] }, { label: { t: 'demoUp' }, sound: play(60, 62, 64, 65, 67, 69, 71, 72) }] }),
     U('whiteKeys', [['keyName', {}], ['findKey', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 62, 64], labels: true }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { note: N(1, 4) }, sound: [one(62)] }, { label: { note: N(2, 4) }, sound: [one(64)] }] }),
@@ -643,6 +694,10 @@ export const SECTIONS = [
   S('signatures', [
     U('sigSharps', [['sigName', { sigs: [0, 1, 2, 3, 4, 5], easySigs: [1, 2, 3, 0] }], ['sigPick', { sigs: [0, 1, 2, 3, 4, 5], easySigs: [1, 2, 3, 0] }], ['sigNote', { sigs: [1, 2, 3, 4, 5], easySigs: [1, 2, 3] }]], { view: { type: 'staff', staff: sigStaff(2, [{ ...whole(N(1, 5)), cls: 'hl', named: true }]) }, demos: [1, 2, 3].map((k) => ({ label: { key: KEY_NOTES_BY_SIG[k] }, sound: chordSound(triadOn(KEY_NOTES_BY_SIG[k], 'maj')) })) }),
     U('sigFlats', [['sigName', { sigs: [-1, -2, -3, -4, -5, -6, 0, 1, 2, 3], easySigs: [-1, -2, -3, 0] }], ['sigPick', { sigs: [-1, -2, -3, -4, -5, -6, 0, 1, 2, 3], easySigs: [-1, -2, -3, 0] }], ['sigNote', { sigs: [-1, -2, -3, -4, -5, 1, 2, 3], easySigs: [-1, -2, -3] }]], { view: { type: 'staff', staff: sigStaff(-3, [{ ...whole(N(2, 5)), acc: '', cls: 'hl' }]) }, demos: [-1, -2, -3].map((k) => ({ label: { key: KEY_NOTES_BY_SIG[k] }, sound: chordSound(triadOn(KEY_NOTES_BY_SIG[k], 'maj')) })) }),
+    draft(U('sigOrder', [['sigNext', {}], ['sigCount', {}], ['sigLast', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: signatureNotes(6).map((n) => ({ ...whole({ ...n, o: n.l > 4 ? 4 : 5 }), named: true })) } },
+      demos: [{ label: { t: 'demoSharps' }, sound: play(...signatureNotes(6).map((n) => midiOf(n))) }, { label: { t: 'demoFlats' }, sound: play(...signatureNotes(-6).map((n) => midiOf(n))) }] })),
+    draft(U('circle', [['circleGap', {}], ['circleMore', {}], ['circleFifth', {}]], { view: { type: 'circle', counts: true },
+      demos: [1, -1].map((d) => ({ label: { t: d > 0 ? 'demoFifthsUp' : 'demoFifthsDown' }, sound: [0, 1, 2, 3].flatMap((k) => chordSound(triadOn(KEY_NOTES_BY_SIG[d * k], 'maj'), k * 0.8, k === 3 ? 1.2 : 0.7)) })) })),
   ]),
   S('triads', [
     U('triadBuild', [['triadPick', {}], ['triadMissing', {}], ['triadTap', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [...[N(0, 4), N(2, 4), N(4, 4)].map((n) => ({ ...whole(n), named: true })), ...stackOf([N(0, 4), N(2, 4), N(4, 4)], { cls: 'hl' })] } }, demos: [{ label: { t: 'demoOneByOne' }, sound: play(60, 64, 67) }, { label: { t: 'demoTogether' }, sound: chordSound([N(0, 4), N(2, 4), N(4, 4)]) }] }),
@@ -650,9 +705,10 @@ export const SECTIONS = [
     U('triadDimAug', [['triadKind', { set: ['maj', 'min', 'dim', 'aug'] }], ['triadHear', { groups: [['maj', 'aug'], ['min', 'dim'], ['dim', 'aug']] }], ['triadName', { set: ['maj', 'min', 'dim', 'aug'] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [...stackOf(triadOn(N(0, 4), 'dim')), ...stackOf(triadOn(N(0, 4), 'aug'))] } }, demos: ['min', 'dim', 'maj', 'aug'].map((q) => ({ label: { t: 'tr_' + q }, sound: chordSound(triadOn(N(0, 4), q)) })) }),
   ]),
 ];
-// Units that were part of another one until 2026-12-26: whoever had done that one keeps its stars here too,
+export const SECTIONS = ALL_SECTIONS.map((s) => ({ ...s, units: s.units.filter((u) => NEW || !u.draft) }));
+// Units that were part of another one until 2026-12-26, or came after it in a section some had finished: whoever had done that one keeps its stars here too,
 // so nobody loses a finished section, a musician or a level. carryStars(saved) works on { lesson id: stars }.
-const SPLIT_FROM = { dots: 'bars', bassLow: 'bassClef', bassMid: 'bassClef', bassTop: 'bassClef' };
+const SPLIT_FROM = { dots: 'bars', bassLow: 'bassClef', bassMid: 'bassClef', bassTop: 'bassClef', sigOrder: 'sigFlats', circle: 'sigFlats' };
 export const carryStars = (saved) => {
   const out = { ...saved };
   Object.entries(SPLIT_FROM).forEach(([unit, old]) => ['meet', 'practise', 'mix'].forEach((type) => {

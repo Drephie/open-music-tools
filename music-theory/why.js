@@ -5,7 +5,7 @@
  *         one asked for · a number or a string as it is.
  * It reads only what a question has always had, so mistakes kept before this existed get their reason too.
  * Tested against the notes in tests/music-theory-cases.js. */
-import { midiOf, INTERVALS, TRIADS, KEY_NOTES_BY_SIG, majorScale } from './course.js';
+import { midiOf, INTERVALS, TRIADS, KEY_NOTES_BY_SIG, majorScale, signatureNotes } from './course.js';
 
 const dia = (n) => n.o * 7 + n.l;
 const at = (d, a = '') => ({ l: ((d % 7) + 7) % 7, o: Math.floor(d / 7), a });
@@ -41,8 +41,8 @@ const signature = (sig) => {
   // Sharps: a half step under the key's name (its 7th note). Flats: the key's own name.
   return sig > 0 ? { key: 'whyLastSharp', vars: { key, y: majorScale(sig)[6] } } : { key: 'whyLastFlats', vars: { key, y: KEY_NOTES_BY_SIG[sig] } };
 };
-export const signatureNotes = (sig) => Array.from({ length: Math.abs(sig) }, (_, i) => ({ l: (sig > 0 ? 3 + 4 * i : 6 + 3 * i) % 7, o: 4, a: sig > 0 ? '#' : 'b' }));
 const sigOfKey = (n) => Number(Object.keys(KEY_NOTES_BY_SIG).find((s) => KEY_NOTES_BY_SIG[s].l === n.l && (KEY_NOTES_BY_SIG[s].a || '') === (n.a || '')));
+const fifth = (from, to) => ({ key: to > from ? 'whyMoreSharp' : 'whyMoreFlat', vars: { a: KEY_NOTES_BY_SIG[from], key: { label: { key: KEY_NOTES_BY_SIG[to] } } } });
 const triad = (root, on) => ({ key: 'whyEvery', vars: { list: { list: [0, 2, 4].map((k) => at(dia(root) + k)), on } } });
 
 const WHY = {
@@ -89,6 +89,16 @@ const WHY = {
   sigName: (q) => signature(Number(q.answer)),
   sigPick: (q) => { const sig = Number(q.answer), key = { label: { key: q.prompt.vars.key } }; return sig ? { key: 'whySigHas', vars: { key, list: { list: signatureNotes(sig) } } } : { key: 'whySigNone', vars: { key } }; },
   sigNote: (q) => { const x = rightChoice(q).label.note; return x.a ? { key: 'whySigTurns', vars: { p: plainOf(x), x } } : { key: 'whySigLeaves', vars: { x } }; },
+  sigNext: (q) => { const sig = q.view.staff.sig, k = Math.abs(sig); return { key: 'whyOrder', vars: { list: { list: signatureNotes(Math.sign(sig) * (k + 1)), on: k } } }; },
+  sigCount: (q) => { const key = q.prompt.vars.key; return { key: 'whyCountSigns', vars: { key: { label: { key } }, list: { list: signatureNotes(sigOfKey(key)) }, n: q.answer } }; },
+  sigLast: (q) => { const key = q.prompt.vars.key, list = signatureNotes(sigOfKey(key)); return { key: 'whySigHas', vars: { key: { label: { key } }, list: { list, on: list.length - 1 } } }; },
+  circleMore: (q) => fifth(sigOfKey(q.prompt.vars.key), Number(q.answer)),
+  circleFifth: (q) => {
+    const to = Number(q.answer), from = sigOfKey(q.prompt.vars.note), up = to > from;
+    const list = majorScale(up ? from : to).slice(0, 5);
+    return { key: up ? 'whyCountTo' : 'whyCountDown', vars: { n: 5, list: { list: up ? list : list.reverse(), on: 4 } } };
+  },
+  circleGap: (q) => ({ key: 'whyUpFifth', vars: { a: KEY_NOTES_BY_SIG[Number(q.answer) - 1], key: { label: rightChoice(q).label } } }),
   triadPick: (q) => ({ key: dia(fromStaff(rightChoice(q).label.staff.notes[0])) % 2 ? 'whySpaces' : 'whyLines' }),
   triadMissing: (q) => triad(q.prompt.vars.note, q.prompt.key === 'askTriadThird' ? 1 : 2),
   triadTap: (q) => triad(q.prompt.vars.note, q.prompt.key === 'askTapThird' ? 1 : 2),
