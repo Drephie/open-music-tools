@@ -433,7 +433,7 @@ $('learn-go').addEventListener('click', () => {
 // Ear questions.
 const choiceName = (q, c) => (q.kind === 'updown' || q.kind === 'majmin' ? t('ans_' + c) : q.kind === 'interval' ? t('ivn_' + c) : tf('ans_n', { n: c }));
 const choiceNames = (q) => q.choices.map((c) => choiceName(q, c));
-const canReplay = (q) => q.kind === 'clash' || q.kind === 'pick';   // after the answer, each one can be heard again
+const canReplay = (q) => q.kind === 'clash' || q.kind === 'pick' || q.kind === 'interval';   // after the answer, each one can be heard again
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 function renderQuiz() {
   const s = step(), q = s.q, numbers = plainNumbers(choiceNames(q));   // the number key is the answer itself: no second number on it
@@ -449,7 +449,7 @@ function renderQuiz() {
   const fb = $('fb-main');
   fb.className = 'fb-main' + (s.answered ? (s.ok ? ' good' : ' bad') : '');
   fb.innerHTML = !s.answered ? '' : `${icon(s.ok ? 'check' : 'cross', 'fb-icon')}<span>${t(s.ok ? 'right' : 'wrong')}</span>`;
-  $('fb-detail').textContent = !s.answered ? '' : [s.ok ? '' : tf('itWas', { a: choiceName(q, q.answer) }), canReplay(q) ? t('tapToHear') : ''].join(' ').trim();
+  $('fb-detail').textContent = !s.answered ? '' : [s.ok ? '' : tf('itWas', { a: choiceName(q, q.answer) }) + (canReplay(q) ? '.' : ''), canReplay(q) ? t(q.kind === 'interval' ? 'tapEach' : 'tapToHear') : ''].join(' ').trim();
   $('quiz-next').hidden = !s.answered;
   lessonCard.refresh();
 }
@@ -461,7 +461,8 @@ function playQuestion(opt = null) {
     if (opt === null && !q.noKey) {
       const intro = keyIntro(q.key, { scale: keyFirst(q.key, q.mode) === 'scale', mode: q.mode || 'major' });
       ev = [...intro.sounds.map((x) => ({ ...x, at: x.time })), ...ev.map((e) => ({ ...e, at: e.at + intro.length }))];
-    } else if (opt !== null) { const mine = ev.filter((e) => e.opt === opt), at0 = Math.min(...mine.map((e) => e.at)); ev = mine.map((e) => ({ ...e, at: e.at - at0 })); }
+    } else if (q.kind === 'interval') ev = C.intervalAs(q, opt);   // the answer tapped, on the same low note
+    else if (opt !== null) { const mine = ev.filter((e) => e.opt === opt), at0 = Math.min(...mine.map((e) => e.at)); ev = mine.map((e) => ({ ...e, at: e.at - at0 })); }
     startQueue(eventSounds(ev), nowS() + 0.1);
   });
 }
@@ -990,7 +991,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter' && !(el && el.matches && el.matches('button, a'))) {
     const next = { learn: 'learn-go', quiz: step && session && step().answered ? 'quiz-next' : null, sing: lastRound && !run ? 'sing-next' : null, course: 'course-next' }[screen];
     if (next && !$(next).hidden) { e.preventDefault(); $(next).click(); }
-  } else if (screen === 'quiz' && /^[1-9]$/.test(e.key) && session && !step().answered) {
+  } else if (screen === 'quiz' && /^[1-9]$/.test(e.key) && session && (!step().answered || canReplay(step().q))) {
     const b = $('answers').children[answerIndex(choiceNames(step().q), e.key, DIGITS)];
     if (b) b.click();
   }

@@ -47,6 +47,7 @@
  *   CHECK_PASS: a checkpoint passed at 85% gives its stars to every lesson of its section
  *   lessonOpen(stars, i), nextLesson(stars), checkpointSkip(stars, i, got):
  *     shared/ui/course-path.js's rules on this course's lessons
+ *   intervalAs(q, iv) -> the events of a "Which interval?" question with another interval on the same low note
  *   IV_SEMIS  { uni: 0, oct: 12, '5th': 7, '3rd': 4, '6th': 9 } (the interval names' sizes)
  */
 import { buildExercise, midiOf, pitchOf, MODES, VOICES } from './parts.js';
@@ -235,6 +236,12 @@ function questionKey(voice, random) {
 }
 const triad = (T, deg) => [0, 2, 4].map((o) => midiOf(deg + o, T) - 12);
 
+// In the key, like the question itself: a 3rd may be minor. Only the 5th is always 7 half steps (on Si the key's own is a tritone).
+export const intervalAs = (q, iv) => {
+  const lo = q.events[0].midi, base = [0, 1, 2, 3, 4, 5, 6].find((b) => midiOf(b, q.key) === lo);
+  const hi = iv === '5th' ? lo + 7 : midiOf(base + IV_STEPS[iv], q.key);
+  return q.events.map((e) => (e.kind === 'part' ? { ...e, midi: hi } : e));
+};
 export function makeQuestion(qs, { random = Math.random, voice = 'soprano' } = {}) {
   if (qs.kind === 'updown') {
     const T = questionKey(voice, random), mode = (qs.spec && qs.spec.mode) || 'major', h = MODES[mode].home;

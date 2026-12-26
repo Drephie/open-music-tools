@@ -225,6 +225,11 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
       for (const qs of C.lessonPlan(i).questions) {
         for (const voice of P.VOICE_ORDER) for (let k = 0; k < (qs.kind === 'pick' ? 3 : 20) ; k++) {
           const q = C.makeQuestion(qs, { random: rand, voice });
+          // Tapping an answer afterwards plays that interval on the same low note; the right one is the question itself.
+          if (q.kind === 'interval') for (const iv of q.choices) {
+            const mine = C.intervalAs(q, iv), lo = mine[0].midi, sizes = { uni: [0], oct: [12], '5th': [7], '3rd': [3, 4], '6th': [8, 9] }[iv], hi = mine.find((e) => e.kind === 'part').midi;
+            check(r, lo === q.events[0].midi && sizes.includes(hi - lo) && mine.every((e) => e.midi === (e.kind === 'part' ? hi : lo)) && (iv !== q.answer || JSON.stringify(mine) === JSON.stringify(q.events)), `${iv} tapped after ${q.answer}`);
+          }
           made++;
           check(r, q.choices.includes(q.answer), `${l.id} ${q.kind}: answer ${q.answer} not in ${q.choices}`);
           const ev = (kind, opt) => q.events.filter((e) => e.kind === kind && (opt === undefined || e.opt === opt));

@@ -1,6 +1,6 @@
 # "Why?" and the card: plan
 
-**Status:** being built, 2026-12-26. Drephie asked for the courses to go on without waiting for a yes on each plan, so Claude chose; anything here can still be changed. Built: step 1 (the card) and step 2 (the reasons). It is the first step of three roadmaps (Music Theory, Ear Trainer, Harmony Trainer), written once for all three. Items marked *(Claude's pick)* can be changed.
+**Status:** being built, 2026-12-26. Drephie asked for the courses to go on without waiting for a yes on each plan, so Claude chose; anything here can still be changed. Built: all three steps. It is the first step of three roadmaps (Music Theory, Ear Trainer, Harmony Trainer), written once for all three. Items marked *(Claude's pick)* can be changed.
 
 ## What it is for
 
@@ -27,7 +27,7 @@ It is worked out from the notes by rule, never written by an AI. A kind of quest
 - **In questions, before you answer, it is there too, and costs nothing** *(Claude's pick: looking something up is learning)*. Not in a Checkpoint, which is a test.
 - In the Harmony Trainer it can't be opened while a round is running; it is there before and after.
 
-**3. Hear both after a wrong "Which interval?" (Harmony Trainer).** Your answer, then the right one, like Compare in the Ear Trainer.
+**3. Hear any answer after "Which interval?" (Harmony Trainer).** Once you have answered, tapping an interval (or its number key) plays it from the same low note: your answer, the right one or any other. The tool's other questions already work like this, so there is no extra button *(Claude's pick; the draft said "your answer, then the right one")*.
 
 ## Not in this version
 

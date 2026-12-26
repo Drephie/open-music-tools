@@ -58,6 +58,8 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
   font: 600 calc(16 * var(--u))/1.15 var(--font-main); cursor: pointer; touch-action: manipulation; overflow-wrap: break-word;
 }
 .answers.replay .answer.after { cursor: pointer; }   /* pressed again: hear that one */
+.answers.replay .answer.after:not(.good, .bad) { opacity: 1; }
+.answers.replay .answer.after:active { transform: scale(0.96); }
 .fb-main { min-height: 1.3em; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: calc(18 * var(--u)); font-weight: 800; }
 .feedback { min-height: 56px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: center; }
 .fb-detail { font-size: calc(14 * var(--u)); color: var(--color-text-inactive); }
@@ -195,7 +197,7 @@ body[data-theme="bw"] .flame, body[data-theme="bw"] .star.on { color: var(--colo
 }
 @media (prefers-reduced-motion: reduce) {
   .done-stars .star, .shake, .burst span, .bar-fill { animation: none; transition: none; }
-  .answer:active:not(.after) { transform: none; }
+  .answer:active { transform: none !important; }
 }
 
 /* ---- Liquid Glass (after shared/ui/glass.css and lesson-glass.css; the other themes never change). */
