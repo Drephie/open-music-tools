@@ -24,7 +24,7 @@ import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { EXERCISES, LEVELS, exerciseById, digits, VOICES, SPEEDS, FAR_CHOICES, clampStart, startRange, roundStarts, roundPlan, keyNames, startName } from './exercises.js';
-import { TOLERANCE, LATE, judgeRound, judgePart, prepare, fillOf } from './score.js';
+import { TOLERANCE, LATE, judgeRound, judgePart, prepare, fillOf, summary } from './score.js';
 import { TRAINING_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -297,6 +297,7 @@ function stopRun(finished = false) {
     if (finished) for (const r of run.rounds) if (!r.result) judge(r);
     run.stopped = !finished;
     run.noMic = noMic;
+    if (finished && !noMic) run.sum = summary(run.rounds.map((r) => ({ start: r.start, parts: r.plan.parts, results: r.result.results })));
     lastRun = run;
     run = null;
   }
@@ -308,7 +309,7 @@ function stopRun(finished = false) {
   if (noMic) errorKey = micErr;   // now say why there was no microphone, and how to allow it
   showButtons();
   render(true);
-  if (lastRun && finished && !lastRun.noMic) announce(doneText(lastRun));
+  if (lastRun && finished && !lastRun.noMic) announce(`${doneText(lastRun)}. ${sumText(lastRun)}`);
   requestDraw();
 }
 
@@ -381,6 +382,19 @@ function octaveText(k) {
 
 // "Well done" only from 70% in tune.
 const doneText = (r) => tf(r.total > 0 && r.good / r.total >= 0.7 ? 'done' : 'inTune', { n: r.good, total: r.total });
+// What to work on, once the last round is over: the note that was off most often (or which way the misses
+// leaned), and from which starting note it got harder.
+function sumText({ sum }) {
+  if (!sum) return t('doneSub');
+  if (sum.nothing) return t('tipNothing');
+  const out = [], n = sum.note;
+  if (n) {
+    const note = { first: 'noteFirst', last: 'noteLast', top: 'noteTop', slideUp: 'slideUp', slideDown: 'slideDown', nth: 'noteNth' }[n.where];
+    out.push(tf((n.dir === 'low' ? 'sumLow' : 'sumHigh') + (n.far ? 'Far' : ''), { note: tf(note, { n: n.part + 1 }), n: n.n, g: n.of }));
+  } else if (sum.lean) out.push(t(sum.lean === 'low' ? 'leanLow' : 'leanHigh'));
+  if (sum.harder) out.push(tf(sum.harder.dir === 'up' ? 'harderUp' : 'harderDown', { note: startLabel(sum.harder.start).text }));
+  return out.join(' ') || t('doneSub');
+}
 // The last round's result stays readable while the next one is played
 // (when you sing along at once: while you sing it).
 function lastRoundText(ph) {
@@ -427,7 +441,7 @@ function render(force = false) {
       const oct = octaveText(r.result.octave);
       sub = tipText(r) + (oct ? ` · ${oct}` : '');
     }
-  } else if (lastRun && !lastRun.stopped) { main = doneText(lastRun); sub = t('doneSub'); }
+  } else if (lastRun && !lastRun.stopped) { main = doneText(lastRun); sub = sumText(lastRun); }
   else if (lastRun) { main = t('stopped'); sub = lastRun.total ? tf('inTune', { n: lastRun.good, total: lastRun.total }) : roundsText(); }
   else { main = t('idle'); sub = roundsText(); }
 
@@ -443,7 +457,7 @@ function render(force = false) {
   last.dot = dot;
   if (force || msg !== last.msg) { statusEl.classList.toggle('msg', msg); last.msg = msg; }
   if (spoken) announce(spoken);
-  else if (msg || !ph) announce(main);
+  else if (msg || (!ph && !(lastRun && !lastRun.stopped))) announce(main);
 }
 
 // --- THE GRAPH ---

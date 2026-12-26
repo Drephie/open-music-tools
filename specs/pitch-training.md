@@ -115,7 +115,7 @@ What it teaches, and how it looks and works, on the phone and the computer equal
 ## What comes next (roadmap, 2026-12-26)
 
 In this order, each piece with a short plan for Drephie to approve first:
-1. **What to work on, at the end.** Today: "82 of 99 in tune". Then also: which note was off most often, which way, and from which round it got harder.
+1. **What to work on, at the end: built, 2026-12-26** (the plan is below).
 2. **One line on what each exercise is good for**, and how to sing it. Drephie writes or approves these: this is a vocal coach's knowledge, not Claude's.
 3. **Find my voice:** on the first visit, ask the voice type, or find it by talking for a moment, as the Harmony Trainer already does. Today everybody starts as a soprano.
 4. **A path to follow:** the exercises in order, with stars, a streak and a daily warm-up of about five exercises, on the same course parts as the other three.
@@ -123,3 +123,21 @@ In this order, each piece with a short plan for Drephie to approve first:
 6. **Teacher-made exercises shared by link** (Drephie, 2026-11-03: later).
 
 **For Drephie to choose:** should it become a real course, with a path and stars (Claude's pick, keeping today's list as "Free practice"), or stay a warm-up tool and move out of Courses on the home page?
+
+## What to work on, at the end (plan and record, 2026-12-26)
+
+Built without waiting for a yes, as Drephie asked for the courses that day; everything here can still be changed.
+
+**What it is for.** After the last round the tool said how many notes were in tune, not what to do about it. Now it also says, in one or two short sentences, the one note to work on and where it got harder.
+
+**What it says**, in the line under "82 of 99 in tune":
+- **The note that was off most often, one way:** "The highest note was a little low in 7 of 11 rounds." Also "The first note", "The last note", "The slide up", "Note 3" (not in exercises of more than 10 notes: nobody counts to 17).
+- **No such note, but the misses lean one way:** "The notes you missed were mostly low."
+- **Where it got harder:** "From F4 up it got harder." (the round's starting note), or "down".
+- Nothing clear to say: "Start again, or pick another exercise", as before. Nothing heard at all: sing louder, or closer.
+
+**When it says it** *(Claude's picks)*. Only when it is more than luck: the note was off in at least 4 rounds and two in five, far more often than the others; the hard rounds had clearly fewer notes in tune (30 in 100 fewer at least). With misses at random it names a note in about 3 warm-ups in 100. A wrong tip is worse than none.
+
+**Not in it:** after Stop (too few rounds), how to fix it (Drephie's knowledge), and nothing is saved.
+
+**Checked:** made-up warm-ups whose weak spot is known (one note low, everything low, the high rounds hard, one bad round, at random), and a whole warm-up in the browser with a stand-in singer. **Drephie:** sing a warm-up with the top note low on purpose: does it say so, in words you would use?

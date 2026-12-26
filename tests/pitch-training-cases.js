@@ -243,5 +243,40 @@ export function checkTraining(E, S, line = null, core = null) {
     r.stats = `in tune: ${a.good}/9, timing fitted ${a.results.map((x) => x.shift).join(' ')} s; top note low: measured ${fmt(b.results[4].cents, 1)} cents; slide: ${c.good}/5`;
   }
 
+  // What to work on, after the last round: made-up warm-ups whose weak spot is known.
+  {
+    const r = row('What to work on: a warm-up sung with one note low, everything low, the high rounds hard, one round only off, at random, or not at all, is told so');
+    // off(note, start, round) -> cents; null: not sung.
+    const sung = (id, off, far = 5, start = 57) => S.summary(E.roundStarts(start, far).map((st, k) => {
+      const parts = E.buildRound(E.exerciseById(id), st, 80).parts, end = parts[parts.length - 1].t1, pts = [];
+      for (let t = 0; t < end; t += 0.02) { const q = parts.find((x) => t >= x.t0 && t < x.t1) || parts[parts.length - 1], c = off(q.i, st - start, k); pts.push([t, c === null ? NaN : S.targetAt(q, t) + c / 100]); }
+      return { start: st, parts, results: S.judgeRound(parts, pts, S.TOLERANCE.normal).results };
+    }));
+    const is = (name, got, want) => check(r, JSON.stringify(got) === JSON.stringify({ note: null, lean: null, harder: null, nothing: false, ...want }), `${name}: ${JSON.stringify(got)}`);
+    is('all in tune', sung('five', () => 0), {});
+    is('nothing heard', sung('five', () => null), { nothing: true });
+    is('the top note 40 low, every round', sung('five', (i) => (i === 4 ? -40 : 0)), { note: { part: 4, where: 'top', dir: 'low', far: false, n: 11, of: 11 } });
+    is('the last note 70 high, in 5 rounds', sung('five', (i, st, k) => (i === 8 && k < 5 ? 70 : 0)), { note: { part: 8, where: 'last', dir: 'high', far: true, n: 5, of: 11 } });
+    is('the second note 40 high', sung('five', (i) => (i === 1 ? 40 : 0)), { note: { part: 1, where: 'nth', dir: 'high', far: false, n: 11, of: 11 } });
+    is('the first note, once: too little to say', sung('five', (i, st, k) => (!i && k === 3 ? -60 : 0)), {});
+    is('every note 40 low', sung('five', () => -40), { lean: 'low' });
+    is('hard from 3 half steps up', sung('five', (i, st) => (st >= 3 ? -40 : 0)), { lean: 'low', harder: { start: 60, dir: 'up' } });
+    is('hard on the 2 lowest', sung('five', (i, st) => (st <= 1 ? (i % 2 ? 40 : -40) : 0)), { harder: { start: 58, dir: 'down' } });
+    is('the top note of the high rounds', sung('arp', (i, st) => (i === 2 && st >= 3 ? -60 : 0)), { note: { part: 2, where: 'top', dir: 'low', far: true, n: 5, of: 11 } });
+    is('the slide up', sung('slide5', (i) => (i === 1 ? -400 : 0)), { note: { part: 1, where: 'slideUp', dir: 'low', far: true, n: 11, of: 11 } });
+    is('a long exercise: its 17th note is not numbered', sung('thirds10', (i) => (i === 14 ? -40 : 0)), { lean: 'low' });
+    is('rounds left out do not count', sung('five', (i, st, k) => (k % 2 ? null : i === 4 ? -40 : 0)), { note: { part: 4, where: 'top', dir: 'low', far: false, n: 6, of: 6 } });
+    // Misses at random: seldom a note, seldom a place where it got harder.
+    let seed = 7, named = 0, harder = 0;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let k = 0; k < 300; k++) {
+      const miss = new Map(), got = sung(k % 2 ? 'five' : 'arp', (i, st, n) => { const key = n * 100 + i; if (!miss.has(key)) miss.set(key, rnd() < 0.2 ? (rnd() < 0.5 ? -40 : 40) : 0); return miss.get(key); }, [3, 5, 7][k % 3]);
+      if (got.note) named++;
+      if (got.harder) harder++;
+    }
+    check(r, named < 25 && harder < 15, `one note in five missed at random: a note named in ${named} of 300 warm-ups, "harder" in ${harder}`);
+    r.stats = `misses at random: a note named in ${named} of 300 warm-ups, "harder" in ${harder}`;
+  }
+
   return rows;
 }

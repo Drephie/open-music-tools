@@ -43,6 +43,15 @@
  *                  dir, far (their middle one is more than CLOSE away)
  *       'few'      the same, but half of the notes or fewer: also parts (their indexes)
  *       'mixed'    some low, some high
+ *   summary(rounds) -> { note, lean, harder }  what to work on, after the last round; each may be null; nothing: true when none was heard.
+ *     rounds: [{ start (MIDI), parts, results }] as they were sung; rounds with nothing heard don't count.
+ *     note    { part, where, dir, far, n, of }  the note that was off most often, one way: in n of `of` rounds.
+ *             At least 4 rounds and two in five, and far more often than the other notes: more than luck gives. where: 'first' |
+ *             'last' | 'top' (the highest, if only one is) | 'slideUp' | 'slideDown' | 'nth'. In a long exercise
+ *             'nth' would be hard to count, so it isn't used past COUNTABLE notes.
+ *     lean    'low' | 'high'  no such note, but two misses in three (3 at least) lean one way
+ *     harder  { start, dir: 'up' | 'down' }  the rounds from this starting note on were clearly worse
+ *             (HARDER fewer notes in tune, and more than luck gives), and the others went well
  */
 export const TOLERANCE = { normal: 25, precise: 10 };
 export const IN_SHARE = 0.6, CLOSE = 50, LATE = 0.25, EARLY = 0.1, SMOOTH = 0.1;
@@ -179,4 +188,47 @@ function tipFor(results) {
   if (low >= (2 / 3) * work.length) return most('low', work.filter((r) => r.cents < 0));
   if (high >= (2 / 3) * work.length) return most('high', work.filter((r) => r.cents >= 0));
   return { kind: 'mixed' };
+}
+
+export const COUNTABLE = 10, HARDER = 0.3;
+const missed = (r) => r.state === 'close' || r.state === 'off';
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+
+export function summary(rounds) {
+  const sung = rounds.filter((r) => r.results.some((x) => x.state !== 'none'));
+  const out = { note: null, lean: null, harder: null, nothing: rounds.length > 0 && !sung.length };
+  if (sung.length < 2) return out;
+  const parts = sung[0].parts, count = { low: parts.map(() => []), high: parts.map(() => []) };
+  for (const r of sung) r.results.forEach((x, i) => { if (missed(x)) count[x.cents < 0 ? 'low' : 'high'][i].push(Math.abs(x.cents)); });
+  // The note that was off most often, one way.
+  const tops = parts.map((p) => Math.max(p.m0, p.m1)), top = Math.max(...tops), onlyTop = tops.filter((m) => m === top).length === 1;
+  const where = (p, i) => (p.m0 !== p.m1 ? (p.m1 > p.m0 ? 'slideUp' : 'slideDown') : onlyTop && tops[i] === top ? 'top' : !i ? 'first' : i === parts.length - 1 ? 'last' : parts.length <= COUNTABLE ? 'nth' : null);
+  for (const dir of ['low', 'high']) {
+    const each = count[dir].map((c) => c.length), all = each.reduce((a, b) => a + b, 0);
+    each.forEach((n, i) => {
+      const usual = (all - n) / Math.max(1, each.length - 1);   // how often the other notes were off this way
+      if (n < 4 || n < 0.4 * sung.length || n < usual + 3 * Math.sqrt(usual) || !where(parts[i], i)) return;
+      const sum = mean(count[dir][i]), was = out.note;
+      if (was && (was.n > n || (was.n === n && was.sum >= sum))) return;
+      out.note = { part: i, where: where(parts[i], i), dir, far: median(count[dir][i]) > CLOSE, n, of: sung.length, sum };
+    });
+  }
+  if (out.note) delete out.note.sum;
+  else {
+    const low = count.low.flat().length, high = count.high.flat().length;
+    if (low + high >= 3 && Math.max(low, high) >= (2 / 3) * (low + high)) out.lean = low > high ? 'low' : 'high';
+  }
+  // Where it got harder: the split of the starting notes that parts good rounds from bad ones best.
+  const starts = [...new Set(sung.map((r) => r.start))].sort((a, b) => a - b);
+  const share = starts.map((s) => mean(sung.filter((r) => r.start === s).map((r) => r.results.filter((x) => x.state === 'in').length / r.results.length)));
+  const notes = starts.map((s) => sung.filter((r) => r.start === s).length * parts.length), add = (a) => a.reduce((x, y) => x + y, 0), all = mean(share);
+  let best = 0;
+  for (let k = 1; k < starts.length; k++) {
+    const under = mean(share.slice(0, k)), over = mean(share.slice(k)), gap = under - over, weight = gap * gap * k * (starts.length - k);
+    const luck = Math.sqrt(all * (1 - all) * (1 / add(notes.slice(0, k)) + 1 / add(notes.slice(k))));
+    if (Math.abs(gap) < Math.max(HARDER, 3 * luck) || Math.max(under, over) < 0.6 || weight <= best) continue;
+    best = weight;
+    out.harder = gap > 0 ? { start: starts[k], dir: 'up' } : { start: starts[k - 1], dir: 'down' };
+  }
+  return out;
 }

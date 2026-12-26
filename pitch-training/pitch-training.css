@@ -124,7 +124,7 @@ body[data-theme="bw"] :is(.seg, .go-btn, .stepper, .setup .select-selected) { bo
   .status-main { font-size: calc(17 * var(--u)); }
   .status-sub { font-size: calc(13 * var(--u)); }
   body[data-theme="retro"] .status-main { font-size: calc(15 * var(--u)); }   /* its wide letters take two lines */
-  body[data-theme="retro"] .status-sub { font-size: calc(12 * var(--u)); margin-top: 0; }
+  body[data-theme="retro"] .status-sub { font-size: calc(12 * var(--u)); margin-top: 0; line-height: 1.1; }
   .status .status-last { font-size: calc(12 * var(--u)); line-height: 1.12; margin-top: 0; }   /* two lines fit */
   .go-btn { min-height: 46px; }
   #about-modal .about-text { font-size: calc(14 * var(--u)); line-height: 1.4; }
