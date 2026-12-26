@@ -38,6 +38,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
+import { keepAwake } from '../shared/wake-lock.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo, goHome, waitTitle } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
@@ -62,6 +63,7 @@ function readSettings() {
     chordSnakeBest: Number.isInteger(s.chordSnakeBest) && s.chordSnakeBest > 0 ? s.chordSnakeBest : 0,
     gameSound: typeof s.gameSound === 'boolean' ? s.gameSound : true,
     mixOpen: typeof s.mixOpen === 'boolean' ? s.mixOpen : true, // the key and the volumes are shown in the player
+    levelsOpen: typeof s.levelsOpen === 'boolean' ? s.levelsOpen : false, // on a phone, the two volumes are shown under the key
     check: typeof s.check === 'boolean' ? s.check : false, // show which chords are less sure
     autoWords: s.autoWords !== false, // find the words of every new song, on the loading screen
     bigWords: typeof s.bigWords === 'boolean' ? s.bigWords : false, // hear the words with the bigger model
@@ -92,12 +94,14 @@ const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg =
 const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), supportModal = $('support-modal'), editModal = $('edit-modal'), leaveModal = $('leave-modal');
 
 function show(view) {
+  if (view !== 'busy') endReadingAsk();
   for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
   $('yt-view').hidden = !ytId || view === 'result';
   $('yt-view').classList.toggle('listening', view === 'busy');
   if (view === 'result') ytCommand('pauseVideo');
   if (view !== 'result') stopPlaying();
-  keepScreenAwake(wantsAwake());
+  if (view === 'result') stillHere();
+  keepAwake(wantsAwake());
   if (view !== 'busy') waitTitle(null);
   if (view === 'busy') snake.demo(); // once it can be measured
 }
@@ -221,8 +225,9 @@ function songReady() {
 function allReady() {
   if (!snake.running) { openResult(); return; }
   stage = 'all';
+  endReadingAsk();
   snake.pause(); showStage();
-  keepScreenAwake(wantsAwake());
+  keepAwake(wantsAwake());
   $('game-see').focus({ preventScroll: true });
 }
 // fields: a song just heard, or from a project file.
@@ -231,10 +236,12 @@ function openSong(fields, buffer, source) {
   player.setParts([{ id: 'song', buffer }]);
   player.setSemitones(song.shift).catch((e) => console.error(e));
   wordsInput.value = ''; wordsNote('');
+  levelsAsked = false;
   showOptions(false); showSave(false);
 }
 function openResult() {
   closeGame();
+  songMix = window.innerWidth <= 600 && window.innerHeight <= 600 ? false : null;
   show('result'); // first, so the chart knows how wide it can be
   waitTitle.done(t);
   showResult();
@@ -534,23 +541,39 @@ function placeMix() {
 }
 widePlayer.addEventListener('change', placeMix);
 // Now and next stand on one line in a box that never changes size: smaller words, then one above the other.
+// On a phone each one gets smaller letters until its whole name is seen.
+const phoneNow = window.matchMedia('(max-width: 600px), (orientation: landscape) and (max-height: 500px) and (max-width: 999px)');
 function fitNow() {
-  const box = $('now-box');
+  const box = $('now-box'), now = $('now-chord'), next = $('next-chord');
+  const cut = (el) => el.scrollWidth > el.clientWidth;
+  delete box.dataset.next;
+  if (phoneNow.matches && !widePlayer.matches) {
+    for (const fit of ['', '28', '22']) { box.dataset.fit = fit; if (!cut(now) && !cut(next) && !cut(box)) return; }
+    box.dataset.next = 'small';
+    for (const fit of ['', '28', '22']) { box.dataset.fit = fit; if (!cut(now) && !cut(next) && !cut(box)) return; }
+    return;
+  }
   for (const fit of widePlayer.matches ? ['1', '2', '3', 'two'] : ['']) {
     box.dataset.fit = fit;
     if (box.scrollWidth <= box.clientWidth) break;
   }
 }
+let nowWidth = 0;
+new ResizeObserver(() => { const w = $('now-box').clientWidth; if (w !== nowWidth) { nowWidth = w; if (phoneNow.matches) fitNow(); } }).observe($('now-box'));
+phoneNow.addEventListener('change', fitNow);
 // On a computer page zoomed in there is only room for the chords: they start put away, and that isn't saved.
 const zoomed = window.matchMedia('(max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine)');
 let zoomedOpen = false;
+// On a very small phone a new song also starts with it put away (looked at once, when the song appears; not saved).
+let songMix = null; // null: as in the settings
 function showMix() {
-  const open = zoomed.matches ? zoomedOpen : settings.mixOpen;
+  const open = zoomed.matches ? zoomedOpen : songMix ?? settings.mixOpen;
   $('mix').hidden = !open && !widePlayer.matches;
   $('mix-btn').setAttribute('aria-expanded', String(open));
 }
 $('mix-btn').addEventListener('click', () => {
   if (zoomed.matches) zoomedOpen = !zoomedOpen;
+  else if (songMix !== null) songMix = !songMix;
   else { settings.mixOpen = !settings.mixOpen; save(); }
   showMix();
 });
@@ -563,9 +586,23 @@ let splitting = null;
 function showSplit() {
   $('split-btn').hidden = !!splitting || song.split || !canSplit() || !!song.reason;
   $('split-busy').hidden = !splitting;
-  $('stem-row').hidden = !song.split;
+  showLevels();
   if (!splitting) splitNote('');
 }
+// On a phone the two volumes wait behind a button; for whoever has just asked for them they open by themselves.
+const phone = window.matchMedia('(max-width: 600px)');
+let levelsAsked = false;
+function showLevels() {
+  const open = settings.levelsOpen || levelsAsked;
+  $('levels-btn').hidden = !song.split || !phone.matches;
+  $('levels-btn').setAttribute('aria-expanded', String(open));
+  $('stem-row').hidden = !song.split || (phone.matches && !open);
+}
+$('levels-btn').addEventListener('click', () => {
+  settings.levelsOpen = !(settings.levelsOpen || levelsAsked); levelsAsked = false;
+  save(); showLevels();
+});
+phone.addEventListener('change', () => { if (song) showLevels(); });
 // quiet: a number counting up, not read out at every step.
 // On a wide screen it lies over the chart, so each new sentence is seen for 8 s only (.read: then
 // for screen readers); an error stays until the next press after that.
@@ -617,7 +654,7 @@ async function separate(onStep = () => {}) {
   const inside = $('split-busy').contains(document.activeElement);
   showSplit();
   if (error) splitNote(t(error), false, true); else if (song.split) { splitNote(t('splitReady')); setTimeout(() => { if (song === mine && !splitting) splitNote(''); }, 8000); }
-  if (inside) (song.split ? $('vocals-level') : $('split-btn')).focus();
+  if (inside) (!song.split ? $('split-btn') : $('stem-row').hidden ? $('levels-btn') : $('vocals-level')).focus();
 }
 // The song's two parts are here: just separated, or from a project file.
 function useParts({ vocals, instrumental }) {
@@ -626,7 +663,7 @@ function useParts({ vocals, instrumental }) {
   player.setParts([{ id: 'song', buffer: song.buffer, whole: true }, { id: 'band', buffer: instrumental }, { id: 'vocals', buffer: vocals, voice: true }]);
   setPart('vocals', 100); setPart('band', 100);
 }
-$('split-btn').addEventListener('click', () => { separate(); if (splitting) $('split-cancel').focus(); });
+$('split-btn').addEventListener('click', () => { levelsAsked = true; separate(); if (splitting) $('split-cancel').focus(); });
 $('split-cancel').addEventListener('click', () => { if (splitting) splitting.abort(); });
 // How loud each part is, 0 to 100.
 function setPart(id, n) {
@@ -1345,7 +1382,10 @@ function showOptions(on) {
   $('options-panel').hidden = !on;
   $('options-btn').setAttribute('aria-expanded', String(on));
 }
-$('options-btn').addEventListener('click', () => { showSave(false); showOptions($('options-panel').hidden); });
+$('options-btn').addEventListener('click', () => {
+  showSave(false); showOptions($('options-panel').hidden);
+  if (phone.matches && !$('options-panel').hidden) $('options-panel').scrollIntoView({ block: 'nearest' });   // above the player
+});
 // What to keep, and how.
 function showSave(on) {
   $('save-panel').hidden = !on;
@@ -1378,7 +1418,7 @@ function showNow(time) {
   const now = song.chords[i], next = song.chords[i + 1];
   $('now-chord').innerHTML = now ? htmlOf(now) : '';
   $('next-chord').innerHTML = next ? htmlOf(next) : '';
-  if (widePlayer.matches) fitNow();
+  if (widePlayer.matches || phoneNow.matches) fitNow();
   // While a chord is being fixed only that one is marked.
   const fixing = editModal.style.display !== 'none' && editing >= 0, lit = fixing ? -1 : i;
   document.querySelectorAll('.fixing').forEach((b) => b.classList.remove('fixing'));
@@ -1470,7 +1510,7 @@ async function play() {
     if (player.time() >= song.seconds) { stopPlaying(); position = song.seconds; }
     updatePosition();
   }, 40);
-  keepScreenAwake(true);
+  keepAwake(true);
   try { if (!await ready) return; } catch (e) { console.error(e); stopPlaying(); return; }
   // The chord already sounding when you press Play.
   setTimeout(() => { if (playing && settings.sounds) { const c = song.chords[chordAt(song.chords, currentTime())]; if (c) playChord(c); } }, 90);
@@ -1482,7 +1522,8 @@ function stopPlaying() {
   player.stop();
   if (rack) rack.instruments.piano.releaseAll();
   showPlaying();
-  keepScreenAwake(wantsAwake());
+  stillHere();
+  keepAwake(wantsAwake());
 }
 const toggle = () => (playing ? stopPlaying() : play());
 playBtn.addEventListener('click', toggle);
@@ -1533,23 +1574,26 @@ function setSounds(on) {
 }
 soundsSwitch.addEventListener('click', () => setSounds(!settings.sounds));
 
-// Keep the screen on while a song plays or is read (where the browser allows it).
-const reading = () => !views.busy.hidden && stage !== 'all', wantsAwake = () => playing || reading();
-let wakeLock = null, wakeWanted = false;
-async function keepScreenAwake(on) {
-  wakeWanted = on;
-  try {
-    if (on && !wakeLock && 'wakeLock' in navigator) {
-      const lock = await navigator.wakeLock.request('screen');
-      if (!wakeWanted || wakeLock) { lock.release(); return; }   // asked for twice at once: one is enough
-      wakeLock = lock;
-      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
-    } else if (!on && wakeLock) { const lock = wakeLock; wakeLock = null; await lock.release(); }
-  } catch { /* not allowed now */ }
+// Keep the screen on while a song plays or is read (where the browser allows it), and on a phone also
+// while its chords are read with both hands on the guitar: until five minutes after the last touch.
+const STAY_ON = 5 * 60000, touchScreen = window.matchMedia('(pointer: coarse)');
+let touchedAt = 0, sleepTimer = 0;
+const inUse = () => touchScreen.matches && !views.result.hidden && performance.now() - touchedAt < STAY_ON;
+const reading = () => !views.busy.hidden && stage !== 'all', wantsAwake = () => playing || reading() || inUse();
+function stillHere() {
+  touchedAt = performance.now();
+  if (!touchScreen.matches || views.result.hidden) return;
+  if (!sleepTimer) { keepAwake(true); napAfter(STAY_ON); }
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && wantsAwake()) keepScreenAwake(true);
-});
+function napAfter(ms) {
+  sleepTimer = setTimeout(() => {
+    const left = STAY_ON - (performance.now() - touchedAt);
+    sleepTimer = 0;
+    if (left > 0 && !views.result.hidden) napAfter(left); else keepAwake(wantsAwake());
+  }, ms);
+}
+for (const type of ['pointerdown', 'keydown', 'scroll']) window.addEventListener(type, stillHere, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(wantsAwake()); });
 
 // --- FIXING A CHORD ---
 // Every change in the window starts again from the chords as they were when it
@@ -2027,6 +2071,22 @@ $('stop-early-btn').addEventListener('click', () => { if (listener) listener.sto
 let leaveFor = null;
 // goal: what the button that leaves is called after saving.
 let leaveGoal = 'anotherSong', leaveTurn = 0;
+let going = false; // said yes to leaving the page: the browser doesn't ask again
+const longRead = () => reading() && performance.now() - readStarted >= 60000;
+// The song being read would be lost. The window closes by itself when the reading ends.
+let askingRead = false;
+function askReading(go, opener) {
+  leaveFor = go;
+  leaveTurn++;
+  leaveStep('reading');
+  askingRead = true;
+  modals.open(leaveModal, opener);
+}
+function endReadingAsk() {
+  if (!askingRead) return;
+  askingRead = false;
+  if (modals.current() === leaveModal) modals.hideAll();
+}
 function leaving(go, opener, goal = 'anotherSong') {
   if (song && wordsInput.value.trim() && !song.words.length) song.loose = true;
   if (!song || !unsavedWork()) { go(); return; }
@@ -2038,14 +2098,18 @@ function leaving(go, opener, goal = 'anotherSong') {
   modals.open(leaveModal, opener);
 }
 // Saving never leaves by itself: nobody can tell whether the file arrived. The window
-// then asks to look for it, and leaving becomes its main button. step: ask, saving, saved.
+// then asks to look for it, and leaving becomes its main button. step: ask, saving, saved;
+// or reading: there is nothing to save yet.
 function leaveStep(step) {
-  const saved = step === 'saved', save = $('leave-save'), go = $('leave-now');
+  const saved = step === 'saved', read = step === 'reading', save = $('leave-save'), go = $('leave-now');
   const say = (el, key) => { el.dataset.i18n = key; el.innerHTML = t(key); };
   say($('leave-title'), saved ? 'savedTitle' : 'leaveTitle');
-  say($('leave-body'), saved ? 'savedBody' : 'leaveBody');
+  say($('leave-body'), saved ? 'savedBody' : read ? 'leaveReading' : 'leaveBody');
   say(save, saved ? 'saveAgain' : step === 'saving' ? 'saving' : 'saveProject');
-  say(go, saved ? leaveGoal : 'leaveNow');
+  say(go, saved ? leaveGoal : read ? 'leaveAnyway' : 'leaveNow');
+  askingRead = false;
+  save.hidden = read;
+  $('leave-stay').classList.toggle('btn-primary', read);
   save.toggleAttribute('aria-disabled', false);
   if (step === 'saving') save.setAttribute('aria-disabled', 'true');
   save.classList.toggle('btn-primary', !saved);
@@ -2063,12 +2127,14 @@ document.querySelector('.home-btn').addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // a new tab: this page stays
   const opener = e.currentTarget;
   e.preventDefault();
-  leaving(() => { goHome(opener); }, opener, 'goHome');
+  const go = () => { going = true; goHome(opener); };
+  if (longRead()) askReading(go, opener); else leaving(go, opener, 'goHome');
 });
 $('leave-stay').addEventListener('click', () => modals.hideAll());
-$('leave-now').addEventListener('click', () => { song.changed = song.loose = false; modals.hideAll(false); leaveFor(); });
+$('leave-now').addEventListener('click', () => { if (song) song.changed = song.loose = false; modals.hideAll(false); leaveFor(); });
 // Work not saved, or a minute of reading, would be lost.
-window.addEventListener('beforeunload', (e) => { if ((song && unsavedWork()) || (reading() && performance.now() - readStarted >= 60000)) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (!going && ((song && unsavedWork()) || longRead())) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('pageshow', () => { going = false; });
 $('again-btn').addEventListener('click', (e) => leaving(() => {
   stopPlaying();
   dropSong();

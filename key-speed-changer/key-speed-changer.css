@@ -98,12 +98,6 @@ body[data-theme="pink"] .link-btn { color: var(--color-left); }
   /* the finished wave folds away, so Download and its name stay on screen */
   .stage.done .wave { height: 0; transition: height 0.5s ease 0.9s; }
   .stage.done { gap: 0; padding: 0; margin-bottom: calc(-1 * var(--space-2)); }
-  /* no room for another line: a square download button beside Change the song */
-  .change-row { flex-direction: row; }
-  .change-row .big-btn { flex: 1; min-width: 0; }
-  .download-again { align-self: stretch; flex: none; width: 56px; border: 2px solid currentColor; border-radius: var(--radius-control); }
-  .download-again svg { width: 24px; height: 24px; }
-  .again-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -136,15 +130,24 @@ body[data-theme="liquid"] .control + .control { border-color: rgba(255, 255, 255
 body[data-theme="liquid"] .key-out { text-shadow: 0 0 34px rgba(154, 219, 255, 0.35); }
 body[data-theme="liquid"] .key-out.changed { text-shadow: 0 0 30px rgba(154, 219, 255, 0.65); }
 /* Play is as wide as its longer word, in every language: pressing it moves nothing beside it. */
-@media (min-width: 1000px) {
-  #play-label { display: flex; flex-direction: column; align-items: center; }
-  #play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
-}
+#play-label { display: flex; flex-direction: column; align-items: center; }
+#play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
 /* The words under − and + keep their line, and the hint its place. */
+@media (max-width: 999.98px) { .control-words .link-btn { margin-block: -6px; } }
+/* Where "Original key" needs a second line, its room is there from the start. */
+@media (max-width: 400px) { body[data-theme="retro"] .key-control .control-words { min-height: 40px; align-content: flex-start; } }
+@media (max-width: 359px) {
+  :lang(it) .key-control .control-words, :lang(es) body:is([data-theme="rouge"], [data-theme="pink"], [data-theme="y2k"]) .key-control .control-words { min-height: 40px; align-content: flex-start; }
+}
+@media (min-width: 1000px) { #dl-note { display: none; } }
 @media (min-width: 1000px) {
   .control-words { min-height: 32px; align-items: center; }
   #change-row:not([hidden]) ~ #change-hint[hidden] { display: block; visibility: hidden; }
 }
+/* Leaving a new version not downloaded */
+.leave-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.leave-actions .btn { flex: 1 1 calc(50% - var(--space-2)); min-height: 48px; padding: 6px 10px; }
+#dl-note { overflow-wrap: anywhere; }
 /* Computers: "Download again:" on its own line, the whole short name under it. */
 @media (min-width: 1000px) {
   .download-again { align-items: flex-start; }

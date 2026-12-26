@@ -94,6 +94,13 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 /* Only when the camera or hand tracking fails: what happened, and the way on without it. */
 .cdg-start { width: min(560px, 100%); display: flex; flex-direction: column; gap: var(--space-3); margin: auto 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .cdg-start[hidden] { display: none; }
+/* Phones: both buttons side by side and always in view; only the text scrolls. */
+body:is(.phone, .compact) .cdg-start.panel { overflow: hidden; gap: 8px; padding-block: 8px; }
+body:is(.phone, .compact) .cdg-start :is(.cdg-intro, .mic-msg) { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+body:is(.phone, .compact) .cdg-start .cdg-intro { font-size: calc(14 * var(--u)); line-height: 1.35; }
+body:is(.phone, .compact) .cdg-start-btns { flex: none; }
+body:is(.phone, .compact) .cdg-start:not([hidden]) ~ .cdg-status:empty { display: none; }   /* its room goes to the text */
+body:is(.phone, .compact) .cdg-start-btns .btn { flex: 1 1 140px; }
 .cdg-how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: calc(15 * var(--u)); line-height: 1.45; }
 .cdg-how strong { color: var(--color-right); }
 .cdg-start-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -199,6 +206,13 @@ body.compact #help-modal .cdg-how { font-size: calc(13 * var(--u)); line-height:
 body.compact #help-modal .about-small { font-size: calc(12 * var(--u)); }
 body.compact #help-modal .modal-header h2 { font-size: calc(17 * var(--u)); }
 #how-ok { position: sticky; bottom: 0; flex: none; }
+/* Phones: only the list scrolls, so Got it never lies on the line about privacy. */
+body:is(.phone, .compact) #help-modal { overflow: hidden; }
+body:is(.phone, .compact) #help-modal > * { flex: none; }
+body:is(.phone, .compact) #help-modal > #how-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+body:is(.phone, .compact) #how-ok { position: static; }
+/* The lowest phones: less space around the text, so more of the list shows. */
+@container (max-height: 300px) { body.compact #help-modal { max-height: calc(100cqh - 12px); padding-block: 8px; gap: 5px; } body.compact #help-modal > .modal-header { margin-top: -8px; padding: 4px 0; } }
 body.narrow .cdg-numbers.chromatic { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
 /* Reduce motion: the title button doesn't grow or shrink, nothing goes round. */

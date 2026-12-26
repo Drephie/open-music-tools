@@ -198,6 +198,34 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone) { border-radius: 0; }
   .level { margin-top: 8px; }
 }
 
+/* Phones: read from a stand. Every text takes the same room, so nothing moves. */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .readout { gap: 12px; padding-bottom: 10px; }
+  .say:not(.mic-msg) { min-height: 52px; }
+  .say:not(.mic-msg, .quiet-msg) { display: flex; flex-direction: column; justify-content: flex-end; font-size: clamp(22px, 7.2vw, 28px); line-height: 1.2; font-weight: 700; }
+  .g-cents { font-size: 22px; font-weight: 700; }
+}
+
+/* On its side the bigger words take their room from the space around them. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .readout { gap: 10px; padding: 0 0 8px; } }
+
+/* The Graph on a phone on its side: the graph on the left; the note, Start and Pause on the right. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  body[data-view="graph"] .page { height: 100dvh; gap: 6px; padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
+  body[data-view="graph"] .view-bar { padding: 0; }
+  body[data-view="graph"] .tool-footer a::after { bottom: -6px; }   /* the links' touch areas end with the page */
+  body[data-view="graph"] .page > main.pitch-main { flex: 1 1 0; min-height: 110px; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); grid-template-rows: minmax(0, 1fr) auto; gap: 4px 16px; }
+  body[data-view="graph"] .graph { grid-area: 1 / 1 / 3 / 2; }
+  .g-readout { grid-area: 1 / 2; flex-direction: column; gap: 0; height: auto; min-height: 0; max-height: 100%; overflow-y: auto; }
+  .g-cents:not(:empty)::before { display: none; }
+  body[data-view="graph"] .controls { grid-area: 2 / 2; width: 100%; padding: 0; gap: 8px; }
+  body[data-view="graph"] .listen-btn { flex: 1 1 0; min-width: 0; margin: 0; }
+  /* A microphone message takes the graph's place, its button under it. */
+  .pitch-main:has(.g-readout.msg) .graph { display: none; }
+  .g-readout.msg { grid-area: 1 / 1 / 2 / 3; display: block; min-height: 0; padding: 0; }
+  body[data-view="graph"] .pitch-main:has(.g-readout.msg) .controls { grid-area: 2 / 1 / 3 / 3; width: min(260px, 100%); }
+}
+
 /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change): the voice's rings are inside a ball of glass (ball.js); the graph is a hollow in the glass. */
 body[data-theme="liquid"] .tuner-view.in-tune .note { text-shadow: 0 0 18px #0b141e, 0 0 44px rgba(120, 204, 255, 0.85); }
 body[data-theme="liquid"] .graph { border: 0; border-radius: 22px; overflow: hidden; background: var(--groove); box-shadow: var(--groove-depth), 0 0 0 1px rgba(255, 255, 255, 0.13); }

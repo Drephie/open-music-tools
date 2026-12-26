@@ -48,6 +48,7 @@
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
   <link rel="modulepreload" href="../shared/vision-files.js">
+  <link rel="modulepreload" href="../shared/wake-lock.js">
   <link rel="modulepreload" href="../shared/microphone.js">
   <link rel="modulepreload" href="../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
@@ -351,7 +352,17 @@
     #boot-step-2 { display: flex; flex-direction: column; gap: 15px; }
     .boot-camera { margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text); }
     .boot-btns { display: contents; }
-    #boot-nocam { display: none; }
+    #boot-nocam, #boot-home { display: none; }
+    .boot-text { display: contents; }
+    /* Phones: the camera line first, only the text scrolls; the house, the way without the camera and Start stay under it. */
+    body.mobile-mode #boot-step-2 { flex: 0 1 auto; min-height: 0; }
+    body.mobile-mode .boot-text { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
+    body.mobile-mode .boot-text > * { flex: none; }
+    body.mobile-mode .boot-camera { order: -1; }
+    body.mobile-mode .boot-btns { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    body.mobile-mode .boot-btns .settings-action-btn { display: block; position: static; align-self: auto; width: auto; min-height: 44px; margin: 0; padding: 8px 12px; font-size: 14px; line-height: 1.2; }
+    body.mobile-mode #boot-nocam { display: block; }
+    body.mobile-mode #boot-home { display: flex; flex: none; box-sizing: border-box; padding: 0; width: 44px; height: 44px; margin-right: auto; }
     /* Computers: the choice is there before the camera is asked for, and the house stands where it will stand on the stage. */
     @media (min-width: 900px) and (hover: hover) {
       .boot-btns { display: flex; justify-content: flex-end; gap: 12px; position: sticky; bottom: 0; }
@@ -472,7 +483,9 @@
       #ui-edit-bar { padding: 6px 10px; gap: 6px 8px; }
       #ui-edit-hint { font-size: 10px; min-width: 140px; }
       #patreon-link, #designer-credit { display: none; }
+      #chord-banner { min-height: 40px; padding-block: 0; }
       #chord-banner .cb-name { font-size: 20px; }
+      #chord-banner :is(.cb-name, .cb-notes) { line-height: 1.15; margin-top: 0; }
       .pad { min-height: 44px; font-size: 14px; border-radius: 10px; }
       #touch-bottom { padding: 6px 10px calc(6px + env(safe-area-inset-bottom) + var(--frame-bottom)); }
       #sustain-latch { min-height: 44px; font-size: 13px; }
@@ -783,12 +796,15 @@
   <div id="boot-modal" class="centered-modal tutorial-content" style="display:flex;" role="dialog" aria-modal="true" aria-labelledby="boot-title" tabindex="-1">
     <h2 id="boot-title" class="boot-title" data-i18n="bootWelcome">Welcome to Choordination</h2>
     <div id="boot-step-2">
-      <div id="boot-tutorial-text">
-        <!-- Injected via JS (i18n) -->
+      <div class="boot-text">
+        <div id="boot-tutorial-text">
+          <!-- Injected via JS (i18n) -->
+        </div>
+        <p id="boot-project" class="boot-project"></p>
+        <p class="boot-camera" data-i18n="bootCameraNote">The camera watches your hands and face. The picture is read on this device and never leaves it.</p>
       </div>
-      <p id="boot-project" class="boot-project"></p>
-      <p class="boot-camera" data-i18n="bootCameraNote">The camera watches your hands and face. The picture is read on this device and never leaves it.</p>
       <div class="boot-btns">
+        <a id="boot-home" class="menu-btn icon-btn home-link" href="../" data-i18n-aria="home" aria-label="Home: all the tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a>
         <button id="boot-nocam" class="settings-action-btn" data-i18n="useKeyboard">Play without the camera</button>
         <button id="start-btn" class="settings-action-btn boot-cta" data-i18n="startBtn">Start the camera</button>
       </div>
@@ -896,6 +912,7 @@
   import { startGlass } from '../shared/ui/glass.js';
   import { pageSound, recordingSession } from '../shared/audio-session.js';
   import { warmVision, openVision } from '../shared/vision-files.js';
+  import { keepAwake } from '../shared/wake-lock.js';
   import { askMicrophone, watchVoice } from '../shared/microphone.js';
   import { createMicNotice } from '../shared/ui/mic-notice.js';
   import { loadLook, saveLook, watchLook, hubNames, watchNames, themeFavicon, closeOnBackdrop, SEASONAL_THEMES, seasonalThemes } from '../shared/ui/page.js';
@@ -1968,6 +1985,7 @@
     uiLayer.innerHTML = '';
   }
   function showError(titleKey, bodyKey, err, retryFn, offerKeyboard) {
+    keepAwake(false);
     hideBoot();
     bootRun++;
     uiLayer.style.display = 'flex';
@@ -2011,11 +2029,11 @@
   // The welcome's other way in: the sounds only, the camera is never asked for.
   async function startWithoutCamera() {
     bootModal.style.display = 'none';
-    accMode.value = 'keyboard';
+    accMode.value = IS_MOBILE ? 'touch' : 'keyboard';
     const run = showBoot(['sounds']);
     try { await initAudio(); }
     catch (err) { console.error('Audio initialization failed', err); showError('errAudioTitle', 'errAudioBody', err, startWithoutCamera, false); return; }
-    if (run === bootRun) switchToKeyboardMode();
+    if (run === bootRun) (IS_MOBILE ? switchToTouchMode : switchToKeyboardMode)();
   }
   const switchToTouchMode = () => switchToNoCameraMode('touch');
 
@@ -2151,6 +2169,7 @@
     doneVoice();
   }
   function stopCamera() {
+    keepAwake(false);
     if (currentStream) currentStream.getTracks().forEach(tr => tr.stop());
     if (micTapStream && micTapStream === currentStream) closeMicTap();
     currentStream = null;
@@ -2180,7 +2199,7 @@
     cameraPause = null;
     uiLayer.style.display = 'none';
     uiLayer.innerHTML = '';
-    try { await initCamera(); }
+    try { await initCamera(); keepAwake(true); }
     catch (err) { console.error('Camera failed', err); showError('errCameraTitle', cameraErrorKey(err, 'errCameraBody'), err, startVision, true); }
   }
   function checkCameraPause() {
@@ -2205,6 +2224,7 @@
 
   function finishStartup() {
     hideBoot();
+    if (visionOn()) keepAwake(true);
     applyTouchClass();
     if (!engineStarted) {
       engineStarted = true;

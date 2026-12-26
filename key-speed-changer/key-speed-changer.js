@@ -17,7 +17,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, atLimit, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor, waitTitle, goHome } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -51,7 +51,7 @@ const playBtn = $('play-btn'), playLabel = $('play-label'), posSlider = $('pos-s
 const changeBtn = $('change-btn'), cancelBtn = $('cancel-btn'), downloadBtn = $('download-btn'), againLink = $('download-again');
 const stage = $('stage'), stageText = $('stage-text');
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), supportModal = $('support-modal'), leaveModal = $('leave-modal');
 
 function show(view) { for (const [name, el] of Object.entries(views)) el.hidden = name !== view; }
 
@@ -103,22 +103,44 @@ async function openFile(file) {
   if (buffer.duration > MAX_SECONDS + 0.5) { startError('tooLong', { max: MAX_SECONDS / 60 }); return; }
   const channels = [];
   for (let c = 0; c < buffer.numberOfChannels; c++) channels.push(new Float32Array(buffer.getChannelData(c)));
-  forgetSong();
-  song = {
-    name: file.name, kind, sampleRate: buffer.sampleRate, channels, seconds: buffer.duration,
-    bits: wavBits(info), bitrate: kind === 'mp3' ? mp3Bitrate(info, buffer.duration, bytes.length) : 0,
-    wave: peaks(channels, 400),
-  };
-  semitones = 0; speed = 100; position = 0;
   showOpening(false);
-  $('file-name').textContent = file.name;
-  $('file-name').title = file.name;
-  show('song');
-  showControls();
-  showMade();
-  updatePosition();
-  $('key-up').focus({ preventScroll: true });
+  // Only now, so a file that can't be opened never asks.
+  leaving(() => {
+    forgetSong();
+    song = {
+      name: file.name, kind, sampleRate: buffer.sampleRate, channels, seconds: buffer.duration,
+      bits: wavBits(info), bitrate: kind === 'mp3' ? mp3Bitrate(info, buffer.duration, bytes.length) : 0,
+      wave: peaks(channels, 400),
+    };
+    semitones = 0; speed = 100; position = 0;
+    $('file-name').textContent = file.name;
+    $('file-name').title = file.name;
+    show('song');
+    showControls();
+    showMade();
+    updatePosition();
+    $('key-up').focus({ preventScroll: true });
+  });
 }
+
+// A new version not downloaded yet: ask before it is let go.
+const unsaved = () => !!made && !made.taken;
+let leaveFor = null, going = false; // going: Leave was pressed, so the browser doesn't ask again
+function leaving(go, opener) {
+  if (!unsaved()) { go(); return; }
+  stopPlaying();
+  leaveFor = go;
+  modals.open(leaveModal, opener);
+}
+$('leave-stay').addEventListener('click', () => modals.hideAll());
+$('leave-now').addEventListener('click', () => { modals.hideAll(false); leaveFor(); });
+document.querySelector('.home-btn').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !unsaved()) return;
+  const link = e.currentTarget;
+  e.preventDefault();
+  leaving(() => { going = true; goHome(link); }, link);
+});
+window.addEventListener('pageshow', () => { going = false; });
 
 function forgetSong() {
   stopPlaying();
@@ -373,7 +395,7 @@ function finishMaking(result) {
   stageText.textContent = t('ready');
   settleStage();
   showControls(); showPlaying();
-  downloadBtn.focus({ preventScroll: true });
+  if (!modals.current()) downloadBtn.focus({ preventScroll: true });
   downloadBtn.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
 }
 
@@ -400,6 +422,7 @@ function showMade(justMade = false) {
   changeBtn.hidden = making || same;
   $('change-row').hidden = making || same;
   $('make-error').hidden = true;
+  downloadNote(false);
   if (!making && !justMade) stopStage();
 }
 // Each download gets its own address: some browsers ignore a second click on
@@ -410,9 +433,19 @@ function freshUrl() {
   downloadBtn.href = againLink.href = made.url;
   if (old) setTimeout(() => URL.revokeObjectURL(old), 60000);
 }
-for (const link of [downloadBtn, againLink]) link.addEventListener('click', () => { if (made) { made.taken = true; freshUrl(); } });
+for (const link of [downloadBtn, againLink]) link.addEventListener('click', () => { if (made) { made.taken = true; freshUrl(); downloadNote(true); } });
+// What to do if the file didn't arrive (phones). On an iPhone or iPad nobody sees where it goes.
+const applePhone = () => (/iPhone|iPad/.test(navigator.platform + navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.matchMedia('(min-width: 1000px)').matches;
+function downloadNote(on) {
+  const el = $('dl-note');
+  el.hidden = !on;
+  if (!on) { el.textContent = ''; return; }
+  const words = tf('made', { name: made.name }) + (applePhone() ? ' ' + t('inFiles') : '');
+  // A moment after it shows, so that it is read out.
+  setTimeout(() => { if (!el.hidden && el.textContent !== words) el.textContent = words; }, 50);
+}
 // Closing the page would lose a file not downloaded yet.
-window.addEventListener('beforeunload', (e) => { if (making || (made && !made.taken)) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (!going && (making || unsaved())) { e.preventDefault(); e.returnValue = ''; } });
 function dropMade() {
   if (made) { const old = made.url; setTimeout(() => URL.revokeObjectURL(old), 60000); made = null; }
   for (const link of [downloadBtn, againLink]) { link.hidden = true; link.removeAttribute('href'); }
@@ -523,20 +556,20 @@ window.addEventListener('resize', () => { if (!stage.hidden && !anim) anim = req
 const fileInput = $('file-input');
 $('upload-btn').addEventListener('click', () => { hideProblem($('start-error')); fileInput.click(); });
 fileInput.addEventListener('change', () => { const f = fileInput.files && fileInput.files[0]; fileInput.value = ''; openFile(f); });
-$('again-btn').addEventListener('click', () => {
+$('again-btn').addEventListener('click', (e) => leaving(() => {
   opening++;
   showOpening(false);
   forgetSong();
   hideProblem($('start-error'));
   show('start');
   $('upload-btn').focus();
-});
+}, e.currentTarget));
 // Drop a file anywhere on the page (on the song screen too: it replaces the song).
 songDrop({ zone: $('drop-zone'), onStart: () => !views.start.hidden, can: () => !making && !modals.current(), take: openFile });
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal],
+  modals: [settingsModal, aboutModal, supportModal, leaveModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
@@ -565,6 +598,7 @@ function applyLanguage() {
   if (song) showControls();
   if ($('opening').textContent) showOpening(true);
   if (made) stageText.textContent = t('ready');
+  if (!$('dl-note').hidden) downloadNote(true);
   setupCustomSelects();
 }
 

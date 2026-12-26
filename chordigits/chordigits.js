@@ -21,6 +21,7 @@ import { askMicrophone, watchVoice } from '../shared/microphone.js';
 import { pageSound, recordingSession } from '../shared/audio-session.js';
 import { mountCameraLook } from '../shared/camera-look.js';
 import { openVision } from '../shared/vision-files.js';
+import { keepAwake } from '../shared/wake-lock.js';
 import { CHORDIGITS_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -303,6 +304,7 @@ async function startCamera() {
   if (my !== camJob) return;
   starting = false;
   cameraOn = true;
+  keepAwake(true);
   cameraPause = null;
   lastSeenMs = performance.now();
   calib = { done: false, startedAt: 0, samples: [] };
@@ -333,6 +335,7 @@ let lastSeenMs = 0, hiddenSinceMs = 0, cameraPause = null;
 function pauseCamera(why) {
   cameraPause = why;
   cameraOn = false;
+  keepAwake(false);
   stream.getTracks().forEach((tr) => tr.stop());
   stream = video.srcObject = null;
   hands = [];

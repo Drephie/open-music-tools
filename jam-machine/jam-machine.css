@@ -123,7 +123,7 @@ body[data-theme="liquid"] .tap-btn.tapped { animation-name: tap-light; }
    jam-machine.js). A short card is never narrower than 64 px: it wraps to the next row instead.
    Inside, everything is one stack with nothing on top of anything: the bar number (and lock), the
    chord's name, its step in the key, the beat lines. */
-.bars { display: flex; flex-wrap: wrap; gap: 8px; }
+.bars { display: flex; flex-wrap: wrap; gap: 8px; --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); }   /* --safe: read by followBars */
 .bar {
   flex: 0 0 auto; width: calc(var(--span, 4) / var(--cols, 8) * (100% + 8px) - 8px); min-width: 64px;
   position: relative; height: clamp(72px, 12dvh, 96px); padding: 7px 8px 6px; box-sizing: border-box; overflow: hidden;
@@ -203,6 +203,9 @@ body.drag-on { cursor: grabbing; }
 /* Icons and words keep clear of a button's round ends: Soft Pink's are fully round, so more room at the sides. */
 :is(.actions, .chord-actions, .file-actions, .section-actions, .bar-warn) .btn:not(.sounds-btn) { padding-inline: 12px; }
 body[data-theme="pink"] :is(.actions, .chord-actions, .file-actions, .section-actions, .bar-warn) .btn:not(.sounds-btn) { padding-inline: 24px; }
+/* Phones: the longer words get the wider button, so New chords stays on one line (in Soft Pink and on
+   the narrowest phones it wouldn't, so there nothing changes). */
+@media (min-width: 340px) and (max-width: 420px) { body:not([data-theme="pink"]) .actions:not(.stacked) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 56px; } }
 /* When New chords' words can't fit beside Play (a very narrow screen; jam-machine.js measures):
    New chords and Sounds on one row, Play full width below. */
 .actions.stacked { grid-template-columns: minmax(0, 1fr) 56px; }

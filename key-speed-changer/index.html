@@ -147,6 +147,7 @@
           </span>
           <span id="download-name" class="dl-name"></span>
         </a>
+        <p id="dl-note" class="hint center" role="status" hidden></p>
         <p id="make-error" class="mic-msg" role="alert" hidden></p>
       </section>
     </main>
@@ -188,6 +189,17 @@
     <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Support on Patreon</a>
   </div>
 
+  <div id="leave-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-body" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="leave-title" data-i18n="leaveTitle">Leave this song?</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <p id="leave-body" class="about-text" data-i18n="leaveBody"></p>
+    <div class="leave-actions">
+      <button id="leave-stay" class="btn btn-primary" data-i18n="stay">Stay</button>
+      <button id="leave-now" class="btn" data-i18n="leaveNow">Leave without downloading</button>
+    </div>
+  </div>
   <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
     <div class="centered-modal support-card">
       <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Close" hidden>×</button>

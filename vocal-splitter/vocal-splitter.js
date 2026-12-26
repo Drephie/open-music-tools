@@ -19,7 +19,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
+import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, songSlider, songDrop, showProblem, passingProblem, hideProblem, retellProblem, spaceIsFor, waitTitle, goHome } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { themeBars, themeBar, themeRest, themeBlocks } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
@@ -122,18 +122,33 @@ async function openFile(file) {
     splitIt();
   });
 }
-// A split takes minutes: with nothing downloaded from it, ask before it is let go.
+// A split takes minutes: under way, or with nothing downloaded from it, ask before it is let go.
 const unsaved = () => !!song && !!song.voice && !song.taken;
-let leaveFor = null;
+let leaveFor = null, going = false; // going: Leave was pressed, so the browser doesn't ask again
 function leaving(go, opener) {
-  if (!unsaved()) { go(); return; }
+  if (!splitting && !unsaved()) { go(); return; }
   stopPlaying();
   leaveFor = go;
+  leaveWords();
   modals.open(leaveModal, opener);
 }
+// The splitting goes on behind the window, so its words follow.
+function leaveWords() {
+  for (const [id, key] of [['leave-body', splitting ? 'leaveSplitting' : 'leaveBody'], ['leave-now', splitting ? 'leaveAnyway' : 'leaveNow']]) {
+    $(id).dataset.i18n = key;
+    $(id).textContent = t(key);
+  }
+}
+document.querySelector('.home-btn').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(splitting || unsaved())) return;
+  const link = e.currentTarget;
+  e.preventDefault();
+  leaving(() => { going = true; goHome(link); }, link);
+});
+window.addEventListener('pageshow', () => { going = false; });
 $('leave-stay').addEventListener('click', () => modals.hideAll());
 $('leave-now').addEventListener('click', () => { modals.hideAll(false); leaveFor(); });
-window.addEventListener('beforeunload', (e) => { if (splitting || unsaved()) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (!going && (splitting || unsaved())) { e.preventDefault(); e.returnValue = ''; } });
 
 function forgetSong() {
   stopPlaying();
@@ -214,6 +229,7 @@ async function splitIt() {
   keepAwake();
   if (!out) {
     if (!splitProblem) { startAgain(); return; }
+    if (modals.current() === leaveModal) modals.hideAll(false);   // nothing left to lose
     $('split-error').textContent = t(splitProblem);
     $('split-work').hidden = $('cancel-btn').hidden = true; $('split-failed').hidden = false;
     $('retry-btn').focus();
@@ -242,7 +258,8 @@ function ready(voice, music) {
   updatePosition();
   $('said').textContent = '';
   setTimeout(() => { $('said').textContent = t('ready'); }, 100);
-  playBtn.focus({ preventScroll: true });
+  if (modals.current() === leaveModal) leaveWords();
+  if (!modals.current()) playBtn.focus({ preventScroll: true });
   waitTitle.done(t);
 }
 
@@ -439,6 +456,8 @@ function showSaving() {
 }
 for (const b of $('kind-seg').children) b.addEventListener('click', () => { settings.kind = b.dataset.kind; save(); showSaving(); });
 
+// On an iPhone or iPad nobody sees where a download goes.
+const applePhone = () => (/iPhone|iPad/.test(navigator.platform + navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.matchMedia('(min-width: 1000px)').matches;
 function hand({ url, name }) {
   const a = document.createElement('a');
   a.href = url; a.download = name;
@@ -446,7 +465,7 @@ function hand({ url, name }) {
   a.click();
   a.remove();
   song.taken = true;
-  saveNote(() => tf('made', { name }));
+  saveNote(() => tf('made', { name }) + (applePhone() ? ' ' + t('inFiles') : ''));
 }
 async function saveFile(part, button) {
   if (!song || !song.voice || making) return;

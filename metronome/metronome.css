@@ -116,6 +116,12 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
 }
 @media (max-width: 600px) and (max-height: 700px) { .volume-track { padding-bottom: 14px; } }   /* small phones: as little to scroll as before */
 
+/* Phones, upright and sideways: the dots take a share of their button, so they are seen from a stand and never touch. */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .beat-dot::before { width: max(24px, 62%); height: max(24px, 62%); }
+  .beat-dot[data-level="strong"]::before { width: max(min(34px, 100%), 85%); height: max(min(34px, 100%), 85%); }
+}
+
 /* Smaller windows: a second row of beats grows downward only. */
 @media (min-width: 820px) and (max-width: 999px) { .met { align-content: start; padding-top: clamp(0px, calc((100dvh - 630px) / 2), 325px); } }
 /* Computers: two panels of the same height, with a bigger number, dots and buttons. */

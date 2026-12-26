@@ -373,7 +373,7 @@ function renderGraph(force = false) {
   if (force || oct !== gLast.oct) { gOctEl.textContent = oct; gLast.oct = oct; }
   if (force || centsText !== gLast.cents) { gCentsEl.textContent = centsText; gLast.cents = centsText; }
   if (force || prompt !== gLast.prompt) { gPromptEl.textContent = prompt; gPromptEl.hidden = !prompt; gPromptEl.classList.toggle('piano-keys', prompt === t('loading')); gLast.prompt = prompt; }
-  if (force || msg !== gLast.msg) { gPromptEl.classList.toggle('mic-msg', msg); gReadoutEl.classList.toggle('msg', msg); gLast.msg = msg; }
+  if (force || msg !== gLast.msg) { gPromptEl.classList.toggle('mic-msg', msg); gReadoutEl.classList.toggle('msg', msg); gLast.msg = msg; graph.resize(); }   // the message takes the graph's room
   const looking = !live && trace.size > 1;
   if (force || looking !== gLast.looking) { document.body.classList.toggle('looking', looking); gLast.looking = looking; }
 

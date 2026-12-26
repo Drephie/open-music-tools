@@ -182,6 +182,7 @@ body.compact .bar-home { display: inline-flex; }
 body.compact .bar-icons { display: flex; }
 body:not(.compact) #help-about { display: none; }
 body.compact .scrub-link { display: block; }
+body.compact.phone .scrub-link { padding: 9px 3px 22px; margin: -9px -3px -22px; }   /* a finger that slips off the keys doesn't open them */
 body.compact .piano-page {
   gap: 6px;
   padding: calc(var(--fy-top) + 6px + var(--safe-t)) calc(var(--fx) + 10px + var(--safe-r))
@@ -189,6 +190,7 @@ body.compact .piano-page {
 }
 /* One 44 px bar instead of two rows and a hint line: the height goes to the keys. */
 body.compact .piano-main { position: relative; gap: 8px; justify-content: flex-start; }
+body.compact.phone .piano-main { gap: 14px; }   /* room under the keys for a slipping finger */
 body.compact .pbar { flex: none; height: 44px; gap: 12px; }
 body.compact .readout { flex: 1 1 auto; gap: 10px; }
 body.compact .chord-big { font-size: calc(38 * var(--u)); }

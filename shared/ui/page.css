@@ -433,6 +433,8 @@ svg.acc { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; o
 @media (max-width: 600px) {
   .file-row .small-btn { min-height: 36px; padding: 0 12px; position: relative; }
   .file-row .small-btn::after { content: ''; position: absolute; inset: -4px 0; }   /* a 44 px touch area */
+  /* A long name takes two lines (written twice: a tool's own .file-name comes later). */
+  .file-row .file-name.file-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; text-align: left; }
 }
 
 /* --- The song tools' first screen: a .panel.pick with .pick-do (add a song) and .pick-about

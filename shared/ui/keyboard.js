@@ -23,7 +23,6 @@ import { BLACK_KEY_LEAN } from '../theory.js';
 
 const BLACK = [1, 3, 6, 8, 10];
 const black = (midi) => BLACK.includes(midi % 12);
-const realKeys = matchMedia('(min-width: 1000px) and (pointer: fine)');   // black keys where a real piano has them
 
 export function createKeyboard(el, { lo, hi, label = '', onPress = () => {}, middle = '' }) {
   let keys = new Map(), shown = [], names = () => '';
@@ -52,12 +51,11 @@ export function createKeyboard(el, { lo, hi, label = '', onPress = () => {}, mid
     show(shown, names);
   }
 
-  // Where a key stands: the white keys before it.
+  // Where a key stands: the white keys before it; black keys lean as on a real piano.
   function place() {
     const whites = [...keys.keys()].filter((m) => !black(m));
-    keys.forEach((b, midi) => b.style.setProperty('--at', whites.filter((w) => w < midi).length + (black(midi) && realKeys.matches ? BLACK_KEY_LEAN[midi % 12] : 0)));
+    keys.forEach((b, midi) => b.style.setProperty('--at', whites.filter((w) => w < midi).length + (black(midi) ? BLACK_KEY_LEAN[midi % 12] : 0)));
   }
-  realKeys.addEventListener('change', place);
 
   function show(list, nameOf = names) {
     shown = list; names = nameOf;

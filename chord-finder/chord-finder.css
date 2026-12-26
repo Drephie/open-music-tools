@@ -3,7 +3,7 @@
  * The start, listening and YouTube parts are the BPM & Key Finder's. */
 
 [hidden] { display: none !important; }
-.cf { display: grid; gap: var(--space-4); align-content: start; width: 100%; max-width: 1040px; margin: 0 auto; }
+.cf { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; width: 100%; max-width: 1040px; margin: 0 auto; }
 .cf.has-song { display: flex; flex-direction: column; }
 @media (min-width: 820px) { .cf:not(.has-song) { max-width: 560px; } #busy-view.cf { max-width: 860px; } }
 :is(.big-btn, .seg, .choice, .compare-part) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
@@ -297,7 +297,7 @@ html:has(.has-song:not([hidden])) { scroll-padding: 60px 0 calc(var(--player, 13
 .pos-row { display: flex; align-items: center; gap: var(--space-3); min-height: 36px; }
 .pos-row .range { flex: 1; min-width: 0; }
 .mix-btn { flex: none; width: 44px; height: 44px; padding: 0; }
-.mix-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--color-left) 28%, transparent); }
+:is(.mix-btn, #levels-btn)[aria-expanded="true"] { background: color-mix(in srgb, var(--color-left) 28%, transparent); }
 .times { flex: none; min-width: 70px; text-align: right; font-size: calc(13 * var(--u)); font-variant-numeric: var(--nums); color: var(--color-text-inactive); white-space: nowrap; }
 .big-row { display: flex; align-items: center; gap: var(--space-2); }
 .now-box { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; overflow: hidden; white-space: nowrap; }
@@ -365,6 +365,7 @@ body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:no
   .hint-row.editing { gap: 6px; }
   .hint-row.editing .small-btn { padding: 0 11px; font-size: calc(14 * var(--u)); }
   .mix { gap: 6px 10px; }
+  #levels-btn { flex-basis: 80px; padding-inline: 8px; }   /* beside the key also on a small phone */
   .stem-row { flex: 1 1 100%; gap: 16px; }
   .stem { grid-template: "name now" 18px "range range" 30px / 1fr auto; min-height: 0; font-size: calc(13 * var(--u)); }
   .stem .range { grid-area: range; }
@@ -385,6 +386,47 @@ body[data-theme="pink"] :is(.choice:not([aria-checked="true"]), .compare-part:no
   #edit-modal .control-group { margin-top: var(--space-2); }
   .edit-actions { margin-top: var(--space-2); }
   .edit-actions .btn { font-size: calc(15 * var(--u)); min-height: 44px; }
+  .copy-msg { pointer-events: none; }   /* the button under it can still be tapped */
+  /* Saving and pasting words: the player steps down to the end of the page, so nothing lies under it. */
+  .cf:has(:is(#words-box, #save-panel):not([hidden])) .player-bar { position: relative; top: auto; bottom: auto; }
+  .cf:has(:is(#words-box, #save-panel):not([hidden])) .copy-msg { bottom: max(10px, env(safe-area-inset-bottom)); }
+  html:has(.has-song:not([hidden]) :is(#words-box, #save-panel):not([hidden])) { scroll-padding-bottom: 20px; }
+  .cf:has(:is(#words-box, #save-panel):not([hidden])) .player-bar :is(button, input) { scroll-margin-bottom: 0; }
+  /* Now and next, read from a guitar stand. The lines keep their height when the letters get smaller (fitNow). */
+  .now-chord { font-size: calc(34 * var(--u)); line-height: calc(39 * var(--u)); }
+  .next-line { min-height: 24px; }
+  .next-chord { font-size: calc(20 * var(--u)); line-height: calc(24 * var(--u)); color: var(--color-text); }
+}
+@media (max-width: 480px) {
+  /* The hint on its own line, the buttons together on the next. */
+  .hint-row.editing .hint { flex: 1 0 100%; }
+  .hint-row.editing .small-btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+}
+@media (max-width: 340px) {
+  .big-row { flex-wrap: wrap; }
+  .now-box { flex: 1 0 100%; flex-direction: row; align-items: baseline; gap: 8px; }
+  #play-btn { flex: 1; }
+}
+/* A phone on its side. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 999px) {
+  .now-box { flex-direction: row; align-items: baseline; gap: 8px; }
+  .now-chord { font-size: calc(34 * var(--u)); line-height: calc(40 * var(--u)); }
+  .next-chord { font-size: calc(20 * var(--u)); line-height: calc(24 * var(--u)); color: var(--color-text); }
+  /* The note and the type side by side, and Done always in sight. */
+  #edit-modal { width: min(96vw, 720px); max-width: none; gap: 6px; padding: 10px 14px; }
+  #edit-modal .modal-header { margin: -20px -14px 0; padding-inline: 14px; }
+  #edit-all:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; align-items: start; }
+  #root-grid { grid-area: 1 / 1; }
+  #type-grid { grid-area: 1 / 2; }
+  :is(#root-label, #type-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #edit-modal :is(.edit-actions, .control-group) { margin-top: 0; }
+  :is(.compare-play, .compare-part) { min-height: 44px; }
+  #edit-modal > .edit-actions { position: sticky; bottom: -10px; z-index: 1; margin: 0 -14px -10px; padding: 6px 14px 10px; background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); }
+}
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (max-width: 999px) {
+  .now-box[data-fit="28"] .now-chord { font-size: calc(28 * var(--u)); }
+  .now-box[data-fit="22"] .now-chord { font-size: calc(22 * var(--u)); }
+  .now-box[data-next="small"] .next-chord { font-size: calc(16 * var(--u)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .progress.waiting .progress-bar { animation: none; width: 100%; opacity: 0.4; }
@@ -411,8 +453,8 @@ body[data-theme="liquid"] .w-text.on { border-radius: 6px; background: linear-gr
 body[data-theme="liquid"] .chording .w-text.on { background: none; box-shadow: none; }
 body[data-theme="liquid"] .chording .w-chord.lifted { border-radius: 7px; background: linear-gradient(170deg, #ffffff, #cfe8f9); box-shadow: 0 0 0 4px #e6f4fe, 0 0 26px 4px rgba(154, 219, 255, 0.7), 0 14px 22px -4px rgba(0, 0, 0, 0.7); }
 body[data-theme="liquid"] .hint-row.editing { border-radius: 0 0 20px 20px; background: linear-gradient(rgba(214, 234, 252, 0.1), rgba(214, 234, 252, 0.05)), #1d2936; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 14px 24px -14px rgba(0, 0, 0, 0.9); }
-body[data-theme="bw"] :is(#options-btn, #save-btn, .mix-btn)[aria-expanded="true"] { background: var(--color-primary); color: var(--color-primary-text); border-color: var(--color-primary); }
-body[data-theme="liquid"] :is(#options-btn, #save-btn, .mix-btn)[aria-expanded="true"] { background: var(--clear), rgba(84, 126, 160, 0.62); box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85); }
+body[data-theme="bw"] :is(#options-btn, #save-btn, .mix-btn, #levels-btn)[aria-expanded="true"] { background: var(--color-primary); color: var(--color-primary-text); border-color: var(--color-primary); }
+body[data-theme="liquid"] :is(#options-btn, #save-btn, .mix-btn, #levels-btn)[aria-expanded="true"] { background: var(--clear), rgba(84, 126, 160, 0.62); box-shadow: var(--clear-depth), inset 0 0 0 1.5px rgba(154, 219, 255, 0.85); }
 /* The player: floats, so it is blurred for real, and nearly solid. */
 body[data-theme="liquid"] :is(.player-bar, .copy-msg) {
   border-color: rgba(255, 255, 255, 0.42) rgba(255, 255, 255, 0.17) rgba(190, 230, 255, 0.32) rgba(255, 255, 255, 0.25); background: var(--milk), rgba(20, 30, 42, 0.92);

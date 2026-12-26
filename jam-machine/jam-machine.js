@@ -104,6 +104,8 @@ function setPlayBtn(on) {
 }
 async function play() {
   wantPlay = true;
+  keepStop(8000);
+  litRow = -1;
   setPlayBtn(true);
   const ready = Tone.context.state === 'running' ? null : startAudio();
   if (ready) await ready;
@@ -117,7 +119,7 @@ async function play() {
     chords: songChords, key: () => jam.key, style: () => jam.style, meter: () => jam.meter, bpm: () => jam.bpm,
     instrument: () => settings.instrument, kit: () => settings.kit, parts: () => settings.parts, countIn: () => settings.countIn,
     onCount: (n) => { countEl.textContent = n; },
-    onChord: (i) => { countEl.textContent = ''; playingBar = i; lightBars(0); renderSections(); },
+    onChord: (i) => { countEl.textContent = ''; playingBar = i; lightBars(0); renderSections(); followBars(); },
     onBeat: (b, i) => { playingBar = i; lightBars(b); },
   });
   keepScreenAwake(true);
@@ -404,6 +406,67 @@ function lightBars(beat) {
     b.querySelectorAll('.beats > i, .beats path').forEach((d, j) => d.classList.toggle('lit', on && j <= beat));
   });
 }
+
+// --- THE PAGE FOLLOWS THE CHORDS (phones) ---
+// When another row of bars starts and it or the next one is off screen, the page scrolls to it.
+// Stop never leaves the screen for 8 s after Play, nor after a person has scrolled to where it shows;
+// the page keeps still under a finger, for 4 s after it, and while a window or a list is open.
+const followHere = matchMedia('(max-width: 899px), (pointer: coarse) and (max-height: 500px)');
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let stopKeptUntil = 0, litRow = -1;
+let fingers = 0, lastHand = -Infinity, byHand = false, restTimer = null;   // byHand: the person, not followBars, is scrolling
+function screenEdges() {
+  const cs = getComputedStyle(barsEl);
+  return { top: parseFloat(cs.getPropertyValue('--safe-t')) || 0, bottom: innerHeight - (parseFloat(cs.getPropertyValue('--safe-b')) || 0) };
+}
+// ms: how long Stop stays, if all of it is on screen now.
+function keepStop(ms) {
+  clearTimeout(restTimer);
+  restTimer = null;
+  const r = playBtn.getBoundingClientRect(), edge = screenEdges();
+  stopKeptUntil = r.top >= edge.top && r.bottom <= edge.bottom ? performance.now() + ms : 0;
+}
+function followBars() {
+  if (!followHere.matches) return;
+  const bars = [...barsEl.children], tops = [...new Set(bars.map((b) => b.offsetTop))];
+  const lit = barsEl.querySelector('.bar.on'), row = lit ? tops.indexOf(lit.offsetTop) : -1;
+  if (row === litRow) return;
+  litRow = row;
+  if (!lit || fingers || restTimer || performance.now() - lastHand < 4000) return;
+  if (modals.current() || document.querySelector('.select-items:not(.select-hide)') || document.body.classList.contains('drag-on')) return;
+  const edge = screenEdges(), first = bars.find((b) => b.offsetTop === tops[row]).getBoundingClientRect();
+  const last = bars.find((b) => b.offsetTop === tops[Math.min(row + 1, tops.length - 1)]).getBoundingClientRect();
+  if (first.top >= edge.top && last.bottom <= edge.bottom) return;
+  let top = scrollY + first.top - 12 - edge.top;
+  if (performance.now() < stopKeptUntil) {
+    const stopAt = playBtn.getBoundingClientRect();
+    top = Math.min(Math.max(top, scrollY + stopAt.bottom + 8 - edge.bottom), scrollY + stopAt.top - edge.top);
+  }
+  byHand = false;
+  window.scrollTo({ top, behavior: lessMotion.matches ? 'auto' : 'smooth' });
+}
+// The person scrolls: where the page comes to rest says whether they want Stop kept.
+function atRest() {
+  restTimer = null;
+  if (fingers) { restTimer = setTimeout(atRest, 150); return; }
+  byHand = false;
+  if (wantPlay) keepStop(Infinity);
+}
+const countFingers = (e) => { fingers = e.touches.length; };
+const quiet = { passive: true };
+window.addEventListener('touchstart', (e) => {
+  lastHand = performance.now();
+  countFingers(e);
+  // On the thing touched: when it is drawn again meanwhile (the sections), the window never hears the lift.
+  for (const ev of ['touchend', 'touchcancel']) e.target.addEventListener(ev, countFingers, quiet);
+}, quiet);
+window.addEventListener('touchmove', () => { byHand = true; }, quiet);
+window.addEventListener('wheel', () => { lastHand = performance.now(); byHand = true; }, quiet);
+window.addEventListener('scroll', () => {
+  if (!byHand) return;
+  clearTimeout(restTimer);
+  restTimer = setTimeout(atRest, 150);
+}, quiet);
 
 function renderAll() {
   renderAdvanced();

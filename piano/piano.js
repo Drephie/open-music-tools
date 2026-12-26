@@ -292,7 +292,6 @@ function letterKeys() {
 // the edge. pos: white keys scrolled past the left edge.
 let W = 54, visible = 12, pos = 0, fitted = false;
 const keysOut = $('keys-out');
-const realKeys = matchMedia('(min-width: 1000px) and (pointer: fine)');   // black keys where a real piano has them
 function fitKeys() {
   const avail = keysWrap.clientWidth;
   if (!avail) return;
@@ -304,7 +303,7 @@ function fitKeys() {
   const BW = W * 0.62;
   for (const [m, el] of keyEls) {
     const x = whiteIndex.get(m) * W;
-    if (IS_BLACK[m % 12]) { el.style.left = `${x - BW / 2 + (realKeys.matches ? BLACK_KEY_LEAN[m % 12] * W : 0)}px`; el.style.width = `${BW}px`; }
+    if (IS_BLACK[m % 12]) { el.style.left = `${x - BW / 2 + BLACK_KEY_LEAN[m % 12] * W}px`; el.style.width = `${BW}px`; }
     else { el.style.left = `${x}px`; el.style.width = `${W - 1.5}px`; }
   }
   kb.style.width = `${whites * W}px`;
@@ -380,7 +379,12 @@ function drawThumb() {
 }
 // Touching the bar glides there; taking hold of the handle moves nothing by itself;
 // dragging follows the finger; letting go settles.
-let scrubbing = null, grab = 0;
+// A finger that slips off the keys while playing moves nothing until it has gone
+// SLIP px along the bar, and opens no link; the handle always works.
+const SLIP = 10, JUST_PLAYED = 400;
+let lastLift = -Infinity;
+const justPlayed = () => pointerKeys.size > 0 || performance.now() - lastLift < JUST_PLAYED;
+let scrubbing = null, grab = 0, slipFrom = null;   // slipFrom: where a finger that may have slipped came down
 function scrubTarget(e) {
   const p = toLocal(e.clientX, e.clientY), r = localRect(track);
   const frac = Math.max(0, Math.min(1, (p.x - r.left) / (r.right - r.left)));
@@ -389,19 +393,37 @@ function scrubTarget(e) {
 track.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   e.preventDefault();
-  scrubbing = e.pointerId;
-  try { track.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
   const p = toLocal(e.clientX, e.clientY), h = localRect(thumb);
   const onHandle = p.x >= h.left && p.x <= h.right;
+  const slipped = e.pointerType === 'touch' && !onHandle && justPlayed();
+  if (slipped && scrubbing !== null) return;   // another finger is moving the keyboard
+  scrubbing = e.pointerId;
+  try { track.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+  slipFrom = slipped ? p.x : null;
+  if (slipped) return;
   grab = onHandle ? scrubTarget(e) - pos : 0;
   if (!onHandle) scrollKeys(scrubTarget(e), { glide: true });
 });
-track.addEventListener('pointermove', (e) => { if (scrubbing === e.pointerId) scrollKeys(scrubTarget(e) - grab, { settle: false }); });
+track.addEventListener('pointermove', (e) => {
+  if (scrubbing !== e.pointerId) return;
+  if (slipFrom !== null) {
+    if (Math.abs(toLocal(e.clientX, e.clientY).x - slipFrom) < SLIP) return;
+    slipFrom = null;
+    grab = scrubTarget(e) - pos;   // it follows from where the keyboard is: no leap
+  }
+  scrollKeys(scrubTarget(e) - grab, { settle: false });
+});
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => track.addEventListener(ev, (e) => {
   if (scrubbing !== e.pointerId) return;
   scrubbing = null;
+  slipFrom = null;
   scrollKeys(pos, { glide: true });
 }));
+document.querySelectorAll('.scrub-link').forEach((a) => {
+  let slipped = false, touch = false;
+  a.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; slipped = touch && justPlayed(); });
+  a.addEventListener('click', (e) => { if (e.detail && touch && (slipped || justPlayed())) e.preventDefault(); });   // detail 0: Enter
+});
 track.addEventListener('keydown', (e) => {
   const step = { ArrowLeft: -7, ArrowRight: 7, PageUp: -7, PageDown: 7, Home: -99, End: 99 }[e.key];
   if (step === undefined) return;
@@ -448,6 +470,7 @@ keysWrap.addEventListener('pointermove', (e) => {
 function lift(e) {
   if (!pointerKeys.has(e.pointerId)) return;
   pointerKeys.delete(e.pointerId);
+  lastLift = performance.now();
   releaseKey('p' + e.pointerId);
 }
 window.addEventListener('pointerup', lift);

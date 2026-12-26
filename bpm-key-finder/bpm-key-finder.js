@@ -257,8 +257,23 @@ function showResult() {
   updatePosition();
 }
 
+// Up to a tablet, "Set by your taps" and the way back stand under Tap tempo: above it they
+// would push the button away from the finger. The room the note had by the number stays.
+const narrow = window.matchMedia('(max-width: 999.98px)');
+function placeFoot() {
+  const foot = $('tempo-foot'), found = $('bpm-found'), row = document.querySelector('.big-row');
+  const under = narrow.matches && !!tapped;
+  if (under === (foot.parentElement !== found)) return;
+  const had = document.activeElement === $('tap-back');
+  found.style.minHeight = under && found.offsetHeight ? `${found.offsetHeight}px` : '';
+  if (under) row.after(foot); else found.append(foot);
+  if (had) $('tap-back').focus({ preventScroll: true });
+}
+narrow.addEventListener('change', placeFoot);
+
 function showBpm() {
   const r = song.result;
+  placeFoot();
   $('bpm-found').hidden = !r.beat;
   $('bpm-none').hidden = !!r.beat || !!r.reason;
   tapBtn.disabled = !!r.reason;

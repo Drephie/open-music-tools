@@ -3,7 +3,7 @@
  * shared/ui/page.css. The voice is always --color-left, the music --color-right. */
 
 [hidden] { display: none !important; }
-.vs { display: grid; gap: var(--space-4); align-content: start; width: 100%; max-width: 560px; margin: 0 auto; }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; width: 100%; max-width: 560px; margin: 0 auto; }
 @media (min-width: 820px) {
   .vs.has-song { max-width: 980px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
 }
@@ -117,18 +117,32 @@ body[data-theme="liquid"] .part-wave { border-radius: 16px; background: var(--gr
 body[data-theme="liquid"] .mute-btn[aria-pressed="true"] { color: rgba(232, 242, 250, 0.7); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 @media (max-width: 1000px) { body[data-theme="liquid"] .pick { border-color: transparent; outline: 1.5px dashed rgba(214, 234, 252, 0.3); outline-offset: -14px; } }
 /* Play is as wide as its longer word, in every language: pressing it moves nothing beside it. */
-@media (min-width: 1000px) {
-  #play-label { display: flex; flex-direction: column; align-items: center; }
-  #play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
-}
+#play-label { display: flex; flex-direction: column; align-items: center; }
+#play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
 /* Leaving a split with nothing downloaded */
 .leave-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
 .leave-actions .btn { flex: 1 1 calc(50% - var(--space-2)); min-height: 48px; padding: 6px 10px; }
-/* Computers: the position bar is as wide as the waves, its handle right under their line (it travels 12 px inside its track). */
-@media (min-width: 1000px) {
+/* Computers and phones held upright: the position bar is as wide as the waves, its handle right under their line (it travels 12 px inside its track). */
+@media (min-width: 1000px), (min-width: 360px) and (max-width: 999px) and (orientation: portrait) {
   .player { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; }
   .pos { display: contents; }
   #pos-slider { grid-column: 1 / -1; grid-row: 1; width: calc(100% + 24px); margin: 10px -12px 12px; }
   .play-btn { grid-row: 2; }
   .times { grid-row: 2; align-self: center; }
+}
+@media (min-width: 360px) and (max-width: 999px) and (orientation: portrait) { #pos-slider { margin: 14px -12px; } }
+@media (max-width: 359px) { .times { margin-top: 8px; } }   /* clear of the handle */
+/* A phone on its side: hear on the left, download on the right, all on one screen. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 680px) and (max-width: 999px) {
+  .page { gap: 8px; padding-top: calc(var(--fy-top) + 6px + env(safe-area-inset-top)); }
+  .vs.has-song { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+  .listen, .save { padding: 10px 14px; gap: 8px; }
+  .part-wave { height: 32px; }
+  .parts { row-gap: 6px; }
+  .part { row-gap: 0; }
+  .save-btn, #save-mix, .play-btn { min-height: 44px; }
+  .save-note { min-height: 1.35em; }
+  /* These two have a frame around the page: lower waves keep Play on the screen. */
+  body:is([data-theme="retro"], [data-theme="pink"]) .part-wave { height: 20px; }
+  body[data-theme="retro"] .save-btn { padding-inline: 4px; gap: 6px; }   /* its wide letters stay in the button */
 }

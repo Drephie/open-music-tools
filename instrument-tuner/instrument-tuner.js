@@ -236,6 +236,18 @@ const steady = createSteadyWords();   // what the words say; the dot and the str
 let lastText = { name: null, oct: null, prompt: null, say: null, at: null, note: null, tune: null, idle: null, all: null };
 let lastSpoken = '', lastSpokenAt = 0;
 
+// "12 cents low · tighten" in its two parts: phones show the second one big, above the first.
+function showSay(text) {
+  const [far, todo] = text.split(' · ');
+  if (!todo) { sayEl.textContent = text; return; }
+  sayEl.replaceChildren(...[['far', far], ['sep', ' · '], ['do', todo]].map(([cls, part]) => {
+    const span = document.createElement('span');
+    span.className = cls;
+    span.textContent = part;
+    return span;
+  }));
+}
+
 // Text and classes change only when they need to; called every frame.
 function render(force = false) {
   let name = '', oct = '', say = '', prompt = '', hasNote = false, active = -1, quiet = false;
@@ -288,10 +300,12 @@ function render(force = false) {
   if (force || name !== lastText.name) { nameEl.innerHTML = accidentalHtml(name); lastText.name = name; }
   if (force || oct !== lastText.oct) { octEl.textContent = oct; lastText.oct = oct; }
   if (force || prompt !== lastText.prompt) { promptEl.textContent = prompt; lastText.prompt = prompt; }
-  if (force || say !== lastText.say) { sayEl.textContent = say; lastText.say = say; }
+  if (force || say !== lastText.say) { showSay(say); lastText.say = say; }
   if (force || !wanted !== lastText.idle) { tunerEl.classList.toggle('idle', !wanted); lastText.idle = !wanted; }
-  sayEl.classList.toggle('mic-msg', !!errorKey);
   sayEl.classList.toggle('quiet-msg', quiet);
+  sayEl.classList.toggle('big', saysTune && !allTuned);
+  // On a phone the strings are away while the message shows: measure them again.
+  if (sayEl.classList.contains('mic-msg') !== !!errorKey) { sayEl.classList.toggle('mic-msg', !!errorKey); measure(); }
   const at = hasNote ? 50 + Math.max(-50, Math.min(50, cents)) : 50;
   if (force || Math.abs(at - lastText.at) > 0.05) { dotEl.style.setProperty('--at', `${at}%`); lastText.at = at; }
   if (force || hasNote !== lastText.note) { tunerEl.classList.toggle('has-note', hasNote); lastText.note = hasNote; }

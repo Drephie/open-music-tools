@@ -70,6 +70,7 @@
   <link rel="modulepreload" href="../shared/ui/strings.js">
   <link rel="modulepreload" href="../shared/ui/select.js">
   <link rel="modulepreload" href="../shared/ui/modal.js">
+  <link rel="modulepreload" href="../shared/wake-lock.js">
   <link rel="modulepreload" href="../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/ui/song-wait.js">
@@ -303,6 +304,7 @@
             <button id="key-up" class="btn icon-btn" data-i18n-aria="keyUp" aria-label="Key up a half step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
           </div>
           <button id="split-btn" class="btn split-btn"><span data-i18n="split">Separate the vocals</span></button>
+          <button id="levels-btn" class="btn split-btn" aria-expanded="false" aria-controls="stem-row" data-i18n="levels" hidden>Volumes</button>
           <div id="split-busy" class="split-busy" hidden>
             <div class="progress"><div id="split-bar" class="progress-bar"></div></div>
             <span id="split-now" class="split-now" aria-hidden="true"></span>

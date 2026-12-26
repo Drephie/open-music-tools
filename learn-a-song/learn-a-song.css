@@ -139,12 +139,13 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
 }
 /* One screen on an upright phone: everything has its height, and the keys take what is left. */
 @media (max-width: 600px) and (orientation: portrait) {
-  body:has(#lesson-view:not([hidden])) .page { gap: 6px; height: 100vh; height: 100dvh; padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
+  body:has(#lesson-view:not([hidden])) .page { gap: 6px; height: auto; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
   body:not([data-theme="christmas"]):has(#lesson-view:not([hidden])) .page { padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); }
-  #lesson-view { min-height: 0; gap: 6px; }
-  .lesson { flex: 1; min-height: 0; gap: 6px; padding: 8px 12px 10px; }
+  #lesson-view, .lesson { flex: 1 0 auto; min-height: auto; }   /* too short for all of it (375x553): the page scrolls */
+  #lesson-view { gap: 6px; }
+  .lesson { gap: 6px; padding: 8px 12px 10px; }
   .lesson > * { flex: none; }
-  .lesson > .hands { flex: 1; min-height: 150px; max-height: 330px; gap: 3px; }
+  .lesson > .hands { flex: 1 0 150px; min-height: 150px; max-height: 330px; gap: 3px; }
   .learn-row, .play-box { margin-top: auto; }
   #kb-main { flex: 2.3 1 0; height: auto; min-height: 84px; }
   .left-block { flex: 1 1 0; min-height: 46px; margin-top: 3px; flex-direction: row-reverse; justify-content: flex-end; align-items: stretch; gap: 10px; }
@@ -214,4 +215,35 @@ body[data-theme="bw"] .hand-mark { outline: 1px solid var(--color-text); }   /* 
 /* Computers: small words a size up (not on a phone held sideways). */
 @media (min-width: 900px) and (min-height: 600px) {
   .hands-hint, .hand-label { font-size: var(--text-sm); }
+}
+
+/* A phone on its side: the chord, the keys and the buttons on one screen. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 999px) {
+  body:has(#lesson-view:not([hidden])) .page { gap: 4px; padding-top: calc(var(--fy-top) + 6px + env(safe-area-inset-top)); }
+  #lesson-view { max-width: none; gap: 6px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  #lesson-view[hidden] { display: none; }
+  .lesson { grid-column: 1 / -1; padding: 6px 12px; gap: 4px 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .lesson > .note, .lesson > .hands, .lesson > .learn-row, .lesson > .play-box { grid-column: 1 / -1; }
+  .cards { margin: 0; padding: 2px 0; }
+  .say { grid-column: 1 / -1; min-height: 1.3em; font-size: calc(13 * var(--u)); }
+  .also { grid-column: 1 / -1; order: 9; }
+  .now { min-height: 44px; }
+  .hands { flex-direction: row; flex-wrap: wrap; align-items: end; gap: 4px 12px; }
+  .hands > .hand-label, .hands-hint { display: none; }
+  #kb-main { flex: 2 1 0; min-width: 0; --kb-height: clamp(56px, calc(100dvh - 254px - 2 * var(--fy-top)), 130px); }
+  .left-block { flex: 1 1 0; min-width: 0; margin: 0; }
+  #kb-left { width: 100%; --kb-height: clamp(56px, calc(100dvh - 254px - 2 * var(--fy-top)), 64px); }
+  .learn-row { grid-template-columns: 1fr 1fr 1.4fr; } #got-btn { grid-column: auto; min-height: 44px; }
+  body:not([data-theme="liquid"]) #lesson-view .steps { grid-template-columns: repeat(4, auto); }   /* as wide as their words; in Liquid Glass all the same, for its lens */
+  .step { font-size: calc(13 * var(--u)); } .step-n { display: none; }
+  .song-name { font-size: var(--text-sm); }
+  .play-box:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.5fr); gap: 4px 16px; align-items: center; }
+  .play-box > .play-btn { grid-column: 1; grid-row: 1; min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 679px) {
+  #lesson-view { grid-template-columns: auto minmax(0, 1fr); } .song-name { display: none; } .step { letter-spacing: -0.03em; padding: 2px; font-size: calc(12 * var(--u)); }
+  .song-bar .small-btn { padding: 0 10px; }
+  .play-box:not([hidden]) { gap: 4px 12px; }
+  .play-btn { padding-inline: 12px; font-size: var(--text-md); }
+  .slide-row { gap: 8px; } .slide-row label, .slide-out { font-size: var(--text-sm); }
 }
