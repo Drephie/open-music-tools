@@ -1,6 +1,6 @@
 # "Why?" and the card: plan
 
-**Status:** being built, 2026-12-26. Drephie asked for the courses to go on without waiting for a yes on each plan, so Claude chose; anything here can still be changed. Built: step 1 (the card). It is the first step of three roadmaps (Music Theory, Ear Trainer, Harmony Trainer), written once for all three. Items marked *(Claude's pick)* can be changed.
+**Status:** being built, 2026-12-26. Drephie asked for the courses to go on without waiting for a yes on each plan, so Claude chose; anything here can still be changed. Built: step 1 (the card) and step 2 (the reasons). It is the first step of three roadmaps (Music Theory, Ear Trainer, Harmony Trainer), written once for all three. Items marked *(Claude's pick)* can be changed.
 
 ## What it is for
 
@@ -10,12 +10,15 @@ When you get something wrong, you learn why, and you can look at or hear the les
 
 **1. A reason after a wrong answer (Music Theory).** One short line under "Not quite", made from the question itself:
 
-| Question | Today | With "Why?" |
+| Question | Before | With "Why?" |
 |---|---|---|
-| Which note is this? | It was: G | It was: G. The second line from the bottom is G. |
-| Whole step or half step? | It was: half step | It was: half step. No key between E and F. |
-| How many beats? | It was: 3 | It was: 3. The dot adds half: 2 + 1. |
-| Which key? | It was: D major | It was: D major. Two sharps: F♯ and C♯. |
+| What is this note? | The answer: G | The second line from the bottom is **G**. |
+| Half step or whole step? | The answer: Half step | No key between them: a half step. |
+| How many beats? | The answer: 3 | The dot adds half: 2 + 1 = 3. |
+| Which major key? | The answer: D major | Last sharp C♯, then a half step up: **D major**. |
+| Tap the 3rd above C | You played F. The answer: E | You played F. Count 3: C D **E**. |
+
+The reason says the right answer itself, so it takes the place of "The answer: …" and the screen gets no fuller *(Claude's pick)*. Questions by ear (higher or lower, the tune's way, intervals, chords) and tapping keep the old line: words add nothing there. The rules are in `music-theory/why.js`.
 
 It is worked out from the notes by rule, never written by an AI. A kind of question with nothing useful to add keeps today's line.
 
@@ -32,7 +35,7 @@ Longer explanations or extra pages; reasons for right answers; hints before you 
 
 ## Layout
 
-**Phone and computer alike:** the book button sits at the right end of the top row, after the counter, 44 px. The reason has its own fixed room above Next, two lines at most, so nothing moves when it appears.
+**Phone and computer alike:** the book button sits at the right end of the top row, after the counter, 44 px. The reason sits in the room the answer line already had above Next: two lines at most (three in Retro's wide letters), so nothing moves when it appears.
 
 ```
  (×)  ━━━━━━────────  6 / 15  (book)
@@ -41,8 +44,8 @@ Longer explanations or extra pages; reasons for right answers; hints before you 
           [ F ]   [ G ]
           [ A ]   [ B ]
         ✕ Not quite
-   It was: G. The second line
-      from the bottom is G.
+      The second line from
+       the bottom is G.
  [             Next             ]
 ```
 

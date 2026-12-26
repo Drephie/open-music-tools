@@ -185,6 +185,8 @@ body:is([data-theme="christmas"], [data-theme="rouge"], [data-theme="snap"]) .mu
 @keyframes calm-glow { 30% { background: color-mix(in srgb, var(--color-good) 18%, transparent); } }
 .fb-detail { font-size: calc(16 * var(--u)); }
 .fb-detail strong, .fb-detail .nn { color: var(--color-text); font-weight: 800; }
+.fb-detail .why-row > .nn { color: inherit; font-weight: inherit; }
+.fb-detail { text-wrap: balance; }
 .combo { padding: 2px 9px; border-radius: 12px; background: color-mix(in srgb, var(--color-star) 24%, transparent); color: var(--color-text); font-size: calc(14 * var(--u)); }
 .next-btn { min-height: 52px; font-size: calc(18 * var(--u)); }
 .next-btn[hidden] { display: block; visibility: hidden; }

@@ -3,6 +3,7 @@
  * shared by tests/music-theory.html and tests/tools/run-music-theory-test.js.
  * checkCourse(C, staff, theory) -> [{ section, checked, failed, examples }]
  */
+import { whyOf, WITHOUT_WHY, signatureNotes } from '../music-theory/why.js';
 export function checkCourse(C, staff, theory, strings = null) {
   const out = [];
   const check = (section, items, fn) => {
@@ -537,5 +538,79 @@ export function checkCourse(C, staff, theory, strings = null) {
     if (C.rhythmOk([1, 1, 2], [0, 2, 2.5])) return 'a long gap where a short one is';
     if (C.rhythmOk(b, [0, 0.7])) return 'missing tap';
   });
+  // --- "Why?" (music-theory/why.js): every reason is true, says the right answer, and has its words ---
+  if (strings) {
+    const nm = (n) => 'CDEFGAB'[n.l] + (n.a || '');
+    const lab = (l) => (l.note ? nm(l.note) : l.key ? `${nm(l.key)} major` : l.chord ? nm(l.chord) + { maj: '', min: 'm', dim: 'dim', aug: 'aug' }[l.chord.q] : l.num || strings.en[l.t]);
+    const word = (v) => (v && v.list ? v.list.map(nm).join(' ') : v && v.label ? lab(v.label) : v && v.t ? strings.en[v.t] : v && typeof v === 'object' ? nm(v) : String(v));
+    const say = (w) => strings.en[w.key].replace(/\{(\w+)\}/g, (m, k) => (w.vars && k in w.vars ? word(w.vars[k]) : m));
+    const units = C.SECTIONS.flatMap((s) => s.units), every = [];
+    units.forEach((u, k) => u.kinds.forEach(([kind, o]) => { for (let n = 0; n < 40; n++) every.push(C.makeQuestion(kind, { ...o, easy: n % 2 === 0 }, seeded(k * 1000 + n))); }));
+    check('Why?: every kind of question has a reason, or is on the list of those without; its words exist in three languages', every, (q) => {
+      const w = whyOf(q);
+      if (WITHOUT_WHY.includes(q.kind)) return w ? `${q.kind}: a reason it should not have` : null;
+      if (!w) return `${q.kind}: no reason`;
+      for (const la of ['en', 'es', 'it']) {
+        const text = strings[la][w.key];
+        if (!text) return `${la}: no string ${w.key}`;
+        const holes = [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(), en = [...strings.en[w.key].matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
+        if (holes !== en) return `${la} ${w.key}: ${holes} for ${en}`;
+      }
+      const text = say(w);
+      if (/[{}]|undefined|NaN|null/.test(text)) return `${q.kind}: ${text}`;
+      if (text.split(' ').length > 14) return `${q.kind}: too long: ${text}`;
+      const c = q.choices && q.choices.find((x) => String(x.id) === String(q.answer));
+      if (c && (c.label.note || c.label.key || c.label.chord || c.label.num) && !text.includes(lab(c.label))) return `${q.kind}: "${text}" does not say ${lab(c.label)}`;
+      if (q.input === 'keys' && !text.includes(nm(q.answer.note || q.prompt.vars.note))) return `${q.kind}: "${text}" does not say the key`;
+    });
+    // Every place on the staves, written out by hand.
+    const treble = { 28: 'The short line under the staff is middle C.', 29: 'Just under the bottom line is D.', 30: 'The bottom line is E.', 31: 'The first space from the bottom is F.', 32: 'The second line from the bottom is G.', 33: 'The second space from the bottom is A.', 34: 'The middle line is B.', 35: 'The third space from the bottom is C.', 36: 'The fourth line from the bottom is D.', 37: 'The top space is E.', 38: 'The top line is F.', 39: 'Just above the top line is G.' };
+    const B = ' in the bass clef', bass = { 17: `Just under the bottom line${B} is F.`, 18: `The bottom line${B} is G.`, 19: `The first space from the bottom${B} is A.`, 20: `The second line from the bottom${B} is B.`, 21: `The second space from the bottom${B} is C.`, 22: `The middle line${B} is D.`, 23: `The third space from the bottom${B} is E.`, 24: `The fourth line from the bottom${B} is F.`, 25: `The top space${B} is G.`, 26: `The top line${B} is A.`, 27: `Just above the top line${B} is B.`, 28: 'The short line above the staff is middle C.' };
+    const places = [...Object.entries(treble).map((e) => ['treble', ...e]), ...Object.entries(bass).map((e) => ['bass', ...e]), ...Object.entries({ ...bass, ...treble, 28: 'The short line between the two staves is middle C.' }).map((e) => ['grand', ...e])];
+    check('Why?: every line and space', places, ([clef, d, want]) => {
+      const got = say(whyOf({ kind: 'staffName', view: { staff: { clef, notes: [{ letter: d % 7, octave: Math.floor(d / 7) }] } } }));
+      return got === want ? null : `${clef} ${d}: ${got}`;
+    });
+    // The white keys beside the black ones, from the keyboard itself.
+    check('Why?: every white key', [0, 1, 2, 3, 4, 5, 6], (l) => {
+      const want = ['just left of the two', 'between the two', 'just right of the two', 'just left of the three', 'between the first and second of the three', 'between the second and third of the three', 'just right of the three'][l];
+      const got = say(whyOf({ kind: 'findKey', prompt: { vars: { note: { l, o: 4 } } } }));
+      return got === `${'CDEFGAB'[l]} is ${want} black keys.` ? null : got;
+    });
+    // The signatures: the notes named are the scale's own sharps or flats, in the order they are written.
+    check('Why?: key signatures', [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6], (sig) => {
+      const signs = signatureNotes(sig).map(nm), scale = C.majorScale(sig).slice(0, 7).filter((n) => n.a).map(nm);
+      if ([...signs].sort().join() !== [...scale].sort().join()) return `${sig}: ${signs} for ${scale}`;
+      if (signs.join(' ') !== (sig > 0 ? 'F# C# G# D# A# E#' : 'Bb Eb Ab Db Gb Cb').split(' ').slice(0, Math.abs(sig)).join(' ')) return `${sig}: order ${signs}`;
+      const w = whyOf({ kind: 'sigName', answer: String(sig) }), y = w.vars.y && nm(w.vars.y);
+      if (sig > 0 && y !== signs[signs.length - 1]) return `${sig}: last sharp ${y}`;
+      if (sig < -1 && y !== signs[signs.length - 2]) return `${sig}: last flat but one ${y}`;
+    });
+    // The numbers, counted again on the keyboard.
+    check('Why?: counts, half steps, beats and sums', every, (q) => {
+      const w = whyOf(q), v = (w && w.vars) || {}, c = q.choices && q.choices.find((x) => String(x.id) === String(q.answer)), m = (n) => C.midiOf(n), val = (x) => ({ '½': 0.5, '1½': 1.5 }[x] || Number(x));
+      const staffNotes = q.view && q.view.staff && q.view.staff.notes.map((n) => ({ l: n.letter, o: n.octave, a: n.acc }));
+      const bad = {
+        ivNumber: () => v.list.list.length !== Number(v.n) || m(v.list.list[v.list.list.length - 1]) !== m(staffNotes[1]),
+        ivTapNumber: () => m(v.list.list[v.list.on]) !== q.answer.midi || v.list.list.length !== v.n,
+        ivName: () => v.n !== q.view.marks[1] - q.view.marks[0], ivBuild: () => m(v.a) + v.n !== q.answer.midi,
+        scaleNote: () => nm(v.list.list[v.list.on]) !== nm(c.label.note) || v.list.list.some((n, i, l) => i && ![1, 2].includes(m(n) - m(l[i - 1]))),
+        scaleNext: () => m(v.x) - m(v.p) !== (w.key === 'whyNextHalf' ? 1 : 2), scaleOdd: () => v.x.l !== v.y.l || nm(v.x) === nm(v.y),
+        scaleHear: () => q.answer === 'no' && ![3, 6, 7].includes(v.n), scaleStep: () => q.answer === 'half' && ![3, 7].includes(v.a),
+        triadKind: () => v.a !== q.view.marks[1] - q.view.marks[0] || v.b !== q.view.marks[2] - q.view.marks[1],
+        triadName: () => v.a !== m(staffNotes[1]) - m(staffNotes[0]) || v.b !== m(staffNotes[2]) - m(staffNotes[1]),
+        triadMissing: () => nm(v.list.list[v.list.on]) !== nm(c.label.note), triadTap: () => m(v.list.list[v.list.on]) !== q.answer.midi,
+        triadTurn: () => (w.key === 'whyMinor' ? 3 : 4) !== m(v.x) - m(staffNotes[0]),
+        barFill: () => val(v.a) + val(v.b) !== v.n || { q: 1, h: 2, hd: 3, w: 4 }[q.answer] !== val(v.b),
+        dotted: () => val(v.c) !== Number(q.answer) || (v.a && val(v.a) + val(v.b) !== val(v.c)), longer: () => (val(v.a) > val(v.b) ? 0 : 1) !== q.answer,
+        noteBeats: () => !strings.en[w.key].includes(`${c.label.num} beat`),
+        stepFrom: () => (m(v.x) - m(v.n) + 12) % 12 !== { whyRight: 1, whyLeft: 11, whyRight2: 2, whyLeft2: 10 }[w.key],
+        blackName: () => (m(v.x) - m(v.n) + 12) % 12 !== { whyRight: 1, whyLeft: 11 }[w.key], findSharp: () => (m(v.x) - m(v.n) + 12) % 12 !== { whyRight: 1, whyLeft: 11 }[w.key],
+        otherName: () => pc(m(v.a) + 1) !== pc(m(v.x)) || pc(m(v.b) - 1) !== pc(m(v.x)) || pc(m(v.x)) !== pc(m(v.y)),
+        stepSkip: () => ({ whyStep: 1, whySkipL: 2, whySkipS: 2, whySame: 0 }[w.key] !== Math.abs(staffNotes[1].o * 7 + staffNotes[1].l - staffNotes[0].o * 7 - staffNotes[0].l)),
+      }[q.kind];
+      return bad && bad() ? `${q.kind}: ${say(w)}` : null;
+    });
+  }
   return out;
 }

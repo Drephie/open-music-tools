@@ -25,6 +25,7 @@ import { startGlass } from '../shared/ui/glass.js';
 import { pageSound } from '../shared/audio-session.js';
 import { THEORY_STRINGS } from './strings.js';
 import * as C from './course.js';
+import { whyOf } from './why.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'music-theory.settings.v1';
@@ -677,15 +678,26 @@ function settle(ok) {
   nextBtn.hidden = false;
   nextBtn.focus({ preventScroll: true });
 }
+// The reason (why.js) in the chosen language and note names; it says the right answer too.
+function whyHtml(q) {
+  const why = whyOf(q);
+  if (!why) return '';
+  const vars = Object.entries(why.vars || {}).map(([k, v]) => [k, v?.list ? `<span class="why-row">${v.list.map((n, i) => (i === v.on ? `<strong>${noteHtml(n)}</strong>` : noteHtml(n))).join(' ')}</span>`
+    : v?.label ? `<strong>${labelHtml(v.label)}</strong>` : v]);
+  return tf(why.key, varsHtml(Object.fromEntries(vars)));
+}
 function wrongDetail(q, played = session.played) {
   if (q.input === 'tap') return t('tapWrong');
+  const why = whyHtml(q);
+  if (why && q.input !== 'keys') return why;
   if (q.input === 'keys') {
     const n = q.answer.note || q.prompt.vars?.note || (q.view?.staff?.notes?.[0] && { l: q.view.staff.notes[0].letter, o: q.view.staff.notes[0].octave, a: q.view.staff.notes[0].acc });
     if (!n) return '';
     // The key that was played, a black one as a flat when the answer has a flat, else as a sharp.
     const pc = played % 12, flat = /b$|♭/.test(nameOf(n));
     const y = spellOnLetter((flat ? [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6] : [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6])[pc], pc, solfege());
-    return tf('youPlayed', { y: `<span class="nn">${accidentalHtml(y)}</span>`, x: noteHtml(n) });
+    const yHtml = `<span class="nn">${accidentalHtml(y)}</span>`;
+    return why ? `${tf('whyPlayed', { y: yHtml })} ${why}` : tf('youPlayed', { y: yHtml, x: noteHtml(n) });
   }
   const c = q.choices.find((x) => String(x.id) === String(q.answer));
   if (!c || c.label.staff) return '';
