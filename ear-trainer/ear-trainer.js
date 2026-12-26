@@ -64,7 +64,7 @@ function readSettings() {
 // The course (Beta). Stars are kept by lesson id, so the course can change while in Beta.
 function readCourse(c, obj, int) {
   const day = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
-  const st = obj(c.stars), streak = obj(c.streak), goal = obj(c.goal);
+  const st = C.carryStars(obj(c.stars)), streak = obj(c.streak), goal = obj(c.goal);
   return {
     // On by default since 2026-11-24 (Drephie); only a player's own Off keeps the classic lessons.
     on: c.chose === true ? c.on === true : true,
@@ -83,7 +83,8 @@ const settings = readSettings();
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
 // The first time the course opens, the stars of the first version's lessons move over.
 if (!settings.course.stars) settings.course.stars = C.migrateStars(settings.stars);
-const save = () => saveSettings(SETTINGS_KEY, {
+// With ?new in the address (units Drephie hasn't tried yet) every lesson is open and nothing is saved.
+const save = () => !C.NEW && saveSettings(SETTINGS_KEY, {
   ...settings,
   course: { ...settings.course, stars: Object.fromEntries(C.LESSONS.map((l, i) => [l.id, settings.course.stars[i]]).filter(([, v]) => v)) },
 });
@@ -701,7 +702,7 @@ pathEl2.addEventListener('click', (e) => {
   if (!b) return;
   const i = Number(b.dataset.i);
   const stars = settings.course.stars;
-  if (!C.lessonOpenIn(stars, i)) { pop(b, 'shake'); lockTip(b, tf('lockTip', { name: lessonName(firstOpenBefore(C.LESSONS, stars, i)) })); return; }
+  if (!C.NEW && !C.lessonOpenIn(stars, i)) { pop(b, 'shake'); lockTip(b, tf('lockTip', { name: lessonName(firstOpenBefore(C.LESSONS, stars, i)) })); return; }
   openLesson(i);
 });
 $('review-btn').addEventListener('click', startReview);

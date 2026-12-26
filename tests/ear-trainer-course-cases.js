@@ -245,6 +245,34 @@ export function checkCourse(c, theory) {
   days.check(J(c.GOALS) === '[1,2,3,5]', () => 'goals');
   rows.push(days);
 
+  // --- Going down and both at once in smaller steps (?new) ---
+  const nw = section('?new: down and together in five small units each, two or three new intervals at a time, all twelve by the end; not in the course yet');
+  nw.check(!c.NEW && !c.LESSONS.some((l) => /^[dt]_/.test(l.id)), () => 'in the course already');
+  const down = c.buildSections(true)[2].units;
+  nw.check(down.length === 11 && down[10].id === 'mixed', () => down.map((u) => u.id).join());
+  [['d', 'down'], ['t', 'together']].forEach(([way, play]) => {
+    const mine = down.filter((u) => u.id.startsWith(way + '_')), met = [];
+    mine.forEach((u) => {
+      const fresh = u.learn.demos.map((d) => d.label.ref[1]);
+      nw.check(fresh.length >= 2 && fresh.length <= 3 && !fresh.some((a) => met.includes(a)), () => `${u.id}: new ${fresh}`);
+      met.push(...fresh);
+      Object.entries(u.pools).forEach(([type, pools]) => pools.forEach((pool) => {
+        const asked = pool.kind === 'pick' ? [pool.target, ...pool.others] : pool.answers;
+        nw.check(asked.every((a) => met.includes(a) || type === 'practise') && asked.length <= 8, () => `${u.id} ${type}: ${asked}`);
+        for (let k = 0; k < 10; k++) {
+          const qn = c.makeCourseQuestion(pool, { random }), want = pool.play;
+          nw.check(want === play || (u.id.endsWith('_wide') && type === 'mix' && want === 'up'), () => `${u.id}: plays ${want}`);
+          (qn.parts || [qn]).forEach((x) => {
+            const ns = x.events.flatMap((e) => e.notes), gap = Math.abs(ns[1] - ns[0]);
+            nw.check(ns.length === 2 && gap === x.answer && (want === 'together' ? x.events.length === 1 : want === 'down' ? ns[1] < ns[0] : ns[1] > ns[0]), () => `${u.id}: ${ns} for ${x.answer} ${want}`);
+          });
+        }
+      }));
+    });
+    nw.check([...met].sort((a, b) => a - b).join() === '1,2,3,4,5,6,7,8,9,10,11,12', () => `${play}: ${met}`);
+  });
+  rows.push(nw);
+
   // --- Review of mix-ups ---
   const rev = section('review: mix-ups noted, a lesson of them from 3, gone after 2 right');
   const lesson = c.LESSONS.find((l) => l.id === 'iv5.practise');

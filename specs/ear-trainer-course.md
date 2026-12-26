@@ -111,7 +111,7 @@ In this order, each piece with a short plan for Drephie to approve first:
    - A chord progression: only the two endings that were mixed up.
    - Higher or lower, same or different, step or leap, major or minor: the same question with new notes.
    As before, two right answers and it is gone.
-3. **"Going down" and "Both at once" in smaller steps:** two or three new intervals per unit, as going up already does. Stars already won stay.
+3. **"Going down" and "Both at once" in smaller steps:** two or three new intervals per unit, as going up already does. Stars already won stay. Built 2026-12-26 as drafts, only at `ear-trainer/?new` until Drephie has tried them (every lesson open there, nothing saved): five small units going down and five together (4th, 5th and octave; the 3rds; half and whole step; the 6ths; the tritone and the 7ths), then "Up, down and together" as before. To let everyone in: `buildSections(true)` in `course.js`; whoever had done "Going down" or "Both at once" keeps those stars for the new units.
 4. **Chord inversions**, after Music Theory teaches them.
 5. **Progressions in minor**, and tapping a whole progression instead of only its last chord.
 6. **Out of Beta**, and the classic lessons retired, when Drephie is happy with the course.

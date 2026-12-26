@@ -49,6 +49,9 @@
  *   noteReviewRight(list, q) -> the list after a right review answer: a mix-up
  *                            leaves after 2
  *   REVIEW_MIN               3
+ *   NEW                      ?new is in the address: the units Drephie hasn't tried yet are in the course, all open
+ *   buildSections(withNew)   the sections, with or without those units
+ *   carryStars(saved)        { lesson id: stars } with the stars of a unit that was split given to its parts
  *   progChord(T, n)          the chord on step n (1, 4, 5, 6) of the key on T
  *   homeChord, cadence, scaleSteps, degreePlaces (from questions.js), for the screen
  */
@@ -199,7 +202,30 @@ const PROG_ENDS_145 = [[1, 4, 5, 1], [1, 4, 1, 5], [1, 5, 1, 4], [1, 5, 4, 1], [
 const PROG_POP = [[1, 5, 6, 4], [1, 6, 4, 5], [1, 4, 6, 5], [1, 5, 4, 6], [1, 6, 5, 1], [1, 4, 5, 6]];
 const prog = (patterns, choices) => ({ kind: 'prog', patterns, choices, w: 1 });
 
-function buildSections() {
+// Going down, and both at once, two or three new intervals at a time, as going up does (Drephie hasn't tried them yet:
+// only with ?new in the address, where every lesson is open and nothing is saved). To let everyone in: make withNew
+// always true; whoever had done "Going down" or "Both at once" keeps those stars for the units that replace them.
+const WAYS_UNITS = [['wide', [5, 7, 12], [5, 7, 12]], ['thirds', [3, 4], [3, 4]], ['steps', [1, 2], [1, 2, 3]], ['sixths', [8, 9], [7, 8, 9]], ['rest', [6, 10, 11], [6, 10, 11, 12]]];
+function waysUnits(way, play) {
+  let known = [];
+  return WAYS_UNITS.map(([id, fresh, practise]) => {
+    known = sortIv([...known, ...fresh]);
+    return unit(`${way}_${id}`, fresh.map((a) => ({ label: iv(a), events: ivDemo(a, play) })),
+      [pickOne('intervals', fresh[0], [fresh[1]], { play }), which('intervals', fresh, { play })],
+      [which('intervals', practise, { play, focus: fresh })],
+      // The first Mix has nothing before it in this way of playing: the same intervals going up come back.
+      [which('intervals', known.length > 7 ? sortIv([...fresh, ...pickRecent(known, fresh, 5)]) : known, { play, focus: fresh }), ...(id === 'wide' ? [w(0.5, which('intervals', fresh, { play: 'up' }))] : [])]);
+  });
+}
+export const carryStars = (saved) => {
+  const out = { ...saved };
+  if (SECTIONS.some((s) => s.units.some((u) => u.id === 'd_wide'))) [['d', 'down'], ['t', 'together']].forEach(([way, old]) => WAYS_UNITS.forEach(([id]) => ['meet', 'practise', 'mix'].forEach((type) => {
+    if (!out[`${way}_${id}.${type}`] && out[`${old}.${type}`]) out[`${way}_${id}.${type}`] = out[`${old}.${type}`];
+  })));
+  return out;
+};
+
+export function buildSections(withNew = false) {
   return [
     { id: 'basics', units: [
       unit('hl', [{ label: label('demoHigher'), events: ivDemo(7) }, { label: label('demoLower'), events: ivDemo(7, 'down') }],
@@ -215,10 +241,12 @@ function buildSections() {
     ], check: [HL(1, 12), SD(1, 12), STEP(3), which('intervals', [1, 2], { play: 'updown' })] },
     { id: 'up', units: upUnits(), check: [which('intervals', ALL_IV)] },
     { id: 'down', units: [
-      unit('down', [{ label: iv(4), events: ivDemo(4, 'down') }, { label: iv(7), events: ivDemo(7, 'down') }, { label: iv(12), events: ivDemo(12, 'down') }],
-        [which('intervals', [4, 7, 12], { play: 'down' })], [which('intervals', UP_SIX, { play: 'down' })], [which('intervals', MOST_IV, { play: 'down' })]),
-      unit('together', [{ label: iv(4), events: ivDemo(4, 'together') }, { label: iv(7), events: ivDemo(7, 'together') }, { label: iv(12), events: ivDemo(12, 'together') }],
-        [which('intervals', [4, 7, 12], { play: 'together' })], [which('intervals', [3, 4, 5, 7, 12], { play: 'together' })], [which('intervals', MOST_IV, { play: 'together' })]),
+      ...(withNew ? [...waysUnits('d', 'down'), ...waysUnits('t', 'together')] : [
+        unit('down', [{ label: iv(4), events: ivDemo(4, 'down') }, { label: iv(7), events: ivDemo(7, 'down') }, { label: iv(12), events: ivDemo(12, 'down') }],
+          [which('intervals', [4, 7, 12], { play: 'down' })], [which('intervals', UP_SIX, { play: 'down' })], [which('intervals', MOST_IV, { play: 'down' })]),
+        unit('together', [{ label: iv(4), events: ivDemo(4, 'together') }, { label: iv(7), events: ivDemo(7, 'together') }, { label: iv(12), events: ivDemo(12, 'together') }],
+          [which('intervals', [4, 7, 12], { play: 'together' })], [which('intervals', [3, 4, 5, 7, 12], { play: 'together' })], [which('intervals', MOST_IV, { play: 'together' })]),
+      ]),
       unit('mixed', [{ label: label('demoUp'), events: ivDemo(5) }, { label: label('demoDown'), events: ivDemo(5, 'down') }, { label: label('demoTogether'), events: ivDemo(5, 'together') }],
         [which('intervals', UP_SIX, { play: 'mixed' })], [which('intervals', [1, 2, 6, 7, 10, 11, 12], { play: 'mixed', focus: [1, 6, 10, 11] })], [which('intervals', ALL_IV, { play: 'mixed' })]),
     ], check: [which('intervals', ALL_IV, { play: 'mixed' })] },
@@ -255,7 +283,8 @@ function buildSections() {
   ];
 }
 
-export const SECTIONS = buildSections();
+export const NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).has('new');
+export const SECTIONS = buildSections(NEW);
 export const LESSONS = [];
 SECTIONS.forEach((sec, si) => {
   sec.units.forEach((u, ui) => {
