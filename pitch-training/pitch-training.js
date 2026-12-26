@@ -240,7 +240,7 @@ function tick() {
 
 // Each start has a number: a microphone that arrives for an older start (Start,
 // Stop, Start again while the browser is asking) is stopped, never left running.
-const micNotice = createMicNotice({ t, retry: () => startRun() });
+const micNotice = createMicNotice({ t, retry: () => (modals.current() === voiceModal ? $('find-go').click() : startRun()) });
 let startId = 0;
 async function startRun() {
   if (wanted) return;
@@ -714,12 +714,13 @@ voiceGo.addEventListener('click', () => { modals.hideAll(); if (thenStart) start
 const finder = createVoiceFinder({
   t, tf, onVoice(v) { pickVoice(v); voiceGo.scrollIntoView({ block: 'end' }); },   // the answer and Start, on a small phone too
   async listen() {
+    micNotice.hide();
     try {
       loudness.reset();
       findMic = await startPitch({ minFreq: MIN_FREQ, maxFreq: MAX_FREQ, onFrame: (f) => finder.frame(loudness.next(f.freq, f.rms, SENSITIVITY[settings.sens])),
         onEnd: (reason) => { finder.stop(); micNotice.show(reason); } });
       return { ok: true };
-    } catch (err) { return { ok: false, key: micErrorKey(err) }; }
+    } catch (err) { return { ok: false, key: micNotice.show(err.reason) ? null : micErrorKey(err) }; }   // the card says it, or a line in the window
   },
   release() { if (findMic) { findMic.stop(); findMic = null; } },
 });
@@ -727,7 +728,7 @@ const finder = createVoiceFinder({
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
   modals: [settingsModal, aboutModal, supportModal, voiceModal],
-  onHidden: (was) => { if (was.includes(voiceModal)) { finder.stop(); if (!settings.asked) { settings.asked = true; save(); } } },   // closed without choosing: not asked twice
+  onHidden: (was) => { if (was.includes(voiceModal)) { finder.stop(); micNotice.hide(); if (!settings.asked) { settings.asked = true; save(); } } },   // closed without choosing: not asked twice
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);

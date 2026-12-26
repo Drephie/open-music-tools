@@ -219,7 +219,8 @@ LISTENS = {
     'vocal-tuner/': (['#listen-btn'], '#listen-btn'),
     'vocal-tuner/?view=graph': (['#listen-btn'], '#listen-btn'),
     'instrument-tuner/': (['#listen-btn'], '#listen-btn'),
-    'pitch-training/': (['#go-btn'], '#go-btn'),
+    'pitch-training/': (['#go-btn', '.chip', '#voice-go'], '#go-btn'),   # the first Start asks for the voice
+    'pitch-training/?find': (['#go-btn', '#find-btn', '#find-go'], None),   # the same page: finding the voice by talking
     'harmony-trainer/': (['#course-next', '.chip', '#find-btn', '#find-go'], None),
     'bpm-key-finder/': (['#mic-btn'], '#cancel-btn'),
     'learn-a-song/': (['js:#listen-btn'], 'js:#listen-btn'),   # on the song's page, which needs a song
@@ -255,11 +256,14 @@ def test_mic():
         page.js("(fakeMic.next = ['tone'], true)")
         press(page, '#mic-notice .again')
         heard = page.until("fakeMic.open() === 1 && navigator.audioSession.type === 'play-and-record'", 5)
-        time.sleep(5)
-        check('  Try again: it listens, and the card is gone', heard and not page.js(CARD) and page.js('fakeMic.open()') == 1, page.js(f'[{CARD}, fakeMic.asked, fakeMic.open(), navigator.audioSession.type]'))
-        page.js('(fakeMic.end(), true)')
-        if folder != 'bpm-key-finder/':   # there, what was heard is kept
-            check('  it ends by itself: the card', page.until(CARD, 3))
+        if folder.endswith('?find'):   # five seconds of listening, an answer, and the microphone is off
+            check('  Try again: it listens, finds a voice and lets go of the microphone', heard and page.until("fakeMic.open() === 0 && !!document.querySelector('#voice-chips [aria-pressed=\"true\"]')", 9) and not page.js(CARD), page.js(f'[{CARD}, fakeMic.asked, fakeMic.open()]'))
+        else:
+            time.sleep(5)
+            check('  Try again: it listens, and the card is gone', heard and not page.js(CARD) and page.js('fakeMic.open()') == 1, page.js(f'[{CARD}, fakeMic.asked, fakeMic.open(), navigator.audioSession.type]'))
+            page.js('(fakeMic.end(), true)')
+            if folder != 'bpm-key-finder/':   # there, what was heard is kept
+                check('  it ends by itself: the card', page.until(CARD, 3))
         page.close()
 
         page = mic_page(chrome, folder, "['never']")
