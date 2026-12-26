@@ -14,7 +14,7 @@
  *                    first version; 'hl' higher or lower; 'sd' same or different;
  *                    'step' step or leap; 'pick' (ex, target, others, play):
  *                    two sounds, which one is the target; 'melody' (answers,
- *                    length, mode): tap the steps in order; 'prog' (patterns):
+ *                    length, mode): tap the steps in order; 'prog' (patterns, mode):
  *                    which is the last chord; 'keymode': major or minor key
  *   makeCourseQuestion(pool, { prev, random, answer })
  *     -> { kind, ex, choices, answer, events, ...(the which question's fields) }
@@ -52,7 +52,7 @@
  *   NEW                      ?new is in the address: the units Drephie hasn't tried yet are in the course, all open
  *   buildSections(withNew)   the sections, with or without those units
  *   carryStars(saved)        { lesson id: stars } with the stars of a unit that was split given to its parts
- *   progChord(T, n)          the chord on step n (1, 4, 5, 6) of the key on T
+ *   progChord(T, n, mode)    the chord on step n (1, 4, 5, 6; minor also 7) of the key on T
  *   homeChord, cadence, scaleSteps, degreePlaces (from questions.js), for the screen
  */
 import { lessonOpenIn as pathOpen, nextLessonIn as pathNext, skipSection } from '../shared/ui/course-path.js';
@@ -94,11 +94,13 @@ const iv = (a) => ({ ref: ['iv', a] }), ch = (a) => ({ ref: ['c', a] }), dg = (a
 const label = (key) => ({ key });
 
 // The chords of a key around home T (I, IV, V, vi; i, iv in minor), with a bass note.
-export function progChord(T, n) {
+export function progChord(T, n, mode = 'major') {
+  // In minor V is the major chord, with the pull home (the raised 7th); VII is built on the lower 7th.
+  if (mode === 'minor') return { 1: [T - 12, T, T + 3, T + 7], 4: [T - 7, T, T + 5, T + 8], 5: [T - 5, T - 1, T + 2, T + 7], 6: [T - 4, T, T + 3, T + 8], 7: [T - 14, T - 2, T + 2, T + 5] }[n];
   const V = { 1: [T - 12, T, T + 4, T + 7], 4: [T - 7, T, T + 5, T + 9], 5: [T - 5, T - 1, T + 2, T + 7], 6: [T - 3, T, T + 4, T + 9] };
   return V[n];
 }
-const progEvents = (T, pattern) => pattern.map((n, i) => ({ at: i * 0.85, notes: progChord(T, n), dur: i === pattern.length - 1 ? 1.4 : 0.8 }));
+const progEvents = (T, pattern, mode) => pattern.map((n, i) => ({ at: i * 0.85, notes: progChord(T, n, mode), dur: i === pattern.length - 1 ? 1.4 : 0.8 }));
 
 // --- THE COURSE ---
 // unit(id, learn demos, [meet pools], [practise pools], [mix pools])
@@ -200,7 +202,16 @@ function degreeUnits(mode = 'major') {
 const melody = (answers, length, extra = {}) => ({ kind: 'melody', answers, length, w: 1, mode: 'major', ...extra });
 const PROG_ENDS_145 = [[1, 4, 5, 1], [1, 4, 1, 5], [1, 5, 1, 4], [1, 5, 4, 1], [1, 4, 5, 4]];
 const PROG_POP = [[1, 5, 6, 4], [1, 6, 4, 5], [1, 4, 6, 5], [1, 5, 4, 6], [1, 6, 5, 1], [1, 4, 5, 6]];
-const prog = (patterns, choices) => ({ kind: 'prog', patterns, choices, w: 1 });
+const prog = (patterns, choices, extra = {}) => ({ kind: 'prog', patterns, choices, w: 1, ...extra });
+// Chord progressions in minor (drafts, only with ?new): everyday orders of a minor key's chords, by rule.
+const MIN = { mode: 'minor' };
+const PROG_MIN = [[1, 6, 7, 1], [1, 7, 6, 5], [1, 4, 5, 1], [1, 6, 4, 5], [1, 7, 6, 7], [1, 5, 1, 4], [1, 4, 7, 6], [1, 7, 1, 6]];
+const minorProgUnits = () => [
+  unit('mprog45', [{ label: label('demoi_iv'), events: progEvents(60, [1, 4], 'minor') }, { label: label('demoi_V'), events: progEvents(60, [1, 5], 'minor') }],
+    [prog([[1, 4], [1, 5]], [4, 5], MIN)], [prog([[1, 4], [1, 5], [1, 4, 1, 4], [1, 5, 1, 5]], [4, 5], MIN)], [prog([[1, 4, 5], [1, 5, 4], [1, 4, 5, 1], [1, 5, 4, 1]], [1, 4, 5], MIN)]),
+  unit('mprog67', [{ label: label('demoi_VI'), events: progEvents(60, [1, 6], 'minor') }, { label: label('demoi_VII'), events: progEvents(60, [1, 7], 'minor') }],
+    [prog([[1, 6], [1, 7]], [6, 7], MIN)], [prog([[1, 4], [1, 5], [1, 6], [1, 7]], [4, 5, 6, 7], MIN)], [prog(PROG_MIN, [1, 4, 5, 6, 7], MIN)]),
+];
 
 // Going down, and both at once, two or three new intervals at a time, as going up does (Drephie hasn't tried them yet:
 // only with ?new in the address, where every lesson is open and nothing is saved). To let everyone in: make withNew
@@ -279,6 +290,7 @@ export function buildSections(withNew = false) {
         [which('degrees', [1, 2, 3], { mode: 'minor' })], [which('degrees', [3, 4, 5], { mode: 'minor' })], [which('degrees', [1, 2, 3, 4, 5], { mode: 'minor' })]),
       unit('mi_all', [{ label: label('demoMinor'), events: degreeDemo([5, 6, 7], 'minor') }, { label: dg(6), events: degreeDemo([6], 'minor') }],
         [which('degrees', [5, 6, 7], { mode: 'minor' })], [which('degrees', ALL_DEG, { mode: 'minor' })], [melody([1, 2, 3, 4, 5], 3, { mode: 'minor' }), which('degrees', ALL_DEG, { mode: 'minor' })]),
+      ...(withNew ? minorProgUnits() : []),
     ], check: [{ kind: 'keymode', w: 0.5 }, which('degrees', ALL_DEG, { mode: 'minor' }), melody(ALL_DEG, 3, { mode: 'minor' })] },
   ];
 }
@@ -383,7 +395,7 @@ export function makeCourseQuestion(pool, { prev = null, random = Math.random, an
     const T = pickInt(55, 64, random);
     const last = pattern[pattern.length - 1];
     const choices = pool.choices.includes(last) ? pool.choices : [...pool.choices, last].sort((a, b) => a - b);
-    return { kind, choices, answer: last, pattern, root: T, events: progEvents(T, pattern), pool };
+    return { kind, choices, answer: last, pattern, mode: pool.mode || 'major', root: T, events: progEvents(T, pattern, pool.mode), pool };
   }
   throw new Error('unknown kind ' + kind);
 }
@@ -503,7 +515,7 @@ function mixOf(q, yours) {
     case 'prog': {
       // The two endings that were mixed up, when the lesson has both; else all of the lesson's.
       const two = p.patterns.filter((x) => [q.answer, yours].includes(endsOn(x))), both = two.some((x) => endsOn(x) === yours);
-      return { kind: 'prog', patterns: both ? two : p.patterns, choices: both ? q.choices.filter((c) => c === q.answer || c === yours) : q.choices };
+      return { kind: 'prog', patterns: both ? two : p.patterns, choices: both ? q.choices.filter((c) => c === q.answer || c === yours) : q.choices, ...(q.mode === 'minor' ? MIN : {}) };
     }
     case 'hl': case 'sd': return { kind: q.kind, gapLo: p.gapLo, gapHi: p.gapHi };
     case 'step': return { kind: 'step', leapLo: p.leapLo };
@@ -518,7 +530,7 @@ export function noteMistake(list, q, yours) {
 // What was saved, with anything that can't be asked any more left out.
 export function readMistakes(saved) {
   const steps = (v, max) => Array.isArray(v) && v.length > 1 && v.length <= max && v.every((x) => ALL_DEG.includes(x));
-  const chords = (v) => Array.isArray(v) && v.length > 1 && v.every((x) => [1, 4, 5, 6].includes(x));
+  const chords = (minor) => (v) => Array.isArray(v) && v.length > 1 && v.every((x) => [1, 4, 5, 6, ...(minor ? [7] : [])].includes(x));
   const gap = (v) => Number.isInteger(v) && v >= 1 && v <= 24;
   const read = (m) => {
     if (!m || typeof m !== 'object') return null;
@@ -526,7 +538,7 @@ export function readMistakes(saved) {
       case undefined: return Array.isArray(ANSWERS[m.ex]) && ANSWERS[m.ex].includes(m.a) && ANSWERS[m.ex].includes(m.b) && m.a !== m.b
         ? { ex: m.ex, a: m.a, b: m.b, play: typeof m.play === 'string' ? m.play : null, range: typeof m.range === 'string' ? m.range : null, mode: m.mode === 'minor' ? 'minor' : m.ex === 'degrees' ? 'major' : null } : null;
       case 'melody': return steps(m.a, 8) && steps(m.answers, 7) && m.a.every((x) => m.answers.includes(x)) ? { kind: 'melody', a: m.a, answers: m.answers, mode: m.mode === 'minor' ? 'minor' : 'major' } : null;
-      case 'prog': return Array.isArray(m.patterns) && m.patterns.length && m.patterns.length <= 20 && m.patterns.every(chords) && chords(m.choices) ? { kind: 'prog', patterns: m.patterns, choices: m.choices } : null;
+      case 'prog': return Array.isArray(m.patterns) && m.patterns.length && m.patterns.length <= 20 && m.patterns.every(chords(m.mode === 'minor')) && chords(m.mode === 'minor')(m.choices) ? { kind: 'prog', patterns: m.patterns, choices: m.choices, ...(m.mode === 'minor' ? MIN : {}) } : null;
       case 'hl': case 'sd': return gap(m.gapLo) && gap(m.gapHi) && m.gapLo <= m.gapHi ? { kind: m.kind, gapLo: m.gapLo, gapHi: m.gapHi } : null;
       case 'step': return gap(m.leapLo) && m.leapLo <= 12 ? { kind: 'step', leapLo: m.leapLo } : null;
       case 'keymode': return { kind: 'keymode' };

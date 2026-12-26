@@ -113,7 +113,7 @@ In this order, each piece with a short plan for Drephie to approve first:
    As before, two right answers and it is gone.
 3. **"Going down" and "Both at once" in smaller steps:** two or three new intervals per unit, as going up already does. Stars already won stay. Built 2026-12-26 as drafts, only at `ear-trainer/?new` until Drephie has tried them (every lesson open there, nothing saved): five small units going down and five together (4th, 5th and octave; the 3rds; half and whole step; the 6ths; the tritone and the 7ths), then "Up, down and together" as before. To let everyone in: `buildSections(true)` in `course.js`; whoever had done "Going down" or "Both at once" keeps those stars for the new units.
 4. **Chord inversions**, after Music Theory teaches them.
-5. **Progressions in minor**, and tapping a whole progression instead of only its last chord.
+5. **Progressions in minor**, and tapping a whole progression instead of only its last chord. Minor built 2026-12-26 as two draft units at the end of "Minor keys", only at `ear-trainer/?new`: home then iv or V (V major, as songs mostly have it), then VI and VII. To release: `minorProgUnits()` without `withNew`. Tapping a whole progression: still to do.
 6. **Out of Beta**, and the classic lessons retired, when Drephie is happy with the course.
 
 **For Drephie to choose:** when does the course stop being a Beta? Singing the answer: here, or only in Pitch Training and the Harmony Trainer (Claude's pick)?

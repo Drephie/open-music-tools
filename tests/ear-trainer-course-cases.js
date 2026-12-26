@@ -273,6 +273,27 @@ export function checkCourse(c, theory) {
   });
   rows.push(nw);
 
+  // --- Chord progressions in minor (?new): every chord named by theory.js ---
+  const mp = section('?new: chord progressions in minor: i, iv, V, VI and VII are the chords they claim, over their own root; Review keeps the minor key');
+  const minorUnits = c.buildSections(true).flatMap((x) => x.units).filter((u) => u.id.startsWith('mprog'));
+  mp.check(minorUnits.length === 2 && !c.LESSONS.some((l) => l.id.startsWith('mprog')), () => minorUnits.map((u) => u.id).join());
+  const MINOR_CHORDS = { 1: [0, 'min'], 4: [5, 'min'], 5: [7, 'maj'], 6: [8, 'maj'], 7: [10, 'maj'] };
+  minorUnits.forEach((u) => Object.values(u.pools).flat().forEach((pool) => {
+    for (let k = 0; k < 60; k++) {
+      const qn = c.makeCourseQuestion(pool, { random });
+      const ok = (x) => x.mode === 'minor' && x.pattern[0] === 1 && x.pattern[x.pattern.length - 1] === x.answer && x.choices.includes(x.answer) && x.events.every((e, i) => {
+        const [off, form] = MINOR_CHORDS[x.pattern[i]], n = theory.nameNotes(e.notes.slice(1)), root = pc(x.root + off);
+        return n.kind === 'chord' && n.form.id === form && pc(n.notes.find((y) => y.name === n.root).midi) === root && pc(e.notes[0]) === root && e.notes[0] < e.notes[1] && e.notes[0] >= 40;
+      });
+      mp.check(ok(qn), () => `${u.id}: ${J(qn.pattern)}`);
+      const yours = qn.choices.find((x) => x !== qn.answer), kept = c.readMistakes(JSON.parse(J(c.noteMistake([], qn, yours))));
+      mp.check(kept.length === 1 && kept[0].mode === 'minor' && kept[0].choices.includes(qn.answer), () => `${u.id}: kept ${J(kept)}`);
+      const again = c.reviewPools([kept[0], kept[0], kept[0], kept[0], kept[0]]);
+      mp.check(!again || ok(c.makeCourseQuestion(again[0], { random })), () => `${u.id}: in the review`);
+    }
+  }));
+  rows.push(mp);
+
   // --- Review of mix-ups ---
   const rev = section('review: mix-ups noted, a lesson of them from 3, gone after 2 right');
   const lesson = c.LESSONS.find((l) => l.id === 'iv5.practise');

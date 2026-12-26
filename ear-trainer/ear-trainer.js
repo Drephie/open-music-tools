@@ -618,7 +618,7 @@ practiceStart.addEventListener('click', () => {
 });
 
 // --- THE COURSE (Beta; spec: specs/ear-trainer-course.md) ---
-const ROMAN = { 1: 'I', 4: 'IV', 5: 'V', 6: 'vi' };
+const ROMAN = { major: { 1: 'I', 4: 'IV', 5: 'V', 6: 'vi' }, minor: { 1: 'i', 4: 'iv', 5: 'V', 6: 'VI', 7: 'VII' } };
 const today = () => C.dayKey(new Date());
 const sectionOf = (i) => C.SECTIONS[C.LESSONS[i].section];
 const unitOf = (i) => (C.LESSONS[i].unit >= 0 ? sectionOf(i).units[C.LESSONS[i].unit] : null);
@@ -786,14 +786,14 @@ const courseLook = (q) => (q.kind === 'which' ? q.ex : q.kind === 'melody' ? 'de
 function choiceName(q, a) {
   if (q.kind === 'which') return answerName(q.ex, a);
   if (q.kind === 'melody') return String(a);
-  if (q.kind === 'prog') return ROMAN[a];
+  if (q.kind === 'prog') return ROMAN[q.mode][a];
   return t('ch_' + a);
 }
 function courseDetail(q) {
   if (q.kind === 'which') return `<strong>${answerName(q.ex, q.answer)}</strong>: ${answerDetail(q.ex, q.answer)}`;
   if (q.kind === 'pick') return tf(q.answer === 'first' ? 'pickFirst' : 'pickSecond', { name: `<strong>${answerName(q.ex, q.target).toLowerCase()}</strong>`, other: answerName(q.ex, q.other).toLowerCase() });
   if (q.kind === 'melody') return `<strong>${q.answer.join(' → ')}</strong>`;
-  if (q.kind === 'prog') return `<strong>${q.pattern.map((n) => ROMAN[n]).join(' → ')}</strong>: ${t('progWords')}`;
+  if (q.kind === 'prog') return `<strong>${q.pattern.map((n) => ROMAN[q.mode][n]).join(' → ')}</strong>: ${t(q.mode === 'minor' ? 'progWordsMinor' : 'progWords')}`;
   return `<strong>${t('ch_' + q.answer)}</strong>: ${t('x_' + q.answer)}`;
 }
 function courseNotes(q) {
@@ -876,7 +876,7 @@ function courseCompare(q, yours) {
   }
   if (q.kind === 'prog') {
     const pat = [...q.pattern.slice(0, -1), yours];
-    mine = pat.map((n, i) => ({ at: i * 0.85, notes: C.progChord(q.root, n), dur: 0.8 }));
+    mine = pat.map((n, i) => ({ at: i * 0.85, notes: C.progChord(q.root, n, q.mode), dur: 0.8 }));
   } else {   // keymode
     mine = C.cadence(q.root, yours);
   }
