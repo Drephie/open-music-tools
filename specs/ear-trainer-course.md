@@ -105,7 +105,12 @@ What the course teaches, and how it looks and works, on the phone and the comput
 
 In this order, each piece with a short plan for Drephie to approve first:
 1. **The Learn card one tap away during a lesson** (plan: `why-and-card.md`), as in Music Theory's plan: one piece of work for both courses. Why first: today you can't hear the new sound again once you have pressed Got it.
-2. **Review for every kind of question.** Today only "Which is it?" mistakes are remembered; melodies, chord progressions and "Pick the one" are not.
+2. **Review for every kind of question.** Built 2026-12-26. Before, only "Which is it?" mistakes were remembered; now also melodies, chord progressions, "Pick the one" and the first section's questions. How each comes back:
+   - "Pick the one" comes back as "Which is it?" between the two sounds that were mixed up.
+   - A melody: half the time the same tune, half the time a new one with the same steps, so it can't be learned by heart.
+   - A chord progression: only the two endings that were mixed up.
+   - Higher or lower, same or different, step or leap, major or minor: the same question with new notes.
+   As before, two right answers and it is gone.
 3. **"Going down" and "Both at once" in smaller steps:** two or three new intervals per unit, as going up already does. Stars already won stay.
 4. **Chord inversions**, after Music Theory teaches them.
 5. **Progressions in minor**, and tapping a whole progression instead of only its last chord.

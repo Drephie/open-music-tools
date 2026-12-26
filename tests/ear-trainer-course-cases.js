@@ -259,8 +259,6 @@ export function checkCourse(c, theory) {
   }
   rev.check(list.length === 2 || list.length === 3, () => `noted ${list.length}`);
   list = c.noteMistake(list, qs[0], qs[0].answer);
-  const hl = c.makeCourseQuestion({ kind: 'hl', gapLo: 3, gapHi: 5 }, { random });
-  rev.check(c.noteMistake(list, hl, 'x') === list || c.noteMistake(list, hl, 'x').length === list.length, () => 'only Which is it? questions are noted');
   const chq = c.makeCourseQuestion({ kind: 'which', ex: 'chords', answers: ['maj', 'min', 'dim'] }, { random, answer: 'min' });
   list = c.noteMistake(list, chq, 'maj');
   list = c.noteMistake(list, chq, 'maj');
@@ -277,6 +275,47 @@ export function checkCourse(c, theory) {
   for (let k = 0; k < 50; k++) many = c.noteMistake(many, c.makeCourseQuestion({ kind: 'which', ex: 'intervals', answers: c.ANSWERS_ALL_IV }, { random, answer: 1 + (k % 12) }), 1 + ((k + 3) % 12));
   rev.check(many.length <= 30, () => `${many.length} kept`);
   rows.push(rev);
+
+  // --- Every kind of question can be reviewed ---
+  const all = section('review: every kind of question in every lesson is noted, saved, read back, asked again and put right');
+  const wrongFor = (qn) => (qn.kind === 'melody' ? qn.answer.map((d) => (d === qn.choices[0] ? qn.choices[1] : qn.choices[0])) : qn.choices.find((x) => x !== qn.answer));
+  const noted1 = {};
+  c.LESSONS.forEach((l) => l.pools.forEach((pool) => {
+    for (let k = 0; k < 6; k++) {
+      const qn = c.makeCourseQuestion(pool, { random }), yours = wrongFor(qn);
+      if (c.isRight(qn, yours)) continue;
+      const noted = c.noteMistake([], qn, yours);
+      all.check(noted.length === 1, () => `${l.id} ${qn.kind}: not noted`);
+      if (!noted.length) continue;
+      all.check(J(c.readMistakes(JSON.parse(J(noted)))) === J(noted), () => `${l.id} ${qn.kind}: saved ${J(noted)}, read ${J(c.readMistakes(JSON.parse(J(noted))))}`);
+      all.check(c.noteMistake(noted, qn, yours).length === 1 && c.noteMistake(noted, qn, qn.answer) === noted, () => `${l.id} ${qn.kind}: noted twice, or a right one noted`);
+      (noted1[qn.kind] ||= []).push(noted[0]);
+      // A review of only this one: asked again until it has been right twice.
+      const run = c.createRun(c.reviewPools([noted[0], noted[0], noted[0]]), { random });
+      let left = noted, prev = null, right = 0;
+      for (let x = run.next(); x && left.length; x = run.next(prev)) {
+        all.check(x.choices.length >= 2 && (x.kind === 'melody' ? x.answer.every((d) => x.choices.includes(d)) : x.choices.includes(x.answer)) && x.events.length > 0, () => `${l.id}: ${J(x.answer)} of ${J(x.choices)}`);
+        if (x.kind === 'prog') all.check(x.pattern[x.pattern.length - 1] === x.answer && x.choices.includes(qn.answer), () => `${l.id}: ${J(x.pattern)}`);
+        run.answer(x, true); left = c.noteReviewRight(left, x); right++; prev = x;
+      }
+      all.check(!left.length && right === 2, () => `${l.id} ${qn.kind}: still there after ${right} right`);
+    }
+  }));
+  all.check(J(Object.keys(noted1).sort()) === J(['hl', 'keymode', 'melody', 'pick', 'prog', 'sd', 'step', 'which']), () => `kinds: ${Object.keys(noted1)}`);
+  // Nobody can win a review by always giving the same answer.
+  ['hl', 'sd', 'step', 'keymode', 'prog'].forEach((kind) => {
+    let same = 0, n = 0;
+    for (let k = 0; k < 40; k++) {
+      const m = noted1[kind][k % noted1[kind].length], run = c.createRun(c.reviewPools([m, m, m]), { random }), said = {};
+      for (let x = run.next(), a = 0; x && a < 8; a++) { said[x.answer] = (said[x.answer] || 0) + 1; run.answer(x, true); x = run.next(x); }
+      n++; if (Math.max(...Object.values(said)) >= 7) same++;
+    }
+    all.check(!same, () => `${kind}: one answer right 7 times of 8 in ${same} of ${n}`);
+  });
+  const old = [{ ex: 'intervals', a: 5, b: 7, play: 'up', range: null, mode: null, ok: 1 }, { ex: 'constructor', a: 1, b: 2 }, { kind: 'melody', a: [1, 9], answers: [1, 2] }, { kind: 'hl', gapLo: 0, gapHi: 99 }, { kind: 'x' }, null, 3, { kind: 'keymode', ok: 7 }];
+  all.check(J(c.readMistakes(old)) === J([old[0], { kind: 'keymode', ok: 0 }]), () => `saved before, or damaged: ${J(c.readMistakes(old))}`);
+  all.check(J(c.readMistakes('x')) === '[]' && J(c.readMistakes(undefined)) === '[]', () => 'nothing saved');
+  rows.push(all);
 
   return rows.map(({ check, ...r }) => r);
 }

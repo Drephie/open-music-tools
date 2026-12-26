@@ -42,8 +42,8 @@
  *   addToGoal(goal, today)   -> { day, done } with one more lesson today
  *   goalToday(goal, today)   lessons done today
  *   GOALS                    [1, 2, 3, 5] (2 by default)
- *   noteMistake(list, q, yours)  -> the list with this mix-up (which questions
- *                            only), newest first, at most 30
+ *   noteMistake(list, q, yours)  -> the list with this mix-up, newest first, at most 30
+ *   readMistakes(saved)      -> the list as saved, checked
  *   reviewPools(list)        -> pools for a review lesson (null if under 3)
  *   mixFirst(list, lesson)   -> up to 2 pools of earlier mix-ups a Mix lesson starts with (createRun's first)
  *   noteReviewRight(list, q) -> the list after a right review answer: a mix-up
@@ -387,7 +387,7 @@ export function createRun(lessonOrPools, { random = Math.random, length = LESSON
     next(prev = null) {
       if (run.asked < length) {
         const choose = () => (run.asked < first.length ? first[run.asked] : alternate ? pools[run.asked % pools.length] : pickWeighted(pools, random));
-        const make = () => { const pool = choose(); return makeCourseQuestion(pool, { prev, random, answer: pool.review ? pool.review.a : null }); };
+        const make = () => { const pool = choose(); return makeCourseQuestion(pool, { prev, random, answer: pool.review ? reviewAnswer(pool.review, random) : null }); };
         let q = make();
         for (let k = 0; k < 40 && !fair(q); k++) q = make();
         (right[kindOf(q)] ||= []).push(String(q.answer));
@@ -457,23 +457,71 @@ export function migrateStars(old) {
 export { dayKey, daysBetween, recordDay, streakNow, addToGoal, goalToday, GOALS } from '../shared/streak.js';
 
 // --- MIX-UPS, FOR THE REVIEW ---
-// One entry per mix-up: { ex, a: the right answer, b: the one heard, play, range, mode, ok }
-const sameMix = (m, n) => m.ex === n.ex && m.a === n.a && m.b === n.b && m.play === n.play && m.mode === n.mode;
+// One entry per mix-up, with ok: how often it has been put right in a review. What the others hold, by kind:
+//   which    (no kind)  ex, a: the right answer, b: the one heard, play, range, mode. A wrong "Pick the one" is one of these too.
+//   melody   a: the tune, answers: its steps, mode       prog     patterns ending on the right chord or the one heard, choices
+//   hl, sd   gapLo, gapHi        step   leapLo           keymode  nothing more
+const mixId = ({ ok, ...m }) => JSON.stringify(Object.entries(m).filter(([k, v]) => k !== 'range' && v !== null && v !== undefined).sort());
+const sameMix = (m, n) => mixId(m) === mixId(n);
+const playOf = (ex, play) => (ex === 'intervals' ? play || 'up' : ex === 'chords' ? 'together' : null);
+const endsOn = (p) => p[p.length - 1];
+function mixOf(q, yours) {
+  const p = q.pool;
+  switch (q.kind) {
+    case 'which': return { ex: q.ex, a: q.answer, b: yours, play: playOf(q.ex, p.play), range: q.ex === 'degrees' ? (q.range || 'octave') : null, mode: q.ex === 'degrees' ? (q.mode || 'major') : null };
+    case 'pick': return { ex: q.ex, a: q.target, b: q.other, play: playOf(q.ex, p.play), range: q.ex === 'degrees' ? 'octave' : null, mode: q.ex === 'degrees' ? (p.mode || 'major') : null };
+    case 'melody': return { kind: 'melody', a: q.answer, answers: p.answers, mode: q.mode };
+    case 'prog': {
+      // The two endings that were mixed up, when the lesson has both; else all of the lesson's.
+      const two = p.patterns.filter((x) => [q.answer, yours].includes(endsOn(x))), both = two.some((x) => endsOn(x) === yours);
+      return { kind: 'prog', patterns: both ? two : p.patterns, choices: both ? q.choices.filter((c) => c === q.answer || c === yours) : q.choices };
+    }
+    case 'hl': case 'sd': return { kind: q.kind, gapLo: p.gapLo, gapHi: p.gapHi };
+    case 'step': return { kind: 'step', leapLo: p.leapLo };
+    default: return { kind: q.kind };
+  }
+}
 export function noteMistake(list, q, yours) {
-  if (!q || q.kind !== 'which' || yours === q.answer) return list || [];
-  const entry = { ex: q.ex, a: q.answer, b: yours, play: q.ex === 'intervals' ? (q.pool.play || 'up') : q.ex === 'chords' ? 'together' : null,
-    range: q.ex === 'degrees' ? (q.range || 'octave') : null, mode: q.ex === 'degrees' ? (q.mode || 'major') : null, ok: 0 };
+  if (!q || isRight(q, yours)) return list || [];
+  const entry = { ...mixOf(q, yours), ok: 0 };
   return [entry, ...(list || []).filter((m) => !sameMix(m, entry))].slice(0, MAX_MISTAKES);
 }
-const mixPool = (m) => ({ kind: 'which', ex: m.ex, answers: ANSWERS[m.ex].filter((x) => x === m.a || x === m.b),
-  play: m.play || undefined, range: m.range || undefined, mode: m.mode || undefined, focus: [m.a], w: 1, review: m });
+// What was saved, with anything that can't be asked any more left out.
+export function readMistakes(saved) {
+  const steps = (v, max) => Array.isArray(v) && v.length > 1 && v.length <= max && v.every((x) => ALL_DEG.includes(x));
+  const chords = (v) => Array.isArray(v) && v.length > 1 && v.every((x) => [1, 4, 5, 6].includes(x));
+  const gap = (v) => Number.isInteger(v) && v >= 1 && v <= 24;
+  const read = (m) => {
+    if (!m || typeof m !== 'object') return null;
+    switch (m.kind) {
+      case undefined: return Array.isArray(ANSWERS[m.ex]) && ANSWERS[m.ex].includes(m.a) && ANSWERS[m.ex].includes(m.b) && m.a !== m.b
+        ? { ex: m.ex, a: m.a, b: m.b, play: typeof m.play === 'string' ? m.play : null, range: typeof m.range === 'string' ? m.range : null, mode: m.mode === 'minor' ? 'minor' : m.ex === 'degrees' ? 'major' : null } : null;
+      case 'melody': return steps(m.a, 8) && steps(m.answers, 7) && m.a.every((x) => m.answers.includes(x)) ? { kind: 'melody', a: m.a, answers: m.answers, mode: m.mode === 'minor' ? 'minor' : 'major' } : null;
+      case 'prog': return Array.isArray(m.patterns) && m.patterns.length && m.patterns.length <= 20 && m.patterns.every(chords) && chords(m.choices) ? { kind: 'prog', patterns: m.patterns, choices: m.choices } : null;
+      case 'hl': case 'sd': return gap(m.gapLo) && gap(m.gapHi) && m.gapLo <= m.gapHi ? { kind: m.kind, gapLo: m.gapLo, gapHi: m.gapHi } : null;
+      case 'step': return gap(m.leapLo) && m.leapLo <= 12 ? { kind: 'step', leapLo: m.leapLo } : null;
+      case 'keymode': return { kind: 'keymode' };
+      default: return null;
+    }
+  };
+  return (Array.isArray(saved) ? saved : []).map((m) => { const r = read(m); return r && { ...r, ok: m.ok === 1 ? 1 : 0 }; }).filter(Boolean).slice(0, MAX_MISTAKES);
+}
+const mixPool = (m) => {
+  if (m.kind === 'melody') return { kind: 'melody', answers: m.answers, length: m.a.length, mode: m.mode, w: 1, review: m };
+  if (m.kind) { const { ok, ...pool } = m; return { ...pool, w: 1, review: m }; }
+  return { kind: 'which', ex: m.ex, answers: ANSWERS[m.ex].filter((x) => x === m.a || x === m.b),
+    play: m.play || undefined, range: m.range || undefined, mode: m.mode || undefined, focus: [m.a], w: 1, review: m };
+};
+// The answer a review question is asked with: the one that was missed; of a tune, every other time a new one with the
+// same steps, so it can't be learned by heart; null: any (the kinds with two answers).
+const reviewAnswer = (m, random) => (m.kind === 'melody' ? (random() < 0.5 ? m.a : null) : m.kind ? null : m.a);
 export function reviewPools(list) {
   if (!list || list.length < REVIEW_MIN) return null;
   return list.slice(0, 12).map(mixPool);
 }
 export function mixFirst(list, lesson) {
   if (lesson.type !== 'mix') return [];
-  const home = (m) => lesson.pools.find((p) => p.kind === 'which' && p.ex === m.ex && p.answers.includes(m.a) && p.answers.includes(m.b)
+  const home = (m) => !m.kind && lesson.pools.find((p) => p.kind === 'which' && p.ex === m.ex && p.answers.includes(m.a) && p.answers.includes(m.b)
     && (m.ex !== 'degrees' || (p.mode || 'major') === (m.mode || 'major')));
   // Among the lesson's own answers, so the buttons stay the same from one question to the next.
   return (list || []).filter(home).slice(-2).reverse().map((m) => ({ ...mixPool(m), answers: home(m).answers }));
@@ -481,6 +529,6 @@ export function mixFirst(list, lesson) {
 export function noteReviewRight(list, q) {
   if (!q || !q.pool || !q.pool.review) return list;
   const m = q.pool.review;
-  if (q.answer !== m.a) return list;
+  if (!m.kind && q.answer !== m.a) return list;
   return list.map((x) => (sameMix(x, m) ? { ...x, ok: x.ok + 1 } : x)).filter((x) => x.ok < 2);
 }

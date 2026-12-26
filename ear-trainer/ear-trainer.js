@@ -65,7 +65,6 @@ function readSettings() {
 function readCourse(c, obj, int) {
   const day = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
   const st = obj(c.stars), streak = obj(c.streak), goal = obj(c.goal);
-  const validMix = (m) => m && EXERCISES.includes(m.ex) && ANSWERS[m.ex].includes(m.a) && ANSWERS[m.ex].includes(m.b) && m.a !== m.b;
   return {
     // On by default since 2026-11-24 (Drephie); only a player's own Off keeps the classic lessons.
     on: c.chose === true ? c.on === true : true,
@@ -75,9 +74,7 @@ function readCourse(c, obj, int) {
     goal: { day: day(goal.day), done: int(goal.done, 0, 999, 0) },
     goalSize: C.GOALS.includes(c.goalSize) ? c.goalSize : 2,
     chime: c.chime !== false,
-    mistakes: (Array.isArray(c.mistakes) ? c.mistakes : []).filter(validMix).slice(0, 30)
-      .map((m) => ({ ex: m.ex, a: m.a, b: m.b, play: typeof m.play === 'string' ? m.play : null, range: typeof m.range === 'string' ? m.range : null,
-        mode: m.mode === 'minor' ? 'minor' : m.ex === 'degrees' ? 'major' : null, ok: int(m.ok, 0, 1, 0) })),
+    mistakes: C.readMistakes(c.mistakes),
     view: c.view === 'practice' ? 'practice' : 'course',
   };
 }
