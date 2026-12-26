@@ -541,7 +541,7 @@ export function checkCourse(C, staff, theory, strings = null) {
   // --- "Why?" (music-theory/why.js): every reason is true, says the right answer, and has its words ---
   if (strings) {
     const nm = (n) => 'CDEFGAB'[n.l] + (n.a || '');
-    const lab = (l) => (l.note ? nm(l.note) : l.key ? `${nm(l.key)} major` : l.chord ? nm(l.chord) + { maj: '', min: 'm', dim: 'dim', aug: 'aug' }[l.chord.q] : l.num || strings.en[l.t]);
+    const lab = (l) => (l.note ? nm(l.note) : l.key ? `${nm(l.key)} major` : l.chord ? nm(l.chord) + { maj: '', min: 'm', dim: 'dim', aug: 'aug' }[l.chord.q] : l.chords ? l.chords.map((c) => lab({ chord: c })).join(l.sep || ' – ') : l.text || l.num || strings.en[l.t]);
     const word = (v) => (v && v.list ? v.list.map(nm).join(' ') : v && v.label ? lab(v.label) : v && v.t ? strings.en[v.t] : v && typeof v === 'object' ? nm(v) : String(v));
     const say = (w) => strings.en[w.key].replace(/\{(\w+)\}/g, (m, k) => (w.vars && k in w.vars ? word(w.vars[k]) : m));
     const units = C.ALL_SECTIONS.flatMap((s) => s.units), every = [];   // the drafts too
@@ -579,8 +579,34 @@ export function checkCourse(C, staff, theory, strings = null) {
       }[q.kind]();
       return ok ? null : `${q.kind}: ${JSON.stringify(q.prompt)} -> ${lab(c.label)}`;
     });
+    // Level 3, against the scale's own notes: a chord belongs to a key when all its notes do.
+    const notesIn = (c) => { const t = c.q === 'maj' ? [4, 7] : c.q === 'min' ? [3, 7] : [3, 6]; return [0, ...t].map((x) => pc(C.midiOf(c) + x)); };
+    const keyPcs = (n) => { const sig = Object.keys(C.KEY_NOTES_BY_SIG).find((x) => nm(C.KEY_NOTES_BY_SIG[x]) === nm(n)); return C.majorScale(sig).slice(0, 7).map((x) => pc(C.midiOf(x))); };
+    const belongs = (c, key) => notesIn(c).every((x) => keyPcs(key).includes(x));
+    const degree = (c, key) => keyPcs(key).indexOf(pc(C.midiOf(c))) + 1;
+    const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, 'vii°': 7 };
+    const isNumeral = (c, key, r) => belongs(c, key) && degree(c, key) === ROMAN[r.toLowerCase()] && (r === r.toUpperCase()) === (c.q === 'maj') && r.includes('°') === (c.q === 'dim');
+    const ends = (list) => { const [a, b] = list.slice(-2).map((r) => ROMAN[r.toLowerCase()]); return b === 5 ? 'wait' : a === 5 && b === 1 ? 'done' : a === 4 && b === 1 ? 'amen' : a === 5 && b === 6 ? 'surprise' : '?'; };
+    check('Level 3, the chords of a key: every answer is true, and only one is', every.filter((q) => /^(dc|rn|td|lead|end|row)/.test(q.kind)), (q) => {
+      const v = q.prompt.vars || {}, right = q.choices.filter((x) => String(x.id) === String(q.answer)), bad = (m) => `${q.kind}: ${m} ${JSON.stringify(v)} -> ${q.choices.map((x) => lab(x.label))}, answer ${q.answer}`;
+      if (right.length !== 1 || new Set(q.choices.map((x) => lab(x.label))).size !== q.choices.length) return bad('choices');
+      const only = (ok) => q.choices.every((x) => ok(x) === (x === right[0]));
+      const rule = {
+        dcBuild: () => only((x) => belongs(x.label.chord, v.key) && degree(x.label.chord, v.key) === v.n), dcBelongs: () => only((x) => belongs(x.label.chord, v.key)), dcOut: () => only((x) => !belongs(x.label.chord, v.key)),
+        dcKind: () => only((x) => belongs({ ...C.majorScale(Object.keys(C.KEY_NOTES_BY_SIG).find((k) => nm(C.KEY_NOTES_BY_SIG[k]) === nm(v.key)))[v.n - 1], q: x.id }, v.key)),
+        dcWhich: () => only((x) => belongs({ ...C.majorScale(0)[x.label.num - 1], q: { askDcMaj: 'maj', askDcMin: 'min', askDcDim: 'dim' }[q.prompt.key] }, C.majorScale(0)[0])),
+        rnName: () => only((x) => isNumeral(x.label.chord, v.key, v.r)), rnWhich: () => only((x) => isNumeral(v.x.label.chord, v.key, x.label.text)),
+        tdName: () => only((x) => isNumeral(x.label.chord, v.key, q.prompt.key === 'askTonic' ? 'I' : 'V')), leadNote: () => only((x) => pc(C.midiOf(v.key) - C.midiOf(x.label.note)) === 1 && nm(x.label.note) !== nm(v.key)),
+        endHome: () => (pc(q.sound[q.sound.length - 1].notes[0]) === pc(q.sound[0].notes[0])) === (q.answer === 'home'),
+        endHear: () => { const at = (e) => pc(e.notes[0] - q.sound[0].notes[0]), [a, b] = q.sound.slice(-2).map(at); return { '7,0': 'done', '5,0': 'amen', '5,7': 'wait', '7,9': 'surprise' }[`${a},${b}`] === q.answer; },
+        endName: () => { const r = [v.a, v.b].map((x) => x.label.text || Object.keys(ROMAN).flatMap((y) => [y, y.toUpperCase()]).find((y) => isNumeral(x.label.chord, v.key, y))); return ends(r) === q.answer; },
+        rowName: () => only((x) => x.label.chords.every((c, i) => isNumeral(c, v.key, v.r.split(' – ')[i]))), rowWhich: () => only((x) => x.label.text.split(' – ').every((y, i) => isNumeral(v.x.label.chords[i], v.key, y))),
+      }[q.kind]();
+      if (!rule) return bad('wrong');
+      return [...(q.sound || []), ...(q.after || [])].every((e) => e.notes.every((m) => m >= 40 && m <= 84)) ? null : bad('a sound out of range');
+    });
     check('Drafts are out of the course, and finished sections stay finished when they come in', [0], () => {
-      if (C.SECTIONS.some((s) => s.units.some((u) => u.draft)) || C.LESSONS.some((l) => /^(sigOrder|circle)/.test(l.id))) return 'a draft is in the course';
+      if (C.SECTIONS.some((s) => s.units.some((u) => u.draft)) || C.LESSONS.some((l) => /^(sigOrder|circle|dc|numerals|tonicDom|endings|fourChords|keyChords|homeAway)/.test(l.id))) return 'a draft is in the course';
       const c = C.carryStars({ 'sigFlats-meet': 2, 'sigFlats-practise': 3, 'sigFlats-mix': 1 });
       return c['circle-mix'] === 1 && c['sigOrder-practise'] === 3 ? null : JSON.stringify(c);
     });

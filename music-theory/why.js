@@ -5,7 +5,7 @@
  *         one asked for · a number or a string as it is.
  * It reads only what a question has always had, so mistakes kept before this existed get their reason too.
  * Tested against the notes in tests/music-theory-cases.js. */
-import { midiOf, INTERVALS, TRIADS, KEY_NOTES_BY_SIG, majorScale, signatureNotes } from './course.js';
+import { midiOf, INTERVALS, TRIADS, KEY_NOTES_BY_SIG, majorScale, signatureNotes, chordOf, NUMERALS } from './course.js';
 
 const dia = (n) => n.o * 7 + n.l;
 const at = (d, a = '') => ({ l: ((d % 7) + 7) % 7, o: Math.floor(d / 7), a });
@@ -43,6 +43,8 @@ const signature = (sig) => {
 };
 const sigOfKey = (n) => Number(Object.keys(KEY_NOTES_BY_SIG).find((s) => KEY_NOTES_BY_SIG[s].l === n.l && (KEY_NOTES_BY_SIG[s].a || '') === (n.a || '')));
 const fifth = (from, to) => ({ key: to > from ? 'whyMoreSharp' : 'whyMoreFlat', vars: { a: KEY_NOTES_BY_SIG[from], key: { label: { key: KEY_NOTES_BY_SIG[to] } } } });
+// The six everyday chords of the question's key (the 7th's, rarely used, left out).
+const chordRow = (q) => { const sig = sigOfKey(q.prompt.vars.key); return { label: { chords: [0, 1, 2, 3, 4, 5].map((d) => chordOf(sig, d)), sep: ' ' } }; };
 const triad = (root, on) => ({ key: 'whyEvery', vars: { list: { list: [0, 2, 4].map((k) => at(dia(root) + k)), on } } });
 
 const WHY = {
@@ -99,6 +101,18 @@ const WHY = {
     return { key: up ? 'whyCountTo' : 'whyCountDown', vars: { n: 5, list: { list: up ? list : list.reverse(), on: 4 } } };
   },
   circleGap: (q) => ({ key: 'whyUpFifth', vars: { a: KEY_NOTES_BY_SIG[Number(q.answer) - 1], key: { label: rightChoice(q).label } } }),
+  dcBuild: (q) => { const sc = majorScale(sigOfKey(q.prompt.vars.key)), d = q.prompt.vars.n - 1; return { key: 'whyDcBuild', vars: { a: sc[d], list: { list: [0, 2, 4].map((k) => sc[(d + k) % 7]) }, x: { label: rightChoice(q).label } } }; },
+  dcBelongs: (q) => ({ key: 'whyDcAll', vars: { key: { label: { key: q.prompt.vars.key } }, row: chordRow(q) } }),
+  dcOut: (q) => ({ key: 'whyDcOut', vars: { key: { label: { key: q.prompt.vars.key } }, x: { label: rightChoice(q).label }, row: chordRow(q) } }),
+  dcKind: (q) => ({ key: 'whyDcKind_' + q.answer }),
+  dcWhich: (q) => ({ key: { askDcMaj: 'whyDcKind_maj', askDcMin: 'whyDcKind_min', askDcDim: 'whyDcKind_dim' }[q.prompt.key] }),
+  rnName: (q) => ({ key: 'whyRnName', vars: { r: q.prompt.vars.r, n: NUMERALS.indexOf(q.prompt.vars.r) + 1, x: { label: rightChoice(q).label } } }),
+  rnWhich: (q) => ({ key: 'whyRn_' + (q.answer.includes('°') ? 'dim' : q.answer === q.answer.toUpperCase() ? 'maj' : 'min'), vars: { n: NUMERALS.indexOf(q.answer) + 1, r: { label: rightChoice(q).label } } }),
+  tdName: (q) => ({ key: q.prompt.key === 'askTonic' ? 'whyTonic' : 'whyDominant', vars: { x: { label: rightChoice(q).label } } }),
+  leadNote: (q) => ({ key: 'whyLeadNote', vars: { x: rightChoice(q).label.note, key: q.prompt.vars.key } }),
+  endName: (q) => ({ key: 'whyEnd_' + q.answer, vars: { x: { label: rightChoice(q).label } } }),
+  rowName: (q) => ({ key: 'whyRow', vars: { r: q.prompt.vars.r, x: { label: rightChoice(q).label } } }),
+  rowWhich: (q) => ({ key: 'whyRow', vars: { r: { label: rightChoice(q).label }, x: q.prompt.vars.x } }),
   triadPick: (q) => ({ key: dia(fromStaff(rightChoice(q).label.staff.notes[0])) % 2 ? 'whySpaces' : 'whyLines' }),
   triadMissing: (q) => triad(q.prompt.vars.note, q.prompt.key === 'askTriadThird' ? 1 : 2),
   triadTap: (q) => triad(q.prompt.vars.note, q.prompt.key === 'askTapThird' ? 1 : 2),
@@ -107,5 +121,5 @@ const WHY = {
   triadTurn: (q) => ({ key: q.prompt.key === 'askToMinor' ? 'whyMinor' : 'whyMajor', vars: { x: rightChoice(q).label.note } }),
 };
 // Not here: by ear (higher or lower, the tune's way, intervals and chords) and tapping, where words add nothing.
-export const WITHOUT_WHY = ['hearHL', 'hearKey', 'hearContour', 'tapRhythm', 'ivHear', 'triadHear'];
+export const WITHOUT_WHY = ['hearHL', 'hearKey', 'hearContour', 'tapRhythm', 'ivHear', 'triadHear', 'endHome', 'endHear'];
 export const whyOf = (q) => (WHY[q.kind] ? WHY[q.kind](q) : null);

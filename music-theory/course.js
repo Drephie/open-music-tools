@@ -176,6 +176,31 @@ function keyChoices(sig, from, r) {
   return { choices: ids.map((k) => ({ id: String(k), label: { key: KEY_NOTES_BY_SIG[k] } })), answer: String(sig) };
 }
 const fifthSound = (a, b) => [...chordSound(triadOn(KEY_NOTES_BY_SIG[a], 'maj'), 0, 0.7), ...chordSound(triadOn(KEY_NOTES_BY_SIG[b], 'maj'), 0.8, 1.1)];
+// The chords of a major key (d: 0..6), and how they are written.
+const DEGREE_Q = ['maj', 'min', 'min', 'maj', 'maj', 'min', 'dim'];
+export const NUMERALS = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+export const chordOf = (sig, d) => ({ ...majorScale(sig)[d], q: DEGREE_Q[d] });
+const otherKind = (c) => ({ ...c, q: c.q === 'maj' ? 'min' : 'maj' });   // the same root, a chord the key doesn't have
+const chordName = (c) => noteName(c) + c.q;
+function chordChoices(right, wrong, r, label = (c) => ({ chord: c }), name = chordName) {
+  const all = [right];
+  for (const x of wrong) if (all.length < 4 && !all.some((y) => name(y) === name(x))) all.push(x);
+  return { choices: shuffle(all, r).map((x) => ({ id: name(x), label: label(x) })), answer: name(right) };
+}
+// A few chords of a key one after another, close to each other near middle C, each over its root.
+function chordsSound(sig, list, at0 = 0, step = 0.75) {
+  return list.map((d, i) => {
+    const tri = triadOn(majorScale(sig)[d], DEGREE_Q[d]).map((n) => midiOf(n) % 12), root = tri[0];
+    return { notes: [40 + ((root - 40 % 12 + 12) % 12), ...tri.map((pc) => 58 + ((pc - 58 % 12 + 12) % 12)).sort((a, b) => a - b)], at: at0 + i * step, dur: i === list.length - 1 ? 1.4 : step - 0.05 };
+  });
+}
+// The four ways a phrase ends, each after a way there; the last two chords are the ending.
+export const ENDINGS = { done: [0, 3, 4, 0], wait: [0, 5, 3, 4], amen: [0, 5, 3, 0], surprise: [0, 3, 4, 5] };
+// Everyday orders of a key's chords (by rule, no song's).
+const ORDERS = [[0, 4, 5, 3], [0, 5, 3, 4], [5, 3, 0, 4], [0, 3, 4, 0], [0, 5, 1, 4], [0, 3, 5, 4], [0, 4, 3, 0]];
+const inLetters = (sig) => (list) => ({ chords: list.map((d) => chordOf(sig, d)) });
+const inNumerals = (list) => ({ text: list.map((d) => NUMERALS[d]).join(' – ') });
+const degreeKinds = ['maj', 'min', 'dim'];
 const sigFrom = (o, r) => pick(o.easy ? o.easySigs : o.sigs, r);
 // Wrong notes that could be mistaken for n: its letter with another sign, and its neighbours.
 const lookalikes = (n) => ['', '#', 'b'].map((a) => ({ ...n, a })).concat([above(n, 1, 1), above(n, 1, 2), N((n.l + 6) % 7, 4)])
@@ -555,6 +580,89 @@ const MAKERS = {
     const sig = pick(o.easy ? [-3, -2, -1, 1, 2, 3] : CIRCLE.filter((x) => x), r);
     return { prompt: { key: 'askCircleGap' }, view: { type: 'circle', gap: sig }, sound: null, auto: false, input: 'choice', ...keyChoices(sig, null, r), after: fifthSound(sig - 1, sig) };
   },
+  // --- Level 3: the chords of a key ---
+  // Which chord is built on the 2nd note of C major?
+  dcBuild(o, r) {
+    const sig = sigFrom(o, r), d = 1 + Math.floor(r() * (o.easy ? 5 : 6)), right = chordOf(sig, d), rest = shuffle(range(0, 5).map((_, k) => chordOf(sig, k)), r);
+    return { prompt: { key: 'askDcBuild', vars: { key: majorScale(sig)[0], n: d + 1 } }, view: null, sound: null, auto: false, input: 'choice',
+      ...chordChoices(right, o.easy ? rest : [otherKind(right), ...rest], r), after: chordsSound(sig, [d]) };
+  },
+  // Which chord belongs to G major? (the others have a note the key doesn't have)
+  dcBelongs(o, r) {
+    const sig = sigFrom(o, r), d = Math.floor(r() * 6), wrong = shuffle(range(0, 5).map((_, k) => k).filter((k) => k !== d), r).map((k) => otherKind(chordOf(sig, k)));
+    return { prompt: { key: 'askDcBelongs', vars: { key: majorScale(sig)[0] } }, view: null, sound: null, auto: false, input: 'choice', ...chordChoices(chordOf(sig, d), wrong, r), after: chordsSound(sig, [0, d]) };
+  },
+  // Which one does not?
+  dcOut(o, r) {
+    const sig = sigFrom(o, r), d = Math.floor(r() * 6), out = otherKind(chordOf(sig, d)), wrong = shuffle(range(0, 5).map((_, k) => k).filter((k) => k !== d), r).map((k) => chordOf(sig, k));
+    return { prompt: { key: 'askDcOut', vars: { key: majorScale(sig)[0] } }, view: null, sound: null, auto: false, input: 'choice', ...chordChoices(out, wrong, r), after: chordSound(triadOn(out, out.q)) };
+  },
+  // The chord on the 6th note: major, minor or diminished?
+  dcKind(o, r) {
+    const sig = sigFrom(o, r), d = Math.floor(r() * 7);
+    return { prompt: { key: 'askDcKind', vars: { key: majorScale(sig)[0], n: d + 1 } }, view: null, sound: null, auto: false, input: 'choice',
+      choices: degreeKinds.map((id) => ({ id, label: { t: 'tr_' + id } })), answer: DEGREE_Q[d], after: chordsSound(sig, [d]) };
+  },
+  // On which note is there a minor chord?
+  dcWhich(o, r) {
+    const d = Math.floor(r() * 7), q = DEGREE_Q[d], wrong = shuffle(DEGREE_Q.map((x, k) => k).filter((k) => DEGREE_Q[k] !== q), r).slice(0, 3);
+    return { prompt: { key: { maj: 'askDcMaj', min: 'askDcMin', dim: 'askDcDim' }[q] }, view: null, sound: null, auto: false, input: 'choice',
+      choices: [d, ...wrong].sort((a, b) => a - b).map((k) => ({ id: String(k + 1), label: { num: String(k + 1) } })), answer: String(d + 1), after: chordsSound(0, [d]) };
+  },
+  // What is IV in D major?
+  rnName(o, r) {
+    const sig = sigFrom(o, r), d = Math.floor(r() * (o.easy ? 6 : 7)), right = chordOf(sig, d), rest = shuffle(range(0, 5).map((_, k) => chordOf(sig, k)), r);
+    return { prompt: { key: 'askRnName', vars: { key: majorScale(sig)[0], r: NUMERALS[d] } }, view: null, sound: null, auto: false, input: 'choice',
+      ...chordChoices(right, o.easy ? rest : [otherKind(right), ...rest], r), after: chordsSound(sig, [0, d]) };
+  },
+  // Am in C major is…? (also: capitals or small letters)
+  rnWhich(o, r) {
+    const sig = sigFrom(o, r), d = Math.floor(r() * (o.easy ? 6 : 7)), right = NUMERALS[d], swapped = right === right.toUpperCase() ? right.toLowerCase() : right.replace('°', '').toUpperCase();
+    return { prompt: { key: 'askRnWhich', vars: { key: majorScale(sig)[0], x: { label: { chord: chordOf(sig, d) } } } }, view: null, sound: null, auto: false, input: 'choice',
+      ...chordChoices(right, [...(o.easy ? [] : [swapped]), ...shuffle(NUMERALS.slice(0, 6), r)], r, (x) => ({ text: x }), (x) => x), after: chordsSound(sig, [0, d]) };
+  },
+  // The tonic or the dominant of a key.
+  tdName(o, r) {
+    const sig = sigFrom(o, r), d = r() < 0.4 ? 0 : 4;
+    return { prompt: { key: d ? 'askDominant' : 'askTonic', vars: { key: majorScale(sig)[0] } }, view: null, sound: null, auto: false, input: 'choice',
+      ...chordChoices(chordOf(sig, d), shuffle([0, 3, 4, 5, 1].filter((k) => k !== d), r).map((k) => chordOf(sig, k)), r), after: chordsSound(sig, d ? [4, 0] : [0]) };
+  },
+  // The note that leans up to home: the 7th.
+  leadNote(o, r) {
+    const sc = majorScale(sigFrom(o, r)), n = sc[6], { choices, answer } = choicesOf(n, [...lookalikes(n).filter((x) => pcOf(x) !== pcOf(sc[0])).slice(0, 1), sc[1], sc[3], sc[4]], 4, r);
+    return { prompt: { key: 'askLeadNote', vars: { key: sc[0] } }, view: null, sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n), 0, 0.6), one(midiOf(sc[7]), 0.6, 1)] };
+  },
+  // By ear: does it end at home?
+  endHome(o, r) {
+    const home = r() < 0.5, list = pick(home ? [[0, 3, 4, 0], [0, 5, 4, 0]] : [[0, 5, 3, 4], [0, 3, 0, 4], ...(o.easy ? [] : [[0, 4, 0, 3]])], r);
+    return { prompt: { key: 'askEndHome' }, view: null, sound: chordsSound(sigFrom(o, r), list), auto: true, input: 'choice',
+      choices: ['home', 'away'].map((id) => ({ id, label: { t: 'ends_' + id } })), answer: home ? 'home' : 'away', after: null };
+  },
+  // From the last two chords, written: how does it end?
+  endName(o, r) {
+    const id = pick(Object.keys(ENDINGS), r), [a, b] = ENDINGS[id].slice(-2), sig = sigFrom(o, r), letters = r() < 0.6;
+    const label = (d) => ({ label: letters ? { chord: chordOf(sig, d) } : { text: NUMERALS[d] } });
+    return { prompt: { key: letters ? 'askEndIn' : 'askEnd', vars: { ...(letters ? { key: majorScale(sig)[0] } : {}), a: label(a), b: label(b) } }, view: null, sound: null, auto: false, input: 'choice',
+      choices: Object.keys(ENDINGS).map((x) => ({ id: x, label: { t: 'end_' + x } })), answer: id, after: chordsSound(sig, [a, b]) };
+  },
+  // The same by ear.
+  endHear(o, r) {
+    const ids = o.easy ? pick([['done', 'wait'], ['done', 'surprise'], ['wait', 'surprise']], r) : pick([['done', 'wait', 'surprise'], ['done', 'wait', 'amen', 'surprise']], r), id = pick(ids, r);
+    return { prompt: { key: 'askEndHear' }, view: null, sound: chordsSound(sigFrom(o, r), ENDINGS[id]), auto: true, input: 'choice',
+      choices: ids.map((x) => ({ id: x, label: { t: 'end_' + x } })), answer: id, after: null };
+  },
+  // I – V – vi – IV in G major: which chords?
+  rowName(o, r) {
+    const sig = sigFrom(o, r), list = pick(ORDERS, r), wrong = shuffle(ORDERS.filter((x) => x !== list), r);
+    return { prompt: { key: 'askRowName', vars: { key: majorScale(sig)[0], r: inNumerals(list).text } }, view: null, sound: null, auto: false, input: 'choice',
+      ...chordChoices(list, wrong, r, inLetters(sig), String), after: chordsSound(sig, list) };
+  },
+  // And back: which numerals?
+  rowWhich(o, r) {
+    const sig = sigFrom(o, r), list = pick(ORDERS, r), wrong = shuffle(ORDERS.filter((x) => x !== list), r);
+    return { prompt: { key: 'askRowWhich', vars: { key: majorScale(sig)[0], x: { label: inLetters(sig)(list) } } }, view: null, sound: null, auto: false, input: 'choice',
+      ...chordChoices(list, wrong, r, inNumerals, String), after: chordsSound(sig, list) };
+  },
   // Which of three stacks is a triad (every other note)?
   triadPick(o, r) {
     const a = pick(range(29, 33), r), up = (...st) => [a, ...st.map((k) => N((dia(a) + k) % 7, Math.floor((dia(a) + k) / 7)))];
@@ -649,6 +757,7 @@ const play = (...ms) => ms.map((m, i) => one(m, i * 0.6, 0.55));
 // (music-theory.js: every lesson is open then, and nothing is saved).
 export const NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).has('new');
 const draft = (unit) => ({ ...unit, draft: true });
+const KEY9 = { sigs: [0, 1, 2, 3, 4, -1, -2, -3, -4], easySigs: [0, 1, -1] };   // Level 3: up to four sharps or flats
 export const ALL_SECTIONS = [
   S('keyboard', [
     U('highLow', [['hearHL', {}], ['hearKey', {}], ['hearContour', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 71] }, demos: [{ label: { t: 'demoLow' }, sound: [one(60)] }, { label: { t: 'demoHigh' }, sound: [one(71)] }, { label: { t: 'demoUp' }, sound: play(60, 62, 64, 65, 67, 69, 71, 72) }] }),
@@ -704,8 +813,19 @@ export const ALL_SECTIONS = [
     U('triadMajMin', [['triadKind', { set: ['maj', 'min'] }], ['triadHear', { groups: [['maj', 'min']] }], ['triadName', { set: ['maj', 'min'] }], ['triadTurn', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [60, 64, 67] }, demos: [{ label: { t: 'tr_maj' }, sound: chordSound(triadOn(N(0, 4), 'maj')) }, { label: { t: 'tr_min' }, sound: chordSound(triadOn(N(0, 4), 'min')) }] }),
     U('triadDimAug', [['triadKind', { set: ['maj', 'min', 'dim', 'aug'] }], ['triadHear', { groups: [['maj', 'aug'], ['min', 'dim'], ['dim', 'aug']] }], ['triadName', { set: ['maj', 'min', 'dim', 'aug'] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [...stackOf(triadOn(N(0, 4), 'dim')), ...stackOf(triadOn(N(0, 4), 'aug'))] } }, demos: ['min', 'dim', 'maj', 'aug'].map((q) => ({ label: { t: 'tr_' + q }, sound: chordSound(triadOn(N(0, 4), q)) })) }),
   ]),
+  // --- Level 3: Chords and keys (drafts: specs/music-theory-level3.md) ---
+  { ...S('keyChords', [
+    U('dcEvery', [['dcBuild', KEY9], ['dcBelongs', KEY9], ['dcOut', KEY9]], { view: { type: 'staff', staff: { clef: 'treble', notes: [0, 1, 2, 3, 4, 5, 6].flatMap((d) => stackOf(triadOn(majorScale(0)[d], DEGREE_Q[d]))) } }, demos: [{ label: { t: 'demoAllChords' }, sound: chordsSound(0, [0, 1, 2, 3, 4, 5, 6, 0]) }] }),
+    U('dcKinds', [['dcKind', KEY9], ['dcWhich', KEY9], ['dcBuild', KEY9]], { view: { type: 'staff', staff: { clef: 'treble', notes: [0, 1, 2, 3, 4, 5, 6].flatMap((d) => stackOf(triadOn(majorScale(0)[d], DEGREE_Q[d]))) } }, demos: [{ label: { t: 'demoMajors' }, sound: chordsSound(0, [0, 3, 4]) }, { label: { t: 'demoMinors' }, sound: chordsSound(0, [1, 2, 5]) }, { label: { t: 'demoDim' }, sound: chordsSound(0, [6, 0]) }] }),
+    U('numerals', [['rnName', KEY9], ['rnWhich', KEY9], ['dcKind', KEY9]], { view: { type: 'staff', staff: { clef: 'treble', notes: [0, 1, 2, 3, 4, 5, 6].flatMap((d) => stackOf(triadOn(majorScale(0)[d], DEGREE_Q[d]))) } }, demos: [{ label: { t: 'demoOneFourFive' }, sound: chordsSound(0, [0, 3, 4, 0]) }] }),
+  ]), draft: true },
+  { ...S('homeAway', [
+    U('tonicDom', [['tdName', KEY9], ['endHome', KEY9], ['leadNote', KEY9]], { view: { type: 'staff', staff: { clef: 'treble', notes: [4, 0].flatMap((d) => stackOf(triadOn(majorScale(0)[d], DEGREE_Q[d]))) } }, demos: [{ label: { t: 'demoAway' }, sound: chordsSound(0, [0, 3, 4]) }, { label: { t: 'demoHome' }, sound: chordsSound(0, [0, 3, 4, 0]) }] }),
+    U('endings', [['endName', KEY9], ['endHear', KEY9]], { view: null, demos: [...Object.keys(ENDINGS).map((id) => ({ label: { t: 'end_' + id }, sound: chordsSound(0, ENDINGS[id]) }))] }),
+    U('fourChords', [['rowName', KEY9], ['rowWhich', KEY9]], { view: { type: 'staff', staff: { clef: 'treble', notes: [0, 4, 5, 3].flatMap((d) => stackOf(triadOn(majorScale(0)[d], DEGREE_Q[d]))) } }, demos: [{ label: { t: 'demoRow1' }, sound: chordsSound(0, [0, 4, 5, 3]) }, { label: { t: 'demoRow2' }, sound: chordsSound(0, [0, 5, 3, 4]) }] }),
+  ]), draft: true },
 ];
-export const SECTIONS = ALL_SECTIONS.map((s) => ({ ...s, units: s.units.filter((u) => NEW || !u.draft) }));
+export const SECTIONS = ALL_SECTIONS.filter((s) => NEW || !s.draft).map((s) => ({ ...s, units: s.units.filter((u) => NEW || !u.draft) }));
 // Units that were part of another one until 2026-12-26, or came after it in a section some had finished: whoever had done that one keeps its stars here too,
 // so nobody loses a finished section, a musician or a level. carryStars(saved) works on { lesson id: stars }.
 const SPLIT_FROM = { dots: 'bars', bassLow: 'bassClef', bassMid: 'bassClef', bassTop: 'bassClef', sigOrder: 'sigFlats', circle: 'sigFlats' };
@@ -716,7 +836,7 @@ export const carryStars = (saved) => {
   }));
   return out;
 };
-export const LEVELS = [{ id: 'l1', sections: [0, 1, 2, 3, 4] }, { id: 'l2', sections: [5, 6, 7, 8] }];
+export const LEVELS = [{ id: 'l1', sections: [0, 1, 2, 3, 4] }, { id: 'l2', sections: [5, 6, 7, 8] }, ...(NEW ? [{ id: 'l3', sections: [9, 10] }] : [])];
 export const levelOfSection = (si) => LEVELS.findIndex((l) => l.sections.includes(si));
 
 export const unitById = (id) => SECTIONS.flatMap((s) => s.units).find((u) => u.id === id) || null;
@@ -852,7 +972,7 @@ export const CARDS = [
   { id: 'hattrick', art: 'stars3' }, { id: 'streak3', art: 'flame' }, { id: 'streak7', art: 'flame2' }, { id: 'streak30', art: 'flame3' },
   { id: 'rest', art: 'moon' }, { id: 'lessons10', art: 'book' }, { id: 'lessons50', art: 'books' }, { id: 'review', art: 'loop' },
   { id: 'gold', art: 'medal' },
-  ...SECTIONS.map((s, si) => ({ id: `sec-${s.id}`, art: MUSICIANS[si], section: si })),
+  ...SECTIONS.map((s, si) => ({ id: `sec-${s.id}`, art: MUSICIANS[si], section: si })).filter((c) => c.art),   // the drafts of Level 3 have no musicians yet
   { id: 'level1', art: 'trophy' }, { id: 'level2', art: 'blocks' },
 ];
 export const AWARDS = ['perfect', 'combo10', 'fast', 'hattrick'];

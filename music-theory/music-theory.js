@@ -84,7 +84,7 @@ const starsHtml = (n) => [0, 1, 2].map((i) => icon('star', i < n ? 'star on' : '
 const nameOf = (n) => spellOnLetter(n.l, ((C.midiOf(n) % 12) + 12) % 12, solfege());
 const noteHtml = (n) => `<span class="nn">${accidentalHtml(nameOf(n))}</span>`;
 const noteText = (n) => prettyName(nameOf(n));
-const varsHtml = (vars = {}) => Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, v && typeof v === 'object' && 'l' in v ? noteHtml(v) : v && v.t ? t(v.t) : v]));
+const varsHtml = (vars = {}) => Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, v && typeof v === 'object' && 'l' in v ? noteHtml(v) : v && v.t ? t(v.t) : v && v.label ? labelHtml(v.label) : v]));
 
 // --- SOUND ---
 let rack = null, rackLoading = null, extras = null, soundEnd = 0, endTimer = null, pending = null;
@@ -265,6 +265,8 @@ function labelHtml(label) {
   if (label.num) return `<span class="ans-num">${label.num}</span>`;
   if (label.key) return `<span class="ans-word">${tf('keyMajor', { key: noteHtml(label.key) })}</span>`;
   if (label.chord) return `<span class="ans-note">${noteHtml(label.chord)}<span class="ch-kind">${solfege() && label.chord.q !== 'maj' ? ' ' : ''}${CHORD_SUFFIX[label.chord.q]}</span></span>`;
+  if (label.text) return `<span class="ans-word">${label.text}</span>`;
+  if (label.chords) return `<span class="ans-row">${label.chords.map((c) => labelHtml({ chord: c })).join(label.sep || ' – ')}</span>`;
   if (label.staff) return `<span class="ans-staff">${staffSvg({ ...label.staff, label: staffText(label.staff, t, tf) })}</span>`;
   return '';
 }
@@ -379,7 +381,7 @@ function renderStage() {
   const first = C.LEVELS[0].sections.length, shown = viewLevel > 0 || band.some((m) => C.MUSICIANS.indexOf(m) >= first) ? C.MUSICIANS : C.MUSICIANS.slice(0, first);
   $('stage').setAttribute('aria-label', tf('bandAria', { n: band.length, g: shown.length }));
   $('band').innerHTML = shown.map((m) => `<div class="musician${band.includes(m) ? ' joined' : ''}" data-m="${m}">${artSvg(m)}<span class="m-name">${band.includes(m) ? t('m_' + m) : ''}</span></div>`).join('');
-  const missing = C.SECTIONS.findIndex((_, si) => !C.sectionDone(settings.stars, si));
+  const missing = C.SECTIONS.findIndex((_, si) => C.MUSICIANS[si] && !C.sectionDone(settings.stars, si));
   $('band-note').textContent = !band.length ? t('bandEmpty') : missing < 0 ? t('bandFull') : tf('bandNext', { s: SECTION_LETTER(missing) });
   $('band-play').hidden = !band.length;
   renderBandButton();
