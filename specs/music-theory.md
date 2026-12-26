@@ -19,12 +19,12 @@ A long, fun course in the style of Duolingo that takes anyone from "what is a no
 
 ## What Level 1 does
 
-- **5 sections, 13 units, 44 lessons** *(Claude's pick of the order)*:
+- **5 sections, 17 units, 56 lessons** *(Claude's pick of the order; 13 units and 44 lessons until 2026-12-26)*:
   - **A Notes and the keyboard:** higher or lower · the white keys (letters and Do Re Mi), found from the groups of black keys.
   - **B The treble staff:** the staff (higher sits higher, steps and skips) · every note, three at a time from the bottom line up: Mi Fa Sol (the clef curls round Sol), La Si Do, Re Mi Fa · below and above the staff (Middle C, Re, high Sol).
-  - **C Rhythm:** the beat, whole, half, quarter and eighth notes, and rests · 2/4, 3/4 (a waltz), 4/4, and dotted notes.
+  - **C Rhythm:** the beat, whole, half, quarter and eighth notes, and rests · bars: 2/4, 3/4 (as in a waltz), 4/4 · dotted notes.
   - **D Sharps and flats:** the black keys, ♯ ♭ ♮ · half and whole steps, the same key with two names (Do♯ = Re♭).
-  - **E The bass staff:** lines and spaces · both staves together (the grand staff).
+  - **E The bass staff:** every note, three at a time from the bottom line up: Sol La Si, Do Re Mi, Fa Sol La · below and above the staff (Fa, Si, Middle C) · both staves together (the grand staff).
 - **Each unit has 3 lessons**, as in the Ear Trainer course: **Meet** (a Learn card first), **Practise** (the new thing against what it is mixed up with), **Mix** (everything so far, earlier mistakes first). Each section ends with a **Checkpoint**: 14 of 15 at the first try counts the whole section as done, so musicians skip ahead.
 - **A lesson is 15 questions, about 5 minutes.** Never two of the same kind in a row. No fail: a wrong answer shows the right one, then comes back at the end. **Stars from first tries:** 3 for 14–15, 2 for 10–13, 1 below *(Claude's pick)*.
 - **Kinds of question:** name the note on the staff · tap where it goes on the staff · play it on the keyboard · higher or lower? · which is longer? · count the beats in the bar · tap the rhythm (generous timing) · half or whole step? · which is the other name?
@@ -110,3 +110,32 @@ Only in the Liquid Glass theme; the layout, the words, the sound and the other t
 ## The three courses work alike (2026-12-24)
 
 Answers, number keys, the counter, going on where you left, checkpoint cards and the end of the course: see the section with this name in `ear-trainer-course.md`.
+
+## Review and corrections (2026-12-26)
+
+Drephie asked for a full review: what the course teaches, and how it looks and works, on the phone and the computer equally. How it was checked: every lesson's questions with the test page, the questions counted over 200 runs of each lesson, every Learn card and most kinds of question looked at at 375 × 667 and 1280 × 720, and the Impeccable checklist (scored by hand, its program was not run) and UI UX Pro Max rules for the look.
+
+**Found and fixed, most important first:**
+1. **The bass staff asked nine notes at once**, three of them never shown. Now three at a time, like the treble staff, each named on its card. Stars earned before count for the new lessons too, so nobody loses a musician, a card or a level.
+2. **Rests and dots were asked before being shown.** Rests are now on the note-lengths card; dotted notes have their own unit after the bars.
+3. **The same question came back up to 8 times in 15.** Now never within the next three, and only when the lesson has no others left.
+4. **On phones, the answers and Next jumped** up and down in 77 of 81 lessons. Now they stay in one place at the bottom, by the thumb, and the picture uses the room above.
+5. **Nobody said that no sharps or flats means C major.** Now said and asked. Six sharps is no longer asked: it needs E♯, which isn't taught yet.
+6. **"Earlier mistakes first" in a Mix** was promised here but not built. Now a Mix starts with up to three.
+7. Smaller: "is it a G?" could show a note below the staff before those are taught; a first whole step could need a black key not yet explained; a rhythm of two taps could not be wrong; "Start again" was too small for a finger; the rhythm signs were tiny; "Got it" was below the edge of a small phone in some themes; the band's names were 11 px.
+
+**Look and use, by the Impeccable checklist:** before 28 of 40, after 32. Strong: one clear thing to do per screen, the same look everywhere, answers marked by a sign and not only by colour. Weakest, and still open: a wrong answer gives the right one but not the reason, and the Learn card can't be opened again from inside a lesson.
+
+**Not checked:** a real phone, and anything by ear.
+
+## What comes next (roadmap, 2026-12-26)
+
+In this order, each piece with a short plan for Drephie to approve first:
+1. **"Why?" after a wrong answer.** One short line with the reason ("the second line from the bottom is G"), and the unit's card one tap away. Why first: it helps in all 93 lessons, and it is the weakest point today.
+2. **The order of sharps and flats, and the circle of fifths.** Why: key signatures are now only counted and named; writing one needs the order.
+3. **Level 3, first half: the chords of a key** (one chord on each note, major, minor or diminished, with Roman numerals), then **tonic and dominant** and how phrases end.
+4. **Minor keys**, then **7th chords and inversions**. Before inversions, check the "which one is a triad?" question: today it counts them as wrong.
+5. **The Harmony Trainer's sung lessons move in**, with Sing or Play. After its own review, so good lessons move and not old problems.
+6. **Levels 4 and 5** as in the outline above.
+
+**For Drephie to choose:** eighth-note rhythms with 6/8 in Level 3 or later? The tritone together with 7th chords (Claude's pick) or on its own?
