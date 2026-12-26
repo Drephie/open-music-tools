@@ -351,12 +351,21 @@ async function keepScreenAwake(on) {
 // --- THE STATUS LINE ---
 function noteName(r, m) { return prettyName(keyNames(r.start, solfege())[pcOf(m)] || ''); }
 
+// A few notes low or high: named when they are one or two ("Mi and Sol were a little low").
+function fewText(tip, names) {
+  const end = (tip.dir === 'low' ? 'Low' : 'High') + (tip.far ? 'Far' : '');
+  const each = [...new Set(names)];
+  if (each.length > 2 || each.includes('')) return t('tipFew' + end);
+  return tf((each.length === 1 ? 'tipOne' : 'tipTwo') + end, { note: each[0], other: each[1] });
+}
+
 function tipText(r) {
   const tip = r.result.tip;
   if (tip.kind === 'all') return t('tipAll');
   if (tip.kind === 'nothing') return t('tipNothing');
   if (tip.kind === 'quiet') return t('tipQuiet');
   if (tip.kind === 'mixed') return t('tipMixed');
+  if (tip.kind === 'few') return fewText(tip, tip.parts.map((i) => { const q = r.plan.parts[i]; return q.m0 === q.m1 ? noteName(r, q.m0) : ''; }));
   if (tip.kind === 'most') return t((tip.dir === 'low' ? 'tipMostLow' : 'tipMostHigh') + (tip.far ? 'Far' : ''));
   const p = r.plan.parts[tip.part];
   const note = p.m0 !== p.m1 ? t(p.m1 > p.m0 ? 'slideUp' : 'slideDown') : noteName(r, p.m0);
@@ -372,7 +381,7 @@ function octaveText(k) {
 
 // "Well done" only from 70% in tune.
 const doneText = (r) => tf(r.total > 0 && r.good / r.total >= 0.7 ? 'done' : 'inTune', { n: r.good, total: r.total });
-// On a computer the last round's result stays readable while the next one is played
+// The last round's result stays readable while the next one is played
 // (when you sing along at once: while you sing it).
 function lastRoundText(ph) {
   const prev = ph && ph.r.i > 0 && ph.phase === (ph.r.plan.demo === null ? 'sing' : 'listen') ? run.rounds[ph.r.i - 1] : null;
@@ -426,6 +435,8 @@ function render(force = false) {
   if (force || sub !== last.sub) { subEl.innerHTML = sub; subEl.hidden = !sub; last.sub = sub; }
   const again = lastRoundText(ph);
   if (force || again !== last.again) { againEl.innerHTML = again; againEl.hidden = !again; last.again = again; }
+  // On a phone it takes the round's line while the piano plays: there is no room for both.
+  statusEl.classList.toggle('with-last', !!again && ph.phase === 'listen');
   const dotOn = dot !== null;
   if (force || dotOn !== (last.dot !== null)) dotEl.hidden = !dotOn;
   if (dotOn) dotEl.style.opacity = dot.toFixed(2);

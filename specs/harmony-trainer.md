@@ -104,6 +104,7 @@ What the course teaches, and how it looks and works, on the phone and the comput
 4. **Some questions had the wrong name:** a 6th below was called a 3rd below. Fixed, with a test.
 5. **Yes-or-no questions often had the same answer over and over** (about 1 lesson in 5 had it 5 or 6 times out of 6). Now 4 at most, and never more than 3 in a row. The "Major or minor?" tunes come in different keys.
 6. **On phones, answers and Next** now stay at the bottom by the thumb and Hear at the top, as in the other courses. On computers Hear stays put too, and singing in Retro fits a 720-high window.
+7. **The tip said "Most notes were a little low" when only two were.** Now it names them ("Mi and Sol were a little low"), and says "most" only when it is true.
 
 **Look and use, by the Impeccable checklist** (ten points, 0 to 4 each, scored by hand by Claude): **27 of 40 before, 29 after.** Showing where you are 3, plain words 3, a way out 3, sameness 3, avoiding slips 2 → 3, not needing to remember 2 → 3, ways to go faster 3, calm look 3, help after a mistake 3, help on demand 2.
 

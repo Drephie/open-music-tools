@@ -174,6 +174,11 @@ export function checkTraining(E, S, line = null, core = null) {
     check(r, states(res) === 'iioiiiiii' && res.tip.kind === 'one' && res.tip.far, `a whole step low on the third note: ${states(res)}, tip ${JSON.stringify(res.tip)}`);
     res = S.judgeRound(five, sing(five, { off: (i) => (i === 1 ? -35 : i === 6 ? 35 : 0) }), N);
     check(r, res.tip.kind === 'mixed', `one low, one high: tip ${JSON.stringify(res.tip)}`);
+    // "Most notes" only when more than half were off (2026-12-26: 2 low notes out of 9 were called "most").
+    res = S.judgeRound(five, sing(five, { off: (i) => (i === 2 || i === 4 ? -35 : 0) }), N);
+    check(r, res.good === 7 && res.tip.kind === 'few' && res.tip.dir === 'low' && !res.tip.far && res.tip.parts.join() === '2,4', `two low of nine: tip ${JSON.stringify(res.tip)}`);
+    res = S.judgeRound(five, sing(five, { off: (i) => (i < 5 ? 35 : 0) }), N);
+    check(r, res.good === 4 && res.tip.kind === 'most' && res.tip.dir === 'high', `five high of nine: tip ${JSON.stringify(res.tip)}`);
     res = S.judgeRound(slide, sing(slide, { lag: 0.15 }), N);
     check(r, res.good === 5, `a slide followed a little late: ${states(res)}`);
     res = S.judgeRound(slide, sing(slide, { curve: true }), N);

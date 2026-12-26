@@ -95,3 +95,31 @@ In this browser only: the exercise, voice type, starting note, speed, hearing, v
 ## Liquid Glass (Drephie, 2026-12-22: "tool by tool")
 
 Only in the Liquid Glass theme; the layout, the words, the sound and the other themes stay as they were. The notes to sing are bars of glass in a hollow, and the voice is a line of light that brightens them. The shared parts are in `shared/ui/glass.css` and, for the lesson tools, `shared/ui/lesson-glass.css`; the tool's own part is at the end of `pitch-training/pitch-training.css`.
+
+## Review and corrections (2026-12-26)
+
+What it teaches, and how it looks and works, on the phone and the computer equally. Checked with made-up singing through the scoring, one whole round in the browser with a made-up microphone, every tip in all 8 themes and 3 languages on a small phone and a computer, and the notes each voice type reaches. By the Impeccable checklist (by hand) and the UI UX Pro Max rules.
+
+**Found and fixed, most important first:**
+1. **The tip was wrong when a few notes were off.** With 29 of 31 notes in tune it said "Most notes were a little low", so you would have pushed up notes that were fine. Now it names one or two notes ("Mi and Sol were a little low"), says "Some notes" for three or more, and "Most notes" only when it is true.
+2. **On phones the tip was gone after four beats** (about 2 seconds at Fast), while computers kept it on screen. Now phones show it too, while the piano plays the next round.
+
+**What was right already:** the 19 exercises and their notes, spelling in every key, the range of each voice type (a soprano reaches La5 at most with the usual 5 half steps up), scoring, and everything fits on one screen at both sizes.
+
+**Look and use, by the Impeccable checklist** (ten points, 0 to 4 each, scored by hand by Claude): **28 of 40 before, 29 after.** Help after a mistake 2 → 3; help on demand 2; the other eight 3 each.
+
+**The big gap:** it is on the home page as a course, but it doesn't lead anywhere: 19 exercises in a list, no order to follow, nothing remembered, no word on what an exercise is good for.
+
+**Not checked:** a real phone, real singing, and anything by ear.
+
+## What comes next (roadmap, 2026-12-26)
+
+In this order, each piece with a short plan for Drephie to approve first:
+1. **What to work on, at the end.** Today: "82 of 99 in tune". Then also: which note was off most often, which way, and from which round it got harder.
+2. **One line on what each exercise is good for**, and how to sing it. Drephie writes or approves these: this is a vocal coach's knowledge, not Claude's.
+3. **Find my voice:** on the first visit, ask the voice type, or find it by talking for a moment, as the Harmony Trainer already does. Today everybody starts as a soprano.
+4. **A path to follow:** the exercises in order, with stars, a streak and a daily warm-up of about five exercises, on the same course parts as the other three.
+5. **Minor scales** and more patterns, then **vowels** to sing on.
+6. **Teacher-made exercises shared by link** (Drephie, 2026-11-03: later).
+
+**For Drephie to choose:** should it become a real course, with a path and stars (Claude's pick, keeping today's list as "Free practice"), or stay a warm-up tool and move out of Courses on the home page?

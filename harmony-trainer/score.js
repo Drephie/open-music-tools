@@ -37,8 +37,9 @@
  *       'quiet'    the notes heard were in tune, some weren't heard
  *       'slid', 'octave', 'far', 'close'  (part: the first such note; dir, by, want)
  *       'one'      one note a little off: part, dir 'low' | 'high', far
- *       'most'     most notes to work on lean one way: dir, far (their middle
- *                  one is more than CLOSE away)
+ *       'most'     more than half of all the notes were off, and lean one way:
+ *                  dir, far (their middle one is more than CLOSE away)
+ *       'few'      the same, but half of the notes or fewer: also parts (their indexes)
  *       'mixed'    some low, some high
  *     The most common named mistake wins (slid, then octave, far, close).
  */
@@ -169,7 +170,9 @@ function tipFor(results) {
   // far: their middle one is more than CLOSE away ("a little low" would teach the wrong correction).
   const most = (dir, notes) => {
     const c = notes.map((r) => Math.abs(r.cents)).sort((a, b) => a - b);
-    return { kind: 'most', dir, far: c[c.length >> 1] > CLOSE };
+    const far = c[c.length >> 1] > CLOSE;
+    // "Most notes" only when it is true: 2 low notes out of 9 are named instead.
+    return notes.length > results.length / 2 ? { kind: 'most', dir, far } : { kind: 'few', dir, far, parts: notes.map((r) => r.i) };
   };
   if (low >= (2 / 3) * work.length) return most('low', work.filter((r) => r.cents < 0));
   if (high >= (2 / 3) * work.length) return most('high', work.filter((r) => r.cents >= 0));

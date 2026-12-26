@@ -561,6 +561,14 @@ let listening = null;
 const theoryKey = (ex) => (ex.mode && ex.mode !== 'major' ? `${ex.home}_min` : `${ex.key}_maj`);
 function noteName(r, m) { return prettyName(laneNames(theoryKey(r.ex), solfege())[pcOf(m)] || ''); }
 const ord = (n) => t('ord_' + n);
+// A few notes low or high: named when they are one or two ("Mi and Sol were a little low").
+function fewText(tip, names) {
+  const end = (tip.dir === 'low' ? 'Low' : 'High') + (tip.far ? 'Far' : '');
+  const each = [...new Set(names)];
+  if (each.length > 2 || each.includes('')) return t('tipFew' + end);
+  return tf((each.length === 1 ? 'tipOne' : 'tipTwo') + end, { note: each[0], other: each[1] });
+}
+
 function tipText(r) {
   const tip = r.result.tip;
   if (!tip) return '';
@@ -571,6 +579,7 @@ function tipText(r) {
     case 'nothing': return t('tipNothing');
     case 'quiet': return t('tipQuiet');
     case 'mixed': return t('tipMixed');
+    case 'few': return fewText(tip, tip.parts.map((i) => noteName(r, r.plan.parts[i].midi)));
     case 'most': return t((tip.dir === 'low' ? 'tipMostLow' : 'tipMostHigh') + (tip.far ? 'Far' : ''));
     case 'slid': return tf('tipSlid', { note });
     case 'octave': return tf(tip.dir === 'lower' ? 'tipOctLower' : 'tipOctHigher', { note });
