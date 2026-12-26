@@ -432,6 +432,33 @@ export function checkHarmony({ P, C, S, line = null, core = null, pitch = null, 
     }
   }
   {
+    const r = row('Only the bars that went wrong (parts.js hardBars, onlyBars) and the speeds: every exercise, every pair of bars, the same notes at the same beats, slower');
+    let offered = 0;
+    C.LESSONS.forEach((l) => C.lessonPlan(l.index).exercises.forEach(({ spec }) => {
+      const e = P.buildExercise(spec, { voice: 'tenor' }), bars = Math.floor(e.beats / 4), good = e.part.map(() => ({ state: 'in' }));
+      check(r, P.hardBars(e, good) === null, `${l.id}: offered with nothing wrong`);
+      Object.values(P.SPEEDS).forEach((x) => { const q = P.atSpeed(e, x); check(r, Math.abs(P.roundPlan(q).beat * x - P.roundPlan(e).beat) < 1e-9 && q.part === e.part, `${l.id}: speed ${x}`); });
+      e.part.forEach((n, k) => {
+        const res = good.map((g, i) => (i === k ? { state: 'low' } : g)), h = P.hardBars(e, res);
+        if (bars < 4) { check(r, h === null, `${l.id}: ${bars} bars, offered`); return; }
+        offered++;
+        check(r, h && h.to - h.from === 2 && h.from >= 0 && h.to <= bars && n.b0 < h.to * 4 && n.b1 > h.from * 4, `${l.id}: note ${k} at ${n.b0}: ${JSON.stringify(h)}`);
+      });
+      for (let from = 0; bars >= 4 && from + 2 <= bars; from++) {
+        const x = P.onlyBars(e, { from, to: from + 2 }), plan = P.roundPlan(x, { help: 'with' });
+        check(r, x.beats === 8 && x.bpm < e.bpm && x.part.length > 0 && x.chords.length > 0, `${l.id} bars ${from}: ${x.part.length} notes`);
+        [['part', e.part], ['melody', e.melody], ['chords', e.chords]].forEach(([key, all]) => x[key].forEach((n) => {
+          const from0 = all.find((o) => o.midi === n.midi && JSON.stringify(o.notes) === JSON.stringify(n.notes) && o.b0 <= n.b0 + from * 4 && o.b1 >= n.b1 + from * 4);
+          check(r, from0 && n.b0 >= 0 && n.b1 <= 8 && n.b1 > n.b0, `${l.id} bars ${from}, ${key}: ${n.midi ?? n.notes} at ${n.b0}`);
+        }));
+        const total = e.part.filter((n) => n.b0 >= from * 4 && n.b1 <= (from + 2) * 4).length;
+        check(r, x.part.length >= total, `${l.id} bars ${from}: a whole note is missing`);
+        check(r, plan.sounds.every((q) => q.time >= 0 && q.time < plan.result + 0.01) && plan.parts.every((q) => q.t1 <= plan.result - plan.sing + 1e-6), `${l.id} bars ${from}: the round's sounds`);
+      }
+    }));
+    check(r, offered > 100, `only ${offered} tried`);
+  }
+  {
     // The key before the notes (parts.js keyIntro, roundPlan intro): the major
     // scale Do to Do then its chord, or the chord alone; the round moves later.
     const r = row('The key first (parts.js keyIntro, roundPlan intro): the major scale up then its chord, or the chord alone, in every key; the round moves later by its length');

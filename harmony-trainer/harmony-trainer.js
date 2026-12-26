@@ -31,7 +31,8 @@ import { dayKey, recordDay, streakNow, addToGoal, goalToday, readDays, GOALS } f
 import { guardStartOver,
   pathHtml, goalTicks, showDays, allDone, showFinished, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
-import { buildExercise, roundPlan, backingPlan, keyIntro, VOICES, VOICE_ORDER, shiftRange, voiceFromSpeech } from './parts.js';
+import { buildExercise, roundPlan, backingPlan, keyIntro, VOICES, VOICE_ORDER, shiftRange, voiceFromSpeech, SPEEDS, atSpeed, hardBars, onlyBars,
+} from './parts.js';
 import * as C from './course.js';
 import { TOLERANCE, LATE, judgeRound, judgePart, smooth, fillOf } from './score.js';
 import { HARMONY_STRINGS } from './strings.js';
@@ -57,6 +58,7 @@ function readSettings() {
     hearing: s.hearing === 'along' || s.hearing === 'turns' ? s.hearing : null,
     melodySound: INSTRUMENTS.includes(s.melodySound) ? s.melodySound : 'piano',   // Choordination's sounds
     chords: s.chords !== false,
+    speed: Object.hasOwn(SPEEDS, s.speed) ? s.speed : 'normal',
     precise: s.precise === true,
     chime: s.chime !== false,
     solfege: typeof s.solfege === 'boolean' ? s.solfege : null,
@@ -313,7 +315,7 @@ function goOn() {
   if (step().answered) nextStep(); else showStep();
 }
 function buildExercises() {
-  session.exs = session.plan.exercises.map((e) => buildExercise(e.spec, { voice: voice(), shift: settings.shift[voice()] }));
+  session.exs = session.plan.exercises.map((e) => atSpeed(buildExercise(e.spec, { voice: voice(), shift: settings.shift[voice()] }), SPEEDS[settings.speed]));
 }
 const step = () => session.steps[session.at];
 function nextStep() {
@@ -486,12 +488,13 @@ $('quiz-next').addEventListener('click', nextStep);
 // run: { round: { plan, t0, ex, help, live, fill, result }, started }
 let run = null, lastRound = null;
 const exOfStep = () => session.exs[step().ex];
-function makeRound(t0) {
-  const s = step(), ex = exOfStep();
+// bars: only these bars, slower (the button after a round where some went wrong).
+function makeRound(t0, bars) {
+  const s = step(), ex = bars ? onlyBars(exOfStep(), bars) : exOfStep();
   const plan = roundPlan(ex, { help: s.help, hearing: settings.hearing, intro: keyFirst(ex.transpose, ex.mode) });
-  return { plan, t0, ex, help: s.help, live: [], fill: null, result: null, liveAt: 0, bloom: 0, swelled: -1 };
+  return { plan, t0, ex, bars, help: s.help, live: [], fill: null, result: null, liveAt: 0, bloom: 0, swelled: -1 };
 }
-async function startRound() {
+async function startRound(bars = null) {
   if (run || !session || step().kind !== 'sing') return;
   unlockAudio();
   const mic = ensureMic();   // inside the tap
@@ -504,7 +507,7 @@ async function startRound() {
   if (listener) listener.forget();
   lastRound = null;
   trace.break(nowS());
-  const r = makeRound(nowS() + LEAD);
+  const r = makeRound(nowS() + LEAD, bars);
   run = { round: r };
   startQueue(r.plan.sounds, r.t0);
   render();
@@ -530,8 +533,10 @@ function finishRound() {
     r.take = take ? { ...take, startPage: take.start + offset } : null;
   }
   const s = step();
+  // After a round with wrong notes: the two bars to try again, slowly (not in a checkpoint, a test).
+  r.hard = r.bars || (r.result.unscored || C.LESSONS[session.lesson].type === 'check' ? null : hardBars(r.ex, r.result.results));
   // Stars count the first try of each by-ear round (Again is for practice).
-  if (s.help === 'ear' && !r.result.unscored && !s.scored) { session.earGood += r.result.good; session.earTotal += r.result.total; s.scored = true; }
+  if (s.help === 'ear' && !r.bars && !r.result.unscored && !s.scored) { session.earGood += r.result.good; session.earTotal += r.result.total; s.scored = true; }
   s.sung = true;
   renderProgress();
   lastRound = r;
@@ -597,6 +602,7 @@ goBtn.addEventListener('click', () => (run ? (stopRound(), render()) : startRoun
 $('back-listen').addEventListener('click', listenBack);
 $('sing-next').addEventListener('click', nextStep);
 $('sing-again').addEventListener('click', () => { lastRound = null; startRound(); });
+$('sing-bars').addEventListener('click', () => startRound(lastRound && lastRound.hard));
 
 // The phase now: 'listen' (turns: the melody), 'part' (turns: your part alone), 'count', 'sing', or null.
 function phaseAt(now) {
@@ -695,6 +701,8 @@ function render() {
   $('go-label').textContent = t(run ? 'stop' : 'start');
   $('after-row').hidden = !after;
   $('back-listen').disabled = !(r && r.take);
+  $('sing-bars').hidden = !(after && r.hard);
+  if (after && r.hard) setText('sing-bars-text', tf('onlyBars', { a: r.hard.from + 1, b: r.hard.to }));
   $('key-down').disabled = $('key-up').disabled = !!run;
   if (!run && session) showKey(exOfStep());
   voiceSelect.disabled = !!run;
@@ -784,6 +792,8 @@ function frame(nowMs) {
   if (run || moving || listening || glow > 0.01 || metering) frameId = requestAnimationFrame(frame);
 }
 window.addEventListener('resize', () => { measure(); requestDraw(); });
+// The graph gives its room to the text and buttons under it: drawn again at its new size.
+if (window.ResizeObserver) new ResizeObserver(() => { view.resize(); requestDraw(); }).observe($('graph'));
 document.fonts?.ready.then(() => { measure(); requestDraw(); });
 function measure() { view.resize(); fitTitle(); }
 const titleEl = document.querySelector('.tool-title');
@@ -901,6 +911,7 @@ watchNames((v) => { showNames(v); showChoices(); render(); requestDraw(); });
 segChoice('hear-seg', 'hear', (v) => { settings.hearing = v; stopRound(); lastRound = null; });
 const onOff = (id, flip) => $(id).addEventListener('click', () => { flip(); save(); showChoices(); render(); requestDraw(); });
 onOff('chords-switch', () => { settings.chords = !settings.chords; });
+segChoice('speed-seg', 'speed', (v) => { settings.speed = v; if (session) { stopRound(); buildExercises(); lastRound = null; render(); requestDraw(); } });
 segChoice('tol-seg', 'tol', (v) => { settings.precise = v === 'precise'; });
 onOff('chime-switch', () => { settings.chime = !settings.chime; if (settings.chime) chime(true); });
 segChoice('sens-seg', 'sens', (v) => { settings.sens = v; });
@@ -914,6 +925,7 @@ function showChoices() {
   $('hear-note').hidden = !!settings.hearing;
   if (settings.hearing) $('hear-seg').removeAttribute('aria-describedby'); else $('hear-seg').setAttribute('aria-describedby', 'hear-note');
   $('chords-switch').setAttribute('aria-checked', String(!!settings.chords));
+  press('speed-seg', 'speed', settings.speed);
   press('tol-seg', 'tol', settings.precise ? 'precise' : 'normal');
   $('chime-switch').setAttribute('aria-checked', String(!!settings.chime));
   press('sens-seg', 'sens', settings.sens);

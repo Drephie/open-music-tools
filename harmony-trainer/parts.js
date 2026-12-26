@@ -93,6 +93,9 @@
  *     chords first, in round 1 then your part alone, the count-in, then you
  *     sing with nothing beneath).
  *     { beat, demo, partDemo, countIn, sing, result, parts, sounds }
+ *   SPEEDS, atSpeed(ex, by)   the same exercise slower or faster (Settings)
+ *   hardBars(ex, results) -> { from, to } the two bars where most went wrong, or null
+ *   onlyBars(ex, bars)    -> those bars alone, slower, as an exercise
  *       parts   ex.part with t0, t1 in seconds from `sing`
  *       demo, partDemo  when the melody (turns) and your part alone play, or null
  *       sounds  [{ time, kind, midi | notes, dur, level }] in time order; kind:
@@ -524,6 +527,29 @@ function roundPlanCore(ex, { help = 'shown', hearing = 'along' } = {}) {
   sounds.sort((a, b) => a.time - b.time);
   const parts = ex.part.map((n, i) => ({ ...n, i, t0: n.b0 * beat, t1: n.b1 * beat }));
   return { beat, demo, partDemo, countIn, sing, result: sing + D, parts, sounds, intro: 0 };
+}
+
+export const SPEEDS = { slow: 0.8, normal: 1, fast: 1.2 };
+export const atSpeed = (ex, by) => (by === 1 ? ex : { ...ex, bpm: ex.bpm * by });
+const BAR = 4, SLOWLY = 0.75;
+// The two bars where most of a round went wrong: { from, to } (bars from 0, to not included). null: a short
+// exercise, or nothing wrong. results: judgeRound's, one for each note of the part.
+export function hardBars(ex, results) {
+  const bars = Math.floor(ex.beats / BAR);
+  if (bars < 4) return null;
+  let best = null, most = 0;
+  for (let from = 0; from + 2 <= bars; from++) {
+    const wrong = ex.part.filter((n, i) => results[i] && results[i].state !== 'in' && n.b0 < (from + 2) * BAR && n.b1 > from * BAR).length;
+    if (wrong > most) { most = wrong; best = { from, to: from + 2 }; }
+  }
+  return best;
+}
+// Those bars alone, slower, as an exercise like any other. A note cut to a bit under a beat by the edge is left out.
+export function onlyBars(ex, { from, to }) {
+  const a = from * BAR, b = to * BAR;
+  const cut = (list, least = 0) => list.filter((n) => n.b0 < b && n.b1 > a).map((n) => ({ ...n, b0: Math.max(n.b0, a) - a, b1: Math.min(n.b1, b) - a, whole: n.b0 >= a && n.b1 <= b }))
+    .filter((n) => n.whole || n.b1 - n.b0 >= least).map(({ whole, ...n }) => n);
+  return { ...ex, beats: b - a, bpm: ex.bpm * SLOWLY, chords: cut(ex.chords), melody: cut(ex.melody), others: ex.others.map((o) => cut(o)), part: cut(ex.part, 0.9) };
 }
 
 export function backingPlan(ex) {

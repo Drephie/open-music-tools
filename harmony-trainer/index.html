@@ -203,6 +203,7 @@
             <span id="go-label" data-i18n="start">Start</span>
           </button>
           <div id="after-row" class="after-row" hidden>
+            <button id="sing-bars" class="btn" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span id="sing-bars-text"></span></button>
             <button id="back-listen" class="btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span><span data-i18n="listenBack">Listen back</span><small data-i18n="listenBackSub">your voice + the melody</small></span></button>
             <button id="sing-again" class="btn" data-i18n="again">Again</button>
             <button id="sing-next" class="btn btn-primary" data-i18n="next">Next</button>
@@ -276,6 +277,14 @@
         <button type="button" data-hear="turns" data-i18n="hearTurns"></button>
       </div>
       <p id="hear-note" class="sens-hint" data-i18n="hearNote" hidden></p>
+    </div>
+    <div class="control-group">
+      <span id="speed-label" class="group-label" data-i18n="speedLabel"></span>
+      <div id="speed-seg" class="seg" role="group" aria-labelledby="speed-label">
+        <button type="button" data-speed="slow" data-i18n="speedSlow"></button>
+        <button type="button" data-speed="normal" data-i18n="speedNormal"></button>
+        <button type="button" data-speed="fast" data-i18n="speedFast"></button>
+      </div>
     </div>
     <div class="pair">
     <div class="control-group">

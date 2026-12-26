@@ -117,8 +117,8 @@ What the course teaches, and how it looks and works, on the phone and the comput
 In this order, each piece with a short plan for Drephie to approve first:
 1. **The Learn card one tap away during a lesson** (plan: `why-and-card.md`), the same piece as in Music Theory and the Ear Trainer. Why first: when a round goes wrong, you want to hear your part again next to the melody.
 2. **After a wrong "Which interval?", hear your answer and the right one**, like the Ear Trainer's Compare.
-3. **Only the bar that went wrong:** repeat one or two bars slowly before singing it all again.
-4. **Choose the speed** of a round, slower or faster.
+3. **Only the bars that went wrong.** Built 2026-12-26: after a round with wrong notes, "Only bars 2 and 3, slower" sings just the two bars where most went wrong, at three quarters of the speed. It never counts for stars, isn't there in a checkpoint, and comes only in exercises of four bars or more.
+4. **Choose the speed.** Built 2026-12-26: Settings, "Speed of the rounds": Slower (0.8), Normal, Faster (1.2). Stars count at every speed.
 5. **Real tunes** (public domain, checked one by one) sung with a second part, after section F.
 6. **Free practice** outside the course, with any rule and any chords.
 
