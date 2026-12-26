@@ -762,7 +762,7 @@ function startCourseLesson(i) {
     return;
   }
   parked = null;
-  session = { mode: 'course', lesson: i, run: C.createRun(C.LESSONS[i]), q: null, ex: null, answered: false, yours: null, entered: [], combo: 0, fresh: [] };
+  session = { mode: 'course', lesson: i, run: C.createRun(C.LESSONS[i], { first: C.mixFirst(settings.course.mistakes, C.LESSONS[i]) }), q: null, ex: null, answered: false, yours: null, entered: [], combo: 0, fresh: [] };
   showScreen('quiz');
   nextQuestion();
 }
@@ -852,7 +852,7 @@ function courseAnswer(a, byKey) {
   s.run.answer(q, ok);
   s.combo = ok ? s.combo + 1 : 0;
   if (!ok) settings.course.mistakes = C.noteMistake(settings.course.mistakes, q, s.yours);
-  else if (s.review) settings.course.mistakes = C.noteReviewRight(settings.course.mistakes, q);
+  else if (q.pool.review) settings.course.mistakes = C.noteReviewRight(settings.course.mistakes, q);
   save();
   renderTop();
   renderCourseFeedback();

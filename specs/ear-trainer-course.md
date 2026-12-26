@@ -85,3 +85,30 @@ The same in the Ear Trainer, Music Theory and the Harmony Trainer (`shared/ui/le
 - **Praise is earned:** sparks from two stars (the Ear Trainer's course has none); after one star Again is the bright button and Continue stays next to it. In the Harmony Trainer a round is green from 85% in tune; Pitch Training says "Well done" from 70%. Notes more than 50 cents off are never "a little" low.
 - **The end of the course:** Continue goes and a line says it is finished. In Music Theory the last lesson of a level leads to the certificate.
 - **Escape** goes back to the course; in the Harmony Trainer it first stops a round that is being sung, and Space sings the last round again.
+
+## Review and corrections (2026-12-26)
+
+What the course teaches, and how it looks and works, on the phone and the computer equally. Checked by playing every lesson 300 times in a test, by measuring every lesson on a small phone in all 8 themes and on a computer, and by looking at several screens. By the Impeccable checklist (by hand) and the UI UX Pro Max rules.
+
+**Found and fixed, most important first:**
+1. **The new sound was right about 7 times in 10**, and sometimes 8 times out of 8, so stars could be won by pressing one button. Now neither of two answers is right more than 5 times in 8, and never more than 3 in a row.
+2. **Six units had two lessons that were the same.** "Major and minor", "Diminished", "Home and the 5", "The 3", "Major or minor key" and "All seven, lower and higher" now have three different ones. The last one starts with 1, 3 and 5 in several octaves, as its card says.
+3. **Big jumps in "Going down", "Both at once" and "Up, down and together":** from 5 or 6 answers to all 12. Now 8 come first, then the four hardest (half step, tritone, 7ths), then all 12.
+4. **"Mistakes you made earlier first" in a Mix** was promised here but not built. Now a Mix starts with up to two.
+5. **On phones, the answers moved when pressed** (up to 33 px) and Next was in a different place from one question to the next. Now Hear stays at the top, the answers and Next at the bottom by the thumb, and two to four answers get bigger buttons.
+
+**Look and use, by the Impeccable checklist** (ten points, 0 to 4 each, scored by hand by Claude): **27 of 40 before, 30 after.** Showing where you are 3, plain words 3, a way out 3, sameness 2 → 3, avoiding slips 2 → 3, not needing to remember 3, ways to go faster 4, calm look 2 → 3, help after a mistake 3 (Compare plays your answer, then the right one), help on demand 2.
+
+**Not checked:** a real phone, and anything by ear.
+
+## What comes next (roadmap, 2026-12-26)
+
+In this order, each piece with a short plan for Drephie to approve first:
+1. **The Learn card one tap away during a lesson**, as in Music Theory's plan: one piece of work for both courses. Why first: today you can't hear the new sound again once you have pressed Got it.
+2. **Review for every kind of question.** Today only "Which is it?" mistakes are remembered; melodies, chord progressions and "Pick the one" are not.
+3. **"Going down" and "Both at once" in smaller steps:** two or three new intervals per unit, as going up already does. Stars already won stay.
+4. **Chord inversions**, after Music Theory teaches them.
+5. **Progressions in minor**, and tapping a whole progression instead of only its last chord.
+6. **Out of Beta**, and the classic lessons retired, when Drephie is happy with the course.
+
+**For Drephie to choose:** when does the course stop being a Beta? Singing the answer: here, or only in Pitch Training and the Harmony Trainer (Claude's pick)?

@@ -38,6 +38,47 @@ export function checkCourse(c, theory) {
   const rows = [];
   const random = seeded(777);
 
+  // --- Nothing to guess (2026-12-26: the new sound was right 7 times in 10, sometimes 8 times out of 8) ---
+  const fairness = section('lessons: no answer is right so often that it can be guessed, and no two lessons of a unit are the same');
+  for (const l of c.LESSONS) {
+    if (l.pools.some((p) => p.kind === 'melody')) continue;
+    const right = {};
+    let total = 0;
+    for (let k = 0; k < 40; k++) {
+      const run = c.createRun(l, { random }), list = {};
+      let qn = null;
+      while ((qn = run.next(qn))) { run.answer(qn, true); const key = qn.kind + (qn.ex || '') + (qn.target ?? ''); (list[key] ||= { n: qn.choices.length, a: [] }).a.push(String(qn.answer)); }
+      for (const [key, { n, a }] of Object.entries(list)) {
+        const most = Math.max(...a.map((x) => a.filter((y) => y === x).length));
+        fairness.check(most <= (n > 2 ? 4 : l.pools.length > 1 ? 3 : 5), () => `${l.id} ${key}: one answer ${most} times in ${a.length}`);
+        fairness.check(!a.some((x, i) => i >= 3 && a[i - 1] === x && a[i - 2] === x && a[i - 3] === x), () => `${l.id} ${key}: ${a}`);
+        a.forEach((x) => { right[key + x] = (right[key + x] || 0) + 1; });
+        total += a.length;
+      }
+    }
+    if (l.pools.length === 1 && l.pools[0].answers && l.pools[0].answers.length === 2) {
+      const share = Math.max(...Object.values(right)) / total;
+      fairness.check(share < 0.6, () => `${l.id}: the same button is right ${Math.round(100 * share)}% of the time`);
+    }
+  }
+  c.SECTIONS.forEach((s) => s.units.forEach((u) => {
+    const same = ['meet', 'practise', 'mix'].map((x) => J(u.pools[x]));
+    fairness.check(new Set(same).size === 3, () => `${u.id}: two lessons are the same`);
+  }));
+  rows.push(fairness);
+
+  // --- A Mix starts with earlier mix-ups ---
+  const firsts = section('a Mix starts with up to 2 earlier mix-ups it teaches, the oldest first');
+  {
+    const mix = c.LESSONS.find((l) => l.id === 'iv5.mix'), mk = (a, b, ex = 'intervals') => ({ ex, a, b, play: ex === 'intervals' ? 'up' : 'together', range: null, mode: null, ok: 0 });
+    const got = c.mixFirst([mk(5, 7), mk('maj', 'min', 'chords'), mk(11, 12), mk(7, 5), mk(4, 7)], mix);
+    firsts.check(got.length === 2 && got[0].review.a === 4 && got[1].review.a === 7, () => J(got.map((p) => p.review)));
+    const run = c.createRun(mix, { random, first: got });
+    [4, 7].forEach((a) => { const q = run.next(); firsts.check(q.answer === a && J(q.choices) === J(mix.pools[0].answers), () => `asked ${q.answer}, want ${a}`); run.answer(q, true); });
+    firsts.check(c.mixFirst([mk(5, 7)], c.LESSONS.find((l) => l.id === 'iv5.practise')).length === 0, () => 'only in a Mix');
+  }
+  rows.push(firsts);
+
   // --- The course's shape ---
   const shape = section('course: 8 sections, 40 units of 3 lessons, a checkpoint per section, every unit a Learn card');
   shape.check(c.SECTIONS.length === 8, () => `${c.SECTIONS.length} sections`);

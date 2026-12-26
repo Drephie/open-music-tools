@@ -21,7 +21,7 @@
  *     choices: what the buttons are (answer values); for 'melody' the answer is
  *     a list of steps, entered one tap at a time
  *   isRight(question, entered)   entered: a choice, or for 'melody' the list
- *   createRun(lesson | pools, { random })   one lesson being played:
+ *   createRun(lesson | pools, { random, first })   one lesson being played (fair: no answer comes up so often that it can be guessed):
  *     run.next(prev) -> the next question, or null when done; run.answer(q, ok)
  *     run.firstRight, run.asked (first tries), run.redo (wrong ones to repeat),
  *     run.done(); a wrong question comes back at the end until it is right
@@ -45,6 +45,7 @@
  *   noteMistake(list, q, yours)  -> the list with this mix-up (which questions
  *                            only), newest first, at most 30
  *   reviewPools(list)        -> pools for a review lesson (null if under 3)
+ *   mixFirst(list, lesson)   -> up to 2 pools of earlier mix-ups a Mix lesson starts with (createRun's first)
  *   noteReviewRight(list, q) -> the list after a right review answer: a mix-up
  *                            leaves after 2
  *   REVIEW_MIN               3
@@ -64,6 +65,7 @@ const pick = (list, random) => list[Math.floor(random() * list.length) % list.le
 const pickInt = (lo, hi, random) => lo + Math.floor(random() * (hi - lo + 1));
 const ALL_IV = ANSWERS.intervals;
 const UP_SIX = [2, 3, 4, 5, 7, 12];
+const MOST_IV = [2, 3, 4, 5, 7, 8, 9, 12];   // without the four sharpest: the half step, the tritone and the 7ths
 const ALL_DEG = ANSWERS.degrees;
 
 // --- Making the pools (what a lesson's questions are made of) ---
@@ -148,6 +150,9 @@ const CHORD_UNITS = [
   ['ch_dim7', ['m7b5', 'dim7'], ['m7b5', 'dim7', 'm7']],
 ];
 const sortCh = (list) => ANSWERS.chords.filter((a) => list.includes(a));
+// The first Mix lessons of a section have little to mix yet: the intervals inside the chord, or up to the step, come back.
+const MIX_WITH = { ch_maj_min: [[3, 4], 'together'], ch_dim: [[3, 6], 'together'], dg1_5: [[5, 7], 'up'], dg3: [[4, 7], 'up'] };
+const mixWith = (id, mode) => (MIX_WITH[id] && mode !== 'minor' ? [w(0.5, which('intervals', MIX_WITH[id][0], { play: MIX_WITH[id][1] }))] : []);
 function chordUnits() {
   let known = [];
   return CHORD_UNITS.map(([id, fresh, practise]) => {
@@ -158,7 +163,7 @@ function chordUnits() {
       [...fresh, ...contrast.slice(0, 2)].map((a) => ({ label: ch(a), events: chordDemo(a) })),
       [meetPick, which('chords', sortCh(fresh.length > 1 ? fresh : [fresh[0], contrast[0]]))],
       [which('chords', sortCh(practise), { focus: fresh })],
-      [which('chords', known.length > 6 ? sortCh([...fresh, ...pickRecent(known, fresh, 5)]) : known, { focus: fresh })]);
+      [which('chords', known.length > 6 ? sortCh([...fresh, ...pickRecent(known, fresh, 5)]) : known, { focus: fresh }), ...mixWith(id)]);
   });
 }
 
@@ -178,13 +183,13 @@ function degreeUnits(mode = 'major') {
       [{ label: label('demoKey'), events: degreeDemo([], mode) }, ...fresh.map((a) => ({ label: dg(a), events: degreeDemo([a], mode) }))],
       [which('degrees', meet, { range: range === 'top' ? 'top' : 'octave', mode })],
       [which('degrees', ALL_DEG.filter((a) => practise.includes(a)), { range, mode, focus: fresh })],
-      [which('degrees', range === 'top' ? [1, ...known.filter((a) => a >= 3)] : known, { range: range === 'top' ? 'top' : 'octave', mode, focus: fresh })]);
+      [which('degrees', range === 'top' ? [1, ...known.filter((a) => a >= 3)] : known, { range: range === 'top' ? 'top' : 'octave', mode, focus: fresh }), ...mixWith(id, mode)]);
   });
   // The 5 below home and the 5 above: the same step, lower and higher.
   const at = (notes) => [...cadence(60, mode), ...notes.map((n, i) => ({ at: 3.0 + i * 0.7, notes: [n], dur: 1.0 }))];
   units.push(unit('dg_all', [{ label: label('demoLower'), events: at([55]) }, { label: label('demoHigher'), events: at([67]) }],
+    [which('degrees', [1, 3, 5], { mode, range: 'wide' })],
     [which('degrees', ALL_DEG, { mode })],
-    [which('degrees', ALL_DEG, { mode, range: 'octave' })],
     [which('degrees', ALL_DEG, { mode, range: 'wide' })]));
   return units;
 }
@@ -211,11 +216,11 @@ function buildSections() {
     { id: 'up', units: upUnits(), check: [which('intervals', ALL_IV)] },
     { id: 'down', units: [
       unit('down', [{ label: iv(4), events: ivDemo(4, 'down') }, { label: iv(7), events: ivDemo(7, 'down') }, { label: iv(12), events: ivDemo(12, 'down') }],
-        [which('intervals', [4, 7, 12], { play: 'down' })], [which('intervals', UP_SIX, { play: 'down' })], [which('intervals', ALL_IV, { play: 'down' })]),
+        [which('intervals', [4, 7, 12], { play: 'down' })], [which('intervals', UP_SIX, { play: 'down' })], [which('intervals', MOST_IV, { play: 'down' })]),
       unit('together', [{ label: iv(4), events: ivDemo(4, 'together') }, { label: iv(7), events: ivDemo(7, 'together') }, { label: iv(12), events: ivDemo(12, 'together') }],
-        [which('intervals', [4, 7, 12], { play: 'together' })], [which('intervals', [3, 4, 5, 7, 12], { play: 'together' })], [which('intervals', ALL_IV, { play: 'together' })]),
+        [which('intervals', [4, 7, 12], { play: 'together' })], [which('intervals', [3, 4, 5, 7, 12], { play: 'together' })], [which('intervals', MOST_IV, { play: 'together' })]),
       unit('mixed', [{ label: label('demoUp'), events: ivDemo(5) }, { label: label('demoDown'), events: ivDemo(5, 'down') }, { label: label('demoTogether'), events: ivDemo(5, 'together') }],
-        [which('intervals', UP_SIX, { play: 'mixed' })], [which('intervals', ALL_IV, { play: 'updown' })], [which('intervals', ALL_IV, { play: 'mixed' })]),
+        [which('intervals', UP_SIX, { play: 'mixed' })], [which('intervals', [1, 2, 6, 7, 10, 11, 12], { play: 'mixed', focus: [1, 6, 10, 11] })], [which('intervals', ALL_IV, { play: 'mixed' })]),
     ], check: [which('intervals', ALL_IV, { play: 'mixed' })] },
     { id: 'chords', units: chordUnits(), check: [which('chords', ANSWERS.chords)] },
     { id: 'degrees', units: degreeUnits(), check: [which('degrees', ALL_DEG, { range: 'wide' })] },
@@ -239,7 +244,7 @@ function buildSections() {
     ], check: [prog([...PROG_POP, ...PROG_ENDS_145], [1, 4, 5, 6])] },
     { id: 'minor', units: [
       unit('keymode', [{ label: label('demoMajor'), events: cadence(60) }, { label: label('demoMinor'), events: cadence(60, 'minor') }],
-        [{ kind: 'keymode', w: 1 }], [{ kind: 'keymode', w: 1 }], [{ kind: 'keymode', w: 1 }, w(0.5, which('chords', ['maj', 'min']))]),
+        [{ kind: 'keymode', w: 1 }], [{ kind: 'keymode', w: 1 }, which('chords', ['maj', 'min'])], [{ kind: 'keymode', w: 1 }, w(0.5, which('chords', ['maj', 'min'])), w(0.5, which('degrees', [1, 3], { mode: 'minor' }))]),
       unit('mi135', [{ label: label('demoMinor'), events: degreeDemo([1, 3, 5], 'minor') }, { label: dg(3), events: degreeDemo([3], 'minor') }],
         [which('degrees', [1, 3], { mode: 'minor' })], [which('degrees', [1, 3, 5], { mode: 'minor' })], [which('degrees', [1, 3, 5], { mode: 'minor' }), w(0.5, { kind: 'keymode', w: 1 })]),
       unit('mi1_5', [{ label: label('demoMinor'), events: degreeDemo([1, 2, 3, 4, 5], 'minor') }],
@@ -282,9 +287,9 @@ export function makeCourseQuestion(pool, { prev = null, random = Math.random, an
   if (kind === 'which') {
     const opts = { answers: pool.answers, play: pool.play || WHICH_PLAY[pool.ex], range: pool.range || 'octave', mode: pool.mode || 'major' };
     let a = answer;
-    // The new answers come up about half the time.
+    // The new answers come up about half the time (with only two answers, both as often: nothing to guess).
     const focus = (pool.focus || []).filter((x) => pool.answers.includes(x));
-    if (a === null && focus.length && pool.answers.length > focus.length && random() < 0.45) a = pick(focus, random);
+    if (a === null && focus.length && pool.answers.length > Math.max(2, focus.length) && random() < 0.45) a = pick(focus, random);
     const q = makeQuestion(pool.ex, opts, { prev: prev && prev.kind === 'which' ? prev : null, answer: a, random });
     return { ...q, kind, choices: pool.answers, pool };
   }
@@ -365,16 +370,28 @@ export { homeChord, degreePlaces, cadence, scaleSteps, eventsLength as eventsLen
 export const ANSWERS_ALL_IV = ANSWERS.intervals;
 
 // --- ONE LESSON BEING PLAYED ---
-export function createRun(lessonOrPools, { random = Math.random, length = LESSON_LENGTH } = {}) {
+export function createRun(lessonOrPools, { random = Math.random, length = LESSON_LENGTH, first = [] } = {}) {
   const pools = Array.isArray(lessonOrPools) ? lessonOrPools : lessonOrPools.pools;
   // Meet lessons alternate their pools (a Pick the one, then a Which is it?).
   const alternate = !Array.isArray(lessonOrPools) && lessonOrPools.type === 'meet' && pools.length > 1;
+  // No answer can be guessed: of two, neither is right more than 5 times in 8 (3 in 4 of a kind that shares the
+  // lesson); of three or more, none more than 4 times; and never more than 3 times in a row.
+  const right = {}, kindOf = (q) => `${q.kind}${q.ex || ''}${q.kind === 'which' ? '' : q.target ?? ''}`;
+  const fair = (q) => {
+    const list = right[kindOf(q)] || [], last = list.slice(-3), a = String(q.answer);
+    const most = q.choices.length > 2 ? 4 : pools.length > 1 ? 3 : 5;
+    return list.filter((x) => x === a).length < most && !(last.length === 3 && last.every((x) => x === a));
+  };
   const run = {
     asked: 0, firstRight: 0, redo: [], total: length, current: null,
     next(prev = null) {
       if (run.asked < length) {
-        const pool = alternate ? pools[run.asked % pools.length] : pickWeighted(pools, random);
-        run.current = { q: makeCourseQuestion(pool, { prev, random }), first: true };
+        const choose = () => (run.asked < first.length ? first[run.asked] : alternate ? pools[run.asked % pools.length] : pickWeighted(pools, random));
+        const make = () => { const pool = choose(); return makeCourseQuestion(pool, { prev, random, answer: pool.review ? pool.review.a : null }); };
+        let q = make();
+        for (let k = 0; k < 40 && !fair(q); k++) q = make();
+        (right[kindOf(q)] ||= []).push(String(q.answer));
+        run.current = { q, first: true };
       } else if (run.redo.length) {
         const q0 = run.redo.shift();
         run.current = { q: makeCourseQuestion(q0.pool, { prev, random, answer: q0.answer }), first: false };
@@ -448,12 +465,18 @@ export function noteMistake(list, q, yours) {
     range: q.ex === 'degrees' ? (q.range || 'octave') : null, mode: q.ex === 'degrees' ? (q.mode || 'major') : null, ok: 0 };
   return [entry, ...(list || []).filter((m) => !sameMix(m, entry))].slice(0, MAX_MISTAKES);
 }
+const mixPool = (m) => ({ kind: 'which', ex: m.ex, answers: ANSWERS[m.ex].filter((x) => x === m.a || x === m.b),
+  play: m.play || undefined, range: m.range || undefined, mode: m.mode || undefined, focus: [m.a], w: 1, review: m });
 export function reviewPools(list) {
   if (!list || list.length < REVIEW_MIN) return null;
-  return list.slice(0, 12).map((m) => {
-    const answers = ANSWERS[m.ex].filter((x) => x === m.a || x === m.b);
-    return { kind: 'which', ex: m.ex, answers, play: m.play || undefined, range: m.range || undefined, mode: m.mode || undefined, focus: [m.a], w: 1, review: m };
-  });
+  return list.slice(0, 12).map(mixPool);
+}
+export function mixFirst(list, lesson) {
+  if (lesson.type !== 'mix') return [];
+  const home = (m) => lesson.pools.find((p) => p.kind === 'which' && p.ex === m.ex && p.answers.includes(m.a) && p.answers.includes(m.b)
+    && (m.ex !== 'degrees' || (p.mode || 'major') === (m.mode || 'major')));
+  // Among the lesson's own answers, so the buttons stay the same from one question to the next.
+  return (list || []).filter(home).slice(-2).reverse().map((m) => ({ ...mixPool(m), answers: home(m).answers }));
 }
 export function noteReviewRight(list, q) {
   if (!q || !q.pool || !q.pool.review) return list;

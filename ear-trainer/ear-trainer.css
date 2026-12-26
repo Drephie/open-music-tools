@@ -233,6 +233,14 @@ body[data-theme="bw"] :is(.flame, .heart:not(.lost)) { color: var(--color-text);
 @media (max-width: 600px) {
   /* A question has the whole screen, as in the spec's mock-up: × and the progress on top. */
   body[data-screen="quiz"] .tool-header, body[data-screen="learn"] .tool-header { display: none; }
+  body[data-screen="quiz"] .tool-footer, body[data-screen="learn"] .tool-footer { display: none; }
+  /* The question fills the screen: Hear always at the top, Next always at the bottom by the thumb with the answers
+     right above it, so nothing moves from one question to the next. */
+  body[data-screen="quiz"] .ear, body[data-screen="learn"] .ear { justify-content: flex-start; }
+  .quiz-panel { box-sizing: border-box; min-height: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .quiz-panel > .prompt { min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+  .quiz-panel > .answers { margin-top: auto; }
+  .answer .answer-mark { position: absolute; top: 3px; left: 6px; }   /* in the corner: beside the words it could push them onto a new line */
   .learn-title { font-size: calc(23 * var(--u)); }
   .learn-text { font-size: calc(16 * var(--u)); }
   .screen { gap: 10px; }
@@ -242,7 +250,9 @@ body[data-theme="bw"] :is(.flame, .heart:not(.lost)) { color: var(--color-text);
   .hear-btn { min-height: clamp(50px, 8dvh, 68px); }
   .answer { min-height: 46px; font-size: calc(14 * var(--u)); line-height: 1.1; }
   .answers[data-ex="chords"] .answer { padding: 4px 5px; font-size: calc(13 * var(--u)); }
-  .feedback { min-height: 68px; }
+  .feedback { min-height: 102px; }   /* its longest words: the answers above it never move */
+  .answers:not(:has(> :nth-child(5))) .answer { min-height: 76px; font-size: calc(17 * var(--u)); }   /* two to four answers: bigger */
+  .answers[data-ex="numbers"]:not(:has(> :nth-child(5))) .answer, .answers[data-ex="degrees"]:not(:has(> :nth-child(5))) .answer { font-size: calc(24 * var(--u)); }
   .fb-main { font-size: calc(17 * var(--u)); }
   .fb-detail { font-size: calc(14 * var(--u)); line-height: 1.25; }
   .card-btn { min-height: 58px; padding: 8px 10px; gap: 8px; }
