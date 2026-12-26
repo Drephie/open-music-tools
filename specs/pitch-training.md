@@ -117,7 +117,7 @@ What it teaches, and how it looks and works, on the phone and the computer equal
 In this order, each piece with a short plan for Drephie to approve first:
 1. **What to work on, at the end: built, 2026-12-26** (the plan is below).
 2. **One line on what each exercise is good for**, and how to sing it. Drephie writes or approves these: this is a vocal coach's knowledge, not Claude's.
-3. **Find my voice:** on the first visit, ask the voice type, or find it by talking for a moment, as the Harmony Trainer already does. Today everybody starts as a soprano.
+3. **Find my voice:** on the first visit, ask the voice type, or find it by talking for a moment, as the Harmony Trainer already does. Today everybody starts as a soprano. Built 2026-12-26: the first Start asks for the voice type, with "Don't know your voice type?" (talk for five seconds; the piece the Harmony Trainer had is now `shared/ui/voice-finder.js`, for both). Not asked of anyone who chose a voice here or in the Harmony Trainer, and never twice. Later it is the last line of the voice list, "Find my voice…". The microphone goes off as soon as it has the answer.
 4. **A path to follow:** the exercises in order, with stars, a streak and a daily warm-up of about five exercises, on the same course parts as the other three.
 5. **Minor scales** and more patterns, then **vowels** to sing on.
 6. **Teacher-made exercises shared by link** (Drephie, 2026-11-03: later).

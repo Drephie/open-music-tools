@@ -1,0 +1,20 @@
+/* shared/ui/voice-finder.css: the voice types as chips, and "Don't know your voice type?" (voice-finder.js).
+   After lesson-glass.css, before the tool's own stylesheet. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 6px 14px; border-radius: 22px; border: var(--border-width) solid var(--border-panel); background: var(--color-panel);
+  color: var(--color-btn-text); font: 700 calc(15 * var(--u)) var(--font-main); cursor: pointer;
+}
+.chip:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.chip[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
+body[data-theme="pink"] .chip:not([aria-pressed="true"]) { color: var(--color-right); }
+body[data-theme="bw"] .chip { border-radius: 0; }
+@media (hover: hover) and (pointer: fine) { .chip:hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); } }
+.find-btn { align-self: flex-start; }
+.find-box[hidden] { display: none; }
+.find-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); }
+.find-box .btn { align-self: flex-start; }
+.find-result { margin: 0; font-size: calc(15 * var(--u)); line-height: 1.4; }
+.find-result:empty { display: none; }
+body[data-theme="liquid"] .chips .chip { border-radius: 99px; }
+body[data-theme="liquid"] .find-box { border-color: transparent; border-radius: 20px; background: var(--groove); box-shadow: var(--groove-depth), 0 0 0 1px rgba(255, 255, 255, 0.12); }

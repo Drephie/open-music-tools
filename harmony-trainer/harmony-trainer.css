@@ -10,7 +10,7 @@
 .harmony { position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
 .screen[hidden] { display: none !important; }
 .flame { color: var(--color-flame); }
-:is(.answer, .chip, .seg button, .demo-btn, .hear-choice):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+:is(.answer, .seg button, .demo-btn, .hear-choice):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 
 /* Top of a lesson: × and the progress. */
 .back-btn svg, #setup-back svg { width: 24px; height: 24px; }
@@ -21,23 +21,12 @@
 .setup-panel, .learn-panel { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; padding-bottom: 20px; }
 .setup-q { margin: 6px 0 0; font-size: calc(17 * var(--u)); font-weight: 700; }
 .setup-hint { margin: 0; font-size: calc(14 * var(--u)); line-height: 1.4; color: var(--color-text-inactive); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  min-height: 44px; padding: 6px 14px; border-radius: 22px; border: var(--border-width) solid var(--border-panel); background: var(--color-panel);
-  color: var(--color-btn-text); font: 700 calc(15 * var(--u)) var(--font-main); cursor: pointer;
-}
-.chip[aria-pressed="true"], .hear-choice[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
-.find-btn { align-self: flex-start; }
-.find-box[hidden] { display: none; }
-.find-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-control); }
-.find-box .btn { align-self: flex-start; }
-.find-result { margin: 0; font-size: calc(15 * var(--u)); line-height: 1.4; }
-.find-result:empty { display: none; }
+.hear-choice[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
 .setup-hear { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hear-choice { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
 .hear-choice span { font-size: calc(17 * var(--u)); font-weight: 700; }
 .hear-choice small, .after-row small { display: block; font-size: calc(12 * var(--u)); font-weight: 500; opacity: 0.85; line-height: 1.2; }
-body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria-pressed="true"]):not(.good, .bad) { color: var(--color-right); }
+body[data-theme="pink"] :is(.hear-choice, .seg button, .answer):not([aria-pressed="true"]):not(.good, .bad) { color: var(--color-right); }
 
 /* The Learn card. */
 .learn-kicker { display: flex; align-items: center; gap: 10px; font-size: calc(14 * var(--u)); font-weight: 700; color: var(--color-text); }
@@ -136,7 +125,7 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :is(.chip, .seg button, .hear-choice):hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }
+  :is(.seg button, .hear-choice):hover:not([aria-pressed="true"]) { background: var(--color-hover); color: var(--color-hover-text); }
   .answer:not(.after):hover { background: var(--color-hover); color: var(--color-hover-text); }
   .step-btn:hover:not(:disabled) { background: var(--color-select-hover); }
 }
@@ -165,7 +154,7 @@ body[data-theme="pink"] :is(.chip, .hear-choice, .seg button, .answer):not([aria
   .setup-panel .setup-hint { max-width: none; font-size: calc(14 * var(--u)); }
 }
 body[data-theme="retro"] .status-main { text-shadow: 0 0 var(--shadow-blur) color-mix(in srgb, currentColor 55%, transparent); }
-body[data-theme="bw"] :is(.seg, .go-btn, .stepper, .bar, .chip, .answer) { border-radius: 0; }
+body[data-theme="bw"] :is(.seg, .go-btn, .stepper, .bar, .answer) { border-radius: 0; }
 body[data-theme="bw"] .flame, body[data-theme="bw"] .star.on { color: var(--color-text); }
 
 /* Phones: a lesson has the whole screen (× and the progress on top); line heights pinned. */
@@ -202,9 +191,7 @@ body[data-theme="bw"] .flame, body[data-theme="bw"] .star.on { color: var(--colo
 }
 
 /* ---- Liquid Glass (after shared/ui/glass.css and lesson-glass.css; the other themes never change). */
-body[data-theme="liquid"] .chips .chip { border-radius: 99px; }
 body[data-theme="liquid"] .btn.hear-choice { border-radius: 20px; }
-body[data-theme="liquid"] .find-box { border-color: transparent; border-radius: 20px; background: var(--groove); box-shadow: var(--groove-depth), 0 0 0 1px rgba(255, 255, 255, 0.12); }
 body[data-theme="liquid"] .after-row .btn { border-radius: 20px; }
 /* What a cent is: left out where the Settings window would have to scroll for it. */
 #settings-modal .about-small { margin-top: -2px; line-height: 1.3; }

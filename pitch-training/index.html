@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="../shared/ui/lesson-glass.css">
+  <link rel="stylesheet" href="../shared/ui/voice-finder.css">
   <link rel="stylesheet" href="pitch-training.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="pitch-training.js">
@@ -52,6 +53,8 @@
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
+  <link rel="modulepreload" href="../shared/ui/voice-finder.js">
+  <link rel="modulepreload" href="../shared/voice-type.js">
   <link rel="modulepreload" href="../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="../shared/pitch-line.js">
   <link rel="modulepreload" href="../shared/ui/pitch-graph.js">
@@ -128,6 +131,23 @@
       <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Terms</a></span>
       <span class="designer-credit"><span data-i18n="designedBy">Designed by</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
     </footer>
+  </div>
+
+  <!-- The voice type: at the first Start, or from the list ("Find my voice…") -->
+  <div id="voice-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="voice-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="voice-title" data-i18n="voiceAsk">What’s your voice?</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+    </div>
+    <div id="voice-chips" class="chips" role="group" aria-labelledby="voice-title"></div>
+    <p class="about-small" data-i18n="voiceWhy"></p>
+    <button type="button" id="find-btn" class="btn find-btn" aria-expanded="false" aria-controls="find-box" data-i18n="findBtn">Don’t know your voice type?</button>
+    <div id="find-box" class="find-box" hidden>
+      <p class="about-small" data-i18n="findHow">Tap Listen and talk for 5 seconds in your everyday voice, for example count from 1 to 10. Nothing is recorded or kept.</p>
+      <button type="button" id="find-go" class="btn btn-primary" data-i18n="findGo">Listen</button>
+      <p id="find-result" class="find-result" aria-live="polite"></p>
+    </div>
+    <button id="voice-go" class="btn btn-primary"></button>
   </div>
 
   <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">

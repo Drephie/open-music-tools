@@ -54,6 +54,13 @@ export const HUB_STRINGS = {
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
     goalLabel: "Daily goal (lessons)", streakShort: "Streak: {n}", goalShort: "{n}/{g} today", streakAria: "{n} days in a row", goalAria: "Today: {n} of {g} lessons", goalDone: "Goal done", sectionN: "Section {n}",
     pathAria: "Lessons: the left and right arrows go from one to the next",
+    // The voice types, and finding yours by talking (voice-finder.js)
+    voice_soprano: "Soprano", voice_mezzo: "Mezzo-soprano", voice_alto: "Alto", voice_tenor: "Tenor", voice_baritone: "Baritone", voice_bass: "Bass",
+    findBtn: "Don’t know your voice type?",
+    findHow: "Tap Listen and talk for 5 seconds in your everyday voice, for example count from 1 to 10. Nothing is recorded or kept.",
+    findGo: "Listen", findAgain: "Listen again", findListening: "Keep talking… {n}",
+    findNothing: "We couldn’t hear you talking. Try again a little closer to the microphone.",
+    findResult: "From how you talk, start with {voice}. The notes stay in the easy middle of your voice, never at the top or bottom. You can always change it.",
     checkpoint: "Checkpoint", type_meet: "Meet", type_practise: "Practise", type_mix: "Mix", nodeLocked: "{name}, locked", nodeStars: "{name}, {s} of 3 stars", dayN: "Day {n}!", goalReached: "Goal reached!", goalOf: "Today: {n} of {g}", lockTip: "First finish “{name}”", courseFinished: "Course finished. Repeat any lesson to keep it fresh.", toFix: "{n} to fix", backCourse: "Back to the course", again: "Again", wrong: "Not quite", right: "Right!",
   },
   es: {
@@ -97,6 +104,13 @@ export const HUB_STRINGS = {
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
     goalLabel: "Meta diaria (lecciones)", streakShort: "Racha: {n}", goalShort: "{n}/{g} hoy", streakAria: "Días seguidos: {n}", goalAria: "Hoy: {n} de {g} lecciones", goalDone: "Meta cumplida", sectionN: "Sección {n}",
     pathAria: "Lecciones: las flechas izquierda y derecha pasan de una a otra",
+    // The voice types, and finding yours by talking (voice-finder.js)
+    voice_soprano: "Soprano", voice_mezzo: "Mezzosoprano", voice_alto: "Contralto", voice_tenor: "Tenor", voice_baritone: "Barítono", voice_bass: "Bajo",
+    findBtn: "¿No sabes tu tipo de voz?",
+    findHow: "Pulsa Escuchar y habla 5 segundos con tu voz de siempre, por ejemplo cuenta del 1 al 10. No se graba ni se guarda nada.",
+    findGo: "Escuchar", findAgain: "Escuchar otra vez", findListening: "Sigue hablando… {n}",
+    findNothing: "No te oímos hablar. Prueba otra vez un poco más cerca del micrófono.",
+    findResult: "Por cómo hablas, empieza con {voice}. Las notas se quedan en el centro cómodo de tu voz, nunca en lo más agudo ni en lo más grave. Puedes cambiarlo cuando quieras.",
     checkpoint: "Prueba", type_meet: "Conocer", type_practise: "Practicar", type_mix: "Mezclar", nodeLocked: "{name}, bloqueada", nodeStars: "{name}, {s} de 3 estrellas", dayN: "¡Día {n}!", goalReached: "¡Meta cumplida!", goalOf: "Hoy: {n} de {g}", lockTip: "Primero termina «{name}»", courseFinished: "Curso terminado. Repite cualquier lección para no perder la práctica.", toFix: "{n} por corregir", backCourse: "Volver al curso", again: "Otra vez", wrong: "No es eso", right: "¡Bien!",
   },
   it: {
@@ -140,6 +154,13 @@ export const HUB_STRINGS = {
     // The courses' streak, daily goal and path (shared/streak.js, shared/ui/course-path.js: the Ear Trainer, the Harmony Trainer)
     goalLabel: "Obiettivo del giorno (lezioni)", streakShort: "Serie: {n}", goalShort: "{n}/{g} oggi", streakAria: "{n} giorni di fila", goalAria: "Oggi: {n} di {g} lezioni", goalDone: "Obiettivo raggiunto", sectionN: "Sezione {n}",
     pathAria: "Lezioni: le frecce sinistra e destra passano da una all’altra",
+    // The voice types, and finding yours by talking (voice-finder.js)
+    voice_soprano: "Soprano", voice_mezzo: "Mezzosoprano", voice_alto: "Contralto", voice_tenor: "Tenore", voice_baritone: "Baritono", voice_bass: "Basso",
+    findBtn: "Non conosci il tuo tipo di voce?",
+    findHow: "Tocca Ascolta e parla per 5 secondi con la tua voce di tutti i giorni, per esempio conta da 1 a 10. Non si registra né si salva niente.",
+    findGo: "Ascolta", findAgain: "Ascolta di nuovo", findListening: "Continua a parlare… {n}",
+    findNothing: "Non ti sento. Riprova un po’ più vicino al microfono.",
+    findResult: "Da come parli, inizia con {voice}. Le note restano nel centro comodo della tua voce, mai nel punto più acuto o più grave. Puoi cambiarlo quando vuoi.",
     checkpoint: "Verifica", type_meet: "Scopri", type_practise: "Esercitati", type_mix: "Mescola", nodeLocked: "{name}, bloccata", nodeStars: "{name}, {s} stelle su 3", dayN: "Giorno {n}!", goalReached: "Obiettivo raggiunto!", goalOf: "Oggi: {n} di {g}", lockTip: "Prima finisci «{name}»", courseFinished: "Corso finito. Ripeti le lezioni che vuoi per tenerti in allenamento.", toFix: "{n} da correggere", backCourse: "Torna al corso", again: "Di nuovo", wrong: "Non è questa", right: "Giusto!",
   },
 };

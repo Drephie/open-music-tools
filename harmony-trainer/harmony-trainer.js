@@ -23,6 +23,7 @@ import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
+import { createVoiceFinder } from '../shared/ui/voice-finder.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb, laneNames } from '../shared/pitch-line.js';
@@ -31,7 +32,7 @@ import { dayKey, recordDay, streakNow, addToGoal, goalToday, readDays, GOALS } f
 import { guardStartOver,
   pathHtml, goalTicks, showDays, allDone, showFinished, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
 } from '../shared/ui/course-path.js';
-import { buildExercise, roundPlan, backingPlan, keyIntro, VOICES, VOICE_ORDER, shiftRange, voiceFromSpeech, SPEEDS, atSpeed, hardBars, onlyBars,
+import { buildExercise, roundPlan, backingPlan, keyIntro, VOICES, VOICE_ORDER, shiftRange, SPEEDS, atSpeed, hardBars, onlyBars,
 } from './parts.js';
 import * as C from './course.js';
 import { TOLERANCE, LATE, judgeRound, judgePart, smooth, fillOf } from './score.js';
@@ -180,7 +181,7 @@ function onFrame(frame) {
   const freq = loudness.next(frame.freq, frame.rms, SENSITIVITY[settings.sens]);
   const r = run && run.round;
   const singing = r && time >= r.t0 + r.plan.sing - 0.3 && time <= r.t0 + r.plan.result + LATE + 0.1;
-  if (finding) { finding.frames++; if (freq > 0) finding.heard.push(toMidi(freq)); }
+  finder.frame(freq);
   trace.push(time, singing && freq > 0 ? toMidi(freq) : NaN);
 }
 // Asked inside the tap that starts the first round; kept for the lesson.
@@ -189,7 +190,7 @@ function ensureMic() {
   if (listener) return Promise.resolve(listener);
   if (micStarting) return micStarting;
   micNotice.hide();
-  micStarting = startPitch({ onFrame, minFreq: MIN_FREQ, maxFreq: MAX_FREQ, keep: KEEP, onEnd: (reason) => { stopMic(); stopRound(); stopFinding(); render(); micNotice.show(reason); } })
+  micStarting = startPitch({ onFrame, minFreq: MIN_FREQ, maxFreq: MAX_FREQ, keep: KEEP, onEnd: (reason) => { stopMic(); stopRound(); finder.stop(); render(); micNotice.show(reason); } })
     .then((l) => { listener = l; offset = Infinity; loudness.reset(); micErr = null; micStarting = null; keepScreenAwake(true); return l; })
     .catch((err) => {
       micStarting = null;
@@ -354,57 +355,13 @@ function renderSetup() {
   $('setup-voices').innerHTML = VOICE_ORDER.map((v) => `<button type="button" class="chip" data-voice="${v}" aria-pressed="${settings.voice === v}">${t('voice_' + v)}</button>`).join('');
   [...$('setup-hear').children].forEach((b) => b.setAttribute('aria-pressed', String(settings.hearing === b.dataset.hear)));
   $('setup-go').disabled = !settings.voice || !settings.hearing;
-  showFound();
+  finder.show();
 }
 $('setup-voices').addEventListener('click', (e) => { const b = e.target.closest('[data-voice]'); if (!b) return; settings.voice = b.dataset.voice; save(); renderSetup(); $('setup-voices').querySelector(`[data-voice="${settings.voice}"]`).focus({ preventScroll: true }); });
 [...$('setup-hear').children].forEach((b) => b.addEventListener('click', () => { settings.hearing = b.dataset.hear; save(); renderSetup(); showChoices(); }));
-// "Don't know your voice type?": 5 seconds of everyday talking -> its middle
-// pitch -> the voice type (parts.js voiceFromSpeech). Only the pitch numbers are
-// looked at, in memory; nothing is recorded.
-const FIND_SECONDS = 5, FIND_ENOUGH = 0.8;   // seconds of voice needed
-let finding = null, found = null;   // found: the last answer, redrawn in a new language
-function showFound() {
-  if (finding) return;
-  const res = $('find-result');
-  res.textContent = !found ? '' : found.voice ? tf('findResult', { voice: t('voice_' + found.voice) }) : tf(found.key, { button: t('findAgain') });
-  res.classList.toggle('mic-msg', !!found && !found.voice && found.key.startsWith('err'));   // a microphone problem: the shared warning box
-  $('find-go').textContent = t(found ? 'findAgain' : 'findGo');
-}
-$('find-btn').addEventListener('click', () => {
-  const box = $('find-box'), open = box.hidden;
-  box.hidden = !open;
-  $('find-btn').setAttribute('aria-expanded', String(open));
-  if (open) $('find-go').focus();
-});
-// The microphone stopped: Find my voice is ready for another try at once.
-function stopFinding() {
-  if (!finding) return;
-  finding = found = null;
-  $('find-go').disabled = false;
-  showFound();
-}
-$('find-go').addEventListener('click', async () => {
-  if (finding) return;
-  const go = $('find-go'), out = $('find-result');
-  go.disabled = true; out.textContent = '';
-  const l = await ensureMic();
-  if (!l) { go.disabled = false; found = micErr ? { key: micErr } : null; showFound(); return; }
-  const mine = finding = { heard: [], frames: 0 };
-  const start = nowS();
-  const tick = () => {
-    if (finding !== mine) return;
-    const left = Math.ceil(FIND_SECONDS - (nowS() - start));
-    if (left > 0) { go.textContent = tf('findListening', { n: left }); setTimeout(tick, 200); return; }
-    const { heard, frames } = finding; finding = null;
-    go.disabled = false;
-    const secs = frames ? FIND_SECONDS * heard.length / frames : 0;
-    heard.sort((a, b) => a - b);
-    if (heard.length < 20 || secs < FIND_ENOUGH) { found = { key: 'findNothing' }; showFound(); return; }
-    const v = voiceFromSpeech(heard[heard.length >> 1]);
-    settings.voice = v; save(); found = { voice: v }; renderSetup();
-  };
-  tick();
-});
+// "Don't know your voice type?" (the lesson's microphone stays on for the first round).
+const finder = createVoiceFinder({ t, tf, onVoice: (v) => { settings.voice = v; save(); renderSetup(); },
+  listen: async () => ((await ensureMic()) ? { ok: true } : { ok: false, key: micErr }) });
 $('setup-go').addEventListener('click', () => { if (settings.voice && settings.hearing) { const i = pendingLesson ?? 0; pendingLesson = null; openLesson(i); } });
 $('setup-back').addEventListener('click', goHome);
 

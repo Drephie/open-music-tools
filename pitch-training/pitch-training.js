@@ -19,6 +19,8 @@ import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { startGlass, isGlass } from '../shared/ui/glass.js';
+import { createVoiceFinder } from '../shared/ui/voice-finder.js';
+import { VOICE_ORDER } from '../shared/voice-type.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
@@ -41,9 +43,11 @@ function readSettings() {
   const s = loadSettings(SETTINGS_KEY);
   const ex = exerciseById(s.ex).id;
   const far = FAR_CHOICES.includes(s.far) ? s.far : 5;
-  const voice = Object.hasOwn(VOICES, s.voice) ? s.voice : 'soprano';
+  // The voice type chosen here, else the one chosen in the Harmony Trainer; with neither, the first Start asks.
+  const own = Object.hasOwn(VOICES, s.voice) ? s.voice : null, there = loadSettings('harmony-trainer.settings.v1').voice;
+  const voice = own || (Object.hasOwn(VOICES, there) ? there : 'soprano');
   return {
-    ex, voice, far,
+    ex, voice, far, asked: s.asked === true || !!own || voice === there,
     start: clampStart(Number.isFinite(s.start) ? s.start : VOICES[voice], exerciseById(ex), far),
     speed: Object.hasOwn(SPEEDS, s.speed) ? s.speed : 'medium',
     hearing: s.hearing === 'along' ? 'along' : 'listen',
@@ -101,7 +105,7 @@ function loadRack() {
 const unlockAudio = () => { if (Tone.context.state !== 'running') startAudio(); };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, true));
 
-pageSound({ isPlaying: () => wanted, stop: () => { if (wanted) stopRun(); else silence(); } });
+pageSound({ isPlaying: () => wanted || finder.busy(), stop: () => { finder.stop(); if (wanted) stopRun(); else silence(); } });
 
 // How late the speakers are: sounds are started this much early, so they are
 // heard when the screen shows them.
@@ -313,7 +317,7 @@ function stopRun(finished = false) {
   requestDraw();
 }
 
-const toggle = () => (wanted ? stopRun() : startRun());
+const toggle = () => (wanted ? stopRun() : settings.asked ? startRun() : askVoice(goBtn, true));
 
 function showButtons() {
   goBtn.classList.toggle('on', wanted);
@@ -326,7 +330,7 @@ function showButtons() {
 let hiddenTimer = 0;
 document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
-  if (document.visibilityState === 'hidden' && wanted) hiddenTimer = setTimeout(() => stopRun(), 1000);
+  if (document.visibilityState === 'hidden' && (wanted || finder.busy())) hiddenTimer = setTimeout(() => { finder.stop(); if (wanted) stopRun(); }, 1000);
 });
 
 // Keep the phone screen on while running (where the browser allows it).
@@ -623,7 +627,7 @@ function changed() {
 function fillExercises() {
   exSelect.innerHTML = LEVELS.map((lv) => `<optgroup label="${t(`lvl_${lv}`)}">${EXERCISES.filter((e) => e.level === lv).map((e) => `<option value="${e.id}">${t(`ex_${e.id}`)} · ${digits(e)}</option>`).join('')}</optgroup>`).join('');
   exSelect.value = settings.ex;
-  voiceSelect.innerHTML = Object.keys(VOICES).map((v) => `<option value="${v}">${t(`voice_${v}`)}</option>`).join('');
+  voiceSelect.innerHTML = Object.keys(VOICES).map((v) => `<option value="${v}">${t(`voice_${v}`)}</option>`).join('') + `<option value="find">${t('voiceFind')}</option>`;
   voiceSelect.value = settings.voice;
 }
 exSelect.addEventListener('change', () => {
@@ -631,10 +635,18 @@ exSelect.addEventListener('change', () => {
   settings.start = clampStart(settings.start, exerciseById(settings.ex), settings.far);
   changed();
 });
-voiceSelect.addEventListener('change', () => {
-  settings.voice = voiceSelect.value;
-  settings.start = clampStart(VOICES[settings.voice], exerciseById(settings.ex), settings.far);
+function setVoice(v) {
+  settings.voice = v;
+  settings.asked = true;
+  settings.start = clampStart(VOICES[v], exerciseById(settings.ex), settings.far);
   changed();
+}
+voiceSelect.addEventListener('change', () => {
+  if (voiceSelect.value !== 'find') { setVoice(voiceSelect.value); return; }
+  voiceSelect.value = settings.voice;   // the list keeps showing the voice in use
+  setupCustomSelects();
+  if (wanted) stopRun();
+  askVoice(voiceSelect.parentElement.querySelector('.select-selected'));
 });
 function moveStart(by) {
   const next = clampStart(settings.start + by, exerciseById(settings.ex), settings.far);
@@ -670,16 +682,59 @@ function showChoices() {
   showStart();
 }
 
+// --- THE VOICE TYPE: asked at the first Start; later from the list ("Find my voice…") ---
+const voiceModal = $('voice-modal'), voiceChips = $('voice-chips'), voiceGo = $('voice-go');
+let voicePicked = false, thenStart = false, findMic = null;
+function showVoice() {
+  voiceChips.innerHTML = VOICE_ORDER.map((v) => `<button type="button" class="chip" data-voice="${v}" aria-pressed="${voicePicked && settings.voice === v}">${t('voice_' + v)}</button>`).join('');
+  voiceGo.textContent = t(thenStart ? 'start' : 'voiceDone');
+  voiceGo.disabled = !voicePicked;
+}
+function askVoice(opener, start = false) {
+  thenStart = start;
+  voicePicked = settings.asked;
+  showVoice();
+  finder.show();
+  modals.open(voiceModal, opener);
+}
+function pickVoice(v) {
+  setVoice(v);
+  voiceSelect.value = v;
+  setupCustomSelects();
+  voicePicked = true;
+  showVoice();
+}
+voiceChips.addEventListener('click', (e) => {
+  const v = e.target.closest('[data-voice]')?.dataset.voice;
+  if (!v) return;
+  pickVoice(v);
+  voiceChips.querySelector(`[data-voice="${v}"]`).focus();
+});
+voiceGo.addEventListener('click', () => { modals.hideAll(); if (thenStart) startRun(); });
+const finder = createVoiceFinder({
+  t, tf, onVoice(v) { pickVoice(v); voiceGo.scrollIntoView({ block: 'end' }); },   // the answer and Start, on a small phone too
+  async listen() {
+    try {
+      loudness.reset();
+      findMic = await startPitch({ minFreq: MIN_FREQ, maxFreq: MAX_FREQ, onFrame: (f) => finder.frame(loudness.next(f.freq, f.rms, SENSITIVITY[settings.sens])),
+        onEnd: (reason) => { finder.stop(); micNotice.show(reason); } });
+      return { ok: true };
+    } catch (err) { return { ok: false, key: micErrorKey(err) }; }
+  },
+  release() { if (findMic) { findMic.stop(); findMic = null; } },
+});
+
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal],
+  modals: [settingsModal, aboutModal, supportModal, voiceModal],
+  onHidden: (was) => { if (was.includes(voiceModal)) { finder.stop(); if (!settings.asked) { settings.asked = true; save(); } } },   // closed without choosing: not asked twice
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 // After 30 s untouched, coming back opens the Patreon window (at most every 40 min).
 // A running warm-up counts as use, so it never interrupts singing.
-const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => wanted });
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => wanted || finder.busy() });
 $('settings-btn').addEventListener('click', (e) => { modals.open(settingsModal, e.currentTarget); requestDraw(); });
 $('about-btn').addEventListener('click', (e) => modals.open(aboutModal, e.currentTarget));
 goBtn.addEventListener('click', toggle);
@@ -737,6 +792,8 @@ function applyLanguage() {
   showChoices();
   fitTitle();
   render(true);
+  if (modals.current() === voiceModal) showVoice();
+  finder.show();
   setupCustomSelects();   // labels and option texts changed
   requestDraw();
 }
