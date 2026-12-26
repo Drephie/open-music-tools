@@ -39,7 +39,7 @@ body[data-theme="snap"] .musician:not(.joined) { color: color-mix(in srgb, var(-
 body:is([data-theme="christmas"], [data-theme="rouge"], [data-theme="snap"]) .musician.joined { color: var(--color-right); }
 .musician.joined .art { fill: color-mix(in srgb, currentColor 16%, transparent); }
 .musician.joined .art .thin { fill: none; }
-.m-name { min-height: 1.2em; font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--color-text); text-align: center; }
+.m-name { min-height: 1.2em; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--color-text); text-align: center; }
 .musician.hit { animation: bob 0.32s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes bob { 40% { transform: translateY(-5px) scale(1.06, 0.96); } }
 .stage-foot { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
@@ -76,7 +76,7 @@ body:is([data-theme="christmas"], [data-theme="rouge"], [data-theme="snap"]) .mu
 .staff-svg { display: block; width: auto; height: auto; max-width: 100%; }
 .staff-box .staff-svg { height: clamp(110px, 20dvh, 170px); }
 .staff-box.clef-grand .staff-svg { height: clamp(160px, 28dvh, 230px); }
-.staff-box.clef-rhythm .staff-svg { height: clamp(70px, 12dvh, 100px); }
+.staff-box.clef-rhythm .staff-svg { height: clamp(96px, 18dvh, 150px); }
 .view-both .staff-box .staff-svg { height: clamp(84px, 14dvh, 120px); }
 .view-both .staff-box.clef-grand .staff-svg { height: clamp(140px, 24dvh, 190px); }
 .st-note { transform-box: fill-box; transform-origin: center; animation: note-in 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
@@ -334,13 +334,25 @@ body[data-theme="bw"] .key.white:is(.good, .right) { background: #000 !important
   body[data-screen="quiz"] .tool-header, body[data-screen="learn"] .tool-header { display: none; }
   body[data-screen="quiz"] .tool-footer, body[data-screen="learn"] .tool-footer { display: none; }
   .screen { gap: 10px; }
-  .quiz-panel { gap: 8px; }
+  /* The question fills the screen: Next is always at the bottom, by the thumb, with the answers right above it,
+     so neither moves from one question to the next. The picture takes the room in between. */
+  .quiz-panel { gap: 8px; box-sizing: border-box; min-height: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .quiz-panel > .view { flex: 1 0 auto; justify-content: center; }
+  .quiz-panel:has(> .input-keys) > .view { justify-content: flex-end; }
+  .quiz-panel > .view[hidden] ~ #hear-btn:not([hidden]), .quiz-panel > .view[hidden] ~ #hear-btn[hidden] ~ #answers { margin-top: auto; }
+  .link-btn { min-height: 44px; padding: 4px 12px; }
+  .view-both .staff-box .staff-svg { height: clamp(84px, 19dvh, 150px); }
+  .answer:not(.with-staff) .answer-mark { position: absolute; top: 4px; left: 8px; }   /* in the corner: beside the words it could push them onto a new line */
   .prompt { font-size: calc(18 * var(--u)); line-height: 1.2; min-height: 2.4em; }
   .learn-title { font-size: calc(23 * var(--u)); }
-  .learn-text { font-size: calc(16 * var(--u)); }
+  .learn-text { font-size: calc(16 * var(--u)); line-height: 1.4; }
+  /* Got it stays on the screen, also with the wide fonts and the longer Spanish and Italian texts. */
+  .learn-panel { gap: 10px; padding-top: 14px; padding-bottom: 14px; }
+  #learn .staff-box .staff-svg { height: clamp(88px, 14dvh, 130px); }
+  #learn .staff-box.clef-grand .staff-svg { height: clamp(130px, 22dvh, 190px); }
   .answer { min-height: 50px; font-size: 15px; line-height: 1.1; }
   .ans-staff .staff-svg { height: 66px; }
-  .feedback { min-height: 52px; }
+  .feedback { min-height: 64px; }
   .fb-main { font-size: calc(17 * var(--u)); }
   .fb-detail { font-size: calc(15 * var(--u)); line-height: 1.25; }
   .next-btn { min-height: 48px; }
@@ -413,6 +425,7 @@ body[data-theme="liquid"] .holo .card-text { opacity: 1; }
   .quiz-panel { padding: 12px 28px; gap: 8px; }
   .quiz-panel .feedback { min-height: 67px; }   /* its three lines */
   .quiz-panel .keys { height: clamp(100px, calc(100dvh - 500px), 180px); }
+  .quiz-panel .view-both .staff-box.clef-grand .staff-svg { height: clamp(130px, 20dvh, 150px); }   /* so Next stays on the screen */
 }
 
 /* Computers: small words a size up (not on a phone held sideways). */

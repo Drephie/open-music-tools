@@ -38,7 +38,7 @@ function readSettings() {
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const int = (v, lo, hi, def) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : def; };
   const day = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
-  const st = obj(s.stars), streak = obj(s.streak), goal = obj(s.goal), days = obj(s.days);
+  const st = C.carryStars(obj(s.stars)), streak = obj(s.streak), goal = obj(s.goal), days = obj(s.days);
   const cardIds = C.CARDS.map((c) => c.id);
   return {
     stars: C.LESSONS.map((l) => int(st[l.id], 0, 3, 0)),
@@ -442,7 +442,7 @@ function startLesson(i) {
   }
   parked = null;
   const l = C.LESSONS[i];
-  session = { kind: 'lesson', lesson: i, run: C.createRun(l.pools), combo: 0, bestRow: 0, right: 0, started: Date.now(), before: snapshot() };
+  session = { kind: 'lesson', lesson: i, run: C.createRun(l.pools, { first: l.type === 'mix' ? C.mixFirst(settings.mistakes, l.pools) : [] }), combo: 0, bestRow: 0, right: 0, started: Date.now(), before: snapshot() };
   showScreen('quiz');
   reserveRoom(() => C.createRun(l.pools));
   nextQuestion();
@@ -657,8 +657,8 @@ function settle(ok) {
   s.run.answer(q, ok);
   if (ok) { s.right++; s.combo++; s.bestRow = Math.max(s.bestRow || 0, s.combo); } else s.combo = 0;
   if (s.kind === 'try') { /* saves nothing */ } else if (!ok && q.first && s.kind === 'lesson') settings.mistakes = C.noteMistake(settings.mistakes, q);
-  if (ok && q.first && s.kind === 'review') settings.mistakes = C.forgetMistake(settings.mistakes, q);
-  if (!ok || s.kind === 'review') save();
+  if (ok && q.first && (s.kind === 'review' || s.kind === 'lesson')) settings.mistakes = C.forgetMistake(settings.mistakes, q);
+  save();
   // The answer's notes follow quickly. A right key already sounded the note; after a wrong key
   // the right one plays once the wrong one has been heard.
   const keyed = q.input === 'keys';

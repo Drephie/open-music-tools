@@ -22,7 +22,7 @@
  *            cls }] drawn left to right; dur defaults to 'q' (a filled head
  *            with a stem), 'w' is a whole note; on 'rhythm' letter and octave
  *            are ignored. cls (e.g. 'hl') goes on the note's <g> for CSS.
- *            name: a short text (a note's name) written under the staff,
+ *            name: a short text (a note's name, its beats) written under the staff,
  *            below the note; all names share one row (.st-name).
  *            stack: true puts a note over the one before it (a chord); signs
  *            that would touch get their own column.
@@ -195,10 +195,11 @@ export function staffSvg({ clef = 'treble', notes = [], sig = 0, time = null, ba
     }
   });
   // Note names: one row under the staff (or under the lowest note).
-  const named = notes.map((n, i) => [n, i]).filter(([n]) => n.name && !rhythm);
+  const named = notes.map((n, i) => [n, i]).filter(([n]) => n.name);
   if (named.length) {
     let base = 0;
-    named.forEach(([n]) => {
+    if (rhythm) base = 5.4 * g;
+    else named.forEach(([n]) => {
       const st = grand ? (n.staff || grandStaffOf(n.letter, n.octave)) : clef;
       const bottom = (grand ? staves[st === 'bass' ? 1 : 0] : staves[0]).top + 4 * g;
       const y = bottom - staffStep(n.letter, n.octave, st) * g / 2;

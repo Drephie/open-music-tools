@@ -191,6 +191,51 @@ export function checkCourse(C, staff, theory, strings = null) {
     const missing = span(28, 39).filter((d) => !met.has(d));
     return missing.length ? `never taught: ${missing}` : null;
   });
+  // The bass staff in the same steps (2026-12-26; before, all nine notes at once and three never shown).
+  const BASS_UNITS = { bassLow: [span(18, 20), span(18, 20)], bassMid: [span(21, 23), span(18, 23)], bassTop: [span(24, 26), span(18, 26)], bassClef: [[17, 27, 28], span(17, 28)] };
+  check('Bass staff, 3 notes at a time: Meet asks only its own notes, Practise only notes already taught, from F2 to middle C', asked.filter((a) => /^(bassLow|bassMid|bassTop|bassClef)-(meet|practise)$/.test(a.lesson)), ({ q, lesson }) => {
+    const [unit, type] = lesson.split('-'), allowed = BASS_UNITS[unit][type === 'meet' ? 0 : 1];
+    const n = q.kind === 'staffPick' ? q.prompt.vars.note : noteOf(q.view.staff.notes[0]);
+    if (!allowed.includes(n.o * 7 + n.l)) return `${lesson} ${q.kind}: ${JSON.stringify(n)}`;
+    const staves = q.kind === 'staffPick' ? q.choices.map((c) => c.label.staff) : [q.view.staff];
+    if (staves.some((s) => s.clef !== 'bass')) return `${lesson}: another clef`;
+    if (staves.some((s) => s.notes.some((x) => x.octave * 7 + x.letter < 17 || x.octave * 7 + x.letter > 28))) return `${lesson}: a note far from the staff`;
+  });
+  check('Learn cards show what their Meet lesson asks: the staff notes with their names, every rest, the dotted notes', C.SECTIONS.flatMap((x) => x.units), (u) => {
+    const drawn = u.learn.view.staff ? u.learn.view.staff.notes : [];
+    const want = (TREBLE_UNITS[u.id] || BASS_UNITS[u.id] || [[]])[0];
+    if (want.some((d) => !drawn.some((n) => n.named && n.octave * 7 + n.letter === d))) return `${u.id}: a note is missing`;
+    if (u.id === 'lengths' && ['w', 'h', 'q', 'e'].some((d) => !drawn.some((n) => n.dur === d && n.rest) || !drawn.some((n) => n.dur === d && !n.rest && n.name))) return 'a length or its rest is missing';
+    if (u.id === 'dots' && ['h', 'q'].some((d) => !drawn.some((n) => n.dur === d && n.dot))) return 'a dotted note is missing';
+  });
+  check('No dotted notes before the unit about them', asked.filter((a) => /^(lengths|bars)-/.test(a.lesson)), ({ q, lesson }) => (/"dot":true/.test(JSON.stringify([q.view, q.choices])) ? `${lesson} ${q.kind}` : null));
+  check('A tapped rhythm has three notes or more (with two, any taps would be right)', ofKind('tapRhythm'), (q) => (q.answer.length >= 3 ? null : `${q.answer}`));
+  check('The same question never comes back within the next three, in lessons with enough of them', C.LESSONS, (l) => {
+    const same = (q) => JSON.stringify([q.prompt, q.view, q.choices ? q.choices.find((c) => String(c.id) === String(q.answer)).label : q.answer, q.auto ? q.sound : 0]);
+    for (let k = 0; k < 10; k++) {
+      const run = C.createRun(l.pools, { random: seeded(9000 + l.index * 10 + k) }), seen = [];
+      let q;
+      while ((q = run.next())) { run.answer(q, true); if (seen.slice(-3).includes(same(q))) return `${l.id}: ${q.kind} again`; seen.push(same(q)); }
+    }
+  });
+  check('Stars from before the bass staff and the rhythm were split still count: no section, musician or level is lost', [0], () => {
+    const added = /^(dots|bassLow|bassMid|bassTop)-/;
+    const before = Object.fromEntries(C.LESSONS.filter((l) => !added.test(l.id)).map((l) => [l.id, 2]));
+    const stars = (saved) => C.LESSONS.map((l) => saved[l.id] || 0), now = stars(C.carryStars(before));
+    if (!C.courseDone(now) || C.bandOf(now).length !== C.MUSICIANS.length) return 'something was taken away';
+    const half = stars(C.carryStars({ 'bassClef-meet': 1 })), id = (x) => half[C.LESSONS.findIndex((l) => l.id === x)];
+    if (id('bassLow-meet') !== 1 || id('bassLow-practise') !== 0) return 'half a unit';
+    if (Object.keys(C.carryStars({})).length) return 'stars out of nothing';
+  });
+  check('A Mix starts with up to three earlier mistakes it can ask, the oldest first', [0], () => {
+    const mix = C.LESSONS.find((l) => l.id === 'bars-mix'), miss = [1, 2, 3, 4].map((k) => C.makeQuestion('timeSig', {}, seeded(k))).concat(C.makeQuestion('triadKind', { set: ['maj', 'min'] }, seeded(5)));
+    const first = C.mixFirst(miss, mix.pools);
+    if (first.length !== 3 || first.some((q) => q.kind !== 'timeSig') || first[0] !== miss[3]) return first.map((q) => q.kind).join();
+    const run = C.createRun(mix.pools, { random: seeded(1), first });
+    for (const f of first) { const q = run.next(); if (q.kind !== f.kind || !q.first) return 'not first'; run.answer(q, true); }
+    if (run.total !== 15 || run.firstRight !== 3) return 'the count';
+  });
+  check('No signature is C major, and it is asked', ofKind('sigName').filter((q) => q.answer === '0').slice(0, 5).concat(null).slice(0, 5), (q) => (q && rightChoice(q).label.key.l === 0 && !rightChoice(q).label.key.a ? null : 'C major is not asked'));
   check('Step or skip: the distance between the two notes on the staff, both inside the staff', ofKind('stepSkip'), (q) => {
     if (q.view.staff.notes.some((n) => { const st = staff.staffStep(n.letter, n.octave, 'treble'); return st < 0 || st > 8; })) return 'a note outside the staff';
     const [a, b] = q.view.staff.notes, d = Math.abs((a.octave * 7 + a.letter) - (b.octave * 7 + b.letter));

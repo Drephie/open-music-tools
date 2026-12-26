@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v159';
+const CACHE_NAME = 'open-music-tools-v160';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -314,15 +314,15 @@ const APP_SHELL = {
   'shared/ui/course-path.css': '3c5e85596a',
   'shared/ui/lesson.css': '375ce830ad',
   'music-theory/index.html': '819e125db0',
-  'music-theory/music-theory.css': '32d6307558',
-  'music-theory/music-theory.js': 'd02c5c1b9f',
-  'music-theory/course.js': 'a9620781b2',
-  'music-theory/strings.js': 'ba5a602cba',
+  'music-theory/music-theory.css': '5f019fa2ca',
+  'music-theory/music-theory.js': '92152a78ff',
+  'music-theory/course.js': '7f4e7d4f13',
+  'music-theory/strings.js': '951e646f09',
   'music-theory/favicon.svg': '14510e3feb',
   'music-theory/favicon-liquid.png': 'feaa38461d',
   'music-theory/card-liquid.webp': 'eade31d850',
   'music-theory/icon-liquid.webp': '855c532ee0',
-  'shared/ui/staff.js': 'c9d5734378',
+  'shared/ui/staff.js': '13bbcd4d02',
   'privacy/index.html': '05af89a92f',
   'terms/index.html': '08ec14dbd4',
   'legal/legal.css': '450ddb517d',

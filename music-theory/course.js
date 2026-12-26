@@ -42,6 +42,10 @@
  *     -> the next question or null when done; run.answer(q, ok); run.firstRight,
  *     run.asked (first tries), run.total; a wrong question comes back at the end
  *     until it is right; never two of the same kind in a row when avoidable
+ *     (first: questions to ask before the others: a Mix starts with earlier mistakes;
+ *     no question twice while the lesson has others)
+ *   mixFirst(mistakes, pools) -> up to 3 kept mistakes this Mix can ask, oldest first
+ *   carryStars(saved) the stars of units that were split keep counting
  *   starsForRun(firstRight, total)  3 (14–15 of 15), 2 (10–13), 1 (less)
  *   lessonOpenIn, nextLessonIn, checkpointSkip   the path (shared/ui/course-path.js)
  *   sectionDone(stars, si), lessonsDone(stars, si) (the Checkpoint not
@@ -170,8 +174,10 @@ const beatsOf = (s) => DUR[s.dur] * (s.dot ? 1.5 : 1);
 const SYMS = { w: { dur: 'w' }, h: { dur: 'h' }, q: { dur: 'q' }, e: { dur: 'e' }, hd: { dur: 'h', dot: true }, qd: { dur: 'q', dot: true } };
 const BEAT_LABEL = { 4: '4', 3: '3', 2: '2', 1.5: '1½', 1: '1', 0.5: '½' };
 const RHYTHMS = {
-  easy: [['q', 'q', 'h'], ['h', 'q', 'q'], ['q', 'q', 'q', 'q'], ['h', 'h'], ['q', 'h', 'q']],
-  more: [['e', 'e', 'q', 'h'], ['q', 'e', 'e', 'h'], ['hd', 'q'], ['q', 'q', 'e', 'e', 'q'], ['qd', 'e', 'h'], ['e', 'e', 'e', 'e', 'h']],
+  // Three notes or more: with two there is only one gap, and any two taps would be right.
+  easy: [['q', 'q', 'h'], ['h', 'q', 'q'], ['q', 'q', 'q', 'q'], ['q', 'h', 'q']],
+  more: [['e', 'e', 'q', 'h'], ['q', 'e', 'e', 'h'], ['q', 'q', 'e', 'e', 'q'], ['e', 'e', 'e', 'e', 'h']],
+  dots: [['qd', 'e', 'h'], ['h', 'qd', 'e'], ['qd', 'e', 'q', 'q'], ['q', 'q', 'qd', 'e']],
 };
 export const BEAT_SECONDS = 0.75;   // 80 beats a minute
 const rhythmSound = (syms, at0 = 0) => {
@@ -246,7 +252,7 @@ const MAKERS = {
   },
   // A note on the staff: is it G (on the line the treble clef curls round)?
   isG(o, r) {
-    const g = N(4, 4), n = r() < 0.5 ? g : pick(range(o.easy ? 29 : 30, o.easy ? 35 : 36).filter((x) => !same(x, g)), r);
+    const g = N(4, 4), n = r() < 0.5 ? g : pick(range(30, o.easy ? 35 : 36).filter((x) => !same(x, g)), r);
     return { prompt: { key: 'askIsG', vars: { note: g } }, view: staffView('treble', [whole(n)]), sound: null, auto: false, input: 'choice',
       choices: [{ id: 'yes', label: { t: 'ansYes' } }, { id: 'no', label: { t: 'ansNo' } }], answer: same(n, g) ? 'yes' : 'no', after: [one(midiOf(n))] };
   },
@@ -263,7 +269,7 @@ const MAKERS = {
   staffPick(o, r) {
     const clef = o.clef || 'treble', pool = clef === 'bass' ? BASS_ALL : (o.easy ? TREBLE_IN : TREBLE_ALL);
     const n = pick(rangeOf(o) || pool, r);
-    const { choices, answer } = choicesOf(n, o.range ? TREBLE_IN : pool, 3, r, (x) => ({ staff: { clef, notes: [whole(x)] } }));
+    const { choices, answer } = choicesOf(n, o.range ? (clef === 'bass' ? BASS_IN : TREBLE_IN) : pool, 3, r, (x) => ({ staff: { clef, notes: [whole(x)] } }));
     return { prompt: { key: 'askStaffPick', vars: { note: n } }, view: null, sound: null, auto: false, input: 'choice', choices, answer, after: [one(midiOf(n))] };
   },
   // A note on the staff: play that very key (the same letter in another octave isn't it: see sameLetter).
@@ -310,18 +316,18 @@ const MAKERS = {
   // A time signature: how many beats in each bar?
   timeSig(o, r) {
     const top = pick([2, 3, 4], r);
-    const fill = { 2: [['q', 'q'], ['h']], 3: [['q', 'q', 'q'], ['h', 'q'], ['hd']], 4: [['q', 'q', 'q', 'q'], ['h', 'h'], ['w']] }[top];
+    const fill = { 2: [['q', 'q'], ['h']], 3: [['q', 'q', 'q'], ['h', 'q'], ['q', 'h']], 4: [['q', 'q', 'q', 'q'], ['h', 'h'], ['w']] }[top];
     const notes = pick(fill, r).map((id) => SYMS[id]);
     return { prompt: { key: 'askTimeSig' }, view: staffView('rhythm', notes, { time: [top, 4], bar: true }), sound: null, auto: false, input: 'choice',
       choices: [2, 3, 4].map((b) => ({ id: String(b), label: { num: String(b) } })), answer: String(top), after: null };
   },
-  // A bar with a note missing at its end: which one fits?
+  // A bar with a note missing at its end: which one fits? o.dots: dotted notes too.
   barFill(o, r) {
     const top = pick([3, 4], r);
-    const missing = pick(top === 4 ? [1, 2, 3] : [1, 2], r);
-    const before = { 4: { 1: [['q', 'q', 'q'], ['h', 'q'], ['hd']], 2: [['q', 'q'], ['h']], 3: [['q']] }, 3: { 1: [['q', 'q'], ['h']], 2: [['q']] } }[top][missing];
+    const missing = pick(top === 4 && o.dots ? [1, 2, 3, 3] : [1, 2], r);
+    const before = { 4: { 1: [['q', 'q', 'q'], ['h', 'q'], ...(o.dots ? [['hd']] : [])], 2: [['q', 'q'], ['h']], 3: [['q']] }, 3: { 1: [['q', 'q'], ['h']], 2: [['q']] } }[top][missing];
     const notes = pick(before, r).map((id) => SYMS[id]);
-    const opts = [['q', 1], ['h', 2], ['hd', 3], ['w', 4]];
+    const opts = [['q', 1], ['h', 2], ...(o.dots ? [['hd', 3]] : []), ['w', 4]];
     return { prompt: { key: 'askBarFill' }, view: staffView('rhythm', notes, { time: [top, 4], bar: true }),
       sound: null, auto: false, input: 'choice',
       choices: opts.map(([id]) => ({ id, label: { staff: { clef: 'rhythm', notes: [SYMS[id]] } } })), answer: opts.find(([, b]) => b === missing)[0], after: null };
@@ -332,9 +338,9 @@ const MAKERS = {
     return { prompt: { key: 'askNoteBeats' }, view: staffView('rhythm', [SYMS[id]]), sound: null, auto: false, input: 'choice',
       choices: [3, 2, 1.5, 1].map((b) => ({ id: String(b), label: { num: BEAT_LABEL[b] } })), answer: String(beatsOf(SYMS[id])), after: rhythmSound([id]) };
   },
-  // Tap the rhythm (after hearing it once, with four clicks first).
+  // Tap the rhythm (after hearing it once, with four clicks first). o.dots: with a dotted note.
   tapRhythm(o, r) {
-    const syms = pick(o.easy ? RHYTHMS.easy : [...RHYTHMS.easy, ...RHYTHMS.more], r);
+    const syms = pick(o.dots ? RHYTHMS.dots : o.easy ? RHYTHMS.easy : [...RHYTHMS.easy, ...RHYTHMS.more], r);
     return { prompt: { key: 'askTap' }, view: staffView('rhythm', syms.map((id) => SYMS[id]), { time: [4, 4], bar: true }),
       sound: [...countIn(), ...rhythmSound(syms, 4 * BEAT_SECONDS)], auto: false, input: 'tap', choices: null,
       answer: syms.map((id) => beatsOf(SYMS[id])), after: null };
@@ -378,7 +384,9 @@ const MAKERS = {
   },
   // A half or whole step up or down from a white key: which note?
   stepFrom(o, r) {
-    const n = N(pick([0, 1, 2, 3, 4, 5, 6], r), 4), up = r() < 0.5, whole = r() < 0.5;
+    const up = r() < 0.5, whole = r() < 0.5;
+    // Meet: a whole step goes from a white key to a white key (not E up, B up, F down or C down).
+    const n = N(pick([0, 1, 2, 3, 4, 5, 6].filter((l) => !(o.easy && whole) || !(up ? [2, 6] : [0, 3]).includes(l)), r), 4);
     const target = midiOf(n) + (up ? 1 : -1) * (whole ? 2 : 1);
     const next = up ? N((n.l + 1) % 7, n.l === 6 ? 5 : 4) : N((n.l + 6) % 7, n.l === 0 ? 3 : 4);
     // Spelled on the next letter when that fits (E up a half step is F), else as a sharp going up, a flat going down.
@@ -603,15 +611,20 @@ export const SECTIONS = [
     U('middleC', [['staffName', { range: [28, 39], easyNotes: [28, 29, 39] }], ['staffPlay', { range: [28, 39], easyNotes: [28, 29, 39] }], ['staffPick', { range: [28, 39], easyNotes: [28, 29, 39] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [N(0, 4), N(1, 4), N(4, 5)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { note: N(1, 4) }, sound: [one(62)] }, { label: { note: N(4, 5) }, sound: [one(79)] }] }),
   ]),
   S('rhythm', [
-    U('lengths', [['noteBeats', {}], ['longer', {}], ['noteOrRest', {}]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: [SYMS.w, SYMS.h, SYMS.q, SYMS.e] } }, demos: [{ label: { t: 'demoWhole' }, sound: rhythmSound(['w']) }, { label: { t: 'demoHalf' }, sound: rhythmSound(['h', 'h']) }, { label: { t: 'demoQuarter' }, sound: rhythmSound(['q', 'q', 'q', 'q']) }] }),
-    U('bars', [['timeSig', {}], ['barFill', {}], ['dotted', {}], ['tapRhythm', {}]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: [SYMS.h, SYMS.q, SYMS.q], time: [4, 4], bar: true } }, demos: [{ label: { t: 'demoWaltz' }, sound: [...rhythmSound(['q', 'q', 'q', 'q', 'q', 'q'])].map((e, i) => ({ ...e, notes: [i % 3 ? 72 : 60] })) }, { label: { t: 'demoFour' }, sound: [...rhythmSound(['q', 'q', 'q', 'q', 'q', 'q', 'q', 'q'])].map((e, i) => ({ ...e, notes: [i % 4 ? 72 : 60] })) }] }),
+    U('lengths', [['noteBeats', {}], ['longer', {}], ['noteOrRest', {}]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: ['w', 'h', 'q', 'e'].flatMap((id) => [{ ...SYMS[id], name: BEAT_LABEL[DUR[id]] }, { ...SYMS[id], rest: true }]) } }, demos: [{ label: { t: 'demoWhole' }, sound: rhythmSound(['w']) }, { label: { t: 'demoHalf' }, sound: rhythmSound(['h', 'h']) }, { label: { t: 'demoQuarter' }, sound: rhythmSound(['q', 'q', 'q', 'q']) }, { label: { t: 'demoEighth' }, sound: rhythmSound(['e', 'e', 'e', 'e']) }] }),
+    U('bars', [['timeSig', {}], ['barFill', {}], ['tapRhythm', {}]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: [SYMS.h, SYMS.q, SYMS.q], time: [4, 4], bar: true } }, demos: [{ label: { t: 'demoWaltz' }, sound: [...rhythmSound(['q', 'q', 'q', 'q', 'q', 'q'])].map((e, i) => ({ ...e, notes: [i % 3 ? 72 : 60] })) }, { label: { t: 'demoFour' }, sound: [...rhythmSound(['q', 'q', 'q', 'q', 'q', 'q', 'q', 'q'])].map((e, i) => ({ ...e, notes: [i % 4 ? 72 : 60] })) }] }),
+    U('dots', [['dotted', {}], ['barFill', { dots: true }], ['tapRhythm', { dots: true }]], { view: { type: 'staff', staff: { clef: 'rhythm', notes: ['h', 'hd', 'q', 'qd'].map((id) => ({ ...SYMS[id], name: BEAT_LABEL[beatsOf(SYMS[id])] })) } }, demos: [{ label: { t: 'demoDotHalf' }, sound: rhythmSound(['hd', 'q']) }, { label: { t: 'demoDotQuarter' }, sound: rhythmSound(['qd', 'e', 'h']) }] }),
   ]),
   S('sharps', [
     U('blackKeys', [['blackName', {}], ['findSharp', {}], ['signMeaning', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [65, 66] }, demos: [{ label: { note: N(3, 4) }, sound: [one(65)] }, { label: { note: N(3, 4, '#') }, sound: [one(66)] }, { label: { note: N(6, 4, 'b') }, sound: [one(70)] }] }),
     U('steps', [['halfWhole', {}], ['otherName', {}], ['stepFrom', {}]], { view: { type: 'keys', lo: 60, hi: 71, marks: [64, 65] }, demos: [{ label: { t: 'halfStep' }, sound: play(64, 65) }, { label: { t: 'wholeStep' }, sound: play(64, 66) }] }),
   ]),
   S('bass', [
-    U('bassClef', [['staffName', { clef: 'bass' }], ['staffPick', { clef: 'bass' }]], { view: { type: 'staff', staff: { clef: 'bass', notes: [whole(N(4, 2)), whole(N(6, 2)), whole(N(1, 3)), whole(N(3, 3)), whole(N(5, 3))] } }, demos: [{ label: { t: 'demoLines' }, sound: play(43, 47, 50, 53, 57) }, { label: { note: N(3, 3) }, sound: [one(53)] }] }),
+    // The same way as the treble staff: three notes at a time from the bottom line up, then outside the staff.
+    U('bassLow', [['staffName', { clef: 'bass', range: [18, 20] }], ['staffPick', { clef: 'bass', range: [18, 20] }], ['staffPlay', { clef: 'bass', range: [18, 20] }]], { view: { type: 'staff', staff: { clef: 'bass', notes: [N(4, 2), N(5, 2), N(6, 2)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(43, 45, 47) }] }),
+    U('bassMid', [['staffName', { clef: 'bass', range: [18, 23], easyRange: [21, 23] }], ['staffPick', { clef: 'bass', range: [18, 23], easyRange: [21, 23] }], ['staffPlay', { clef: 'bass', range: [18, 23], easyRange: [21, 23] }]], { view: { type: 'staff', staff: { clef: 'bass', notes: [N(0, 3), N(1, 3), N(2, 3)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(48, 50, 52) }] }),
+    U('bassTop', [['staffName', { clef: 'bass', range: [18, 26], easyRange: [24, 26] }], ['staffPick', { clef: 'bass', range: [18, 26], easyRange: [24, 26] }], ['staffPlay', { clef: 'bass', range: [18, 26], easyRange: [24, 26] }]], { view: { type: 'staff', staff: { clef: 'bass', notes: [N(3, 3), N(4, 3), N(5, 3)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { t: 'demoUp' }, sound: play(53, 55, 57) }, { label: { t: 'demoLines' }, sound: play(43, 47, 50, 53, 57) }, { label: { t: 'demoSpaces' }, sound: play(45, 48, 52, 55) }] }),
+    U('bassClef', [['staffName', { clef: 'bass', range: [17, 28], easyNotes: [17, 27, 28] }], ['staffPick', { clef: 'bass', range: [17, 28], easyNotes: [17, 27, 28] }], ['staffPlay', { clef: 'bass', range: [17, 28], easyNotes: [17, 27, 28] }]], { view: { type: 'staff', staff: { clef: 'bass', notes: [N(3, 2), N(6, 3), N(0, 4)].map((n) => ({ ...whole(n), named: true })) } }, demos: [{ label: { note: N(3, 2) }, sound: [one(41)] }, { label: { note: N(6, 3) }, sound: [one(59)] }, { label: { note: N(0, 4) }, sound: [one(60)] }] }),
     U('grandStaff', [['staffName', { clef: 'grand' }], ['aboveBelow', {}], ['staffPlay', { clef: 'grand' }]], { view: { type: 'staff', staff: { clef: 'grand', notes: [whole(N(0, 4)), { ...whole(N(0, 4)), staff: 'bass' }] } }, demos: [{ label: { note: N(0, 4) }, sound: [one(60)] }, { label: { t: 'demoBoth' }, sound: play(48, 55, 60, 64, 67, 72) }] }),
   ]),
   // --- Level 2: Building blocks ---
@@ -626,8 +639,8 @@ export const SECTIONS = [
     U('scaleKeys', [['scaleNext', { sigs: [1, 2, 3, 4, -1, -2, -3, -4], easySigs: [1, -1, 2] }], ['scaleNote', { sigs: [0, 1, 2, 3, 4, -1, -2, -3, -4], easySigs: [1, -1, 2] }], ['scaleOdd', { sigs: [1, 2, 3, 4, -1, -2, -3, -4], easySigs: [1, -1, 2] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: majorScale(1).map((n) => ({ ...whole(n), named: true, ...(n.a ? { cls: 'hl' } : {}) })) } }, demos: [1, -1, 2].map((k) => ({ label: { key: KEY_NOTES_BY_SIG[k] }, sound: majorScale(k).map((n, i) => one(midiOf(n), i * 0.35, 0.35)) })) }),
   ]),
   S('signatures', [
-    U('sigSharps', [['sigName', { sigs: [1, 2, 3, 4, 5, 6], easySigs: [1, 2, 3] }], ['sigPick', { sigs: [1, 2, 3, 4, 5, 6], easySigs: [1, 2, 3] }], ['sigNote', { sigs: [1, 2, 3, 4, 5], easySigs: [1, 2, 3] }]], { view: { type: 'staff', staff: sigStaff(2, [{ ...whole(N(1, 5)), cls: 'hl', named: true }]) }, demos: [1, 2, 3].map((k) => ({ label: { key: KEY_NOTES_BY_SIG[k] }, sound: chordSound(triadOn(KEY_NOTES_BY_SIG[k], 'maj')) })) }),
-    U('sigFlats', [['sigName', { sigs: [-1, -2, -3, -4, -5, -6, 1, 2, 3], easySigs: [-1, -2, -3] }], ['sigPick', { sigs: [-1, -2, -3, -4, -5, -6, 1, 2, 3], easySigs: [-1, -2, -3] }], ['sigNote', { sigs: [-1, -2, -3, -4, -5, 1, 2, 3], easySigs: [-1, -2, -3] }]], { view: { type: 'staff', staff: sigStaff(-3, [{ ...whole(N(2, 5)), acc: '', cls: 'hl' }]) }, demos: [-1, -2, -3].map((k) => ({ label: { key: KEY_NOTES_BY_SIG[k] }, sound: chordSound(triadOn(KEY_NOTES_BY_SIG[k], 'maj')) })) }),
+    U('sigSharps', [['sigName', { sigs: [0, 1, 2, 3, 4, 5], easySigs: [1, 2, 3, 0] }], ['sigPick', { sigs: [0, 1, 2, 3, 4, 5], easySigs: [1, 2, 3, 0] }], ['sigNote', { sigs: [1, 2, 3, 4, 5], easySigs: [1, 2, 3] }]], { view: { type: 'staff', staff: sigStaff(2, [{ ...whole(N(1, 5)), cls: 'hl', named: true }]) }, demos: [1, 2, 3].map((k) => ({ label: { key: KEY_NOTES_BY_SIG[k] }, sound: chordSound(triadOn(KEY_NOTES_BY_SIG[k], 'maj')) })) }),
+    U('sigFlats', [['sigName', { sigs: [-1, -2, -3, -4, -5, -6, 0, 1, 2, 3], easySigs: [-1, -2, -3, 0] }], ['sigPick', { sigs: [-1, -2, -3, -4, -5, -6, 0, 1, 2, 3], easySigs: [-1, -2, -3, 0] }], ['sigNote', { sigs: [-1, -2, -3, -4, -5, 1, 2, 3], easySigs: [-1, -2, -3] }]], { view: { type: 'staff', staff: sigStaff(-3, [{ ...whole(N(2, 5)), acc: '', cls: 'hl' }]) }, demos: [-1, -2, -3].map((k) => ({ label: { key: KEY_NOTES_BY_SIG[k] }, sound: chordSound(triadOn(KEY_NOTES_BY_SIG[k], 'maj')) })) }),
   ]),
   S('triads', [
     U('triadBuild', [['triadPick', {}], ['triadMissing', {}], ['triadTap', {}]], { view: { type: 'staff', staff: { clef: 'treble', notes: [...[N(0, 4), N(2, 4), N(4, 4)].map((n) => ({ ...whole(n), named: true })), ...stackOf([N(0, 4), N(2, 4), N(4, 4)], { cls: 'hl' })] } }, demos: [{ label: { t: 'demoOneByOne' }, sound: play(60, 64, 67) }, { label: { t: 'demoTogether' }, sound: chordSound([N(0, 4), N(2, 4), N(4, 4)]) }] }),
@@ -635,6 +648,16 @@ export const SECTIONS = [
     U('triadDimAug', [['triadKind', { set: ['maj', 'min', 'dim', 'aug'] }], ['triadHear', { groups: [['maj', 'aug'], ['min', 'dim'], ['dim', 'aug']] }], ['triadName', { set: ['maj', 'min', 'dim', 'aug'] }]], { view: { type: 'staff', staff: { clef: 'treble', notes: [...stackOf(triadOn(N(0, 4), 'dim')), ...stackOf(triadOn(N(0, 4), 'aug'))] } }, demos: ['min', 'dim', 'maj', 'aug'].map((q) => ({ label: { t: 'tr_' + q }, sound: chordSound(triadOn(N(0, 4), q)) })) }),
   ]),
 ];
+// Units that were part of another one until 2026-12-26: whoever had done that one keeps its stars here too,
+// so nobody loses a finished section, a musician or a level. carryStars(saved) works on { lesson id: stars }.
+const SPLIT_FROM = { dots: 'bars', bassLow: 'bassClef', bassMid: 'bassClef', bassTop: 'bassClef' };
+export const carryStars = (saved) => {
+  const out = { ...saved };
+  Object.entries(SPLIT_FROM).forEach(([unit, old]) => ['meet', 'practise', 'mix'].forEach((type) => {
+    if (!out[`${unit}-${type}`] && out[`${old}-${type}`]) out[`${unit}-${type}`] = out[`${old}-${type}`];
+  }));
+  return out;
+};
 export const LEVELS = [{ id: 'l1', sections: [0, 1, 2, 3, 4] }, { id: 'l2', sections: [5, 6, 7, 8] }];
 export const levelOfSection = (si) => LEVELS.findIndex((l) => l.sections.includes(si));
 
@@ -656,16 +679,25 @@ SECTIONS.forEach((sec, si) => {
 });
 
 // One lesson being played.
-export function createRun(pools, { random = Math.random, length = LESSON_LENGTH, fixed = null } = {}) {
-  const redo = [];
+// What makes a question the same one for the person answering: its words, its picture and its answer.
+const askedAs = (q) => JSON.stringify([q.prompt, q.view, q.choices ? q.choices.find((c) => String(c.id) === String(q.answer))?.label : q.answer, q.auto ? q.sound : 0]);
+export function createRun(pools, { random = Math.random, length = LESSON_LENGTH, fixed = null, first = [] } = {}) {
+  const redo = [], seen = new Map();   // seen: each question asked -> when
   let asked = 0, firstRight = 0, prevKind = null;
   const fresh = () => {
     if (fixed) return fixed[asked];
+    if (asked < first.length) return { ...first[asked] };
     const choices = pools.filter((p) => p.kind !== prevKind);
     const list = choices.length ? choices : pools;
     let x = random() * list.reduce((a, p) => a + p.w, 0);
     const p = list.find((pp) => (x -= pp.w) < 0) || list[list.length - 1];
-    return makeQuestion(p.kind, p.opts, random);
+    // One not asked yet in this lesson; when all have been, the one asked longest ago.
+    let best = null, age = Infinity;
+    for (let k = 0; k < 16 && age >= 0; k++) {
+      const q = makeQuestion(p.kind, p.opts, random), at = seen.get(askedAs(q)) ?? -1;
+      if (at < age) { best = q; age = at; }
+    }
+    return best;
   };
   const run = {
     total: fixed ? fixed.length : length,
@@ -674,7 +706,7 @@ export function createRun(pools, { random = Math.random, length = LESSON_LENGTH,
     get redoCount() { return redo.length; },
     next() {
       let q = null;
-      if (asked < run.total) { q = fresh(); q.first = true; asked++; } else if (redo.length) { q = redo.shift(); q.first = false; }
+      if (asked < run.total) { q = fresh(); q.first = true; seen.set(askedAs(q), asked); asked++; } else if (redo.length) { q = redo.shift(); q.first = false; }
       if (q) prevKind = q.kind;
       return q;
     },
@@ -834,6 +866,7 @@ export const repairQuestion = (q) => {
 };
 export const validQuestion = (q) => !!q && typeof q === 'object' && KINDS.includes(q.kind) && ['choice', 'keys', 'tap'].includes(q.input)
   && q.prompt && typeof q.prompt.key === 'string' && q.answer !== undefined && (q.input !== 'choice' || Array.isArray(q.choices));
+export const mixFirst = (list, pools) => list.filter((q) => pools.some((p) => p.kind === q.kind)).slice(-3).reverse();
 export function reviewRun(list, { random = Math.random } = {}) {
   if (list.length < REVIEW_MIN) return null;
   return createRun([], { fixed: shuffle(list, random).slice(0, LESSON_LENGTH).map((q) => ({ ...q })) });
