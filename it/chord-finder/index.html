@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../shared/sound.js">
   <link rel="modulepreload" href="../../shared/ui/i18n.js">
   <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/flat-text.js">
   <link rel="modulepreload" href="../../shared/ui/strings.js">
   <link rel="modulepreload" href="../../shared/ui/select.js">
   <link rel="modulepreload" href="../../shared/ui/modal.js">
@@ -160,7 +161,7 @@
       </div>
       <section class="panel busy">
         <div id="busy-wait"></div>
-        <p id="mic-off" class="wait-note" data-i18n="micOff" hidden>Parla pure: il microfono è spento. Si sente solo l’audio di questa scheda.</p>
+        <p id="mic-off" class="wait-note flat" data-i18n="micOff" hidden>Parla pure: il microfono è spento. Si sente solo l’audio di questa scheda.</p>
         <button id="stop-early-btn" class="btn btn-primary" data-i18n="stopEarly" hidden>Basta così</button>
         <div id="game" class="game">
           <div class="game-about">
@@ -232,7 +233,7 @@
             <label id="sounds-label" for="sounds-switch" class="setting-label" data-i18n="chordSounds">Suona anche gli accordi</label>
             <button id="sounds-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="sounds-label" aria-describedby="sounds-hint"></button>
           </div>
-          <p id="sounds-hint" class="hint" data-i18n="chordSoundsHint">Un pianoforte leggero suona ogni accordo con la canzone, per controllarlo a orecchio.</p>
+          <p id="sounds-hint" class="hint flat" data-i18n="chordSoundsHint">Un pianoforte leggero suona ogni accordo con la canzone, per controllarlo a orecchio.</p>
           <div id="check-row" class="setting-row switch-row" hidden>
             <label id="check-label" for="check-switch" class="setting-label" data-i18n="checkUnsure">Mostra gli accordi meno sicuri</label>
             <button id="check-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="check-label" aria-describedby="unsure-note"></button>
@@ -276,12 +277,12 @@
             </div>
             <textarea id="words-input" class="words-input" rows="9" spellcheck="false" autocomplete="off"></textarea>
             <div id="hear-more" class="hear-more">
-              <p class="hint" data-i18n="wordsLanguages">Trova meglio il testo di canzoni in inglese e spagnolo, poi in italiano, e ci prova anche con molte altre lingue. La lingua in cui usi il sito non conta.</p>
+              <p class="hint flat" data-i18n="wordsLanguages">Trova meglio il testo di canzoni in inglese e spagnolo, poi in italiano, e ci prova anche con molte altre lingue. La lingua in cui usi il sito non conta.</p>
               <div id="big-row" class="setting-row switch-row">
                 <label id="big-label" for="big-switch" class="setting-label" data-i18n="bigWords">Testo più preciso</label>
                 <button id="big-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="big-label" aria-describedby="big-hint"></button>
               </div>
-              <p id="big-hint" class="hint" data-i18n="bigWordsHint">Un modello più grande riconosce più parole. La prima volta è un download molto più grande, quindi usa il Wi-Fi, e ci mette circa il triplo del tempo.</p>
+              <p id="big-hint" class="hint flat" data-i18n="bigWordsHint">Un modello più grande riconosce più parole. La prima volta è un download molto più grande, quindi usa il Wi-Fi, e ci mette circa il triplo del tempo.</p>
             </div>
           </div>
           <div id="rough-note" class="notice rough" hidden>
@@ -432,7 +433,7 @@
     <div id="auto-row" class="setting-row auto-words switch-row">
       <label id="auto-label" for="auto-switch" class="setting-label" data-i18n="autoWords">Trova anche il testo</label>
       <button id="auto-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="auto-label" aria-describedby="auto-hint"></button>
-      <p id="auto-hint" class="hint" data-i18n="autoWordsHint">Con ogni canzone nuova, nella schermata di attesa. Senza, gli accordi arrivano prima.</p>
+      <p id="auto-hint" class="hint flat" data-i18n="autoWordsHint">Con ogni canzone nuova, nella schermata di attesa. Senza, gli accordi arrivano prima.</p>
     </div>
   </div>
 

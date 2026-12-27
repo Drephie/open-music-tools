@@ -149,7 +149,7 @@
   // ---- The button and the text field in Settings
   var CSS = '.bug-report[hidden], .bug-report [hidden], .bug-open > :not(.modal-header, .bug-report) { display: none !important; }'
     + '.bug-panel { display: flex; flex-direction: column; gap: 10px; }'
-    + '.bug-panel p { margin: 0; font-size: 14px; line-height: 1.45; text-align: left; }'
+    + '.bug-panel p { margin: 0; font-size: 14px; line-height: 1.45; text-align: justify; text-wrap: wrap; -webkit-hyphens: auto; hyphens: auto; }'
     + '.bug-panel label { font-size: 16px; font-weight: 600; }'
     + '.bug-panel textarea { box-sizing: border-box; width: 100%; height: clamp(84px, 20dvh, 180px); resize: vertical; padding: 10px 12px; border: 1px solid var(--border-panel); border-radius: min(var(--radius-control), 14px); background: var(--bg-page); color: inherit; font: inherit; font-size: 16px; line-height: 1.45; text-align: left; overscroll-behavior: contain; user-select: text; -webkit-user-select: text; touch-action: auto; }'
     + '.bug-panel textarea:focus-visible, .bug-panel summary:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }'

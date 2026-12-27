@@ -20,7 +20,7 @@ const page = document.body.dataset.page;   // 'privacy' or 'terms'
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isTodo = (v) => typeof v === 'string' && /^\[.*\]$/.test(v);
 const pick = (v) => (v && typeof v === 'object' ? v[look.lang] ?? v.en : v);
-const show = (v) => (isTodo(v) ? `<span class="todo">${esc(v)}</span>` : esc(v));
+const show = (v) => (isTodo(v) ? `<span class="todo">${esc(v)}</span>` : esc(v).replace(/\S+@\S+/, (a) => `<span class="address">${a.replace('@', '@<wbr>')}</span>`));   // an address breaks after its @, never with a hyphen
 // Getters, so a language change picks the right text of a detail given per language.
 const details = {};
 for (const k of Object.keys(LEGAL_DETAILS)) Object.defineProperty(details, k, { enumerable: true, get: () => show(pick(LEGAL_DETAILS[k])) });

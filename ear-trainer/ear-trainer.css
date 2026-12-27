@@ -173,7 +173,7 @@
 .learn-kicker { flex: 1; display: flex; align-items: center; gap: 10px; font-size: calc(14 * var(--u)); font-weight: 700; color: var(--color-text); }
 .learn-panel { display: flex; flex-direction: column; gap: 14px; padding-top: 20px; padding-bottom: 20px; }
 .learn-title { margin: 0; text-align: left; font-family: var(--font-display); font-size: calc(26 * var(--u)); line-height: 1.15; font-weight: var(--title-weight); color: var(--color-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); text-wrap: balance; }
-.learn-text { margin: 0; text-align: left; font-size: calc(17 * var(--u)); line-height: 1.45; text-wrap: pretty; }
+.learn-text { margin: 0; font-size: calc(17 * var(--u)); line-height: 1.45; text-wrap: pretty; }
 .learn-demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
 .demo-btn { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: calc(16 * var(--u)); }
 .demo-btn svg { width: 18px; height: 18px; flex: none; color: var(--color-right); }

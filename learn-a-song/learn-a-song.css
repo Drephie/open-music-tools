@@ -30,7 +30,7 @@ svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
 /* Meanwhile: the fingers' numbers, on two hands on the keys (hands.js). In mm: 100 of the keys and 85 of the hands before them. */
 .teach { width: 100%; display: grid; gap: var(--space-3); margin-top: var(--space-3); }
 .teach h2 { margin: 0; font: var(--title-weight) var(--text-lg)/1.2 var(--font-display); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); text-wrap: balance; }
-.teach p { margin: 6px 0 0; font-size: var(--text-sm); line-height: 1.45; text-wrap: pretty; max-width: 46ch; }
+.teach p { margin: 6px 0 0; font-size: var(--text-sm); line-height: 1.45; max-width: 46ch; }
 .hands-pic { position: relative; height: clamp(150px, 30dvh, 340px); overflow: hidden; container-type: size; -webkit-mask: linear-gradient(#000 58%, transparent); mask: linear-gradient(#000 58%, transparent); }
 .hands-pic > div { --mm: min(100cqw / 324.5, 100cqh / 185); position: absolute; left: 50%; top: calc(100 * var(--mm)); }
 .hands-pic > div > * { position: absolute; }

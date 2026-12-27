@@ -201,7 +201,8 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 .hub-about .hub-section-title { margin: 0; font-family: var(--font-main); font-size: var(--text-md); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--color-text); }
 .hub-about h3.hub-section-title { margin: var(--space-5) 0 var(--space-3); text-align: left; }
 .hub-about-body { max-width: 46em; margin: 0 auto; padding: var(--space-3) 20px var(--space-5); }
-.hub-about-body :is(p, dd) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.hub-about-body :is(p, dd) { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+.hub-about-body :is(p, dd) :is(a, strong) { -webkit-hyphens: manual; hyphens: manual; }
 .hub-about p { margin: 0 0 var(--space-3); font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
 .hub-about a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
 .hub-faq { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
