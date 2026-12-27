@@ -151,10 +151,10 @@
     /* --- BRANDING / WATERMARK --- */
     #choordination-watermark {
         position: absolute; z-index: 5; translate: 0 -50%;   /* in the middle of the buttons' height */
-        top: calc(var(--frame-top) + var(--bar-top) + 22px + var(--safe-t, env(safe-area-inset-top))); left: calc(var(--frame-sides) + var(--bar-side) + 56px + max(var(--safe-l, env(safe-area-inset-left)), var(--corner-x, 0px)));
+        top: calc(var(--frame-top) + var(--bar-top) + 22px + var(--safe-t, env(safe-area-inset-top))); left: calc(var(--frame-sides) + var(--bar-side) + max(var(--safe-l, env(safe-area-inset-left)), var(--corner-x, 0px)));
         /* Never wider than a narrow computer window (it used to stick out below ~430 px). */
-        font-family: var(--font-display); font-size: clamp(min(24px, 5vw), 4.2cqw, 54px); font-weight: var(--title-weight); line-height: 1;
-        color: var(--color-text); opacity: 0.95; letter-spacing: 0.14em; white-space: nowrap;
+        font-family: var(--font-display); font-size: clamp(min(24px, 5vw), 5cqw, 64px); font-weight: var(--title-weight); line-height: 1;
+        color: var(--color-text); opacity: 0.95; letter-spacing: 0.1em; white-space: nowrap;
         text-shadow: var(--credit-shadow); transition: opacity 0.3s ease, transform 0.3s ease, text-shadow 0.3s ease;
         transform-origin: top left;
         pointer-events: auto; cursor: pointer;
@@ -215,10 +215,16 @@
     .error-actions { display: flex; gap: 12px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
     .error-actions .settings-action-btn { width: auto; padding: 12px 22px; }
 
-    /* The bar every tool has (--bar-top, --bar-side: page.css): the house on the left, then the name; the others on the right. */
+    /* The bar every tool has (--bar-top, --bar-side: page.css): here the name on the left, the buttons on the right. */
     #top-right-menu { position: absolute; top: calc(var(--frame-top) + var(--bar-top) + var(--safe-t, env(safe-area-inset-top))); left: calc(var(--frame-sides) + var(--bar-side) + max(var(--safe-l, env(safe-area-inset-left)), var(--corner-x, 0px))); right: calc(var(--frame-sides) + var(--bar-side) + max(var(--safe-r, env(safe-area-inset-right)), var(--corner-x, 0px))); z-index: 6; gap: 8px; align-items: center; justify-content: flex-end; pointer-events: none; transition: color 0.5s ease, text-shadow 0.5s ease, opacity 0.5s ease; display: none; }
     #top-right-menu > * { pointer-events: auto; }
-    #top-right-menu > .home-link { margin-right: auto; }
+    /* The name has the left corner for itself (Drephie, 2026-12-28): it shows in the videos people share. */
+    #top-right-menu > .home-link { order: 1; }
+    #settings-toggle { order: 2; }
+    #record-btn:not(.recording) { box-sizing: border-box; width: 44px; height: 44px; padding: 0; font-size: 0 !important; border-radius: var(--radius-round); }   /* only the red dot, as in Chordigits */
+    #record-btn:not(.recording)::before { margin: 0; width: 14px; height: 14px; }
+    .help-row svg { vertical-align: -5px; margin-right: 8px; }
+    @media (min-width: 601px) and (max-height: 740px) { #choordination-watermark { font-size: min(5cqw, 54px); } }
     body.mobile-mode { --corner-x: 14px; }
     body.turned { --safe-t: env(safe-area-inset-right); --safe-r: env(safe-area-inset-bottom); --safe-l: env(safe-area-inset-top); }
     body.turned.flipped { --safe-t: env(safe-area-inset-left); --safe-r: env(safe-area-inset-top); --safe-l: env(safe-area-inset-bottom); }
@@ -248,7 +254,6 @@
     }
 
     .icon-btn { box-sizing: border-box; padding: 0; width: 44px; height: 44px; border-radius: var(--radius-round); display: flex; align-items: center; justify-content: center; }
-    .circled-question { display: inline-block; border: 2px solid currentColor; border-radius: 50%; width: 20px; height: 20px; line-height: 17px; text-align: center; font-weight: bold; font-size: 14px; box-sizing: border-box; }
 
     /* --- MODALS & SCROLLING --- */
     .centered-modal {
@@ -429,9 +434,9 @@
     .home-link { text-decoration: none; }
     .home-link svg { width: 22px; height: 22px; }
     #touch-home-btn { display: inline-flex; align-items: center; justify-content: center; }
-    #chord-banner { text-align: center; min-height: 58px; padding: 4px 136px 2px 264px; transition: opacity 0.5s ease; }
+    #chord-banner { text-align: center; min-height: 58px; padding: 4px 134px 2px calc(44px + 10.2 * min(40px, 4cqw)); transition: opacity 0.5s ease; }
     #chord-banner .cb-name { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--color-title); text-shadow: 0 0 14px color-mix(in srgb, var(--color-left) 60%, transparent); letter-spacing: 0.02em; }
-    #chord-banner .cb-notes { font-family: var(--font-main); font-size: 14px; color: var(--color-text); opacity: 0.8; letter-spacing: 0.06em; margin-top: 2px; }
+    #chord-banner .cb-notes { font-family: var(--font-main); font-size: min(14px, 2cqw); white-space: nowrap; color: var(--color-text); opacity: 0.8; letter-spacing: 0.02em; margin-top: 2px; }
     #chord-banner.idle { opacity: 0; }
     #touch-pads { flex: 1; display: flex; gap: 12px; padding: 4px 12px; min-height: 0; }
     .pad-col { flex: 1; display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); align-content: stretch; min-height: 0; }
@@ -461,15 +466,14 @@
        phones in every mode — they are ordinary touch-friendly modals.) */
     body.touch-mode #webcam, body.touch-mode #overlay { display: none; }
     body.touch-mode #top-right-menu { z-index: 9; }
-    body.touch-mode.engine-on #choordination-watermark { font-size: 18px !important; letter-spacing: 1px; z-index: 9; }   /* the chord's name stands between it and the buttons */
+    body.touch-mode.engine-on #choordination-watermark { font-size: min(40px, 4cqw); z-index: 9; }   /* the chord's name stands between it and the buttons */
     body.touch-mode :is(#record-btn, #touch-home-btn, #touch-settings-btn) { display: none; }   /* recording stays below, beside Sustain */
 
     /* Phone niceties (any mode) */
     body.mobile-mode #patreon-link, body.mobile-mode #designer-credit { display: none; }
     /* Narrow computer windows: the two footer links would meet, so the Patreon one goes a line up. */
     @media (max-width: 560px) { #patreon-link { bottom: calc(50px + var(--frame-bottom)); } }
-    body.mobile-mode #choordination-watermark { font-size: 24px; transform: scale(1); letter-spacing: 3px; }
-    body.mobile-mode:not(.turned) #choordination-watermark { font-size: min(24px, 5vw); }   /* an upright screen, before the page turns: nothing sticks out */
+    body.mobile-mode #choordination-watermark { font-size: min(40px, 5.2cqw); transform: scale(1); }
     body.mobile-mode #touch-ui { padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); }
     body.mobile-mode .centered-modal { width: min(480px, 86cqw); max-height: 88cqh; }
 
@@ -478,7 +482,7 @@
        Shrinks chrome, modals and toolbars so the interface fits the phone;
        canvas widget/text scaling is handled in JS via uiScale. --- */
     @container stage (max-height: 520px) {
-      #choordination-watermark { font-size: 18px !important; transform: scale(1) !important; letter-spacing: 1px; }   /* ends before the chord's name in the middle */
+      #choordination-watermark { font-size: min(40px, 5.2cqw); transform: scale(1) !important; }
       /* The welcome window fits a sideways phone: smaller text, Start always in view. */
       #boot-modal { gap: 6px; }
       #boot-modal .boot-title { font-size: 16px; padding-bottom: 6px; }
@@ -577,9 +581,6 @@
   <div id="top-right-menu">
     <a class="menu-btn icon-btn home-link" href="../" data-i18n-aria="home" aria-label="Inicio: todas las herramientas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a>
     <button id="record-btn" class="menu-btn" data-i18n-aria="recordAria" aria-label="Grabar audio">REC</button>
-    <button id="tutorial-toggle" class="menu-btn icon-btn" data-i18n-aria="helpAria" aria-label="Cómo funciona">
-      <span class="circled-question" aria-hidden="true">?</span>
-    </button>
     <button id="settings-toggle" class="menu-btn icon-btn" data-i18n-aria="settingsTitle" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 
@@ -590,6 +591,7 @@
        <button class="close-btn modal-close" data-i18n-aria="closeAria" aria-label="Cerrar">×</button>
     </div>
 
+    <button id="tutorial-toggle" class="settings-action-btn help-row"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><path d="M12 17.2v.1"/></svg><span data-i18n="howToPlay">Cómo funciona</span></button>
     <!-- The same order as in Chordigits; two columns from 1100 px. -->
     <div class="row">
     <div class="control-group flex1">
@@ -1016,7 +1018,7 @@
     box($("choordination-watermark"));
     if (getComputedStyle(topRightMenu).display !== 'none') for (const e of topRightMenu.children) box(e, topRightMenu.offsetLeft);
     // The chord name: drawn on the camera picture, or the touch pads' banner.
-    const nameTop = touchOn ? $("chord-banner").offsetTop + $("touch-ui").offsetTop + 4 - xmasLights.offsetTop : (bigStage() ? 104 : 49) * uiScale - xmasLights.offsetTop;
+    const nameTop = touchOn ? $("chord-banner").offsetTop + $("touch-ui").offsetTop + 4 - xmasLights.offsetTop : (bigStage() ? 104 : 49) * uiScale + chordDrop() - xmasLights.offsetTop;
     const nameHalf = touchOn ? 130 : (bigStage() ? 230 : 150) * uiScale;
     return { k, maxDepth, tight, shallow: [{ x0: W / 2 - nameHalf, x1: W / 2 + nameHalf, cap: nameTop - bulbLen - 6 }] };
   });
@@ -1080,7 +1082,7 @@
       uiEditBtn: "Drag & resize on screen", uiFineTune: "Or fine-tune precisely:",
       uiEditHint: "Drag a wheel to move it. Drag its corner to resize it. Esc or Done to finish.", uiEditDone: "Done",
       reset: "Back to the original places", resetUndo: "Undo", back: "Back to Settings", lh: "Left hand", rh: "Right hand",
-      helpAria: "How it works", recordAria: "Record audio", recStopAria: "Stop recording",
+      recordAria: "Record audio", recStopAria: "Stop recording",
       aboutAria: "About Choordination", touchSettingsAria: "Settings",
       recChoiceTitle: "Record", recChoiceBody: "What would you like to capture?",
       recHeadphones: "Recording your voice? Wear headphones. With the sound on speakers, the microphone picks up the instruments and your voice ends up very quiet in the recording.",
@@ -1095,7 +1097,7 @@
       accKeyboard: "Without the camera", accTouch: "Touch pads (no camera)", accHandsfree: "Hands-free mode (coming soon)",
       rememberSettings: "Remember my settings", holdChord: "Hold chord briefly", browSustain: "Eyebrow sustain", onLabel: "On", offLabel: "Off",
       bootWelcome: "Welcome to Choordination",
-      bootProject: 'More in “How it works”, the ? at the top. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; nothing leaves your device. No ads, no trackers.',
+      bootProject: 'More in “How it works”, in Settings. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; nothing leaves your device. No ads, no trackers.',
       howToPlay: "How it works", startBtn: "Start the camera",
       calibNote: "When the camera starts, keep a relaxed, neutral face for 2 seconds: Choordination calibrates the eyebrow sustain to you.",
       leftHand: "Left hand", rightHand: "Right hand",
@@ -1165,7 +1167,7 @@
       uiEditBtn: "Arrastrar y redimensionar en pantalla", uiFineTune: "O ajusta con precisión:",
       uiEditHint: "Arrastra una rueda para moverla. Arrastra su esquina para cambiar el tamaño. Esc o Listo para terminar.", uiEditDone: "Listo",
       reset: "Volver a su sitio original", resetUndo: "Deshacer", back: "Volver a Ajustes", lh: "Mano izquierda", rh: "Mano derecha",
-      helpAria: "Cómo funciona", recordAria: "Grabar audio", recStopAria: "Detener la grabación",
+      recordAria: "Grabar audio", recStopAria: "Detener la grabación",
       aboutAria: "Acerca de Choordination", touchSettingsAria: "Ajustes",
       recChoiceTitle: "Grabar", recChoiceBody: "¿Qué quieres grabar?",
       recHeadphones: "¿Vas a grabar tu voz? Usa auriculares. Con el sonido por los altavoces, el micrófono capta los instrumentos y tu voz queda muy baja en la grabación.",
@@ -1180,7 +1182,7 @@
       accKeyboard: "Sin la cámara", accTouch: "Pads táctiles (sin cámara)", accHandsfree: "Manos libres (próximamente)",
       rememberSettings: "Recordar mis ajustes", holdChord: "Mantener el acorde un instante", browSustain: "Sustain con las cejas", onLabel: "Activado", offLabel: "Desactivado",
       bootWelcome: "Te damos la bienvenida a Choordination",
-      bootProject: 'Más en «Cómo funciona», el ? de arriba. <a href="{repo}" target="_blank" rel="noopener noreferrer">Código abierto</a>; nada sale de tu dispositivo. Sin anuncios ni rastreadores.',
+      bootProject: 'Más en «Cómo funciona», en Ajustes. <a href="{repo}" target="_blank" rel="noopener noreferrer">Código abierto</a>; nada sale de tu dispositivo. Sin anuncios ni rastreadores.',
       howToPlay: "Cómo funciona", startBtn: "Encender la cámara",
       calibNote: "Cuando la cámara se active, mantén el rostro relajado y neutro durante 2 segundos: Choordination calibra el sustain de cejas a tu medida.",
       leftHand: "Mano izquierda", rightHand: "Mano derecha",
@@ -1250,7 +1252,7 @@
       uiEditBtn: "Trascina e ridimensiona sullo schermo", uiFineTune: "Oppure regola con precisione:",
       uiEditHint: "Trascina una ruota per spostarla. Trascina il suo angolo per ridimensionarla. Esc o Fatto per terminare.", uiEditDone: "Fatto",
       reset: "Riporta al posto originale", resetUndo: "Annulla", back: "Torna a Impostazioni", lh: "Mano sinistra", rh: "Mano destra",
-      helpAria: "Come funziona", recordAria: "Registra audio", recStopAria: "Interrompi la registrazione",
+      recordAria: "Registra audio", recStopAria: "Interrompi la registrazione",
       aboutAria: "Informazioni su Choordination", touchSettingsAria: "Impostazioni",
       recChoiceTitle: "Registra", recChoiceBody: "Cosa vuoi registrare?",
       recHeadphones: "Registri la tua voce? Usa le cuffie. Con il suono dalle casse, il microfono capta gli strumenti e la tua voce risulta molto bassa nella registrazione.",
@@ -1265,7 +1267,7 @@
       accKeyboard: "Senza fotocamera", accTouch: "Pad touch (senza fotocamera)", accHandsfree: "Senza mani (prossimamente)",
       rememberSettings: "Ricorda le mie impostazioni", holdChord: "Tieni l’accordo un istante", browSustain: "Sustain con le sopracciglia", onLabel: "Attivo", offLabel: "Disattivato",
       bootWelcome: "Ecco Choordination",
-      bootProject: 'Trovi tutto in “Come funziona”, il ? in alto. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; tutto avviene sul tuo dispositivo. Niente pubblicità né tracciamento.',
+      bootProject: 'Trovi tutto in “Come funziona”, nelle Impostazioni. <a href="{repo}" target="_blank" rel="noopener noreferrer">Open source</a>; tutto avviene sul tuo dispositivo. Niente pubblicità né tracciamento.',
       howToPlay: "Come funziona", startBtn: "Accendi la fotocamera",
       calibNote: "Quando la fotocamera si attiva, mantieni il viso rilassato e neutro per 2 secondi: Choordination calibra il sustain delle sopracciglia su di te.",
       leftHand: "Mano sinistra", rightHand: "Mano destra",
@@ -2456,6 +2458,8 @@
   let uiScale = 1;
   // Room for words that are read from where people play, a step or two away.
   function bigStage() { return canvas.height >= 640; }
+  // On a low stage the chord's name stands under the tool's, which is big and reaches the middle.
+  const chordDrop = () => bigStage() ? 0 : Math.max(0, 62 - 50 * uiScale);
   function sizeCanvas() {
     // The size it is shown at (not innerWidth/Height, which a phone's browser bar or a turn can leave stale), so it is never stretched.
     if (!canvas.clientWidth || !canvas.clientHeight) return;
@@ -2604,7 +2608,7 @@
       ctx.font = `bold ${Math.round((big ? (th.isRetro ? 32 : 24) : th.isRetro ? 26 : 20) * uiScale)}px ${th.font}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = th.colorLeft;
-      ctx.fillText(t('sustainOn'), W / 2, (big ? 232 : 152) * uiScale);
+      ctx.fillText(t('sustainOn'), W / 2, (big ? 232 : 152) * uiScale + chordDrop());
     }
     drawStatus(active && browSustainOn && !calib.done ? t('calibrating') : hintNow(active, nowMs), nowMs, W, H);
 
@@ -2770,11 +2774,11 @@
     ctx.font = `900 ${px}px ${th.font}`;
     const wide = big ? ctx.measureText(st.name).width : 0;
     if (wide > W * 0.6) ctx.font = `900 ${px * W * 0.6 / wide}px ${th.font}`;
-    ctx.fillText(st.name, W / 2, (big ? 140 : 74) * uiScale);
+    ctx.fillText(st.name, W / 2, (big ? 140 : 74) * uiScale + chordDrop());
     ctx.shadowBlur = 0;
     ctx.fillStyle = th.colorRight;
     ctx.font = `700 ${Math.round((big ? (th.isRetro ? 32 : 24) : th.isRetro ? 26 : 17) * uiScale)}px ${th.font}`;
-    ctx.fillText(st.notes.join('  ·  '), W / 2, (big ? 192 : 112) * uiScale);
+    ctx.fillText(st.notes.join('  ·  '), W / 2, (big ? 192 : 112) * uiScale + chordDrop());
     ctx.restore();
   }
 
@@ -3129,7 +3133,7 @@
     if (controlsPanel.style.display === 'flex') hideAllModals();
     else openModal(controlsPanel, settingsToggle);
   });
-  tutorialToggle.addEventListener('click', () => openModal(tutorialModal, tutorialToggle));
+  tutorialToggle.addEventListener('click', () => openModal(tutorialModal, settingsToggle));
   logoTrigger.addEventListener('click', () => openModal(logoInfoModal, logoTrigger));
   logoTrigger.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(logoInfoModal, logoTrigger); }

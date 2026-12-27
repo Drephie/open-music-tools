@@ -72,10 +72,12 @@ body.camera-on :is(.tool-header .icon-btn, .cdg-bar, .cdg-chord, .cdg-status:not
 }
 /* The name big at the top left, as Choordination's; the links free in the bottom corners. */
 /* The name, big and in capitals: it shows in the videos people share. */
-.tool-header .tool-title { font-size: clamp(calc(30 * var(--u)), 5cqw, calc(58 * var(--u))); line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: var(--credit-shadow); }
+.tool-header .tool-title { font-size: clamp(calc(30 * var(--u)), 5cqw, 64px); line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: var(--credit-shadow); }
 .tool-header { flex-wrap: wrap; } /* a narrow window: the buttons go under the name, on the right */
 .header-actions { margin-left: auto; }
-.tool-header .home-btn + .tool-title { flex: 1 0 auto; }   /* the name is never squeezed under the buttons: they go below it */
+.tool-header .tool-title { flex: 1 0 auto; margin-block: -10px; }   /* alone in the corner (Drephie, 2026-12-28), never squeezed: the buttons go below it */
+.help-row { min-height: 44px; } .help-row svg { vertical-align: -5px; margin-right: 8px; }
+@media (min-width: 601px) and (max-height: 740px) { .tool-header .tool-title { font-size: min(5cqw, 54px); } }
 @media (max-width: 600px) { .tool-header { row-gap: 0; } }
 .tool-footer { text-shadow: var(--credit-shadow); }
 
@@ -199,7 +201,7 @@ body[data-theme] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) { backgro
 body.compact .page { gap: var(--space-2); padding-bottom: calc(var(--fy-bottom) + var(--space-2) + max(var(--safe-b), var(--corner) / 2)); }
 /* Christmas: the string of lights hangs over the picture, above the name and buttons. */
 #xmas-lights { z-index: 1; }
-body.compact .tool-header .tool-title { font-size: calc(28 * var(--u)); }
+body.compact .tool-header .tool-title { font-size: min(44px, 6.4cqw); }
 body.compact .cdg-name { font-size: clamp(calc(24 * var(--u)), 9cqh, calc(36 * var(--u))); }
 body.compact .cdg-sub { font-size: calc(12 * var(--u)); }
 body.compact .cdg-kinds { gap: var(--space-1) var(--space-4); }
