@@ -231,6 +231,9 @@ WORDS = {'en': 'Try again', 'es': 'Volver a intentarlo', 'it': 'Riprova'}
 
 def mic_page(chrome, folder, microphones):
     page = chrome.page((390, 844), phone=True)
+    # A first visit every time: Pitch Training asks for the voice only once, so a voice
+    # saved by an earlier check would make Start train instead of opening the voice finder.
+    page.before("try { localStorage.clear(); } catch { /* a blank page has none */ }")
     page.before((ROOT / 'tests/fake-mic.js').read_text())
     page.open(HOME + folder)
     time.sleep(0.6)
