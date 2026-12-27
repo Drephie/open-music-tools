@@ -104,7 +104,7 @@ body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--co
 /* Computers: both panels as wide as the header together, the same height, in the middle of the page. */
 @media (min-width: 1000px) {
   .play-btn { min-height: var(--btn-main); font-size: var(--text-lg); }
-  .page > .vs.has-song { max-width: none; align-content: center; align-items: stretch; gap: 20px 24px; }
+  .page > .vs.has-song { max-width: var(--column); align-content: center; align-items: stretch; gap: 20px 24px; }
   .listen, .save { padding: 28px; }
   .save { justify-content: center; }
   .part-wave { height: clamp(64px, 12dvh, 120px); }
@@ -139,8 +139,8 @@ body[data-theme="liquid"] .mute-btn[aria-pressed="true"] { color: rgba(232, 242,
 }
 /* Hear on the left, download on the right, all on one screen. */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 680px) and (max-width: 999px) {
-  .page { gap: 8px; padding-top: calc(var(--fy-top) + 6px + env(safe-area-inset-top)); }
-  .vs.has-song { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+  .page { gap: 8px; }
+  .vs.has-song { max-width: var(--column); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
   .listen, .save { padding: 10px 14px; gap: 8px; }
   .part-wave { height: 32px; }
   .parts { row-gap: 6px; }

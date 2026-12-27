@@ -33,17 +33,15 @@ body.turned.flipped #stage {
   --safe-b: env(safe-area-inset-right); --safe-l: env(safe-area-inset-bottom);
 }
 /* Thin theme frames on phones and short windows, so they don't eat the keys. */
-body.phone, body.compact { --fx: min(var(--frame-sides), 8px); --fy-top: min(var(--frame-top), 8px); --fy-bottom: min(var(--frame-bottom), 8px); }
+body.compact { --fx: min(var(--frame-sides), 8px); --fy-top: min(var(--frame-top), 8px); --fy-bottom: min(var(--frame-bottom), 8px); }
+body.phone { --fx: min(var(--frame-sides), 4px); --fy-top: min(var(--frame-top), 4px); --fy-bottom: min(var(--frame-bottom), 4px); }
 .centered-modal { width: min(460px, calc(100cqw - 32px)); max-height: calc(100cqh - 24px); }
 
 .piano-page {
-  position: absolute; inset: 0; max-width: none; min-height: 0; gap: 10px;
-  padding: calc(var(--fy-top) + 12px + var(--safe-t)) calc(var(--fx) + 16px + var(--safe-r))
-           calc(var(--fy-bottom) + 12px + var(--safe-b)) calc(var(--fx) + 16px + var(--safe-l));
+  position: absolute; inset: 0; --column: none; min-height: 0; gap: 10px;
+  padding: calc(var(--fy-top) + var(--bar-top) + var(--safe-t)) calc(var(--fx) + var(--bar-side) + var(--safe-r))
+           calc(var(--fy-bottom) + 12px + var(--safe-b)) calc(var(--fx) + var(--bar-side) + var(--safe-l));
 }
-/* Christmas: the string of lights hangs above the bar (shared/ui/page.css). */
-body[data-theme="christmas"] .piano-page { padding-top: calc(var(--fy-top) + 22px + var(--safe-t)); }
-body[data-theme="christmas"].compact .piano-page { padding-top: calc(var(--fy-top) + 18px + var(--safe-t)); }
 .piano-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
 
 /* --- The bar: chord name and controls --- */
@@ -187,13 +185,15 @@ body.compact .scrub-link { display: block; }
 body.compact.phone .scrub-link { padding: 9px 3px 22px; margin: -9px -3px -22px; }   /* a finger that slips off the keys doesn't open them */
 body.compact .piano-page {
   gap: 6px;
-  padding: calc(var(--fy-top) + 6px + var(--safe-t)) calc(var(--fx) + 10px + var(--safe-r))
+  padding: calc(var(--fy-top) + var(--bar-top) + var(--safe-t)) calc(var(--fx) + 10px + var(--safe-r))
            calc(var(--fy-bottom) + 6px + var(--safe-b)) calc(var(--fx) + 10px + var(--safe-l));
 }
 /* One 44 px bar instead of two rows and a hint line: the height goes to the keys. */
 body.compact .piano-main { position: relative; gap: 8px; justify-content: flex-start; }
 body.compact.phone .piano-main { gap: 14px; }   /* room under the keys for a slipping finger */
-body.compact .pbar { flex: none; height: 44px; gap: 12px; }
+/* The keys go nearer the edges than the buttons, which stand where every tool has them (--bar-side, page.css). */
+body.compact .pbar { flex: none; height: 44px; gap: 12px; padding-inline: calc(var(--bar-side) - 10px + max(0px, var(--corner-x, 0px) - var(--safe-l))) calc(var(--bar-side) - 10px + max(0px, var(--corner-x, 0px) - var(--safe-r))); }
+body.phone { --corner-x: 14px; }
 body.compact .readout { flex: 1 1 auto; gap: 10px; }
 body.compact .chord-big { font-size: calc(38 * var(--u)); }
 body.compact .chord-lines { gap: 2px; }
@@ -218,7 +218,6 @@ body.compact .mode-hint.show { opacity: 1; transform: translate(-50%, 0); }
 body.compact:has(.sound-group .select-arrow-active) .mode-hint { opacity: 0; transition: none; }   /* never over the open list */
 body.compact .sound-group .select-selected { padding: 0 30px 0 10px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
 body.compact .icon-btn { width: 44px; height: 44px; }
-body.compact .icon-btn svg { width: 18px; height: 18px; }
 body.compact .seg button { min-width: 45px; padding: 0 8px; font-size: calc(13 * var(--u)); }
 body.compact .keys-wrap { max-height: none; min-height: 90px; }
 body.compact .scrub-row { height: 36px; gap: 8px; }

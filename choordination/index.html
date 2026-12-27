@@ -149,9 +149,10 @@
 
     /* --- BRANDING / WATERMARK --- */
     #choordination-watermark {
-        position: absolute; top: calc(30px + var(--frame-top)); left: calc(30px + var(--frame-sides)); z-index: 5;
+        position: absolute; z-index: 5; translate: 0 -50%;   /* in the middle of the buttons' height */
+        top: calc(var(--frame-top) + var(--bar-top) + 22px + var(--safe-t, env(safe-area-inset-top))); left: calc(var(--frame-sides) + var(--bar-side) + 56px + max(var(--safe-l, env(safe-area-inset-left)), var(--corner-x, 0px)));
         /* Never wider than a narrow computer window (it used to stick out below ~430 px). */
-        font-family: var(--font-display); font-size: clamp(24px, 4.2cqw, 54px); font-weight: var(--title-weight); line-height: 1;
+        font-family: var(--font-display); font-size: clamp(min(24px, 5vw), 4.2cqw, 54px); font-weight: var(--title-weight); line-height: 1;
         color: var(--color-text); opacity: 0.95; letter-spacing: 0.14em; white-space: nowrap;
         text-shadow: var(--credit-shadow); transition: opacity 0.3s ease, transform 0.3s ease, text-shadow 0.3s ease;
         transform-origin: top left;
@@ -213,7 +214,13 @@
     .error-actions { display: flex; gap: 12px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
     .error-actions .settings-action-btn { width: auto; padding: 12px 22px; }
 
-    #top-right-menu { position: absolute; top: calc(20px + var(--frame-top)); right: calc(20px + var(--frame-sides)); z-index: 6; gap: 10px; align-items: center; transition: color 0.5s ease, text-shadow 0.5s ease, opacity 0.5s ease; display: none; }
+    /* The bar every tool has (--bar-top, --bar-side: page.css): the house on the left, then the name; the others on the right. */
+    #top-right-menu { position: absolute; top: calc(var(--frame-top) + var(--bar-top) + var(--safe-t, env(safe-area-inset-top))); left: calc(var(--frame-sides) + var(--bar-side) + max(var(--safe-l, env(safe-area-inset-left)), var(--corner-x, 0px))); right: calc(var(--frame-sides) + var(--bar-side) + max(var(--safe-r, env(safe-area-inset-right)), var(--corner-x, 0px))); z-index: 6; gap: 8px; align-items: center; justify-content: flex-end; pointer-events: none; transition: color 0.5s ease, text-shadow 0.5s ease, opacity 0.5s ease; display: none; }
+    #top-right-menu > * { pointer-events: auto; }
+    #top-right-menu > .home-link { margin-right: auto; }
+    body.mobile-mode { --corner-x: 14px; }
+    body.turned { --safe-t: env(safe-area-inset-right); --safe-r: env(safe-area-inset-bottom); --safe-l: env(safe-area-inset-top); }
+    body.turned.flipped { --safe-t: env(safe-area-inset-left); --safe-r: env(safe-area-inset-top); --safe-l: env(safe-area-inset-bottom); }
 
     .menu-btn { background: var(--color-panel); border: 1px solid var(--border-panel); color: var(--color-btn-text); padding: 8px 16px; min-height: 44px; border-radius: var(--radius-control); cursor: pointer; font-family: var(--font-main); font-weight: 600; backdrop-filter: blur(12px); font-size: 15px; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.1s ease-out; }
     @media (hover: hover) and (pointer: fine) { .menu-btn:hover { background: var(--color-hover); color: var(--color-hover-text); } }
@@ -239,7 +246,7 @@
       :is(.menu-btn, .settings-action-btn, button.start-btn, .boot-cta, #sustain-latch, #touch-record-btn, #touch-settings-btn, #touch-home-btn, #choordination-watermark):active:not(:disabled, :focus-visible) { outline: 2px solid currentColor; outline-offset: -2px; }
     }
 
-    .icon-btn { padding: 0; width: 44px; height: 44px; border-radius: var(--radius-round); display: flex; align-items: center; justify-content: center; }
+    .icon-btn { box-sizing: border-box; padding: 0; width: 44px; height: 44px; border-radius: var(--radius-round); display: flex; align-items: center; justify-content: center; }
     .circled-question { display: inline-block; border: 2px solid currentColor; border-radius: 50%; width: 20px; height: 20px; line-height: 17px; text-align: center; font-weight: bold; font-size: 14px; box-sizing: border-box; }
 
     /* --- MODALS & SCROLLING --- */
@@ -415,13 +422,13 @@
     .modifier-list input { cursor: pointer; transform: scale(1.2); }
 
     /* --- TOUCH-PADS MODE (accessibility: "Touch Pads (no camera)") --- */
-    #touch-ui { position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; padding-top: calc(8px + var(--frame-top)); box-sizing: border-box; }
+    #touch-ui { position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; padding-top: calc(var(--bar-top) + 2px + var(--frame-top)); box-sizing: border-box; }
     body.touch-mode.engine-on #touch-ui { display: flex; }
     body.touch-mode.engine-on :is(#patreon-link, #designer-credit) { display: none; }
     .home-link { text-decoration: none; }
     .home-link svg { width: 22px; height: 22px; }
     #touch-home-btn { display: inline-flex; align-items: center; justify-content: center; }
-    #chord-banner { text-align: center; min-height: 58px; padding: 4px 90px 2px; transition: opacity 0.5s ease; }
+    #chord-banner { text-align: center; min-height: 58px; padding: 4px 136px 2px 264px; transition: opacity 0.5s ease; }
     #chord-banner .cb-name { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--color-title); text-shadow: 0 0 14px color-mix(in srgb, var(--color-left) 60%, transparent); letter-spacing: 0.02em; }
     #chord-banner .cb-notes { font-family: var(--font-main); font-size: 14px; color: var(--color-text); opacity: 0.8; letter-spacing: 0.06em; margin-top: 2px; }
     #chord-banner.idle { opacity: 0; }
@@ -452,15 +459,16 @@
        replaced by the touch bottom bar. (Full settings stay available on
        phones in every mode — they are ordinary touch-friendly modals.) */
     body.touch-mode #webcam, body.touch-mode #overlay { display: none; }
-    body.touch-mode #top-right-menu { display: none !important; }
+    body.touch-mode #top-right-menu { z-index: 9; }
+    body.touch-mode.engine-on #choordination-watermark { font-size: 18px !important; letter-spacing: 1px; z-index: 9; }   /* the chord's name stands between it and the buttons */
+    body.touch-mode :is(#record-btn, #touch-home-btn, #touch-settings-btn) { display: none; }   /* recording stays below, beside Sustain */
 
     /* Phone niceties (any mode) */
     body.mobile-mode #patreon-link, body.mobile-mode #designer-credit { display: none; }
     /* Narrow computer windows: the two footer links would meet, so the Patreon one goes a line up. */
     @media (max-width: 560px) { #patreon-link { bottom: calc(50px + var(--frame-bottom)); } }
-    /* Phones: the name and the menu keep clear of rounded corners and the notch. */
-    body.mobile-mode #choordination-watermark { font-size: 24px; transform: scale(1); letter-spacing: 3px; top: calc(var(--frame-top) + max(12px, env(safe-area-inset-top) + 6px)); left: calc(var(--frame-sides) + max(26px, env(safe-area-inset-left) + 10px)); }
-    body.mobile-mode #top-right-menu { top: calc(var(--frame-top) + max(12px, env(safe-area-inset-top) + 6px)); right: calc(var(--frame-sides) + max(22px, env(safe-area-inset-right) + 8px)); }
+    body.mobile-mode #choordination-watermark { font-size: 24px; transform: scale(1); letter-spacing: 3px; }
+    body.mobile-mode:not(.turned) #choordination-watermark { font-size: min(24px, 5vw); }   /* an upright screen, before the page turns: nothing sticks out */
     body.mobile-mode #touch-ui { padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); }
     body.mobile-mode .centered-modal { width: min(480px, 86cqw); max-height: 88cqh; }
 
@@ -469,8 +477,7 @@
        Shrinks chrome, modals and toolbars so the interface fits the phone;
        canvas widget/text scaling is handled in JS via uiScale. --- */
     @container stage (max-height: 520px) {
-      #choordination-watermark { font-size: 22px !important; transform: scale(1) !important; letter-spacing: 3px; top: calc(var(--frame-top) + max(12px, env(safe-area-inset-top) + 6px)); left: calc(var(--frame-sides) + max(26px, env(safe-area-inset-left) + 10px)); }
-      #top-right-menu { top: calc(var(--frame-top) + max(12px, env(safe-area-inset-top) + 6px)); right: calc(var(--frame-sides) + max(22px, env(safe-area-inset-right) + 8px)); gap: 6px; }
+      #choordination-watermark { font-size: 18px !important; transform: scale(1) !important; letter-spacing: 1px; }   /* ends before the chord's name in the middle */
       /* The welcome window fits a sideways phone: smaller text, Start always in view. */
       #boot-modal { gap: 6px; }
       #boot-modal .boot-title { font-size: 16px; padding-bottom: 6px; }
@@ -497,7 +504,7 @@
       #ui-edit-bar { padding: 6px 10px; gap: 6px 8px; }
       #ui-edit-hint { font-size: 12px; min-width: 140px; }
       #patreon-link, #designer-credit { display: none; }
-      #chord-banner { min-height: 40px; padding-block: 0; }
+      #chord-banner { min-height: 46px; padding-block: 0; }
       #chord-banner .cb-name { font-size: 20px; }
       #chord-banner :is(.cb-name, .cb-notes) { line-height: 1.15; margin-top: 0; }
       .pad { min-height: 44px; font-size: 14px; border-radius: 10px; }
@@ -1008,9 +1015,9 @@
     const touchOn = document.body.classList.contains('touch-mode') && document.body.classList.contains('engine-on');
     const maxDepth = touchOn ? Math.max(2, $("touch-pads").offsetTop + $("touch-ui").offsetTop - xmasLights.offsetTop - bulbLen - 6) : Math.min(H * 0.12, 84);
     const tight = [];
-    const box = (e) => { if (e && e.offsetParent && e.offsetWidth) tight.push([e.offsetLeft - 24, e.offsetLeft + e.offsetWidth + 24]); };
+    const box = (e, x = 0) => { if (e && e.offsetParent && e.offsetWidth) tight.push([x + e.offsetLeft - 24, x + e.offsetLeft + e.offsetWidth + 24]); };
     box($("choordination-watermark"));
-    if (getComputedStyle(topRightMenu).display !== 'none') box(topRightMenu);
+    if (getComputedStyle(topRightMenu).display !== 'none') for (const e of topRightMenu.children) box(e, topRightMenu.offsetLeft);
     // The chord name: drawn on the camera picture, or the touch pads' banner.
     const nameTop = touchOn ? $("chord-banner").offsetTop + $("touch-ui").offsetTop + 4 - xmasLights.offsetTop : (bigStage() ? 104 : 49) * uiScale - xmasLights.offsetTop;
     const nameHalf = touchOn ? 130 : (bigStage() ? 230 : 150) * uiScale;

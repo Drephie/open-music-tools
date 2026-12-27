@@ -60,9 +60,9 @@ body[data-theme="snap"] #theme-frame { border: solid var(--color-panel); border-
 /* The chord's wave across the screen: over the picture, under the controls and the hands. */
 #wave { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .page {
-  position: absolute; inset: 0; z-index: 2; max-width: none; min-height: 0;
-  padding: calc(var(--fy-top) + var(--space-4) + max(var(--safe-t), var(--corner) / 2)) calc(var(--fx) + var(--gutter) + max(var(--safe-r), var(--corner)))
-           calc(var(--fy-bottom) + var(--space-4) + max(var(--safe-b), var(--corner) / 2)) calc(var(--fx) + var(--gutter) + max(var(--safe-l), var(--corner)));
+  position: absolute; inset: 0; z-index: 2; --column: none; min-height: 0;
+  padding: calc(var(--fy-top) + var(--bar-top) + var(--safe-t)) calc(var(--fx) + var(--bar-side) + max(var(--safe-r), var(--corner)))
+           calc(var(--fy-bottom) + var(--space-4) + max(var(--safe-b), var(--corner) / 2)) calc(var(--fx) + var(--bar-side) + max(var(--safe-l), var(--corner)));
 }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -196,10 +196,9 @@ body[data-theme] .cdg-bar :is(.num-btn.on, .chip[aria-pressed="true"]) { backgro
 
 /* A short stage (a sideways phone): smaller and airier, so the camera picture
    and the hands have the screen (Drephie: room for the videos people post). */
-body.compact .page { gap: var(--space-2); padding-top: calc(var(--fy-top) + var(--space-2) + max(var(--safe-t), var(--corner) / 2)); padding-bottom: calc(var(--fy-bottom) + var(--space-2) + max(var(--safe-b), var(--corner) / 2)); }
+body.compact .page { gap: var(--space-2); padding-bottom: calc(var(--fy-bottom) + var(--space-2) + max(var(--safe-b), var(--corner) / 2)); }
 /* Christmas: the string of lights hangs over the picture, above the name and buttons. */
 #xmas-lights { z-index: 1; }
-body[data-theme="christmas"].compact .page { padding-top: calc(var(--fy-top) + max(22px, var(--safe-t) + 18px)); }
 body.compact .tool-header .tool-title { font-size: calc(28 * var(--u)); }
 body.compact .cdg-name { font-size: clamp(calc(24 * var(--u)), 9cqh, calc(36 * var(--u))); }
 body.compact .cdg-sub { font-size: calc(12 * var(--u)); }
@@ -211,15 +210,10 @@ body.compact .cdg-numbers { gap: 4px; }
 body.compact .num-btn { min-height: 36px; padding: 2px; font-size: calc(12 * var(--u)); }
 body.compact .num-btn b { font-size: calc(15 * var(--u)); }
 body.compact .chip { min-height: 30px; padding: 2px 9px; font-size: calc(12 * var(--u)); }
-body.compact .tool-header .icon-btn { position: relative; width: 36px; height: 36px; }
-/* Small on a short stage, with a 44 px touch area each. */
-body.compact .tool-header .icon-btn::after { content: ''; position: absolute; inset: calc(-4px - var(--border-width)); }
 /* The numbers' reaches up and the chips' down, so the two never enter each other (counted from inside the border). */
 body.compact :is(.chip, .num-btn) { position: relative; }
 body.compact .chip::after { content: ''; position: absolute; inset: calc(-3px - var(--border-width)) calc(-1px - var(--border-width)) calc(-11px - var(--border-width)); }
 body.compact .num-btn::after { content: ''; position: absolute; inset: calc(-6px - var(--border-width)) calc(-1px - var(--border-width)) calc(-2px - var(--border-width)); }
-body.compact .tool-header .icon-btn svg { width: 18px; height: 18px; }
-body.compact .header-actions { gap: 8px; }
 body.compact .cdg-chord { padding: 2px 14px; }
 body.compact .tool-footer { font-size: calc(12 * var(--u)); }
 /* Retro's wide letters on the smallest phones: every chord's name and the foot of the page stay on one line. */

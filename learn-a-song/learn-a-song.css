@@ -170,7 +170,7 @@ body[data-theme="pink"] .seg button:not([aria-pressed="true"]) { color: var(--co
 body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius: 0; }
 
 /* Computers: as wide as the header. */
-@media (min-width: 1000px) { .page > #lesson-view { max-width: none; } }
+@media (min-width: 1000px) { .page > #lesson-view { max-width: var(--column); } }
 @media (min-width: 720px) {
   .lesson { padding: var(--space-5); gap: var(--space-4); }
   .now-name, .now-name.long { font-size: calc(48 * var(--u)); } .now-name.longest { font-size: calc(40 * var(--u)); } .pickable, .pickable.long { font-size: calc(34 * var(--u)); min-height: 60px; }
@@ -183,7 +183,6 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
 /* One screen on an upright phone: everything has its height, and the keys take what is left. */
 @media (max-width: 600px) and (orientation: portrait) {
   body:has(#lesson-view:not([hidden])) .page { gap: 6px; height: auto; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
-  body:not([data-theme="christmas"]):has(#lesson-view:not([hidden])) .page { padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); }
   #lesson-view, .lesson { flex: 1 0 auto; min-height: auto; }   /* too short for all of it (375x553): the page scrolls */
   #lesson-view { gap: 6px; }
   .lesson { gap: 6px; padding: 8px 12px 10px; }
@@ -267,8 +266,8 @@ body[data-theme="bw"] .hand-mark { outline: 1px solid var(--color-text); }   /* 
 }
 /* The chord, the keys and the buttons on one screen. */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 999px) {
-  body:has(#lesson-view:not([hidden])) .page { gap: 4px; padding-top: calc(var(--fy-top) + 6px + env(safe-area-inset-top)); }
-  #lesson-view { max-width: none; gap: 6px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  body:has(#lesson-view:not([hidden])) .page { gap: 4px; }
+  #lesson-view { max-width: var(--column); gap: 6px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
   #lesson-view[hidden] { display: none; }
   .lesson { grid-column: 1 / -1; padding: 6px 12px; gap: 4px 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
   .lesson > .note, .lesson > .hands, .lesson > .learn-row, .lesson > .play-box { grid-column: 1 / -1; }
