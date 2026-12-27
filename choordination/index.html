@@ -503,6 +503,9 @@
       #sustain-latch { min-height: 44px; font-size: 13px; }
       #touch-record-btn, #touch-settings-btn, #touch-home-btn { min-width: 46px; min-height: 44px; font-size: 16px; }
     }
+    /* Lower still (Safari's bars and tabs on a sideways phone): four rows of chords would
+       run under Sustain, so they stand in three. */
+    @container stage (max-height: 345px) { #touch-roots { grid-template-columns: repeat(3, 1fr); } }
     /* The smallest phones: the room goes to the instructions (the same words are in About). */
     @container stage (max-height: 330px) { body.mobile-mode #boot-project { display: none; } }
     /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change). The wheels are glass too: setGlass. */

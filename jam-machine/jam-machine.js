@@ -411,7 +411,7 @@ function lightBars(beat) {
 // When another row of bars starts and it or the next one is off screen, the page scrolls to it.
 // Stop never leaves the screen for 8 s after Play, nor after a person has scrolled to where it shows;
 // the page keeps still under a finger, for 4 s after it, and while a window or a list is open.
-const followHere = matchMedia('(max-width: 899px), (pointer: coarse) and (max-height: 500px)');
+const followHere = matchMedia('(pointer: coarse) and (max-width: 899px), (pointer: coarse) and (max-height: 500px)');
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let stopKeptUntil = 0, litRow = -1;
 let fingers = 0, lastHand = -Infinity, byHand = false, restTimer = null;   // byHand: the person, not followBars, is scrolling
@@ -624,6 +624,10 @@ function renderMixers() {
       const p = row.dataset.part, sw = row.querySelector('.switch'), range = row.querySelector('.range');
       sw.addEventListener('click', () => { settings.parts[p].on = !settings.parts[p].on; partsChanged(); });
       range.addEventListener('input', () => { settings.parts[p].vol = +range.value; if (!settings.parts[p].on && +range.value > 0) settings.parts[p].on = true; partsChanged(); });
+      // A finger that turns out to scroll the page (page.js puts the volume back) doesn't turn the part on.
+      let wasOn = true;
+      range.addEventListener('pointerdown', () => { wasOn = settings.parts[p].on; });
+      range.addEventListener('pointercancel', () => { if (settings.parts[p].on !== wasOn) { settings.parts[p].on = wasOn; partsChanged(); } });
     });
   });
   syncMixers();

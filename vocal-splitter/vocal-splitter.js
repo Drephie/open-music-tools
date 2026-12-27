@@ -334,6 +334,10 @@ function showVolumes() {
 }
 for (const id of PARTS) {
   $(`${id}-volume`).addEventListener('input', (e) => { volume[id] = Number(e.target.value); muted[id] = false; showVolumes(); });
+  // A finger that turns out to scroll the page (page.js puts the volume back) doesn't bring a muted part back.
+  let wasMuted = false;
+  $(`${id}-volume`).addEventListener('pointerdown', () => { wasMuted = muted[id]; });
+  $(`${id}-volume`).addEventListener('pointercancel', () => { if (muted[id] !== wasMuted) { muted[id] = wasMuted; showVolumes(); } });
   $(`${id}-mute`).addEventListener('click', () => {
     // A part slid down to nothing comes back full.
     if (!muted[id] && volume[id] === 0) volume[id] = 100; else muted[id] = !muted[id];

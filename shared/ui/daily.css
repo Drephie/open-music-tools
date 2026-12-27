@@ -157,7 +157,7 @@ html { -webkit-text-size-adjust: 100%; }
 .game { display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, 1.2dvh, 16px); }
 
 /* Phones: the game hangs from the top, so the tabs and Play stay put when a level or a result is taller. */
-@media (max-width: 999px) { .daily { justify-content: flex-start; padding-top: clamp(0px, calc((100dvh - 640px) * 0.5), 70px); } }
+@media (pointer: coarse) and (max-width: 999px) { .daily { justify-content: flex-start; padding-top: clamp(0px, calc((100dvh - 640px) * 0.5), 70px); } }
 
 /* --- Computers: the game as wide as the header allows, everything bigger, and the
  * past games beside it, always in view (WIDE in daily.js: the same numbers). */

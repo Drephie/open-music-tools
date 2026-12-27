@@ -68,7 +68,7 @@ window.addEventListener('pointerdown', (e) => {
 }, true);
 window.addEventListener('pointercancel', () => { dropClick = false; }, true);   // it scrolled: no click follows
 window.addEventListener('click', (e) => {
-  if (!dropClick) return;
+  if (!dropClick || !e.detail) return;   // detail 0: a key pressed the button, not the finger
   dropClick = false;
   e.preventDefault();
   e.stopImmediatePropagation();

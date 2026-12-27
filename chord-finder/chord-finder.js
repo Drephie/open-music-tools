@@ -2081,6 +2081,7 @@ function askReading(go, opener) {
   leaveStep('reading');
   askingRead = true;
   modals.open(leaveModal, opener);
+  $('leave-stay').focus();   // Enter twice on the house must not lose the reading
 }
 function endReadingAsk() {
   if (!askingRead) return;

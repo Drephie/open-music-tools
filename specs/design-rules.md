@@ -200,6 +200,20 @@ See "The three courses work alike" in `ear-trainer-course.md`. Praise is earned,
 - **Text sizes are written `calc(N * var(--u))`** (`--u` is in `themes.css`): on computers the text grows for people who chose bigger letters in their browser, and is N px for everyone else. Names inside a drawn key, icons and canvases stay in px. Choordination, Chord Finder, Pitch Training and Chordigits keep their size (`--u: 1px` on `:root`).
 - A drawn staff follows printed music: a note head is one space high, the time signature's numbers two. The black keys sit where a real piano has them (`BLACK_KEY_LEAN` in `shared/theory.js`).
 
+## Phones (agreed by six phone cabinets, 26 and 27 December 2026)
+
+- **A sideways phone is `(pointer: coarse) and (orientation: landscape) and (max-height: 500px)`**, the same words everywhere, plus `(min-width: 560px)` for two columns. The main button and what you read stand side by side, on one screen, without scrolling. Look at every sideways change at 568x270, 750x340, 844x340 and 932x390, with safe areas 59/59/21, and once in Safari with several tabs open (its bars leave about 290 px).
+- Upright, look at 390x664, 360x640 and 320x500, in all themes and in Spanish and Italian.
+- Nothing sticks on top of what you read. The order on the screen is the order in the page.
+- **A scroll or a slip never changes anything:** a slider goes back when the finger turns out to scroll (`page.js`), minus and plus act when the finger lifts (holding repeats), Tap tempo forgets a tap that became a scroll. Stop always takes one tap. Sliders get no taller touch strip: a light brush would move them.
+- A tap beside an open list only closes it (`select.js`). A new kind of Stop button goes in its `STOPS` list.
+- A window with lists scrolls only when it is too tall (`.scrolls`, `modal.js`); Android's Back closes the list, then the window, and never traps anyone.
+- Touch areas are 44 px and never lie over each other. No word is smaller than 12 px, except the names on the piano's keys (11 and 9) and on the drawn keyboard digits.
+- Thin theme frames on phones: 4 px, so the screen goes to the tool.
+- An error message scrolls into view; a message that comes and goes moves no button.
+- While a tool plays, listens or uses the camera the screen stays on (`shared/wake-lock.js`); it is let go on Stop.
+- Work that would be lost asks before you leave: Leave or Stay.
+
 ## One sign, one meaning
 
 - The flame is days in a row, the tick a right answer. One drawing each for play, stop, pause, the microphone, the piano and the close X, the same in every tool.
