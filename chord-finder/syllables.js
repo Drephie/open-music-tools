@@ -82,7 +82,7 @@ export function syllables(word, lang = 'it') {
     else {
       for (let m = Math.min(3, gap.length); m >= 2; m--) if (rules.test(gap.slice(-m))) { take = m; break; }
       if (lang === 'en') {
-        if (gap === 'ng' || gap === 'ck' || gap === 'x' || (gap === 'w' && from > 1)) take = 0;
+        if (gap === 'ng' || gap === 'ck' || gap === 'x' || (gap === 'w' && from > 1) || (gap === 'th' && k === 1 && /^\W*with/.test(low))) take = 0; // with-in, with-out
         // An e left silent: the cut comes after it.
         const e = gap.lastIndexOf('e');
         if (e >= 0) take = gap.length - e - 1;

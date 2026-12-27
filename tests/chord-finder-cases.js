@@ -519,6 +519,11 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
     check(JSON.stringify(W.fitWords(fit, attacks, 'it')) === JSON.stringify(fit), 'a second time changes nothing');
     check(times(W.fitWords(line([['va', 10, 10.2], ['va', 10.2, 10.4]]), [[10.1, 1]], 'it')).split(' ').every((t, i, a) => !i || t > a[0]), 'two words never share an attack');
     check(W.fitWords(line([['va', 10, 10.2]]), [], 'it')[0].words[0].at === undefined && times(W.fitWords(line([['va', 10, 10.2]]), [[14, 2]], 'it')) === '10.00', 'no attack near: it stays');
+    // A long word: its last syllable is the held one, so a chord on it stands inside the word.
+    const quick = Array.from({ length: 8 }, (_, i) => ['la', 10 + i * 0.25, 10.2 + i * 0.25]), held = W.fitWords(line([...quick, ['within', 12, 13.2]]), [[12, 1]], 'en');
+    check(times(held).endsWith('12.00+12.32'), `a held word's first syllable goes at the song's pace: ${times(held)}`);
+    const on = W.layWords({ lines: held, chords: [{ root: 7, type: 'maj', bass: null, start: 12.2, end: 14 }], seconds: 14, lang: 'en' })[0].words.flatMap((w) => w.chords.map((c) => `${w.text}${c.at}`)).join();
+    check(on === 'within4', `the chord stands over "in": ${on}`);
     const many = W.fitWords(line(Array.from({ length: 300 }, (_, i) => ['mare', i * 0.5, i * 0.5 + 0.45]), false), Array.from({ length: 900 }, (_, i) => [i * 0.17 + 0.03, 1]), 'it').flatMap((l) => l.words).flatMap((w) => w.at);
     check(many.length === 600 && many.every((t, i) => !i || t > many[i - 1]), 'a long song keeps its order');
     const told = W.matchText('sole mio va', fit, { seconds: 20, lang: 'it' });

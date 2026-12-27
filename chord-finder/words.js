@@ -37,7 +37,8 @@
  *     stands; everything else keeps its time, so the chords stay where they are.
  *     Several words share its time, no text takes the word out (and a line with
  *     no words left). word: the last of the new words, null when there are none.
- *   syllableTimes(word, lang) -> [{ at, time }]   each syllable's first letter and when it is sung
+ *   syllableTimes(word, lang, most) -> [{ at, time }]   each syllable's first letter and when it is
+ *     sung (most: the longest one before the last may be, s)
  *   layWords({ lines, chords, seconds, lang, beat }) -> rows, the whole song in order:
  *     (beat: how long one lasts in seconds, if the song keeps a pulse)
  *     { heading } | { chords: [i, ...], start, end }  a stretch nobody sings
@@ -243,8 +244,8 @@ export function setWord(lines, line, word, text) {
 const SYLLABLE = 0.45; // a syllable rarely lasts longer, but for a word's last
 const QUIET = 4;    // a stretch without words this long gets a row of its own, if chords change in it
 
-export function syllableTimes(word, lang) {
-  const letters = syllables(word.text, lang), each = Math.min(SYLLABLE, (word.end - word.start) / letters.length);
+export function syllableTimes(word, lang, most = SYLLABLE) {
+  const letters = syllables(word.text, lang), each = Math.min(most, (word.end - word.start) / letters.length);
   if (word.at && word.at.length === letters.length) return letters.map((at, k) => ({ at, time: word.at[k] }));
   return letters.map((at, k) => ({ at, time: word.start + k * each }));
 }
@@ -252,9 +253,12 @@ export function syllableTimes(word, lang) {
 // How far (s) a syllable may be from an attack: a heard word's, one inside a word, a guessed one's.
 const HEARD = 0.16, INSIDE = 0.12, GUESSED = 0.25, REACH = 0.5;
 const FAR = 0.3, PACE = 0.05, LEAST = 0.06; // the costs of moving it and of changing the pace; syllables are never closer (s)
+const HELD = 1.3; // a syllable before the last lasts at most this many times the song's usual one
 export function fitWords(lines, attacks, lang) {
+  // In a long word it is the last syllable that is held (deep with-iiin): the others go at the song's pace.
+  const most = Math.min(SYLLABLE, HELD * paceOf(lines.flatMap((l) => l.words).filter((w) => !w.unsung), lang));
   const list = lines.flatMap((l) => l.words.filter((w) => !w.unsung).flatMap((w) => {
-    const times = syllableTimes(w, lang), set = w.at && w.at.length === times.length;
+    const times = syllableTimes(w, lang, most), set = w.at && w.at.length === times.length;
     return times.map(({ time }, k) => ({ w, time, reach: set ? 0 : k ? INSIDE : w.known ? HEARD : GUESSED }));
   }));
   if (!list.length || !attacks.length) return lines;
