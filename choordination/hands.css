@@ -1,0 +1,32 @@
+/* choordination/hands.css: the pinching hands, in the welcome and How it works windows and inside the wheels while it loads.
+ *   <i class="pinch-hand left" aria-hidden="true"></i>   or right; give it a height, it is 4 to 5
+ * Made from a 3D model (specs/hands/, its make.py): real glass in Liquid Glass; in the other themes grey, coloured by --hand.
+ * As you see yourself on screen: the left hand on the left, thumbs inwards. A file of its own, not in the page's <style>: from
+ * here the pictures are found on the Spanish and Italian pages too. */
+.pinch-hand { --sheet: 0 0 / 200% 100% no-repeat; display: block; flex: none; aspect-ratio: 4 / 5; pointer-events: none; background: url(hands.webp) var(--sheet) var(--hand); background-blend-mode: hard-light; -webkit-mask: url(hands-shape.webp) var(--sheet); mask: url(hands-shape.webp) var(--sheet); }
+.pinch-hand.right { --sheet: 100% 0 / 200% 100% no-repeat; }
+body[data-theme="liquid"] .pinch-hand { background: url(hands-glass.webp) var(--sheet); background-blend-mode: normal; -webkit-mask: none; mask: none; }
+
+/* The windows: each hand on its own side, with what it does; under them the lines for both. */
+.tutorial-content .hand-mode { margin: 0 0 8px; font-size: 14px; line-height: 1.4; text-align: center; }
+.tutorial-content .two-hands { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tutorial-content .two-hands li { margin: 0; }
+.two-hands li:not(.hand-does) { grid-column: 1 / -1; }
+.tutorial-content .hand-does { display: flex; align-items: center; gap: 10px; }
+.hand-does .pinch-hand { height: 96px; margin: -4px -10px -10px -8px; }
+.hand-does strong { display: block; }
+
+/* Loading: in the hole of each wheel (placeBoot in the page gives the place and --hole, how wide it is). */
+.boot-hand { position: absolute; transform: translate(-50%, -50%); height: calc(var(--hole) * 0.86); }
+.boot-hand[hidden] { display: none; }
+@container stage (max-height: 520px) {
+  .tutorial-content .hand-mode { margin-bottom: 4px; font-size: 12px; }
+  .tutorial-content .two-hands { gap: 4px; }
+  .hand-does .pinch-hand { height: 60px; margin: -2px -6px -6px; }
+}
+/* No room for two wheels: the hands under the words, when the stage is tall enough. */
+@container stage (max-aspect-ratio: 13 / 10) {
+  .boot-hand { left: 34% !important; top: calc(50% + 190px) !important; height: 130px; }
+  .boot-hand.right { left: 66% !important; }
+}
+@container stage (max-aspect-ratio: 13 / 10) and (max-height: 660px) { .boot-hand { display: none; } }

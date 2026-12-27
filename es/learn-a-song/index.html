@@ -72,6 +72,7 @@
   <link rel="modulepreload" href="../../shared/ui/page.js">
   <link rel="modulepreload" href="../../shared/offline.js">
   <link rel="modulepreload" href="../../shared/ui/song-wait.js">
+  <link rel="modulepreload" href="../../learn-a-song/hands.js">
   <link rel="modulepreload" href="../../shared/ui/glass.js">
   <link rel="modulepreload" href="../../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="../../shared/wake-lock.js">
@@ -127,6 +128,10 @@
     <main id="busy-view" class="las reading wait-page" hidden>
       <div id="busy-wait" class="big"></div>
       <button id="cancel-btn" class="btn" data-i18n="cancel">Cancelar</button>
+      <section class="teach">
+        <div><h2 data-i18n="fingersTitle">Tus dedos tienen números</h2><p data-i18n="fingersTeach">1 es el pulgar, 5 el meñique. La lección muestra los números en las teclas.</p></div>
+        <div id="hands-pic" class="hands-pic" aria-hidden="true"></div>
+      </section>
     </main>
 
     <!-- 3. The lesson -->

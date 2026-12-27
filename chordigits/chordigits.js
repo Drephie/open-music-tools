@@ -166,13 +166,18 @@ function buildNumbers() {
 }
 function howToPlay() {
   const right = settings.hand === 'right';
+  // Pictures of the signs, as you see yourself on screen (the lines say the same in words). Places in hands.webp:
+  // 0-6 the numbers 1 to 7, 7 a fist, 8-9 sign language's 6 and 7, 10 palm, 11 back, 12 sideways.
+  const asl = settings.sixSeven === 'asl', signs = (list) => `<span class="cdg-signs${list.length === 3 ? ' kinds' : ''}${right ? '' : ' swapped'}" aria-hidden="true">${list.map(([at, word]) => `<span><i style="--at: ${at}"></i>${word}</span>`).join('')}</span>`;
   const lines = [
-    `<strong>${t(right ? 'rightHand' : 'leftHand')}:</strong> ${t(settings.sixSeven === 'asl' ? 'howNumberAsl' : 'howNumber')}`,
-    `<strong>${t(right ? 'leftHand' : 'rightHand')}:</strong> ${t('howKind')}`,
+    `${signs([[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [asl ? 8 : 5, 6], [asl ? 9 : 6, 7], [7, t('signStop')]])}<strong>${t(right ? 'rightHand' : 'leftHand')}:</strong> ${t(asl ? 'howNumberAsl' : 'howNumber')}`,
+    `${signs([[10, t('qMaj')], [11, t('qMin')], [12, t('signKey')]])}<strong>${t(right ? 'leftHand' : 'rightHand')}:</strong> ${t('howKind')}`,
     t('howPlay'),
   ];
   if (settings.brow) lines.push(t('howSustain'));
   howList.innerHTML = lines.map((l) => `<li>${l}</li>`).join('');
+  howList.classList.toggle('left-handed', !right);   // each hand's column is on that hand's side
+  $('how-mode').textContent = t(right ? 'modeRight' : 'modeLeft');
 }
 let msgKey = null;
 // The start card: 'intro' before the camera is asked for (a tap on Start the
