@@ -46,7 +46,7 @@ export const CHORDIGITS_STRINGS = {
     recordAria: "Record", recStopAria: "Stop recording",
     recChoiceTitle: "Record", recChoiceBody: "What would you like to capture?", recVoice: "Record my voice",
     recHeadphones: "Recording your voice? Wear headphones. With the sound on speakers, the microphone picks up the instruments and your voice ends up very quiet in the recording.",
-    recAudio: "Audio only", recScreen: "Screen + audio", finalizing: "Finishing your recording",
+    recAudio: "Audio only", recVideo: "Video + audio", finalizing: "Finishing your recording",
   },
   es: {
     title: "Chordigits",
@@ -89,7 +89,7 @@ export const CHORDIGITS_STRINGS = {
     recordAria: "Grabar", recStopAria: "Detener la grabación",
     recChoiceTitle: "Grabar", recChoiceBody: "¿Qué quieres grabar?", recVoice: "Grabar mi voz",
     recHeadphones: "¿Vas a grabar tu voz? Usa auriculares. Con el sonido por los altavoces, el micrófono capta los instrumentos y tu voz queda muy baja en la grabación.",
-    recAudio: "Solo audio", recScreen: "Pantalla + audio", finalizing: "Terminando tu grabación",
+    recAudio: "Solo audio", recVideo: "Vídeo + audio", finalizing: "Terminando tu grabación",
   },
   it: {
     title: "Chordigits",
@@ -132,6 +132,6 @@ export const CHORDIGITS_STRINGS = {
     recordAria: "Registra", recStopAria: "Interrompi la registrazione",
     recChoiceTitle: "Registra", recChoiceBody: "Cosa vuoi registrare?", recVoice: "Registra la mia voce",
     recHeadphones: "Registri la tua voce? Usa le cuffie. Con il suono dalle casse, il microfono capta gli strumenti e la tua voce risulta molto bassa nella registrazione.",
-    recAudio: "Solo audio", recScreen: "Schermo + audio", finalizing: "Sto finendo la registrazione",
+    recAudio: "Solo audio", recVideo: "Video + audio", finalizing: "Sto finendo la registrazione",
   },
 };

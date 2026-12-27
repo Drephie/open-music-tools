@@ -9,7 +9,8 @@
  *              iPhones want.
  *   notice.show(reason) -> true when there is a card for it, else false (the tool
  *     says it its own way): 'silent', 'no-answer', 'ended' (shared/pitch.js), or
- *     'voice': a voice isn't getting into a recording, which goes on: no Try again
+ *     'voice': a voice isn't getting into a recording, which goes on; 'recording': it
+ *     didn't work. The tools that record give no retry: there is no Try again then
  *   notice.hide()   when listening starts, or the person stops it
  *
  * It lies over the top of the page (in the bottom right corner on computers), under the tools' windows, in every theme, and
@@ -18,7 +19,7 @@
 
 import { withMouse } from '../media-errors.js';
 
-const TEXTS = { silent: 'micSilent', 'no-answer': 'micNoAnswer', ended: 'micStopped', voice: 'micNoVoice' };
+const TEXTS = { silent: 'micSilent', 'no-answer': 'micNoAnswer', ended: 'micStopped', voice: 'micNoVoice', recording: 'recFailed' };
 
 const STYLE = `#mic-notice { position: fixed; z-index: 75; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(420px, calc(100vw - 32px)); padding: 20px; border: 1px solid color-mix(in srgb, var(--color-bad) 60%, transparent); border-radius: min(var(--radius-panel), 24px); background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); color: var(--color-select-text); box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.6); font: 500 16px/1.4 var(--font-main); text-align: left; }
 #mic-notice p { margin: 0; padding-right: 28px; }
@@ -57,7 +58,7 @@ export function createMicNotice({ t, retry }) {
     text.dataset.i18n = key;
     text.textContent = t(key);
     card.append(text);
-    if (reason !== 'voice') {
+    if (retry) {
       const again = document.createElement('button');
       again.type = 'button';
       again.className = 'again';

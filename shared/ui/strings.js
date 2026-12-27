@@ -38,6 +38,8 @@ export const HUB_STRINGS = {
     errDeniedSystem: "This computer doesn’t let your browser use the microphone. Allow it in the computer’s privacy settings, then click {button}.",
     camDenied: "The camera is blocked. Click the icon next to the web address, allow the camera, then click Retry. All video stays on your device.",
     micAgain: "Try again",
+    // A recording (shared/recorder.js, shared/ui/save-take.js)
+    recFailed: "The recording didn’t work. Try again, or choose Audio only.", takeReady: "Your recording is ready.", takeShare: "Save or share", takeDownload: "Download",
     micSilent: "No sound is coming from the microphone. Another app or another page may be using it: close it, then try again.",
     micNoAnswer: "The browser hasn’t opened the microphone. If it’s asking you about it, choose Allow. Then try again.",
     micStopped: "The microphone stopped. Try again to go on.",
@@ -89,6 +91,8 @@ export const HUB_STRINGS = {
     errDeniedSystem: "Tu sistema no permite que tu navegador use el micrófono. Permítelo en los ajustes de privacidad del sistema y haz clic en {button}.",
     camDenied: "La cámara está bloqueada. Haz clic en el icono junto a la dirección web, permite la cámara y haz clic en Reintentar. Todo el vídeo se queda en tu dispositivo.",
     micAgain: "Volver a intentarlo",
+    // A recording (shared/recorder.js, shared/ui/save-take.js)
+    recFailed: "La grabación no ha funcionado. Vuelve a intentarlo o elige Solo audio.", takeReady: "Tu grabación está lista.", takeShare: "Guardar o compartir", takeDownload: "Descargar",
     micSilent: "El micrófono no envía ningún sonido. Puede que lo esté usando otra app u otra página: ciérrala y vuelve a intentarlo.",
     micNoAnswer: "El navegador no ha abierto el micrófono. Si te está preguntando por él, elige Permitir. Después vuelve a intentarlo.",
     micStopped: "El micrófono se detuvo. Vuelve a intentarlo para seguir.",
@@ -139,6 +143,8 @@ export const HUB_STRINGS = {
     errDeniedSystem: "Questo computer non permette al browser di usare il microfono. Consentilo nelle impostazioni di privacy del computer, poi clicca {button}.",
     camDenied: "La fotocamera è bloccata. Clicca l’icona accanto all’indirizzo web, consenti la fotocamera, poi clicca Riprova. Tutto il video resta sul tuo dispositivo.",
     micAgain: "Riprova",
+    // A recording (shared/recorder.js, shared/ui/save-take.js)
+    recFailed: "La registrazione non ha funzionato. Riprova, oppure scegli Solo audio.", takeReady: "La tua registrazione è pronta.", takeShare: "Salva o condividi", takeDownload: "Scarica",
     micSilent: "Dal microfono non arriva nessun suono. Forse lo sta usando un’altra app o un’altra pagina: chiudila, poi riprova.",
     micNoAnswer: "Il browser non ha aperto il microfono. Se ti sta chiedendo il permesso, scegli Consenti. Poi riprova.",
     micStopped: "Il microfono si è fermato. Riprova per continuare.",

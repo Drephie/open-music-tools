@@ -52,8 +52,11 @@
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/ui/mic-notice.js">
-  <link rel="modulepreload" href="../shared/microphone.js">
+  <link rel="modulepreload" href="../shared/recorder.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
+  <link rel="modulepreload" href="../shared/microphone.js">
+  <link rel="modulepreload" href="../shared/record-picture.js">
+  <link rel="modulepreload" href="../shared/ui/save-take.js">
   <link rel="modulepreload" href="../shared/camera-look.js">
   <link rel="modulepreload" href="../shared/vision-files.js">
   <link rel="modulepreload" href="../shared/wake-lock.js">
@@ -248,7 +251,7 @@
     <label class="rec-voice"><input type="checkbox" id="rec-voice" checked> <span data-i18n="recVoice">Record my voice</span></label>
     <p class="about-small" data-i18n="recHeadphones"></p>
     <button id="rec-audio" class="btn" data-i18n="recAudio">Audio only</button>
-    <button id="rec-screen" class="btn" data-i18n="recScreen">Screen + audio</button>
+    <button id="rec-video" class="btn" data-i18n="recVideo">Video + audio</button>
   </div>
 
   <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">

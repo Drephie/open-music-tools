@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recorder tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+    li { margin: 4px 0; }
+    #stage { position: relative; width: 640px; height: 360px; max-width: 100%; }
+    #cam, #over { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #cam { filter: sepia(0.45) saturate(1.6) hue-rotate(-25deg) contrast(1.15) brightness(0.8); transform: scaleX(-1); }
+    #word { position: absolute; left: 20px; top: 20px; color: #00ff00; font: 700 40px system-ui; }
+    #take { display: block; width: 320px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>shared/recorder.js tests</h1>
+  <p id="summary">Press Start. It beeps quietly for about 20 seconds; your camera and microphone are not used.</p>
+  <button id="start">Start</button>
+  <ol id="rows"></ol>
+  <div id="stage"><video id="cam" autoplay playsinline muted></video><canvas id="over" width="640" height="360"></canvas><div id="word">WORD</div></div>
+  <p>The last film:</p>
+  <video id="take" controls playsinline></video>
+  <p>A made-up camera with known colours, and a flash and a beep at the same moment every second: the file must play, look right and have both at the same time. <code>tools/recorder-test.py</code> runs this page, and measures the two tools while they record.</p>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous"></script>
+  <script type="module">
+    import { createRecorder } from '../shared/recorder.js';
+    import { createPicture, filterMatrices } from '../shared/record-picture.js';
+
+    const $ = (id) => document.getElementById(id);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const ask = new URLSearchParams(location.search), SECONDS = Number(ask.get('seconds')) || 6;
+    let failed = 0, total = 0;
+    function check(name, ok, got = '') {
+      total++; failed += !ok;
+      const li = document.createElement('li');
+      li.className = ok ? 'pass' : 'fail';
+      li.textContent = `${ok ? 'pass' : 'FAIL'}  ${name}${got === '' ? '' : `: ${typeof got === 'string' ? got : JSON.stringify(got)}`}`;
+      $('rows').append(li);
+    }
+
+    // The made-up camera: four coloured quarters.
+    const COLOURS = [[200, 60, 40], [60, 180, 70], [50, 80, 200], [190, 190, 190]];
+    function camera() {
+      const c = document.createElement('canvas'); c.width = 640; c.height = 360;
+      const x = c.getContext('2d');
+      let n = 0;
+      const paint = () => { COLOURS.forEach(([r, g, b], i) => { x.fillStyle = `rgb(${r},${g},${b})`; x.fillRect(i % 2 * 320, i >> 1 ? 180 : 0, 320, 180); }); x.fillStyle = n++ % 2 ? '#000' : '#111'; x.fillRect(318, 178, 4, 4); };
+      paint();
+      setInterval(paint, 33);
+      return c.captureStream(30);
+    }
+    /* What the browser shows for a colour of the camera, from its own CSS filter. */
+    const wanted = (rgb) => filterMatrices(getComputedStyle($('cam')).filter).reduce((v, m) => [0, 1, 2].map((i) => Math.max(0, Math.min(1, m[i] * v[0] + m[4 + i] * v[1] + m[8 + i] * v[2] + m[12 + i]))), rgb.map((v) => v / 255)).map((v) => v * 255);
+
+    async function look(file) {   // its pictures, one by one: [time, the colours in five places]
+      const v = $('take'), seen = [];
+      v.src = URL.createObjectURL(file); v.muted = true;
+      await new Promise((done, no) => { v.onloadeddata = done; v.onerror = () => no(new Error('the file does not open: ' + v.error?.message)); setTimeout(() => no(new Error('the file does not open in 10 s')), 10000); });
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      const each = (now, about) => {
+        x.drawImage(v, 0, 0);
+        const at = (px, py) => [...x.getImageData(px * c.width, py * c.height, 1, 1).data].slice(0, 3);
+        seen.push([about.mediaTime, at(0.25, 0.4), at(0.75, 0.25), at(0.25, 0.75), at(0.75, 0.75), at(0.95, 0.05)]);
+        v.requestVideoFrameCallback(each);
+      };
+      v.requestVideoFrameCallback(each);
+      await v.play();
+      await Promise.race([new Promise((done) => { v.onended = done; }), wait((SECONDS + 6) * 1000)]);
+      return { seen, width: v.videoWidth, height: v.videoHeight, duration: v.duration };
+    }
+    async function beepsOf(file) {
+      const ctx = new OfflineAudioContext(2, 48000, 48000), buffer = await ctx.decodeAudioData(await file.arrayBuffer());
+      const d = buffer.getChannelData(0), out = [];
+      let quiet = 1e9;
+      for (let i = 0; i < d.length; i++) { if (Math.abs(d[i]) > 0.05) { if (quiet > 4800) out.push(i / buffer.sampleRate); quiet = 0; } else quiet++; }
+      return { beeps: out, seconds: buffer.duration };
+    }
+
+    async function run() {
+      $('start').disabled = true;
+      try {
+        await Tone.start();
+        const master = new Tone.Volume(0), raw = Tone.getContext().rawContext;
+        $('cam').srcObject = camera();
+        await $('cam').play();
+        const over = $('over').getContext('2d');
+        const picture = createPicture({
+          video: $('cam'), canvases: { over: $('over') }, still: (pen) => pen.text($('word')),
+          stage: () => ({ width: $('stage').clientWidth, height: $('stage').clientHeight }),
+          toStage: (x, y) => { const r = $('stage').getBoundingClientRect(); return { x: x - r.left, y: y - r.top }; },
+        });
+        for (const way of (ask.get('ways') || 'codecs,media').split(',')) {
+          const recorder = createRecorder({ name: 'test', master: () => master, picture, way });
+          recorder.prepare();
+          await wait(500);
+          // --- the film ---
+          let flashes = [], running = true;
+          const loop = (ms) => {
+            if (!running) return;
+            const lit = flashes.some((t) => raw.currentTime >= t && raw.currentTime < t + 0.2);
+            over.clearRect(0, 0, 640, 360);
+            if (lit) { over.fillStyle = '#fff'; over.fillRect(560, 0, 80, 60); }
+            recorder.frame(ms, false);
+            requestAnimationFrame(loop);
+          };
+          requestAnimationFrame(loop);
+          check(`${way}: it starts`, await recorder.start({ film: true }));
+          const from = raw.currentTime + 0.5;
+          for (let i = 0; i < SECONDS; i++) {
+            const o = raw.createOscillator(), g = raw.createGain();
+            g.gain.value = 0.2; o.frequency.value = 1000; o.connect(g); Tone.connect(g, master);
+            o.start(from + i); o.stop(from + i + 0.1);
+            flashes.push(from + i);
+          }
+          await wait(SECONDS * 1000 + 300);
+          const counts = recorder.counts, take = await recorder.stop();
+          running = false;
+          check(`${way}: a file`, !!take, take ? `${take.file.name}, ${Math.round(take.file.size / 1000)} kB, ${JSON.stringify(counts)}` : '');
+          if (!take) continue;
+          window.takes = { ...window.takes, [way]: take.file };
+          const seen = await look(take.file), heard = await beepsOf(take.file);
+          check(`${way}: the whole of it`, Math.abs(heard.seconds - SECONDS - 0.4) < 0.5 && (!Number.isFinite(seen.duration) || Math.abs(seen.duration - heard.seconds) < 0.3), [seen.duration, heard.seconds]);
+          const middle = seen.seen[seen.seen.length >> 1] || [];
+          const near = (got, want) => got && got.every((v, i) => Math.abs(v - want[i]) < 14);
+          // Mirrored: the camera's right quarter is on the left.
+          [[2, 0, 'top right'], [3, 3, 'bottom left'], [4, 2, 'bottom right'], [1, 1, 'top left']].forEach(([i, k, where]) => check(`${way}: the theme's colour, ${where}`, near(middle[i], wanted(COLOURS[k])), [middle[i], wanted(COLOURS[k]).map(Math.round)]));
+          const lit = seen.seen.filter((s, i) => i && s[5][0] > 200 && seen.seen[i - 1][5][0] <= 200).map((s) => s[0]);
+          check(`${way}: every beep and flash`, lit.length === SECONDS && heard.beeps.length === SECONDS, [lit.length, heard.beeps.length]);
+          const apart = lit.map((t, i) => Math.round((t - heard.beeps[i]) * 1000));
+          check(`${way}: a flash comes with its beep (at most ${way === 'media' ? 80 : 45} ms apart)`, apart.length && apart.every((ms) => Math.abs(ms) <= (way === 'media' ? 80 : 45)), `${apart.join(', ')} ms`);
+          if (way === 'media') continue;
+          // --- the sound alone ---
+          await wait(300);
+          await recorder.start({ film: false });
+          const o = raw.createOscillator(); Tone.connect(o, master); o.start(raw.currentTime + 0.5); o.stop(raw.currentTime + 0.7);
+          await wait(1200);
+          const wav = await recorder.stop(), wavHeard = wav && await beepsOf(wav.file);
+          check('the sound alone is a WAV', wav?.file.type === 'audio/wav' && wavHeard.beeps.length === 1, [wav?.file.name, wavHeard]);
+        }
+      } catch (e) { check('the tests ran to the end', false, String(e.stack || e)); }
+      $('summary').className = failed ? 'fail' : 'pass';
+      $('summary').textContent = failed ? `FAIL: ${failed} of ${total} checks failed` : `PASS: all ${total} checks passed`;
+    }
+    $('start').addEventListener('click', run);
+  </script>
+</body>
+</html>

@@ -51,7 +51,10 @@
   <link rel="modulepreload" href="../../shared/audio-session.js">
   <link rel="modulepreload" href="../../shared/vision-files.js">
   <link rel="modulepreload" href="../../shared/wake-lock.js">
+  <link rel="modulepreload" href="../../shared/recorder.js">
   <link rel="modulepreload" href="../../shared/microphone.js">
+  <link rel="modulepreload" href="../../shared/record-picture.js">
+  <link rel="modulepreload" href="../../shared/ui/save-take.js">
   <link rel="modulepreload" href="../../shared/ui/mic-notice.js">
   <link rel="modulepreload" href="../../shared/ui/page.js">
   <link rel="modulepreload" href="../../shared/ui/xmas-lights.js">
@@ -889,7 +892,7 @@
     </div>
   </div>
 
-  <!-- Recording chooser: audio only, or screen + audio -->
+  <!-- Recording chooser: audio only, or video + audio -->
   <div id="rec-choice-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="rec-choice-title" tabindex="-1">
     <div class="modal-header">
        <h3 id="rec-choice-title" data-i18n="recChoiceTitle">Registra</h3>
@@ -899,7 +902,7 @@
     <label class="rec-voice"><input type="checkbox" id="rec-voice" checked> <span data-i18n="recVoice">Registra la mia voce</span></label>
     <p class="modal-note" data-i18n="recHeadphones">Registri la tua voce? Usa le cuffie. Con il suono dalle casse, il microfono capta gli strumenti e la tua voce risulta molto bassa nella registrazione.</p>
     <button id="rec-audio-btn" class="settings-action-btn" data-i18n="recAudio">Solo audio</button>
-    <button id="rec-screen-btn" class="settings-action-btn" data-i18n="recScreen">Schermo + audio</button>
+    <button id="rec-video-btn" class="settings-action-btn" data-i18n="recVideo">Video + audio</button>
   </div>
 
   <!-- Floating toolbar shown while dragging/resizing the on-canvas widgets -->
@@ -925,10 +928,12 @@
   import { prettyChord } from '../../shared/ui/accidentals.js';
   import { registerHubWorker } from '../../shared/offline.js';
   import { startGlass } from '../../shared/ui/glass.js';
-  import { pageSound, recordingSession } from '../../shared/audio-session.js';
+  import { pageSound } from '../../shared/audio-session.js';
   import { warmVision, openVision } from '../../shared/vision-files.js';
   import { keepAwake } from '../../shared/wake-lock.js';
-  import { askMicrophone, watchVoice } from '../../shared/microphone.js';
+  import { createRecorder } from '../../shared/recorder.js';
+  import { createPicture } from '../../shared/record-picture.js';
+  import { saveTake } from '../../shared/ui/save-take.js';
   import { createMicNotice } from '../../shared/ui/mic-notice.js';
   import { loadLook, saveLook, watchLook, hubNames, watchNames, themeFavicon, closeOnBackdrop, SEASONAL_THEMES, seasonalThemes } from '../../shared/ui/page.js';
   import { mountLights } from '../../shared/ui/xmas-lights.js';
@@ -1077,7 +1082,7 @@
       recChoiceTitle: "Record", recChoiceBody: "What would you like to capture?",
       recHeadphones: "Recording your voice? Wear headphones. With the sound on speakers, the microphone picks up the instruments and your voice ends up very quiet in the recording.",
       recVoice: "Record my voice",
-      recAudio: "Audio only", recScreen: "Screen + audio",
+      recAudio: "Audio only", recVideo: "Video + audio",
       ariaLX: "Left hand, sideways", ariaLY: "Left hand, up / down", ariaLS: "Left hand, size", ariaRX: "Right hand, sideways", ariaRY: "Right hand, up / down", ariaRS: "Right hand, size",
       octMellow: "Lower (−1)", octNormal: "Middle (0)", octBright: "Higher (+1)",
       chromatic: "Chromatic", major: "major", minor: "minor",
@@ -1161,7 +1166,7 @@
       recChoiceTitle: "Grabar", recChoiceBody: "¿Qué quieres grabar?",
       recHeadphones: "¿Vas a grabar tu voz? Usa auriculares. Con el sonido por los altavoces, el micrófono capta los instrumentos y tu voz queda muy baja en la grabación.",
       recVoice: "Grabar mi voz",
-      recAudio: "Solo audio", recScreen: "Pantalla + audio",
+      recAudio: "Solo audio", recVideo: "Vídeo + audio",
       ariaLX: "Mano izquierda, de lado", ariaLY: "Mano izquierda, arriba / abajo", ariaLS: "Mano izquierda, tamaño", ariaRX: "Mano derecha, de lado", ariaRY: "Mano derecha, arriba / abajo", ariaRS: "Mano derecha, tamaño",
       octMellow: "Más grave (−1)", octNormal: "Centro (0)", octBright: "Más aguda (+1)",
       chromatic: "Cromática", major: "mayor", minor: "menor",
@@ -1245,7 +1250,7 @@
       recChoiceTitle: "Registra", recChoiceBody: "Cosa vuoi registrare?",
       recHeadphones: "Registri la tua voce? Usa le cuffie. Con il suono dalle casse, il microfono capta gli strumenti e la tua voce risulta molto bassa nella registrazione.",
       recVoice: "Registra la mia voce",
-      recAudio: "Solo audio", recScreen: "Schermo + audio",
+      recAudio: "Solo audio", recVideo: "Video + audio",
       ariaLX: "Mano sinistra, di lato", ariaLY: "Mano sinistra, su / giù", ariaLS: "Mano sinistra, grandezza", ariaRX: "Mano destra, di lato", ariaRY: "Mano destra, su / giù", ariaRS: "Mano destra, grandezza",
       octMellow: "Più grave (−1)", octNormal: "Centro (0)", octBright: "Più acuta (+1)",
       chromatic: "Cromatica", major: "maggiore", minor: "minore",
@@ -1575,15 +1580,11 @@
   let rack = null;
   let instruments = {};
   let currentInstrument = 'piano';
-  let recorder = null, streamDest = null;
 
   function disposeAudioNodes() {
     if (rack) rack.dispose();
-    try { if (recorder) recorder.dispose(); } catch { /* already disposed */ }
     rack = null;
     instruments = {};
-    recorder = null;
-    streamDest = null;
   }
 
   async function initAudio() {
@@ -1592,12 +1593,6 @@
     disposeAudioNodes();
     rack = await createRack({ onSample: (n, of) => setBoot('sounds', (n / of) * 0.95) });
     instruments = rack.instruments;
-
-    recorder = new Tone.Recorder();
-    rack.master.connect(recorder);
-    // Raw MediaStream of the master mix, used when recording screen + audio together.
-    streamDest = Tone.getContext().rawContext.createMediaStreamDestination();
-    rack.master.connect(streamDest);
 
     audioReady = true;
   }
@@ -1650,7 +1645,7 @@
 
   // Leaving the page ends the sound, a latched Sustain included.
   pageSound({
-    isPlaying: () => isRecording || currentlyPlayingKeys.length > 0,
+    isPlaying: () => recorder.busy || currentlyPlayingKeys.length > 0,
     stop: () => {
       sustainLatchOn = false;
       sustainLatchBtn.classList.remove('latched');
@@ -1680,155 +1675,70 @@
     chordBanner.classList.add('idle');
   }
 
-  // --- RECORDER ---
-  let isRecording = false, recStartTime = 0, recTimer = null;
-  const fmtTime = ms => {
-    const s = Math.floor(ms / 1000);
-    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  };
+  // --- RECORDING (shared/recorder.js: the sound alone, or a video of the stage, your voice mixed in) ---
+  // The video has what people look at: the camera, the wheels, the hands, the chord,
+  // the name and the credit. The buttons and windows stay out of it.
+  const micNotice = createMicNotice({ t });
+  const room = $('container');
+  const picture = createPicture({
+    video, canvases: { over: canvas }, shape: $('media-wrapper'), back: document.body,
+    stage: () => ({ width: room.clientWidth, height: room.clientHeight }), toStage: toLocal,
+    still(pen) {
+      pen.frame($('theme-frame'));
+      pen.svg($('xmas-lights'));
+      pen.text($('choordination-watermark'));
+      pen.text($('patreon-link'));
+      pen.text($('designer-credit'));
+    },
+  });
+  const recorder = createRecorder({ name: 'choordination', master: () => rack.master, picture, voiceLost: () => micNotice.show('voice'), onChange: showRecording });
+  let recTimer = null;
+  const fmtTime = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   function updateRecordButtons() {
-    recordBtn.textContent = isRecording ? fmtTime(Date.now() - recStartTime) : 'REC';
-    recordBtn.classList.toggle('recording', isRecording);
-    recordBtn.setAttribute('aria-label', t(isRecording ? 'recStopAria' : 'recordAria'));
-    touchRecordBtn.textContent = isRecording ? fmtTime(Date.now() - recStartTime) : '';
-    touchRecordBtn.classList.toggle('recording', isRecording);
-    touchRecordBtn.setAttribute('aria-label', t(isRecording ? 'recStopAria' : 'recordAria'));
-  }
-  let recMode = 'audio'; // 'audio' | 'screen'
-  let screenRecorder = null, screenStream = null, screenChunks = [];
-
-  // Encode an AudioBuffer as 16-bit PCM WAV so audio exports open anywhere.
-  function audioBufferToWavBlob(buffer) {
-    const numCh = Math.min(2, buffer.numberOfChannels || 1);
-    const rate = buffer.sampleRate;
-    const frames = buffer.length;
-    const dataSize = frames * numCh * 2;
-    const ab = new ArrayBuffer(44 + dataSize);
-    const dv = new DataView(ab);
-    const wstr = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
-    wstr(0, 'RIFF'); dv.setUint32(4, 36 + dataSize, true); wstr(8, 'WAVE');
-    wstr(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
-    dv.setUint16(22, numCh, true); dv.setUint32(24, rate, true);
-    dv.setUint32(28, rate * numCh * 2, true); dv.setUint16(32, numCh * 2, true); dv.setUint16(34, 16, true);
-    wstr(36, 'data'); dv.setUint32(40, dataSize, true);
-    const chans = [];
-    for (let c = 0; c < numCh; c++) chans.push(buffer.getChannelData(c));
-    let off = 44;
-    for (let i = 0; i < frames; i++) {
-      for (let c = 0; c < numCh; c++) {
-        const s = Math.max(-1, Math.min(1, chans[c][i]));
-        dv.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-        off += 2;
-      }
+    const on = recorder.on;
+    recordBtn.textContent = on ? fmtTime(recorder.seconds) : 'REC';
+    touchRecordBtn.textContent = on ? fmtTime(recorder.seconds) : '';
+    for (const b of [recordBtn, touchRecordBtn]) {
+      b.classList.toggle('recording', on);
+      b.setAttribute('aria-label', t(on ? 'recStopAria' : 'recordAria'));
     }
-    return new Blob([ab], { type: 'audio/wav' });
   }
-
-  function downloadBlob(blob, prefix, ext) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = prefix + '-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.' + ext;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  }
-  function beginRecordingUI() {
-    isRecording = true;
-    recStartTime = Date.now();
-    recTimer = setInterval(updateRecordButtons, 500);
+  function showRecording() {
+    clearInterval(recTimer);
+    if (recorder.on) recTimer = setInterval(updateRecordButtons, 500);
     updateRecordButtons();
+    if (recorder.finishing) showFinalizing(); else hideFinalizing();
   }
-  // The REC button first asks what to capture: just the audio, or the screen too.
-  let recStarting = false; // true while the browser asks for the microphone
-  function toggleRecording(opener) {
-    if (!audioReady || !recorder || recStarting) return;
-    if (isRecording) { stopRecording(); return; }
-    $("rec-screen-btn").style.display = navigator.mediaDevices?.getDisplayMedia ? '' : 'none';
-    openModal(recChoiceModal, opener || null);
-  }
-  async function startAudioRecording() {
-    hideAllModals();
-    recStarting = true;
-    await connectVoice();
-    recStarting = false;
-    recMode = 'audio';
-    recorder.start();
-    beginRecordingUI();
-  }
-  // Brief overlay shown while a finished recording is assembled/encoded, so the
-  // heavy work happens AFTER capture instead of stuttering the live interface.
+  // Brief overlay shown while a finished recording becomes a file.
+  let finalizing = false;
   function showFinalizing() {
+    finalizing = true;
     uiLayer.style.display = 'flex';
     uiLayer.innerHTML = `<div class="loading-text" role="status"><h2 class="busy-words">${t('finalizingVideo')}</h2><div class="busy-dots" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
   }
-  function hideFinalizing() { uiLayer.style.display = 'none'; uiLayer.innerHTML = ''; }
-  const nextPaint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-
-  async function startScreenRecording() {
-    hideAllModals();
-    let stream;
-    try {
-      // Cap the capture at 30 fps so software encoders don't choke the UI.
-      stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
-    } catch { return; } // user dismissed the browser's screen picker
-    // Ask for the mic only after the screen picker: the picker needs the click's user activation.
-    recStarting = true;
-    await connectVoice();
-    recStarting = false;
-    recMode = 'screen';
-    screenStream = stream;
-    const mixed = new MediaStream([...stream.getVideoTracks(), ...streamDest.stream.getAudioTracks()]);
-    // Prefer hardware-accelerated codecs (MP4/H.264 first — shareable and fast
-    // where available; then lightweight VP8; VP9 only as a last resort since its
-    // software encoder is the usual cause of recording lag).
-    const mime = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm']
-      .find(m => MediaRecorder.isTypeSupported(m)) || '';
-    const opts = { videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000 };
-    if (mime) opts.mimeType = mime;
-    screenChunks = [];
-    screenRecorder = new MediaRecorder(mixed, opts);
-    screenRecorder.ondataavailable = (e) => { if (e.data && e.data.size) screenChunks.push(e.data); };
-    screenRecorder.onstop = async () => {
-      showFinalizing();
-      await nextPaint(); // let the overlay paint before assembling the file
-      const type = (screenRecorder && screenRecorder.mimeType) || mime || 'video/webm';
-      downloadBlob(new Blob(screenChunks, { type }), 'choordination-video', type.includes('mp4') ? 'mp4' : 'webm');
-      screenChunks = [];
-      if (screenStream) screenStream.getTracks().forEach(tr => tr.stop());
-      screenStream = null;
-      screenRecorder = null;
-      hideFinalizing();
-    };
-    // If the user ends the share from the browser chrome, wrap up the recording.
-    stream.getVideoTracks()[0].addEventListener('ended', () => { if (isRecording && recMode === 'screen') stopRecording(); });
-    screenRecorder.start(); // no timeslice → one blob at stop, minimal overhead
-    beginRecordingUI();
+  function hideFinalizing() {
+    if (!finalizing) return;
+    finalizing = false;
+    uiLayer.style.display = 'none';
+    uiLayer.innerHTML = '';
   }
-  async function stopRecording() {
-    clearInterval(recTimer);
-    isRecording = false;
-    updateRecordButtons();
-    if (recMode === 'screen') {
-      if (screenRecorder && screenRecorder.state !== 'inactive') screenRecorder.stop(); // onstop finalizes
-      disconnectVoice();
-    } else {
-      const blob = await recorder.stop();
-      disconnectVoice();
-      showFinalizing();
-      await nextPaint();
-      try {
-        // Re-encode the compressed capture as WAV — universally usable.
-        const buf = await Tone.getContext().rawContext.decodeAudioData(await blob.arrayBuffer());
-        downloadBlob(audioBufferToWavBlob(buf), 'choordination-audio', 'wav');
-      } catch (err) {
-        console.warn('WAV conversion failed, saving original capture', err);
-        const ext = blob.type.includes('mp4') ? 'm4a' : (blob.type.includes('ogg') ? 'ogg' : 'webm');
-        downloadBlob(blob, 'choordination-audio', ext);
-      }
-      hideFinalizing();
+  // The REC button first asks what to capture: just the sound, or a video.
+  async function toggleRecording(opener) {
+    if (recorder.on) {
+      const take = await recorder.stop();
+      if (take) saveTake({ t, file: take.file }); else micNotice.show('recording');
+      return;
     }
+    if (!audioReady || recorder.busy) return;
+    recorder.prepare();
+    // The touch pads are buttons, with no camera and no wheels: only their sound is recorded.
+    $("rec-video-btn").style.display = recorder.canFilm() && !touchOnly() ? '' : 'none';
+    openModal(recChoiceModal, opener || null);
+  }
+  async function record(film) {
+    hideAllModals();
+    micNotice.hide();
+    if (!await recorder.start({ film, voice: recVoiceToggle.checked })) micNotice.show('recording');
   }
 
   // --- PATREON NAG (a natural pause: 10 s with no chord after playing; at most
@@ -1863,7 +1773,7 @@
     if (Date.now() < nagEligibleAt) return;
     if (nagShownAt() && Date.now() - nagShownAt() < NAG_INTERVAL_MS) return;
     if (currentDialog()) return;
-    if (isRecording) return;
+    if (recorder.busy) return;
     if (currentlyPlayingKeys.length > 0) { lastActivityTime = Date.now(); return; }
     if (Date.now() - lastActivityTime < NAG_IDLE_MS) return; // wait for a 10 s idle window
     openModal(patreonNag, null);
@@ -2115,7 +2025,7 @@
   }
   async function initCamera() {
     // The camera only: the microphone is asked for when a recording with
-    // "Record my voice" starts (connectVoice; Drephie, 2026-12-05).
+    // "Record my voice" starts (shared/recorder.js; Drephie, 2026-12-05).
     currentStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
     video.srcObject = currentStream;
     await new Promise(res => {
@@ -2127,66 +2037,9 @@
     lastVideoTime = -1;
     resetCalibration();
   }
-  // --- VOICE IN RECORDINGS ("Record my voice" switch in the recording window) ---
-  // While a recording with the switch on runs, the mic is routed into BOTH
-  // recording paths (Tone.Recorder for audio takes and streamDest for screen
-  // recordings). The mic is asked for when such a recording starts (echo
-  // cancelling and noise cleaning off: they muted the voice under the chords,
-  // even with headphones) and closed when it ends.
-  // The mic is never monitored, so there is no feedback.
-  let micTapSrc = null, micTapGain = null, micTapStream = null, micOnlyStream = null;
-  function closeMicTap() {
-    try { if (micTapSrc) micTapSrc.disconnect(); if (micTapGain) micTapGain.disconnect(); } catch { /* ignore */ }
-    micTapSrc = null; micTapGain = null; micTapStream = null;
-  }
-  const micNotice = createMicNotice({ t });
-  let doneVoice = () => {}, stopWatching = () => {};
-  async function connectVoice() {
-    micNotice.hide();
-    if (!recVoiceToggle.checked) return;
-    let stream = currentStream && currentStream.getAudioTracks().length ? currentStream : null;
-    if (!stream) {
-      doneVoice = recordingSession();
-      try {
-        micOnlyStream = await askMicrophone({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
-        stream = micOnlyStream;
-        stopWatching = watchVoice(stream.getAudioTracks()[0], () => micNotice.show('voice'));
-      } catch (err) {
-        // No mic or permission refused: record the instruments only, and say so.
-        console.warn('Microphone unavailable', err);
-        doneVoice();
-        micNotice.show('voice');
-        return;
-      }
-    }
-    try {
-      if (micTapStream !== stream) {
-        closeMicTap();
-        const rawCtx = Tone.getContext().rawContext;
-        micTapSrc = rawCtx.createMediaStreamSource(stream);
-        micTapGain = rawCtx.createGain();
-        micTapGain.gain.value = 1;
-        micTapSrc.connect(micTapGain);
-        micTapStream = stream;
-      }
-      if (streamDest) micTapGain.connect(streamDest);
-      if (recorder) Tone.connect(micTapGain, recorder);
-    } catch (err) { console.warn('Mic tap failed', err); }
-  }
-  function disconnectVoice() {
-    stopWatching();
-    try { if (micTapGain) micTapGain.disconnect(); } catch { /* ignore */ }
-    if (micOnlyStream) {
-      if (micTapStream === micOnlyStream) closeMicTap();
-      micOnlyStream.getTracks().forEach(tr => tr.stop());
-      micOnlyStream = null;
-    }
-    doneVoice();
-  }
   function stopCamera() {
     keepAwake(false);
     if (currentStream) currentStream.getTracks().forEach(tr => tr.stop());
-    if (micTapStream && micTapStream === currentStream) closeMicTap();
     currentStream = null;
     video.srcObject = null;
     cameraReady = false;
@@ -2218,7 +2071,7 @@
     catch (err) { console.error('Camera failed', err); showError('errCameraTitle', cameraErrorKey(err, 'errCameraBody'), err, startVision, true); }
   }
   function checkCameraPause() {
-    if (!engineStarted || !visionOn() || isRecording) { lastSeenMs = performance.now(); return; }
+    if (!engineStarted || !visionOn() || recorder.busy) { lastSeenMs = performance.now(); return; }
     const now = performance.now();
     if (document.hidden) {
       if (now - hiddenSinceMs >= HIDDEN_PAUSE_MS) pauseCamera('hidden');
@@ -2296,8 +2149,8 @@
   }
 
   function processVision(nowMs) {
-    if (!handLandmarker || video.readyState < 2) return;
-    if (video.currentTime === lastVideoTime) return; // no new frame
+    if (!handLandmarker || video.readyState < 2) return false;
+    if (video.currentTime === lastVideoTime) return false; // no new frame
     lastVideoTime = video.currentTime;
     lastFrameAdvanceMs = nowMs;
     frameCount++;
@@ -2350,6 +2203,7 @@
         }
       }
     }
+    return true;
   }
 
   // --- ZONE SELECTION (bounded + retrigger hysteresis) ---
@@ -2437,6 +2291,7 @@
       themeCache[side] = far ? own : bright(color) > 128 ? '#14090c' : '#ffffff';
     }
     document.body.style.setProperty('--on-right', themeCache.onRight);
+    picture.changed(600);   // the camera's colours take half a second to change
   }
 
   // uiScale shrinks canvas text/overlays proportionally on short screens
@@ -2466,6 +2321,7 @@
 
     const mode = accMode.value;
     const active = visionOn();
+    let fresh = false;   // a new camera picture was read
     const layout = computeLayout();
     if (activeNoteIdx >= leftChordNames.length) activeNoteIdx = 0;
     if (activeTypeIdx >= currentModifiers.length) activeTypeIdx = 0;
@@ -2474,7 +2330,7 @@
     for (const z of Object.values(zones)) { z.hand = null; z.pinch = false; }
 
     if (active) {
-      processVision(nowMs);
+      fresh = processVision(nowMs);
       // If the camera feed froze (tab switch, device hiccup), the last detected
       // hands are stale — never let a frozen "pinch" keep holding notes.
       if (visionState.hands.length > 0 && lastFrameAdvanceMs && nowMs - lastFrameAdvanceMs > 1000) visionState.hands = [];
@@ -2597,6 +2453,7 @@
     drawStatus(active && browSustainOn && !calib.done ? t('calibrating') : hintNow(active, nowMs), nowMs, W, H);
 
     if (active) for (const hand of visionState.hands) drawSkeleton(hand, W, H);
+    recorder.frame(nowMs, fresh);
 
     requestAnimationFrame(renderLoop);
   }
@@ -2611,7 +2468,7 @@
   function hintNow(active, nowMs) {
     const n = active ? visionState.hands.length : 0;
     if (!active || n !== handsSeen || (browSustainOn && !calib.done)) { handsSeen = n; handsSince = nowMs; }
-    if (heardMs >= KNOWS_MS || isRecording || uiEditMode) return '';
+    if (heardMs >= KNOWS_MS || recorder.busy || uiEditMode) return '';
     if (accMode.value === 'keyboard') {
       const last = Math.min(currentModifiers.length, 8) - 1;
       return t('hintWheels').replace('{kinds}', last > 0 ? t('hintKinds').replace('{k}', 'QWERTYUI'[last]) : 'Q');
@@ -3197,8 +3054,8 @@
     saveSettings();
   });
   recordBtn.addEventListener('click', () => toggleRecording(recordBtn));
-  $("rec-audio-btn").addEventListener('click', startAudioRecording);
-  $("rec-screen-btn").addEventListener('click', startScreenRecording);
+  $("rec-audio-btn").addEventListener('click', () => record(false));
+  $("rec-video-btn").addEventListener('click', () => record(true));
 
   startBtn.addEventListener('click', startEngine);
   $("boot-nocam").addEventListener('click', startWithoutCamera);
