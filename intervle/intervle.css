@@ -32,7 +32,8 @@
 }
 .answers[data-mode="easy"] .answer { font-size: 14px; min-height: clamp(44px, 6dvh, 54px); }
 .answers:not([data-mode="easy"]) .answer-name { font-size: calc(18 * var(--u)); }
-.answer-sub { font-size: calc(11 * var(--u)); font-weight: 500; opacity: 0.88; }
+.answer-sub { font-size: calc(12 * var(--u)); font-weight: 500; opacity: 0.88; }
+@media (max-width: 360px) { body[data-theme="retro"] .answer-sub { letter-spacing: -0.06em; } }   /* "12 semitonos" on one line */
 .answer:active:not(.tried) { transform: scale(0.95); }
 .answer.tried { cursor: default; }
 .answer.bad { opacity: 0.75; text-decoration: line-through; }

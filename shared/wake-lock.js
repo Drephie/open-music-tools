@@ -1,8 +1,8 @@
-/* shared/wake-lock.js: keeps the screen on while a camera tool plays: the hands
- * are in the air and nobody touches the phone, so it would dim and lock.
+/* shared/wake-lock.js: keeps the screen on while a tool plays, listens or sees:
+ * nobody touches the phone then, so it would dim and lock.
  *
- *   keepAwake(true)   when the camera picture runs
- *   keepAwake(false)  when it stops, pauses or fails
+ *   keepAwake(true)   when the sound, the microphone or the camera runs
+ *   keepAwake(false)  when it stops, pauses or fails: never while nothing runs
  *
  * Calling it twice does no harm. The browser drops the lock when the page is
  * hidden or left; it is asked for again when the page comes back, while still

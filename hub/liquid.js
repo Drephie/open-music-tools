@@ -17,7 +17,7 @@ export function startLiquid(main) {
     if (!isGlass()) return;
     boxes = cards.map((card) => { const r = card.getBoundingClientRect(); return { card, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; });
     edges.clear();
-    const lists = matchMedia('(max-width: 600px)').matches;
+    const lists = matchMedia('(max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)').matches;
     for (const a of boxes) {
       const light = a.card.querySelector('.glass-light');
       light.replaceChildren();

@@ -16,7 +16,8 @@
  *     style="display:none"><div class="modal-header"><h2>…</h2>
  *     <button class="close-btn">×</button></div>…</div>  (shared/ui/modal.js)
  *   A window holding dropdowns: add class "has-dropdowns" so their lists can
- *     reach past its edge (it then doesn't scroll; keep it short).
+ *     reach past its edge (it then doesn't scroll; keep it short. On touch screens
+ *     modal.js lets it scroll when it is too tall: class "scrolls").
  *   Patreon window (page.js createSupportPrompt): <div class="modal-overlay"
  *     role="dialog" aria-modal="true" style="display:none"><div class="centered-modal
  *     support-card"><button class="close-btn support-close">×</button>…
@@ -90,12 +91,17 @@ body {
   scrollbar-color: color-mix(in srgb, var(--color-text) 60%, transparent) transparent;
 }
 ::selection { background: color-mix(in srgb, var(--color-left) 40%, transparent); color: var(--color-text); }
-/* Phones: thinner theme frames and 16 px margins, so nothing eats the screen. */
-@media (max-width: 600px) {
-  body { --gutter: var(--space-4); --fx: min(var(--frame-sides), 4px); --fy-top: min(var(--frame-top), 4px); --fy-bottom: min(var(--frame-bottom), 4px); }
+/* Phones: thinner theme frames (also on their side) and 16 px margins, so nothing eats the screen. */
+@media (max-width: 600px) { body { --gutter: var(--space-4); } }
+@media (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  body { --fx: min(var(--frame-sides), 4px); --fy-top: min(var(--frame-top), 4px); --fy-bottom: min(var(--frame-bottom), 4px); }
 }
 @media not ((hover: hover) and (pointer: fine)) {
   .computer-only { display: none !important; }
+}
+/* A sideways phone (the one rule: specs/design-rules.md): the camera-less tools start close to the edges. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .page:has(> main:is(.pitch-main, .tuner, .trainer, .met)) { gap: 4px; padding-top: calc(var(--fy-top) + 4px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 4px + env(safe-area-inset-bottom)); }
 }
 /* Christmas: the string of lights along the top of every page (page.js hangs
    it, shared/ui/xmas-lights.js draws it). Never in the way of a tap. */
@@ -289,6 +295,17 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 @media (min-width: 701px) and (hover: hover) and (pointer: fine) { .centered-modal:where(:not(.has-dropdowns)) { max-height: calc(100dvh - 24px); } }
 /* A computer page at 200 %: the little room there is goes to the list. */
 @media (min-width: 600px) and (max-height: 600px) and (hover: hover) and (pointer: fine) { .centered-modal.has-dropdowns { max-height: calc(100dvh - 24px); } }
+/* Touch screens: a window with dropdowns that is too tall for the screen scrolls (modal.js measures it), its title in view. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .centered-modal.has-dropdowns.scrolls { overflow-x: hidden; overflow-y: auto; scroll-padding-top: 96px; }
+  .centered-modal.has-dropdowns.scrolls > * { flex-shrink: 0; }
+  .centered-modal:is(.scrolls, .bug-open) > .modal-header { position: sticky; top: calc(-1 * var(--win-top, var(--space-5))); z-index: 2; margin-top: calc(-1 * var(--win-top, var(--space-5))); padding-top: var(--win-top, var(--space-5)); background: var(--bg-select); }
+}
+@media (not ((hover: hover) and (pointer: fine))) and (max-height: 560px) { .centered-modal.scrolls > .modal-header { padding-top: min(var(--win-top, var(--space-3)), var(--space-3)); } }
+/* A sideways phone: windows use its width. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .centered-modal { width: min(600px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: calc(100dvh - 24px); }
+}
 /* Tab never leaves a control under the title that stays at the top. */
 .centered-modal:not(.has-dropdowns) { scroll-padding-top: 96px; }
 .season-note { margin: var(--space-2) 0 0; font-size: 14px; line-height: 1.45; color: var(--color-right); text-wrap: pretty; }
@@ -352,6 +369,8 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
   .page:not(.hub-page) .tool-footer { column-gap: 10px; letter-spacing: -0.015em; }   /* one line on phones */
   .page:not(.hub-page) .legal-links { column-gap: 10px; }
 }
+/* The narrowest phones: Retro's wide letters break a long name only at a syllable, with a hyphen. */
+@media (max-width: 360px) { body[data-theme="retro"] .tool-title { font-size: 15px; letter-spacing: -0.03em; -webkit-hyphens: auto; hyphens: auto; } }
 
 /* While a tool listens, its Start / Stop button (.listen-btn.on) shows how loud
    the microphone hears you: a thin line along its foot that grows with the
@@ -372,13 +391,18 @@ body[data-theme="snap"] .panel { border-color: transparent; backdrop-filter: non
   padding: 10px 14px 10px 42px; border-radius: var(--radius-control); text-align: left; line-height: 1.4; color: var(--color-text);
   background: color-mix(in srgb, var(--color-bad) 14%, var(--bg-page)); border: 1px solid color-mix(in srgb, var(--color-bad) 55%, transparent);
 }
+.mic-msg { scroll-margin-block: 24px; }   /* page.js scrolls it into view on phones */
 :is(.mic-msg, .status.msg .status-main)::before {
   content: ''; position: absolute; left: 13px; top: 11px; width: 20px; height: 20px; background: var(--color-bad);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4l-.4 7h-1.6zM12 15.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4l-.4 7h-1.6zM12 15.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-/* The sound didn't load: over the bottom of the page on computers, so the board never moves. */
-@media (min-width: 1000px) {
-  .loading.loading.mic-msg.mic-msg { position: fixed; z-index: 900; top: auto; right: auto; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(38em, calc(100vw - 32px)); margin: 0; pointer-events: none; }
+/* The sound didn't load: over the bottom of the page, so nothing moves under the hand. */
+.loading.loading.mic-msg.mic-msg { position: fixed; z-index: 900; top: auto; right: auto; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(38em, calc(100vw - 32px)); margin: 0; pointer-events: none; }
+/* On phones the page can be scrolled clear of it, and a tap puts it away (page.js). */
+@media not (min-width: 1000px) {
+  .loading.loading.mic-msg.mic-msg { bottom: calc(8px + env(safe-area-inset-bottom)); width: calc(100vw - 16px); max-width: 38em; font-size: 14px; padding-block: 8px; pointer-events: auto; }
+  .panel:has(> .loading.mic-msg:not([hidden])) { backdrop-filter: none; -webkit-backdrop-filter: none; }   /* a blurred panel would hold the line inside itself */
+  body:has(.loading.mic-msg:not([hidden])) .page:not(:has(> .piano-main)) { margin-bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
 /* A file that can't be opened while a song is open: the same place, and the song stays. */
 .over-page.over-page.mic-msg.mic-msg { position: fixed; z-index: 900; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(38em, calc(100vw - 32px)); margin: 0; }

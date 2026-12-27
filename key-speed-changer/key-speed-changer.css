@@ -116,10 +116,12 @@ body[data-theme="pink"] .link-btn { color: var(--color-left); }
   .make { justify-content: center; }
 }
 
-/* A computer page zoomed in: both panels beside each other, the main button in view. */
 @media (min-width: 680px) and (max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine) {
-  .page { gap: 8px; padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
   .tool-footer a::after { bottom: -6px; }   /* the links' click areas end with the page */
+}
+/* A computer page zoomed in and a sideways phone: both panels beside each other, the main button in view. */
+@media (min-width: 680px) and (max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 680px) {
+  .page { gap: 8px; padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
   .ksc.has-song { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
 

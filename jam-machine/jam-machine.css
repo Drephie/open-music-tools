@@ -144,7 +144,7 @@ body[data-theme="pink"] .bar.narrow .beats { padding: 0 14px; }
 .sr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .bar-top { flex: none; height: 13px; display: flex; align-items: center; justify-content: center; gap: 4px; }
-.bar-num { font: 700 calc(11 * var(--u))/1 var(--font-main); color: var(--color-text-inactive); }
+.bar-num { font: 700 calc(12 * var(--u))/1 var(--font-main); color: var(--color-text-inactive); }
 .bar-lock { width: 12px; height: 12px; color: var(--color-right); }
 .bar-name {
   flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center;
@@ -225,6 +225,7 @@ body[data-theme="pink"] :is(.actions, .chord-actions, .file-actions, .section-ac
 
 /* --- Change a chord --- */
 #chord-modal { gap: var(--space-3); }
+#chord-modal > * { flex-shrink: 0; }   /* a low screen scrolls the window: squeezed rows would lie over each other */
 #chord-modal .group-label { margin-top: var(--space-1); }
 .choice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .choice {
@@ -232,7 +233,7 @@ body[data-theme="pink"] :is(.actions, .chord-actions, .file-actions, .section-ac
   background: var(--color-panel); color: var(--color-text); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
 }
 .choice b { font: var(--title-weight) calc(17 * var(--u))/1.05 var(--font-display); letter-spacing: var(--title-spacing); overflow-wrap: anywhere; }
-.choice small { font: 700 calc(11 * var(--u))/1 var(--font-num); color: var(--color-text-inactive); }
+.choice small { font: 700 calc(12 * var(--u))/1 var(--font-num); color: var(--color-text-inactive); }
 .choice[aria-pressed="true"] { background: var(--color-left); border-color: var(--color-left); color: var(--color-text-pinched); }
 .choice[aria-pressed="true"] small { color: inherit; }
 .chord-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }

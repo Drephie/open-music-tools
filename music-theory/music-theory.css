@@ -234,6 +234,7 @@ body:is([data-theme="christmas"], [data-theme="rouge"], [data-theme="snap"]) .mu
 .gift-next .gift { animation: none; flex: none; }
 .gift-next .holo.small { width: 60px; }
 .gift-next .gift-tag, .gift-next .card-label { display: none; }
+@media (max-width: 999px) { #done-gifts:has(.is-new) .gift-next { display: none; } }   /* a new card was won: Next stays in sight under it */
 .gift-next-text { margin: 0; font-size: calc(14 * var(--u)); line-height: 1.35; }
 @keyframes gift-in { from { transform: translateY(16px) scale(0.8); opacity: 0; } }
 
@@ -287,7 +288,13 @@ body:is([data-theme="christmas"], [data-theme="rouge"], [data-theme="snap"]) .mu
 .card-art .solid { fill: var(--color-text); stroke: none; }
 .card-label { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
 .card-name { font-family: var(--font-display); font-size: calc(15 * var(--u)); font-weight: 800; line-height: 1.1; text-wrap: balance; text-shadow: 0 1px 6px color-mix(in srgb, var(--bg-page) 60%, transparent); }
-.card-text { font-size: calc(11 * var(--u)); line-height: 1.25; text-wrap: balance; }
+.card-text { font-size: calc(12 * var(--u)); line-height: 1.25; text-wrap: balance; }
+/* The smallest phones: a smaller picture and less edge, so the words stay whole. */
+@media (max-width: 360px) {
+  .card-grid .holo-in { padding: 6% 1px 4%; gap: 2px; }
+  .card-grid .card-art { width: 50%; }
+  .card-grid .card-text { line-height: 1.15; letter-spacing: -0.025em; }
+}
 .holo.locked .holo-in { border-color: transparent; }
 .holo.locked .card-art { background: none; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-text) 18%, transparent); }
 .holo.locked { background: transparent; border: 1.5px dashed color-mix(in srgb, var(--color-text) 30%, transparent); transform: none; }

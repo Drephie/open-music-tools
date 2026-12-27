@@ -354,7 +354,9 @@ function showSetup() {
 function renderSetup() {
   $('setup-voices').innerHTML = VOICE_ORDER.map((v) => `<button type="button" class="chip" data-voice="${v}" aria-pressed="${settings.voice === v}">${t('voice_' + v)}</button>`).join('');
   [...$('setup-hear').children].forEach((b) => b.setAttribute('aria-pressed', String(settings.hearing === b.dataset.hear)));
-  $('setup-go').disabled = !settings.voice || !settings.hearing;
+  const go = $('setup-go'), waited = go.disabled;
+  go.disabled = !settings.voice || !settings.hearing;
+  if (waited && !go.disabled) go.scrollIntoView({ block: 'nearest' });   // the last choice was made: Start comes into view on small screens
   finder.show();
 }
 $('setup-voices').addEventListener('click', (e) => { const b = e.target.closest('[data-voice]'); if (!b) return; settings.voice = b.dataset.voice; save(); renderSetup(); $('setup-voices').querySelector(`[data-voice="${settings.voice}"]`).focus({ preventScroll: true }); });
@@ -819,7 +821,8 @@ function burst(count = 22) {
   setTimeout(() => { box.innerHTML = ''; }, 1500);
 }
 function showLoading(on, failed = false) {
-  for (const id of ['quiz-loading', 'learn-loading']) { $(id).hidden = !on && !failed; $(id).textContent = t(failed ? 'loadFailed' : 'loading'); }
+  const floats = failed && !matchMedia('(min-width: 1000px)').matches;   // on phones: page.css's floating line, nothing moves
+  for (const id of ['quiz-loading', 'learn-loading']) { $(id).hidden = !on && !failed; $(id).classList.toggle('mic-msg', floats); $(id).textContent = t(failed ? 'loadFailed' : 'loading'); }
 }
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---

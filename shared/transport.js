@@ -42,7 +42,8 @@
  *   createTapTempo({ resetAfterMs = 2500, maxTaps = 5 })
  *     .tap(nowMs = performance.now()) -> BPM averaged over the last taps
  *     (clamped), or null until there are two taps. A pause longer than
- *     resetAfterMs starts over. .reset()
+ *     resetAfterMs starts over. .reset(). .undo() forgets the last tap (the
+ *     finger was scrolling): the taps before it are as they were.
  *   TEMPO_MARKINGS, tempoMarking(bpm)
  *     the Italian tempo word for a speed: Largo 40-59, Larghetto 60-65,
  *     Adagio 66-75, Andante 76-107, Moderato 108-119, Allegro 120-167,
@@ -143,8 +144,10 @@ export function countIn(clicks, sound, startTime, beats = 4) {
 
 export function createTapTempo({ resetAfterMs = 2500, maxTaps = 5 } = {}) {
   const tapTimes = [];
+  let before = [];
   return {
     tap(nowMs = performance.now()) {
+      before = [...tapTimes];
       if (tapTimes.length && nowMs - tapTimes[tapTimes.length - 1] > resetAfterMs) tapTimes.length = 0;
       tapTimes.push(nowMs);
       if (tapTimes.length > maxTaps) tapTimes.shift();
@@ -153,7 +156,8 @@ export function createTapTempo({ resetAfterMs = 2500, maxTaps = 5 } = {}) {
       for (let i = 1; i < tapTimes.length; i++) gaps.push(tapTimes[i] - tapTimes[i - 1]);
       return clampBpm(Math.round(60000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length)));
     },
-    reset() { tapTimes.length = 0; },
+    undo() { tapTimes.splice(0, tapTimes.length, ...before); },
+    reset() { tapTimes.length = 0; before = []; },
   };
 }
 

@@ -32,6 +32,7 @@ import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
+import { keepAwake } from '../shared/wake-lock.js';
 import { LEARN_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -72,7 +73,7 @@ const { t, tf } = i18n;
 const views = { start: $('start-view'), busy: $('busy-view'), lesson: $('lesson-view') };
 function show(view) {
   for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
-  keepScreenAwake(wantsAwake());
+  keepAwake(wantsAwake());
   if (view !== 'busy') waitTitle(null);
 }
 const optionsModal = $('options-modal'), settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), supportModal = $('support-modal');
@@ -455,7 +456,7 @@ async function startEar() {
     const got = await startChordEar({ onState: heard, onEnd: (reason) => { stopEar(); say(''); micNotice.show(reason); } });
     if (my !== earStarting) { got.stop(); return; }
     ear = got;
-    keepScreenAwake(true);
+    keepAwake(true);
     armEar();
   } catch (e) {
     if (my !== earStarting) return;
@@ -468,7 +469,7 @@ function stopEar() {
   clearTimeout(nextTimer);
   const was = ear;
   ear = null;
-  if (was) { was.stop(); keepScreenAwake(wantsAwake()); }
+  if (was) { was.stop(); keepAwake(wantsAwake()); }
   listenUi(false);
   $('listen-btn').style.removeProperty('--level');
   if (lit && (lit.heard || lit.missing.length)) showKeys(lit.chord, lit.shape, { other: lit.other });
@@ -549,7 +550,7 @@ async function play({ clicks = step === 3 } = {}) {
   playing = true; struck = new Map();
   showPlaying();
   say('');
-  keepScreenAwake(true);
+  keepAwake(true);
   if (settings.sounds) startAudio().then(loadPiano).catch(() => {});
   const ready = player.play({ at: position, speed: speedNow(), loop: p ? [p.start, p.end] : null, clicks: clicks && p && position === p.start ? countIn(p) : [] });
   player.context.onstatechange = () => { if (playing && player.context.state === 'interrupted') stopPlaying(); };
@@ -565,7 +566,7 @@ function stopPlaying() {
   player.stop();
   if (rack) rack.instruments.piano.releaseAll();
   showPlaying();
-  keepScreenAwake(wantsAwake());
+  keepAwake(wantsAwake());
 }
 $('play-btn').addEventListener('click', () => (playing ? stopPlaying() : play()));
 function showPlaying() {
@@ -661,23 +662,10 @@ $('speed-slider').addEventListener('input', () => setSpeed(Number($('speed-slide
 
 // Keep the screen on while playing, listening or reading a song (where allowed).
 const wantsAwake = () => playing || !!ear || !views.busy.hidden;
-let wakeLock = null, wakeWanted = false;
-async function keepScreenAwake(on) {
-  wakeWanted = on;
-  try {
-    if (on && !wakeLock && 'wakeLock' in navigator) {
-      const lock = await navigator.wakeLock.request('screen');
-      if (!wakeWanted || wakeLock) { lock.release(); return; }   // asked for twice at once: one is enough
-      wakeLock = lock;
-      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
-    } else if (!on && wakeLock) { const lock = wakeLock; wakeLock = null; await lock.release(); }
-  } catch { /* not allowed now */ }
-}
 let hiddenTimer = 0;
 document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden') hiddenTimer = setTimeout(() => { if (ear) { stopEar(); say(''); } }, 1000);
-  else if (wantsAwake()) keepScreenAwake(true);
 });
 
 // --- GIVING IT A SONG ---

@@ -160,7 +160,7 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
   .step { font-size: calc(13 * var(--u)); } .step-n { display: none; }
   .also { min-height: 36px; }
   .shape-box { min-width: 126px; }
-  .also:has(.mini) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .mini { flex: none; padding: 0 10px; }
+  .also:has(.mini) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 0; margin: -4px 0; /* the row must not cut the buttons' touch areas */ } .mini { flex: none; padding: 0 10px; } .mini::after { inset: calc(-4px - var(--border-width)) 0; }
   .say { min-height: 2.6em; display: flex; align-items: center; }
   .say:empty { min-height: 0; }
 }
@@ -217,8 +217,13 @@ body[data-theme="bw"] .hand-mark { outline: 1px solid var(--color-text); }   /* 
   .hands-hint, .hand-label { font-size: var(--text-sm); }
 }
 
-/* A phone on its side: the chord, the keys and the buttons on one screen. */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 999px) {
+/* A phone on its side: without the picture the first choices fit the low screen. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .pick :is(.pick-icon, .pick-note) { display: none; }
+  .pick { padding: var(--space-3) var(--space-4); gap: var(--space-2); }
+}
+/* The chord, the keys and the buttons on one screen. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 999px) {
   body:has(#lesson-view:not([hidden])) .page { gap: 4px; padding-top: calc(var(--fy-top) + 6px + env(safe-area-inset-top)); }
   #lesson-view { max-width: none; gap: 6px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
   #lesson-view[hidden] { display: none; }
@@ -240,7 +245,7 @@ body[data-theme="bw"] .hand-mark { outline: 1px solid var(--color-text); }   /* 
   .play-box:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.5fr); gap: 4px 16px; align-items: center; }
   .play-box > .play-btn { grid-column: 1; grid-row: 1; min-height: 44px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 679px) {
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 679px) {
   #lesson-view { grid-template-columns: auto minmax(0, 1fr); } .song-name { display: none; } .step { letter-spacing: -0.03em; padding: 2px; font-size: calc(12 * var(--u)); }
   .song-bar .small-btn { padding: 0 10px; }
   .play-box:not([hidden]) { gap: 4px 12px; }

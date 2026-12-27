@@ -22,6 +22,7 @@ import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { withMouse } from '../shared/media-errors.js';
 import { pageSound, soundType } from '../shared/audio-session.js';
+import { keepAwake } from '../shared/wake-lock.js';
 import { waveShape } from '../shared/wave.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { createHearing, showHearing, createSteadyWords } from '../shared/ui/hearing.js';
@@ -162,7 +163,7 @@ async function startListening() {
   hearing.reset();
   tunerShown = lineShown = null;
   trace.break(nowS());
-  keepScreenAwake(true);
+  keepAwake(true);
   render(true);
   run();
 }
@@ -180,7 +181,7 @@ function stopListening() {
   loudness.reset();
   hearing.reset();
   showHearing(listenBtn, hearing);
-  keepScreenAwake(false);
+  keepAwake(false);
   showButtons();
   render(true);
   run();   // lets the ball settle back to rest
@@ -219,26 +220,6 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden' && wanted) hiddenTimer = setTimeout(stopListening, 1000);
 });
-
-// Keep the phone screen on while listening (where the browser allows it).
-let wakeLock = null;
-let wakeWanted = false;
-async function keepScreenAwake(on) {
-  wakeWanted = on;
-  try {
-    if (on && !wakeLock && 'wakeLock' in navigator) {
-      const lock = await navigator.wakeLock.request('screen');
-      // Stopped while the browser was granting it: let the screen sleep after all.
-      if (!wakeWanted) { lock.release(); return; }
-      wakeLock = lock;
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } else if (!on && wakeLock) {
-      const lock = wakeLock;
-      wakeLock = null;
-      await lock.release();
-    }
-  } catch { wakeLock = null; }
-}
 
 // --- THE GRAPH'S PIANO: tap a key to hear it ---
 // The samples load the first time the Graph shows, so the Tuner alone never downloads them.
@@ -416,7 +397,8 @@ function fitTitle() {
   titleEl.style.removeProperty('font-size');
   size = parseFloat(getComputedStyle(titleEl).fontSize);
   const tooBig = () => titleEl.scrollWidth > titleEl.clientWidth || titleEl.getBoundingClientRect().height > 2.5 * size * 1.2;
-  while (size > 11 && tooBig()) titleEl.style.fontSize = `${(size -= 0.5)}px`;
+  const least = document.body.dataset.theme === 'retro' ? 15 : 11;   // Retro breaks long words with a hyphen (page.css); the others would leave a letter alone
+  while (size > least && tooBig()) titleEl.style.fontSize = `${(size -= 0.5)}px`;
 }
 
 function readColors() {

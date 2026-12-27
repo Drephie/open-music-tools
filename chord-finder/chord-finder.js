@@ -561,8 +561,8 @@ function fitNow() {
 let nowWidth = 0;
 new ResizeObserver(() => { const w = $('now-box').clientWidth; if (w !== nowWidth) { nowWidth = w; if (phoneNow.matches) fitNow(); } }).observe($('now-box'));
 phoneNow.addEventListener('change', fitNow);
-// On a computer page zoomed in there is only room for the chords: they start put away, and that isn't saved.
-const zoomed = window.matchMedia('(max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine)');
+// On a phone held sideways, or a computer page zoomed in, there is only room for the chords: they start put away, and that isn't saved.
+const zoomed = window.matchMedia('(max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)');
 let zoomedOpen = false;
 // On a very small phone a new song also starts with it put away (looked at once, when the song appears; not saved).
 let songMix = null; // null: as in the settings

@@ -26,9 +26,17 @@
  *   modals.current()             the open modal, else fallback(), else null
  *   modals.focusablesIn(el)
  *
+ * On touch screens a .has-dropdowns window too tall for the screen scrolls (class
+ * "scrolls"), and Android's Back closes the open list, then the window.
+ *
  * Creating a manager adds one document keydown listener (Escape, and Tab kept
  * inside the current dialog). Close buttons conventionally have class "close-btn".
  */
+
+import { closeAllSelect } from './select.js';
+
+const byTouch = matchMedia('not all and (hover: hover) and (pointer: fine)');   // as in page.css
+const LIST = '.select-items:not(.select-hide)';
 
 export const focusablesIn = (el) => [...el.querySelectorAll('button, [href], input, select, [tabindex]:not([tabindex="-1"])')]
   .filter(n => !n.disabled && n.offsetParent !== null);
@@ -38,6 +46,41 @@ export function createModalManager({ modals, fallback = () => null, onHidden = n
   let dim = null;
   let openModalEl = null;
   let modalOpener = null;
+
+  // On a touch screen a window with dropdowns lets their lists reach past its edge, until it is
+  // too tall for the screen: then it scrolls (class "scrolls", page.css). Measured again whenever
+  // something in it changes size (another language, a note, the bug report), not under an open list.
+  function fit() {
+    const w = openModalEl;
+    if (!w || !w.matches('.centered-modal.has-dropdowns') || w.querySelector(LIST)) return;
+    const top = w.scrollTop;
+    w.classList.remove('scrolls');
+    if (!byTouch.matches || w.scrollHeight <= w.clientHeight + 1) return;
+    w.style.setProperty('--win-top', getComputedStyle(w).paddingTop);
+    w.classList.add('scrolls');
+    w.scrollTop = top;
+  }
+  const sizes = new ResizeObserver(fit);
+  window.addEventListener('resize', fit);
+  document.addEventListener('listclosed', fit);
+
+  // Android's Back closes what is open first: the list, then the window. A window that has to be
+  // answered gets no watcher, so Back leaves the page as before.
+  let watcher = null;
+  function watch(modal) {
+    if (!window.CloseWatcher || !matchMedia('(pointer: coarse)').matches || escapeAction(modal) === 'ignore') return;
+    watcher = new CloseWatcher();
+    watcher.onclose = () => {
+      watcher = null;
+      if (modal.querySelector(LIST)) { closeAllSelect(null); watch(modal); return; }
+      if (dismiss() && openModalEl === modal && !watcher) watch(modal);
+    };
+  }
+  function unwatch() {
+    const w = watcher;
+    watcher = null;
+    if (w) { w.onclose = null; w.destroy(); }
+  }
 
   function hold(modal) {
     if (!scrim) return;
@@ -60,6 +103,9 @@ export function createModalManager({ modals, fallback = () => null, onHidden = n
     modal.style.display = 'flex';
     openModalEl = modal;
     modalOpener = opener || null;
+    fit();
+    for (const child of modal.children) sizes.observe(child);
+    watch(modal);
     const f = focusablesIn(modal);
     // The first control, but not a link inside running text (an About window:
     // its first link sits mid-paragraph) and not the Patreon button (a window that
@@ -72,7 +118,9 @@ export function createModalManager({ modals, fallback = () => null, onHidden = n
   }
   function hideAll(returnFocus = true) {
     const wasOpen = modals.filter(m => m.style.display === 'flex');
-    modals.forEach(m => m.style.display = 'none');
+    modals.forEach(m => { m.style.display = 'none'; m.classList.remove('scrolls'); });
+    sizes.disconnect();
+    unwatch();
     letGo();
     if (onHidden) onHidden(wasOpen);
     if (returnFocus && modalOpener && document.contains(modalOpener)) modalOpener.focus();

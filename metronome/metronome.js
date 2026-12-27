@@ -260,40 +260,66 @@ bpmInput.addEventListener('blur', () => { bpmInput.value = settings.bpm; fitBpmI
 bpmSlider.addEventListener('input', () => setTempo(Number(bpmSlider.value)));
 
 // − / + buttons: one step per press, and holding keeps stepping, up to the limit.
-function holdToRepeat(btn, step, { delay = 400, every = 70 } = {}) {
-  let timer = null;
+// A finger's step comes when it lifts, or when it has held long enough, so scrolling
+// from a button changes nothing; its second step waits `second` ms, so a slow press is one.
+function holdToRepeat(btn, step, { delay = 400, second = 300, every = 70 } = {}) {
+  let timer = null, finger = null, fired = false;
+  const onButton = (e) => { const r = btn.getBoundingClientRect(); return e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12; };
   const stopRepeat = () => { clearTimeout(timer); timer = null; };
   btn.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();   // no focus or text selection from a mouse press
     stopRepeat();
-    commitTyped();
-    step();
     const again = (ms) => { if (!btn.hasAttribute('aria-disabled')) timer = setTimeout(() => { step(); again(every); }, ms); };
-    again(delay);
+    if (e.pointerType === 'mouse') {
+      commitTyped();
+      step();
+      again(delay);
+    } else {
+      finger = e.pointerId;
+      fired = false;
+      timer = setTimeout(() => { fired = true; commitTyped(); step(); again(second); }, delay);
+    }
     btn.setPointerCapture?.(e.pointerId);
   });
+  btn.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== finger) return;
+    finger = null;
+    if (!fired && onButton(e)) { commitTyped(); step(); }
+  });
+  ['pointercancel', 'blur'].forEach((ev) => btn.addEventListener(ev, () => { finger = null; stopRepeat(); }));
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, stopRepeat));
   btn.addEventListener('click', (e) => { if (e.detail === 0) step(); });   // Enter / Space on a focused button
 }
 holdToRepeat($('slower-btn'), () => setTempo(settings.bpm - 1));
 holdToRepeat($('faster-btn'), () => setTempo(settings.bpm + 1));
 // Few steps, so holding goes slowly: easy to stop at the right one.
-const CALM = { delay: 500, every: 250 };
+const CALM = { delay: 500, second: 250, every: 250 };
 holdToRepeat($('bpb-down'), () => setBeatsPerBar(settings.beatsPerBar - 1), CALM);
 holdToRepeat($('bpb-up'), () => setBeatsPerBar(settings.beatsPerBar + 1), CALM);
 
 // Tap tempo reacts on touch-down, not release, so the timing is exact.
 const tapTempo = createTapTempo();
+let tapFinger = null, bpmBefore = 0;
 function tap() {
   commitTyped();
+  bpmBefore = settings.bpm;
   tapBtn.classList.remove('tapped');
   void tapBtn.offsetWidth;
   tapBtn.classList.add('tapped');
   const bpm = tapTempo.tap();
   if (bpm) setTempo(bpm);
 }
-tapBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) { e.preventDefault(); tap(); } });
+tapBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) { e.preventDefault(); tapFinger = e.pointerId; tap(); } });
+// The finger was scrolling the page: that tap never was.
+tapBtn.addEventListener('pointercancel', (e) => {
+  if (e.pointerId !== tapFinger) return;
+  tapFinger = null;
+  tapTempo.undo();
+  setTempo(bpmBefore);
+  tapBtn.classList.remove('tapped');
+});
 tapBtn.addEventListener('click', (e) => { if (e.detail === 0) tap(); });
 
 startBtn.addEventListener('click', toggle);

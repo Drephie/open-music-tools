@@ -132,8 +132,13 @@ body[data-theme="liquid"] .mute-btn[aria-pressed="true"] { color: rgba(232, 242,
 }
 @media (min-width: 360px) and (max-width: 999px) and (orientation: portrait) { #pos-slider { margin: 14px -12px; } }
 @media (max-width: 359px) { .times { margin-top: 8px; } }   /* clear of the handle */
-/* A phone on its side: hear on the left, download on the right, all on one screen. */
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 680px) and (max-width: 999px) {
+/* A phone on its side: without the picture the first choices fit the low screen. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .pick :is(.pick-icon, .pick-note) { display: none; }
+  .pick { padding: var(--space-3) var(--space-4); gap: var(--space-2); }
+}
+/* Hear on the left, download on the right, all on one screen. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 680px) and (max-width: 999px) {
   .page { gap: 8px; padding-top: calc(var(--fy-top) + 6px + env(safe-area-inset-top)); }
   .vs.has-song { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
   .listen, .save { padding: 10px 14px; gap: 8px; }

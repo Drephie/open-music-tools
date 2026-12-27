@@ -64,6 +64,7 @@ body[data-theme="bw"] .tuner-view.has-note:not(.in-tune) :is(.note, .say) { colo
   color: var(--color-text); text-shadow: 0 0 12px var(--bg-page), 0 0 4px var(--bg-page); pointer-events: none;
 }
 .tuner-view.idle .stage { cursor: pointer; }
+@media (pointer: coarse) { .stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }   /* holding the ball never selects its words */
 
 .readout { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 6px 0 18px; }
 .say { margin: 0; min-height: 1.3em; font-size: calc(16 * var(--u)); line-height: 1.3; text-align: center; font-variant-numeric: var(--nums); transition: color 0.25s; }
@@ -199,7 +200,7 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone) { border-radius: 0; }
 }
 
 /* Phones: read from a stand. Every text takes the same room, so nothing moves. */
-@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+@media (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .readout { gap: 12px; padding-bottom: 10px; }
   .say:not(.mic-msg) { min-height: 52px; }
   .say:not(.mic-msg, .quiet-msg) { display: flex; flex-direction: column; justify-content: flex-end; font-size: clamp(22px, 7.2vw, 28px); line-height: 1.2; font-weight: 700; }
@@ -207,13 +208,35 @@ body[data-theme="bw"] :is(.seg, .listen-btn, .zone) { border-radius: 0; }
 }
 
 /* On its side the bigger words take their room from the space around them. */
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .readout { gap: 10px; padding: 0 0 8px; } }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) { .readout { gap: 10px; padding: 0 0 8px; } }
 
-/* The Graph on a phone on its side: the graph on the left; the note, Start and Pause on the right. */
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  body[data-view="graph"] .page { height: 100dvh; gap: 6px; padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
-  body[data-view="graph"] .view-bar { padding: 0; }
-  body[data-view="graph"] .tool-footer a::after { bottom: -6px; }   /* the links' touch areas end with the page */
+/* A blocked microphone: the message grows upward over the resting ball, in the empty place of the words
+   and the line, so Start stays where it was. (Three .say: stronger than the rule in page.css.) */
+@media (max-width: 999px) {
+  .readout:has(> .say.mic-msg) { width: 100%; }
+  .readout:has(> .say.mic-msg)::before { content: ''; height: calc(21 * var(--u)); }   /* as tall as the words */
+  .readout > .say.say.say.mic-msg { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 1; width: max-content; max-width: min(560px, 100%); padding-block: 8px; font-size: 14px; }
+  .readout:has(> .say.mic-msg) .line { visibility: hidden; }
+}
+@media (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) { .readout:has(> .say.mic-msg)::before { height: 52px; } }
+
+/* A phone on its side: what you read on the left (the Tuner's note in its ball, the graph); the words,
+   Start and Pause on the right. The page's thinner edges are in page.css. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .view-bar { padding: 0; }
+  body[data-view="tuner"] .pitch-main { grid-template: minmax(60px, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; }
+  .tuner-view { display: contents; }   /* its two halves sit in the page's own two columns; the ball's canvas covers both */
+  .stage { grid-area: 1 / 1 / 3 / 2; }
+  .readout { grid-area: 1 / 2; align-self: center; width: 100%; gap: 14px; padding: 0 0 12px; }
+  .line { width: min(260px, 100%); }
+  body[data-view="tuner"] .controls { grid-area: 2 / 2; width: 100%; padding: 0; }
+  .listen-btn { padding: 2px 10px; line-height: 1.1; }   /* two lines fit too: Start and Stop are equally tall */
+  body[data-view="tuner"] .listen-btn { min-width: 0; width: min(100%, 260px); margin: 0; }
+  /* A microphone message lies across both halves, above Start; on the lowest screens it scrolls inside itself. */
+  .readout:has(> .say.mic-msg) { position: static; }
+  .readout > .say.say.say.mic-msg { bottom: 54px; max-width: min(560px, 100%); max-height: calc(100% - 54px); box-sizing: border-box; overflow-y: auto; }
+  .tool-footer a::after { bottom: max(-6px, calc(-2px - env(safe-area-inset-bottom))); }   /* the links' touch areas end with the page */
+  body[data-view="graph"] .page { height: 100dvh; }
   body[data-view="graph"] .page > main.pitch-main { flex: 1 1 0; min-height: 110px; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); grid-template-rows: minmax(0, 1fr) auto; gap: 4px 16px; }
   body[data-view="graph"] .graph { grid-area: 1 / 1 / 3 / 2; }
   .g-readout { grid-area: 1 / 2; flex-direction: column; gap: 0; height: auto; min-height: 0; max-height: 100%; overflow-y: auto; }

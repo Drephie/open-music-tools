@@ -182,10 +182,17 @@ const answersEl = $('answers'), typeBox = $('type-box'), hearLine = $('hear-line
 const fbMain = $('fb-main'), fbDetail = $('fb-detail'), copyBtn = $('copy-btn'), copiedEl = $('copied');
 const dateText = (n, opts) => dateOf(n).toLocaleDateString(settings.lang, opts);
 
+// Narrow phones: a short date once Copy result or "Back to today" is there too, so the row never grows.
+const narrow = matchMedia('(max-width: 400px)');
+function showDate() {
+  const len = narrow.matches && (!copyBtn.hidden || day !== today) ? 'short' : 'long';
+  $('day-date').textContent = dateText(day, { weekday: len, day: 'numeric', month: len });
+}
+narrow.addEventListener('change', showDate);   // the phone was turned
+
 function render() {
   const mode = settings.mode, p = puzzle(mode, day), tr = tries(day, mode), st = status(tr, p.answer);
   $('day-num').textContent = '#' + day;
-  $('day-date').textContent = dateText(day, { weekday: 'long', day: 'numeric', month: 'long' });
   if (!isPlaying()) showDots(p.events.length, -1);
   hintBtn.hidden = mode !== 'hard';
   $('today-btn').hidden = day === today;
@@ -243,11 +250,15 @@ function render() {
     fbDetail.textContent = said ? saidText() : tf('triesAria', { n: left });
   }
   copyBtn.hidden = MODES.every((m) => resultOf(day, m) === 'open');
+  showDate();
 
   showStreak($('streak'), { name: t(mode), n: streak(mode), best: bestStreak(mode), t, tf });
   beside.refresh([day, today, mode, settings.lang, JSON.stringify(settings.results[day])].join());
   showMatch();
 }
+
+// Small phones: the verdict comes into view when it is off the screen (without a slide); otherwise nothing moves.
+const showVerdict = () => { if (matchMedia('(max-width: 999px)').matches) $('feedback').scrollIntoView({ block: 'nearest' }); };
 
 // An answer that can't count says why, where the tries left are written; no try is used.
 let said = null;   // { a }: the answer already tried, or none for text it doesn't know; until the next answer or letter
@@ -256,7 +267,7 @@ const saidText = () => (said.a === undefined ? tf('notAnAnswer', { ex: EXAMPLE[s
 function say(a) {
   said = { a };
   fbDetail.textContent = '\u00a0';   // emptied first: said twice, it is read twice
-  requestAnimationFrame(() => { if (said) fbDetail.textContent = saidText(); });
+  requestAnimationFrame(() => { if (said) { fbDetail.textContent = saidText(); showVerdict(); } });
   if (document.activeElement === typeBox) typeBox.select();
 }
 
@@ -279,6 +290,7 @@ function answer(a) {
   justAnswered = a;
   render();
   justAnswered = null;
+  showVerdict();
 }
 
 let justAnswered = null;   // the tile just tapped turns over once

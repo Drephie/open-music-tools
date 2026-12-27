@@ -92,7 +92,9 @@ const isPlaying = () => Tone.now() < soundEnd;
 function setBusy(on) {
   playBtn.classList.toggle('busy', on);
   playBtn.querySelector('use').setAttribute('href', on ? '#i-stop' : '#i-play');
-  playBtn.querySelector('.play-label').textContent = t(on ? 'stop' : done() ? 'playSlide' : 'playChord');
+  const label = playBtn.querySelector('.play-label'), rest = t(done() ? 'playSlide' : 'playChord');
+  label.textContent = on ? t('stop') : rest;
+  label.dataset.rest = rest;   // the button keeps this width while it says Stop
 }
 function stopSound() {
   playToken++;   // a sound still waiting for the piano never starts
@@ -258,10 +260,17 @@ function makeDraggable(tile, i) {
   tile.addEventListener('pointercancel', end);
 }
 
+// Narrow phones: a short date once Copy result or "Back to today" is there too, so the row never grows.
+const narrow = matchMedia('(max-width: 400px)');
+function showDate() {
+  const len = narrow.matches && (!copyBtn.hidden || day !== today) ? 'short' : 'long';
+  $('day-date').textContent = dateText(day, { weekday: len, day: 'numeric', month: len });
+}
+narrow.addEventListener('change', showDate);   // the phone was turned
+
 function render() {
   const mode = settings.mode, p = now(), tr = tries(day, mode), st = status(tr, p.answer), open = st === 'open';
   $('day-num').textContent = '#' + day;
-  $('day-date').textContent = dateText(day, { weekday: 'long', day: 'numeric', month: 'long' });
   $('today-btn').hidden = day === today;
   tabs.forEach((b) => {
     const on = b.dataset.mode === mode, r = resultOf(day, b.dataset.mode);
@@ -308,15 +317,17 @@ function render() {
   fbMain.className = 'fb-main' + (st === 'won' ? ' good' : st === 'lost' || tr.length ? ' bad' : '');
   if (open) {
     const half = p.count === 2 && tr.length && rightMarks(tr[tr.length - 1], p.answer) === 1;
-    const words = (m) => Object.keys(m).sort().map((i) => tf(m[i] > 0 ? 'tooHigh' : 'tooLow', { note: names[i] })).join(' · ');
+    const words = (m, high = 'tooHigh', low = 'tooLow') => Object.keys(m).sort().map((i) => tf(m[i] > 0 ? high : low, { note: names[i] })).join(' · ');
     const again = ready && tr.includes(answerOf(marks));   // this pair was tried already
     fbMain.textContent = tr.length ? t(half ? 'oneRight' : 'wrong') : '';
     markedEl.textContent = half && ready && !again ? words(marks) : '';
     if (half) {
-      // The pair goes back to the line, so it stays written. Narrow windows have
-      // one line: the latest pair (not .older), or what to do next (not .brief).
+      // The pairs go back to the line, so they stay written. While one more note is
+      // to be marked, narrow windows write only that (not .brief). On phones the words
+      // are short, so each pair keeps to one line.
+      const pair = (a) => (matchMedia('(max-width: 999px)').matches ? words(marksOf(a), 'highShort', 'lowShort') : words(marksOf(a)));
       const halves = tr.filter((a) => rightMarks(a, p.answer) === 1), latest = again ? answerOf(marks) : halves[halves.length - 1];
-      const line = (a) => `<span${a !== latest ? ' class="older"' : marked.length === 1 ? ' class="brief"' : ''}>${again && a === latest ? tf('already', { name: words(marksOf(a)) }) : tf('tried', { pair: words(marksOf(a)) })}</span>`;
+      const line = (a) => `<span${marked.length === 1 ? ' class="brief"' : ''}>${again && a === latest ? tf('already', { name: pair(a) }) : tf('tried', { pair: pair(a) })}</span>`;
       fbDetail.innerHTML = marked.length === 1 ? `${line(latest)}<span>${t('markOne')}</span>` : halves.map(line).join('');
     } else fbDetail.textContent = again ? tf('already', { name: words(marks) }) : ready ? words(marks) : marked.length ? t('markOne') : tr.length ? tf('triesAria', { n: TRIES - tr.length }) : t('markHow');
   } else {
@@ -326,6 +337,7 @@ function render() {
       { note: names[i], deg: t('deg_' + CHORDS[p.type][i]), n: Math.abs(p.cents[i]) })).join('<br>');
   }
   copyBtn.hidden = MODES.every((m) => resultOf(day, m) === 'open');
+  showDate();
 
   showStreak($('streak'), { name: t(mode), n: daysInARow(today, liveResult(mode)), best: bestDaysInARow(today, liveResult(mode)), t, tf });
   beside.refresh([day, today, mode, settings.lang, JSON.stringify(settings.results[day])].join());

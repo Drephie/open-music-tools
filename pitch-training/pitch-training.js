@@ -23,6 +23,7 @@ import { createVoiceFinder } from '../shared/ui/voice-finder.js';
 import { VOICE_ORDER } from '../shared/voice-type.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
+import { keepAwake } from '../shared/wake-lock.js';
 import { createTrace, fitView, SENSITIVITY, createLoudnessGate, levelDb } from '../shared/pitch-line.js';
 import { createGraphView } from '../shared/ui/pitch-graph.js';
 import { EXERCISES, NEW, LEVELS, exerciseById, digits, VOICES, SPEEDS, FAR_CHOICES, clampStart, startRange, roundStarts, roundPlan, keyNames, startName } from './exercises.js';
@@ -276,7 +277,7 @@ async function startRun() {
     loudness.reset();
   }
   if (!wanted || id !== startId) return;
-  keepScreenAwake(true);
+  keepAwake(true);
   if (!rack) {
     pianoMsg = 'loading';
     render(true);
@@ -308,7 +309,7 @@ function stopRun(finished = false) {
   silence();
   if (listener) { listener.stop(); listener = null; }
   trace.break(nowS());
-  keepScreenAwake(false);
+  keepAwake(false);
   if (pianoMsg === 'loading') pianoMsg = null;
   if (noMic) errorKey = micErr;   // now say why there was no microphone, and how to allow it
   showButtons();
@@ -332,26 +333,6 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden' && (wanted || finder.busy())) hiddenTimer = setTimeout(() => { finder.stop(); if (wanted) stopRun(); }, 1000);
 });
-
-// Keep the phone screen on while running (where the browser allows it).
-let wakeLock = null;
-let wakeWanted = false;
-async function keepScreenAwake(on) {
-  wakeWanted = on;
-  try {
-    if (on && !wakeLock && 'wakeLock' in navigator) {
-      const lock = await navigator.wakeLock.request('screen');
-      // Stopped while the browser was granting it: let the screen sleep after all.
-      if (!wakeWanted) { lock.release(); return; }
-      wakeLock = lock;
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } else if (!on && wakeLock) {
-      const lock = wakeLock;
-      wakeLock = null;
-      await lock.release();
-    }
-  } catch { wakeLock = null; }
-}
 
 // --- THE STATUS LINE ---
 function noteName(r, m) { return prettyName(keyNames(r.start, solfege(), exerciseById(settings.ex))[pcOf(m)] || ''); }
@@ -600,6 +581,9 @@ function measure() {
 // that would make it tiny, on two lines.
 const titleEl = document.querySelector('.tool-title');
 function fitTitle() {
+  // Where the Spanish title may break on a narrow phone; only what is seen, not the page's name.
+  const word = titleEl.querySelector('[data-i18n]');
+  if (word.textContent === 'Vocalizaciones') word.textContent = 'Vocaliza\u00ADciones';
   titleEl.classList.remove('two-lines');
   titleEl.style.removeProperty('font-size');
   let size = parseFloat(getComputedStyle(titleEl).fontSize);
@@ -625,9 +609,11 @@ function changed() {
 }
 
 function fillExercises() {
-  exSelect.innerHTML = LEVELS.map((lv) => `<optgroup label="${t(`lvl_${lv}`)}">${EXERCISES.filter((e) => e.level === lv).map((e) => `<option value="${e.id}">${t(`ex_${e.id}`)} · ${digits(e)}</option>`).join('')}</optgroup>`).join('');
+  exSelect.innerHTML = LEVELS.map((lv) => `<optgroup label="${t(`lvl_${lv}`)}">${EXERCISES.filter((e) => e.level === lv).map((e) => `<option value="${e.id}">${t(`ex_${e.id}`)} · ${digits(e).replaceAll(' ', '\u00A0')}</option>`).join('')}</optgroup>`).join('');
   exSelect.value = settings.ex;
-  voiceSelect.innerHTML = Object.keys(VOICES).map((v) => `<option value="${v}">${t(`voice_${v}`)}</option>`).join('') + `<option value="find">${t('voiceFind')}</option>`;
+  // On a phone on its side a long name may break at its syllable.
+  const voiceName = (v) => (matchMedia('(pointer: coarse)').matches ? t(`voice_${v}`).replace('zosop', 'zo\u00ADsop') : t(`voice_${v}`));
+  voiceSelect.innerHTML = Object.keys(VOICES).map((v) => `<option value="${v}">${voiceName(v)}</option>`).join('') + `<option value="find">${t('voiceFind')}</option>`;
   voiceSelect.value = settings.voice;
 }
 exSelect.addEventListener('change', () => {

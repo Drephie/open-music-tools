@@ -26,14 +26,14 @@
  *     streakAria, goalDone, goalShort, goalAria from shared/ui/strings.js)
  *   allDone(stars)   every lesson has stars
  *   showFinished(nextBtn, done, text)  the whole course is done: the Start
- *                    button goes, and on a computer this line takes its place
+ *                    button goes, and this line takes its place
  *   guardStartOver()  Settings' "Start the course over": a second click in the same place
  *                    never erases, and "Everything starts over" goes after 4 s
  *   reviewUnderStart(btn)  on a computer the Review button sits under Start,
  *                    below 1000px it goes back to the bar
  *   firstOpenBefore(lessons, stars, i)  the lesson to finish before locked lesson i
  *   lockTip(note, text)  a note that is locked was pressed: says why, over the
- *                    note (computers) and to screen readers
+ *                    note and to screen readers
  *   plainNumbers(names)  every answer on screen is a number from 1 to 9
  *   answerIndex(names, key, keys)  the answer a number key chooses, or -1: the
  *                    answer with that number, otherwise by its place in keys

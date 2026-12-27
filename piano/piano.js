@@ -13,6 +13,7 @@ import { createModalManager } from '../shared/ui/modal.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, atLimit, soundLine } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
+import { keepAwake } from '../shared/wake-lock.js';
 import { prettyChord as pretty, prettyChordHtml as prettyHtml } from '../shared/ui/accidentals.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { PIANO_STRINGS } from './strings.js';
@@ -172,7 +173,7 @@ function stopAll() {
   for (const m of [...sounding.keys()]) stopNote(m);
   if (rack) Object.values(rack.instruments).forEach((inst) => inst.releaseAll(Tone.immediate()));
   paintKeys();
-  keepScreenAwake(false);
+  keepAwake(false);
 }
 
 function pressKey(source, m) {
@@ -185,7 +186,7 @@ function pressKey(source, m) {
   if (settings.mode === 'drone') {
     if (sounding.get(m)?.drone) stopNote(m);
     else startNote(m, { drone: true });
-    keepScreenAwake([...sounding.values()].some((v) => v.drone));
+    keepAwake([...sounding.values()].some((v) => v.drone));
   } else {
     startNote(m, { ring: settings.mode === 'ring' });
   }
@@ -220,28 +221,7 @@ function releaseEverything() {
 window.addEventListener('blur', releaseEverything);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') releaseEverything();
-  else if ([...sounding.values()].some((v) => v.drone)) keepScreenAwake(true);
 });
-
-// Keep the phone screen on while a drone sounds (where the browser allows it).
-let wakeLock = null;
-let wakeWanted = false;
-async function keepScreenAwake(on) {
-  wakeWanted = on;
-  try {
-    if (on && !wakeLock && 'wakeLock' in navigator) {
-      const lock = await navigator.wakeLock.request('screen');
-      // Stopped while the browser was granting it: let the screen sleep after all.
-      if (!wakeWanted) { lock.release(); return; }
-      wakeLock = lock;
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } else if (!on && wakeLock) {
-      const lock = wakeLock;
-      wakeLock = null;
-      await lock.release();
-    }
-  } catch { wakeLock = null; }
-}
 
 // --- KEYS ---
 const keyEls = new Map();      // midi -> element

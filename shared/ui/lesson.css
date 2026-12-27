@@ -2,8 +2,9 @@
  * Trainer, Music Theory, Harmony Trainer): the bar on top, the question, its
  * answers and the words after one, the finish screen, and the small settings
  * these tools share. After course-path.css, before glass.css. A tool's own
- * differences stay in its own stylesheet; from 1000px wide the sizes at the end
- * of this file are the same in all three. On glass: lesson-glass.css.
+ * differences stay in its own stylesheet; from 1000px wide and on a phone on its
+ * side the sizes at the end of this file are the same in all three. On glass:
+ * lesson-glass.css.
  */
 .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
 .screen { display: flex; flex-direction: column; gap: 12px; }
@@ -75,17 +76,113 @@ body[data-theme="bw"] .answer.bad :is(.answer-name, .ans-word) { text-decoration
   body .quiz-actions #compare-btn[hidden] { display: none; }
   body .feedback { min-height: 76px; justify-content: flex-start; }
   body .fb-detail { font-size: calc(15 * var(--u)); }
-  /* Start the course over: the question lies over the button and the setting above it, so the
-     window keeps its height. Cancel is where the button was pressed (guardStartOver in course-path.js). */
-  .reset-group { position: relative; }
-  .reset-group > #reset-btn[hidden] { display: block; visibility: hidden; }
-  .reset-ask:not([hidden]) { position: absolute; left: 0; right: 0; bottom: 0; gap: 8px; }
-  .reset-actions #reset-yes { flex: 0 0 auto; padding: 8px 14px; }
-  .reset-actions #reset-no { flex: 1; }
-  .reset-done:not([hidden]) { position: absolute; left: 0; right: 0; bottom: 52px; text-align: center; }
-  body .reset-group:has(> :is(.reset-ask, .reset-done):not([hidden])) { border-top-color: transparent; }
-  :is(.control-group:not(.sens-group), .switch-row):has(+ .reset-group > :is(.reset-ask, .reset-done):not([hidden])),
-  .course-settings:has(+ .reset-group > :is(.reset-ask, .reset-done):not([hidden])) > :last-child,
-  .switch-row:has(+ .course-settings[hidden] + .reset-group > :is(.reset-ask, .reset-done):not([hidden])) { visibility: hidden; }
+}
+/* Start the course over: the question lies over the button and the setting above it, so the
+   window keeps its height. Cancel is where the button was pressed (guardStartOver in course-path.js). */
+.reset-group { position: relative; }
+.reset-group > #reset-btn[hidden] { display: block; visibility: hidden; }
+.reset-ask:not([hidden]) { position: absolute; left: 0; right: 0; bottom: 0; gap: 8px; }
+.reset-actions #reset-yes { flex: 0 0 auto; padding: 8px 14px; }
+.reset-actions #reset-no { flex: 1; }
+.reset-done:not([hidden]) { position: absolute; left: 0; right: 0; bottom: 52px; text-align: center; }
+body .reset-group:has(> :is(.reset-ask, .reset-done):not([hidden])) { border-top-color: transparent; }
+:is(.control-group:not(.sens-group), .switch-row):has(+ .reset-group > :is(.reset-ask, .reset-done):not([hidden])),
+.course-settings:has(+ .reset-group > :is(.reset-ask, .reset-done):not([hidden])) > :last-child,
+.switch-row:has(+ .course-settings[hidden] + .reset-group > :is(.reset-ask, .reset-done):not([hidden])) { visibility: hidden; }
+/* Phones and small windows: the two buttons go on two lines when the words are long, and what stands above goes too (the
+   microphone's setting; on the narrowest also the goal over the low sound switch). */
+@media not (min-width: 1000px) {
+  #setup-go { scroll-margin-bottom: calc(12px + env(safe-area-inset-bottom)); }   /* harmony-trainer.js brings it into view */
+  .reset-actions { flex-wrap: wrap; }
+  .reset-actions #reset-yes { flex: 1 1 auto; }
+  .sens-group:has(+ .reset-group > :is(.reset-ask, .reset-done):not([hidden])) { visibility: hidden; }
+}
+@media (max-width: 380px) {
+  .control-group:has(+ .switch-row + .reset-group > :is(.reset-ask, .reset-done):not([hidden])),
+  .course-settings:has(+ .reset-group > :is(.reset-ask, .reset-done):not([hidden])) > :nth-last-child(2) { visibility: hidden; }
+}
+
+/* A phone on its side: a lesson in two halves on one screen, what is asked on the left and what is answered on the
+   right (the same query as in page.css). The page's own padding keeps it clear of the notch. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  body:is([data-screen="quiz"], [data-screen="learn"], [data-screen="setup"]) .page:not(.hub-page) > :is(.tool-header, .tool-footer) { display: none; }
+  body:is([data-screen="quiz"], [data-screen="learn"], [data-screen="setup"]) .page > main,
+  body .screen:is(.quiz, .learn, .setup) { max-width: none; width: 100%; }
+  body .screen:is(.quiz, .learn, .setup) { gap: 4px; }
+  body:is([data-screen="quiz"], [data-screen="learn"], [data-screen="setup"]) .page { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+
+  body .quiz-panel {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 6px 16px;
+    box-sizing: border-box; min-height: calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 10px 14px;
+  }
+  body .quiz-panel > * { grid-column: 2; margin: 0; }
+  body .quiz-panel > .prompt { grid-column: 1; grid-row: 1; min-height: 0; }
+  body .quiz-panel > .view { grid-column: 1; grid-row: 2 / 4; align-self: center; min-width: 0; gap: 4px; }
+  body .quiz-panel > .view:has(~ .hear-btn[hidden]) { grid-row: 2 / 5; }
+  body .quiz-panel > .loading { grid-column: 1; grid-row: 3; }
+  body .quiz-panel > .hear-btn { grid-column: 1; grid-row: 4; width: 100%; min-height: 48px; }
+  body .quiz-panel > .answers { grid-row: 1 / 3; align-self: end; margin: 0; gap: 6px; }
+  body .quiz-panel > .feedback { grid-row: 3; min-height: 56px; }
+  body .quiz-panel > :is(.next-btn, .quiz-actions, #quiz-next) { grid-row: 4; }
+  body .quiz-panel > .quiz-actions .btn { min-width: 0; padding-inline: 8px; }
+  body .quiz-panel > .answers .answer { min-height: 44px; }
+  /* The tick or cross in the corner: beside the words it could push them onto a new line. */
+  body .quiz-panel > .answers .answer:not(.with-staff) .answer-mark { position: absolute; top: 2px; left: 5px; }
+  body .quiz-panel > .answers .answer:not(.with-staff) .answer-mark svg { width: 13px; height: 13px; margin: 0; }
+  body .quiz-panel .keys { height: clamp(96px, 36dvh, 180px); }
+  body .quiz-panel > .view:has(> .mystery) { flex-direction: row; gap: 8px; }   /* the "?" beside the keys: Hear stays on the screen */
+  body .quiz-panel > .view > .mystery { flex: none; width: 32px; height: 32px; margin: 0; }
+  body .quiz-panel .view-both .keys { height: clamp(96px, 30dvh, 150px); }
+  body .quiz-panel .view-both .staff-box .staff-svg { height: clamp(60px, 20dvh, 100px); }
+  body .quiz-panel .view-both .staff-box.clef-grand .staff-svg { height: clamp(96px, 30dvh, 150px); }
+  /* Seven answers or more: three columns of them, and the words after an answer over Hear, where no picture is. */
+  body .quiz-panel > .answers:has(> :nth-child(9)),
+  body .quiz-panel:not(:has(> .view:not([hidden]))) > .answers:has(> :nth-child(7)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body .quiz-panel > .answers:has(> :nth-child(9)) .answer { padding: 2px 4px; line-height: 1.1; }
+  body .quiz-panel:not(:has(> .view:not([hidden]))):has(> .answers > :nth-child(7)) > .answers { grid-row: 1 / 4; align-self: center; }
+  body .quiz-panel:not(:has(> .view:not([hidden]))):has(> .answers > :nth-child(7)) > .feedback { grid-column: 1; grid-row: 3; }
+
+  /* A card: the words on the left, what to look at, hear and press on the right. */
+  body :is(.learn-panel, .setup-panel) { display: block; columns: 2; column-gap: 20px; padding: 12px 14px; }
+  body :is(.learn-panel, .setup-panel) > * { margin: 0 0 6px; }
+  body .learn-panel > * { break-inside: avoid; }
+  body .learn-panel > .learn-text + *, body #setup-hear-label { break-before: column; }
+  body :is(.learn-panel, .setup-panel) > .learn-go { width: 100%; margin: 0; }
+  body .learn-panel > .learn-demos:not([hidden]) { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; }
+  body .learn-panel .demo-btn { width: 100%; min-width: 0; min-height: 44px; padding: 6px; gap: 5px; font-size: calc(14 * var(--u)); }
+  body #learn .keys { height: 96px; }
+  body #learn .view .staff-box .staff-svg { height: min(120px, 36dvh); }
+}
+/* The lowest of them (an iPhone SE on its side). */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 300px) and (min-width: 560px) {
+  body:is([data-screen="quiz"], [data-screen="learn"]) .page { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  body :is(.quiz-panel, .learn-panel) { padding: 6px 12px; gap: 4px 14px; }
+  body .quiz-panel { min-height: calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  body .quiz-panel > .prompt { font-size: calc(16 * var(--u)); line-height: 1.15; }
+  body .quiz-panel > .feedback { min-height: 44px; }
+  body .quiz-panel > .answers .answer:not(.with-staff) .answer-mark { top: 0; left: 3px; }
+  body .quiz-panel > .answers .answer:not(.with-staff) .answer-mark svg { width: 11px; height: 11px; }
+  /* Here with any number of answers. */
+  body .quiz-panel:not(:has(> .view:not([hidden]))) > .answers { grid-row: 1 / 4; align-self: center; }
+  body .quiz-panel:not(:has(> .view:not([hidden]))) > .feedback { grid-column: 1; grid-row: 3; }
+  body .learn-panel > .learn-text { font-size: calc(15 * var(--u)); line-height: 1.3; }
+  body .learn-panel > .learn-title { font-size: calc(19 * var(--u)); }
+  body .learn-panel .demo-btn { font-size: calc(13 * var(--u)); }
+}
+/* The smallest phones: twelve answers and Next, and a card's picture and Got it, closer together. */
+@media (max-width: 600px) and (max-height: 560px) {
+  body .quiz-panel { row-gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+  body .quiz-panel > .prompt { min-height: 0; }
+  body .quiz-panel > .answers { gap: 5px; }
+  body .quiz-panel > .answers:has(> :nth-child(9)) .answer { min-height: 44px; padding: 2px 4px; }
+  body .quiz-panel > .answers:has(> :nth-child(9)) ~ .feedback { min-height: 72px; }
+  /* Retro's wide letters: the long names of the chords in fewer lines. */
+  body[data-theme="retro"] .quiz-panel > .answers:has(> :nth-child(7)) .answer { padding: 2px; letter-spacing: -0.06em; }
+  body[data-theme="retro"] .quiz-panel > .answers:has(> :nth-child(7)) ~ .feedback .fb-detail { letter-spacing: -0.04em; }
+  body #learn .learn-panel { gap: 6px; padding-top: 8px; padding-bottom: 10px; }
+  body #learn .learn-text { font-size: calc(15 * var(--u)); line-height: 1.3; }
+  body #learn .view .staff-box .staff-svg { height: 72px; }
+  body #learn .view .staff-box.clef-grand .staff-svg { height: 110px; }
+  body #learn .keys { height: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }

@@ -19,9 +19,12 @@
  *
  * A list opens below its trigger, or above it (class "select-up") when there
  * is more room there, and is shortened to fit the screen, so it never needs the
- * page scrolled. Highlighting an option scrolls only the list. On a computer a list
- * is as wide as its longest name and stays inside the page and any container that
- * scrolls; on a phone a scrolling container cuts it off: give it overflow: visible.
+ * page scrolled. Highlighting an option scrolls only the list. A list is as wide as
+ * its longest name and stays inside the page and any container that scrolls (on a page
+ * drawn turned, as wide as its box). By finger, a list with more names than fit ends in the
+ * middle of one, and a tap beside an open list only closes it. A list that closes sends
+ * 'listclosed' from its .custom-select (modal.js). On a phone a scrolling container other
+ * than a .scrolls window (modal.js) cuts a list off: give it overflow: visible.
  *
  *   setSelectRoom(fn)  replaces how that room is measured: fn(trigger) ->
  *                      { above, below } in px. For a page drawn turned by a
@@ -29,6 +32,7 @@
  *                      the screen's top is not the page's top.
  */
 const computer = matchMedia('(min-width: 701px) and (hover: hover) and (pointer: fine)');   // as in select.css
+const touch = matchMedia('(pointer: coarse)');
 let measureRoom = (trigger) => {
   const r = trigger.getBoundingClientRect();
   return { above: r.top, below: window.innerHeight - r.bottom };
@@ -40,11 +44,35 @@ export function closeAllSelect(except) {
     if (cs === except) return;
     const list = cs.querySelector('.select-items');
     const trig = cs.querySelector('.select-selected');
-    if (list) list.classList.add('select-hide');
+    if (list && !list.classList.contains('select-hide')) { list.classList.add('select-hide'); cs.dispatchEvent(new Event('listclosed', { bubbles: true })); }
     if (trig) { trig.classList.remove('select-arrow-active'); trig.setAttribute('aria-expanded', 'false'); trig.removeAttribute('aria-activedescendant'); }
   });
 }
 document.addEventListener('click', () => closeAllSelect(null));
+// A finger beside an open list only closes it: what is under it isn't pressed (the click that
+// follows is dropped). Except another list's box, a text box, and a button that stops what is
+// running. A tool with another such button: add it here.
+const STOPS = ':is(#start-btn, #play-btn, #listen-btn, #go-btn, #compare-btn)[aria-pressed="true"], #play-btn.busy, button.recording, button:has(use[href="#i-stop"])';
+let dropClick = false;
+window.addEventListener('pointerdown', (e) => {
+  dropClick = false;
+  if (e.pointerType !== 'touch') return;
+  const box = document.querySelector('.select-arrow-active')?.closest('.custom-select'), at = e.target;
+  if (!box || box.contains(at)) return;
+  closeAllSelect(null);
+  // A slider (a computer with a touch screen; elsewhere select.css lets it alone) must see its whole press.
+  if (at.closest?.(`.select-selected, input:not([type="checkbox"], [type="radio"]), textarea, ${STOPS}`)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  dropClick = true;
+}, true);
+window.addEventListener('pointercancel', () => { dropClick = false; }, true);   // it scrolled: no click follows
+window.addEventListener('click', (e) => {
+  if (!dropClick) return;
+  dropClick = false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
 // A list was measured for the window it opened in (a phone's keyboard also resizes the page, so not there).
 window.addEventListener('resize', () => { if (computer.matches) closeAllSelect(null); });
 
@@ -85,23 +113,40 @@ export function buildCustomSelect(container) {
     list.classList.remove('select-up');
     list.style.maxHeight = '';
     list.style.left = '';
+    list.style.maxWidth = '';
     const room = measureRoom(trigger), r = trigger.getBoundingClientRect();
+    const turned = document.body.classList.contains('turned');   // drawn sideways: its lists are as wide as their boxes
+    const wider = computer.matches || (touch.matches && !turned);
     let min = 8, max = document.documentElement.clientWidth - 8;
-    // On a computer, also inside the window that scrolls it (Chordigits' Settings).
-    if (computer.matches) for (let p = container.parentElement; p && p !== document.body; p = p.parentElement) {
+    // Also inside the window that scrolls it (Chordigits' Settings; on phones a window too tall for the
+    // screen, whose title stays at its top). Other scrolling boxes on phones only limit the width.
+    const scroller = container.closest('.scrolls');
+    if (wider || scroller) for (let p = container.parentElement; p && p !== document.body; p = p.parentElement) {
       if (getComputedStyle(p).overflowX === 'visible') continue;
       const b = p.getBoundingClientRect(), left = b.left + p.clientLeft, top = b.top + p.clientTop;
       min = Math.max(min, left + 8); max = Math.min(max, left + p.clientWidth - 8);
-      room.above = Math.min(room.above, r.top - top); room.below = Math.min(room.below, top + p.clientHeight - r.bottom);
+      if (computer.matches) { room.above = Math.min(room.above, r.top - top); room.below = Math.min(room.below, top + p.clientHeight - r.bottom); }
+      if (computer.matches || p !== scroller) continue;
+      // Through measureRoom, so it is right on a page drawn turned too.
+      const own = measureRoom(trigger), its = measureRoom(p), border = p.offsetHeight - p.clientHeight - p.clientTop;
+      const title = p.querySelector('.modal-header')?.offsetHeight || 0;
+      room.above = Math.min(room.above, own.above - its.above - p.clientTop - title); room.below = Math.min(room.below, own.below - its.below - border);
     }
+    if (wider && !computer.matches && !container.classList.contains('compact-grid')) list.style.maxWidth = Math.max(trigger.offsetWidth, Math.floor(max - min)) + 'px';
     const below = room.below - 14, above = room.above - 14;   // 6 px gap + 8 px to the edge
     const need = list.offsetHeight;
     const up = need > below && above > below;
     list.classList.toggle('select-up', up);
     const space = up ? above : below;
     if (need > space) list.style.maxHeight = Math.max(96, Math.floor(space)) + 'px';
+    // By finger there is no scroll bar to see: a list that goes on ends in the middle of a name.
+    if (touch.matches && list.scrollHeight > list.clientHeight) {
+      const middles = optionEls.map(o => o.offsetTop + o.offsetHeight / 2).filter(y => y <= list.clientHeight);
+      const cut = Math.floor(Math.max(0, ...middles)) + list.offsetHeight - list.clientHeight;
+      if (cut >= 96) list.style.maxHeight = cut + 'px';
+    }
     // A list wider than its box: moved left until it fits the page or the window that scrolls it.
-    if (!computer.matches) return;
+    if (!wider) return;
     const wide = list.offsetWidth;
     if (wide <= trigger.offsetWidth) return;
     const x = Math.max(min, Math.min(r.left, max - wide));
@@ -114,10 +159,14 @@ export function buildCustomSelect(container) {
     trigger.classList.add('select-arrow-active');
     trigger.setAttribute('aria-expanded', 'true');
     highlight = Math.max(0, sel.selectedIndex);
+    const now = optionEls[highlight];
+    // By finger the choice in use opens in the middle, with names above and below it.
+    if (touch.matches && now && (now.offsetTop < list.scrollTop || now.offsetTop + now.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = now.offsetTop - (list.clientHeight - now.offsetHeight) / 2;
     updateHighlight();
   };
   const close = () => {
     list.classList.add('select-hide');
+    container.dispatchEvent(new Event('listclosed', { bubbles: true }));   // modal.js measures its window again
     trigger.classList.remove('select-arrow-active');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.removeAttribute('aria-activedescendant');

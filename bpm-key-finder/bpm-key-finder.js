@@ -477,9 +477,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // --- TAP: after 4 taps the speed and the clicks follow your taps ---
-let taps = [];
+let taps = [], tapFinger = null, beforeTap = null;
 function tap() {
+  beforeTap = null;
   if (!song || song.result.reason) return;
+  beforeTap = { taps: [...taps], factor, tapped };
   tapBtn.classList.remove('tapped'); void tapBtn.offsetWidth; tapBtn.classList.add('tapped');
   const at = playing ? currentTime() : performance.now() / 1000;
   if (taps.length && (at - taps[taps.length - 1] > 2.5 || at < taps[taps.length - 1])) taps = [];
@@ -493,7 +495,17 @@ function tap() {
   showBpm();
   if (playing) rescheduleFrom(currentTime());
 }
-tapBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) { e.preventDefault(); tap(); } });
+tapBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) { e.preventDefault(); tapFinger = e.pointerId; tap(); } });
+// The finger was scrolling the page: that tap never was.
+tapBtn.addEventListener('pointercancel', (e) => {
+  if (e.pointerId !== tapFinger) return;
+  tapFinger = null;
+  tapBtn.classList.remove('tapped');
+  if (!beforeTap || !song) return;
+  ({ taps, factor, tapped } = beforeTap);
+  showBpm();
+  if (playing) rescheduleFrom(currentTime());
+});
 tapBtn.addEventListener('click', (e) => { if (e.detail === 0) tap(); });
 
 // --- CLICK SETTINGS ---

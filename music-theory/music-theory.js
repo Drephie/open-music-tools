@@ -185,7 +185,6 @@ function playNow(midi) {
 // question's own notes play, and a right answer lights up instead (settle, sparks).
 
 // --- DRAWING: staves, the keyboard, a sign ---
-const realKeys = matchMedia('(min-width: 1000px) and (pointer: fine)');   // black keys where a real piano has them
 function keyboardEl(view, { onPress = null, labels = false } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'keys';
@@ -211,7 +210,7 @@ function keyboardEl(view, { onPress = null, labels = false } = {}) {
   whites.forEach((m) => wrap.appendChild(btn(m, false)));
   blacks.forEach((m) => {
     const b = btn(m, true);
-    const left = whites.filter((w) => w < m).length + (realKeys.matches ? BLACK_KEY_LEAN[m % 12] : 0);
+    const left = whites.filter((w) => w < m).length + BLACK_KEY_LEAN[m % 12];   // where a real piano has them
     b.style.left = `${(left / W) * 100 - (0.3 / W) * 100}%`;
     b.style.width = `${(0.6 / W) * 100}%`;
     wrap.appendChild(b);

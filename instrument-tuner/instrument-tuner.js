@@ -19,6 +19,7 @@ import { startGlass, isGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { withMouse } from '../shared/media-errors.js';
 import { pageSound } from '../shared/audio-session.js';
+import { keepAwake } from '../shared/wake-lock.js';
 import { TUNINGS, tuningById, stringsOf, stringName, rangeOf, matchString, createTunedMarks } from './tunings.js';
 import { createStringsView } from './strings-view.js';
 import { TUNER_STRINGS } from './strings.js';
@@ -117,7 +118,7 @@ async function startListening() {
   smoother.reset();
   hearing.reset();
   shown = match = null;
-  keepScreenAwake(true);
+  keepAwake(true);
   render(true);
   run();
 }
@@ -130,7 +131,7 @@ function stopListening() {
   smoother.reset();
   hearing.reset();
   showHearing(listenBtn, hearing);
-  keepScreenAwake(false);
+  keepAwake(false);
   showButton();
   render(true);
   run();   // lets the strings settle
@@ -152,26 +153,6 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(hiddenTimer);
   if (document.visibilityState === 'hidden' && wanted) hiddenTimer = setTimeout(stopListening, 1000);
 });
-
-// Keep the phone screen on while listening (where the browser allows it).
-let wakeLock = null;
-let wakeWanted = false;
-async function keepScreenAwake(on) {
-  wakeWanted = on;
-  try {
-    if (on && !wakeLock && 'wakeLock' in navigator) {
-      const lock = await navigator.wakeLock.request('screen');
-      // Stopped while the browser was granting it: let the screen sleep after all.
-      if (!wakeWanted) { lock.release(); return; }
-      wakeLock = lock;
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } else if (!on && wakeLock) {
-      const lock = wakeLock;
-      wakeLock = null;
-      await lock.release();
-    }
-  } catch { wakeLock = null; }
-}
 
 // --- THE TUNING LIST AND THE STRING CIRCLES ---
 const tuningLabel = (tu) => (tu.tuning ? `${t(`inst_${tu.inst}`)} · ${t(`tun_${tu.tuning}`)}` : t(`inst_${tu.inst}`));

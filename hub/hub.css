@@ -3,7 +3,7 @@
  * name, the headings, and on every card the tool's picture, name and description.
  *   Computers: four cards to a row; li.wide (the daily games, Piano, Jam Machine) and
  *     li.featured (the flagships Choordination and Chordigits) two to a row.
- *   Phones: the daily games, Piano and Jam Machine side by side, the flagships across
+ *   Phones, also on their side (the last rules): the daily games, Piano and Jam Machine side by side, the flagships across
  *     the screen, all with their pictures; Courses and Tools are lists (small drawing,
  *     name, description, arrow), so their names and descriptions stay easy to read.
  * .card-art (the pictures) and .tool-icon (the small ones in the phone's lists): the glass
@@ -231,7 +231,7 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
   .wide .tool-name { font-size: var(--text-xl); }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .hub-hero { padding: var(--space-2) 0 var(--space-4); }
   .hub-logo, body[data-theme="liquid"] .hub-logo-glass { width: 72px; }
   .hub-name { margin-top: var(--space-3); font-size: calc(34 * var(--u)); }
@@ -291,3 +291,32 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
   a.tool-card:hover, a.tool-card:active { transform: none; }
   .hub-about-box > summary::after { transition: none; }
 }
+
+/* ---- A phone on its side: the phone's page, lower, with its lists in two columns */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .hub-hero { padding: 0 0 var(--space-3); }
+  .hub-logo, body[data-theme="liquid"] .hub-logo-glass { width: 48px; }
+  .hub-name { margin-top: 4px; font-size: calc(28 * var(--u)); }
+  .hub-tagline { margin-top: 4px; }
+  .hub-main { gap: 28px; }
+  .camera-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .camera-grid > li.featured { grid-column: auto; }   /* the longest phones are wider than 900 px */
+  .wide .card-art { width: 150px; margin-bottom: 4px; }
+  .featured .card-art { width: 180px; margin-bottom: 4px; }
+  .wide .tool-card, .featured .tool-card { padding: 12px 16px 14px; }
+  .featured .tool-name { font-size: var(--text-xl); }
+  /* The list itself has the frame and the round corners, whatever the theme's; its rows only thin lines. */
+  .tool-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); overflow: hidden; }
+  .tool-list > li:nth-child(n) > .tool-card, body[data-theme="rouge"] .tool-list > li:nth-child(n) > .tool-card { border-width: 0; border-radius: 0; }
+  .tool-list .tool-card { align-content: center; }
+  .tool-list > li:nth-child(even):nth-child(n) > .tool-card, body[data-theme="rouge"] .tool-list > li:nth-child(even) > .tool-card { border-left: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent); }
+  .tool-list > li:nth-child(n+3):nth-child(n) > .tool-card, body[data-theme="rouge"] .tool-list > li:nth-child(n+3) > .tool-card { border-top: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent); }
+  .tool-list a.tool-card:focus-visible { outline-offset: -3px; }
+  .tool-list .tool-name { grid-column: 2 / span 2; padding-right: 18px; font-size: var(--text-md); }
+  .tool-list .beta-badge { position: absolute; grid-area: auto; top: 6px; right: 10px; padding: 0; }   /* auto: measured from the card, not from its row of words */
+}
+@media (max-width: 600px) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  body[data-theme="retro"] .tool-list .tool-name { font-size: calc(14 * var(--u)); letter-spacing: 0; }
+}
+/* The smallest phones: more room for the words of the pairs. */
+@media (max-width: 360px) { .wide .tool-card { padding-inline: 8px; } .wide .tool-desc { text-wrap: pretty; } }

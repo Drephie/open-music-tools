@@ -537,19 +537,28 @@ $('fill-bar').addEventListener('click', () => {
 });
 
 // Holding − or + keeps going, faster and faster, up to the limit; a tap or a key press
-// is one step. With `calm` the steps stay slow: easy to stop at the right bar or beat.
+// is one step. A finger's step comes when it lifts, or when it has held long enough, so
+// scrolling from a button changes nothing. With `calm` the steps stay slow: easy to stop at the right bar or beat.
 const CALM = { delay: 500, every: 250 };
+const liftedOn = (btn, e) => { const r = btn.getBoundingClientRect(); return e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12; };
 function holdRepeat(btn, step, calm = null) {
-  let timer = null, held = false;
+  let timer = null, held = false, finger = null, fired = false;
   const stopIt = () => { clearTimeout(timer); timer = null; };
   btn.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
     held = true;
-    step();
+    if (e.pointerType === 'mouse') step();
+    else { stopIt(); finger = e.pointerId; fired = false; }
     let delay = calm ? calm.delay : 420;
-    const go = () => { if (!btn.hasAttribute('aria-disabled')) timer = setTimeout(() => { step(); delay = calm ? calm.every : Math.max(45, delay * 0.82); go(); }, delay); };
+    const go = () => { if (!btn.hasAttribute('aria-disabled')) timer = setTimeout(() => { fired = true; step(); delay = calm ? calm.every : Math.max(45, delay * 0.82); go(); }, delay); };
     go();
   });
+  btn.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== finger) return;
+    finger = null;
+    if (!fired && liftedOn(btn, e)) step();
+  });
+  ['pointercancel', 'blur'].forEach((ev) => btn.addEventListener(ev, () => { finger = null; }));
   ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((ev) => btn.addEventListener(ev, stopIt));
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
   btn.addEventListener('click', (e) => { if (held && e.detail) { held = false; return; } held = false; step(); });   // detail 0: Enter, after a press that slid off
@@ -577,14 +586,24 @@ const setBpm = (v) => { jam.bpm = clampBpm(v); renderSpeed(); };
 holdRepeat($('slower'), () => setBpm(jam.bpm - 1));
 holdRepeat($('faster'), () => setBpm(jam.bpm + 1));
 const tapTempo = createTapTempo(), tapBtn = $('tap');
+let tapFinger = null, bpmBefore = 0;
 function tap() {
+  bpmBefore = jam.bpm;
   tapBtn.classList.remove('tapped');
   void tapBtn.offsetWidth;   // so the flash starts again on every tap
   tapBtn.classList.add('tapped');
   const bpm = tapTempo.tap();
   if (bpm) setBpm(bpm);
 }
-tapBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) tap(); });
+tapBtn.addEventListener('pointerdown', (e) => { if (e.button === 0) { tapFinger = e.pointerId; tap(); } });
+// The finger was scrolling the page: that tap never was.
+tapBtn.addEventListener('pointercancel', (e) => {
+  if (e.pointerId !== tapFinger) return;
+  tapFinger = null;
+  tapTempo.undo();
+  setBpm(bpmBefore);
+  tapBtn.classList.remove('tapped');
+});
 tapBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); tap(); } });
 
 // --- SOUNDS: chord sound, and each part on or off with its volume ---
@@ -713,18 +732,30 @@ $('remove-btn').addEventListener('click', () => {
 });
 
 // --- DRAG TO MOVE (chords and sections): a mouse drags at once; a finger holds
-// 0.3 s first, so a swipe still scrolls the page. A tap does the item's own thing.
+// 0.3 s first, so a swipe still scrolls the page. A tap does the item's own thing, and
+// so does a finger's slow press that stays in place, also on something that can't move.
+// Near the top or bottom of the screen a dragging finger scrolls the page.
+const STAYED = 12, FAR = 24;   // px a finger may wander in a press; px it must go before the page scrolls
 function draggable(container, selector, { canLift, onStuck, onDrop, onTap }) {
-  let drag = null, noClickUntil = 0;
+  let drag = null, noClickUntil = 0, eatClick = false;
   const items = () => [...container.querySelectorAll(selector)];
+  const noClick = (e) => { if (eatClick) e.preventDefault(); };
   container.addEventListener('pointerdown', (e) => {
     const el = e.target.closest(selector);
     if (!el || e.button > 0) return;
-    drag = { from: +el.dataset.i, id: e.pointerId, x: e.clientX, y: e.clientY, el, active: false, over: -1, mouse: e.pointerType === 'mouse' };
-    if (!drag.mouse) drag.timer = setTimeout(() => lift(e.clientX, e.clientY), 300);
+    if (drag && !drag.mouse) {
+      if (drag.active) return;   // a second finger never takes over a drag
+      clearTimeout(drag.timer);
+    }
+    eatClick = false;
+    drag = { from: +el.dataset.i, id: e.pointerId, x: e.clientX, y: e.clientY, el, active: false, over: -1, mouse: e.pointerType === 'mouse', far: 0 };
+    if (drag.mouse) return;
+    drag.timer = setTimeout(() => lift(e.clientX, e.clientY), 300);
+    el.addEventListener('touchend', noClick, { passive: false });   // on the item itself: the row may be drawn again meanwhile
   });
   function lift(x, y) {
     if (!drag || drag.active) return;
+    if (!canLift(drag.from) && !drag.mouse) { drag.stuck = true; return; }   // still a press, until it moves
     if (!canLift(drag.from)) { drag = null; noClickUntil = performance.now() + 500; if (onStuck) onStuck(); return; }   // locked chords stay put
     drag.active = true;
     const r = drag.el.getBoundingClientRect();
@@ -738,6 +769,7 @@ function draggable(container, selector, { canLift, onStuck, onDrop, onTap }) {
     drag.el.classList.add('dragging');
     document.body.classList.add('drag-on');
     move(x, y);
+    if (!drag.mouse) { drag.lastX = x; drag.lastY = y; drag.scroller = setInterval(scrollAtEdge, 16); }
     try { navigator.vibrate && navigator.vibrate(10); } catch { /* not supported */ }
   }
   function move(x, y) {
@@ -748,8 +780,32 @@ function draggable(container, selector, { canLift, onStuck, onDrop, onTap }) {
     if (over && container.contains(over)) drag.over = +over.dataset.i;
     items().forEach((b) => b.classList.toggle('drop', +b.dataset.i === drag.over && drag.over !== drag.from));
   }
+  function scrollAtEdge() {
+    if (drag.far <= FAR) return;   // picked up near an edge: the page waits for a real move
+    const zone = window.innerHeight < 500 ? 48 : 64;
+    const by = drag.lastY < zone ? -7 : drag.lastY > window.innerHeight - zone ? 7 : 0;
+    if (!by) return;
+    window.scrollBy({ top: by, behavior: 'instant' });
+    move(drag.lastX, drag.lastY);
+  }
+  function unstick() {
+    drag = null;
+    noClickUntil = performance.now() + 500;
+    if (onStuck) onStuck();
+  }
+  // The finger's own tap: the click the browser sends after it must not press what has just opened.
+  function press(d) {
+    eatClick = true;
+    noClickUntil = performance.now() + 400;
+    onTap(d.from, d.el);
+  }
   window.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.mouse) {
+      drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
+      drag.lastX = e.clientX; drag.lastY = e.clientY;
+      if (drag.stuck) { if (drag.far > STAYED) unstick(); return; }
+    }
     if (drag.active) { move(e.clientX, e.clientY); return; }
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) {
       if (drag.mouse) lift(e.clientX, e.clientY);
@@ -759,17 +815,21 @@ function draggable(container, selector, { canLift, onStuck, onDrop, onTap }) {
   function end(commit) {
     if (!drag) return;
     clearTimeout(drag.timer);
+    clearInterval(drag.scroller);
     const d = drag;
+    if (d.stuck) { if (commit) { drag = null; press(d); } else unstick(); return; }
     drag = null;
     if (!d.active) return;
     d.ghost.remove();
     d.el.classList.remove('dragging');
     document.body.classList.remove('drag-on');
     noClickUntil = performance.now() + 400;
+    if (commit && !d.mouse && d.far <= STAYED && (d.over < 0 || d.over === d.from)) { press(d); return; }
     onDrop(d.from, commit && d.over >= 0 ? d.over : d.from);
   }
-  window.addEventListener('pointerup', () => end(true));
-  window.addEventListener('pointercancel', () => end(false));
+  const mine = (e) => !drag || drag.mouse || e.pointerId === drag.id;
+  window.addEventListener('pointerup', (e) => { if (mine(e)) end(true); });
+  window.addEventListener('pointercancel', (e) => { if (mine(e)) end(false); });
   container.addEventListener('touchmove', (e) => { if (drag && drag.active) e.preventDefault(); }, { passive: false });
   container.addEventListener('click', (e) => {
     const el = e.target.closest(selector);

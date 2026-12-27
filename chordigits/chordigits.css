@@ -185,21 +185,26 @@ body.compact .cdg-name { font-size: clamp(calc(24 * var(--u)), 9cqh, calc(36 * v
 body.compact .cdg-sub { font-size: calc(12 * var(--u)); }
 body.compact .cdg-kinds { gap: var(--space-1) var(--space-4); }
 body.compact .cdg-start { padding: var(--space-4); }
-body.compact .cdg-bar { width: min(600px, 100%); padding: 6px; gap: 4px; }
+body.compact .cdg-bar { position: relative; z-index: 1; width: min(600px, 100%); padding: 6px; gap: 8px; }   /* above the touch areas of Privacy and Terms */
 body.compact.camera-on .cdg-bar { background: color-mix(in srgb, var(--bg-page) 55%, transparent); }
 body.compact .cdg-numbers { gap: 4px; }
-body.compact .num-btn { min-height: 36px; padding: 2px; font-size: calc(10 * var(--u)); }
+body.compact .num-btn { min-height: 36px; padding: 2px; font-size: calc(12 * var(--u)); }
 body.compact .num-btn b { font-size: calc(15 * var(--u)); }
 body.compact .chip { min-height: 30px; padding: 2px 9px; font-size: calc(12 * var(--u)); }
 body.compact .tool-header .icon-btn { position: relative; width: 36px; height: 36px; }
 /* Small on a short stage, with a 44 px touch area each. */
-body.compact :is(.tool-header .icon-btn, .chip, .num-btn)::after { content: ''; position: absolute; inset: calc(-4px - var(--border-width)); }
-body.compact .chip { position: relative; } body.compact .chip::after { inset: -7px -2px; }
-body.compact .num-btn { position: relative; } body.compact .num-btn::after { inset: -4px -2px; }
+body.compact .tool-header .icon-btn::after { content: ''; position: absolute; inset: calc(-4px - var(--border-width)); }
+/* The numbers' reaches up and the chips' down, so the two never enter each other (counted from inside the border). */
+body.compact :is(.chip, .num-btn) { position: relative; }
+body.compact .chip::after { content: ''; position: absolute; inset: calc(-3px - var(--border-width)) calc(-1px - var(--border-width)) calc(-11px - var(--border-width)); }
+body.compact .num-btn::after { content: ''; position: absolute; inset: calc(-6px - var(--border-width)) calc(-1px - var(--border-width)) calc(-2px - var(--border-width)); }
 body.compact .tool-header .icon-btn svg { width: 18px; height: 18px; }
 body.compact .header-actions { gap: 8px; }
 body.compact .cdg-chord { padding: 2px 14px; }
-body.compact .tool-footer { font-size: calc(11 * var(--u)); }
+body.compact .tool-footer { font-size: calc(12 * var(--u)); }
+/* Retro's wide letters on the smallest phones: every chord's name and the foot of the page stay on one line. */
+body[data-theme="retro"].compact.narrow .num-btn span { letter-spacing: -0.04em; }
+body[data-theme="retro"].compact.narrow .page .tool-footer { column-gap: 6px; letter-spacing: -0.06em; }
 /* How to play on a short stage: small enough to read whole, its button always in view. */
 body.compact #help-modal { padding: 14px 16px; gap: 8px; }
 body.compact #help-modal .cdg-how { font-size: calc(13 * var(--u)); line-height: 1.35; gap: 4px; }
@@ -214,6 +219,7 @@ body:is(.phone, .compact) #how-ok { position: static; }
 /* The lowest phones: less space around the text, so more of the list shows. */
 @container (max-height: 300px) { body.compact #help-modal { max-height: calc(100cqh - 12px); padding-block: 8px; gap: 5px; } body.compact #help-modal > .modal-header { margin-top: -8px; padding: 4px 0; } }
 body.narrow .cdg-numbers.chromatic { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+body.compact.narrow .cdg-numbers.chromatic .num-btn::after { inset: calc(-2px - var(--border-width)) calc(-1px - var(--border-width)); }   /* two rows, 4px apart */
 
 /* Reduce motion: the title button doesn't grow or shrink, nothing goes round. */
 @media (prefers-reduced-motion: reduce) {

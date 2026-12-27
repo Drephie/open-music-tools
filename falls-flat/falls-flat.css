@@ -5,7 +5,7 @@
  */
 .chord-name { margin: 0; text-align: center; font: var(--title-weight) clamp(calc(22 * var(--u)), 3.6dvh, calc(30 * var(--u)))/1.15 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); text-wrap: balance; }
 .prompt { min-height: 0; font-size: calc(16 * var(--u)); color: var(--color-text); }
-.prompt[hidden] { display: none; }
+#prompt[hidden] { display: grid; }   /* the question stays when the puzzle is finished, so Play never moves */
 
 /* The board: the in-tune line in the middle, a note's tile on it, a place above (too high) and one under (too low).
  * --place: the height of a row; the tile's --at says where it is, from 1 (above) to -1 (under). */
@@ -56,11 +56,18 @@
 .check-btn { font-size: calc(18 * var(--u)); font-weight: 700; touch-action: manipulation; }
 .action .seg button { min-height: 50px; font-size: calc(16 * var(--u)); font-weight: 700; }
 .play-btn { min-height: 48px; }
+/* Stop is a shorter word: the button keeps the width of the resting one (falls-flat.js, setBusy). */
+.play-label { display: inline-grid; justify-items: center; }
+.play-label::after { content: attr(data-rest); height: 0; overflow: hidden; visibility: hidden; }
 .feedback { min-height: 54px; }
 .fb-main { font-size: calc(17 * var(--u)); }
 .fb-detail span { display: block; }
-@media not ((min-width: 1000px) and (min-height: 600px)) { .fb-detail :is(.older, .brief) { display: none; } }
 @media (max-height: 700px) { .feedback { min-height: 46px; } }
+@media not ((min-width: 1000px) and (min-height: 600px)) {
+  .fb-detail .brief { display: none; }
+  .feedback.two { min-height: 71px; }   /* room for the pairs tried, so Check never moves */
+}
+@media (max-width: 360px) { body[data-theme="retro"] .feedback.two .fb-detail { letter-spacing: -0.06em; } }   /* each pair on one line */
 
 @media (hover: hover) and (pointer: fine) {
   .note-col .place:hover:not(:disabled) { background: var(--color-hover); color: var(--color-hover-text); }
@@ -77,7 +84,6 @@
 /* Computers (the same width as in shared/ui/daily.css): a bigger board. */
 @media (min-width: 1000px) and (min-height: 821px) { .daily { --daily-top: max(4px, calc((100dvh - 932px) / 2), calc(55px + (100dvh - 900px) * .25)); } }   /* the board grows with the window */
 @media (min-width: 1000px) and (min-height: 600px) {
-  #prompt[hidden] { display: grid; }   /* the question stays when the puzzle is finished */
   .chord-name { font-size: clamp(calc(26 * var(--u)), 4dvh, calc(40 * var(--u))); }
   .prompt { font-size: var(--text-lg); min-height: 0; }
   .board { --place: clamp(44px, calc(12dvh - 49px), 92px); --row-gap: 6px; gap: 2px; }

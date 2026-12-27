@@ -72,7 +72,7 @@ body[data-theme="pink"] :is(.hear-choice, .seg button, .answer):not([aria-presse
 .key-name { min-width: 52px; display: inline-flex; align-items: center; justify-content: center; border-left: 1px solid var(--border-panel); border-right: 1px solid var(--border-panel); font: 700 calc(17 * var(--u))/1 var(--font-num); }
 .key-name .acc { width: 0.36em; height: 0.58em; margin: -0.3em 0 0 0.04em; }
 .key-name:has(small) { flex-direction: column; }
-.key-name small { margin-top: 2px; font: 600 calc(10 * var(--u))/1 var(--font-main); letter-spacing: -0.01em; color: var(--color-text-inactive); }
+.key-name small { margin-top: 2px; font: 600 calc(12 * var(--u))/1 var(--font-main); letter-spacing: -0.01em; color: var(--color-text-inactive); }
 .graph { position: relative; min-height: 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent); }
 .graph canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .status { margin: 0; min-height: clamp(52px, 8dvh, 64px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--color-text); line-height: 1.25; }
@@ -193,6 +193,11 @@ body[data-theme="bw"] .flame, body[data-theme="bw"] .star.on { color: var(--colo
 /* ---- Liquid Glass (after shared/ui/glass.css and lesson-glass.css; the other themes never change). */
 body[data-theme="liquid"] .btn.hear-choice { border-radius: 20px; }
 body[data-theme="liquid"] .after-row .btn { border-radius: 20px; }
+/* Touch screens: the whole window is one scroll (class "scrolls", shared/ui/modal.js). */
+@media not ((hover: hover) and (pointer: fine)) { .settings-body { flex: none; overflow: visible; } }
+
+/* The narrowest phones: one choice under the other, so their names stay whole (Theme and Language stay side by side). */
+@media (max-width: 359px) { #settings-modal .pair:not(:has(#theme-select)) { grid-template-columns: 1fr; } }
 /* What a cent is: left out where the Settings window would have to scroll for it. */
 #settings-modal .about-small { margin-top: -2px; line-height: 1.3; }
 @media (max-height: 760px) { #settings-modal .about-small[data-i18n="centHint"] { display: none; } }

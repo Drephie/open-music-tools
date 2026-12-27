@@ -80,7 +80,8 @@
  *                               the slider's value; show() draws the handle's place. The
  *                               song plays on, and jump(seconds) is called once the
  *                               handle has rested for 150 ms or is let go. Arrow keys,
- *                               and a song that isn't playing, jump at once
+ *                               and a song that isn't playing, jump at once. A finger that
+ *                               turns out to scroll the page puts everything back
  *   aboutAndHelp(modals)        the two windows every tool explains itself with (rules:
  *                               specs/design-rules.md). The tool's name (#title-btn, a
  *                               button in the h1) opens #about-modal; the "?" beside
@@ -342,7 +343,11 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 const problems = new WeakMap();
 export function showProblem(el, say) {
   hideProblem(el);
-  problems.set(el, { say, frame: requestAnimationFrame(() => { el.textContent = say(); el.hidden = false; }) });
+  problems.set(el, { say, frame: requestAnimationFrame(() => {
+    el.textContent = say(); el.hidden = false;
+    // On a phone the line can be below the screen, and it would look as if nothing happened.
+    if (matchMedia('(max-width: 999px), (max-height: 500px)').matches && getComputedStyle(el).position !== 'fixed') el.scrollIntoView({ block: 'nearest' });
+  }) });
 }
 export function hideProblem(el) {
   const p = problems.get(el);
@@ -395,6 +400,15 @@ export function songDrop({ zone, onStart, can, take }) {
   });
 }
 
+// "The sound didn't load" floats over a phone's page: a tap puts it away, so no finger presses a
+// button it can't read. The next failure shows it again.
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', (e) => {
+    const line = e.target.closest?.('.loading.mic-msg');
+    if (line && !matchMedia('(min-width: 1000px)').matches) line.hidden = true;
+  });
+}
+
 // The line about the piano's sound (#loading). A load nobody asked for fails in silence:
 // the next press tries again. asked() when a sound is wanted and isn't there yet.
 export function soundLine(el, t) {
@@ -412,9 +426,28 @@ export function atLimit(button, on) {
   if (on) button.setAttribute('aria-disabled', 'true'); else button.removeAttribute('aria-disabled');
 }
 
+// A finger that starts on a slider and turns out to scroll the page (the browser then
+// cancels the touch) leaves the slider where it was. Song sliders do it themselves.
+const songSliders = new WeakSet();
+if (typeof window !== 'undefined' && window.addEventListener) {
+  const fingers = new Map();   // pointerId -> the slider under it and its value before
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' && e.target.matches?.('input[type=range]') && !songSliders.has(e.target)) fingers.set(e.pointerId, { input: e.target, value: e.target.value });
+  }, true);
+  window.addEventListener('pointerup', (e) => fingers.delete(e.pointerId), true);
+  window.addEventListener('pointercancel', (e) => {
+    const was = fingers.get(e.pointerId);
+    fingers.delete(e.pointerId);
+    if (!was || was.input.value === was.value) return;
+    was.input.value = was.value;
+    for (const type of ['input', 'change']) was.input.dispatchEvent(new Event(type, { bubbles: true }));
+  }, true);
+}
+
 export function songSlider(input, { playing, show, jump }) {
-  let held = false, moved = false, waiting = false, timer = 0;
-  const go = () => { clearTimeout(timer); waiting = false; jump(Number(input.value)); };
+  songSliders.add(input);
+  let held = false, moved = false, waiting = false, timer = 0, finger = null, from = 0, jumped = false;
+  const go = () => { clearTimeout(timer); waiting = false; if (held) jumped = true; jump(Number(input.value)); };
   const letGo = () => {
     if (!held) return;
     held = false;
@@ -422,8 +455,21 @@ export function songSlider(input, { playing, show, jump }) {
     // Moved and not heard yet, or the song ended under the hand: the handle's place counts.
     if (moved && (waiting || !playing())) go(); else show();
   };
-  input.addEventListener('pointerdown', (e) => { if (e.button === 0 && !input.disabled) { held = true; moved = waiting = false; } });
-  for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, letGo);
+  // The finger was scrolling the page: the song goes on where it was.
+  const cancel = (e) => {
+    if (!held || e.pointerId !== finger) return;
+    clearTimeout(timer);
+    held = moved = waiting = false;
+    input.value = from;
+    if (jumped) jump(from); else show();
+  };
+  input.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || input.disabled) return;
+    held = true; moved = waiting = jumped = false;
+    finger = e.pointerId; from = Number(input.value);
+  });
+  for (const ev of ['pointerup', 'blur']) window.addEventListener(ev, letGo);
+  window.addEventListener('pointercancel', cancel);
   input.addEventListener('input', () => {
     if (!held || !playing()) { moved = true; go(); return; }
     moved = waiting = true;

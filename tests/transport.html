@@ -189,6 +189,11 @@
       const exp = [null, 120, 120, 120, 120, 114, null, 150];
       report('tap tempo: null after one tap, averages the last 5 taps, a long pause starts over', exp.length,
         exp.filter((e, i) => e !== got[i]).length, [`expected ${JSON.stringify(exp)}`, `got      ${JSON.stringify(got)}`]);
+      const undone = T.createTapTempo();
+      undone.tap(0); undone.tap(500); undone.tap(1000); undone.tap(1200); undone.undo();
+      const back = undone.tap(1500);
+      report('tap tempo: undo() forgets the last tap', 1, back === 120 ? 0 : 1, [`got ${back}`]);
+
       const fast = T.createTapTempo();
       fast.tap(0);
       const capped = fast.tap(100);

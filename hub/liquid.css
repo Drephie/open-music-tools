@@ -78,7 +78,7 @@ body[data-theme="liquid"] .lang-menu button { border-radius: 17px; }
 @media (max-width: 900px) {
   body[data-theme="liquid"] .featured .tool-name { font-size: calc(27 * var(--u)); }
 }
-@media (max-width: 600px) {
+@media (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   body[data-theme="liquid"] .hub-logo-glass { width: 84px; }
   body[data-theme="liquid"] .hub-name { font-size: calc(37 * var(--u)); }
   body[data-theme="liquid"] .hub-section-title { font-size: calc(24 * var(--u)); }
@@ -115,3 +115,18 @@ body[data-theme="liquid"] .lang-menu button { border-radius: 17px; }
   /* At rest the neighbours' reflections are more frosted; the lit one is sharp. */
   body[data-theme="liquid"] .glass-light i:not(.lit) { filter: blur(6px) saturate(1.25) brightness(1.15); }
 }
+
+/* ---- A phone on its side (as in hub.css) */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  body[data-theme="liquid"] .hub-logo-glass { width: 48px; }
+  body[data-theme="liquid"] .hub-name { font-size: calc(28 * var(--u)); }
+  body[data-theme="liquid"] .featured .tool-name { font-size: var(--text-xl); }
+  body[data-theme="liquid"] .wide .tool-card { padding-top: 14px; }
+  body[data-theme="liquid"] .tool-grid.tool-list > li > a.tool-card { padding: 14px var(--space-4); }
+  body[data-theme="liquid"] .tool-list, body[data-theme="liquid"] .tool-list > li:nth-child(n) > .tool-card { border: 0; }
+  body[data-theme="liquid"] .tool-list > li:nth-child(2) > .tool-card::before { display: none; }
+  body[data-theme="liquid"] .tool-list .beta-badge { top: 6px; right: 8px; padding: 0 6px; }
+  body[data-theme="liquid"] .glass-light i:not(.lit) { filter: blur(3px) saturate(1.25) brightness(1.15); }
+  body[data-theme="liquid"] a[href="ear-trainer/"] .card-glass { translate: none; }
+}
+@media (max-width: 360px) { body[data-theme="liquid"] .hub-logo-glass { width: 64px; } }   /* clear of the About button */
