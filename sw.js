@@ -42,9 +42,9 @@ const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': 'd5becd0000',
-  'es/index.html': 'ecb2971082',
-  'it/index.html': '3bca0bf764',
+  'index.html': 'fbffe647fb',
+  'es/index.html': '40178714fc',
+  'it/index.html': 'b518121090',
   'hub/hub.css': '6dd80c3a46',
   'hub/hub.js': 'c3b6f69fa0',
   'hub/liquid.css': '75e65e628a',
@@ -155,7 +155,7 @@ const APP_SHELL = {
   'chordigits/manifest.json': 'dc4d425228',
   'chordigits/favicon.svg': '5fc53bbc77',
   'chordigits/favicon-liquid.png': '5c282b8b57',
-  'chordigits/card-liquid.webp': '11ffcb0eb7',
+  'chordigits/card-liquid.webp': '5cb07632cc',
   'metronome/index.html': '57ed87478a',
   'es/metronome/index.html': '2392ab7a15',
   'it/metronome/index.html': 'ac3f04213f',
