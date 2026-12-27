@@ -78,5 +78,10 @@ for folder in folders:
 problems += [f'sitemap.xml lacks {u}' for u in expected if u not in listed]
 problems += [f'sitemap.xml has {u}, not a page' for u in listed if u not in expected]
 problems += [f'sitemap.xml has {u} twice' for u in sorted(set(listed)) if listed.count(u) > 1]
+# A tool that sets the tab's title itself replaces the search title (the Jam Machine did until 2026-12-27).
+scripts = subprocess.run(['git', 'ls-files', '*.js'], cwd=ROOT, capture_output=True, text=True).stdout.split()
+for f in scripts:
+    if not f.startswith(('shared/', 'tests/')) and re.search(r'document\.title\s*=[^=]', (ROOT / f).read_text()):
+        problems.append(f'{f}: sets document.title (only seo.js and page.js may)')
 if problems:
     sys.exit('\n'.join(problems))

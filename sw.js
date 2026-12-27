@@ -251,7 +251,7 @@ const APP_SHELL = {
   'vocal-splitter/icon-liquid.webp': '15f1f2f3f1',
   'jam-machine/index.html': '72284291d0',
   'jam-machine/jam-machine.css': 'd33c918f6d',
-  'jam-machine/jam-machine.js': 'f3a3fd756f',
+  'jam-machine/jam-machine.js': '6aa7d0de35',
   'jam-machine/jam.js': '67ccea820d',
   'jam-machine/styles.js': 'c610b3b30a',
   'jam-machine/band.js': '8a1533bca4',

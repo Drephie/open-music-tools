@@ -1118,7 +1118,6 @@ countInSwitch.addEventListener('click', () => { settings.countIn = !settings.cou
 
 function applyLanguage() {
   i18n.apply();
-  document.title = t('title');
   copyWord('copy');
   tapBtn.title = t('tapAria');
   renderSettings();
