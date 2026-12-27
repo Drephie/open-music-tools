@@ -25,6 +25,7 @@ You give it a song you like; it finds the chords and shows your hands how to pla
 - The keys to press are filled: one colour for each hand, and also a shape and a finger number, so colour is never the only sign. The name is on the key (Do, Mi, Sol), spelled for the song's key (Si♭, not La♯), in letters or Do Re Mi.
 - Middle C is marked, with the words "the Do in the middle of your piano", so the place can be found on a real one.
 - **Fingers:** 1 is the thumb, 5 the little finger. Right hand, three notes: 1 3 5, or 1 2 5 for the first inversion; four notes: 1 2 3 5, or 1 2 4 5 when the top two are neighbours; sus4: 1 4 5. Left hand: 5. They are a suggestion, and the page says so.
+- **While the song is read**, under the wave: two hands on the keys with the numbers 1 to 5 on their fingertips (square left, round right, as in the lesson), lighting up one after the other; only the right hand when Hands is set to it. The same picture is in How it works *(`learn-a-song/hands.js`, 2026-12-27)*.
 - Tap a key to hear it; **Hear it** plays the whole chord.
 
 **4. Inversions** (the same notes in another order, so another one is the lowest).

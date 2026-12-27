@@ -24,9 +24,52 @@ svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
 .note { margin: 0; padding: var(--space-3) var(--space-4); border-radius: min(16px, var(--radius-control, 12px)); font-size: var(--text-sm); line-height: 1.4; background: color-mix(in srgb, var(--color-warn-start) 16%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn-start) 45%, transparent); }
 
 /* 2. Finding the chords (the wave: shared/ui/song-wait.css): from one side of the screen to the other */
-.las.reading { justify-content: center; align-items: flex-start; gap: var(--space-5); max-width: 1000px; }
-.reading .wait-wave { --wave-h: clamp(120px, 38dvh, 340px); width: calc(100vw - 2 * var(--fx)); margin-left: calc(50% - 50vw + var(--fx)); }
+.las.reading { justify-content: center; align-items: flex-start; gap: var(--space-3); max-width: 1000px; }
+.reading .wait-wave { --wave-h: clamp(56px, 13dvh, 190px); width: calc(100vw - 2 * var(--fx)); margin-left: calc(50% - 50vw + var(--fx)); }
 .reading .btn { min-height: 48px; padding: 0 26px; }
+/* Meanwhile: the fingers' numbers, on two hands on the keys (hands.js). In mm: 100 of the keys and 85 of the hands before them. */
+.teach { width: 100%; display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+.teach h2 { margin: 0; font: var(--title-weight) var(--text-lg)/1.2 var(--font-display); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); text-wrap: balance; }
+.teach p { margin: 6px 0 0; font-size: var(--text-sm); line-height: 1.45; text-wrap: pretty; max-width: 46ch; }
+.hands-pic { position: relative; height: clamp(150px, 30dvh, 340px); overflow: hidden; container-type: size; -webkit-mask: linear-gradient(#000 58%, transparent); mask: linear-gradient(#000 58%, transparent); }
+.hands-pic > div { --mm: min(100cqw / 324.5, 100cqh / 185); position: absolute; left: 50%; top: calc(100 * var(--mm)); }
+.hands-pic > div > * { position: absolute; }
+.hands-pic .kb { bottom: 0; height: calc(125 * var(--mm)); }
+.hands-pic .kb-key { cursor: default; padding: 0; }
+.hands-pic .lit { opacity: 0; animation: finger 6s calc(var(--n) * 0.9s + 0.6s) infinite; }
+@keyframes finger { 2%, 14% { opacity: 1; } 17%, 100% { opacity: 0; } }
+:is(.hands-cast, .hands-skin) { left: calc(-162.25 * var(--mm)); top: calc(-64 * var(--mm)); width: calc(324.5 * var(--mm)); height: calc(196 * var(--mm)); }
+.hands-cast { background: var(--key-black); -webkit-mask: url(hands-shadow.webp) 0 0 / 100% 100%; mask: url(hands-shadow.webp) 0 0 / 100% 100%; }
+.hands-skin { background: url(hands.webp) 0 0 / 100% 100% var(--hand); background-blend-mode: hard-light; -webkit-mask: url(hands-shape.webp) 0 0 / 100% 100%; mask: url(hands-shape.webp) 0 0 / 100% 100%; }
+body[data-theme="liquid"] .hands-skin { background: url(hands-glass.webp) 0 0 / 100% 100%; -webkit-mask: none; mask: none; }
+body[data-theme="liquid"] .hands-cast { opacity: 0.6; }
+.tip { width: max(19px, calc(14 * var(--mm))); aspect-ratio: 1; translate: -50% -50%; display: grid; place-items: center; border-radius: 50%; font: 700 max(13px, calc(9.4 * var(--mm)))/1 var(--font-num, var(--font-main)); background: var(--key-hand-right); color: var(--key-hand-right-text); box-shadow: 0 0 0 1.5px var(--key-white); }
+.tip.left { border-radius: 22%; background: var(--key-hand-left); color: var(--key-hand-left-text); }
+#help-body .hands-pic { height: auto; aspect-ratio: 324.5 / 185; width: min(100%, 440px); margin: var(--space-3) auto 0; }
+@media (prefers-reduced-motion: reduce) { .hands-pic .lit { animation: none; } }
+/* The right hand only */
+.hands-pic.one > div { --mm: min(100cqw / 170, 100cqh / 185); left: calc(50% - 82.25 * var(--mm)); }
+.hands-pic.one .left { display: none; }
+.hands-pic.one :is(.hands-cast, .hands-skin) { clip-path: inset(0 0 0 50.6%); }
+/* Room beside: the words and Cancel on the left, the hands on the right (on a low window everything is beside). */
+@media (min-width: 720px) {
+  .las.reading { display: grid; grid-template: auto auto auto / minmax(0, 1fr) minmax(0, 1.9fr); align-content: center; align-items: start; justify-items: start; gap: var(--space-4) var(--space-5); }
+  #busy-wait { grid-column: 1 / -1; }
+  .reading .wait-wave { --wave-h: clamp(96px, 20dvh, 220px); }
+  .teach { display: contents; }
+  .teach > div:first-child { grid-area: 3 / 1; align-self: center; }
+  .teach p { font-size: var(--text-md); }
+  .hands-pic { grid-area: 2 / 2 / span 2; width: 100%; height: clamp(150px, 38dvh, 380px); }
+}
+@media (max-height: 520px) and (min-width: 640px) {
+  .las.reading { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  #busy-wait { grid-area: 1 / 1; }
+  #cancel-btn { grid-area: 2 / 1; }
+  .reading .wait-wave { --wave-h: 56px; width: 100%; margin-left: 0; }
+  .teach > div:first-child { grid-area: 2 / 2; align-self: start; }
+  .teach p { font-size: var(--text-sm); }
+  .hands-pic { grid-area: 1 / 2; height: 150px; }
+}
 
 /* 3. The lesson */
 .song-bar { display: flex; align-items: center; gap: var(--space-2); }

@@ -42,7 +42,7 @@ Full-screen camera, as in Gesture Synth, in the hub's themes and fonts, with the
 
 ## Wording (English)
 
-How to play: "Right hand: how many fingers = the chord's number. 🤙 is VI, 🤘 is VII. Higher or lower = octave. A fist stops." "Left hand: palm towards the camera for major, back of the hand for minor, sideways (like a karate chop) for the key's own chord. 1 finger adds a 7th, 2 a sus4, 3 an add9." "Hold still for a moment to play." Spanish and Italian at build time; Drephie checks them.
+How to play: "Right hand: how many fingers = the chord's number. 🤙 is VI, 🤘 is VII. Higher or lower = octave. A fist stops." "Left hand: palm towards the camera for major, back of the hand for minor, sideways (like a karate chop) for the key's own chord. 1 finger adds a 7th, 2 a sus4, 3 an add9." "Hold still for a moment to play." Spanish and Italian at build time; Drephie checks them. Since 2026-12-27 each sign also has its picture, from the real 3D hands (`specs/hands/`): 1 to 7 and the fist, palm, back and sideways, changing with Left-handed and with the sign-language 6 and 7. Each hand's column is on that hand's side, and the line under the title says which mode is shown and that Settings swaps the hands *(Drephie, 2026-12-27)*.
 
 ## Remembered
 

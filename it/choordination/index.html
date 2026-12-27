@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="../../shared/ui/select.css">
   <link rel="stylesheet" href="../../shared/ui/camera-look.css">
   <link rel="stylesheet" href="../../shared/ui/glass.css">
+  <link rel="stylesheet" href="../../choordination/hands.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="../../shared/theory.js">
   <link rel="modulepreload" href="../../shared/sound.js">
@@ -1096,6 +1097,7 @@
       howToPlay: "How it works", startBtn: "Start the camera",
       calibNote: "When the camera starts, keep a relaxed, neutral face for 2 seconds: Choordination calibrates the eyebrow sustain to you.",
       leftHand: "Left hand", rightHand: "Right hand",
+      modeRight: "Right-handed mode. You can swap the hands in Settings.", modeLeft: "Left-handed mode. You can swap the hands in Settings.",
       tutRoot: "Picks the chord’s main note (the root).", tutMod: "Changes the chord: plain, 7th, sus4 or add9.",
       tutTrigger: "<strong>To play:</strong> Pinch <em>both</em> thumbs and index fingers to play.",
       tutSustain: "<strong>Sustain:</strong> Raise your eyebrows (or hold Space) to let chords ring: your mouth stays free for singing.",
@@ -1180,6 +1182,7 @@
       howToPlay: "Cómo funciona", startBtn: "Encender la cámara",
       calibNote: "Cuando la cámara se active, mantén el rostro relajado y neutro durante 2 segundos: Choordination calibra el sustain de cejas a tu medida.",
       leftHand: "Mano izquierda", rightHand: "Mano derecha",
+      modeRight: "Modo para la mano derecha. Puedes cambiar las manos en Ajustes.", modeLeft: "Modo para la mano izquierda. Puedes cambiar las manos en Ajustes.",
       tutRoot: "Elige la nota principal del acorde (la fundamental).", tutMod: "Cambia el acorde: simple, 7.ª, sus4 o add9.",
       tutTrigger: "<strong>Para tocar:</strong> Pellizca con <em>ambas</em> manos (pulgar e índice) para tocar.",
       tutSustain: "<strong>Alargar los acordes (sustain):</strong> Levanta las cejas (o mantén pulsada la barra espaciadora) para que los acordes sigan sonando: tu boca queda libre para cantar.",
@@ -1264,6 +1267,7 @@
       howToPlay: "Come funziona", startBtn: "Accendi la fotocamera",
       calibNote: "Quando la fotocamera si attiva, mantieni il viso rilassato e neutro per 2 secondi: Choordination calibra il sustain delle sopracciglia su di te.",
       leftHand: "Mano sinistra", rightHand: "Mano destra",
+      modeRight: "Modalità mano destra. Puoi scambiare le mani nelle Impostazioni.", modeLeft: "Modalità mano sinistra. Puoi scambiare le mani nelle Impostazioni.",
       tutRoot: "Sceglie la nota principale dell’accordo (la fondamentale).", tutMod: "Cambia l’accordo: semplice, 7ª, sus4 o add9.",
       tutTrigger: "<strong>Per suonare:</strong> Fai il gesto della pinza con <em>entrambe</em> le mani (pollice e indice).",
       tutSustain: "<strong>Sustain:</strong> Alza le sopracciglia (o tieni premuta la barra spaziatrice) per far durare gli accordi: la bocca resta libera per cantare.",
@@ -1437,11 +1441,10 @@
     }
     if (mode === 'none') {
       const isRH = handednessMode.value === 'right';
-      const rootHand = t(isRH ? 'rightHand' : 'leftHand');
-      const modHand = t(isRH ? 'leftHand' : 'rightHand');
-      return `<ul>
-        <li><strong>${rootHand}:</strong> ${t('tutRoot')}</li>
-        <li><strong>${modHand}:</strong> ${t('tutMod')}</li>
+      // Each hand on its own side, as you see yourself on screen (Drephie). On a phone Settings doesn't have the choice.
+      const does = (side) => `<li class="hand-does"><i class="pinch-hand ${side}" aria-hidden="true"></i><span><strong>${t(side + 'Hand')}:</strong> ${t((side === 'right') === isRH ? 'tutRoot' : 'tutMod')}</span></li>`;
+      return `${IS_MOBILE ? '' : `<p class="hand-mode">${t(isRH ? 'modeRight' : 'modeLeft')}</p>`}<ul class="two-hands">
+        ${does('left')}${does('right')}
         <li>${t('tutTrigger')}</li>
         <li>${t(browSustainOn ? 'tutSustain' : 'tutSustainKey')}</li>
       </ul>
@@ -1449,7 +1452,7 @@
     }
     const activeHand = t(mode === 'left' ? 'leftHand' : 'rightHand');
     return `<h3>${t('tutAccTitle')}</h3><ul>
-      <li><strong>${activeHand}:</strong> ${t('tutAccHand')}</li>
+      <li class="hand-does"><i class="pinch-hand ${mode}" aria-hidden="true"></i><span><strong>${activeHand}:</strong> ${t('tutAccHand')}</span></li>
       <li>${t('tutAccTilt')}</li>
       <li>${t('tutAccTrigger')}</li>
       <li>${t(browSustainOn ? 'tutSustain' : 'tutSustainKey')}</li>
@@ -1808,7 +1811,7 @@
     uiLayer.innerHTML = `<span class="boot-ring" data-side="left" aria-hidden="true"></span><span class="boot-ring" data-side="right" aria-hidden="true"></span>
       <div class="boot-mid"><div id="boot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${t('bootWord')}"><p class="boot-word">${t('bootWord')}</p><p class="boot-num"><span>0</span><small>%</small></p></div>
         <p class="boot-say" role="status"></p></div>
-      ${cap('left')}${cap('right')}
+      ${cap('left')}${cap('right')}${['left', 'right'].filter((side) => both || accMode.value === side).map((side) => `<i class="pinch-hand boot-hand ${side}" data-side="${side}" aria-hidden="true"></i>`).join('')}
       <ul class="boot-steps">${keys.map((k) => `<li data-step="${k}" class="active">${icon}<span>${t(BOOT_NAMES[k])}</span></li>`).join('')}</ul>`;
     bootSay(both ? 'bootPinch' : visionWanted() ? 'bootPinchOne' : '');
     boot.slow = setTimeout(() => { if (boot && !boot.asking) bootSay('bootSlow', true); }, SLOW_MS);
@@ -1892,6 +1895,8 @@
       const z = zones[side], ring = uiLayer.querySelector(`.boot-ring[data-side="${side}"]`), cap = uiLayer.querySelector(`.boot-cap[data-side="${side}"]`);
       ring.hidden = z.shape !== 'wheel' || touchOnly();
       ring.style.cssText = `left:${z.x}px;top:${z.y}px;width:${2 * (z.r + edge)}px;height:${2 * (z.r + edge)}px`;
+      const hand = uiLayer.querySelector(`.boot-hand[data-side="${side}"]`);
+      if (hand) { hand.hidden = ring.hidden; hand.style.cssText = `left:${z.x}px;top:${z.y}px;--hole:${z.r * 0.8}px`; }
       if (cap) cap.style.cssText = `left:${z.x}px;top:${z.y + z.r + edge + Math.max(6, H * 0.016)}px`;
     }
     const steps = uiLayer.querySelector('.boot-steps'), mark = $('choordination-watermark');

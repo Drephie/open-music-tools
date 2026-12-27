@@ -29,6 +29,7 @@ import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidenta
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
+import { drawHands } from './hands.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { createMicNotice, micErrorKey } from '../shared/ui/mic-notice.js';
 import { pageSound } from '../shared/audio-session.js';
@@ -94,6 +95,7 @@ function startError(key, vars = {}) {
   show('start');
 }
 const wait = createSongWait($('busy-wait'), { tool: () => t('title') });
+drawHands($('hands-pic'));
 function setBusy(key, p = null) {
   wait.sound(null); wait.say(() => t(key)); wait.progress(p);
 }
@@ -104,6 +106,7 @@ async function openFile(file) {
   stopPlaying(); stopEar();
   busy = true;
   hideProblem($('start-error'));
+  $('hands-pic').classList.toggle('one', settings.hands === 'right');
   show('busy');
   setBusy('reading');
   let buffer = null, fields = null;
@@ -748,7 +751,12 @@ watchLook((look) => {
 });
 wide.addEventListener('change', () => { if (song) render(); });
 
-const showHelp = () => { $('help-body').innerHTML = i18n.interp(tf('helpBody', { middle: middleName() })); };
+const showHelp = () => {
+  $('help-body').innerHTML = i18n.interp(tf('helpBody', { middle: middleName() }));
+  const pic = Object.assign(document.createElement('div'), { className: 'hands-pic', ariaHidden: 'true' });
+  drawHands(pic);
+  $('help-body').querySelector('p').after(pic);   // under "The keys", which says the same in words
+};
 function applyLanguage() {
   pressNames();
   retellProblem($('start-error'));
