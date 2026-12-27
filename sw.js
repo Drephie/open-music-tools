@@ -36,13 +36,13 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v162';
+const CACHE_NAME = 'open-music-tools-v163';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '378741534e',
+  'index.html': '5fba08c771',
   'hub/hub.css': '6dd80c3a46',
   'hub/hub.js': '2c6d31c9b0',
   'hub/liquid.css': '75e65e628a',
@@ -110,7 +110,7 @@ const APP_SHELL = {
   'shared/ui/modal.js': 'b7b3d0c35c',
   'shared/ui/mic-notice.js': 'cf41ee6688',
   'shared/ui/i18n.js': '6b39828b6e',
-  'shared/ui/seo.js': '6f5b5077ac',
+  'shared/ui/seo.js': 'f82fd7aa17',
   'shared/ui/song-wait.css': '50e747aae6',
   'shared/ui/song-wait.js': '0ee2efe549',
   'shared/ui/strings.js': 'ab8537355b',
@@ -193,7 +193,7 @@ const APP_SHELL = {
   'falls-flat/favicon.svg': 'd80ea6e23a',
   'falls-flat/favicon-liquid.png': '1993cc219a',
   'falls-flat/card-liquid.webp': '5a0b94b864',
-  'bpm-key-finder/index.html': 'cfdbd8e4ce',
+  'bpm-key-finder/index.html': '0f8121a204',
   'bpm-key-finder/bpm-key-finder.css': '9afdb31b45',
   'bpm-key-finder/bpm-key-finder.js': 'f4820e2c55',
   'bpm-key-finder/strings.js': '67f3922c35',
@@ -249,7 +249,7 @@ const APP_SHELL = {
   'vocal-splitter/favicon-liquid.png': 'dbda9f0a95',
   'vocal-splitter/card-liquid.webp': 'a6f45631fd',
   'vocal-splitter/icon-liquid.webp': '15f1f2f3f1',
-  'jam-machine/index.html': 'f9e594ca07',
+  'jam-machine/index.html': '72284291d0',
   'jam-machine/jam-machine.css': 'd33c918f6d',
   'jam-machine/jam-machine.js': 'f3a3fd756f',
   'jam-machine/jam.js': '67ccea820d',

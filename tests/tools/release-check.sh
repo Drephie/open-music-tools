@@ -64,6 +64,9 @@ check "every tool page has one card on the home page" "$(diff <(echo "$TOOL_DIRS
 check "/pitch-detector/ and /vocal-tuner/ both still open (the old one redirects to ?view=graph)" "$(grep -q 'url=../vocal-tuner/?view=graph' pitch-detector/index.html && grep -q "location.replace" pitch-detector/index.html && [ -f vocal-tuner/index.html ] || echo 'missing redirect')"
 check "Pitch Detection is named the same on the home page, the page and its search texts in en, es and it" "$(for w in 'pitchDet: "Pitch Detection"' 'pitchDet: "Detección de tono"' "pitchDet: \"Rilevamento dell’intonazione\""; do grep -q -F "$w" hub/strings.js || echo "hub: $w"; done; for w in 'title: "Pitch Detection"' 'title: "Detección de tono"' "title: \"Rilevamento dell’intonazione\""; do grep -q -F "$w" vocal-tuner/strings.js || echo "tool: $w"; done)"
 
+echo "== Search engines"
+check "every page has its search tags and its three addresses in sitemap.xml" "$(python3 tests/tools/seo-check.py 2>&1)"
+
 echo "== No trackers, no ads, https only"
 TRACKERS='google-analytics|googletagmanager|gtag\(|doubleclick|googlesyndication|adsbygoogle|adservice|facebook\.(net|com/tr)|fbq\(|hotjar|clarity\.ms|plausible\.io|matomo|piwik|mixpanel|amplitude\.com|segment\.(io|com)|sentry\.io|cloudflareinsights|sendBeacon|umami\.is|usefathom|analytics\.tiktok\.com|ttq\.(load|track|page)|analytics\.js'
 check "no tracker or ad code" "$(echo "$TEXT" | xargs grep -n -i -E "$TRACKERS" 2>/dev/null)"

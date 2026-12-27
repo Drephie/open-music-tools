@@ -13,21 +13,24 @@
  * Each page's <head> has the English texts too, plus the language addresses
  * (hreflang), the share picture (share.jpg) and the schema.org description:
  * change a text here and there. sitemap.xml lists every page in every language.
+ * The canonical link is only written here, never in a page: ?lang=es and ?lang=it
+ * send the same file, so a fixed English one would call them copies of the
+ * English page. python3 tests/tools/seo-check.py checks all of this.
  */
 
 export const SEO = {
   "": {
     "en": {
       "title": "Open Music Tools – Free Online Music Tools by Drephie",
-      "desc": "Free, open-source music tools by singer and vocal coach Drephie: online piano, ear trainer, metronome, pitch detection and vocal tuner, guitar tuner and Choordination. No ads, nothing uploaded."
+      "desc": "Free music tools in your browser: find a song’s chords, split the vocals, train your ear and voice, play daily pitch games. By vocal coach Drephie. No ads."
     },
     "es": {
       "title": "Open Music Tools – Herramientas musicales gratis de Drephie",
-      "desc": "Herramientas musicales gratis y de código abierto de Drephie, cantante y vocal coach: piano online, entrenamiento auditivo, metrónomo, afinador de voz y de guitarra, y Choordination. Sin anuncios."
+      "desc": "Herramientas musicales gratis en tu navegador: acordes de canciones, separador de voz, cursos de entrenamiento auditivo y canto, juegos diarios. De Drephie, vocal coach. Sin anuncios."
     },
     "it": {
       "title": "Open Music Tools – Strumenti musicali gratis di Drephie",
-      "desc": "Strumenti musicali gratuiti e open source di Drephie, cantante e vocal coach: pianoforte online, ear training, metronomo, accordatore per voce e chitarra, e Choordination. Niente pubblicità."
+      "desc": "Strumenti musicali gratis nel browser: accordi delle canzoni, separatore di voce, corsi di ear training e canto, giochi quotidiani. Di Drephie, vocal coach. Niente pubblicità."
     }
   },
   "choordination": {

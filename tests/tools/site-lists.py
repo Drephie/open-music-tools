@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the two lists that browsers load the site by. Run it from the repo root
+"""Writes the lists that browsers load the site by. Run it from the repo root
 after changing any file that goes online, before the commit:
 
     python3 tests/tools/site-lists.py          writes them
@@ -12,7 +12,10 @@ after changing any file that goes online, before the commit:
 2. Each page's <link rel="modulepreload"> lines: every module the page's script
    imports, and what those import. The browser then fetches them all at once
    instead of finding them one step at a time.
+3. sitemap.xml, <lastmod>: the day each page's own file or its texts (strings.js)
+   last changed, from git; today for a change not committed yet.
 """
+import datetime
 import hashlib
 import pathlib
 import posixpath
@@ -105,6 +108,31 @@ if published and ENTRY.findall(published) != ENTRY.findall(right):
         if CHECK:
             problems.append(f'CACHE_NAME is still {ours.group(1)}{ours.group(2)}, the published one, but files changed')
         right = NAME.sub(lambda m: f"const CACHE_NAME = '{m.group(1)}{int(theirs.group(2)) + 1}';", right)
+sitemap = read('sitemap.xml').decode()
+
+
+def last_change(folder):
+    """The day the page or its texts last changed. The legal pages share legal/."""
+    texts = {'': 'hub/strings.js', 'privacy': 'legal', 'terms': 'legal'}.get(folder, f'{folder}/strings.js')
+    paths = [posixpath.join(folder, 'index.html'), texts]
+    if not CHECK and git('status', '--porcelain', '--', *paths).stdout:
+        return datetime.date.today().isoformat()
+    return git('log', '-1', '--format=%as', '--', *paths).stdout.decode().strip()
+
+
+def dated(match):
+    folder = match.group(2).split('?')[0].strip('/')
+    return f'{match.group(1)}\n    <lastmod>{last_change(folder)}</lastmod>'
+
+
+right_map = re.sub(r'(<loc>https://openmusictools\.org/([^<]*)</loc>)(?:\s*<lastmod>[^<]*</lastmod>)?', dated, sitemap)
+if right_map != sitemap:
+    if CHECK:
+        problems.append('sitemap.xml: its dates')
+    else:
+        (ROOT / 'sitemap.xml').write_text(right_map)
+        print('dates     sitemap.xml')
+
 if CHECK:
     problems += [f'{path}: its fingerprint in sw.js' for path in changed]
     if problems:
