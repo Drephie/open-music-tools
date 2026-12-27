@@ -6,9 +6,10 @@
   <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
   <title>Choordination – Play Chords with Hand Gestures | Open Music Tools</title>
   <meta name="description" content="Choordination by Drephie: play chords with your hands in front of your webcam. A free hand-tracking chord instrument in your browser for singers and songwriters. Nothing leaves your device.">
+  <link rel="canonical" href="https://openmusictools.org/choordination/">
   <link rel="alternate" hreflang="en" href="https://openmusictools.org/choordination/">
-  <link rel="alternate" hreflang="es" href="https://openmusictools.org/choordination/?lang=es">
-  <link rel="alternate" hreflang="it" href="https://openmusictools.org/choordination/?lang=it">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/choordination/">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/it/choordination/">
   <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/choordination/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Open Music Tools">
@@ -3239,7 +3240,7 @@
   if (visionWanted() && !(navigator.connection && navigator.connection.saveData)) window.addEventListener('load', () => setTimeout(warmVision, 1500));
 
   // --- SERVICE WORKER (the hub's one worker caches assets for instant repeat visits) ---
-  registerHubWorker('../');
+  registerHubWorker();
   startGlass();
   // Liquid Glass: the lights behind the page rest while the camera picture shows.
   for (const [event, on] of [['playing', true], ['emptied', false]]) $('webcam').addEventListener(event, () => document.body.classList.toggle('cam-live', on));

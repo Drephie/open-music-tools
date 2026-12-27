@@ -1,8 +1,8 @@
 /* shared/offline.js: registers the hub's one service worker (sw.js at the hub root).
  *
- *   registerHubWorker(rootUrl = '../')
- *     Call from a tool page at <hub>/<tool>/. rootUrl points from the page to
- *     the hub root. Waits for the page's load event, does nothing on plain
+ *   registerHubWorker()
+ *     Call from any page, also a Spanish or Italian one (/es/<tool>/): the hub
+ *     root is found from this file's own address. Waits for the page's load event, does nothing on plain
  *     http other than this computer (localhost, and live.localhost, which
  *     behaves like the real site: see sw.js), and never throws (offline
  *     caching is a bonus).
@@ -11,10 +11,10 @@
  *     scope would keep controlling the tool instead of the hub's.
  */
 
-export function registerHubWorker(rootUrl = '../') {
+export function registerHubWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (location.protocol !== 'https:' && !/(^|\.)localhost$|^127\.0\.0\.1$/.test(location.hostname)) return;
-  const hubScope = new URL(rootUrl, location.href).href;
+  const hubScope = new URL('../', import.meta.url).href;
   const ownScope = new URL('./', location.href).href;
   const register = () => navigator.serviceWorker.getRegistrations()
     .then((regs) => Promise.all(regs.filter((r) => r.scope === ownScope && ownScope !== hubScope).map((r) => r.unregister())))

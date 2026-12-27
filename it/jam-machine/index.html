@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!-- Written by tests/tools/site-lists.py from the English page: change that one, never this file. -->
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Jam Machine – Basi musicali e giri di accordi gratis | Open Music Tools</title>
+  <meta name="description" content="Jam Machine: una band di accompagnamento gratuita su cui suonare e cantare. Scegli uno stile e una tonalità, con batteria e basso, e cambia gli accordi come vuoi. Nel browser.">
+  <link rel="canonical" href="https://openmusictools.org/it/jam-machine/">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/jam-machine/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/jam-machine/">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/it/jam-machine/">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/jam-machine/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Jam Machine – Basi musicali e giri di accordi gratis | Open Music Tools">
+  <meta property="og:description" content="Jam Machine: una band di accompagnamento gratuita su cui suonare e cantare. Scegli uno stile e una tonalità, con batteria e basso, e cambia gli accordi come vuoi. Nel browser.">
+  <meta property="og:url" content="https://openmusictools.org/it/jam-machine/">
+  <meta property="og:image" content="https://openmusictools.org/jam-machine/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Jam Machine", "url": "https://openmusictools.org/it/jam-machine/", "description": "Jam Machine crea basi musicali gratuite e online: scegli uno stile e una tonalità e suona giri di accordi con batteria e basso, per esercitarti, improvvisare, cantare o scrivere canzoni.", "image": "https://openmusictools.org/jam-machine/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": "it", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="../../jam-machine/favicon.svg" data-liquid="../../jam-machine/favicon-liquid.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="../../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../../shared/ui/themes.css">
+  <link rel="stylesheet" href="../../shared/ui/select.css">
+  <link rel="stylesheet" href="../../shared/ui/switch.css">
+  <link rel="stylesheet" href="../../shared/ui/page.css">
+  <link rel="stylesheet" href="../../shared/ui/glass.css">
+  <link rel="stylesheet" href="../../jam-machine/jam-machine.css">
+  <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
+  <link rel="modulepreload" href="../../jam-machine/jam-machine.js">
+  <link rel="modulepreload" href="../../shared/sound.js">
+  <link rel="modulepreload" href="../../shared/transport.js">
+  <link rel="modulepreload" href="../../shared/ui/i18n.js">
+  <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/strings.js">
+  <link rel="modulepreload" href="../../shared/ui/select.js">
+  <link rel="modulepreload" href="../../shared/ui/modal.js">
+  <link rel="modulepreload" href="../../shared/ui/accidentals.js">
+  <link rel="modulepreload" href="../../shared/ui/page.js">
+  <link rel="modulepreload" href="../../shared/offline.js">
+  <link rel="modulepreload" href="../../shared/ui/glass.js">
+  <link rel="modulepreload" href="../../shared/audio-session.js">
+  <link rel="modulepreload" href="../../jam-machine/jam.js">
+  <link rel="modulepreload" href="../../shared/theory.js">
+  <link rel="modulepreload" href="../../jam-machine/styles.js">
+  <link rel="modulepreload" href="../../jam-machine/band.js">
+  <link rel="modulepreload" href="../../jam-machine/strings.js">
+  <!-- /Modules -->
+</head>
+<body data-theme="liquid">
+<script src="../../shared/ui/look-early.js"></script>
+<script src="../../shared/ui/bug-report.js"></script>
+<div class="glass-sky" aria-hidden="true"></div>
+  <svg class="icons" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/></g></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><g fill="currentColor"><rect x="3" y="13" width="6" height="3.5" rx="1.5"/><rect x="9" y="7" width="6" height="3.5" rx="1.5"/><rect x="15" y="11" width="6" height="3.5" rx="1.5"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></g></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: tutti gli strumenti">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+      </a>
+      <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="Informazioni su Jam Machine"><span data-i18n="title">Jam Machine</span></button></h1>
+      <div class="header-actions">
+        <button id="help-btn" class="icon-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="Come funziona">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Impostazioni">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="jm">
+      <div class="col col-side">
+        <div class="control-group style-group">
+          <label for="style-select" data-i18n="styleAria">Stile</label>
+          <div class="custom-select"><select id="style-select"></select></div>
+        </div>
+        <section id="advanced" class="advanced" data-i18n-aria="advancedAria" aria-label="Tonalità e velocità" hidden>
+          <div class="adv-line">
+            <label for="key-select" data-i18n="newKey">Nuova tonalità</label>
+            <div class="custom-select"><select id="key-select"></select></div>
+          </div>
+          <div class="adv-line">
+            <span id="mode-label" class="adv-label" data-i18n="newMode">Maggiore o minore per Nuovi accordi</span>
+            <div id="mode-seg" class="seg" role="group" aria-labelledby="mode-label">
+              <button type="button" data-mode="random" data-i18n="random">A caso</button>
+              <button type="button" data-mode="maj" data-i18n="major">Maggiore</button>
+              <button type="button" data-mode="min" data-i18n="minor">Minore</button>
+            </div>
+          </div>
+          <div class="adv-line">
+            <span id="bars-label" class="adv-label" data-i18n="bars">Battute</span>
+            <div class="stepper" role="group" aria-labelledby="bars-label">
+              <button id="fewer-bars" class="round-btn" data-i18n-aria="fewerBars" aria-label="Una battuta in meno">−</button>
+              <span id="bars-num" class="step-num">4</span>
+              <button id="more-bars" class="round-btn plus" data-i18n-aria="moreBars" aria-label="Una battuta in più">+</button>
+            </div>
+          </div>
+          <div class="adv-line">
+            <span id="meter-label" class="adv-label" data-i18n="meter">Tempo (4/4, 3/4…)</span>
+            <div id="meter-seg" class="seg meter-seg" role="group" aria-labelledby="meter-label"></div>
+          </div>
+          <button id="divide-btn" class="btn divide-btn" data-i18n="divide">Dividi in sezioni</button>
+          <div class="control-group">
+            <span id="speed-label" class="sr-label" data-i18n="speed">Velocità</span>
+            <div class="tempo" role="group" aria-labelledby="speed-label">
+              <button id="slower" class="round-btn" data-i18n-aria="slower" aria-label="Più lento">−</button>
+              <div class="bpm"><span id="bpm" class="bpm-num">100</span><span id="tempo-word" class="bpm-word"></span></div>
+              <button id="faster" class="round-btn plus" data-i18n-aria="faster" aria-label="Più veloce">+</button>
+              <button id="tap" class="btn tap-btn" data-i18n-aria="tapAria" data-i18n="tap">Batti</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col col-main">
+        <div class="sheet-head">
+          <div class="transpose" role="group" data-i18n-aria="keyAria" aria-label="Tonalità">
+            <button id="key-down" class="round-btn" data-i18n-aria="keyDown" aria-label="Abbassa di un semitono">−</button>
+            <span id="key-title" class="key-title" aria-live="polite"></span>
+            <button id="key-up" class="round-btn plus" data-i18n-aria="keyUp" aria-label="Alza di un semitono">+</button>
+          </div>
+          <button id="adv-btn" class="key-btn" aria-expanded="false" aria-controls="advanced">
+            <span id="key-meta" class="key-meta"></span><svg class="chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button id="file-btn" class="icon-btn" data-i18n-aria="fileTitle" aria-label="Copia, salva o apri"><svg aria-hidden="true"><use href="#i-open"/></svg></button>
+          <span id="toast" class="toast" role="status"></span>
+          <input id="file-input" type="file" hidden>
+        </div>
+        <div id="sections" class="sections" role="group" data-i18n-aria="sectionsAria" aria-label="Sezioni della canzone" hidden></div>
+        <div id="bars" class="bars" role="group" data-i18n-aria="barsAria" aria-label="Gli accordi, uno per battuta"></div>
+        <div id="bar-warn" class="bar-warn" role="status" hidden><span id="bar-warn-text"></span><button id="fill-bar" class="btn" data-i18n="fillBar">Completa</button></div>
+        <button id="add-bar" class="add-bar"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="addBar">Aggiungi una battuta</span></button>
+        <p id="loading" class="loading" role="status" hidden></p>
+        <div class="actions">
+          <button id="new-btn" class="btn"><svg aria-hidden="true"><use href="#i-dice"/></svg><span data-i18n="newChords">Nuovi accordi</span></button>
+          <button id="play-btn" class="btn btn-primary play-btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span class="play-label">Play</span><span class="count" aria-hidden="true"></span></button>
+          <button id="sounds-btn" class="btn sounds-btn" data-i18n-aria="sounds" aria-label="Suoni"><svg aria-hidden="true"><use href="#i-sliders"/></svg></button>
+        </div>
+        <section class="panel mixer-panel" data-i18n-aria="sounds" aria-label="Suoni">
+          <div class="mixer"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Condizioni</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Progettato da</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <div id="chord-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="chord-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="chord-title">Bar 1</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <p class="group-label" data-i18n="fit">Accordi che stanno bene</p>
+    <div id="fit-list" class="choice-grid"></div>
+    <p class="group-label" data-i18n="more">Altri accordi</p>
+    <div id="more-list" class="choice-grid"></div>
+    <div class="adv-line">
+      <span id="beats-label" class="adv-label" data-i18n="chordLen">Durata</span>
+      <div class="stepper" role="group" aria-labelledby="beats-label">
+        <button id="fewer-beats" class="round-btn" data-i18n-aria="fewerBeats" aria-label="Un battito in meno">−</button>
+        <span id="beats-num" class="step-num beats-num" aria-live="polite">4 beats</span>
+        <button id="more-beats" class="round-btn plus" data-i18n-aria="moreBeats" aria-label="Un battito in più">+</button>
+      </div>
+    </div>
+    <div class="chord-actions">
+      <button id="lock-btn" class="btn"><svg aria-hidden="true"><use href="#i-lock"/></svg><span></span></button>
+      <button id="remove-btn" class="btn"><svg aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="remove">Togli</span></button>
+    </div>
+    <p class="about-small" data-i18n="dragHint">Gli accordi bloccati restano quando premi Nuovi accordi. Tieni premuto un accordo e trascinalo per spostarlo; col mouse, un clic destro lo blocca.</p>
+  </div>
+
+  <div id="file-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="file-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="file-title" data-i18n="fileTitle">Copia, salva o apri</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="file-actions">
+      <button id="copy-btn" class="btn"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copia gli accordi</span></button>
+      <button id="save-btn" class="btn"><svg aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="save">Salva in un file</span></button>
+      <button id="open-btn" class="btn"><svg aria-hidden="true"><use href="#i-open"/></svg><span data-i18n="open">Apri un file</span></button>
+      <p id="copy-status" class="visually-hidden" role="status"></p>
+    </div>
+    <div class="file-says"><p class="about-small" data-i18n="fileHint">Un file .omt salvato conserva tutta la jam: sezioni, accordi, tonalità, velocità e suoni. Resta sul tuo dispositivo; riaprilo qui quando vuoi.</p><p id="file-error" class="mic-msg" role="alert" hidden></p></div>
+  </div>
+
+  <div id="leave-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="leave-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="leave-title" data-i18n="unsavedTitle">Hai una jam non salvata</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <p id="leave-body" role="status" data-i18n="unsavedBody">La salvi prima? Il sito non tiene le tue jam: senza un file, va persa quando esci.</p>
+    <div class="file-actions">
+      <button id="leave-save" class="btn btn-primary"><svg aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="save">Salva in un file</span></button>
+      <button id="leave-anyway" class="btn" data-i18n="leaveAnyway">Esci senza salvare</button>
+      <button id="leave-stay" class="btn" data-i18n="stay">Resta</button>
+    </div>
+  </div>
+
+  <div id="section-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="section-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="section-title">Verse</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <p id="secname-label" class="group-label" data-i18n="secName">Nome</p>
+    <div id="type-list" class="choice-grid types" role="group" aria-labelledby="secname-label"></div>
+    <div class="section-actions">
+      <button id="dup-btn" class="btn" data-i18n="duplicate">Duplica</button>
+      <button id="del-btn" class="btn" data-i18n="deleteSection">Elimina</button>
+      <button id="earlier-btn" class="btn" data-i18n="moveEarlier">Sposta prima</button>
+      <button id="later-btn" class="btn" data-i18n="moveLater">Sposta dopo</button>
+    </div>
+  </div>
+
+  <div id="sounds-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="sounds-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="sounds-title" data-i18n="sounds">Suoni</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="mixer"></div>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Impostazioni</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group">
+        <label for="theme-select" data-i18n="theme">Tema</label>
+        <div class="custom-select"><select id="theme-select"></select></div>
+      </div>
+      <div class="control-group">
+        <label for="lang-select" data-i18n="lang">Lingua</label>
+        <div class="custom-select"><select id="lang-select"></select></div>
+      </div>
+    </div>
+    <div class="control-group">
+      <span id="names-label" class="group-label" data-i18n="names">Nomi delle note</span>
+      <div id="names-seg" class="seg" role="group" aria-labelledby="names-label">
+        <button type="button" data-names="solfege" data-i18n="namesSolfege">Do Re Mi</button>
+        <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
+      </div>
+    </div>
+    <div class="setting-row switch-row">
+      <span class="setting-text"><label id="countin-label" for="countin-switch" class="setting-label" data-i18n="countIn">Conteggio iniziale</label><span class="about-small" data-i18n="countInHint">Una battuta di bacchette prima che partano gli accordi</span></span>
+      <button id="countin-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="countin-label"></button>
+    </div>
+  </div>
+
+  <div id="help-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="help-title" data-i18n="help">Come funziona</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="about-blocks" data-i18n="helpBody"><p class="about-text">Scegli uno stile e premi <strong>Suona</strong>.</p><h3>Cambia gli accordi</h3><p class="about-text"><strong>Nuovi accordi</strong> ti dà un altro <strong>giro di accordi</strong> (gli accordi di una canzone, in ordine) in un’altra tonalità. <strong>Blocca</strong> gli accordi che ti piacciono e restano. Tocca un accordo per cambiarlo; tienilo premuto e trascinalo per spostarlo. Il numerino sotto ogni accordo è il suo posto nella tonalità (I è l’accordo della tonalità stessa).</p><h3>Cambia tutta la canzone</h3><p class="about-text">Il − e il + accanto alla tonalità alzano o abbassano la canzone. Con <strong>Dividi in sezioni</strong> ogni parte (strofa, ritornello…) ha i suoi accordi.</p></div>
+    <p class="about-small computer-only" data-i18n="helpKeys">Al computer: Spazio suona o ferma, N dà nuovi accordi. Trascina un accordo con il mouse per spostarlo; clic destro per bloccarlo. T batte il tempo. Cmd o Ctrl+Z riporta gli accordi di prima.</p>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">Informazioni su Jam Machine</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <p class="about-text" data-i18n="aboutBody">Una band che ti accompagna mentre suoni e canti: accordi, batteria e basso in loop finché non ti fermi.<br><br>Gli accordi sono suggeriti dai giri tipici di ogni stile; la musica è tua.</p>
+    <p class="about-small" data-i18n="aboutSite">Strumenti musicali gratuiti e <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">open source</a> di <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.</p>
+    <p class="about-small" data-i18n="aboutCredits">Suono del pianoforte: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. Batteria acustica: <a href="https://github.com/sfzinstruments/virtuosity_drums" target="_blank" rel="noopener noreferrer">Virtuosity Drums</a> di Versilian Studios e Karoryfer Samples, di pubblico dominio (CC0). Batteria sintetica e basso sono generati nel tuo browser.</p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Chiudi" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Sostieni Jam Machine</h2>
+      <p id="support-body" data-i18n="supportBody">Ti stai divertendo a suonare? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!</p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="../../jam-machine/jam-machine.js"></script>
+</body>
+</html>

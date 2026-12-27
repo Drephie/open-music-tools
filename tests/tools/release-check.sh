@@ -59,7 +59,7 @@ echo "== Home page and old addresses"
 check "home page sections: Daily games, Instruments, Courses, Tools, Coming soon" "$( [ "$(grep -o -E '<h2 id="(group-[a-z]+|soon-heading)"' index.html | sed -E 's/<h2 id="//; s/"//' | tr '\n' ' ')" = 'group-daily group-instruments group-courses group-tools soon-heading ' ] || echo 'wrong sections or order')"
 CARDS=$(grep -o -E '<a class="tool-card" href="[^"]+"' index.html | sed -E 's/.*href="//; s/"//; s#/$##' | sort)
 # Every tool page has one card, and no card is there twice; /pitch-detector/ is only a redirect to Pitch Detection's Graph view.
-TOOL_DIRS=$(echo "$SITE" | grep -E '^[a-z-]+/index\.html$' | cut -d/ -f1 | grep -v -x -E 'privacy|terms|pitch-detector' | sort)
+TOOL_DIRS=$(echo "$SITE" | grep -E '^[a-z-]+/index\.html$' | cut -d/ -f1 | grep -v -x -E 'privacy|terms|pitch-detector|es|it' | sort)
 check "every tool page has one card on the home page" "$(diff <(echo "$TOOL_DIRS") <(echo "$CARDS") | head -6)"
 check "/pitch-detector/ and /vocal-tuner/ both still open (the old one redirects to ?view=graph)" "$(grep -q 'url=../vocal-tuner/?view=graph' pitch-detector/index.html && grep -q "location.replace" pitch-detector/index.html && [ -f vocal-tuner/index.html ] || echo 'missing redirect')"
 check "Pitch Detection is named the same on the home page, the page and its search texts in en, es and it" "$(for w in 'pitchDet: "Pitch Detection"' 'pitchDet: "Detección de tono"' "pitchDet: \"Rilevamento dell’intonazione\""; do grep -q -F "$w" hub/strings.js || echo "hub: $w"; done; for w in 'title: "Pitch Detection"' 'title: "Detección de tono"' "title: \"Rilevamento dell’intonazione\""; do grep -q -F "$w" vocal-tuner/strings.js || echo "tool: $w"; done)"
@@ -88,7 +88,7 @@ echo "== Credits and licenses"
 check "LICENSE is the AGPL-3.0" "$(grep -q 'GNU AFFERO GENERAL PUBLIC LICENSE' LICENSE 2>/dev/null || echo missing)"
 check "CNAME is openmusictools.org, .nojekyll is there" "$( [ "$(cat CNAME 2>/dev/null)" = openmusictools.org ] || echo CNAME; [ -f .nojekyll ] || echo .nojekyll)"
 # Every page that plays the Salamander piano (it imports shared/sound.js) credits it, CC BY 3.0.
-PIANO_PAGES=$(for f in $(echo "$TEXT" | grep -E '/[a-z-]+\.js$|^(choordination|chordigits)/index\.html$'); do grep -l -E "from ['\"]\.\./shared/sound\.js['\"]|shared/sound\.js" "$f"; done | grep -v '^shared/' | cut -d/ -f1 | sort -u)
+PIANO_PAGES=$(for f in $(echo "$TEXT" | grep -v -E '^(es|it)/' | grep -E '/[a-z-]+\.js$|^(choordination|chordigits)/index\.html$'); do grep -l -E "from ['\"]\.\./shared/sound\.js['\"]|shared/sound\.js" "$f"; done | grep -v '^shared/' | cut -d/ -f1 | sort -u)
 check "Salamander piano credited where it plays ($(echo $PIANO_PAGES))" "$(for d in $PIANO_PAGES; do grep -q -s 'Salamander' "$d/strings.js" "$d/index.html" || echo "$d"; done)"
 check "every font has its OFL license" "$(for w in shared/fonts/*.woff2; do n=$(basename "$w" | sed -E 's/\.woff2$//; s/-//g'); [ -f "shared/fonts/OFL-$n.txt" ] || echo "$w"; done)"
 check "README credits Salamander, Tone.js, MediaPipe, Essentia.js and the fonts" "$(for w in Salamander Tone.js MediaPipe Essentia.js 'Open Font License'; do grep -q "$w" README.md || echo "$w"; done)"

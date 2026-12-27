@@ -630,4 +630,4 @@ langSelect.value = settings.lang;
 startGlass();
 applyLanguage();
 show('start');
-registerHubWorker('../');
+registerHubWorker();

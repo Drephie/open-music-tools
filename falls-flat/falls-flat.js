@@ -493,4 +493,4 @@ applyLanguage();
 startGlass();
 lightEdges(notesEl, '.note-col, .note');
 loadRack();
-registerHubWorker('../');
+registerHubWorker();

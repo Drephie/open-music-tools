@@ -171,7 +171,7 @@ def test_worker():
     check('a return visit takes every file from the saved set', own and all(source == 'worker' for _, source in own), f'{len(own)} files')
     page.network(offline=True)
     opened = []
-    for folder in ['', 'metronome/', 'chord-finder/', 'vocal-tuner/?view=graph', 'metronome/index.html', 'privacy/?lang=it']:
+    for folder in ['', 'metronome/', 'chord-finder/', 'vocal-tuner/?view=graph', 'metronome/index.html', 'it/privacy/', 'es/']:
         page.open(LIVE + folder)
         opened.append(page.js(PAGE_VERSION) == '900' and page.js("document.fonts.size > 0 && !!document.querySelector('h1').textContent && location.href") == LIVE + folder)
     check('offline: the home page, tools, ?queries and the legal pages open at their own address', all(opened), opened)
@@ -247,7 +247,7 @@ def test_worker():
 
 
 # --- The page opens when it is ready (look-early.js) ---
-PAGES = sorted(str(p.parent.relative_to(ROOT)) + '/' for p in ROOT.glob('*/index.html') if p.parent.name not in ('pitch-detector', 'tests', 'docs'))
+PAGES = sorted(str(p.parent.relative_to(ROOT)) + '/' for p in ROOT.glob('*/index.html') if p.parent.name not in ('pitch-detector', 'tests', 'docs', 'es', 'it'))
 PAGES = ['', *PAGES, 'vocal-tuner/?view=graph']
 # Notes what a person sees in the moment the page is uncovered.
 WATCH = """new MutationObserver((_, watch) => { const root = document.documentElement;

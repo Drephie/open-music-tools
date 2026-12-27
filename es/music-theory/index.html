@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<!-- Written by tests/tools/site-lists.py from the English page: change that one, never this file. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Teoría musical – Un curso gratis desde cero | Open Music Tools</title>
+  <meta name="description" content="Aprende teoría musical desde cero, unos minutos al día: el teclado, leer notas, el ritmo, escalas y acordes, con rachas, una banda que crece y cartas para coleccionar. Gratis, sin cuenta.">
+  <link rel="canonical" href="https://openmusictools.org/es/music-theory/">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/music-theory/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/music-theory/">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/it/music-theory/">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/music-theory/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Teoría musical – Un curso gratis desde cero | Open Music Tools">
+  <meta property="og:description" content="Aprende teoría musical desde cero, unos minutos al día: el teclado, leer notas, el ritmo, escalas y acordes, con rachas, una banda que crece y cartas para coleccionar. Gratis, sin cuenta.">
+  <meta property="og:url" content="https://openmusictools.org/es/music-theory/">
+  <meta property="og:image" content="https://openmusictools.org/music-theory/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Teoría musical", "url": "https://openmusictools.org/es/music-theory/", "description": "Un curso gratis de teoría musical para principiantes: lecciones cortas enseñan el teclado, a leer en clave de sol y de fa, el ritmo, sostenidos y bemoles, intervalos, escalas, armaduras y acordes, con nombres en letras o en solfeo (do re mi).", "image": "https://openmusictools.org/music-theory/share.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": "es", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="../../music-theory/favicon.svg" data-liquid="../../music-theory/favicon-liquid.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="../../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../../shared/ui/themes.css">
+  <link rel="stylesheet" href="../../shared/ui/select.css">
+  <link rel="stylesheet" href="../../shared/ui/switch.css">
+  <link rel="stylesheet" href="../../shared/ui/page.css">
+  <link rel="stylesheet" href="../../shared/ui/course-path.css">
+  <link rel="stylesheet" href="../../shared/ui/lesson.css">
+  <link rel="stylesheet" href="../../shared/ui/glass.css">
+  <link rel="stylesheet" href="../../shared/ui/lesson-glass.css">
+  <link rel="stylesheet" href="../../music-theory/music-theory.css">
+  <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
+  <link rel="modulepreload" href="../../music-theory/music-theory.js">
+  <link rel="modulepreload" href="../../shared/sound.js">
+  <link rel="modulepreload" href="../../shared/theory.js">
+  <link rel="modulepreload" href="../../shared/ui/i18n.js">
+  <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/strings.js">
+  <link rel="modulepreload" href="../../shared/ui/select.js">
+  <link rel="modulepreload" href="../../shared/ui/modal.js">
+  <link rel="modulepreload" href="../../shared/ui/page.js">
+  <link rel="modulepreload" href="../../shared/ui/course-path.js">
+  <link rel="modulepreload" href="../../shared/ui/lesson-card.js">
+  <link rel="modulepreload" href="../../shared/ui/staff.js">
+  <link rel="modulepreload" href="../../shared/ui/accidentals.js">
+  <link rel="modulepreload" href="../../shared/offline.js">
+  <link rel="modulepreload" href="../../shared/ui/glass.js">
+  <link rel="modulepreload" href="../../shared/audio-session.js">
+  <link rel="modulepreload" href="../../music-theory/strings.js">
+  <link rel="modulepreload" href="../../music-theory/course.js">
+  <link rel="modulepreload" href="../../shared/streak.js">
+  <link rel="modulepreload" href="../../music-theory/why.js">
+  <!-- /Modules -->
+</head>
+<body data-theme="liquid">
+<script src="../../shared/ui/look-early.js"></script>
+<script src="../../shared/ui/bug-report.js"></script>
+<div class="glass-sky" aria-hidden="true"></div>
+  <svg class="icons" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.2c.7 3.6 5.6 6 5.6 11.4a5.6 5.6 0 0 1-11.2 0c0-2.6 1.3-4.6 2.8-5.9 0 1.9.9 3.2 2.3 3.8-.6-3.3-.4-6.3.5-9.3z" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="7" width="11" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/></g></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Inicio: todas las herramientas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+        </a>
+      <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="Acerca de Teoría musical"><span data-i18n="title">Teoría musical</span></button></h1>
+      <p id="seo-about" class="visually-hidden">Un curso gratis de teoría musical para principiantes: lecciones cortas enseñan el teclado, a leer en clave de sol y de fa, el ritmo, sostenidos y bemoles, intervalos, escalas, armaduras y acordes, con nombres en letras o en solfeo (do re mi).</p>
+      <div class="header-actions">
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Ajustes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="theory">
+      <!-- The course: the streak and goal bar, the band's stage, the path drawn like a score -->
+      <section id="course" class="screen course">
+        <div class="course-side">
+          <div class="course-bar">
+            <span id="streak" class="streak" role="img"><svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg><span id="streak-num" aria-hidden="true">0</span></span>
+            <span id="goal" class="goal" role="img"><span id="goal-ticks" class="goal-ticks" aria-hidden="true"></span><span id="goal-text" aria-hidden="true"></span></span>
+            <span class="bar-actions">
+              <button id="review-btn" class="pill-btn" hidden><svg aria-hidden="true"><use href="#i-review"/></svg><span id="review-text"></span></button>
+              <button id="cards-btn" class="pill-btn"><svg aria-hidden="true"><use href="#i-cards"/></svg><span data-i18n="cards">Cartas</span></button>
+            </span>
+          </div>
+          <div id="stage" class="stage" role="group">
+            <div id="band" class="band"></div>
+            <div class="stage-foot">
+              <p id="band-note" class="band-note"></p>
+              <button id="band-play" class="btn band-play"><svg aria-hidden="true"><use href="#i-play"/></svg><span id="band-play-text"></span></button>
+            </div>
+          </div>
+          <div id="levels" class="levels lens" role="group"></div>
+          <div class="course-next-bar"><button id="course-next" class="btn btn-primary course-next"></button></div>
+        </div>
+        <div id="course-path" class="course-path" data-i18n-aria="pathAria"></div>
+      </section>
+
+      <!-- A Learn card: before a unit's first lesson and a checkpoint -->
+      <section id="learn" class="screen learn" hidden>
+        <div class="quiz-top">
+          <button id="learn-back" class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Volver al curso">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+          <span id="learn-kicker" class="learn-kicker"></span>
+        </div>
+        <div class="panel learn-panel">
+          <h2 id="learn-title" class="learn-title"></h2>
+          <p id="learn-text" class="learn-text"></p>
+          <div id="learn-view" class="view"></div>
+          <div id="learn-demos" class="learn-demos"></div>
+          <button id="learn-go" class="btn btn-primary learn-go" data-i18n="gotIt">Entendido</button>
+        </div>
+      </section>
+
+      <!-- A question -->
+      <section id="quiz" class="screen quiz" hidden>
+        <div class="quiz-top">
+          <button id="back-btn" class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Volver al curso">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+          <div id="progress" class="progress" role="img">
+            <div class="bar"><div id="bar-fill" class="bar-fill"></div></div>
+            <span id="bar-text" class="bar-text" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="panel quiz-panel">
+          <p id="prompt" class="prompt"></p>
+          <div id="view" class="view"></div>
+          <button id="hear-btn" class="btn hear-btn" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="hear">Escuchar</span></button>
+          <p id="loading" class="loading" role="status" hidden></p>
+          <div id="answers" class="answers" role="group" aria-labelledby="prompt"></div>
+          <div id="feedback" class="feedback" aria-live="polite">
+            <p id="fb-main" class="fb-main"></p>
+            <p id="fb-detail" class="fb-detail"></p>
+          </div>
+          <button id="next-btn" class="btn btn-primary next-btn" data-i18n="next">Siguiente</button>
+        </div>
+      </section>
+
+      <!-- End of a lesson -->
+      <section id="done" class="screen done" hidden>
+        <div class="panel done-panel">
+          <div id="done-stars" class="done-stars" role="img"></div>
+          <h2 id="done-title" class="done-title"></h2>
+          <p id="done-text" class="done-text"></p>
+          <div id="done-stats" class="done-stats">
+            <span id="done-streak" class="done-stat"></span>
+            <span id="done-goal" class="done-stat"></span>
+          </div>
+          <div id="done-gifts" class="done-gifts"></div>
+          <div class="done-actions">
+            <button id="done-main" class="btn btn-primary"></button>
+            <button id="done-again" class="btn" data-i18n="again">Otra vez</button>
+            <button id="done-back" class="btn" data-i18n="backCourse">Volver al curso</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- The cards and the certificate -->
+      <section id="cards" class="screen cards-screen" hidden>
+        <div class="quiz-top">
+          <button id="cards-back" class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Volver al curso">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+          <h2 class="cards-title" data-i18n="cardsTitle">Tus cartas</h2>
+        </div>
+        <p id="cards-count" class="cards-count"></p>
+        <div id="cert" class="panel cert" hidden>
+          <h3 id="cert-head" class="cert-head"></h3>
+          <label for="cert-name" class="cert-label" data-i18n="certName">Tu nombre (solo en la imagen, nunca se guarda)</label>
+          <input id="cert-name" class="cert-name" type="text" maxlength="40" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="words">
+          <button id="cert-btn" class="btn btn-primary"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="certDownload">Descargar certificado</span></button>
+        </div>
+        <div id="card-grid" class="card-grid"></div>
+      </section>
+      <div id="burst" class="burst" aria-hidden="true"></div>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Apóyanos en Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacidad</a><a href="../terms/" data-i18n="termsLink">Condiciones</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Diseñado por</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <!-- One card, big: drag it to tilt -->
+  <div id="card-modal" class="modal-overlay card-overlay" role="dialog" aria-modal="true" aria-labelledby="card-big-name" style="display:none">
+    <div class="card-stage">
+      <div id="card-big" class="holo big"></div>
+      <button class="btn card-close" data-i18n="back">Volver</button>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Ajustes</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Cerrar">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group">
+        <label for="theme-select" data-i18n="theme">Tema</label>
+        <div class="custom-select"><select id="theme-select"></select></div>
+      </div>
+      <div class="control-group">
+        <label for="lang-select" data-i18n="lang">Idioma</label>
+        <div class="custom-select"><select id="lang-select"></select></div>
+      </div>
+    </div>
+    <div class="control-group">
+      <span id="names-label" class="group-label" data-i18n="names">Nombres de las notas</span>
+      <div id="names-seg" class="seg" role="group" aria-labelledby="names-label">
+        <button type="button" data-names="solfege" data-i18n="namesSolfege">Do Re Mi</button>
+        <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span id="goal-label" class="group-label" data-i18n="goalLabel">Meta diaria (lecciones)</span>
+      <div id="goal-seg" class="seg" role="group" aria-labelledby="goal-label"></div>
+    </div>
+    <div class="switch-row">
+      <label id="sound-label" for="sound-switch" class="group-label" data-i18n="soundsLabel">Sonido al final de la lección</label>
+      <button type="button" id="sound-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="sound-label"></button>
+    </div>
+    <div class="control-group reset-group">
+      <button id="reset-btn" class="btn" data-i18n="reset">Empezar el curso de nuevo</button>
+      <div id="reset-ask" class="reset-ask" hidden>
+        <p data-i18n="resetAsk">Tus estrellas, racha, cartas y banda vuelven a cero.</p>
+        <div class="reset-actions">
+          <button id="reset-yes" class="btn" data-i18n="resetYes">Borrar mi progreso</button>
+          <button id="reset-no" class="btn" data-i18n="resetNo">Cancelar</button>
+        </div>
+      </div>
+      <p id="reset-done" class="reset-done" role="status" hidden data-i18n="resetDone">Todo empieza de nuevo.</p>
+    </div>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">Acerca de Teoría musical</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Cerrar">×</button>
+    </div>
+    <div class="about-blocks" data-i18n="aboutBody"><p class="about-text">Un curso de teoría musical desde cero, unos minutos al día. Cada lección son 15 preguntas cortas. Las respuestas falladas vuelven al final, así que siempre terminas.</p><h3>Tu banda y tu racha</h3><p class="about-text">Termina una sección y alguien nuevo se une a tu banda. No pasa nada si te saltas un día: un día de descanso a la semana mantiene tu racha.</p><h3>Qué puedes aprender ya</h3><p class="about-text">Ya están los Niveles 1 y 2: el teclado, leer notas, el ritmo, sostenidos y bemoles, y luego los intervalos, la escala mayor, las armaduras y los acordes. Llegan más niveles, hasta nivel de conservatorio.</p></div>
+    <p class="about-small computer-only" data-i18n="aboutKeys">Con el teclado: del 1 al 4 respondes, Enter sigue, Espacio vuelve a tocar el sonido (o marca el ritmo), las teclas A S D F G H J tocan las teclas blancas y W E T Y U las negras, ? muestra la ficha de la lección y Escape vuelve al curso. En el curso, ← y → pasan de una lección a otra.</p>
+    <p class="about-small" data-i18n="aboutSite">Herramientas musicales gratuitas y <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">de código abierto</a> de <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios, sin rastreadores y sin subir nada: todo funciona en tu navegador.</p>
+    <p class="about-small" data-i18n="aboutCredits">Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Apóyanos en Patreon</a>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Cerrar" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Apoya Teoría musical</h2>
+      <p id="support-body" data-i18n="supportBody">¿Te gusta el curso? ¡Ayuda a que estas herramientas sigan siendo gratuitas y sin anuncios, y a que crezcan!</p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Apóyanos en Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="../../music-theory/music-theory.js"></script>
+</body>
+</html>

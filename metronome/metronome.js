@@ -428,4 +428,4 @@ showBeatLimits();
 setTempo(settings.bpm);
 startGlass();
 applyLanguage();
-registerHubWorker('../');
+registerHubWorker();

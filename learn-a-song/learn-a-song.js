@@ -792,4 +792,4 @@ setVolume();
 startGlass();
 applyLanguage();
 show('start');
-registerHubWorker('../');
+registerHubWorker();

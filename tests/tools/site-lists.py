@@ -12,7 +12,9 @@ after changing any file that goes online, before the commit:
 2. Each page's <link rel="modulepreload"> lines: every module the page's script
    imports, and what those import. The browser then fetches them all at once
    instead of finding them one step at a time.
-3. sitemap.xml, <lastmod>: the day each page's own file or its texts (strings.js)
+3. es/ and it/: the Spanish and Italian version of every page, from the English one
+   (language_pages.py), and their lines in APP_SHELL. Never edit those by hand.
+4. sitemap.xml, <lastmod>: the day each page's own file or its texts (strings.js)
    last changed, from git; today for a change not committed yet.
 """
 import datetime
@@ -22,6 +24,9 @@ import posixpath
 import re
 import subprocess
 import sys
+
+sys.dont_write_bytecode = True   # no __pycache__ folder beside this file
+import language_pages
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 CHECK = '--check' in sys.argv
@@ -77,9 +82,15 @@ def with_modules(page, html):
 
 problems = []
 worker = read('sw.js').decode()
+english_pages = [p for p, _ in ENTRY.findall(worker) if p.endswith('index.html') and not re.match('(es|it)/', p) and p[:-11] not in language_pages.REDIRECTS]
+if not CHECK:
+    for page in english_pages:   # a new page's lines, after the English one's
+        for lang in language_pages.LANGS:
+            if f"'{lang}/{page}'" not in worker:
+                worker = re.sub(rf"^  '{re.escape(page)}': .*\n(?:  '(?:es|it)/{re.escape(page)}': .*\n)*", lambda m: m.group(0) + f"  '{lang}/{page}': '',\n", worker, flags=re.M)
 files = [path for path, _ in ENTRY.findall(worker)]
 
-for page in (f for f in files if f.endswith('.html')):
+for page in (f for f in files if f.endswith('.html') and not re.match('(es|it)/', f)):
     html = read(page).decode()
     right = with_modules(page, html)
     if right != html:
@@ -88,6 +99,21 @@ for page in (f for f in files if f.endswith('.html')):
         else:
             (ROOT / page).write_text(right)
             print('modules  ', page)
+
+all_texts = language_pages.texts([p[:-11] for p in english_pages])
+names = language_pages.addresses()
+for page in english_pages:
+    english = read(page).decode()
+    for lang in language_pages.LANGS:
+        path = f'{lang}/{page}'
+        right = language_pages.language_page(english, page[:-11], lang, all_texts, names)
+        if CHECK:
+            if path not in files or read(path).decode() != right:
+                problems.append(f'{path}: not the English page of today')
+        elif not (ROOT / path).is_file() or (ROOT / path).read_text() != right:
+            (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
+            (ROOT / path).write_text(right)
+            print('language ', path)
 
 changed = []
 
@@ -121,7 +147,7 @@ def last_change(folder):
 
 
 def dated(match):
-    folder = match.group(2).split('?')[0].strip('/')
+    folder = re.sub('^(es|it)/', '', match.group(2)).strip('/')
     return f'{match.group(1)}\n    <lastmod>{last_change(folder)}</lastmod>'
 
 

@@ -1,9 +1,10 @@
 /* shared/ui/i18n.js: translations for en, es and it.
  *
  *   LANGUAGES  ['en', 'es', 'it']
- *   urlLang()  'es' or 'it' (or 'en') when the address asks for it with ?lang=…,
- *              else null: the language addresses search engines list
- *              (hreflang, sitemap.xml). Not saved.
+ *   urlLang()  'es' or 'it' on that language's pages (/es/metronome/, written by
+ *              tests/tools/site-lists.py; search engines list them), 'en' with
+ *              ?lang=en, else null. Not saved. The old ?lang=es and ?lang=it
+ *              addresses go to those pages (look-early.js).
  *   mergeStrings(...dicts)  { en, es, it } dictionaries merged per language;
  *     later ones win. Usually mergeStrings(HUB_STRINGS, TOOL_STRINGS).
  *   const { t, interp, apply } = createI18n({ strings, getLang, vars })
@@ -25,6 +26,8 @@ export const LANGUAGES = ['en', 'es', 'it'];
 
 export function urlLang() {
   try {
+    const folder = location.pathname.split('/')[1];
+    if (folder === 'es' || folder === 'it') return folder;
     const lang = new URLSearchParams(location.search).get('lang');
     return LANGUAGES.includes(lang) ? lang : null;
   } catch { return null; }

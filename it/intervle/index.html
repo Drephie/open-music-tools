@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<!-- Written by tests/tools/site-lists.py from the English page: change that one, never this file. -->
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Intervle – Gioco quotidiano per l’orecchio musicale | Open Music Tools</title>
+  <meta name="description" content="Intervle è un gioco musicale quotidiano e gratuito: ogni giorno indovina a orecchio un intervallo, una nota e un accordo, e mantieni la tua serie. Una nuova sfida di ear training ogni giorno.">
+  <link rel="canonical" href="https://openmusictools.org/it/intervle/">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/intervle/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/intervle/">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/it/intervle/">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/intervle/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Intervle – Gioco quotidiano per l’orecchio musicale | Open Music Tools">
+  <meta property="og:description" content="Intervle è un gioco musicale quotidiano e gratuito: ogni giorno indovina a orecchio un intervallo, una nota e un accordo, e mantieni la tua serie. Una nuova sfida di ear training ogni giorno.">
+  <meta property="og:url" content="https://openmusictools.org/it/intervle/">
+  <meta property="og:image" content="https://openmusictools.org/intervle/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Intervle", "url": "https://openmusictools.org/it/intervle/", "description": "Intervle è un gioco quotidiano e gratuito per allenare l’orecchio: ogni giorno ci sono tre nuove sfide, un intervallo, una nota e un accordo da indovinare a orecchio. Condividi il risultato e mantieni la serie.", "image": "https://openmusictools.org/intervle/share.jpg", "applicationCategory": "GameApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": "it", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="../../intervle/favicon.svg" data-liquid="../../intervle/favicon-liquid.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="../../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../../shared/ui/themes.css">
+  <link rel="stylesheet" href="../../shared/ui/select.css">
+  <link rel="stylesheet" href="../../shared/ui/page.css">
+  <link rel="stylesheet" href="../../shared/ui/daily.css">
+  <link rel="stylesheet" href="../../shared/ui/glass.css">
+  <link rel="stylesheet" href="../../shared/ui/daily-glass.css">
+  <link rel="stylesheet" href="../../intervle/intervle.css">
+  <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
+  <link rel="modulepreload" href="../../intervle/intervle.js">
+  <link rel="modulepreload" href="../../shared/sound.js">
+  <link rel="modulepreload" href="../../shared/theory.js">
+  <link rel="modulepreload" href="../../shared/ui/i18n.js">
+  <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/strings.js">
+  <link rel="modulepreload" href="../../shared/ui/select.js">
+  <link rel="modulepreload" href="../../shared/ui/modal.js">
+  <link rel="modulepreload" href="../../shared/ui/page.js">
+  <link rel="modulepreload" href="../../shared/offline.js">
+  <link rel="modulepreload" href="../../shared/audio-session.js">
+  <link rel="modulepreload" href="../../intervle/game.js">
+  <link rel="modulepreload" href="../../shared/daily.js">
+  <link rel="modulepreload" href="../../intervle/puzzles.js">
+  <link rel="modulepreload" href="../../shared/ui/accidentals.js">
+  <link rel="modulepreload" href="../../shared/ui/daily.js">
+  <link rel="modulepreload" href="../../shared/ui/glass.js">
+  <link rel="modulepreload" href="../../intervle/strings.js">
+  <!-- /Modules -->
+</head>
+<body data-theme="liquid">
+<script src="../../shared/ui/look-early.js"></script>
+<script src="../../shared/ui/bug-report.js"></script>
+  <div class="glass-sky" aria-hidden="true"></div>
+  <svg class="icons" aria-hidden="true">
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.2c.7 3.6 5.6 6 5.6 11.4a5.6 5.6 0 0 1-11.2 0c0-2.6 1.3-4.6 2.8-5.9 0 1.9.9 3.2 2.3 3.8-.6-3.3-.4-6.3.5-9.3z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></g></symbol>
+  </svg>
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: tutti gli strumenti">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+        </a>
+      <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="Informazioni su Intervle"><span data-i18n="title">Intervle</span></button></h1>
+      <p id="seo-about" class="visually-hidden">Intervle è un gioco quotidiano e gratuito per allenare l’orecchio: ogni giorno ci sono tre nuove sfide, un intervallo, una nota e un accordo da indovinare a orecchio. Condividi il risultato e mantieni la serie.</p>
+      <div class="header-actions">
+        <button id="help-btn" class="icon-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="Come funziona">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Impostazioni">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="daily">
+      <div class="game">
+        <div class="day-line">
+          <span id="day-num" class="day-num"></span>
+          <span class="day-text"><span id="day-date" class="day-date"></span><button id="today-btn" class="today-btn" data-i18n="backToday" hidden>Torna a oggi</button></span>
+          <span id="streak" class="streak" role="img"></span>
+          <button id="copy-btn" class="icon-btn share-btn" data-i18n-aria="copy" aria-label="Copia il risultato" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copia il risultato</span></button>
+          <span id="copied" class="copied" role="status"></span>
+          <button id="past-btn" class="icon-btn past-btn" data-i18n-aria="past" aria-label="Giochi passati"><svg aria-hidden="true"><use href="#i-calendar"/></svg></button>
+        </div>
+        <div class="tabs" role="tablist" data-i18n-aria="modesAria" aria-label="Modalità">
+          <button role="tab" class="tab" data-mode="easy" id="tab-easy" aria-controls="panel"><span data-i18n="easy">Facile</span><span class="tab-mark"></span></button>
+          <button role="tab" class="tab" data-mode="medium" id="tab-medium" aria-controls="panel"><span data-i18n="medium">Medio</span><span class="tab-mark"></span></button>
+          <button role="tab" class="tab" data-mode="hard" id="tab-hard" aria-controls="panel"><span data-i18n="hard">Difficile</span><span class="tab-mark"></span></button>
+        </div>
+        <div id="panel" class="play-panel" role="tabpanel">
+          <p id="prompt" class="prompt"></p>
+          <div class="play-row">
+            <div class="play-buttons">
+              <button id="play-btn" class="btn btn-primary play-btn">
+                <svg aria-hidden="true"><use href="#i-play"/></svg><span class="play-label">Play</span>
+              </button>
+              <button id="hint-btn" class="btn hint-btn" data-i18n="hint" hidden>Suggerimento</button>
+            </div>
+            <div id="note-dots" class="note-dots" aria-hidden="true"></div>
+          </div>
+          <p id="loading" class="loading" role="status" hidden></p>
+
+          <div id="answers" class="answers" role="group" aria-labelledby="prompt"></div>
+          <input id="type-box" class="type-box computer-only" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-i18n-aria="typeAria" placeholder="Or type your answer, then Enter">
+          <p id="hear-line" class="hear-line computer-only" hidden></p>
+          <div id="feedback" class="feedback" aria-live="polite">
+            <div id="tries" class="tries" role="img"></div>
+            <p id="fb-main" class="fb-main"></p>
+            <p id="fb-detail" class="fb-detail"></p>
+          </div>
+        </div>
+      </div>
+      <!-- In a wide window the Past games window's contents sit here (pastBeside, shared/ui/daily.js). -->
+      <aside class="panel past-side" aria-labelledby="past-side-title" hidden>
+        <h2 id="past-side-title" class="side-title" data-i18n="past">Giochi passati</h2>
+      </aside>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Condizioni</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Progettato da</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Impostazioni</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group">
+        <label for="theme-select" data-i18n="theme">Tema</label>
+        <div class="custom-select"><select id="theme-select"></select></div>
+      </div>
+      <div class="control-group">
+        <label for="lang-select" data-i18n="lang">Lingua</label>
+        <div class="custom-select"><select id="lang-select"></select></div>
+      </div>
+    </div>
+    <div class="control-group">
+      <span id="names-label" class="group-label" data-i18n="names">Nomi delle note</span>
+      <div id="names-seg" class="seg" role="group" aria-labelledby="names-label">
+        <button type="button" data-names="solfege" data-i18n="namesSolfege">Do Re Mi</button>
+        <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="past-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="past-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="past-title" data-i18n="past">Giochi passati</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div id="past-graph"></div>
+    <p class="about-small"><span data-i18n="circles">Cerchi: Facile, Medio, Difficile.</span> <span data-i18n="pastNote">I giorni passati non contano per la serie.</span></p>
+    <ul id="past-list" class="past-list"></ul>
+  </div>
+
+  <div id="help-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="help-title" data-i18n="help">Come funziona</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="about-blocks" data-i18n="helpBody"><p class="about-text">Ascolta, poi scegli la risposta. Hai 3 tentativi per ogni gioco.</p><h3>Tre livelli</h3><ul class="about-text"><li><strong>Facile</strong>: quanto sono distanti due note (l’<strong>intervallo</strong>, contato in semitoni: da un tasto del pianoforte al successivo)?</li><li><strong>Medio</strong>: conosci la prima nota; di’ qual è la seconda.</li><li><strong>Difficile</strong>: conosci la prima nota; poi arriva un accordo intero: scegli la sua nota e il suo tipo (es. Fa♯m7).</li></ul><h3>Non ci arrivi?</h3><p class="about-text">Il pulsante <strong>Suggerimento</strong> suona l’accordo una nota alla volta.</p></div>
+    <p class="about-small computer-only" data-i18n="helpKeys">Al computer: Spazio suona il gioco, i tasti numerici rispondono (come sui pulsanti), oppure scrivi la risposta («m3», «Mi», «E», «Fa#m7») e premi Invio. In Giochi passati, ↑ e ↓ passano da un giorno all’altro.</p>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">Informazioni su Intervle</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <p class="about-text" data-i18n="aboutBody">Tre giochi d’orecchio al giorno, uguali per tutti: un intervallo, una nota e un accordo da riconoscere a orecchio.<br><br>Un gioco nuovo ogni mezzanotte.</p>
+    <p class="about-small" data-i18n="aboutSite">Strumenti musicali gratuiti e <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">open source</a> di <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.</p>
+    <p class="about-small" data-i18n="aboutCredits">Suono di pianoforte: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Chiudi" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Sostieni Intervle</h2>
+      <p id="support-body" data-i18n="supportBody">Ti piace il tuo gioco d’orecchio quotidiano? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!</p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="../../intervle/intervle.js"></script>
+</body>
+</html>

@@ -6,16 +6,15 @@
  *   SEO[folder][lang]   { title, desc, about? }; folder '' is the home page
  *   applySeo(lang, urlLang)   sets <title>, the description and Open Graph
  *                       texts and #seo-about in lang, and the canonical link:
- *                       the page's address on openmusictools.org, with
- *                       ?lang=es or ?lang=it when the address asked for one
- *                       (urlLang). createI18n's apply() calls it.
+ *                       the address of the page (urlLang: the Spanish or
+ *                       Italian one). createI18n's apply() calls it.
  *
- * Each page's <head> has the English texts too, plus the language addresses
- * (hreflang), the share picture (share.jpg) and the schema.org description:
- * change a text here and there. sitemap.xml lists every page in every language.
- * The canonical link is only written here, never in a page: ?lang=es and ?lang=it
- * send the same file, so a fixed English one would call them copies of the
- * English page. python3 tests/tools/seo-check.py checks all of this.
+ * Each English page's <head> has the English texts too, plus the language
+ * addresses (hreflang), the canonical link, the share picture (share.jpg) and
+ * the schema.org description: change a text here and there. Then
+ * python3 tests/tools/site-lists.py writes the Spanish and Italian pages
+ * (es/, it/) with the texts of this file. sitemap.xml lists every page in every
+ * language. python3 tests/tools/seo-check.py checks all of this.
  */
 
 export const SEO = {
@@ -372,7 +371,7 @@ export const SEO = {
 const SITE = 'https://openmusictools.org';
 
 function pageKey() {
-  const first = location.pathname.split('/').filter(Boolean)[0] || '';
+  const first = location.pathname.replace(/^\/(es|it)(?=\/)/, '').split('/').filter(Boolean)[0] || '';
   return first === 'index.html' ? '' : first;
 }
 
@@ -398,6 +397,6 @@ export function applySeo(lang, urlLang) {
     canonical.rel = 'canonical';
     document.head.appendChild(canonical);
   }
-  const asked = urlLang && urlLang !== 'en' ? `?lang=${urlLang}` : '';
-  canonical.href = `${SITE}/${key ? key + '/' : ''}${asked}`;
+  const folder = urlLang && urlLang !== 'en' ? `${urlLang}/` : '';
+  canonical.href = `${SITE}/${folder}${key ? key + '/' : ''}`;
 }

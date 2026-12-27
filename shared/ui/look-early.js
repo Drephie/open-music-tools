@@ -34,6 +34,19 @@
   var THEMES = ['liquid', 'rouge', 'bw', 'retro', 'snap', 'pink', 'y2k'];
   var SEASONAL = [['christmas', 1201, 106]]; // [value, from MMDD, to MMDD], both days included
   var body = document.body;
+  // The old language addresses (/metronome/?lang=es, until 2026-12-27) go to that language's page.
+  // /es/metronome/ is the Spanish page (tests/tools/site-lists.py writes it).
+  var pathLang = /^\/(es|it)\//.exec(location.pathname);
+  pathLang = pathLang && pathLang[1];
+  try {
+    var query = new URLSearchParams(location.search), asked = query.get('lang');
+    if (!pathLang && (asked === 'es' || asked === 'it')) {
+      query.delete('lang');
+      document.documentElement.style.visibility = 'hidden';
+      location.replace('/' + asked + location.pathname + (String(query) ? '?' + query : '') + location.hash);
+      return;
+    }
+  } catch (e) { /* shown at this address, in that language */ }
   try {
     var look = JSON.parse(localStorage.getItem('open-music-tools.look.v1')) || {};
     var theme = look.theme;
@@ -59,7 +72,7 @@
     es: { opening: 'Abriendo', still: 'Todavía cargando…', failed: 'Esta página no se ha cargado bien', hint: 'Comprueba tu conexión y vuelve a cargarla.', reload: 'Recargar', close: 'Cerrar' },
     it: { opening: 'Apro la pagina', still: 'Ancora un momento…', failed: 'Questa pagina non si è caricata bene', hint: 'Controlla la connessione e ricaricala.', reload: 'Ricarica', close: 'Chiudi' },
   };
-  var root = document.documentElement, wanted = [];
+  var root = document.documentElement, wanted = [pathLang];
   try { wanted.push(new URLSearchParams(location.search).get('lang')); } catch (e) { /* the saved one */ }
   try { wanted.push((JSON.parse(localStorage.getItem('open-music-tools.look.v1')) || {}).lang); } catch (e) { /* the browser's */ }
   wanted = wanted.concat([].slice.call(navigator.languages || [navigator.language]).map(function (l) { return String(l).slice(0, 2).toLowerCase(); }));

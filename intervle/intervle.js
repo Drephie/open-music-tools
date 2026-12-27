@@ -490,4 +490,4 @@ applyLanguage();
 startGlass();
 lightEdges(answersEl, '.answer');
 loadRack();
-registerHubWorker('../');
+registerHubWorker();

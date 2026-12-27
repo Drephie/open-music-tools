@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!-- Written by tests/tools/site-lists.py from the English page: change that one, never this file. -->
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Pianoforte online che riconosce gli accordi – Gratis | Open Music Tools</title>
+  <meta name="description" content="Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni. Suono di pianoforte vero, con il dito o il mouse. Funziona nel browser; niente viene caricato.">
+  <link rel="canonical" href="https://openmusictools.org/it/piano/">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/piano/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/piano/">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/it/piano/">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/piano/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Pianoforte online che riconosce gli accordi – Gratis | Open Music Tools">
+  <meta property="og:description" content="Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni. Suono di pianoforte vero, con il dito o il mouse. Funziona nel browser; niente viene caricato.">
+  <meta property="og:url" content="https://openmusictools.org/it/piano/">
+  <meta property="og:image" content="https://openmusictools.org/piano/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Piano", "url": "https://openmusictools.org/it/piano/", "description": "Un pianoforte online gratuito: suona i tasti sullo schermo e ti mostra il nome dell’accordo o della nota che suoni. Utile per imparare gli accordi e controllare le note di una canzone.", "image": "https://openmusictools.org/piano/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": "it", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="../../piano/favicon.svg" data-liquid="../../piano/favicon-liquid.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="../../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../../shared/ui/themes.css">
+  <link rel="stylesheet" href="../../shared/ui/select.css">
+  <link rel="stylesheet" href="../../shared/ui/page.css">
+  <link rel="stylesheet" href="../../shared/ui/glass.css">
+  <link rel="stylesheet" href="../../piano/piano.css">
+  <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
+  <link rel="modulepreload" href="../../piano/piano.js">
+  <link rel="modulepreload" href="../../shared/sound.js">
+  <link rel="modulepreload" href="../../shared/theory.js">
+  <link rel="modulepreload" href="../../shared/ui/i18n.js">
+  <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/strings.js">
+  <link rel="modulepreload" href="../../shared/ui/select.js">
+  <link rel="modulepreload" href="../../shared/ui/modal.js">
+  <link rel="modulepreload" href="../../shared/ui/page.js">
+  <link rel="modulepreload" href="../../shared/offline.js">
+  <link rel="modulepreload" href="../../shared/audio-session.js">
+  <link rel="modulepreload" href="../../shared/wake-lock.js">
+  <link rel="modulepreload" href="../../shared/ui/accidentals.js">
+  <link rel="modulepreload" href="../../shared/ui/glass.js">
+  <link rel="modulepreload" href="../../piano/strings.js">
+  <!-- /Modules -->
+</head>
+<body data-theme="liquid">
+<script src="../../shared/ui/look-early.js"></script>
+<script src="../../shared/ui/bug-report.js"></script>
+  <div class="glass-sky" aria-hidden="true"></div>
+  <!-- The stage holds everything; on an upright phone it is drawn turned sideways. -->
+  <div id="stage">
+    <div id="theme-frame" aria-hidden="true"></div>
+    <div class="page piano-page">
+      <header class="tool-header">
+        <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: tutti gli strumenti">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+        </a>
+        <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="Informazioni sul Piano"><span data-i18n="title">Piano</span></button></h1>
+        <p id="seo-about" class="visually-hidden">Un pianoforte online gratuito: suona i tasti sullo schermo e ti mostra il nome dell’accordo o della nota che suoni. Utile per imparare gli accordi e controllare le note di una canzone.</p>
+        <div class="header-actions">
+          <button class="icon-btn help-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="Come funziona">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn settings-btn" data-i18n-aria="settings" aria-label="Impostazioni">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="piano-main">
+        <section class="pbar">
+          <a class="icon-btn home-btn bar-home" href="../" data-i18n-aria="home" aria-label="Home: tutti gli strumenti">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+          </a>
+          <div id="readout" class="readout" aria-live="polite">
+            <div class="chord-big"><span id="chord-root">C</span><span id="chord-qual" class="chord-qual"></span></div>
+            <div class="chord-lines">
+              <div id="chord-words" class="chord-words"></div>
+              <div id="chord-notes" class="chord-notes"></div>
+              <div id="chord-also" class="chord-also"></div>
+            </div>
+          </div>
+          <div class="controls">
+            <div id="mode-seg" class="seg own-lens" role="group" data-i18n-aria="modeGroup" aria-label="Come suona un tasto">
+              <button data-mode="hold" aria-pressed="true" data-i18n="modeHold">Tieni</button>
+              <button data-mode="ring" aria-pressed="false" data-i18n="modeRing">Risuona</button>
+              <button data-mode="drone" aria-pressed="false" data-i18n="modeDrone">Bordone</button>
+            </div>
+            <div class="control-group sound-group">
+              <label for="sound-select" class="visually-hidden" data-i18n="sound">Suono</label>
+              <div class="custom-select"><select id="sound-select"></select></div>
+            </div>
+            <div class="bar-icons">
+              <button class="icon-btn help-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="Come funziona">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+              </button>
+              <button class="icon-btn settings-btn" data-i18n-aria="settings" aria-label="Impostazioni">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <p id="mode-hint" class="mode-hint" aria-live="polite"></p>
+
+        <div id="keys-wrap" class="keys-wrap" role="group" data-i18n-aria="keysAria" aria-label="Tasti del pianoforte">
+          <div id="kb" class="kb"></div>
+          <p id="loading" class="loading" role="status" hidden></p>
+        </div>
+
+        <div class="scrub-row">
+          <a class="scrub-link support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer">Patreon</a>
+          <div id="track" class="track" role="slider" tabindex="0" data-i18n-aria="scrollAria" aria-label="Spostati lungo la tastiera" aria-valuemin="1" aria-valuemax="7" aria-valuenow="4">
+            <div id="thumb" class="thumb"></div>
+          </div>
+          <a class="scrub-link designer-link" href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a>
+        </div>
+      </main>
+
+      <footer class="tool-footer">
+        <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+        <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Condizioni</a></span>
+        <span class="designer-credit"><span data-i18n="designedBy">Progettato da</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+      </footer>
+    </div>
+
+    <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+      <div class="modal-header">
+        <h2 id="settings-title" data-i18n="settings">Impostazioni</h2>
+        <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+      </div>
+      <div class="settings-grid">
+      <div class="pair">
+        <div class="control-group">
+          <label for="theme-select" data-i18n="theme">Tema</label>
+          <div class="custom-select"><select id="theme-select"></select></div>
+        </div>
+        <div class="control-group">
+          <label for="lang-select" data-i18n="lang">Lingua</label>
+          <div class="custom-select"><select id="lang-select"></select></div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span id="notation-label" class="setting-label" data-i18n="noteNames">Nomi delle note</span>
+        <div id="notation-seg" class="seg own-lens" role="group" aria-labelledby="notation-label">
+          <button data-notation="solfege" aria-pressed="false">Do Re Mi</button>
+          <button data-notation="letters" aria-pressed="true">C D E</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span id="names-label" class="setting-label" data-i18n="namesOnKeys">Nomi sui tasti</span>
+        <div id="names-seg" class="seg own-lens" role="group" aria-labelledby="names-label">
+          <button data-names="on" aria-pressed="true" data-i18n="namesShow">Mostra</button>
+          <button data-names="off" aria-pressed="false" data-i18n="namesHide">Nascondi</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span id="keys-label" class="setting-label" data-i18n="keys">Tasti sullo schermo</span>
+        <div class="stepper" role="group" aria-labelledby="keys-label">
+          <button id="keys-fewer" class="round-btn small" data-i18n-aria="keysFewer" aria-label="Meno tasti, più grandi">−</button>
+          <output id="keys-out" aria-live="polite">12</output>
+          <button id="keys-more" class="round-btn small plus" data-i18n-aria="keysMore" aria-label="Più tasti, più piccoli">+</button>
+        </div>
+      </div>
+      <div class="setting-row volume-row">
+        <label for="volume-slider" data-i18n="volume">Volume</label>
+        <input id="volume-slider" class="range" type="range" min="0" max="100" step="1" value="100">
+        <output id="volume-out" for="volume-slider">100%</output>
+      </div>
+      <div class="setting-row flip-row">
+        <span id="flip-label" class="setting-label" data-i18n="flip">Gira il piano</span>
+        <button id="flip-btn" class="icon-btn" aria-labelledby="flip-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/></svg>
+        </button>
+      </div>
+      </div>
+    </div>
+
+    <div id="help-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" tabindex="-1" style="display:none">
+      <div class="modal-header">
+        <h2 id="help-title" data-i18n="help">Come funziona</h2>
+        <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+      </div>
+      <div class="about-blocks" data-i18n="helpBody"><ul class="about-text"><li><strong>Tieni</strong>: il tasto suona finché lo tieni premuto.</li><li><strong>Risuona</strong>: suona e si spegne piano piano da solo.</li><li><strong>Bordone</strong>: tocca un tasto per farlo suonare, toccalo di nuovo per fermarlo.</li></ul></div>
+      <p class="about-small computer-only" data-i18n="helpKeys">Al computer: A W S E D F T G Y H U J K suonano i tasti da Do (le letterine sui tasti), Z e X li spostano di un’ottava in giù o in su, e tenendo premuto Spazio le note continuano a suonare.</p>
+      <button id="help-about" class="btn" data-i18n="aboutTitle">Informazioni sul Piano</button>
+    </div>
+
+    <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+      <div class="modal-header">
+        <h2 id="about-title" data-i18n="aboutTitle">Informazioni sul Piano</h2>
+        <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+      </div>
+      <p class="about-text" data-i18n="aboutBody">Un pianoforte sul tuo schermo: suonalo e ti dice il nome della nota o dell’accordo che stai suonando.</p>
+      <p class="about-small" data-i18n="aboutSite">Strumenti musicali gratuiti e <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">open source</a> di <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.</p>
+      <p class="about-small" data-i18n="aboutCredits">Suono di pianoforte: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+    </div>
+
+    <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+      <div class="centered-modal support-card">
+        <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Chiudi" hidden>×</button>
+        <h2 id="support-title" data-i18n="supportTitle">Sostieni il Piano</h2>
+        <p id="support-body" data-i18n="supportBody">Ti piace suonarlo? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!</p>
+        <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+        <button class="btn support-continue" disabled></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../../piano/piano.js"></script>
+</body>
+</html>

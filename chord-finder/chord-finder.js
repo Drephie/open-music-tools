@@ -2257,4 +2257,4 @@ placeMix();
 applyLanguage();
 startGlass();
 show('start');
-registerHubWorker('../');
+registerHubWorker();

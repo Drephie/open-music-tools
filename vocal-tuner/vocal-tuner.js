@@ -713,4 +713,4 @@ frozenAt = viewEnd = nowS();
 syncAudioSession();
 if (curView === 'graph') loadRack();   // the piano samples start loading now, so the first key is ready
 run();
-registerHubWorker('../');
+registerHubWorker();

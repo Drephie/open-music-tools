@@ -701,4 +701,4 @@ setClicks(settings.clicks);
 startGlass();
 applyLanguage();
 show('start');
-registerHubWorker('../');
+registerHubWorker();

@@ -1161,4 +1161,4 @@ langSelect.value = settings.lang;
 startGlass();
 applyLanguage();
 if (window.Tone) loadRack(); else window.addEventListener('load', loadRack, { once: true });
-registerHubWorker('../');
+registerHubWorker();

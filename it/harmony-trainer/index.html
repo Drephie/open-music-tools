@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<!-- Written by tests/tools/site-lists.py from the English page: change that one, never this file. -->
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Armonie vocali – Impara a cantare le armonie | Open Music Tools</title>
+  <meta name="description" content="Corso gratuito per cantare le armonie online: l’app suona una melodia e i suoi accordi, tu canti la seconda voce e vedi la tua voce sulla tua parte. Niente viene registrato.">
+  <link rel="canonical" href="https://openmusictools.org/it/harmony-trainer/">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/harmony-trainer/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/harmony-trainer/">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/it/harmony-trainer/">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/harmony-trainer/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Armonie vocali – Impara a cantare le armonie | Open Music Tools">
+  <meta property="og:description" content="Corso gratuito per cantare le armonie online: l’app suona una melodia e i suoi accordi, tu canti la seconda voce e vedi la tua voce sulla tua parte. Niente viene registrato.">
+  <meta property="og:url" content="https://openmusictools.org/it/harmony-trainer/">
+  <meta property="og:image" content="https://openmusictools.org/harmony-trainer/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Armonie vocali", "url": "https://openmusictools.org/it/harmony-trainer/", "description": "Un corso gratuito per cantare le armonie: senti una melodia e i suoi accordi, canta la seconda voce, una terza sopra, sotto, per quinte o come coro, e guarda la tua voce su un grafico.", "image": "https://openmusictools.org/harmony-trainer/share.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": "it", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="../../harmony-trainer/favicon.svg" data-liquid="../../harmony-trainer/favicon-liquid.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="../../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../../shared/ui/themes.css">
+  <link rel="stylesheet" href="../../shared/ui/select.css">
+  <link rel="stylesheet" href="../../shared/ui/switch.css">
+  <link rel="stylesheet" href="../../shared/ui/page.css">
+  <link rel="stylesheet" href="../../shared/ui/course-path.css">
+  <link rel="stylesheet" href="../../shared/ui/lesson.css">
+  <link rel="stylesheet" href="../../shared/ui/glass.css">
+  <link rel="stylesheet" href="../../shared/ui/lesson-glass.css">
+  <link rel="stylesheet" href="../../shared/ui/voice-finder.css">
+  <link rel="stylesheet" href="../../harmony-trainer/harmony-trainer.css">
+  <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
+  <link rel="modulepreload" href="../../harmony-trainer/harmony-trainer.js">
+  <link rel="modulepreload" href="../../shared/pitch.js">
+  <link rel="modulepreload" href="../../shared/pitch-worklet.js">
+  <link rel="modulepreload" href="../../shared/media-errors.js">
+  <link rel="modulepreload" href="../../shared/microphone.js">
+  <link rel="modulepreload" href="../../shared/audio-session.js">
+  <link rel="modulepreload" href="../../shared/theory.js">
+  <link rel="modulepreload" href="../../shared/sound.js">
+  <link rel="modulepreload" href="../../shared/transport.js">
+  <link rel="modulepreload" href="../../shared/ui/i18n.js">
+  <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/strings.js">
+  <link rel="modulepreload" href="../../shared/ui/select.js">
+  <link rel="modulepreload" href="../../shared/ui/modal.js">
+  <link rel="modulepreload" href="../../shared/ui/lesson-card.js">
+  <link rel="modulepreload" href="../../shared/ui/accidentals.js">
+  <link rel="modulepreload" href="../../shared/ui/page.js">
+  <link rel="modulepreload" href="../../shared/offline.js">
+  <link rel="modulepreload" href="../../shared/ui/glass.js">
+  <link rel="modulepreload" href="../../shared/ui/voice-finder.js">
+  <link rel="modulepreload" href="../../shared/voice-type.js">
+  <link rel="modulepreload" href="../../shared/ui/mic-notice.js">
+  <link rel="modulepreload" href="../../shared/pitch-line.js">
+  <link rel="modulepreload" href="../../shared/ui/pitch-graph.js">
+  <link rel="modulepreload" href="../../shared/streak.js">
+  <link rel="modulepreload" href="../../shared/ui/course-path.js">
+  <link rel="modulepreload" href="../../harmony-trainer/parts.js">
+  <link rel="modulepreload" href="../../harmony-trainer/course.js">
+  <link rel="modulepreload" href="../../harmony-trainer/score.js">
+  <link rel="modulepreload" href="../../harmony-trainer/strings.js">
+  <!-- /Modules -->
+</head>
+<body data-theme="liquid">
+<script src="../../shared/ui/look-early.js"></script>
+<script src="../../shared/ui/bug-report.js"></script>
+<div class="glass-sky" aria-hidden="true"></div>
+
+  <svg class="icons" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.5-9.4-9.3C1.3 7.8 3.4 4.4 6.9 4.4c2.1 0 3.6 1.1 5.1 2.9 1.5-1.8 3-2.9 5.1-2.9 3.5 0 5.6 3.4 4.3 6.8-1.8 4.8-9.4 9.3-9.4 9.3z" fill="currentColor"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.2c.7 3.6 5.6 6 5.6 11.4a5.6 5.6 0 0 1-11.2 0c0-2.6 1.3-4.6 2.8-5.9 0 1.9.9 3.2 2.3 3.8-.6-3.3-.4-6.3.5-9.3z" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.6" fill="currentColor"/><circle cx="15" cy="17" r="2.6" fill="currentColor"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10v5.5a5 5 0 0 1-10 0zM7 5.5H4v1.8a3.6 3.6 0 0 0 3.4 3.6M17 5.5h3v1.8a3.6 3.6 0 0 1-3.4 3.6M12 14v3.5M8.5 20.5h7M9.5 17.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: tutti gli strumenti">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+      </a>
+      <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="Informazioni su Armonie vocali"><span data-i18n="title">Armonie vocali</span></button></h1>
+      <p id="seo-about" class="visually-hidden">Un corso gratuito per cantare le armonie: senti una melodia e i suoi accordi, canta la seconda voce, una terza sopra, sotto, per quinte o come coro, e guarda la tua voce su un grafico.</p>
+      <div class="header-actions">
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Impostazioni">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="harmony">
+      <!-- The course: the streak and goal, the path drawn like a score, Continue -->
+      <section id="course" class="screen course">
+        <div class="course-side">
+          <div class="course-bar">
+            <span id="streak" class="streak" role="img"><svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg><span id="streak-num" aria-hidden="true">0</span></span>
+            <span id="goal" class="goal" role="img"><span id="goal-ticks" class="goal-ticks" aria-hidden="true"></span><span id="goal-text" aria-hidden="true"></span></span>
+          </div>
+          <div class="course-next-bar"><button id="course-next" class="btn btn-primary course-next"></button></div>
+        </div>
+        <div id="course-path" class="course-path" data-i18n-aria="pathAria"></div>
+      </section>
+
+      <!-- Before the first lesson: voice type and headphones -->
+      <section id="setup" class="screen setup" hidden>
+        <div class="quiz-top"><button id="setup-back" class="icon-btn" data-i18n-aria="backAria" aria-label="Torna al corso"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div class="panel setup-panel">
+          <h2 class="learn-title" data-i18n="setupTitle">Prima di iniziare</h2>
+          <p class="setup-q" id="setup-voice-label" data-i18n="setupVoice">Qual è la tua voce?</p>
+          <div id="setup-voices" class="chips" role="group" aria-labelledby="setup-voice-label"></div>
+          <p class="setup-hint" data-i18n="setupVoiceHint">La tua parte starà al centro della tua voce. Poi potrai spostarla con − e +.</p>
+          <button type="button" id="find-btn" class="btn find-btn" aria-expanded="false" aria-controls="find-box" data-i18n="findBtn">Non conosci il tuo tipo di voce?</button>
+          <div id="find-box" class="find-box" hidden>
+            <p class="setup-hint" data-i18n="findHow">Tocca Ascolta e parla per 5 secondi con la tua voce di tutti i giorni, per esempio conta da 1 a 10. Non si registra né si salva niente.</p>
+            <button type="button" id="find-go" class="btn btn-primary" data-i18n="findGo">Ascolta</button>
+            <p id="find-result" class="find-result" aria-live="polite"></p>
+          </div>
+          <p class="setup-q" id="setup-hear-label" data-i18n="setupHear">Hai le cuffie?</p>
+          <div id="setup-hear" class="setup-hear" role="group" aria-labelledby="setup-hear-label">
+            <button type="button" class="btn hear-choice" data-hear="along"><span data-i18n="yes">Sì</span><small data-i18n="hearAlongSub">Canta insieme alla melodia</small></button>
+            <button type="button" class="btn hear-choice" data-hear="turns"><span data-i18n="no">No</span><small data-i18n="hearTurnsSub">A turno: ascolta, poi canta</small></button>
+          </div>
+          <p class="setup-hint" data-i18n="setupHearHint">Il microfono sente una voce alla volta, quindi con l’altoparlante canti senza nulla sotto.</p>
+          <button id="setup-go" class="btn btn-primary learn-go" data-i18n="start" disabled>Inizia</button>
+        </div>
+      </section>
+
+      <!-- A Learn card: the start of a unit -->
+      <section id="learn" class="screen learn" hidden>
+        <div class="quiz-top">
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Torna al corso"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="panel learn-panel">
+          <span id="learn-kicker" class="learn-kicker"></span>
+          <h2 id="learn-title" class="learn-title"></h2>
+          <p id="learn-text" class="learn-text"></p>
+          <div id="learn-demos" class="learn-demos"></div>
+          <p id="learn-loading" class="loading" role="status" hidden></p>
+          <button id="learn-go" aria-describedby="learn-title learn-text" class="btn btn-primary learn-go" data-i18n="gotIt">Ho capito</button>
+        </div>
+      </section>
+
+      <!-- An ear question: hear before you sing -->
+      <section id="quiz" class="screen quiz" hidden>
+        <div class="quiz-top">
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Torna al corso"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <div id="quiz-progress" class="progress" role="img"><div class="bar"><div id="quiz-fill" class="bar-fill"></div></div><span id="quiz-count" class="bar-text" aria-hidden="true"></span></div>
+        </div>
+        <div class="panel quiz-panel">
+          <p id="prompt" class="prompt"></p>
+          <button id="hear-btn" aria-describedby="prompt" class="btn hear-btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="hear">Ascolta di nuovo</span></button>
+          <p id="quiz-loading" class="loading" role="status" hidden></p>
+          <div id="answers" class="answers" role="group" aria-labelledby="prompt"></div>
+          <div id="feedback" class="feedback" aria-live="polite"><p id="fb-main" class="fb-main"></p><p id="fb-detail" class="fb-detail"></p></div>
+          <button id="quiz-next" class="btn btn-primary" data-i18n="next" hidden>Avanti</button>
+        </div>
+      </section>
+
+      <!-- Singing: the round, voice type and key, the chords over the graph, the step, Listen back and Next -->
+      <section id="sing" class="screen sing" hidden>
+        <div class="quiz-top">
+          <button class="icon-btn back-btn" data-i18n-aria="backAria" aria-label="Torna al corso"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <div id="sing-progress" class="progress" role="img"><div class="bar"><div id="sing-fill" class="bar-fill"></div></div><span id="sing-count" class="bar-text" aria-hidden="true"></span></div>
+        </div>
+        <div><p id="sing-title" class="sing-title"></p><p id="sing-part" class="sing-title sing-part"></p></div>
+        <div class="sing-row">
+          <div class="control-group voice-group">
+            <label for="voice-select" class="visually-hidden" data-i18n="voiceLabel">Tipo di voce</label>
+            <div class="custom-select"><select id="voice-select"></select></div>
+          </div>
+          <span class="key-label" aria-hidden="true" data-i18n="keyLabel">Tonalità</span>
+          <div id="key-group" class="stepper" role="group" aria-label="Key">
+            <button type="button" id="key-down" class="step-btn" data-i18n-aria="keyDown" aria-label="Tutto un semitono più giù">−</button>
+            <span id="key-name" class="key-name"></span>
+            <button type="button" id="key-up" class="step-btn" data-i18n-aria="keyUp" aria-label="Tutto un semitono più su">+</button>
+          </div>
+        </div>
+        <div id="graph" class="graph">
+          <canvas id="graph-canvas" role="img" data-i18n-aria="graphAria" aria-label="Gli accordi in alto, la melodia in barre tenui, la tua parte in barre che si riempiono quando la canti intonata, e la linea della tua voce"></canvas>
+        </div>
+        <p id="sing-status" class="status" aria-hidden="true"><span id="status-main" class="status-main"></span><span id="status-sub" class="status-sub"></span></p>
+        <p id="sr-status" class="visually-hidden" aria-live="polite"></p>
+        <div class="controls">
+          <button id="go-btn" class="btn btn-primary go-btn" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            <span id="go-label" data-i18n="start">Inizia</span>
+          </button>
+          <div id="after-row" class="after-row" hidden>
+            <button id="sing-bars" class="btn" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span id="sing-bars-text"></span></button>
+            <button id="back-listen" class="btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span><span data-i18n="listenBack">Riascolta</span><small data-i18n="listenBackSub">la tua voce + la melodia</small></span></button>
+            <button id="sing-again" class="btn" data-i18n="again">Di nuovo</button>
+            <button id="sing-next" class="btn btn-primary" data-i18n="next">Avanti</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- The end of a lesson -->
+      <section id="done" class="screen done" hidden>
+        <div class="panel done-panel">
+          <div id="done-stars" class="done-stars" role="img"></div>
+          <h2 id="done-title" class="done-title"></h2>
+          <p id="done-text" class="done-text"></p>
+          <div id="done-stats" class="done-stats"><span id="done-streak" class="done-stat"></span><span id="done-goal" class="done-stat"></span></div>
+          <div class="done-actions">
+            <button id="done-main" class="btn btn-primary"></button>
+            <button id="done-again" class="btn" data-i18n="again">Di nuovo</button>
+            <button id="done-back" class="btn" data-i18n="backCourse">Torna al corso</button>
+          </div>
+        </div>
+      </section>
+      <div id="burst" class="burst" aria-hidden="true"></div>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Condizioni</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Progettato da</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns wide" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Impostazioni</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group"><label for="theme-select" data-i18n="theme">Tema</label><div class="custom-select"><select id="theme-select"></select></div></div>
+      <div class="control-group"><label for="lang-select" data-i18n="lang">Lingua</label><div class="custom-select"><select id="lang-select"></select></div></div>
+    </div>
+    <div class="settings-body settings-cols">
+    <div class="pair">
+    <div class="control-group">
+      <span id="names-label" class="group-label" data-i18n="names">Nomi delle note</span>
+      <div id="names-seg" class="seg" role="group" aria-labelledby="names-label">
+        <button type="button" data-names="solfege" data-i18n="namesSolfege">Do Re Mi</button>
+        <button type="button" data-names="letters" data-i18n="namesLetters">C D E</button>
+      </div>
+    </div>
+    <div class="switch-row">
+      <label id="chords-label" for="chords-switch" class="group-label" data-i18n="chordsLabel">Accordi sotto</label>
+      <button type="button" id="chords-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="chords-label"></button>
+    </div>
+    </div>
+    <div class="control-group">
+      <label for="sound-select" data-i18n="soundLabel">Suono</label>
+      <div class="custom-select"><select id="sound-select">
+        <option value="piano" data-i18n="instPiano">Pianoforte a coda</option>
+        <option value="epiano" data-i18n="instEpiano">Piano elettrico classico</option>
+        <option value="esynth" data-i18n="instEsynth">Synth elettrico</option>
+        <option value="pad" data-i18n="instPad">Pad analogico morbido</option>
+        <option value="organ" data-i18n="instOrgan">Organo caldo</option>
+        <option value="harp" data-i18n="instHarp">Arpa da sogno</option>
+        <option value="dreamy" data-i18n="instDreamy">Synth sognante</option>
+      </select></div>
+    </div>
+    <div class="control-group">
+      <span id="hear-label" class="group-label" data-i18n="hearing">Ascoltare e cantare</span>
+      <div id="hear-seg" class="seg" role="group" aria-labelledby="hear-label">
+        <button type="button" data-hear="along" data-i18n="hearAlong">Canta insieme (cuffie)</button>
+        <button type="button" data-hear="turns" data-i18n="hearTurns">Ascolta, poi canta (altoparlante)</button>
+      </div>
+      <p id="hear-note" class="sens-hint" data-i18n="hearNote" hidden>Lo sceglierai prima della prima lezione.</p>
+    </div>
+    <div class="control-group">
+      <span id="speed-label" class="group-label" data-i18n="speedLabel">Velocità dei turni</span>
+      <div id="speed-seg" class="seg" role="group" aria-labelledby="speed-label">
+        <button type="button" data-speed="slow" data-i18n="speedSlow">Più lenta</button>
+        <button type="button" data-speed="normal" data-i18n="speedNormal">Normale</button>
+        <button type="button" data-speed="fast" data-i18n="speedFast">Più veloce</button>
+      </div>
+    </div>
+    <div class="pair">
+    <div class="control-group">
+      <span id="tol-label" class="group-label" data-i18n="tol">Intonata entro</span>
+      <div id="tol-seg" class="seg" role="group" aria-labelledby="tol-label">
+        <button type="button" data-tol="normal" data-i18n="tolNormal">25 cent</button>
+        <button type="button" data-tol="precise" data-i18n="tolPrecise">10 cent (difficile)</button>
+      </div>
+      <p class="about-small" data-i18n="centHint">Un cent è la centesima parte di un semitono.</p>
+    </div>
+    <div class="switch-row">
+      <label id="chime-label" for="chime-switch" class="group-label" data-i18n="chimeLabel">Suoni per giusto e sbagliato</label>
+      <button type="button" id="chime-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="chime-label"></button>
+    </div>
+    </div>
+      <div class="control-group">
+        <span id="goal-label" class="group-label" data-i18n="goalLabel">Obiettivo del giorno (lezioni)</span>
+        <div id="goal-seg" class="seg" role="group" aria-labelledby="goal-label"></div>
+      </div>
+    <div class="control-group sens-group">
+      <span id="sens-label" class="group-label" data-i18n="sens">Sensibilità del microfono</span>
+      <div id="sens-seg" class="seg" role="group" aria-labelledby="sens-label">
+        <button type="button" data-sens="low" data-i18n="sensLow">Bassa</button>
+        <button type="button" data-sens="normal" data-i18n="sensNormal">Normale</button>
+        <button type="button" data-sens="high" data-i18n="sensHigh">Alta</button>
+      </div>
+      <div id="level" class="level" aria-hidden="true"><span class="level-fill"></span><span class="level-mark"></span></div>
+      <p class="sens-hint" data-i18n="sensHint">Abbassala nei luoghi rumorosi: ciò che resta a sinistra del segno non conta.</p>
+    </div>
+    <div class="control-group reset-group">
+      <button id="reset-btn" class="btn" data-i18n="reset">Ricomincia il corso</button>
+      <div id="reset-ask" class="reset-ask" hidden>
+        <p data-i18n="resetAsk">Le tue stelle, la serie e l’obiettivo di oggi tornano a zero.</p>
+        <div class="reset-actions">
+          <button id="reset-yes" class="btn" data-i18n="resetYes">Cancella i miei progressi</button>
+          <button id="reset-no" class="btn" data-i18n="resetNo">Annulla</button>
+        </div>
+      </div>
+      <p id="reset-done" class="reset-done" role="status" hidden data-i18n="resetDone">Tutto ricomincia.</p>
+    </div>
+    </div>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">Informazioni su Armonie vocali</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="about-blocks" data-i18n="aboutBody"><p class="about-text">Un breve corso per cantare le armonie. L’app suona una melodia e i suoi accordi; tu canti sempre la seconda voce, e la tua voce riempie le barre della tua parte. Melodie e parti nascono da regole sugli accordi di una tonalità: nessun computer le compone.</p><h3>Il tuo microfono</h3><p class="about-text">Il suo suono viene analizzato sul tuo dispositivo e scartato; <strong>Riascolta</strong> tiene un giro in memoria fino al successivo. Nulla viene registrato in un file o caricato online.</p></div>
+    <p class="about-small computer-only" data-i18n="aboutKeys">Al computer: Spazio avvia e ferma un giro (e fa risentire una domanda), i tasti dei numeri rispondono, Invio va avanti, ? mostra la scheda della lezione ed Esc ferma il giro o torna al corso. Nel corso, ← e → passano da una lezione all’altra.</p>
+    <p class="about-small" data-i18n="aboutSite">Strumenti musicali gratuiti e <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">open source</a> di <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.</p>
+    <p class="about-small" data-i18n="aboutCredits">Suoni: sintetizzatori creati nel tuo browser con <a href="https://tonejs.github.io/" target="_blank" rel="noopener noreferrer">Tone.js</a>. L’insieme dei suoni carica anche il <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> di Alexander Holm, con licenza <a href="https://creativecommons.org/licenses/by/3.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Chiudi" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Sostieni Armonie vocali</h2>
+      <p id="support-body" data-i18n="supportBody">Ti piace cantare le armonie? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!</p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="../../harmony-trainer/harmony-trainer.js"></script>
+</body>
+</html>

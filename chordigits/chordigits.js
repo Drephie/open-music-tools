@@ -819,4 +819,4 @@ if (!saved.seenHow) { modals.open(helpModal); helpModal.scrollTop = 0; save(); }
 layout();
 requestAnimationFrame(tick);
 wakeWave();
-registerHubWorker('../');
+registerHubWorker();

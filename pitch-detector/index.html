@@ -25,7 +25,7 @@
     // Keep the language the address asked for (?lang=es / ?lang=it).
     (function () {
       var lang = new URLSearchParams(location.search).get('lang');
-      var to = '../vocal-tuner/?view=graph' + (lang === 'es' || lang === 'it' ? '&lang=' + lang : '');
+      var to = (lang === 'es' || lang === 'it' ? '../' + lang : '..') + '/vocal-tuner/?view=graph';
       location.replace(to);
     })();
   </script>
@@ -33,7 +33,7 @@
 </head>
 <body>
   <p>The Pitch Detector is now the Graph view of <a href="../vocal-tuner/?view=graph">Pitch Detection</a>.</p>
-  <p lang="es">El detector de tono ahora es la vista Gráfico de la <a href="../vocal-tuner/?view=graph&amp;lang=es">detección de tono</a>.</p>
-  <p lang="it">Il rilevatore di intonazione ora è la vista Grafico del <a href="../vocal-tuner/?view=graph&amp;lang=it">rilevamento dell’intonazione</a>.</p>
+  <p lang="es">El detector de tono ahora es la vista Gráfico de la <a href="../es/vocal-tuner/?view=graph">detección de tono</a>.</p>
+  <p lang="it">Il rilevatore di intonazione ora è la vista Grafico del <a href="../it/vocal-tuner/?view=graph">rilevamento dell’intonazione</a>.</p>
 </body>
 </html>

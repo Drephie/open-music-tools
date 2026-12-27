@@ -65,4 +65,4 @@ watchLook((next) => {
 setTheme(look.theme);
 setLanguage(look.lang);
 startGlass();
-registerHubWorker('../');
+registerHubWorker();

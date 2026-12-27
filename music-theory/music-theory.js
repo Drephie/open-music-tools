@@ -1156,4 +1156,4 @@ if (C.KINDS.includes(tryIt.get('try'))) {
 }
 // The piano starts loading once Tone.js is there, so the first sound is ready.
 window.addEventListener('load', () => { if (window.Tone) loadRack(); });
-registerHubWorker('../');
+registerHubWorker();

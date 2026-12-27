@@ -980,4 +980,4 @@ startGlass();
 applyLanguage();
 measure();
 loadRack().catch(() => {});
-registerHubWorker('../');
+registerHubWorker();

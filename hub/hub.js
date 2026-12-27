@@ -125,4 +125,4 @@ watchLook((next) => {
 setTheme(look.theme);
 setLanguage(look.lang);
 startLiquid(main);
-registerHubWorker('./');
+registerHubWorker();

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<!-- Written by tests/tools/site-lists.py from the English page: change that one, never this file. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Metrónomo online – Gratis, con tap tempo | Open Music Tools</title>
+  <meta name="description" content="Un metrónomo online gratis con tap tempo, acentos, tiempos por compás y clics intermedios (subdivisiones). En cualquier dispositivo, también sin conexión. Sin anuncios, nada se sube.">
+  <link rel="canonical" href="https://openmusictools.org/es/metronome/">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/metronome/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/metronome/">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/it/metronome/">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/metronome/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Metrónomo online – Gratis, con tap tempo | Open Music Tools">
+  <meta property="og:description" content="Un metrónomo online gratis con tap tempo, acentos, tiempos por compás y clics intermedios (subdivisiones). En cualquier dispositivo, también sin conexión. Sin anuncios, nada se sube.">
+  <meta property="og:url" content="https://openmusictools.org/es/metronome/">
+  <meta property="og:image" content="https://openmusictools.org/metronome/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Metrónomo", "url": "https://openmusictools.org/es/metronome/", "description": "Un metrónomo online gratis para practicar: elige los BPM o marca el tempo con un toque, los tiempos del compás y los acentos, y añade clics intermedios para corcheas o tresillos.", "image": "https://openmusictools.org/metronome/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": "es", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="../../metronome/favicon.svg" data-liquid="../../metronome/favicon-liquid.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="../../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../../shared/ui/themes.css">
+  <link rel="stylesheet" href="../../shared/ui/select.css">
+  <link rel="stylesheet" href="../../shared/ui/page.css">
+  <link rel="stylesheet" href="../../shared/ui/glass.css">
+  <link rel="stylesheet" href="../../metronome/metronome.css">
+  <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
+  <link rel="modulepreload" href="../../metronome/metronome.js">
+  <link rel="modulepreload" href="../../shared/transport.js">
+  <link rel="modulepreload" href="../../shared/ui/i18n.js">
+  <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/strings.js">
+  <link rel="modulepreload" href="../../shared/ui/select.js">
+  <link rel="modulepreload" href="../../shared/ui/modal.js">
+  <link rel="modulepreload" href="../../shared/ui/page.js">
+  <link rel="modulepreload" href="../../shared/offline.js">
+  <link rel="modulepreload" href="../../shared/ui/glass.js">
+  <link rel="modulepreload" href="../../shared/audio-session.js">
+  <link rel="modulepreload" href="../../metronome/strings.js">
+  <!-- /Modules -->
+</head>
+<body data-theme="liquid">
+<script src="../../shared/ui/look-early.js"></script>
+<script src="../../shared/ui/bug-report.js"></script>
+<div class="glass-sky" aria-hidden="true"></div>
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Inicio: todas las herramientas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+        </a>
+      <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="Acerca del Metrónomo"><span data-i18n="title">Metrónomo</span></button></h1>
+      <p id="seo-about" class="visually-hidden">Un metrónomo online gratis para practicar: elige los BPM o marca el tempo con un toque, los tiempos del compás y los acentos, y añade clics intermedios para corcheas o tresillos.</p>
+      <div class="header-actions">
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Ajustes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="met">
+      <section class="panel met-main">
+        <div id="beat-dots" class="beat-dots" role="group" data-i18n-aria="dotsGroup" aria-label="Tiempos del compás" aria-describedby="dots-hint"></div>
+        <p id="dots-hint" class="hint" data-i18n="dotsHint">Pulsa un punto: fuerte, normal o en silencio</p>
+
+        <div class="tempo">
+          <div class="tempo-number">
+            <input id="bpm-input" class="bpm-input" type="number" inputmode="numeric" enterkeyhint="done" min="40" max="240" step="1" value="100" data-i18n-aria="bpmAria" aria-label="Tempo en pulsaciones por minuto">
+            <span class="bpm-unit" data-i18n="bpmUnit" aria-hidden="true">BPM</span>
+          </div>
+          <p id="tempo-name" class="tempo-name"><span class="tempo-now"><strong class="tempo-word">Andante</strong>: <span class="tempo-meaning">at a walking pace</span></span><span class="tempo-range" data-i18n="bpmRange">De 40 a 240 BPM</span></p>
+        </div>
+
+        <div class="tempo-row">
+          <button id="slower-btn" class="round-btn" data-i18n-aria="slower" aria-label="Más lento">−</button>
+          <input id="bpm-slider" class="range" type="range" min="40" max="240" step="1" value="100" data-i18n-aria="tempoSlider" aria-label="Tempo">
+          <button id="faster-btn" class="round-btn plus" data-i18n-aria="faster" aria-label="Más rápido">+</button>
+        </div>
+
+        <div class="big-row">
+          <button id="tap-btn" class="btn big-btn" data-i18n-aria="tapAria" aria-label="Tap tempo: marca el ritmo de la música"><span data-i18n="tap">Tap tempo</span></button>
+          <button id="start-btn" class="btn btn-primary big-btn" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            <span id="start-label" data-i18n="start">Empezar</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel met-settings">
+        <div class="setting-row">
+          <span id="bpb-label" class="setting-label" data-i18n="beatsPerBar">Tiempos por compás</span>
+          <div class="stepper" role="group" aria-labelledby="bpb-label">
+            <button id="bpb-down" class="round-btn small" data-i18n-aria="fewerBeats" aria-label="Menos tiempos">−</button>
+            <output id="bpb-out" aria-live="polite">4</output>
+            <button id="bpb-up" class="round-btn small plus" data-i18n-aria="moreBeats" aria-label="Más tiempos">+</button>
+          </div>
+        </div>
+        <div class="select-pair">
+          <div class="setting-row stacked control-group">
+            <label for="subdiv-select" data-i18n="subdiv">Clics intermedios</label>
+            <div class="custom-select">
+              <select id="subdiv-select">
+                <option value="1" data-i18n="subdiv1">No</option>
+                <option value="2" data-i18n="subdiv2">2 por tiempo (1-y)</option>
+                <option value="3" data-i18n="subdiv3">3 por tiempo (tresillo)</option>
+                <option value="4" data-i18n="subdiv4">4 por tiempo (semicorcheas)</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting-row stacked control-group">
+            <label for="sound-select" data-i18n="sound">Sonido</label>
+            <div class="custom-select">
+              <select id="sound-select">
+                <option value="click" data-i18n="metClick">Clic</option>
+                <option value="beep" data-i18n="metBeep">Bip</option>
+                <option value="wood" data-i18n="metWood">Madera</option>
+                <option value="hat" data-i18n="metHat">Hi-hat</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="volume">
+          <div class="volume-head">
+            <label for="volume-slider" class="setting-label" data-i18n="volume">Volumen</label>
+            <span id="volume-note" class="volume-note" data-i18n="volLoud" hidden>Muy alto</span>
+            <output id="volume-out" for="volume-slider">100%</output>
+          </div>
+          <div class="volume-track">
+            <input id="volume-slider" class="range" type="range" min="0" max="200" step="1" value="100">
+            <span class="volume-mark" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Apóyanos en Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacidad</a><a href="../terms/" data-i18n="termsLink">Condiciones</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Diseñado por</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Ajustes</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Cerrar">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group">
+        <label for="theme-select" data-i18n="theme">Tema</label>
+        <div class="custom-select"><select id="theme-select"></select></div>
+      </div>
+      <div class="control-group">
+        <label for="lang-select" data-i18n="lang">Idioma</label>
+        <div class="custom-select"><select id="lang-select"></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">Acerca del Metrónomo</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Cerrar">×</button>
+    </div>
+    <p class="about-text" data-i18n="aboutBody">Un clic constante para tocar o cantar con él. ¿No sabes la velocidad? Pulsa <strong>Tap tempo</strong> al ritmo de la canción. Con <strong>Clics intermedios</strong> también oyes clics entre los tiempos. Pulsa un punto para que el tiempo suene fuerte, normal o en silencio.</p>
+    <p class="about-small computer-only" data-i18n="aboutKeys">Con el teclado: Espacio empieza y para, T marca el tempo, las flechas lo hacen más lento o más rápido (con Mayús, de 10 en 10).</p>
+    <p class="about-small" data-i18n="aboutSite">Herramientas musicales gratuitas y <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">de código abierto</a> de <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios, sin rastreadores y sin subir nada: todo funciona en tu navegador.</p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Apóyanos en Patreon</a>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Cerrar" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Apoya el Metrónomo</h2>
+      <p id="support-body" data-i18n="supportBody">¿Te gusta practicar con él? ¡Ayuda a que estas herramientas musicales sigan siendo gratuitas y sin anuncios, y a que crezcan!</p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Apóyanos en Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="../../metronome/metronome.js"></script>
+</body>
+</html>

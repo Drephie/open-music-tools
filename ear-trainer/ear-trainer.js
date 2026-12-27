@@ -1094,4 +1094,4 @@ startGlass();
 applyLanguage();
 showHome();
 loadRack();   // the piano samples start loading now, so the first question is ready
-registerHubWorker('../');
+registerHubWorker();

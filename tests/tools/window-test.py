@@ -52,7 +52,7 @@ class Site(http.server.ThreadingHTTPServer):
 site = Site(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT))
 threading.Thread(target=site.serve_forever, daemon=True).start()
 HOME = f'http://localhost:{site.server_port}/'
-PAGES = [''] + sorted(p.parent.name + '/' for p in ROOT.glob('*/index.html') if p.parent.name not in ('tests', 'pitch-detector'))
+PAGES = [''] + sorted(p.parent.name + '/' for p in ROOT.glob('*/index.html') if p.parent.name not in ('tests', 'pitch-detector', 'es', 'it'))
 
 # The open windows: shown, with a size. `now()` says everything a check needs.
 SETUP = """window.now = () => {

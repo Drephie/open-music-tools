@@ -766,4 +766,4 @@ paintKeys();
 showModeHint(true);
 startGlass();
 loadRack();   // the piano samples start loading now, so the first note is ready
-registerHubWorker('../');
+registerHubWorker();

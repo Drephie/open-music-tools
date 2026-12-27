@@ -38,9 +38,8 @@
  *                     Glass, the default since 2026-12-05; Rouge before) and
  *                     the browser's own language when it is one of ours,
  *                     else English (browserLang; Drephie, 2026-11-19).
- *                     An address with ?lang=es or ?lang=it (urlLang in
- *                     i18n.js: the language pages search engines list) wins
- *                     for that page, without being saved.
+ *                     The address of a language's page (/es/…, /it/…; urlLang
+ *                     in i18n.js) wins for that page, without being saved.
  *   browserLang()     'en', 'es' or 'it' from the browser's language list
  *                     (navigator.languages), read on the device: nothing is
  *                     sent anywhere and nothing is saved.
@@ -199,7 +198,8 @@ export function loadLook(saved = {}, { seasonal = false } = {}) {
   // (they show the default), so a visit there doesn't undo the choice.
   else if (!validTheme(hub.theme) && !now.some(([v]) => v === hub.theme) && validTheme(saved.theme)) passOn.theme = saved.theme;
   if (!validLang(hub.lang) && validLang(saved.lang)) passOn.lang = saved.lang;
-  if (Object.keys(passOn).length) saveLook(passOn);
+  // Not saveLook: nobody picked it now, so the address keeps its language.
+  if (Object.keys(passOn).length) saveSettings(LOOK_KEY, { ...hub, ...passOn });
   const offered = (v) => validTheme(v) || (seasonal && now.some(([value]) => value === v));
   return {
     theme: passOn.theme || (offered(hub.theme) ? hub.theme : 'liquid'),
@@ -231,14 +231,15 @@ export function watchNames(fn) {
 export function saveLook(changes) {
   if (changes.names) namesSeen = changes.names;
   saveSettings(LOOK_KEY, { ...loadSettings(LOOK_KEY), ...changes });
-  // A language picked by hand replaces the one the address asked for.
+  // A language picked by hand replaces the one in the address: /es/piano/ becomes /it/piano/ or /piano/.
   if (changes.lang && urlLang()) {
     try {
       const url = new URL(location.href);
       url.searchParams.delete('lang');
+      url.pathname = url.pathname.replace(/^\/(es|it)(?=\/)/, changes.lang === 'en' ? '' : `/${changes.lang}`);
       history.replaceState(history.state, '', url);
       const canonical = document.querySelector('link[rel="canonical"]');
-      if (canonical) canonical.href = canonical.href.split('?')[0];
+      if (canonical) canonical.href = new URL(url.pathname, canonical.href).href;
     } catch { /* no history: the address keeps it */ }
   }
 }

@@ -507,4 +507,4 @@ startGlass();
 applyLanguage();
 measure();
 run();
-registerHubWorker('../');
+registerHubWorker();

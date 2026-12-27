@@ -816,4 +816,4 @@ applyLanguage();
 measure();
 requestDraw();
 loadRack().catch(() => {});   // the piano samples start loading now, so Start is ready sooner
-registerHubWorker('../');
+registerHubWorker();
