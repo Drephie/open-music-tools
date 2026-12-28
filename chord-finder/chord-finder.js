@@ -840,7 +840,18 @@ function showWordsBox() {
   $('words-back').hidden = !!hearingWords || !heard || !!text;
   $('words-actions').hidden = [...$('words-actions').children].every((b) => b.hidden);
   wordsInput.classList.toggle('short', !text);
-  if (text || hearingWords) find.hide(); else find.show(song, song.title === t('sourceYoutube') ? '' : song.title);
+  showFind();
+}
+// The way to the right words is there while the words aren't a person's own yet: over the
+// box, or under the note that says what was heard, and while those words are edited.
+function showFind() {
+  const row = $('find-words'), text = wordsInput.value.trim(), boxed = !$('words-box').hidden;
+  const wanted = song.view === 'words' && !hearingWords && (boxed ? !text || (!!song.heardWords && text === linesText(song.heardWords).trim())
+    : !!song.heardWords && (!$('rough-note').hidden || song.editing));
+  if (!wanted) { find.hide(); return; }
+  const next = boxed ? wordsInput : $('words-wrap');
+  if (row.nextElementSibling !== next) next.before(row);
+  find.show(song, song.title === t('sourceYoutube') ? '' : song.title);
 }
 function wordsNote(text, quiet = false) { const el = $('words-note'); el.setAttribute('aria-live', quiet ? 'off' : 'polite'); el.textContent = text; }
 // Chords stand over words whose times are only guessed: say so, with the way to mend it.
@@ -852,6 +863,7 @@ function showRough(here) {
   $('rough-text').textContent = unread ? tf('wordsCheck', { share: t(wrongShare(song.heardModel, song.wordsLang)) }) : t(song.heardWords ? 'wordsPoor' : 'wordsRough');
   $('rough-match').hidden = !!song.heardWords;
   $('rough-close').hidden = !unread;
+  $('rough-paste').hidden = !song.heardWords;
 }
 // The words' own language, for where their syllables begin.
 const wordsLang = () => guessLang(linesText(song.words)) || song.wordsLang || settings.lang;
@@ -1218,6 +1230,7 @@ function swapWords() {
   wordsInput.focus({ preventScroll: true });
 }
 $('words-paste').addEventListener('click', swapWords);
+$('rough-paste').addEventListener('click', swapWords);
 $('words-swap').addEventListener('click', () => { if (openWord) closeField(); swapWords(); });
 $('words-back').addEventListener('click', () => {
   song.swapping = false;
