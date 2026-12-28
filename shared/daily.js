@@ -1,5 +1,5 @@
-/* shared/daily.js: the rules every daily game shares (Intervle, Falls Flat).
- * Pure: no DOM, no storage. Tested by tests/intervle.html and tests/falls-flat.html.
+/* shared/daily.js: the rules every daily game shares (Intervle, Falls Flat, Stringalong).
+ * Pure: no DOM, no storage. Tested by tests/intervle.html, tests/falls-flat.html and tests/stringalong.html.
  *
  *   createDays([year, month 0-based, day]) -> { dayNumber(date), dateOf(n) }
  *     the puzzle number of a local date (1 = that first day; < 1 before it), and back

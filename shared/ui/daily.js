@@ -1,4 +1,4 @@
-/* shared/ui/daily.js: page parts of the daily games (Intervle, Falls Flat). The
+/* shared/ui/daily.js: page parts of the daily games (Intervle, Falls Flat, Stringalong). The
  * rules (day numbers, tries, streaks) are in shared/daily.js, the look in
  * shared/ui/daily.css. Nothing here runs at load, so tests can import it.
  *

@@ -111,6 +111,7 @@ PLAYS = {
     'ear-trainer/': (['#mode-practice', '#game-btn', '#hear-btn'], False),
     'intervle/': (['#play-btn'], False),
     'falls-flat/': (['#play-btn'], False),
+    'stringalong/': (['#play-btn'], False),
     'music-theory/': (['#course-next', '#learn-go', '#hear-btn'], False),
     'harmony-trainer/': (['#course-next', '.chip', '.hear-choice', '#setup-go', '#learn-go', '#hear-btn'], False),
     'pitch-training/': (['#start-note'], False),
