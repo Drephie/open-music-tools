@@ -31,8 +31,8 @@ const SOUND_KEYS = { piano: 'sndPiano', epiano: 'sndEpiano', esynth: 'sndEsynth'
 const KEY_COUNTS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 17];
 const KEY_WIDTHS = [92, 80, 71, 64, 58, 53, 49, 45, 42, 38];
 const DEFAULT_KEY_SIZE = 5;
-// Computer keys (by position, so any keyboard layout works): an octave from C.
-const KEYMAP = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12 };
+// Computer keys (by position, so any keyboard layout works): an octave from C, and the C♯ and D above it.
+const KEYMAP = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14 };
 const SETTINGS_KEY = 'piano.settings.v1';
 
 // On iPhone, play even when the silent switch is on (Safari 16.4+; ignored elsewhere).
@@ -743,7 +743,7 @@ function applyLanguage() {
   fitBig();
 }
 
-// --- COMPUTER KEYS: A W S E D F T G Y H U J K play, Z / X move an octave, Space lets notes ring ---
+// --- COMPUTER KEYS: A W S E D F T G Y H U J K O L play, Z / X move an octave, Space lets notes ring ---
 let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
   if (modals.current() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -756,7 +756,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.code in KEYMAP) {
     e.preventDefault();
-    if (!e.repeat) pressKey('k' + e.code, kbdBase + KEYMAP[e.code]);
+    const m = kbdBase + KEYMAP[e.code];
+    if (!e.repeat && m <= HIGH) pressKey('k' + e.code, m);   // the highest octave ends at K, the piano's last key
     return;
   }
   if (e.code === 'KeyZ' || e.code === 'KeyX') {
@@ -765,8 +766,8 @@ document.addEventListener('keydown', (e) => {
     if (next === kbdBase) return;
     kbdBase = next;
     letterKeys();
-    // Keep the computer keys' octave on screen.
-    const lo = whiteIndex.get(kbdBase), hi = whiteIndex.get(kbdBase + 12);
+    // Keep the computer keys' notes on screen.
+    const lo = whiteIndex.get(kbdBase), hi = whiteIndex.get(Math.min(HIGH, kbdBase + 14));
     if (lo < pos || hi >= pos + visible) scrollKeys(lo - Math.max(0, Math.floor((visible - 8) / 2)), { glide: true });
   }
 });
