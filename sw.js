@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v167';
+const CACHE_NAME = 'open-music-tools-v168';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -58,7 +58,7 @@ const APP_SHELL = {
   'shared/sound.js': '0f955e9d92',
   'shared/transport.js': '77142228b6',
   'shared/daily.js': 'cac9672d86',
-  'shared/ui/glass.css': '52af7f4f87',
+  'shared/ui/glass.css': '552653376e',
   'shared/ui/glass.js': '36e9047fbd',
   'shared/ui/lesson-glass.css': '0826331a0c',
   'shared/ui/daily-glass.css': '081d536930',
@@ -126,6 +126,8 @@ const APP_SHELL = {
   'shared/ui/seo.js': 'b07e864dd3',
   'shared/ui/song-wait.css': '50e747aae6',
   'shared/ui/song-wait.js': '0ee2efe549',
+  'shared/ui/find-words.js': '4fbdabb38b',
+  'shared/ui/find-words.css': 'f2c5139d78',
   'shared/ui/strings.js': '7f207ef173',
   'shared/ui/page.css': '0549af1b29',
   'shared/ui/page.js': '5033022152',
@@ -239,17 +241,17 @@ const APP_SHELL = {
   'bpm-key-finder/favicon-liquid.png': '06d5f7e12d',
   'bpm-key-finder/card-liquid.webp': '470e862f79',
   'bpm-key-finder/icon-liquid.webp': '18c1da676e',
-  'chord-finder/index.html': '884a96ad6d',
-  'es/chord-finder/index.html': 'c8f3f26a51',
-  'it/chord-finder/index.html': 'a83ca4206e',
+  'chord-finder/index.html': '73d0375d81',
+  'es/chord-finder/index.html': '3cca29364b',
+  'it/chord-finder/index.html': 'b7e72fdc3e',
   'chord-finder/chord-finder.css': 'a5c376d173',
-  'chord-finder/chord-finder.js': '2dc462c6e2',
+  'chord-finder/chord-finder.js': 'bc7e92f90e',
   'chord-finder/snake.js': 'f2d802991e',
   'shared/song-player.js': '66a7effdc6',
-  'shared/song-words.js': '5bb9193bd2',
+  'shared/song-words.js': '505775f8ca',
   'shared/syllables.js': '16575232d5',
   'chord-finder/pdf.js': 'a97f376e6f',
-  'chord-finder/strings.js': '617f179da8',
+  'chord-finder/strings.js': '43e1155a8a',
   'chord-finder/favicon.svg': 'db342196b8',
   'chord-finder/favicon-liquid.png': '99d701c35a',
   'chord-finder/card-liquid.webp': '9c145beaed',
@@ -404,15 +406,15 @@ const APP_SHELL = {
   'music-theory/icon-liquid.webp': '855c532ee0',
   'shared/ui/staff.js': '13bbcd4d02',
   'privacy/index.html': '573585475b',
-  'es/privacy/index.html': 'bf17b9bb38',
-  'it/privacy/index.html': '8fa36c43a5',
+  'es/privacy/index.html': '97047f1f53',
+  'it/privacy/index.html': '99a8300561',
   'terms/index.html': '6b81f0083d',
   'es/terms/index.html': 'aa24b9f7b7',
   'it/terms/index.html': 'fda272e113',
   'legal/legal.css': '450ddb517d',
   'legal/legal.js': '62254b3e5a',
   'legal/details.js': '46fbe41b37',
-  'legal/strings.js': '01a4d67383',
+  'legal/strings.js': 'c0bcbae103',
 };
 // Only our own caches are ever deleted: the hub may share its origin with other sites.
 const OWN_CACHE = (k) => k.startsWith('open-music-tools-') || k.startsWith('choordination-');

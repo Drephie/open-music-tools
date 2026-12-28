@@ -1,0 +1,10 @@
+/* shared/ui/find-words.css: the look of find-words.js. Load it after page.css. */
+.find-words { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.find-words[hidden], .find-words > [hidden] { display: none; }
+.find-words .hint { flex: 1 1 100%; }
+.find-words .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; text-decoration: none; text-align: center; min-height: 44px; overflow-wrap: anywhere; }
+.find-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.find-form .setting-label:not(:first-child), .find-form .about-small { margin-top: var(--space-2); }
+.find-form .btn { min-height: 48px; margin-top: var(--space-2); }
+.find-field { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 12px; font: inherit; font-size: max(16px, calc(16 * var(--u))); color: var(--color-text); background: var(--bg-select); border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: var(--radius-control, 12px); }
+.find-field:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }

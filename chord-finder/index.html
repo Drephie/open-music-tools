@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="../shared/ui/song-wait.css">
+  <link rel="stylesheet" href="../shared/ui/find-words.css">
   <link rel="stylesheet" href="chord-finder.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="chord-finder.js">
@@ -76,6 +77,7 @@
   <link rel="modulepreload" href="../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/ui/song-wait.js">
+  <link rel="modulepreload" href="../shared/ui/find-words.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="strings.js">
@@ -274,6 +276,7 @@
               <button id="words-paste" class="btn" data-i18n="pasteWords">Paste the right words</button>
               <button id="words-back" class="btn" data-i18n="backToHeard" hidden>Back to what it found</button>
             </div>
+            <div id="find-words" hidden></div>
             <textarea id="words-input" class="words-input" rows="9" spellcheck="false" autocomplete="off"></textarea>
             <div id="hear-more" class="hear-more">
               <p class="hint" data-i18n="wordsLanguages">Finding the words works best with songs in English and Spanish, then Italian, and it tries many other languages too. The language you use the site in doesn’t matter.</p>
