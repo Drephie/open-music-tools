@@ -13,6 +13,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
+import { createMove } from '../shared/ui/move-progress.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import { guardStartOver,
   pathHtml, goalTicks, showDays, showFinished, reviewUnderStart, firstOpenBefore, lockTip, plainNumbers, answerIndex, finishButtons, pressFinish, pathKeys, keepPlace,
@@ -1002,13 +1003,15 @@ const lessonCard = createLessonCard({
     };
   },
 });
+const move = createMove({ t });
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal, cardModal, lessonCard.modal],
+  modals: [settingsModal, move.modal, aboutModal, supportModal, cardModal, lessonCard.modal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
   onHidden: (wasOpen) => { lessonCard.closed(wasOpen); $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
 });
 lessonCard.connect(modals);
 closeOnBackdrop(modals);
+move.connect(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => isPlaying() || ['quiz', 'learn'].includes(document.body.dataset.screen) });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
@@ -1157,3 +1160,4 @@ if (C.KINDS.includes(tryIt.get('try'))) {
 // The piano starts loading once Tone.js is there, so the first sound is ready.
 window.addEventListener('load', () => { if (window.Tone) loadRack(); });
 registerHubWorker();
+move.start();

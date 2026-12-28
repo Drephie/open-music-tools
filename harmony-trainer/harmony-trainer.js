@@ -18,6 +18,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
+import { createMove } from '../shared/ui/move-progress.js';
 import { createLessonCard } from '../shared/ui/lesson-card.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
@@ -841,13 +842,15 @@ const lessonCard = createLessonCard({
     };
   },
 });
+const move = createMove({ t });
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, supportModal, lessonCard.modal],
+  modals: [settingsModal, move.modal, aboutModal, supportModal, lessonCard.modal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
   onHidden: (wasOpen) => { lessonCard.closed(wasOpen); $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
 });
 lessonCard.connect(modals);
 closeOnBackdrop(modals);
+move.connect(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => !!run || !!session });
 $('settings-btn').addEventListener('click', (e) => { modals.open(settingsModal, e.currentTarget); requestLevel(); });
@@ -981,3 +984,4 @@ applyLanguage();
 measure();
 loadRack().catch(() => {});
 registerHubWorker();
+move.start();

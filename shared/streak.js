@@ -11,6 +11,9 @@
  *   streakNow(streak, today)   the count to show (0 when it has broken)
  *   addToGoal(goal, today)  -> { day, done } with one more lesson today
  *   goalToday(goal, today)     lessons done today
+ *   joinStreaks(a, b, today) -> one streak from two devices: the days of both when they
+ *     touch or overlap (or one missed day can be forgiven), else the more recent
+ *     one; never shorter today than either alone. The same two joined again change nothing
  *   GOALS                      [1, 2, 3, 5] (2 by default)
  *   readDays(saved)  -> { streak, goal, goalSize }  saved values checked, with defaults
  */
@@ -40,6 +43,36 @@ export function streakNow(streak, today) {
   if (gap === 2 && restFree(streak, today)) return streak.count;
   return 0;
 }
+const EMPTY = { last: null, count: 0, rest: null };
+const real = (s) => (s && validDay(s.last) && s.count > 0 ? { last: s.last, count: s.count, rest: validDay(s.rest) ? s.rest : null } : null);
+// Of two, the longer; as long: the one with its forgiven day further back.
+const longer = (a, b) => (a.count !== b.count ? (a.count > b.count ? a : b) : (a.rest || '') <= (b.rest || '') ? a : b);
+export function joinStreaks(one, other, today) {
+  const a = real(one), b = real(other);
+  if (!a || !b) return a || b || { ...EMPTY };
+  const joined = join(a, b);
+  if (!today) return joined;
+  // A day forgiven to join them can leave none for yesterday: then the one that is still going stays.
+  const na = streakNow(a, today), nb = streakNow(b, today), alone = na === nb ? longer(a, b) : na > nb ? a : b;
+  return streakNow(joined, today) >= Math.max(na, nb) ? joined : alone;
+}
+function join(a, b) {
+  const [old, now] = a.last <= b.last ? [a, b] : [b, a], gap = daysBetween(old.last, now.last);
+  if (gap === 0) return longer(a, b);
+  // How many days lie between the last day of the older one and the first of the newer one.
+  const missed = gap - now.count;
+  if (missed <= 0) {
+    // A day the newer one was forgiven, after the older one's last, isn't a day of the streak.
+    const forgiven = now.rest && daysBetween(old.last, now.rest) > 1 && now.rest <= now.last ? 1 : 0;
+    return longer(now, { ...now, count: old.count + gap - forgiven });
+  }
+  if (missed > 1) return now;
+  // The newer one was forgiven a day itself: it began one day earlier than its count says.
+  if (now.rest && now.rest > old.last && now.rest <= now.last) return { ...now, count: old.count + now.count };
+  const first = dayBefore(now.last, now.count - 1);
+  return restFree(old, first) ? { last: now.last, count: old.count + now.count, rest: first } : now;
+}
+const dayBefore = (key, n) => new Date((dayNum(key) - n) * 86400000).toISOString().slice(0, 10);
 export const goalToday = (goal, today) => (goal && goal.day === today ? goal.done : 0);
 export const addToGoal = (goal, today) => ({ day: today, done: goalToday(goal, today) + 1 });
 

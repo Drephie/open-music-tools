@@ -9,6 +9,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
+import { createMove } from '../shared/ui/move-progress.js';
 import { createLessonCard } from '../shared/ui/lesson-card.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, soundLine, spaceIsFor } from '../shared/ui/page.js';
 import { guardStartOver,
@@ -69,6 +70,7 @@ function readCourse(c, obj, int) {
     // On by default since 2026-11-24 (Drephie); only a player's own Off keeps the classic lessons.
     on: c.chose === true ? c.on === true : true,
     chose: c.chose === true,
+    carry: c.carry === true,   // the first version's stars, brought from another device: still to move over
     stars: c.stars && typeof c.stars === 'object' ? C.LESSONS.map((l) => int(st[l.id], 0, 3, 0)) : null,   // null: not moved over yet
     streak: { last: day(streak.last), count: int(streak.count, 0, 99999, 0), rest: day(streak.rest) },
     goal: { day: day(goal.day), done: int(goal.done, 0, 999, 0) },
@@ -83,6 +85,8 @@ const settings = readSettings();
 Object.assign(settings, loadLook(loadSettings(SETTINGS_KEY)));
 // The first time the course opens, the stars of the first version's lessons move over.
 if (!settings.course.stars) settings.course.stars = C.migrateStars(settings.stars);
+else if (settings.course.carry) { const old = C.migrateStars(settings.stars); settings.course.stars = settings.course.stars.map((n, i) => Math.max(n, old[i])); }
+settings.course.carry = false;
 // With ?new in the address (units Drephie hasn't tried yet) every lesson is open and nothing is saved.
 const save = () => !C.NEW && saveSettings(SETTINGS_KEY, {
   ...settings,
@@ -985,13 +989,15 @@ const lessonCard = createLessonCard({
     };
   },
 });
+const move = createMove({ t });
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, practiceModal, supportModal, lessonCard.modal],
+  modals: [settingsModal, move.modal, aboutModal, practiceModal, supportModal, lessonCard.modal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
   onHidden: (wasOpen) => { lessonCard.closed(wasOpen); $('reset-ask').hidden = $('reset-done').hidden = true; $('reset-btn').hidden = false; },
 });
 lessonCard.connect(modals);
 closeOnBackdrop(modals);
+move.connect(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 // After 30 s untouched, coming back opens the Patreon window (at most every 40 min).
 // A question playing counts as use.
@@ -1095,3 +1101,4 @@ applyLanguage();
 showHome();
 loadRack();   // the piano samples start loading now, so the first question is ready
 registerHubWorker();
+move.start();
