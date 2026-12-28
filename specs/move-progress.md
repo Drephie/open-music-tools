@@ -1,6 +1,6 @@
 # Move my progress: plan
 
-**Status:** being built, 2026-12-28. Drephie asked for the plan and the build in one go, so Claude chose the details; anything here can still be changed. Items marked *(Claude's pick)* were not talked about.
+**Status:** built, 2026-12-28; not yet tried between two real devices. Drephie asked for the plan and the build in one go, so Claude chose the details; anything here can still be changed. Items marked *(Claude's pick)* were not talked about.
 
 ## What it is for
 
@@ -43,4 +43,4 @@ A window of its own, on the pattern of the others. Computers: two columns, "To a
 
 ## Files
 
-`shared/progress.js` (what is packed, checked and combined; pure, tested), `shared/progress-ids.js` (every lesson's place in the code: **only ever add at the end**), `shared/qr.js`, `shared/ui/move-progress.js` and `.css`. Tests: `tests/progress.html`, also from the terminal (`run-progress-test.js`).
+`shared/progress.js` (what is packed, checked and combined; pure, tested), `shared/progress-ids.js` (every lesson's place in the code: **only ever add at the end**), `shared/qr.js`, `shared/ui/move-progress.js` and `.css`. Tests: `tests/progress.html`, also from the terminal (`run-progress-test.js`); `tests/tools/move-test.py` (two browsers, every theme and language) and `tests/tools/qr-check.swift` (macOS reads the codes back).
