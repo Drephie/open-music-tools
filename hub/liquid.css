@@ -41,7 +41,7 @@ body[data-theme="liquid"] .header-actions { gap: 10px; }
 body[data-theme="liquid"] .hub-section-title { font-size: calc(28 * var(--u)); letter-spacing: -0.028em; }
 body[data-theme="liquid"] .tool-name { letter-spacing: -0.018em; }
 body[data-theme="liquid"] .tool-desc { font-weight: 500; color: color-mix(in srgb, var(--color-text) 93%, transparent); }
-body[data-theme="liquid"] .featured .tool-name { font-size: calc(34 * var(--u)); letter-spacing: -0.03em; }
+body[data-theme="liquid"] .featured .tool-name { font-size: calc(40 * var(--u)); letter-spacing: -0.03em; }
 
 /* ---- Cards */
 body[data-theme="liquid"] .tool-grid > li:not(.wide, .featured) > a.tool-card { padding-inline: 14px; }
@@ -76,7 +76,7 @@ body[data-theme="liquid"] .lang-menu { top: calc(100% + 10px); padding: 7px; bor
 body[data-theme="liquid"] .lang-menu button { border-radius: 17px; }
 
 @media (max-width: 900px) {
-  body[data-theme="liquid"] .featured .tool-name { font-size: calc(27 * var(--u)); }
+  body[data-theme="liquid"] .featured .tool-name { font-size: calc(30 * var(--u)); }
 }
 @media (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   body[data-theme="liquid"] .hub-logo-glass { width: 84px; }

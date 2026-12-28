@@ -36,18 +36,18 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v172';
+const CACHE_NAME = 'open-music-tools-v173';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '3448d9625d',
-  'es/index.html': 'c4ebb71e30',
-  'it/index.html': 'a1234788b4',
-  'hub/hub.css': '0ee60a0b47',
+  'index.html': '1c8c500c6d',
+  'es/index.html': '0e56430987',
+  'it/index.html': 'c88ce6e088',
+  'hub/hub.css': '3c36041ac0',
   'hub/hub.js': 'c3b6f69fa0',
-  'hub/liquid.css': 'adaf280af7',
+  'hub/liquid.css': 'ad09283d95',
   'hub/liquid.js': '5498b0fc39',
   'hub/strings.js': 'b217e3c30c',
   'hub/favicon.svg': '78998f1a0c',
