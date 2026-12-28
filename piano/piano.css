@@ -167,9 +167,26 @@ body.compact .loading.loading.loading.mic-msg.mic-msg { top: 6px; bottom: auto; 
 .round-btn.small { width: 44px; height: 44px; font-size: 22px; }
 .volume-row { flex-wrap: nowrap; }
 .volume-row .range { flex: 1 1 0; width: auto; min-width: 80px; }
-#volume-out { min-width: 3.2em; text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: calc(17 * var(--u)); font-weight: 700; }
+#volume-out, #met-volume-out { min-width: 3.2em; text-align: right; font-family: var(--font-num); font-variant-numeric: var(--nums); font-size: calc(17 * var(--u)); font-weight: 700; }
 .flip-row { display: none; }
 body.turned .flip-row { display: flex; }
+
+/* --- The metronome (metronome.js): its button lights up on each beat, its window --- */
+body[data-theme] .icon-btn.met-btn.running { border-color: var(--color-right); color: var(--color-right); }
+body[data-theme] .icon-btn.met-btn.running[data-beat] { background: color-mix(in srgb, var(--color-right) 35%, var(--color-panel)); }
+body[data-theme] .icon-btn.met-btn.running[data-beat="strong"] { background: var(--color-right); color: var(--bg-page); }
+.met-grid { display: flex; flex-direction: column; }
+.met-main { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding-bottom: var(--space-3); }
+.met-main .btn { display: flex; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation; }
+.met-main svg { width: 20px; height: 20px; flex: none; }
+#met-start .stop-icon, #met-start.playing .play-icon { display: none; }
+#met-start.playing .stop-icon { display: block; }
+#met-tap.tapped { animation: met-tap 0.18s ease-out; }
+@keyframes met-tap { from { background: color-mix(in srgb, var(--color-right) 45%, transparent); } }
+.met-tempo { flex-wrap: nowrap; gap: var(--space-4); border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
+.met-tempo .range { flex: 1 1 0; width: auto; min-width: 80px; }
+.met-number { white-space: nowrap; font-size: calc(13 * var(--u)); font-weight: 600; }
+.met-number output { display: inline-block; min-width: 3ch; text-align: right; }
 
 /* Narrow, tall windows: the chord name above the controls. */
 body.narrow .pbar { flex-wrap: wrap; }
@@ -231,6 +248,9 @@ body.compact .settings-grid > .setting-row { border-top: 1px solid color-mix(in 
 body.compact .settings-grid > .season-note { grid-column: 1 / -1; margin: 4px 0; }
 body.compact .settings-grid > .pair { grid-column: 1 / -1; gap: 28px; padding: 0; }
 body.compact .settings-grid > .pair .control-group { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+body.compact #met-modal { width: min(560px, calc(100cqw - 32px)); padding: 12px 20px; gap: 2px; }
+body.compact #met-modal .modal-header { margin-top: -12px; padding-top: 12px; padding-bottom: 6px; top: -12px; }
+body.compact .met-main { padding: 6px 0; }
 body.compact #settings-modal .modal-header { padding-bottom: 6px; }
 body.compact #settings-modal .setting-row { min-height: 44px; }
 body.compact #settings-modal .round-btn.small { width: 44px; height: 44px; }
@@ -287,7 +307,7 @@ body[data-theme="liquid"] .round-btn { border-color: transparent; background: va
 body[data-theme="liquid"] .sound-group .select-selected { border-radius: 99px; border-color: transparent; background: var(--clear), rgba(18, 28, 40, 0.6); box-shadow: var(--clear-depth); }
 
 /* Red Hat Display's zero has a stroke through it when its numbers line up: not needed here. */
-body[data-theme="liquid"] :is(.stepper output, #volume-out) { font-variant-numeric: normal; }
+body[data-theme="liquid"] :is(.stepper output, #volume-out, #met-volume-out) { font-variant-numeric: normal; }
 /* This font is a little wider: on phones the bar and Settings still take the room they take in the other themes. */
 body[data-theme="liquid"].compact { letter-spacing: -0.012em; }
 body[data-theme="liquid"].compact :is(.seg button, .chord-words, .chord-notes) { letter-spacing: -0.02em; }
