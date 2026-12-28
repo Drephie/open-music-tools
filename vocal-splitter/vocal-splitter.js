@@ -3,7 +3,7 @@
  * and its instrumental, hear them with their own volumes, download them.
  *   - Splitting: shared/stems.js, started as soon as the song is open. What it
  *     needs is fetched on the same screen, the first time.
- *   - Listening: chord-finder/player.js. With both volumes full it plays the
+ *   - Listening: shared/song-player.js. With both volumes full it plays the
  *     song itself.
  *   - Files: ./files.js (and ./worker.js), from the rules in ./rules.js.
  *   - Best or Quick: two models. Best is offered where the graphics chip can do it,
@@ -13,7 +13,7 @@
  */
 import { formatTime } from '../shared/analysis-rules.js';
 import { canSplit, canSplitBest, splitSong } from '../shared/stems.js';
-import { createSongPlayer } from '../chord-finder/player.js';
+import { createSongPlayer } from '../shared/song-player.js';
 import { fileKind, readWavInfo, readMp3Info, MAX_SECONDS } from '../key-speed-changer/rules.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!-- Renders the finished poses; make.py opens it and saves the files. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>wait</title></head><body>
+<script type="module">
+import { load, bend, smooth, POSES, NAMES } from './hand.js';
+import { sign, seen, SIGNS } from './signs.js';
+import { studio, keyboard } from './light.js';
+import { volume, glass } from './glass.js';
+import { flat } from './flat.js';
+const KEYS = { box: [-34, 126, -132, 64], fade: [-84, -130], px: 6, milk: 10, glassPx: 5 }, AIR = { box: [-106, 78, -100, 188], fade: [-42, -98], px: 4, milk: 1.2, glassPx: 3 };
+// mirror: a left hand. On the keys the little finger's key and the thumb's change places (C to G are 94 mm apart); in the air
+// the picture is turned round its middle. In the camera's mirror the back of a left hand has its thumb on the left, like a right one's seen straight on. lit: the fingertips that glow in glass. A right hand is blue glass, a left one clear.
+const ALL = NAMES, UP = ['index', 'middle', 'ring', 'little'], P = 'palm', LEFT = { ...AIR, mirror: -28 };
+const DONE = {
+  'piano-right': { pose: 'pianoRight', lit: ALL, ...KEYS }, 'piano-left': { pose: 'pianoRight', mirror: 94, lit: ALL, glass: 'smoke', ...KEYS },
+  'sign-fist': { sign: 'fist', view: P, ...AIR }, 'sign-1': { sign: 'one', view: P, lit: UP.slice(0, 1), ...AIR }, 'sign-2': { sign: 'two', view: P, lit: UP.slice(0, 2), ...AIR }, 'sign-3': { sign: 'three', view: P, lit: UP.slice(0, 3), ...AIR }, 'sign-4': { sign: 'four', view: P, lit: UP, ...AIR }, 'sign-5': { sign: 'five', view: P, lit: ALL, ...AIR }, 'sign-6': { sign: 'six', view: P, lit: ['thumb', 'little'], ...AIR }, 'sign-7': { sign: 'seven', view: P, lit: ['index', 'little'], ...AIR },
+  'sign-6-asl': { sign: 'sixAsl', view: P, lit: ['thumb', 'little'], ...AIR }, 'sign-7-asl': { sign: 'sevenAsl', view: P, lit: ['thumb', 'ring'], ...AIR },
+  'left-palm': { sign: 'five', view: P, ...LEFT }, 'left-back': { sign: 'five', view: 'back', glass: 'clear', ...AIR }, 'left-edge': { sign: 'chop', view: 'edge', ...LEFT },
+  pinch: { sign: 'pinch', view: 'pinch', lit: ['thumb', 'index'], ...AIR }, 'left-pinch': { sign: 'pinch', view: 'pinch', lit: ['thumb', 'index'], ...LEFT },
+};
+const only = new URLSearchParams(location.search).get('only')?.split(',');
+const curve = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055), clamp = (v) => Math.max(0, Math.min(1, v));
+const save = (w, h, dot, q) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const im = new ImageData(w, h); for (let i = 0; i < w * h; i++) { const [g, a] = dot(i); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = Math.round(g * 255); im.data[i * 4 + 3] = Math.round(a * 255); } c.getContext('2d').putImageData(im, 0, 0); return c.toDataURL('image/webp', q); };
+// each fingertip's light: a line as long as the finger, along its last joint
+const light = (J) => { const long = J.slice(1).reduce((s, p, i) => s + Math.hypot(...p.map((v, k) => v - J[i][k])), 0), d = J[3].map((v, k) => v - J[2][k]), l = Math.hypot(...d); return [J[3].map((v, k) => v - d[k] / l * long), J[3]]; };
+async function inGlass(m, joints, o) {
+  const [x0, x1, y0, y1] = o.box, w = (x1 - x0) * o.glassPx, h = (y1 - y0) * o.glassPx, fade = (i) => { const y = y1 - ((i / w | 0) + 0.5) / o.glassPx, t = clamp((y - o.fade[1]) / (o.fade[0] - o.fade[1])); return t * t * (3 - 2 * t); };
+  const g = await glass({ hands: [{ v: volume({ V: m.V.slice(), F: m.F }, 0.8, o.sign && [-45, 22]), glass: o.glass || (o.mirror === undefined ? 'blue' : 'clear'), milk: o.milk, frost: o.sign && [55, 5], lit: (o.lit || []).map((n) => light(joints[n])) }], view: o.box, w, h, rays: 700 });
+  return colours(g, fade);
+}
+// the glass picture's file: its colours, and how much shows through (in 85 steps: smaller files)
+function colours({ rgba, w, h }, fade = () => 1) {
+  const c = document.createElement('canvas'), im = new ImageData(w, h); c.width = w; c.height = h;
+  for (let i = 0; i < w * h; i++) { const a = rgba[i * 4 + 3]; for (let k = 0; k < 3; k++) im.data[i * 4 + k] = a > 0 ? Math.round(rgba[i * 4 + k] / a * 255) : 0; im.data[i * 4 + 3] = Math.round(a * fade(i) * 85) * 3; }
+  c.getContext('2d').putImageData(im, 0, 0); return c.toDataURL('image/webp', 0.8);
+}
+// The picture of Chordigits on the home page, with the same sound wave as before: 220 x 110 there, 2.4 mm each
+const WAVE = [15, 23, 38, 50, 33, 18, 27, 20, 45, 62, 66, 38, 28, 18], CARD = 'chordigits-card';
+async function card(hand, files) {
+  const turned = (p) => [-p[0], p[1], p[2]], X = 69, Y = -49, SIZE = 0.96, MM = 538 / 220, one = seen(sign(hand, SIGNS.iconOne), P), left = { ...one, W: hand.W, V: one.V.map(turned), F: one.F.map((f) => f.slice().reverse()), joints: Object.fromEntries(Object.entries(one.joints).map(([n, l]) => [n, l.map(turned)])) }, right = { ...seen(sign(hand, SIGNS.iconFive), P), W: hand.W };
+  const solid = (p, x, kind, lit) => { const m = smooth(smooth(p)); return { v: volume({ V: m.V, F: m.F }, 0.8), at: [x, Y, 0], size: SIZE, glass: kind, cut: -6, lit: lit.map((n) => [p.joints[n][0], p.joints[n][3]]) }; };
+  const place = (x) => ([a, b]) => [110 + (a * SIZE + x) / MM, 55 - (b * SIZE + Y) / MM], a = flat(left, { place: place(-X), lit: ['index'] }), b = flat(right, { place: place(X), lit: NAMES });
+  // the site's own classes (hub/hub.css): i0 clear, i3 blue, i1 lit white, i2 lit blue
+  const wave = WAVE.map((v, i) => { const l = Math.max(0, v * 0.36 - 4.9) / 2 || 0.005, x = +(110 + (i - 6.5) * 13.1).toFixed(2); return `<path d="M${x} ${+(95 - l).toFixed(2)}L${x} ${+(95 + l).toFixed(2)}" stroke-width="4.9" class="o"/>`; }).join('');
+  files[CARD + '.svg'] = `<svg class="card-art" viewBox="0 0 220 110" aria-hidden="true"><path class="i0" d="${a.body}"/><path class="i3" d="${b.body}"/><path class="i1" d="${a.tips}"/><path class="i2" d="${b.tips}"/><g class="i2">${wave}</g></svg>\n`;
+  files[CARD + '-glass.webp'] = colours(await glass({ hands: [solid(left, -X, 'clear', ['index']), solid(right, X, 'blue', NAMES)], bars: WAVE.map((v, i) => [(i - 6.5) * 13.1 * MM, -40 * MM, Math.max(v * 0.36, 4.95) * MM]), bar: 2.45 * MM, view: [-269, 269, -134.5, 134.5], w: 1020, h: 510, rays: 900 }));
+}
+// All the signs of a tool side by side in one picture, smaller: 4 to 5, down to the wrist. Matt: the greys and their
+// outline (-shape) are two files, because Safari fetches a picture over and over when it is a background and a mask at once
+const SHEETS = { 'chordigits-hands': ['sign-1', 'sign-2', 'sign-3', 'sign-4', 'sign-5', 'sign-6', 'sign-7', 'sign-fist', 'sign-6-asl', 'sign-7-asl', 'left-palm', 'left-back', 'left-edge'], 'choordination-hands': ['left-pinch', 'pinch'] }, SIZE = { 'choordination-hands': 400 };   // how tall: 300 dots, or as said here
+async function sheet(name, files) {
+  for (const kind of ['', '-glass']) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), H = SIZE[name] || 300, W = H * 0.8, long = H / W * 184; c.width = W * SHEETS[name].length; c.height = H; x.imageSmoothingQuality = 'high';
+    for (const [i, n] of SHEETS[name].entries()) { const im = new Image(), f = n + kind + '.webp'; im.src = files[f] || '../' + f; await im.decode(); x.drawImage(im, 0, 0, im.width, im.height * long / 288, i * W, 0, W, H); }
+    const fade = x.createLinearGradient(0, H * 0.82, 0, H); fade.addColorStop(0, '#000'); fade.addColorStop(1, '#0000'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = fade; x.fillRect(0, 0, c.width, H);
+    if (!kind) {
+      const all = (how, fill, q) => { x.globalCompositeOperation = how; x.fillStyle = fill; x.fillRect(0, 0, c.width, H); return c.toDataURL('image/webp', q); }, greys = document.createElement('canvas'); greys.width = c.width; greys.height = H;
+      const y = greys.getContext('2d'); y.fillStyle = '#808080'; y.fillRect(0, 0, c.width, H); y.drawImage(c, 0, 0); files[name + '.webp'] = greys.toDataURL('image/webp', 0.85); files[name + '-shape.webp'] = all('source-in', '#000', 0.85);
+    } else files[name + kind + '.webp'] = c.toDataURL('image/webp', 0.85);
+  }
+}
+// Learn a Song: both hands in one picture, each on its own C to G, an octave apart: 324.5 x 196 mm, 3.2 dots a mm
+async function pair(name, files) {
+  const D = 3.2, W = Math.round(324.5 * D), H = Math.round(196 * D), one = async (kind) => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; x.imageSmoothingQuality = 'high'; for (const [n, at] of [['piano-left', 0], ['piano-right', 164.5]]) { const im = new Image(), f = n + kind + '.webp'; im.src = files[f] || '../' + f; await im.decode(); x.drawImage(im, at * D, 0, 160 * D, H); } return c; };
+  const paint = (c, how, fill) => { const x = c.getContext('2d'); x.globalCompositeOperation = how; x.fillStyle = fill; x.fillRect(0, 0, W, H); return c.toDataURL('image/webp', 0.85); };
+  files[name + '.webp'] = paint(await one(''), 'destination-over', '#808080'); files[name + '-shape.webp'] = paint(await one(''), 'source-in', '#000');
+  for (const k of ['-shadow', '-glass']) files[name + k + '.webp'] = (await one(k)).toDataURL('image/webp', 0.85);
+}
+async function run() {
+  const hand = await load('hand.json'), files = {};
+  for (const [name, o] of Object.entries(DONE)) {
+    if (only && !only.includes(name)) continue;
+    const flip = ([x, y, z]) => [o.mirror - x, y, z], PX = o.px;
+    let p = o.sign ? seen(sign(hand, SIGNS[o.sign]), o.view) : bend(hand, POSES[o.pose]);
+    if (o.mirror !== undefined) p = { ...p, V: p.V.map(flip), F: p.F.map((f) => f.slice().reverse()), joints: Object.fromEntries(Object.entries(p.joints).map(([n, l]) => [n, l.map(flip)])) };
+    const m = smooth(smooth(p)), keys = keyboard(-2, 10), [x0, x1, y0, y1] = o.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, box = [x0 - cx, x1 - cx, y0 - cy, y1 - cy], see = { from: [cx, cy, 500], at: [cx, cy, 0], up: [0, 1, 0], box };
+    const s = studio([{ V: m.V, F: m.F, tone: 0.6, name: 'hand' }, ...keys, { V: [[-300, 0, 0], [300, 0, 0], [300, 300, 0], [-300, 300, 0]], F: [[0, 1, 2, 3]], tone: 0.9, name: 'top' }].slice(0, o.sign ? 1 : undefined), o.sign ? [cx, cy, 0] : undefined);
+    // 1. the hand's light and dark: middle grey = the theme's colour, as background-blend-mode: hard-light wants it
+    const w = (x1 - x0) * PX, h = (y1 - y0) * PX, H = s.shoot({ ...see, w, h, show: (t) => t.name === 'hand', cast: (t) => t.name !== 'top', lights: 160 }), g = [...H.light].filter((v, i) => H.a[i] > 0.99).map(curve).sort((a, b) => a - b), mid = g[g.length * 0.55 | 0];
+    const fade = (i) => { const y = y1 - ((i / w | 0) + 0.5) / PX, t = clamp((y - o.fade[1]) / (o.fade[0] - o.fade[1])); return t * t * (3 - 2 * t); };
+    files[name + '.webp'] = save(w, h, (i) => { const v = curve(H.light[i]) - mid; return [clamp(v > 0 ? 0.5 + v * 1.15 : 0.5 - 0.36 * Math.tanh(-v / 0.36)), H.a[i] * fade(i)]; }, 0.9);
+    // the same hand in glass, in its own colours (Liquid Glass)
+    files[name + '-glass.webp'] = await inGlass(m, p.joints, o);
+    if (!o.sign) {
+    // 2. its shadow on the keys: how much light the hand takes away
+    const k = PX / 2, W = w / 2, Hh = h / 2, top = (t) => t.name === 'top', A = s.shoot({ ...see, w: W, h: Hh, show: top, cast: (t) => t.name === 'hand', lights: 160 }), B = s.shoot({ ...see, w: W, h: Hh, show: top, cast: () => false, lights: 160 });
+    files[name + '-shadow.webp'] = save(W, Hh, (i) => { const y = y1 - ((i / W | 0) + 0.5) / k, x = ((i % W) + 0.5) / k, edge = clamp(Math.min(x, x1 - x0 - x, y1 - y) / 16); return [0, y > 0 && B.light[i] > 0.02 ? clamp((1 - A.light[i] / B.light[i] - 0.05) / 0.95) * edge * 0.8 : 0]; }, 0.85);
+    }
+    const at = (v) => [+(v[0]).toFixed(1), +(-v[1]).toFixed(1)], tips = Object.fromEntries(NAMES.map((n) => { const [a, b] = p.joints[n].slice(2); return [n, at(a.map((v, i) => v + (b[i] - v) * (n === 'thumb' ? 0.95 : 0.6)))]; }));
+    files[name + '.json'] = { box: { x: x0, y: -y1, width: x1 - x0, height: y1 - y0 }, ...(o.sign ? {} : { whiteKey: 23.5 }), tips };
+    files[name + '.info'] = p.info;
+  }
+  if (!only || only.includes(CARD)) await card(hand, files);
+  for (const name of Object.keys(SHEETS)) if (!only || only.includes(name)) await sheet(name, files);
+  if (!only || only.includes('learn-hands')) await pair('learn-hands', files);
+  window.FILES = files; document.title = 'ok';
+}
+run().catch((e) => { window.FILES = { error: e.stack }; document.title = 'ok'; });
+</script></body></html>

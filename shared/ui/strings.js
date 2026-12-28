@@ -19,11 +19,18 @@ export const HUB_STRINGS = {
     settings: "Settings", about: "About", help: "How it works", home: "Home: all the tools",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
     bugReport: "Report a bug", bugAsk: "What went wrong?", bugNote: "Drephie reads every report. Please leave out names and contact details: there is no way to reply.", bugWith: "See what goes with it", bugWithNote: "The page, your device, any errors and the last things you tapped. Delete anything you don’t want to share.", bugSend: "Send", bugSending: "Sending…", bugSent: "Sent. Thank you!", bugFail: "It couldn’t be sent. Check your connection and try again, or copy it.", bugCopy: "Copy", bugCopied: "Copied", bugBack: "Back",
+    // Move my progress (move-progress.js), in the four courses
+    moveBtn: "Move my progress", moveSendH: "To another device", moveSend: "Point the other device’s camera at this code. It opens this course there, with your stars.", moveCode: "QR code with your progress", moveHave: "Stars in it:", moveNone: "There are no stars on this device yet.",
+    moveShare: "Send the link", moveCopy: "Copy the link", moveFile: "Save as a file", moveGetH: "To this device", moveGet: "Open “Move my progress” on the other device and scan its code with this one. Or paste its link here:", movePaste: "The link from the other device",
+    moveOpen: "Open", movePick: "Open a saved file", moveHome: "On an iPhone or iPad, do you open this course from your home screen? Then paste the link: a scanned code opens in Safari, which keeps its own stars.", movePrivate: "It moves the stars of every course. They are inside the link itself: they never reach our site, and there is no account. Later progress doesn’t follow by itself: move it again when you switch.", moveFound: "Here is the progress from your other device. Add it to this one?", moveKeep: "Nothing you have here is lost: every lesson keeps its best stars. Streaks and cards come along too.",
+    moveStars: "Stars", moveHere: "Here now", moveAfter: "After", moveAdd: "Add it", moveNot: "Not now", moveSame: "This device already has all of it.",
+    moveDone: "Added. Stars on this device now:", moveOk: "OK", moveBad: "That isn’t a whole “Move my progress” link. Copy it again on the other device and paste all of it.", moveBadFile: "There is no progress in that file. Choose the one you saved with “Save as a file”.", moveNewer: "The other device has a newer version of the site. Close this page, wait a minute and open the link again.", moveBlocked: "This browser doesn’t let the site save anything, so nothing was added. Try outside a private window.",
+    moveTheory: "Music Theory", moveEar: "Ear Trainer", moveHarmony: "Harmony Trainer",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     aboutSite: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. No ads, no trackers, nothing uploaded: everything runs in your browser.',   // every tool's About window
     supportContinue: "Continue", supportWait: "Continue in {s} s…",
     // Themes (shared/ui/themes.css)
-    seasonNote: "New for the holidays: a Christmas theme, here until 6 January.", theme: "Theme", themeLiquid: "Liquid Glass", themeY2k: "Y2K Cyber", themePink: "Soft Pink", themeBw: "Monochrome", themeRetro: "Retro CRT", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Christmas",
+    seasonNote: "New for the holidays: a Christmas theme, here until 27 December.", theme: "Theme", themeLiquid: "Liquid Glass", themeY2k: "Y2K Cyber", themePink: "Soft Pink", themeBw: "Monochrome", themeRetro: "Retro CRT", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Christmas",
     // Instrument rack (shared/sound.js INSTRUMENTS)
     inst: "Instrument Rack", instPiano: "Grand Piano", instEpiano: "Classic Electric Piano", instEsynth: "Electric Synth", instPad: "Smooth Analog Pad", instOrgan: "Warm Organ", instHarp: "Dream Harp", instDreamy: "Dreamy Synth",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
@@ -38,6 +45,8 @@ export const HUB_STRINGS = {
     errDeniedSystem: "This computer doesn’t let your browser use the microphone. Allow it in the computer’s privacy settings, then click {button}.",
     camDenied: "The camera is blocked. Click the icon next to the web address, allow the camera, then click Retry. All video stays on your device.",
     micAgain: "Try again",
+    // A recording (shared/recorder.js, shared/ui/save-take.js)
+    recFailed: "The recording didn’t work. Try again, or choose Audio only.", takeReady: "Your recording is ready.", takeShare: "Save or share", takeDownload: "Download",
     micSilent: "No sound is coming from the microphone. Another app or another page may be using it: close it, then try again.",
     micNoAnswer: "The browser hasn’t opened the microphone. If it’s asking you about it, choose Allow. Then try again.",
     micStopped: "The microphone stopped. Try again to go on.",
@@ -72,11 +81,18 @@ export const HUB_STRINGS = {
     settings: "Ajustes", about: "Información", help: "Cómo funciona", home: "Inicio: todas las herramientas",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
     bugReport: "Informar de un error", bugAsk: "¿Qué ha fallado?", bugNote: "Drephie lee todos los informes. No incluyas nombres ni datos de contacto: no hay forma de responder.", bugWith: "Ver lo que se envía con él", bugWithNote: "La página, tu dispositivo, los errores que haya y lo último que pulsaste. Borra lo que no quieras compartir.", bugSend: "Enviar", bugSending: "Enviando…", bugSent: "Enviado. ¡Gracias!", bugFail: "No se pudo enviar. Revisa tu conexión y vuelve a intentarlo, o cópialo.", bugCopy: "Copiar", bugCopied: "Copiado", bugBack: "Volver",
+    // Move my progress (move-progress.js), in the four courses
+    moveBtn: "Llevar mi progreso", moveSendH: "A otro dispositivo", moveSend: "Apunta con la cámara del otro dispositivo a este código. Allí se abre este curso, con tus estrellas.", moveCode: "Código QR con tu progreso", moveHave: "Estrellas que lleva:", moveNone: "En este dispositivo aún no hay estrellas.",
+    moveShare: "Enviar el enlace", moveCopy: "Copiar el enlace", moveFile: "Guardar en un archivo", moveGetH: "A este dispositivo", moveGet: "Abre «Llevar mi progreso» en el otro dispositivo y escanea su código con este. O pega aquí su enlace:", movePaste: "El enlace del otro dispositivo",
+    moveOpen: "Abrir", movePick: "Abrir un archivo guardado", moveHome: "En un iPhone o iPad, ¿abres este curso desde la pantalla de inicio? Entonces pega el enlace: un código escaneado se abre en Safari, que guarda sus propias estrellas.", movePrivate: "Lleva las estrellas de todos los cursos. Van dentro del propio enlace: nunca llegan a nuestro sitio y no hay ninguna cuenta. Lo que avances después no pasa solo: vuelve a llevarlo cuando cambies de dispositivo.", moveFound: "Este es el progreso de tu otro dispositivo. ¿Lo añades a este?", moveKeep: "No se pierde nada de lo que tienes aquí: cada lección conserva sus mejores estrellas. También vienen las rachas y las cartas.",
+    moveStars: "Estrellas", moveHere: "Aquí ahora", moveAfter: "Después", moveAdd: "Añadir", moveNot: "Ahora no", moveSame: "Este dispositivo ya lo tiene todo.",
+    moveDone: "Añadido. Estrellas que hay ahora en este dispositivo:", moveOk: "Vale", moveBad: "Ese no es un enlace completo de «Llevar mi progreso». Cópialo otra vez en el otro dispositivo y pégalo entero.", moveBadFile: "En ese archivo no hay ningún progreso. Elige el que guardaste con «Guardar en un archivo».", moveNewer: "El otro dispositivo tiene una versión más nueva del sitio. Cierra esta página, espera un minuto y vuelve a abrir el enlace.", moveBlocked: "Este navegador no deja que el sitio guarde nada, así que no se ha añadido nada. Prueba fuera de una ventana privada.",
+    moveTheory: "Teoría musical", moveEar: "Oído musical", moveHarmony: "Armonías vocales",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     aboutSite: 'Herramientas musicales gratuitas y <a href="{repo}" target="_blank" rel="noopener noreferrer">de código abierto</a> de <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios, sin rastreadores y sin subir nada: todo funciona en tu navegador.',   // every tool's About window
     supportContinue: "Continuar", supportWait: "Continuar en {s} s…",
     // Themes (shared/ui/themes.css)
-    seasonNote: "Novedad para las fiestas: un tema de Navidad, disponible hasta el 6 de enero.", theme: "Tema", themeLiquid: "Cristal líquido", themeY2k: "Cyber Y2K", themePink: "Rosa suave", themeBw: "Monocromo", themeRetro: "CRT Retro", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Navidad",
+    seasonNote: "Novedad para las fiestas: un tema de Navidad, disponible hasta el 27 de diciembre.", theme: "Tema", themeLiquid: "Cristal líquido", themeY2k: "Cyber Y2K", themePink: "Rosa suave", themeBw: "Monocromo", themeRetro: "CRT Retro", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Navidad",
     // Instrument rack (shared/sound.js INSTRUMENTS)
     inst: "Instrumento", instPiano: "Piano de cola", instEpiano: "Piano eléctrico clásico", instEsynth: "Sintetizador eléctrico", instPad: "Pad analógico suave", instOrgan: "Órgano cálido", instHarp: "Arpa de ensueño", instDreamy: "Sintetizador soñador",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
@@ -89,6 +105,8 @@ export const HUB_STRINGS = {
     errDeniedSystem: "Tu sistema no permite que tu navegador use el micrófono. Permítelo en los ajustes de privacidad del sistema y haz clic en {button}.",
     camDenied: "La cámara está bloqueada. Haz clic en el icono junto a la dirección web, permite la cámara y haz clic en Reintentar. Todo el vídeo se queda en tu dispositivo.",
     micAgain: "Volver a intentarlo",
+    // A recording (shared/recorder.js, shared/ui/save-take.js)
+    recFailed: "La grabación no ha funcionado. Vuelve a intentarlo o elige Solo audio.", takeReady: "Tu grabación está lista.", takeShare: "Guardar o compartir", takeDownload: "Descargar",
     micSilent: "El micrófono no envía ningún sonido. Puede que lo esté usando otra app u otra página: ciérrala y vuelve a intentarlo.",
     micNoAnswer: "El navegador no ha abierto el micrófono. Si te está preguntando por él, elige Permitir. Después vuelve a intentarlo.",
     micStopped: "El micrófono se detuvo. Vuelve a intentarlo para seguir.",
@@ -122,11 +140,18 @@ export const HUB_STRINGS = {
     settings: "Impostazioni", about: "Informazioni", help: "Come funziona", home: "Home: tutti gli strumenti",
     // "Report a bug" in Settings (shared/ui/bug-report.js)
     bugReport: "Segnala un errore", bugAsk: "Cosa non ha funzionato?", bugNote: "Drephie legge tutte le segnalazioni. Non scrivere nomi o contatti: non c’è modo di rispondere.", bugWith: "Vedi cosa viene inviato insieme", bugWithNote: "La pagina, il tuo dispositivo, gli eventuali errori e le ultime cose che hai toccato. Cancella ciò che non vuoi condividere.", bugSend: "Invia", bugSending: "Invio…", bugSent: "Inviato. Grazie!", bugFail: "Invio non riuscito. Controlla la connessione e riprova, oppure copia il testo.", bugCopy: "Copia", bugCopied: "Copiato", bugBack: "Indietro",
+    // Move my progress (move-progress.js), in the four courses
+    moveBtn: "Sposta i miei progressi", moveSendH: "Su un altro dispositivo", moveSend: "Inquadra questo codice con la fotocamera dell’altro dispositivo. Lì si apre questo corso, con le tue stelle.", moveCode: "Codice QR con i tuoi progressi", moveHave: "Stelle che contiene:", moveNone: "Su questo dispositivo non ci sono ancora stelle.",
+    moveShare: "Invia il link", moveCopy: "Copia il link", moveFile: "Salva in un file", moveGetH: "Su questo dispositivo", moveGet: "Apri «Sposta i miei progressi» sull’altro dispositivo e inquadra il suo codice con questo. Oppure incolla qui il suo link:", movePaste: "Il link dell’altro dispositivo",
+    moveOpen: "Apri", movePick: "Apri un file salvato", moveHome: "Su iPhone o iPad, apri questo corso dalla schermata Home? Allora incolla il link: un codice inquadrato si apre in Safari, che conserva le sue stelle.", movePrivate: "Sposta le stelle di tutti i corsi. Sono dentro il link stesso: non arrivano mai al nostro sito e non c’è nessun account. I progressi successivi non passano da soli: spostali di nuovo quando cambi dispositivo.", moveFound: "Ecco i progressi dell’altro dispositivo. Li aggiungi a questo?", moveKeep: "Non perdi niente di quello che hai qui: ogni lezione conserva le sue stelle migliori. Arrivano anche le serie e le carte.",
+    moveStars: "Stelle", moveHere: "Qui ora", moveAfter: "Dopo", moveAdd: "Aggiungi", moveNot: "Non ora", moveSame: "Questo dispositivo ha già tutto.",
+    moveDone: "Aggiunti. Stelle ora su questo dispositivo:", moveOk: "OK", moveBad: "Questo non è un link completo di «Sposta i miei progressi». Copialo di nuovo sull’altro dispositivo e incollalo tutto.", moveBadFile: "In quel file non ci sono progressi. Scegli quello salvato con «Salva in un file».", moveNewer: "L’altro dispositivo ha una versione più nuova del sito. Chiudi questa pagina, aspetta un minuto e riapri il link.", moveBlocked: "Questo browser non permette al sito di salvare niente, quindi non è stato aggiunto nulla. Prova fuori da una finestra privata.",
+    moveTheory: "Teoria musicale", moveEar: "Orecchio musicale", moveHarmony: "Armonie vocali",
     // Patreon window (shared/ui/page.js createSupportPrompt)
     aboutSite: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.',   // every tool's About window
     supportContinue: "Continua", supportWait: "Continua tra {s} s…",
     // Themes (shared/ui/themes.css)
-    seasonNote: "Novità per le feste: un tema Natale, disponibile fino al 6 gennaio.", theme: "Tema", themeLiquid: "Vetro Liquido", themeY2k: "Cyber Y2K", themePink: "Rosa Tenue", themeBw: "Monocromatico", themeRetro: "CRT Retrò", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Natale",
+    seasonNote: "Novità per le feste: un tema Natale, disponibile fino al 27 dicembre.", theme: "Tema", themeLiquid: "Vetro Liquido", themeY2k: "Cyber Y2K", themePink: "Rosa Tenue", themeBw: "Monocromatico", themeRetro: "CRT Retrò", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Natale",
     // Instrument rack (shared/sound.js INSTRUMENTS)
     inst: "Strumento", instPiano: "Pianoforte a coda", instEpiano: "Piano elettrico classico", instEsynth: "Synth elettrico", instPad: "Pad analogico morbido", instOrgan: "Organo caldo", instHarp: "Arpa da sogno", instDreamy: "Synth sognante",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
@@ -139,6 +164,8 @@ export const HUB_STRINGS = {
     errDeniedSystem: "Questo computer non permette al browser di usare il microfono. Consentilo nelle impostazioni di privacy del computer, poi clicca {button}.",
     camDenied: "La fotocamera è bloccata. Clicca l’icona accanto all’indirizzo web, consenti la fotocamera, poi clicca Riprova. Tutto il video resta sul tuo dispositivo.",
     micAgain: "Riprova",
+    // A recording (shared/recorder.js, shared/ui/save-take.js)
+    recFailed: "La registrazione non ha funzionato. Riprova, oppure scegli Solo audio.", takeReady: "La tua registrazione è pronta.", takeShare: "Salva o condividi", takeDownload: "Scarica",
     micSilent: "Dal microfono non arriva nessun suono. Forse lo sta usando un’altra app o un’altra pagina: chiudila, poi riprova.",
     micNoAnswer: "Il browser non ha aperto il microfono. Se ti sta chiedendo il permesso, scegli Consenti. Poi riprova.",
     micStopped: "Il microfono si è fermato. Riprova per continuare.",

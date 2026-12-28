@@ -13,7 +13,8 @@
  * pull-to-refresh and bounce (page.css turns them off for the tools).
  */
 html, body { overscroll-behavior: auto; }
-.hub-page { max-width: 1168px; }
+.hub-page { max-width: 1168px; --column: none; --bar-side: var(--gutter); }
+@media (min-width: 601px) { .hub-page { --bar-top: var(--space-4); } }
 
 /* ---- The top: language left, About and Settings right (as in every tool), the rest centred */
 .hub-top { position: relative; }
@@ -136,6 +137,7 @@ body[data-theme="liquid"] .card-glass + .card-art { display: none; }
 [href="key-speed-changer/"] { --card: url(../key-speed-changer/card-liquid.webp); --icon: url(../key-speed-changer/icon-liquid.webp); }
 [href="chord-finder/"] { --card: url(../chord-finder/card-liquid.webp); --icon: url(../chord-finder/icon-liquid.webp); }
 [href="vocal-splitter/"] { --card: url(../vocal-splitter/card-liquid.webp); --icon: url(../vocal-splitter/icon-liquid.webp); }
+[href="karaoke-maker/"] { --card: url(../karaoke-maker/card-liquid.webp); --icon: url(../karaoke-maker/icon-liquid.webp); }
 [href="learn-a-song/"] { --card: url(../learn-a-song/card-liquid.webp); --icon: url(../learn-a-song/icon-liquid.webp); }
 [href="metronome/"] { --card: url(../metronome/card-liquid.webp); --icon: url(../metronome/icon-liquid.webp); }
 [href="vocal-tuner/"] { --card: url(../vocal-tuner/card-liquid.webp); --icon: url(../vocal-tuner/icon-liquid.webp); }

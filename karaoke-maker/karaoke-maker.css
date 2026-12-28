@@ -1,0 +1,234 @@
+/* karaoke-maker/karaoke-maker.css: the Karaoke Maker's layout. Page parts (header, panels,
+ * buttons, sliders, windows, footer) come from shared/ui/page.css; the start, listening and
+ * YouTube parts look like the Chord Finder's.
+ * The words, in each theme's colours: --line-rest a line that isn't on, --line-next what is
+ * still to sing in the line that is, --line-lit what has been sung (--line-under behind it). */
+
+[hidden] { display: none !important; }
+.km { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; width: 100%; max-width: var(--column); margin: 0 auto; }
+@media (min-width: 820px) { .km { max-width: 560px; } #busy-view { max-width: 860px; } #stage-view, #fix-view { max-width: var(--column); } }
+.hint { margin: 0; font-size: calc(14 * var(--u)); line-height: 1.35; color: var(--color-text-inactive); }
+.notice {
+  margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-control, 12px); font-size: calc(15 * var(--u)); line-height: 1.4; text-align: center; text-wrap: pretty;
+  background: color-mix(in srgb, var(--color-warn-start) 16%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn-start) 45%, transparent);
+}
+/* Soft Pink's controls are pills: a tall note or text box would be a circle with its text outside. */
+body[data-theme="pink"] :is(.notice, .words-input) { border-radius: 22px; }
+.words-input { box-sizing: border-box; width: 100%; padding: 12px 14px; resize: vertical; font: 500 max(16px, calc(16 * var(--u)))/1.5 var(--font-main); color: var(--color-text); background: var(--bg-select); border: var(--border-width) solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: var(--radius-control); overscroll-behavior: contain; }
+:is(.words-input, .fix-list textarea):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+
+/* 1. Give it a song */
+.pick { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; padding: var(--space-5) var(--space-4); }
+.pick.dropping { outline: 3px dashed var(--color-right); outline-offset: -8px; }
+.pick-note { width: 64px; height: 64px; color: var(--color-right); }
+.pick-main { min-height: 64px; padding: 0 36px; font-size: calc(20 * var(--u)); width: min(100%, 340px); }
+.pick-privacy { margin: var(--space-2) 0 0; font-weight: 600; font-size: calc(14 * var(--u)); line-height: 1.35; max-width: 32ch; text-wrap: balance; }
+.pick-tip { margin: 0; font-size: calc(13 * var(--u)); line-height: 1.35; color: var(--color-text-inactive); max-width: 40ch; }
+.big-words { width: min(100%, 340px); text-align: left; }
+.big-words .setting-row { flex-wrap: nowrap; }
+.yt-form { display: flex; flex-direction: column; gap: var(--space-2); width: min(100%, 340px); margin-top: var(--space-2); text-align: left; }
+.yt-row { display: flex; gap: var(--space-2); }
+.yt-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: max(16px, calc(16 * var(--u))); color: var(--color-text); background: var(--bg-select); border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: var(--radius-control, 12px); }
+.yt-input:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+#yt-view { max-width: 560px; }
+.yt { display: flex; flex-direction: column; gap: var(--space-3); align-items: center; text-align: center; }
+.yt-frame { width: 100%; aspect-ratio: 16 / 9; border-radius: min(16px, var(--radius-control, 12px)); overflow: hidden; background: #000; }
+.yt-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.yt-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+.yt-how { margin: 0; font-size: calc(15 * var(--u)); line-height: 1.35; max-width: 46ch; }
+.yt-silent { flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-3); max-width: 46ch; }
+.yt-silent .hint { flex-basis: 100%; }
+#yt-view.listening :is(.yt-actions, .yt-how, .yt-silent, .hint) { display: none; }
+
+/* 2. The wait (its wave: shared/ui/song-wait.css) */
+#busy-view { gap: var(--space-2); }
+.busy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); padding: var(--space-5) var(--space-4); }
+.busy > .wait-note { margin: 0; }
+.busy .song-wait .wait-note { min-height: 1.45em; }
+.wait-paste { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; padding-top: var(--space-4); border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
+.wait-paste .words-input { height: clamp(120px, 24dvh, 240px); }
+.busy-actions { display: flex; justify-content: flex-end; width: 100%; }
+.busy-actions:not(:has(> :not([hidden]))) { display: none; }
+#skip-btn:disabled { visibility: hidden; }
+#stop-early-btn { min-height: 48px; padding: 0 22px; }
+
+/* 3. The karaoke fills the screen: the words in the middle, the player always in sight */
+body {
+  --line-next: var(--color-text); --line-lit: var(--color-right); --line-under: transparent;
+  --line-rest: color-mix(in srgb, var(--color-text) 58%, transparent);
+}
+body[data-theme="liquid"] { --line-rest: rgba(232, 242, 250, 0.5); --line-next: #f4f9fd; --line-lit: #5cc3ff; }
+body[data-theme="pink"] { --line-rest: color-mix(in srgb, var(--color-text) 66%, transparent); --line-lit: #d1259b; }
+body[data-theme="bw"] { --line-lit: #000000; --line-under: #ffffff; }
+body[data-theme="rouge"] { --line-lit: #ff8a94; }
+body[data-theme="snap"] { --line-rest: color-mix(in srgb, var(--color-text) 66%, transparent); --line-lit: #d64500; }
+body.on-stage .page { height: 100vh; height: 100dvh; min-height: 0; }
+#stage-view { display: flex; flex-direction: column; gap: var(--space-3); flex: 1; min-height: 0; }
+.top-row, .fix-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.song-name { flex: 1 1 200px; min-width: 0; margin: 0; font: var(--title-weight) var(--text-lg)/1.3 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.stage { position: relative; flex: 1; min-height: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.lines {
+  position: relative; flex: 1; min-height: 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: clamp(16px, 8dvh, 72px) var(--space-5) 55dvh;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 40%, transparent) transparent;
+  -webkit-mask: linear-gradient(transparent, #000 28px calc(100% - 56px), transparent); mask: linear-gradient(transparent, #000 28px calc(100% - 56px), transparent);
+}
+.notice p { margin: 0; }
+.notice-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+:is(.notice-actions, .notice .find-words, .empty .find-words) { justify-content: center; margin-top: var(--space-2); }
+.empty .find-words { max-width: 52ch; }
+.fix .find-words { margin: var(--space-2) 0 var(--space-3); }
+.lines .notice { width: fit-content; max-width: min(100%, 60ch); box-sizing: border-box; margin: 0 auto var(--space-4); }
+.sing-line {
+  display: block; box-sizing: border-box; width: 100%; max-width: 26em; margin: 0 auto; padding: 0.24em 0.3em; border: 0; border-radius: var(--radius-control); background: none; cursor: pointer; text-align: center; text-wrap: balance;
+  font: var(--title-weight) clamp(26px, min(6.4vw, 7.4dvh), 60px)/1.24 var(--font-display); letter-spacing: var(--title-spacing); word-spacing: 0.06em; color: var(--line-rest);
+  transition: color 0.25s ease-out; -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere;
+}
+.sing-line.now { color: var(--line-next); }
+.sing-line:active { transform: scale(0.99); }
+.sing-line:focus-visible { outline: 2px solid var(--color-right); outline-offset: -4px; }
+@media (hover: hover) and (pointer: fine) { .sing-line:not(.now):hover { color: var(--line-next); } }
+.w { position: relative; display: inline-block; max-width: 100%; }
+/* The same word again over itself, uncovered from the left as it is sung. */
+.sing-line.now .w::after {
+  content: attr(data-text) / ''; position: absolute; inset: 0 -0.1em; padding: 0 0.1em; text-align: left; color: var(--line-lit); background: var(--line-under); pointer-events: none;
+  clip-path: inset(-0.1em calc(100% - var(--lit, 0%)) -0.1em 0);
+}
+.dots { display: flex; justify-content: center; gap: 0.4em; height: 24px; visibility: hidden; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; background: var(--line-lit); }
+.sing-line.now[data-dots="3"] .dots, .sing-line.now[data-dots="2"] .dots, .sing-line.now[data-dots="1"] .dots { visibility: visible; }
+.sing-line[data-dots="2"] .dots i:nth-child(3), .sing-line[data-dots="1"] .dots i:nth-child(n + 2) { opacity: 0.18; }
+body[data-theme="bw"] .dots i { background: var(--color-text); }
+body:is([data-theme="retro"], [data-theme="y2k"], [data-theme="snap"]) .dots i { border-radius: 0; }
+.empty { margin: auto; padding: var(--space-5) var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.empty-why { margin: 0; font: var(--title-weight) var(--text-xl)/1.25 var(--font-display); letter-spacing: var(--title-spacing); color: var(--color-title); text-wrap: balance; }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-2); }
+.follow-btn { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; white-space: nowrap; background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); }
+
+.player { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 8px 16px 12px; }
+.pos-row { display: flex; align-items: center; gap: var(--space-3); min-height: 36px; }
+.pos-row .range { flex: 1; min-width: 0; }
+.times { flex: none; min-width: 78px; text-align: right; font-size: var(--text-sm); font-variant-numeric: var(--nums); color: var(--color-text-inactive); white-space: nowrap; }
+.play-row { display: flex; align-items: center; gap: var(--space-3); }
+.voice { flex: 1; min-width: 0; max-width: 420px; margin-right: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) 3em; align-items: center; gap: var(--space-3); min-height: 44px; font-size: var(--text-md); font-weight: 600; }
+.voice output { text-align: right; font-weight: 400; font-size: var(--text-sm); font-variant-numeric: var(--nums); }
+.key { flex: none; display: flex; align-items: center; gap: 2px; }
+.key .icon-btn { flex: none; width: 44px; height: 44px; }
+.key-now { min-width: 4.4em; display: flex; flex-direction: column; align-items: center; font-size: var(--text-sm); font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.key-now output { font-weight: 400; font-variant-numeric: var(--nums); }
+.full-btn { flex: none; width: 48px; height: 48px; }
+.full-btn[aria-pressed="true"] .go-full, .full-btn:not([aria-pressed="true"]) .end-full { display: none; }
+.big-btn { flex: none; min-height: 52px; font-size: calc(18 * var(--u)); display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; }
+.big-btn svg { flex: none; width: 22px; height: 22px; }
+.play-btn .pause-icon, #play-btn .pause-icon, #play-btn.playing .play-icon { display: none; }
+#play-btn.playing .pause-icon { display: block; }
+/* Play is as wide as its longer word: pressing it moves nothing beside it. */
+#play-label { display: flex; flex-direction: column; align-items: center; }
+#play-label::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
+
+/* Full screen: only the words and the player, the words as large as a room needs */
+body.full :is(.tool-header, .top-row, .tool-footer) { display: none; }
+body.full .page { padding-top: calc(var(--fy-top) + var(--space-3) + env(safe-area-inset-top)); --column: none; }
+body.full .sing-line { font-size: clamp(28px, min(6.6vw, 9.4dvh), 108px); }
+
+/* 4. Fixing the words */
+#fix-view { gap: var(--space-3); }
+.fix-bar { position: sticky; top: 6px; z-index: 4; padding: 8px 8px 8px 16px; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); }
+.fix { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+.fix-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.fix-list li { display: flex; align-items: flex-start; gap: var(--space-2); scroll-margin-top: 90px; }
+.fix-list textarea { flex: 1; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 9px 12px; resize: none; overflow: hidden; font: 500 max(16px, calc(17 * var(--u)))/1.45 var(--font-main); color: var(--color-text); background: var(--bg-select); border: var(--border-width) solid color-mix(in srgb, var(--color-text) 30%, transparent); border-radius: var(--radius-control); scroll-margin-block: 90px; }
+.fix-list li.unsung textarea { border-style: dashed; color: var(--color-text-inactive); }
+.hear .pause-icon, .on > .hear .play-icon { display: none; }
+.on > .hear .pause-icon { display: block; }
+.on > .hear { background: var(--color-left); color: var(--color-text-pinched); }
+.better-btn { align-self: center; }
+.paste-modal { width: min(560px, calc(100vw - 32px)); }
+.paste-modal .words-input { height: min(46dvh, 420px); }
+.leave-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.leave-actions .btn { flex: 1 1 calc(50% - var(--space-2)); min-height: 48px; padding: 6px 10px; }
+.leave-actions .btn:first-child { flex-basis: 100%; }
+
+/* What just happened, over the page for a moment: never in the way of a tap */
+.told { position: fixed; z-index: 65; left: 50%; bottom: calc(148px + var(--fy-bottom) + env(safe-area-inset-bottom)); translate: -50% 0; box-sizing: border-box; width: max-content; max-width: min(60ch, calc(100vw - 32px)); margin: 0; padding: 10px 16px; border: var(--border-width, 1px) solid var(--border-panel); border-radius: var(--radius-control, 10px); background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); pointer-events: none; }
+.told:empty { display: none; }
+.told.quiet { clip-path: inset(50%); }
+
+/* Computers */
+@media (min-width: 1000px) {
+  .big-btn { min-height: var(--btn-main); font-size: var(--text-lg); }
+  .player { padding: 8px 20px 16px; }
+}
+/* Low screens: the footer's lines go to the words (they are on the start page). */
+@media (max-width: 700px), (max-height: 740px) { body.on-stage .tool-footer { display: none; } }
+
+@media (max-width: 700px) {
+  .pick { padding: var(--space-4) var(--space-3); gap: var(--space-2); }
+  .pick-note { width: 48px; height: 48px; }
+  .busy { padding: var(--space-4) var(--space-3); }
+  .on-stage .page { gap: var(--space-2); padding-bottom: calc(var(--fy-bottom) + 10px + env(safe-area-inset-bottom)); }
+  #stage-view { gap: var(--space-2); }
+  .top-row .song-name { display: none; }
+  .actions { flex: 1 1 100%; flex-wrap: nowrap; }
+  .actions .btn { flex: 1 1 auto; min-width: 0; padding: 4px 8px; line-height: 1.15; }
+  .lines { padding-inline: var(--space-2); }
+  .player { padding: 4px 12px 10px; }
+  .voice { gap: 0 var(--space-2); grid-template: "name now" 18px "range range" 30px / 1fr auto; min-height: 0; font-size: var(--text-sm); }
+  .voice .range { grid-area: range; }
+  .voice output { grid-area: now; }
+  .fix { padding: var(--space-3); }
+  .fix-bar { padding: 8px; }
+  .fix-bar .actions .btn { min-width: min-content; overflow-wrap: normal; word-break: normal; }
+  .fix-bar .song-name { display: none; }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 700px) and (min-height: 501px) {
+  /* Two rows with the key too: Play goes up beside the position, as a sign only. */
+  .player { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px var(--space-2); }
+  .play-row { display: contents; }
+  .pos-row { grid-area: 1 / 1 / 2 / 3; min-width: 0; }
+  #play-btn { grid-area: 1 / 3; width: 56px; height: 48px; min-height: 48px; padding: 0; }
+  #play-label { position: absolute; clip-path: inset(50%); }
+  .voice { grid-area: 2 / 1; margin: 0; }
+  .key { grid-area: 2 / 2; }
+  .key-now { min-width: 3.6em; }
+  .full-btn { grid-area: 2 / 3; justify-self: end; }
+}
+/* A phone on its side, or a very low window: the words get all the height there is. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pick-note { display: none; }
+  .pick { padding: var(--space-3) var(--space-4); gap: var(--space-2); }
+  .on-stage .page { gap: 4px; padding-bottom: calc(var(--fy-bottom) + 6px + env(safe-area-inset-bottom)); }
+  #stage-view { gap: 6px; }
+  .on-stage .tool-title { font-size: var(--text-lg); }
+  .player { flex-direction: row; align-items: center; gap: var(--space-3); padding: 2px 12px; }
+  .pos-row { flex: 1 1 0; min-width: 0; }
+  .play-row { flex: none; }
+  .voice { flex: none; width: 104px; }
+  .key-now { min-width: 3.6em; font-size: var(--text-xs); }
+  .voice { gap: 0 var(--space-2); grid-template: "name now" 16px "range range" 26px / 1fr auto; min-height: 44px; font-size: var(--text-xs); }
+  .voice .range { grid-area: range; }
+  .voice output { grid-area: now; }
+  .big-btn { min-height: 44px; }
+  .full-btn { width: 44px; height: 44px; }
+  .lines { padding-top: 12px; }
+  .told { bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+@media (orientation: landscape) and (max-height: 300px) { body:not(.full) .sing-line { font-size: 19px; } .lines { padding-top: 4px; } }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { .times { display: none; } .player, .play-row { gap: var(--space-2); } .voice { width: 84px; } }
+/* No room for the word Play beside the voice: its sign says it (the word stays for screen readers). */
+@media (max-width: 340px), (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  #play-label { position: absolute; clip-path: inset(50%); }
+  .big-btn { padding: 0 14px; }
+}
+
+@media (max-width: 340px) { .key { gap: 0; } .key-now { min-width: 2.6em; font-size: var(--text-xs); } .voice { font-size: var(--text-xs); } }
+
+/* ---- Liquid Glass (after shared/ui/glass.css) */
+body[data-theme="liquid"] .sing-line { font-weight: 800; }
+body[data-theme="liquid"] .dots i { background: linear-gradient(180deg, #ffffff, #9adbff); box-shadow: 0 0 14px rgba(154, 219, 255, 0.7); }
+body[data-theme="liquid"] :is(.words-input, .fix-list textarea) { border-color: transparent; background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+body[data-theme="liquid"] .fix-list li.unsung textarea { box-shadow: none; border-color: rgba(214, 234, 252, 0.4); }
+body[data-theme="liquid"] .told { border-color: rgba(255, 255, 255, 0.25); border-radius: 20px; background: var(--milk), rgba(20, 30, 42, 0.95); }
+body[data-theme="liquid"] .follow-btn.btn.small-btn { background: var(--clear), #2a3a4a; }
+body[data-theme="liquid"] .fix-bar { border-color: rgba(255, 255, 255, 0.22); background: var(--milk), rgba(20, 30, 42, 0.95); }
+@media (prefers-reduced-motion: reduce) { .sing-line { transition: none; } }

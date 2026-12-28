@@ -25,7 +25,7 @@
  *   wordsPdf({ title, facts, rows, name }) -> Uint8Array
  *     the words, each chord over its syllable (words make room where two names
  *     would touch), as big as the lines allow, in two columns when they are short,
- *     with room between verses. rows: words.js layWords
+ *     with room between verses. rows: shared/song-words.js layWords
  *   facts: [left, right], a line under the title. Later pages have the title
  *     and the key at the top, and every page says which of how many it is.
  */

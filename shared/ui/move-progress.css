@@ -1,0 +1,38 @@
+/* shared/ui/move-progress.css: the "Move my progress" window (move-progress.js),
+ * in every theme. After page.css. The code is dark on white in every theme:
+ * cameras read it best like that. */
+#move-btn { font-size: calc(14 * var(--u)); }   /* as Start the course over */
+.move-modal [hidden] { display: none; }
+.move-modal :is(p, h3) { margin: 0; }
+.move-modal h3 { text-wrap: balance; }
+.move-modal p:not(.about-small, .mic-msg) { font-size: var(--text-md); line-height: 1.45; }
+.move-modal h3 { font-size: var(--text-lg); line-height: 1.25; font-weight: 700; }
+.move-main, .move-found, .move-part, .move-send { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.move-main, .move-found { gap: var(--space-4); }
+.move-cols { display: grid; gap: var(--space-5); }
+.move-part + .move-part { padding-top: var(--space-5); border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
+.move-code { align-self: center; width: min(100%, 248px); }
+.move-code svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+.move-modal .move-have { text-align: center; text-wrap: balance; }
+.move-form { display: flex; gap: var(--space-2); }
+.move-form .btn { flex: none; }
+.move-paste {
+  box-sizing: border-box; flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--color-text) 55%, transparent); border-radius: min(var(--radius-control), 14px);
+  background: var(--bg-page); color: var(--color-text); font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text;
+}
+.move-paste::placeholder { color: var(--color-text-inactive); opacity: 1; }
+.move-paste:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.move-paste[aria-invalid="true"] { border: 2px solid var(--color-bad); }
+.move-private { padding-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
+.move-table { width: 100%; border-collapse: collapse; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.move-table :is(th, td) { padding: 10px 0 10px 12px; text-align: right; border-bottom: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
+.move-table :is(th, td):first-child { padding-left: 0; text-align: left; }
+.move-table thead th { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-inactive); }
+.move-table tbody th { font-weight: 600; }
+.move-table td:last-child { font-weight: 700; }
+.move-actions { display: flex; gap: var(--space-2); }
+.move-actions .btn { flex: 1; min-height: var(--btn-main, 52px); }
+@media (min-width: 900px) {
+  .move-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .move-part + .move-part { padding-top: 0; border-top: 0; }
+}

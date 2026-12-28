@@ -69,17 +69,17 @@ export const SEO = {
   "piano": {
     "en": {
       "title": "Online Piano that Names Your Chords – Free | Open Music Tools",
-      "desc": "A free online piano keyboard that tells you the name of the chord you play. Real piano sound, works with touch and mouse. Runs in your browser; nothing is uploaded.",
+      "desc": "A free online piano that tells you the name of the chord you play, with a metronome and recording to MP3. Real piano sound, touch or mouse. Nothing is uploaded.",
       "about": "A free online piano: play the keys on the screen and it shows the name of the chord or note you play. Useful for learning chords and checking the notes of a song."
     },
     "es": {
       "title": "Piano online que te dice los acordes – Gratis | Open Music Tools",
-      "desc": "Un piano online gratis que te dice el nombre del acorde que tocas. Sonido de piano real, con el dedo o el ratón. Funciona en el navegador; nada se sube.",
+      "desc": "Un piano online gratis que te dice el nombre del acorde que tocas, con metrónomo y grabación en MP3. Sonido de piano real, con el dedo o el ratón. Nada se sube.",
       "about": "Un piano online gratis: toca las teclas en la pantalla y te muestra el nombre del acorde o la nota que tocas. Útil para aprender acordes y comprobar las notas de una canción."
     },
     "it": {
       "title": "Pianoforte online che riconosce gli accordi – Gratis | Open Music Tools",
-      "desc": "Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni. Suono di pianoforte vero, con il dito o il mouse. Funziona nel browser; niente viene caricato.",
+      "desc": "Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni, con metronomo e registrazione in MP3. Suono vero, con il dito o il mouse. Niente viene caricato.",
       "about": "Un pianoforte online gratuito: suona i tasti sullo schermo e ti mostra il nome dell’accordo o della nota che suoni. Utile per imparare gli accordi e controllare le note di una canzone."
     }
   },
@@ -217,6 +217,23 @@ export const SEO = {
       "title": "Impara una canzone al pianoforte – Gli accordi un passo alla volta | Open Music Tools",
       "desc": "Dai una canzone che ti piace: trova gli accordi e ti mostra dove mettere le mani sul pianoforte, prima lentamente e poi con la canzone. Gratis, per principianti. Niente viene caricato.",
       "about": "Impara a suonare al pianoforte una canzone che ti piace: scegli un MP3 o un altro file, guarda con quali tasti e dita si suona ogni accordo, esercitati sui cambi, suona qualche battuta lentamente in loop e poi suona con tutta la canzone."
+    }
+  },
+  "karaoke-maker": {
+    "en": {
+      "title": "Karaoke Maker – Make Karaoke from Any Song or YouTube Link, Free | Open Music Tools",
+      "desc": "Make karaoke from a song you have, free, on your device. Open a sound or video file, or paste a YouTube link on a computer: the voice goes quiet and the words light up as they are sung. Nothing is uploaded.",
+      "about": "Turn a song you have into karaoke on your own device: open a sound or video file, or paste a YouTube link on a computer. The voice is taken out, the words are found and light up as they are sung, and you can fix any wrong word."
+    },
+    "es": {
+      "title": "Creador de karaoke – Haz karaoke con cualquier canción o YouTube, gratis | Open Music Tools",
+      "desc": "Haz karaoke gratis con una canción que tengas, en tu dispositivo. Abre un archivo de sonido o vídeo, o pega un enlace de YouTube en un equipo de escritorio o portátil: la voz se apaga y la letra se ilumina a tiempo. No se sube nada.",
+      "about": "Convierte una canción que tengas en karaoke en tu propio dispositivo: abre un archivo de sonido o vídeo, o pega un enlace de YouTube en un equipo de escritorio o portátil. Se quita la voz, se encuentra la letra, que se ilumina a medida que se canta, y puedes corregir cualquier palabra."
+    },
+    "it": {
+      "title": "Crea karaoke – Fai il karaoke da una canzone o da YouTube, gratis | Open Music Tools",
+      "desc": "Crea gratis il karaoke di una canzone che hai, sul tuo dispositivo. Apri un file audio o video, o incolla un link di YouTube su un computer: la voce si spegne e le parole si illuminano a tempo. Niente viene caricato.",
+      "about": "Trasforma una canzone che hai in karaoke sul tuo dispositivo: apri un file audio o video, o incolla un link di YouTube su un computer. La voce viene tolta, le parole vengono trovate e si illuminano mentre si cantano, e puoi correggere ogni parola sbagliata."
     }
   },
   "vocal-splitter": {

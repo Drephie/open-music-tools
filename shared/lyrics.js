@@ -22,7 +22,7 @@
  *   await placeWords(lines, sound, { onProgress(0..1), signal }) -> lines | null
  *     the person's own words, put exactly where they are sung: the model reads them along
  *     with the voice. lines: with about the right times already and known: true on the words
- *     that were heard (chord-finder/words.js matchText); it needs some of those to hold on
+ *     that were heard (song-words.js matchText); it needs some of those to hold on
  *     to. Words with unsung: true (no time in the recording) are left as they are.
  *     null when it found no way. Rejects like hearWords.
  *

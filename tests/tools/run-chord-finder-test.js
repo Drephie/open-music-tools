@@ -10,9 +10,9 @@
 import * as rules from '../../shared/chords.js';
 import * as bars from '../../shared/bars.js';
 import * as snake from '../../chord-finder/snake.js';
-import * as words from '../../chord-finder/words.js';
+import * as words from '../../shared/song-words.js';
 import * as pdf from '../../chord-finder/pdf.js';
-import * as syllables from '../../chord-finder/syllables.js';
+import * as syllables from '../../shared/syllables.js';
 import * as notes from '../../shared/cqt.js';
 import * as beats from '../../shared/beat-rules.js';
 import * as video from '../../shared/video-song.js';

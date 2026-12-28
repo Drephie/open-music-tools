@@ -7,7 +7,7 @@
 import { FINDER_STRINGS } from '../bpm-key-finder/strings.js';
 
 // What the two tools share (the BPM & Key Finder's wording).
-const SHARED = ['aboutCredits', 'chooseSong', 'privacyLine', 'dropHint', 'youtubeTip', 'ytLabel', 'ytLoad', 'ytBad', 'ytClose', 'ytTip',
+const SHARED = ['aboutCredits', 'chooseSong', 'privacyLine', 'dropHint', 'youtubeTip', 'ytLabel', 'ytLoad', 'ytBad', 'ytClose', 'ytTip', 'ytMuted', 'ytMutedTip', 'ytQuietTip',
   'sourceYoutube', 'reading', 'loadingEngine', 'hearing', 'stopEarly', 'cancel', 'keyLabel', 'major', 'minor',
   'tooShort', 'badFile', 'tabDenied', 'tabNoAudio', 'unsupported', 'heardTooLittle', 'positionAria', 'play', 'pause', 'anotherSong',
   'bpmUnit', 'halfAria', 'doubleAria', 'names', 'namesSolfege', 'namesLetters'];
@@ -95,6 +95,7 @@ export const CHORD_STRINGS = {
     pasteWords: "Paste the right words",
     backToHeard: "Back to what it found",
     pasteHow: "Paste the whole song’s words here. They stay just as you write them, and each one goes where it is sung.",
+    findKnown: "AZLyrics might have the right words. It opens in a new tab: press Search there, then copy the words and paste them here.", findUnknown: "Do you know the title of the song? You might find the words on AZLyrics.", findLook: "Look for “{song}”", findAsk: "Type the title", findOther: "Change the name", findTitle: "Which song is it?", findArtist: "Artist", findSong: "Song title", findHow: "AZLyrics opens in a new tab with this name. Press Search there, then copy the words and paste them here.", findGo: "Look on AZLyrics",
     matchHow: "“Match them to the song” listens for when each word is sung. Without it, the chords over the words are only roughly placed.",
     wordsMatched: "Your words are in place. {p}% of them were heard just like that in the song.",
     wordsRough: "We don’t know yet when each word is sung, so the chords here are only roughly placed.",
@@ -192,6 +193,7 @@ export const CHORD_STRINGS = {
     pasteWords: "Pegar la letra correcta",
     backToHeard: "Volver a la encontrada",
     pasteHow: "Pega aquí la letra de toda la canción. Se queda tal como la escribes, y cada palabra va donde se canta.",
+    findKnown: "Puede que AZLyrics tenga la letra correcta. Se abre en otra pestaña: pulsa Search allí, copia la letra y pégala aquí.", findUnknown: "¿Sabes el título de la canción? Puede que encuentres la letra en AZLyrics.", findLook: "Buscar “{song}”", findAsk: "Escribir el título", findOther: "Cambiar el nombre", findTitle: "¿Qué canción es?", findArtist: "Artista", findSong: "Título de la canción", findHow: "AZLyrics se abre en otra pestaña con este nombre. Pulsa Search allí, copia la letra y pégala aquí.", findGo: "Buscar en AZLyrics",
     matchHow: "«Ajustarla a la canción» escucha cuándo se canta cada palabra. Sin eso, los acordes sobre la letra están colocados solo de forma aproximada.",
     wordsMatched: "Tu letra está en su sitio. El {p}% de las palabras se oyó tal cual en la canción.",
     wordsRough: "Aún no sabemos cuándo se canta cada palabra, así que aquí los acordes están colocados solo de forma aproximada.",
@@ -289,6 +291,7 @@ export const CHORD_STRINGS = {
     pasteWords: "Incolla il testo giusto",
     backToHeard: "Torna a quello trovato",
     pasteHow: "Incolla qui il testo di tutta la canzone. Resta proprio come lo scrivi, e ogni parola va dove viene cantata.",
+    findKnown: "Forse AZLyrics ha il testo giusto. Si apre in un’altra scheda: premi Search, poi copia il testo e incollalo qui.", findUnknown: "Sai il titolo della canzone? Forse trovi il testo su AZLyrics.", findLook: "Cerca “{song}”", findAsk: "Scrivi il titolo", findOther: "Cambia il nome", findTitle: "Che canzone è?", findArtist: "Artista", findSong: "Titolo della canzone", findHow: "AZLyrics si apre in un’altra scheda con questo nome. Premi Search, poi copia il testo e incollalo qui.", findGo: "Cerca su AZLyrics",
     matchHow: "«Abbinalo alla canzone» ascolta quando viene cantata ogni parola. Senza, gli accordi sopra il testo sono messi solo più o meno al loro posto.",
     wordsMatched: "Il tuo testo è al suo posto. Il {p}% delle parole è stato sentito proprio così nella canzone.",
     wordsRough: "Non sappiamo ancora quando viene cantata ogni parola, quindi qui gli accordi sono messi solo più o meno al loro posto.",

@@ -1,4 +1,4 @@
-/* chord-finder/player.js: plays the song in one piece or in parts (vocals and
+/* shared/song-player.js: plays the song in one piece or in parts (vocals and
  * instrumental, together), each on or off, in another key if wanted. The key is
  * changed live by Signalsmith Stretch (MIT, shared/vendor/signalsmith-stretch/),
  * loaded the first time it is needed; at the song's own key the sound is untouched.
@@ -20,7 +20,7 @@
  *     await player.setSemitones(n)   the key, up or down; also while it plays
  *     player.clear()          lets the song go
  */
-import { keepContext } from '../shared/audio-session.js';
+import { keepContext } from './audio-session.js';
 
 const LEAD = 0.08, FADE = 0.015;
 
@@ -56,7 +56,7 @@ export function createSongPlayer() {
   }
   async function shifter(part) {
     if (!part.shift) {
-      part.shift = import('../shared/vendor/signalsmith-stretch/SignalsmithStretch.mjs').then(async ({ default: Stretch }) => {
+      part.shift = import('./vendor/signalsmith-stretch/SignalsmithStretch.mjs').then(async ({ default: Stretch }) => {
         const node = await Stretch(ctx, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
         node.connect(part.gain);
         return { node, delay: await node.latency() };

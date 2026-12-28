@@ -119,9 +119,9 @@ body[data-theme="pink"] :is(.hear-choice, .seg button, .answer):not([aria-presse
   .settings-body { margin-right: -20px; padding-right: 20px; }   /* the scroll bar runs in the window's margin */
   .settings-body > .pair { display: contents; }
   .settings-body > .sens-group { grid-row: span 2; }
-  .settings-body > .reset-group { grid-column: 1; padding-top: 0; border-top: 0; }
-  /* Start over's question lies over the daily goal (lesson.css), which stands above it here. */
-  .settings-body:has(> .reset-group > :is(.reset-ask, .reset-done):not([hidden])) > .control-group:has(> #goal-seg) { visibility: hidden; }
+  /* Beside the microphone: Move my progress, and under it Start over, whose question lies over both (lesson.css). */
+  .settings-body > :is(.move-group, .reset-group) { grid-column: 2; }
+  .settings-body > .reset-group { padding-top: 0; border-top: 0; }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -137,7 +137,7 @@ body[data-theme="pink"] :is(.hear-choice, .seg button, .answer):not([aria-presse
 }
 /* Wide windows: singing is as wide as the header, the other screens wider and bigger (the course page: course-path.css). */
 @media (min-width: 1000px) {
-  body[data-screen="sing"] .harmony { max-width: none; }
+  body[data-screen="sing"] .harmony { max-width: var(--column); }
   .sing-row .voice-group { flex: 0 1 320px; }
   .screen:not(.sing, .course) { max-width: 720px; }
   .screen.course { max-width: none; }

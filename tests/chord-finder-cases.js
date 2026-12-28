@@ -358,6 +358,13 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
       'its own length': [[100, { playerState: 1, currentTime: 0, duration: 15 }], ...clock(370, 15000, 0.1)],
       'its own name': [[100, { playerState: 1, currentTime: 0, duration: 200, videoData: { video_id: 'advert' } }], ...clock(370, 15000, 0.1)],
     };
+    // Muted, or its volume at 0: nothing to record. It goes back to where the sound stopped.
+    for (const [name, off, onAgain] of [['muted', { muted: true }, { muted: false }], ['volume at 0', { volume: 0 }, { volume: 60 }]]) {
+      const sound = run([...on(100, 0), ...clock(450, 1200, 0.05), ...back(1250, 0), ...clock(1500, 5000, 0.05), [5100, off], ...clock(5300, 9000, 3.85), [9100, onAgain], ...clock(9300, 9950, 7.7)]);
+      check(said(sound) === 'start,pause,again' && Math.abs(parseFloat(sound[2].split(' ')[2]) - 3.5) < 0.3, `${name}: it waits, then goes back (${sound})`);
+      const first = run([[50, off], ...on(100, 0), ...clock(450, 5000, 0.05), [5100, onAgain], ...clock(5300, 6000, 4.7)]);
+      check(said(first) === 'start' && parseInt(first[0]) > 5100, `${name} from the start: it starts once there is sound (${first})`);
+    }
     for (const [name, ad] of Object.entries(ads)) {
       const first = run([...ad, ...on(15100, 0), ...clock(15450, 16200, 0.05), ...start.map(([t, i]) => [t + 16250, i])]);
       check(said(first) === 'start' && parseInt(first[0]) > 15400, `an ad first, ${name}: ${first}`);
@@ -434,6 +441,20 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
     check(typed.map((x) => Math.round(x)).join() === '2,22,42', `typed words spread over the song: ${typed}`);
     const all = W.matchText('a\nb c d e f\ng', [{ words: [{ text: 'c', start: 5, end: 5.2 }] }], { seconds: 10 }).flatMap((l) => l.words);
     check(all.every((w, i) => w.start >= 0 && w.end <= 10.001 && w.end >= w.start && (!i || w.start >= all[i - 1].start)), 'times always go forward');
+    const NAMES = [
+      ['Aretha Franklin - Amazing Grace (Official Video)', 'Aretha Franklin|Amazing Grace'], ['Amazing Grace - Aretha Franklin [Official Audio] HD', 'Amazing Grace|Aretha Franklin'],
+      ['01 - Amazing_Grace', '|Amazing Grace'], ['03 Amazing Grace', '|Amazing Grace'], ['Some Singer – Some Song ft. Other Person (Lyrics)', 'Some Singer|Some Song'],
+      ['Some Singer feat. Other Person - Some Song', 'Some Singer|Some Song'], ['Some Singer - Some Song | A Big Channel', 'Some Singer|Some Song'], ['Some Song | Some Singer', '|Some Song Some Singer'],
+      ['Nome - Canzone (Video Ufficiale)', 'Nome|Canzone'], ['Nombre - Canción (Letra)', 'Nombre|Canción'], ['Nome - Canzone con testo', 'Nome|Canzone'], ['Some Singer - Some Song - 2011 Remaster', 'Some Singer|Some Song'],
+      ['Some Singer - Some Song (Live at the Big Hall)', 'Some Singer|Some Song'], ['Some Singer - Some Song - Live at the Big Hall', 'Some Singer|Some Song'], ['Some Singer - Some Song Official Music Video 4K', 'Some Singer|Some Song'],
+      // Names made of the same words stay whole.
+      ['Official', '|Official'], ['Music', '|Music'], ['Some Singer - Official', 'Some Singer|Official'], ['Some Singer - Music', 'Some Singer|Music'], ['Official - Some Song', 'Official|Some Song'],
+      ['Official - Music (Official Music Video)', 'Official|Music'], ['Some Singer - Lyrics', 'Some Singer|Lyrics'], ['Some Singer - Official Girl', 'Some Singer|Official Girl'], ['Roxy Music - Some Song', 'Roxy Music|Some Song'],
+      ["(I Can't Get No) Satisfaction", "|I Can't Get No Satisfaction"], ['Live Forever', '|Live Forever'], ['Video Games', '|Video Games'], ['Video Killed the Radio Star', '|Video Killed the Radio Star'], ['Some Singer - Live', 'Some Singer|Live'],
+      ['99 Luftballons', '|99 Luftballons'], ['7 rings', '|7 rings'], ['1-800-273-8255', ''], ['Simon & Garfunkel - America', 'Simon Garfunkel|America'], ['R.E.M. - Everybody Hurts', 'R.E.M.|Everybody Hurts'],
+      ['Some Song [dQw4w9WgXcQ]', '|Some Song'], ['Some Song (1)', '|Some Song'], ['Track 01', ''], ['audio', ''], ['AUD-20261228-WA0003', ''], ['WhatsApp Audio 2026-12-28 at 10.11.12', ''], ['', ''],
+    ];
+    for (const [title, want] of NAMES) { const n = W.songName(title), got = n.artist || n.song ? `${n.artist}|${n.song}` : ''; check(got === want, `looked up by: ${title} -> ${got}`); }
     check(W.matchText('', heard, o).length === 0 && W.matchText(' \n\n ', heard, o).length === 0, 'no text, no words');
     const at = (lines) => lines.map((l) => l.words.map((w) => `${w.text}@${Math.round(w.start * 100) / 100}`).join(' ')).join(' / ');
     const one = W.setWord(heard, 0, 3, 'road,');

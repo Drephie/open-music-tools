@@ -43,6 +43,7 @@
  *       hold: true waits for listener.begin() to start recording; listener.pause()
  *       and resume() leave a part out. Only what is recorded counts as seconds.
  *       listener.cancel()  stop and keep nothing (done rejects 'cancelled')
+ *       listener.peak  how loud it is right now, 0..1
  *     Every track (microphone, the shared tab) is stopped when it ends.
  *   canListenToTab()  true where tab sharing with sound is offered (Chrome and
  *     Edge on computers): getDisplayMedia exists and the screen isn't a touch one
@@ -133,7 +134,7 @@ export function listen(source, { seconds = 30, onLevel, onTime, onStart, onStop,
   const chunks = [], watch = createMicWatch();
   // Before asking: Safari refuses the microphone to a page whose session only plays.
   const doneRecording = source === 'mic' ? recordingSession() : () => {};
-  let recording = null;
+  let recording = null, peak = 0;
   const time = () => (before + (since ? performance.now() - since : 0)) / 1000;
   const begin = () => { if (recorder && recorder.state === 'inactive' && !since) { recorder.start(1000); since = performance.now(); } };
   const end = () => { if (recorder && recorder.state !== 'inactive') recorder.stop(); else if (giveUp) giveUp(); };
@@ -172,8 +173,9 @@ export function listen(source, { seconds = 30, onLevel, onTime, onStart, onStop,
     timer = setInterval(() => {
       const t = time();
       analyser.getFloatTimeDomainData(buf);
-      let peak = 0; for (const x of buf) peak = Math.max(peak, Math.abs(x));
+      peak = 0; for (const x of buf) peak = Math.max(peak, Math.abs(x));
       if (onLevel) onLevel(Math.min(1, peak * 1.5));
+      if (source === 'tab' && ctx.state !== 'running') ctx.resume().catch(() => {});
       if (source === 'mic') {
         // Open, but silent: say so now instead of after the whole recording.
         const now = performance.now();
@@ -198,6 +200,7 @@ export function listen(source, { seconds = 30, onLevel, onTime, onStart, onStop,
   return {
     done,
     get recording() { return recording; },
+    get peak() { return peak; },
     begin, stop: end,
     pause() { if (recorder && recorder.state === 'recording') { recorder.pause(); before += performance.now() - since; since = 0; } },
     resume() { if (recorder && recorder.state === 'paused') { recorder.resume(); since = performance.now(); } },

@@ -193,7 +193,7 @@ body[data-theme="liquid"] .btn[aria-pressed="true"]:not(.btn-primary) { color: #
 /* This font's lined-up numbers have a crossed-out zero, which people read as an 8 or a letter. */
 body[data-theme="liquid"] :is(.page, .centered-modal) * { font-variant-numeric: normal; }
 /* Where to type. */
-body[data-theme="liquid"] :is(.yt-input, .words-input) { background: var(--groove); border-color: rgba(255, 255, 255, 0.2); box-shadow: var(--groove-depth); }
+body[data-theme="liquid"] :is(.yt-input, .words-input, .find-field) { background: var(--groove); border-color: rgba(255, 255, 255, 0.2); box-shadow: var(--groove-depth); }
 @media (hover: hover) and (pointer: fine) {
   body[data-theme="liquid"] :is(.tabs, :where(div).seg:where(:not(.own-lens)), .lens) > button:not([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current], :disabled):hover { background: rgba(214, 234, 252, 0.1); color: #fff; }
   body[data-theme="liquid"] :not(.lens) > .choice:not([aria-checked="true"], [aria-pressed="true"], :disabled):hover { background: linear-gradient(165deg, rgba(226, 240, 252, 0.3), rgba(200, 220, 240, 0.17)); color: #fff; }

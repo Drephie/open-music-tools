@@ -122,7 +122,7 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
 
 /* Computers: the answer and the player as wide as the header, the same height, in the middle of the page. */
 @media (min-width: 1000px) {
-  .page > .bkf.has-song { max-width: none; align-content: center; align-items: stretch; gap: 20px 24px; }
+  .page > .bkf.has-song { max-width: var(--column); align-content: center; align-items: stretch; gap: 20px 24px; }
   .answer { padding: 28px; }
   .big-btn { min-height: var(--btn-main); font-size: 19px; }
   /* The two labels on one line, the tempo and the key on another. */
@@ -147,8 +147,8 @@ body[data-theme="pink"] .alt-btn[aria-pressed="true"] { color: var(--color-btn-t
 }
 /* A computer page zoomed in and a sideways phone: both panels beside each other, the main button in view. */
 @media (min-width: 680px) and (max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 680px) {
-  .page { gap: 8px; padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
-  .bkf.has-song:not(.empty) { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .page { gap: 8px; padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
+  .bkf.has-song:not(.empty) { max-width: var(--column); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   /* Half as wide: the tempo, the key and the buttons' words stay in their boxes. */
   .has-song > .panel { padding-inline: 16px; }
   .bpm-num { font-size: clamp(56px, 8.5vw, 96px); }

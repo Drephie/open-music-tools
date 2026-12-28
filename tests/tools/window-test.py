@@ -88,11 +88,14 @@ def try_page(page, folder, size):
         time.sleep(0.1)
     if page.js('now().open'):
         page.js("[...document.querySelectorAll('[role=dialog]')].filter((m) => m.offsetHeight).forEach((m) => { m.style.display = 'none'; })")
-    page.js("""(() => { window.openers = [...document.querySelectorAll('.title-btn, .header-actions button, .bar-icons button, .past-btn, #cards-btn, #settings-toggle, #tutorial-toggle, #choordination-watermark')].filter((b) => b.offsetParent && !b.disabled && !b.matches('#record-btn, #lang-btn')); })()""")
+    page.js("""(() => { window.openers = [...document.querySelectorAll('.title-btn, .header-actions button, .bar-icons button, .past-btn, #cards-btn, #settings-toggle, #tutorial-toggle, #choordination-watermark')].filter((b) => b.offsetParent && !b.disabled && !b.matches('#record-btn, .rec-btn, #lang-btn')); })()""")
     count, tried = page.js('openers.length'), 0
     if folder and folder not in ('privacy/', 'terms/', 'choordination/'):   # the name opens About; nothing else does (Choordination has its own markup)
         check(f'{folder} {size[0]}: the name is a button in the h1, with a window', page.js("!!document.querySelector('h1 > #title-btn') && !!document.getElementById('about-modal') && !document.getElementById('about-btn')"))
-        check(f'{folder} {size[0]}: a ? stands just before Settings, or there is no Help window', page.js("!document.getElementById('help-modal') === !document.querySelector('.header-actions > :is(#help-btn, .help-btn) + :is(#settings-btn, .settings-btn)')"))
+        if folder == 'chordigits/':   # its name has the bar for itself: How it works is the first button inside Settings
+            check(f'{folder} {size[0]}: How it works is inside Settings', page.js("!!document.querySelector('#settings-modal > .modal-header + #help-btn')"))
+        else:
+            check(f'{folder} {size[0]}: a ? stands just before Settings, or there is no Help window', page.js("!document.getElementById('help-modal') === !document.querySelector('.header-actions > :is(#help-btn, .help-btn) + :is(#settings-btn, .settings-btn)')"))
     for i in range(count):
         button = f'openers[{i}]'
         if not page.js(f'{button}.offsetParent !== null'):

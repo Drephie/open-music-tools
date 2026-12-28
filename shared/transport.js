@@ -13,6 +13,8 @@
  *       hearing (gain², so 0.5 sounds about half as loud); 0 = silent. Above 1
  *       the clicks are pushed up to +12 dB into a soft limiter: fuller and
  *       louder, a little rougher, and never past 0.95, so nothing clips.
+ *     clicks.output    the last node, also on its way to the speakers: connect it to a
+ *                      recording that should have the clicks in it (the Piano)
  *     clicks.dispose()
  *   startMetronome(clicks, { enabled, sound, beatsPerBar, accents, subdivision, onBeat })
  *     A Tone.Loop on Tone.Transport from 0, 12 steps per quarter-note beat so
@@ -81,6 +83,7 @@ export function createClicks() {
     hat: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.05, sustain: 0 } }).connect(hatFilter),
   };
   return {
+    output: shaper,
     play(sound, time, level = 'normal') {
       const strong = level === 'strong', soft = level === 'soft';
       switch (sound) {

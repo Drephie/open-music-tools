@@ -147,7 +147,7 @@ body[data-theme="bw"] .beat-dot.lit:not([data-level="silent"])::before { backgro
 @media (min-width: 1000px) and (max-height: 639px) { .met-main { gap: 10px; } }   /* nothing to scroll at 600 */
 /* A computer page zoomed in: both panels beside each other, Start in view. */
 @media (min-width: 680px) and (max-width: 999px) and (max-height: 560px) and (hover: hover) and (pointer: fine) {
-  .page { gap: 8px; padding-top: calc(var(--fy-top) + 8px + env(safe-area-inset-top)); padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
+  .page { gap: 8px; padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
   .tool-footer a::after { bottom: -6px; }   /* the links' click areas end with the page */
   .met { grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); align-items: start; padding-top: 0; align-content: start; }
   .met-main { gap: 8px; padding: 12px; }
