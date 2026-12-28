@@ -98,7 +98,7 @@ export const LEGAL_STRINGS = {
     mH: "La música es de quien quiera hacerla",
     m1: "Open Music Tools existe para que nadie tenga que parar porque no puede pagar, no tiene un instrumento o nunca tuvo quien le enseñara.",
     m2: "Quien escribe canciones y tiene la letra pero no los acordes puede encontrarlos. Quien canta puede aprender a oír una segunda voz y cantarla. Quien ama una canción con una sola reproducción puede aprender a tocarla.",
-    m3: "La meta es la libertad: ver la música, percibirla y viajar por ella con lo que ya sabes, sin salir de tu cabeza. Cada herramienta es un paso en ese camino. Cuanto más aprendes, más creas, y cuanto más creas, más aprendes.",
+    m3: "La meta es la libertad: ver la música, percibirla y viajar por ella con lo que llevas en la cabeza. Cada herramienta es un paso en ese camino. Cuanto más aprendes, más creas, y cuanto más creas, más aprendes.",
     m4: "La parte creativa siempre es humana. Las herramientas ayudan, y las personas hacen la música.",
     m5: "Nadie sabe cómo serán los próximos años, ni quién podrá pagar qué. Herramientas que antes costaban años de trabajo hoy se pueden crear por casi nada. Por eso este es el momento de hacerlas, hacerlas bonitas y mantenerlas gratis, para todas las personas que las necesiten más adelante.",
     m6: "El sueño es una academia de música completa, gratuita y de código abierto, para quien pensaba que no podía aprender música.",

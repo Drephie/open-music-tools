@@ -42,14 +42,14 @@ const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '55fd8a9df5',
-  'es/index.html': '46af394380',
-  'it/index.html': '9122a954a7',
+  'index.html': '4ac6596d33',
+  'es/index.html': '09acf8407e',
+  'it/index.html': 'dd6629a7a2',
   'hub/hub.css': '99e70aafc2',
   'hub/hub.js': 'c3b6f69fa0',
   'hub/liquid.css': '2f1433d3f4',
   'hub/liquid.js': '5498b0fc39',
-  'hub/strings.js': 'aec627181f',
+  'hub/strings.js': 'b104897935',
   'hub/favicon.svg': '1acefb5c05',
   'hub/favicon-liquid.png': 'e54c16fde0',
   'hub/logo-liquid.webp': 'cdea66db27',
@@ -407,7 +407,7 @@ const APP_SHELL = {
   'music-theory/icon-liquid.webp': '855c532ee0',
   'shared/ui/staff.js': '13bbcd4d02',
   'mission/index.html': '93cb254703',
-  'es/mission/index.html': '5f7be8ad91',
+  'es/mission/index.html': 'ef6b6110ce',
   'it/mission/index.html': '73a5549ff9',
   'privacy/index.html': 'eb0cb0f0ce',
   'es/privacy/index.html': 'ec79231d86',
@@ -418,7 +418,7 @@ const APP_SHELL = {
   'legal/legal.css': '577dc91dc4',
   'legal/legal.js': '7f1929f804',
   'legal/details.js': '46fbe41b37',
-  'legal/strings.js': 'cfeb31ef7d',
+  'legal/strings.js': 'e91d47127d',
 };
 // Only our own caches are ever deleted: the hub may share its origin with other sites.
 const OWN_CACHE = (k) => k.startsWith('open-music-tools-') || k.startsWith('choordination-');

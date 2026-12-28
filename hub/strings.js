@@ -11,7 +11,7 @@ export const HUB_PAGE_STRINGS = {
   en: {
     title: "Open Music Tools",
     // The mission (Drephie, 2026-12-20): on the page and first in the About window.
-    missionHeading: "Music is made by people",
+    missionHeading: "You make the music, we make the tools",
     missionWhy: "AI should not replace the creative process. These tools are here for the person making the music: they help you hear it, play it, sing it and write your own.",
     missionFree: "They are free for everyone, always.",
     missionMore: "Read the mission",
@@ -72,7 +72,7 @@ export const HUB_PAGE_STRINGS = {
   es: {
     title: "Open Music Tools",
     // The mission (Drephie, 2026-12-20): on the page and first in the About window.
-    missionHeading: "La música la hacen las personas",
+    missionHeading: "Tú haces la música, nosotros hacemos las herramientas",
     missionWhy: "La IA no debe sustituir el proceso creativo. Estas herramientas están al servicio de quien hace la música: te ayudan a escucharla, tocarla, cantarla y crear la tuya.",
     missionFree: "Son gratis para todo el mundo, siempre.",
     missionMore: "Lee la misión",
@@ -121,7 +121,7 @@ export const HUB_PAGE_STRINGS = {
     faqWhoA: "Drephie, cantante y vocal coach.",
     faqStartQ: "¿Cómo empezó?",
     faqStartA: "Con vídeos de TikTok de gente que tocaba música con la punta de los dedos y una webcam. Hacía falta un programa complicado, así que Drephie hizo una versión sencilla para todo el mundo: Choordination.",
-    faqAiQ: "¿La IA hace algo de la música?",
+    faqAiQ: "¿Hay música hecha por IA?",
     faqAiA: "No. La IA no tiene lugar en el proceso creativo. Algunas herramientas la usan para escuchar una canción y encontrar sus acordes, su letra o su voz, y eso ocurre en tu dispositivo.",
     faqBuildQ: "¿Se usa IA para construir el sitio?",
     faqBuildA: "Sí, porque así se construye más rápido. El código está abierto para que cualquiera lo revise.",
@@ -133,7 +133,7 @@ export const HUB_PAGE_STRINGS = {
   it: {
     title: "Open Music Tools",
     // The mission (Drephie, 2026-12-20): on the page and first in the About window.
-    missionHeading: "La musica la fanno le persone",
+    missionHeading: "La musica la fai tu, gli strumenti li facciamo noi",
     missionWhy: "L’IA non deve sostituire il processo creativo. Questi strumenti sono al servizio di chi fa la musica: ti aiutano ad ascoltarla, suonarla, cantarla e creare la tua.",
     missionFree: "Sono gratuiti per tutti, sempre.",
     missionMore: "Leggi la missione",
