@@ -20,16 +20,16 @@
 export const SEO = {
   "": {
     "en": {
-      "title": "Open Music Tools – Free Online Music Tools by Drephie",
-      "desc": "Free music tools in your browser: find a song’s chords, split the vocals, train your ear and voice, play daily pitch games. By vocal coach Drephie. No ads."
+      "title": "Open Music Tools: Sing, Play and Train Your Ear",
+      "desc": "Play chords with your hands, train your ear and voice, find a song’s chords. Free, in your browser, no ads. You make the music, not AI."
     },
     "es": {
-      "title": "Open Music Tools – Herramientas musicales gratis de Drephie",
-      "desc": "Herramientas musicales gratis en tu navegador: acordes de canciones, separador de voz, cursos de entrenamiento auditivo y canto, juegos diarios. De Drephie, vocal coach. Sin anuncios."
+      "title": "Open Music Tools: canta, toca y entrena tu oído",
+      "desc": "Toca acordes con las manos, entrena el oído y la voz, encuentra los acordes de una canción. Gratis, en tu navegador, sin anuncios. La música la haces tú, no la IA."
     },
     "it": {
-      "title": "Open Music Tools – Strumenti musicali gratis di Drephie",
-      "desc": "Strumenti musicali gratis nel browser: accordi delle canzoni, separatore di voce, corsi di ear training e canto, giochi quotidiani. Di Drephie, vocal coach. Niente pubblicità."
+      "title": "Open Music Tools: canta, suona e allena l’orecchio",
+      "desc": "Suona accordi con le mani, allena l’orecchio e la voce, trova gli accordi di una canzone. Gratis, nel browser, senza pubblicità. La musica la fai tu, non l’IA."
     }
   },
   "choordination": {
