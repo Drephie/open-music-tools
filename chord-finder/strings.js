@@ -7,7 +7,7 @@
 import { FINDER_STRINGS } from '../bpm-key-finder/strings.js';
 
 // What the two tools share (the BPM & Key Finder's wording).
-const SHARED = ['aboutCredits', 'chooseSong', 'privacyLine', 'dropHint', 'youtubeTip', 'ytLabel', 'ytLoad', 'ytBad', 'ytClose', 'ytTip',
+const SHARED = ['aboutCredits', 'chooseSong', 'privacyLine', 'dropHint', 'youtubeTip', 'ytLabel', 'ytLoad', 'ytBad', 'ytClose', 'ytTip', 'ytMuted', 'ytMutedTip', 'ytQuietTip',
   'sourceYoutube', 'reading', 'loadingEngine', 'hearing', 'stopEarly', 'cancel', 'keyLabel', 'major', 'minor',
   'tooShort', 'badFile', 'tabDenied', 'tabNoAudio', 'unsupported', 'heardTooLittle', 'positionAria', 'play', 'pause', 'anotherSong',
   'bpmUnit', 'halfAria', 'doubleAria', 'names', 'namesSolfege', 'namesLetters'];

@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v164';
+const CACHE_NAME = 'open-music-tools-v165';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -77,8 +77,8 @@ const APP_SHELL = {
   'shared/chord-ear-rules.js': '64d7de3396',
   'shared/media-errors.js': '7e7f7b3d16',
   'shared/pitch-worklet.js': '0f0ee6e16a',
-  'shared/analysis.js': 'b268756b74',
-  'shared/video-song.js': 'c432accbff',
+  'shared/analysis.js': 'd7e9713d1e',
+  'shared/video-song.js': '6bcb4e5a84',
   'shared/analysis-rules.js': '117e0c2b0e',
   'shared/analysis-worker.js': 'eeef795554',
   'shared/project-file.js': '3a89ec24b4',
@@ -220,8 +220,8 @@ const APP_SHELL = {
   'es/bpm-key-finder/index.html': 'ce0cf0e9d7',
   'it/bpm-key-finder/index.html': '6ad4465ae8',
   'bpm-key-finder/bpm-key-finder.css': '9afdb31b45',
-  'bpm-key-finder/bpm-key-finder.js': '7b67da3f07',
-  'bpm-key-finder/strings.js': '67f3922c35',
+  'bpm-key-finder/bpm-key-finder.js': 'fc3e5ab795',
+  'bpm-key-finder/strings.js': '7cfdc401ae',
   'bpm-key-finder/favicon.svg': 'dfce1e277a',
   'bpm-key-finder/favicon-liquid.png': '06d5f7e12d',
   'bpm-key-finder/card-liquid.webp': '470e862f79',
@@ -230,13 +230,13 @@ const APP_SHELL = {
   'es/chord-finder/index.html': '0d24e709fd',
   'it/chord-finder/index.html': '39201e32c9',
   'chord-finder/chord-finder.css': 'e85f924588',
-  'chord-finder/chord-finder.js': '3ea3404a8c',
+  'chord-finder/chord-finder.js': '0f61212c32',
   'chord-finder/snake.js': 'f2d802991e',
   'chord-finder/player.js': 'ff46418803',
   'chord-finder/words.js': 'e87ed74e02',
   'chord-finder/syllables.js': '21dce6f13c',
   'chord-finder/pdf.js': '9db87f7124',
-  'chord-finder/strings.js': '11e38e3773',
+  'chord-finder/strings.js': '617f179da8',
   'chord-finder/favicon.svg': 'db342196b8',
   'chord-finder/favicon-liquid.png': '99d701c35a',
   'chord-finder/card-liquid.webp': '9c145beaed',

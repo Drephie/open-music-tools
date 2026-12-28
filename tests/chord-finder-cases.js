@@ -358,6 +358,13 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
       'its own length': [[100, { playerState: 1, currentTime: 0, duration: 15 }], ...clock(370, 15000, 0.1)],
       'its own name': [[100, { playerState: 1, currentTime: 0, duration: 200, videoData: { video_id: 'advert' } }], ...clock(370, 15000, 0.1)],
     };
+    // Muted, or its volume at 0: nothing to record. It goes back to where the sound stopped.
+    for (const [name, off, onAgain] of [['muted', { muted: true }, { muted: false }], ['volume at 0', { volume: 0 }, { volume: 60 }]]) {
+      const sound = run([...on(100, 0), ...clock(450, 1200, 0.05), ...back(1250, 0), ...clock(1500, 5000, 0.05), [5100, off], ...clock(5300, 9000, 3.85), [9100, onAgain], ...clock(9300, 9950, 7.7)]);
+      check(said(sound) === 'start,pause,again' && Math.abs(parseFloat(sound[2].split(' ')[2]) - 3.5) < 0.3, `${name}: it waits, then goes back (${sound})`);
+      const first = run([[50, off], ...on(100, 0), ...clock(450, 5000, 0.05), [5100, onAgain], ...clock(5300, 6000, 4.7)]);
+      check(said(first) === 'start' && parseInt(first[0]) > 5100, `${name} from the start: it starts once there is sound (${first})`);
+    }
     for (const [name, ad] of Object.entries(ads)) {
       const first = run([...ad, ...on(15100, 0), ...clock(15450, 16200, 0.05), ...start.map(([t, i]) => [t + 16250, i])]);
       check(said(first) === 'start' && parseInt(first[0]) > 15400, `an ad first, ${name}: ${first}`);

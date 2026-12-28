@@ -428,21 +428,21 @@ async function listenToVideo(total, from) {
   setBusy('hearing', { progress: 0, tip: t('ytBusyTip'), live: true });
   nameWait(ytTitle || t('sourceYoutube'));
   let tip = '';
-  const heard = (s) => wait.progress(s / total, `${formatTime(s)} / ${formatTime(total)}`);
-  heard(0);
+  const count = (s) => wait.progress(s / total, `${formatTime(s)} / ${formatTime(total)}`);
+  count(0);
   tellSong = null;
-  const waits = (on) => wait.say(() => t(on ? 'ytWaiting' : 'hearing'), on ? t('ytAdTip') : tip);
+  const tells = (state) => wait.say(() => t({ away: 'ytWaiting', muted: 'ytMuted' }[state] || 'hearing'), state ? t({ away: 'ytAdTip', muted: 'ytMutedTip', quiet: 'ytQuietTip' }[state]) : tip);
   listener = listen('tab', {
     seconds: total,
     currentTab: true,
     silent: settings.ytSilent && canListenSilently(),
     hold: true,
-    onStart: ({ silent }) => { if (my !== job) return; tip = t(silent ? 'ytSilentTip' : 'ytBusyTip'); waits(false); followSong(from, waits); },
+    onStart: ({ silent }) => { if (my !== job) return; tip = t(silent ? 'ytSilentTip' : 'ytBusyTip'); tells(null); followSong(from, silent, tells); },
     onStop: () => ytCommand('pauseVideo'),
     onLevel: wait.level,
     onTime: (s) => {
       if (my !== job) return;
-      heard(s);
+      count(s);
       $('stop-early-btn').disabled = s < EARLY_STOP;
     },
   });
@@ -463,8 +463,7 @@ async function listenToVideo(total, from) {
   listener = null;
   ytCommand('pauseVideo');
   if (my !== job) return;
-  heard = true;
-  try { await useBuffer(buffer, ytTitle || t('sourceYoutube'), my, recording); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
+  try { heard = true; await useBuffer(buffer, ytTitle || t('sourceYoutube'), my, recording); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
 function cancelBusy() {
@@ -2021,6 +2020,7 @@ $('yt-form').addEventListener('submit', (e) => {
   hideProblem($('start-error'));
   ytId = id;
   $('yt-frame').src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
+  askPlayer();
   $('yt-view').hidden = false;
   $('yt-find').focus();
 });
@@ -2031,9 +2031,9 @@ $('yt-find').addEventListener('click', () => {
 // Or 30 seconds from where the video is.
 $('yt-short').addEventListener('click', () => listenToVideo(LISTEN_SECONDS, ytDuration && ytAt > ytDuration - 3 ? 0 : ytAt));
 let tellSong = null; // what the player says goes here while a video is being heard
-function followSong(from, onWait) {
+function followSong(from, silent, onState) {
   const mine = listener;
-  tellSong = recordSong({ listener: mine, command: ytCommand, id: ytId, duration: ytDuration, from, onWait, alive: () => listener === mine });
+  tellSong = recordSong({ listener: mine, command: ytCommand, id: ytId, duration: ytDuration, from, silent, sound: ytSound, onState, alive: () => listener === mine });
 }
 // Heard by the tool, not by you: the browser keeps this tab out of the speakers.
 $('yt-silent-row').hidden = !canListenSilently();
@@ -2044,17 +2044,24 @@ showYtSilent();
 function showYtHow() {
   $('yt-whole-hint').textContent = ytDuration > 0 && ytDuration <= WHOLE_SONG_MAX ? tf('ytHowLong', { time: formatTime(ytDuration) }) : t('ytHow');
 }
-let ytDuration = 0, ytAt = 0, ytTitle = '';
-$('yt-frame').addEventListener('load', () => {
-  ytDuration = ytAt = 0; ytTitle = ''; showYtHow();
-  const f = $('yt-frame');
-  if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), 'https://www.youtube-nocookie.com');
-});
+let ytDuration = 0, ytAt = 0, ytTitle = '', ytSound = {}, asking = 0; // ytSound: { muted, volume }
+// A new video: the player is asked to tell about itself until it answers. Not only
+// once its page has loaded, which on a slow computer comes after it already plays.
+function askPlayer() {
+  ytDuration = ytAt = 0; ytTitle = ''; ytSound = {}; showYtHow();
+  const f = $('yt-frame'), id = ytId;
+  clearInterval(asking);
+  asking = setInterval(() => {
+    if (id === ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), 'https://www.youtube-nocookie.com'); else clearInterval(asking);
+  }, 500);
+}
 window.addEventListener('message', (e) => {
   if (e.origin !== 'https://www.youtube-nocookie.com' || e.source !== $('yt-frame').contentWindow) return;
   let data; try { data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const info = data && data.info;
   if (!info || typeof info !== 'object') return;
+  clearInterval(asking);
+  if (info.muted !== undefined || info.volume !== undefined) ytSound = { muted: info.muted ?? ytSound.muted, volume: info.volume ?? ytSound.volume };
   // An ad may tell its own name and length while it plays.
   const mine = !info.videoData || !info.videoData.video_id || info.videoData.video_id === ytId;
   if (listener && tellSong) { tellSong(info); return; }
