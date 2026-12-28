@@ -141,6 +141,7 @@ body.full .sing-line { font-size: clamp(28px, min(6.6vw, 9.4dvh), 108px); }
 /* What just happened, over the page for a moment: never in the way of a tap */
 .told { position: fixed; z-index: 65; left: 50%; bottom: calc(148px + var(--fy-bottom) + env(safe-area-inset-bottom)); translate: -50% 0; box-sizing: border-box; width: max-content; max-width: min(60ch, calc(100vw - 32px)); margin: 0; padding: 10px 16px; border: var(--border-width, 1px) solid var(--border-panel); border-radius: var(--radius-control, 10px); background: linear-gradient(var(--bg-select), var(--bg-select)), var(--bg-page); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); pointer-events: none; }
 .told:empty { display: none; }
+.told.quiet { clip-path: inset(50%); }
 
 /* Computers */
 @media (min-width: 1000px) {
@@ -167,10 +168,11 @@ body.full .sing-line { font-size: clamp(28px, min(6.6vw, 9.4dvh), 108px); }
   .voice output { grid-area: now; }
   .fix { padding: var(--space-3); }
   .fix-bar { padding: 8px; }
+  .fix-bar .actions .btn { min-width: min-content; overflow-wrap: normal; word-break: normal; }
   .fix-bar .song-name { display: none; }
 }
-/* A phone on its side: the words get all the height there is. */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+/* A phone on its side, or a very low window: the words get all the height there is. */
+@media (orientation: landscape) and (max-height: 500px) {
   .pick-note { display: none; }
   .pick { padding: var(--space-3) var(--space-4); gap: var(--space-2); }
   .on-stage .page { gap: 4px; padding-bottom: calc(var(--fy-bottom) + 6px + env(safe-area-inset-bottom)); }
@@ -186,6 +188,12 @@ body.full .sing-line { font-size: clamp(28px, min(6.6vw, 9.4dvh), 108px); }
   .full-btn { width: 44px; height: 44px; }
   .lines { padding-top: 12px; }
   .told { bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+@media (orientation: landscape) and (max-height: 300px) { body:not(.full) .sing-line { font-size: 19px; } .lines { padding-top: 4px; } }
+/* No room for the word Play beside the voice: its sign says it (the word stays for screen readers). */
+@media (max-width: 340px), (orientation: landscape) and (max-height: 500px) and (max-width: 800px) {
+  #play-label { position: absolute; clip-path: inset(50%); }
+  .big-btn { padding: 0 14px; }
 }
 
 /* ---- Liquid Glass (after shared/ui/glass.css) */

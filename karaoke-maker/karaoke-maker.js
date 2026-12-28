@@ -321,7 +321,7 @@ function openStage(my) {
   show('stage');
   showSong();
   waitTitle.done(t);
-  tell(toldNext ? toldNext() : t('ready'));
+  tell(toldNext ? toldNext() : t('ready'), !toldNext);
   toldNext = null;
   if (!modals.current() && !ask) (rows.length || !$('empty').contains(document.activeElement) ? playBtn : $('empty-paste')).focus({ preventScroll: true });
 }
@@ -743,8 +743,10 @@ $('big-switch').addEventListener('click', () => { settings.bigWords = !settings.
 
 // --- SAVING ---
 let tellTimer = 0;
-function tell(text) {
+// quiet: only for screen readers, when the screen says it already.
+function tell(text, quiet = false) {
   clearTimeout(tellTimer);
+  $('told').classList.toggle('quiet', quiet);
   $('told').textContent = text;
   if (text) tellTimer = setTimeout(() => { $('told').textContent = ''; }, 6000);
 }
