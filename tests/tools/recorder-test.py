@@ -5,6 +5,7 @@ tracking reads like real hands. Run it from the repo root after changing recorde
 its workers, record-picture.js, mp4.js or how the two tools draw:
 
     python3 tests/tools/recorder-test.py page                 tests/recorder.html
+        --minutes 5   a long film with a flash and a beep every second: do they stay together?
     python3 tests/tools/recorder-test.py speed chordigits     off and on, in turns (1 minute)
         --rounds N    more turns, when the Mac is busy (8 or more to trust it)
         --phone       a phone's size and a processor 4 times slower
@@ -47,7 +48,7 @@ ask.add_argument('part', choices=['page', 'speed', 'looks', 'long'])
 ask.add_argument('tool', nargs='?', default='chordigits', choices=['chordigits', 'choordination'])
 ask.add_argument('themes', nargs='*')
 ask.add_argument('--rounds', type=int, default=3)
-ask.add_argument('--minutes', type=float, default=5)
+ask.add_argument('--minutes', type=float)
 ask.add_argument('--phone', action='store_true')
 ask.add_argument('--window', action='store_true')
 ask.add_argument('--save')
@@ -247,8 +248,9 @@ def stop(page, name=None):
     page.js("document.querySelector('#take-card .close')?.click()")
     about = page.js('[takes[0].name, takes[0].size, takes[0].type]')
     if name:
-        data = page.js("new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(takes[0]); })")
-        (SAVE / (name + '.' + about[0].rsplit('.', 1)[1])).write_bytes(base64.b64decode(data))
+        with open(SAVE / (name + '.' + about[0].rsplit('.', 1)[1]), 'wb') as out:
+            for at in range(0, about[1], 3 << 20):
+                out.write(base64.b64decode(page.js("new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(takes[0].slice(%d, %d)); })" % (at, at + (3 << 20)))))
     return about
 
 
@@ -332,15 +334,19 @@ def long():
     if not start(page):
         check('it records', False)
         return
-    rows, end = [], time.time() + args.minutes * 60
+    started = time.time()
+    rows, end = [], time.time() + (args.minutes or 5) * 60
     while time.time() < end:
         time.sleep(min(30, max(1, end - time.time())))
         rows.append(family(chrome.process.pid)[1])
         clock = page.js("document.getElementById('record-btn').textContent.trim()")
         print(f'       {clock}  {rows[-1]:.0f} MB (before: {zero:.0f})')
-    began = time.time()
+    began, recorded = time.time(), time.time() - started
     about = stop(page, f'{args.tool}-long')
     check('the long take', bool(about), about)
+    length = page.js("""(async () => { const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(takes[0]); await new Promise((r) => { v.onloadedmetadata = r; });
+      v.currentTime = v.duration - 0.2; await new Promise((r) => { v.onseeked = r; }); return [v.duration, v.readyState >= 2]; })()""")
+    check('all of it, to the last picture', length[1] and abs(length[0] - recorded) < 1.5, f'{length[0]:.1f} s of {recorded:.1f}')
     print(f'       finished in {time.time() - began:.1f} s, file: {SAVE}')
     check('no error in the page', not page.errors, page.errors or '')
 
@@ -349,9 +355,9 @@ def page_():
     global chrome
     chrome = Chrome(flags=['--disable-renderer-backgrounding'])
     page = chrome.page(size=(1280, 1300))
-    page.open(HOME + 'tests/recorder.html')
+    page.open(HOME + 'tests/recorder.html' + (f'?ways=codecs&seconds={args.minutes * 60:.0f}' if args.minutes else ''))
     page.js("document.getElementById('start').click()")
-    done = page.until("/PASS|FAIL/.test(document.getElementById('summary').textContent)", 120)
+    done = page.until("/PASS|FAIL/.test(document.getElementById('summary').textContent)", 120 + 180 * (args.minutes or 0))
     print(page.js("[...document.querySelectorAll('li')].map((l) => l.textContent).join('\\n')"))
     check('tests/recorder.html', done and page.js("document.getElementById('summary').className === 'pass'"), page.js("document.getElementById('summary').textContent"))
 

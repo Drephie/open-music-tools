@@ -133,7 +133,12 @@
           const lit = seen.seen.filter((s, i) => i && s[5][0] > 200 && seen.seen[i - 1][5][0] <= 200).map((s) => s[0]);
           check(`${way}: every beep and flash`, lit.length === SECONDS && heard.beeps.length === SECONDS, [lit.length, heard.beeps.length]);
           const apart = lit.map((t, i) => Math.round((t - heard.beeps[i]) * 1000));
-          check(`${way}: a flash comes with its beep (at most ${way === 'media' ? 80 : 45} ms apart)`, apart.length && apart.every((ms) => Math.abs(ms) <= (way === 'media' ? 80 : 45)), `${apart.join(', ')} ms`);
+const most = way === 'media' ? 80 : 45, late = apart.filter((ms) => Math.abs(ms) > most).length;
+          check(`${way}: a flash comes with its beep (at most ${most} ms apart; in a long film 1 in 50 may be more)`, apart.length && late <= Math.floor(SECONDS / 50), `${late} late: ${apart.join(', ')} ms`);
+          if (SECONDS >= 60) {
+            const mean = (list) => list.reduce((x, y) => x + y, 0) / list.length, drift = mean(apart.slice(-20)) - mean(apart.slice(0, 20));
+            check(`${way}: they are as close at the end as at the start`, Math.abs(drift) < 25, `${drift.toFixed(1)} ms`);
+          }
           if (way === 'media') continue;
           // --- the sound alone ---
           await wait(300);

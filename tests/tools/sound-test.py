@@ -328,6 +328,9 @@ def test_voice():
             check('  also while the page is hidden', page.js("Tone.context.state") == 'running' and page.js(recording))
             page.js("(window.seen = 'visible', document.dispatchEvent(new Event('visibilitychange')), true)")
             page.js(f"(document.querySelector('{record}').click(), true)")
+            # On a phone a card offers the file (shared/ui/save-take.js): Download gives it.
+            page.until("!!document.querySelector('#take-card')", 10)
+            page.js("(document.querySelector('#take-card div button')?.click(), true)")
             check('  it ends in a file, and nothing stays open', page.until('files.length === 1 && fakeMic.open() === 0', 10) and page.js('navigator.audioSession.type') == 'playback', page.js('[files, fakeMic.open(), navigator.audioSession.type]'))
             check('  no errors', not page.errors, page.errors)
             page.close()
