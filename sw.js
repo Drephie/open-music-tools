@@ -44,12 +44,12 @@ const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-form
 const APP_SHELL = {
   'index.html': '4ac6596d33',
   'es/index.html': '09acf8407e',
-  'it/index.html': 'dd6629a7a2',
+  'it/index.html': 'c3344669ae',
   'hub/hub.css': '99e70aafc2',
   'hub/hub.js': 'c3b6f69fa0',
   'hub/liquid.css': '2f1433d3f4',
   'hub/liquid.js': '5498b0fc39',
-  'hub/strings.js': 'b104897935',
+  'hub/strings.js': 'e048f7664f',
   'hub/favicon.svg': '1acefb5c05',
   'hub/favicon-liquid.png': 'e54c16fde0',
   'hub/logo-liquid.webp': 'cdea66db27',
@@ -408,7 +408,7 @@ const APP_SHELL = {
   'shared/ui/staff.js': '13bbcd4d02',
   'mission/index.html': '93cb254703',
   'es/mission/index.html': 'ef6b6110ce',
-  'it/mission/index.html': '73a5549ff9',
+  'it/mission/index.html': '9aafffac93',
   'privacy/index.html': 'eb0cb0f0ce',
   'es/privacy/index.html': 'ec79231d86',
   'it/privacy/index.html': '9eab22feac',
@@ -418,7 +418,7 @@ const APP_SHELL = {
   'legal/legal.css': '577dc91dc4',
   'legal/legal.js': '7f1929f804',
   'legal/details.js': '46fbe41b37',
-  'legal/strings.js': 'e91d47127d',
+  'legal/strings.js': 'c5ba2f6fe5',
 };
 // Only our own caches are ever deleted: the hub may share its origin with other sites.
 const OWN_CACHE = (k) => k.startsWith('open-music-tools-') || k.startsWith('choordination-');

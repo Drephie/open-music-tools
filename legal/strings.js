@@ -177,9 +177,9 @@ export const LEGAL_STRINGS = {
     // Mission (words approved by Drephie, 2026-12-28)
     mTitle: "Missione",
     mH: "La musica è di chiunque voglia farla",
-    m1: "Open Music Tools esiste perché nessuno debba fermarsi perché non può pagare, non ha uno strumento o non ha mai avuto un insegnante.",
-    m2: "Chi scrive canzoni e ha le parole ma non gli accordi può trovarli. Chi canta può imparare a sentire una seconda voce e a cantarla. Chi ama una canzone con un solo ascolto può imparare a suonarla.",
-    m3: "L’obiettivo è la libertà: vedere la musica, percepirla e viaggiarci dentro con quello che sai, nella tua testa. Ogni strumento è un passo su quella strada. Più impari, più crei, e più crei, più impari.",
+    m1: "Open Music Tools esiste perché tutti possano fare musica, a prescindere dal proprio portafoglio, anche senza uno strumento o un insegnante.",
+    m2: "Chi scrive canzoni e ha le parole ma non gli accordi può trovarli. Chi canta può imparare a sentire una seconda voce e a cantarla. Chi ama una canzone che ha un solo stream può imparare a suonarla.",
+    m3: "L’obiettivo è la libertà: vedere la musica, percepirla e viaggiarci dentro con quello che sai. Ogni strumento è un passo su quella strada. Più impari, più crei, e più crei, più impari.",
     m4: "La parte creativa resta sempre umana. Gli strumenti aiutano, e la musica la fanno le persone.",
     m5: "Nessuno sa come saranno i prossimi anni, né chi potrà permettersi cosa. Strumenti che una volta richiedevano anni di lavoro oggi si possono creare quasi a costo zero. Quindi è questo il momento di farli, farli belli e tenerli gratuiti, per tutte le persone che ne avranno bisogno più avanti.",
     m6: "Il sogno è un’accademia di musica completa, gratuita e open source, per chi pensava di non poter imparare la musica.",
