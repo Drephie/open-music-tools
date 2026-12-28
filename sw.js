@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v170';
+const CACHE_NAME = 'open-music-tools-v171';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -252,7 +252,7 @@ const APP_SHELL = {
   'shared/song-words.js': '505775f8ca',
   'shared/syllables.js': '16575232d5',
   'chord-finder/pdf.js': 'a97f376e6f',
-  'chord-finder/strings.js': '43e1155a8a',
+  'chord-finder/strings.js': '184b822c48',
   'chord-finder/favicon.svg': 'db342196b8',
   'chord-finder/favicon-liquid.png': '99d701c35a',
   'chord-finder/card-liquid.webp': '9c145beaed',
