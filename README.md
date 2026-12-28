@@ -24,13 +24,14 @@ The home page sorts them into five sections, top to bottom: Daily games, Instrum
 - **Jam Machine**: a backing band (chords, drums and bass) in eight styles to play and sing over
 - **BPM & Key Finder**: the speed and the key of a song file, or of what the microphone or another tab plays
 - **Chord Finder**: the chords of a song, bar by bar, as it plays
+- **Karaoke Maker** (Beta): sing a song you have: the voice goes quiet and its words light up as they are sung
 - **Learn a Song**: the chords of a song you like, taught on the piano step by step
 
 Coming later: Practice Player.
 
 ## Privacy
 
-Everything runs on your device: nothing is uploaded, no ads, no trackers. The microphone and camera are only used while a tool is on, and what they hear and see is processed on your device and never uploaded. Settings (theme, language, lesson progress) stay in your browser. A YouTube link pasted in the BPM & Key Finder or the Chord Finder plays in YouTube's own player (youtube-nocookie.com); nothing loads from YouTube before a link is pasted.
+Everything runs on your device: nothing is uploaded, no ads, no trackers. The microphone and camera are only used while a tool is on, and what they hear and see is processed on your device and never uploaded. Settings (theme, language, lesson progress) stay in your browser. A YouTube link pasted in the BPM & Key Finder, the Chord Finder or the Karaoke Maker plays in YouTube's own player (youtube-nocookie.com); nothing loads from YouTube before a link is pasted.
 
 ## Running it yourself
 
@@ -52,9 +53,9 @@ Other people's work used here, under their own licenses:
 - [lv-chordia](https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition) 1.1.0 by Junyan Jiang, Ke Chen, Wei Li and Gus Xia ("Large-Vocabulary Chord Transcription via Chord Structure Decomposition", ISMIR 2019), MIT License (its five models, turned into ONNX files, in `shared/vendor/lv-chordia/`, used by the Chord Finder and Learn a Song)
 - [Beat This!](https://github.com/CPJKU/beat_this) by Francesco Foscarin, Jan Schlüter and Gerhard Widmer ("Beat this! Accurate beat tracking without DBN postprocessing", ISMIR 2024), MIT License (its small model, turned into an ONNX file, in `shared/vendor/beat-this/`, used by the Chord Finder and Learn a Song)
 - [ONNX Runtime](https://onnxruntime.ai) Web 1.31.1 by Microsoft, MIT License (a copy in `shared/vendor/onnxruntime/`, runs those models and the next three)
-- [SC-Former Small](https://github.com/ZFTurbo/Music-Source-Separation-Training) by Roman Solovyev (ZFTurbo), MIT License (its vocals part, turned into an ONNX file, in `shared/vendor/sc-former/`, takes the vocals out of a song in the Vocal Splitter and the Chord Finder)
+- [SC-Former Small](https://github.com/ZFTurbo/Music-Source-Separation-Training) by Roman Solovyev (ZFTurbo), MIT License (its vocals part, turned into an ONNX file, in `shared/vendor/sc-former/`, takes the vocals out of a song in the Vocal Splitter, the Chord Finder and the Karaoke Maker)
 - [BS PolarFormer](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.20) from the same collection by Roman Solovyev (ZFTurbo), MIT License (turned into an ONNX file, in `shared/vendor/bs-polarformer/`, the Vocal Splitter's Best quality)
-- [Whisper](https://github.com/openai/whisper) base and small by OpenAI, MIT License (small ONNX files of it in `shared/vendor/whisper/`, hears the words of a song in the Chord Finder)
+- [Whisper](https://github.com/openai/whisper) base and small by OpenAI, MIT License (small ONNX files of it in `shared/vendor/whisper/`, hears the words of a song in the Chord Finder and the Karaoke Maker)
 - [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) 1.3.2 by Geraint Luff / Signalsmith Audio, MIT License (a copy in `shared/vendor/signalsmith-stretch/`, used by the Key & Speed Changer, the Chord Finder and Learn a Song)
 - [lamejs](https://github.com/zhuker/lamejs) 1.2.7 (`@breezystack/lamejs`), from the LAME MP3 encoder, LGPL-3.0 (a copy in `shared/vendor/lamejs/`, used by the Key & Speed Changer and the Vocal Splitter)
 - Fonts: Rajdhani, Sora, Roundo, Nunito, Archivo, Azeret Mono, JetBrains Mono, Literata, Epilogue, Red Hat Display and Asap, from Fontshare's open-source shelf, SIL Open Font License 1.1 (`shared/fonts/`)

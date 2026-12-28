@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<!-- Written by tests/tools/site-lists.py from the English page: change that one, never this file. -->
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
+  <title>Crea karaoke – Fai il karaoke da una canzone o da YouTube, gratis | Open Music Tools</title>
+  <meta name="description" content="Crea gratis il karaoke di una canzone che hai, sul tuo dispositivo. Apri un file audio o video, o incolla un link di YouTube su un computer: la voce si spegne e le parole si illuminano a tempo. Niente viene caricato.">
+  <link rel="canonical" href="https://openmusictools.org/it/karaoke-maker/">
+  <link rel="alternate" hreflang="en" href="https://openmusictools.org/karaoke-maker/">
+  <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/karaoke-maker/">
+  <link rel="alternate" hreflang="it" href="https://openmusictools.org/it/karaoke-maker/">
+  <link rel="alternate" hreflang="x-default" href="https://openmusictools.org/karaoke-maker/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Music Tools">
+  <meta property="og:title" content="Crea karaoke – Fai il karaoke da una canzone o da YouTube, gratis | Open Music Tools">
+  <meta property="og:description" content="Crea gratis il karaoke di una canzone che hai, sul tuo dispositivo. Apri un file audio o video, o incolla un link di YouTube su un computer: la voce si spegne e le parole si illuminano a tempo. Niente viene caricato.">
+  <meta property="og:url" content="https://openmusictools.org/it/karaoke-maker/">
+  <meta property="og:image" content="https://openmusictools.org/karaoke-maker/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Crea karaoke", "url": "https://openmusictools.org/it/karaoke-maker/", "description": "Trasforma una canzone che hai in karaoke sul tuo dispositivo: apri un file audio o video, o incolla un link di YouTube su un computer. La voce viene tolta, le parole vengono trovate e si illuminano mentre si cantano, e puoi correggere ogni parola sbagliata.", "image": "https://openmusictools.org/karaoke-maker/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": "it", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" type="image/svg+xml" href="../../karaoke-maker/favicon.svg" data-liquid="../../karaoke-maker/favicon-liquid.png">
+  <link rel="stylesheet" href="../../shared/fonts/fonts.css">
+  <link rel="stylesheet" href="../../shared/ui/themes.css">
+  <link rel="stylesheet" href="../../shared/ui/select.css">
+  <link rel="stylesheet" href="../../shared/ui/page.css">
+  <link rel="stylesheet" href="../../shared/ui/switch.css">
+  <link rel="stylesheet" href="../../shared/ui/glass.css">
+  <link rel="stylesheet" href="../../shared/ui/song-wait.css">
+  <link rel="stylesheet" href="../../karaoke-maker/karaoke-maker.css">
+  <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
+  <link rel="modulepreload" href="../../karaoke-maker/karaoke-maker.js">
+  <link rel="modulepreload" href="../../shared/analysis.js">
+  <link rel="modulepreload" href="../../shared/analysis-rules.js">
+  <link rel="modulepreload" href="../../shared/theory.js">
+  <link rel="modulepreload" href="../../shared/media-errors.js">
+  <link rel="modulepreload" href="../../shared/microphone.js">
+  <link rel="modulepreload" href="../../shared/audio-session.js">
+  <link rel="modulepreload" href="../../shared/stems.js">
+  <link rel="modulepreload" href="../../shared/stems-rules.js">
+  <link rel="modulepreload" href="../../shared/cqt.js">
+  <link rel="modulepreload" href="../../shared/chord-model.js">
+  <link rel="modulepreload" href="../../shared/beat-rules.js">
+  <link rel="modulepreload" href="../../shared/model-files.js">
+  <link rel="modulepreload" href="../../shared/voice-file.js">
+  <link rel="modulepreload" href="../../vocal-splitter/files.js">
+  <link rel="modulepreload" href="../../vocal-splitter/rules.js">
+  <link rel="modulepreload" href="../../shared/project-file.js">
+  <link rel="modulepreload" href="../../shared/lyrics.js">
+  <link rel="modulepreload" href="../../shared/lyrics-rules.js">
+  <link rel="modulepreload" href="../../shared/song-words.js">
+  <link rel="modulepreload" href="../../shared/syllables.js">
+  <link rel="modulepreload" href="../../shared/song-player.js">
+  <link rel="modulepreload" href="../../shared/youtube.js">
+  <link rel="modulepreload" href="../../shared/video-song.js">
+  <link rel="modulepreload" href="../../key-speed-changer/rules.js">
+  <link rel="modulepreload" href="../../shared/ui/i18n.js">
+  <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/strings.js">
+  <link rel="modulepreload" href="../../shared/ui/select.js">
+  <link rel="modulepreload" href="../../shared/ui/modal.js">
+  <link rel="modulepreload" href="../../shared/wake-lock.js">
+  <link rel="modulepreload" href="../../shared/ui/page.js">
+  <link rel="modulepreload" href="../../shared/ui/song-wait.js">
+  <link rel="modulepreload" href="../../shared/ui/glass.js">
+  <link rel="modulepreload" href="../../shared/offline.js">
+  <link rel="modulepreload" href="../../karaoke-maker/rules.js">
+  <link rel="modulepreload" href="../../shared/project.js">
+  <link rel="modulepreload" href="../../shared/chords.js">
+  <link rel="modulepreload" href="../../karaoke-maker/strings.js">
+  <link rel="modulepreload" href="../../chord-finder/strings.js">
+  <link rel="modulepreload" href="../../bpm-key-finder/strings.js">
+  <!-- /Modules -->
+</head>
+<body data-theme="liquid">
+<script src="../../shared/ui/look-early.js"></script>
+<script src="../../shared/ui/bug-report.js"></script>
+  <div class="glass-sky" aria-hidden="true"></div>
+  <div id="theme-frame" aria-hidden="true"></div>
+  <div class="page">
+    <header class="tool-header">
+      <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: tutti gli strumenti">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+      </a>
+      <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="Informazioni su Crea karaoke"><span data-i18n="title">Crea karaoke</span></button></h1>
+      <p id="seo-about" class="visually-hidden">Trasforma una canzone che hai in karaoke sul tuo dispositivo: apri un file audio o video, o incolla un link di YouTube su un computer. La voce viene tolta, le parole vengono trovate e si illuminano mentre si cantano, e puoi correggere ogni parola sbagliata.</p>
+      <div class="header-actions">
+        <button id="help-btn" class="icon-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="Come funziona">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" data-i18n-aria="settings" aria-label="Impostazioni">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- A YouTube video (computers): stays in view while it's being listened to -->
+    <div id="yt-view" class="km" hidden>
+      <section class="panel yt">
+        <div class="yt-frame"><iframe id="yt-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="yt-actions">
+          <button id="yt-find" class="btn btn-primary" aria-describedby="yt-whole-hint" data-i18n="ytFind">Crea il karaoke</button>
+          <button id="yt-close" class="btn" data-i18n="ytClose">Chiudi il video</button>
+        </div>
+        <p id="yt-whole-hint" class="yt-how"></p>
+        <div id="yt-silent-row" class="yt-silent setting-row switch-row" hidden>
+          <label id="yt-silent-label" for="yt-silent" class="setting-label" data-i18n="ytSilent">Ascolta in silenzio</label>
+          <button id="yt-silent" class="switch" role="switch" aria-checked="false" aria-labelledby="yt-silent-label" aria-describedby="yt-silent-hint"></button>
+          <p id="yt-silent-hint" class="hint" data-i18n="ytSilentHint">Niente dalle tue casse: solo lo strumento sente il video.</p>
+        </div>
+        <p class="hint" data-i18n="ytTip">Quando il browser lo chiede, scegli questa scheda e spunta «Condividi l’audio della scheda». Il video suona mentre ascolta.</p>
+      </section>
+    </div>
+
+    <main id="start-view" class="km">
+      <section id="drop-zone" class="panel pick">
+        <div class="pick-do">
+          <svg class="pick-note" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="17" y="5" width="14" height="23" rx="7"/><path d="M10 22v1a14 14 0 0 0 28 0v-1M24 37v6M17 43h14"/></svg>
+          <button id="choose-btn" class="btn btn-primary pick-main" aria-describedby="choose-hint"><span data-i18n="chooseSong">Scegli una canzone</span></button>
+          <p id="choose-hint" class="hint" data-i18n="chooseHint">Un MP3, WAV o altro file audio dal tuo dispositivo</p>
+          <p class="pick-tip computer-only" data-i18n="dropHint">Oppure trascina qui un file audio.</p>
+          <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm,.mp4,.mov,.omt" hidden>
+          <button id="open-saved" class="btn small-btn" data-i18n="openSaved">Apri una canzone salvata</button>
+          <input id="saved-input" type="file" hidden>
+        </div>
+        <div class="pick-about">
+          <form id="yt-form" class="yt-form" novalidate hidden>
+            <label for="yt-input" class="setting-label" data-i18n="ytLabel">Oppure incolla un link di YouTube</label>
+            <div class="yt-row">
+              <input id="yt-input" class="yt-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="youtube.com/watch?v=…">
+              <button id="yt-load" class="btn" type="submit" data-i18n="ytLoad">Apri</button>
+            </div>
+          </form>
+          <div id="big-row" class="big-words" hidden>
+            <div class="setting-row switch-row">
+              <label id="big-label" for="big-switch" class="setting-label" data-i18n="bigWords">Testo più preciso</label>
+              <button id="big-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="big-label" aria-describedby="big-hint"></button>
+            </div>
+            <p id="big-hint" class="pick-tip" data-i18n="bigWordsHint">Un modello più grande riconosce più parole. La prima volta è un download molto più grande, quindi usa il Wi-Fi, e ci mette circa il triplo del tempo.</p>
+          </div>
+          <p class="pick-privacy" data-i18n="privacyLine">Il tuo brano resta sul tuo dispositivo.</p>
+          <p id="download-note" class="pick-tip" data-i18n="downloadNote">La prima volta, questa pagina scarica quello che le serve. Ti consigliamo di usare il Wi-Fi.</p>
+          <p id="youtube-tip" class="pick-tip" data-i18n="youtubeTip">Una canzone da YouTube sul telefono? Registra lo schermo mentre suona, poi scegli la registrazione.</p>
+        </div>
+        <p id="start-error" class="mic-msg" role="alert" hidden></p>
+      </section>
+    </main>
+
+    <!-- 2. The voice is taken out, then the words are found -->
+    <main id="busy-view" class="km wait-page" hidden>
+      <div class="wait-top">
+        <p id="busy-song" class="wait-song"></p>
+        <button id="cancel-btn" class="btn" data-i18n="cancel">Annulla</button>
+      </div>
+      <section class="panel busy">
+        <div id="busy-wait"></div>
+        <p id="mic-off" class="wait-note" data-i18n="micOff" hidden>Parla pure: il microfono è spento. Si sente solo l’audio di questa scheda.</p>
+        <button id="stop-early-btn" class="btn btn-primary" data-i18n="stopEarly" hidden>Basta così</button>
+        <div id="wait-paste" class="wait-paste" hidden>
+          <label for="wait-words" class="setting-label" data-i18n="pasteWait">Hai il testo? Incollalo mentre aspetti</label>
+          <textarea id="wait-words" class="words-input" rows="5" spellcheck="false" autocomplete="off" aria-describedby="wait-words-hint"></textarea>
+          <p id="wait-words-hint" class="hint" data-i18n="pasteWaitHint">Resta proprio come lo scrivi, e ogni parola va dove viene cantata.</p>
+        </div>
+        <div class="busy-actions">
+          <button id="skip-btn" class="btn" data-i18n="skipWords">Inizia senza il testo</button>
+          <button id="go-btn" class="btn btn-primary" data-i18n="start" hidden>Inizia</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3. The karaoke: the words, and the player under them -->
+    <main id="stage-view" class="km" hidden>
+      <div class="top-row">
+        <h2 id="song-name" class="song-name"></h2>
+        <div class="actions">
+          <button id="fix-btn" class="btn small-btn" data-i18n="fixWords">Correggi il testo</button>
+          <button id="save-btn" class="btn small-btn" data-i18n="saveSong">Salva la canzone</button>
+          <button id="again-btn" class="btn small-btn" data-i18n="anotherSong">Un’altra canzone</button>
+        </div>
+      </div>
+      <section class="panel stage">
+        <div id="lines" class="lines" role="group" data-i18n-aria="linesAria" aria-label="Il testo. Scegli una riga per andarci."></div>
+        <div id="empty" class="empty" hidden>
+          <p id="empty-why" class="empty-why" role="status"></p>
+          <p class="hint" data-i18n="noWordsHow">Incollalo, o canta senza: la musica è pronta.</p>
+          <div class="empty-actions">
+            <button id="empty-find" class="btn" data-i18n="findWords">Trova il testo</button>
+            <button id="empty-paste" class="btn btn-primary" data-i18n="pasteAll">Incolla tutto il testo</button>
+          </div>
+        </div>
+        <button id="follow-btn" class="btn small-btn follow-btn" data-i18n="follow" hidden>Segui la canzone</button>
+      </section>
+      <section id="player-box" class="panel player">
+        <div class="pos-row">
+          <input id="pos-slider" class="range" type="range" min="0" max="100" step="0.1" value="0" data-i18n-aria="positionAria" aria-label="Posizione nella canzone">
+          <span id="times" class="times">0:00 / 0:00</span>
+        </div>
+        <div class="play-row">
+          <label class="voice"><span data-i18n="voice">Voce</span><input id="voice-level" class="range" type="range" min="0" max="100" step="1" value="0"><output id="voice-now" for="voice-level" aria-hidden="true">0%</output></label>
+          <button id="full-btn" class="btn icon-btn full-btn" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="go-full" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="end-full" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+          </button>
+          <button id="play-btn" class="btn btn-primary big-btn" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+            <span id="play-label" data-i18n="play">Riproduci</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. Fixing the words, line by line -->
+    <main id="fix-view" class="km" hidden>
+      <div class="fix-bar">
+        <h2 class="song-name" data-i18n="fixTitle">Correggi il testo</h2>
+        <div class="actions">
+          <button id="undo-btn" class="btn small-btn" data-i18n="undo" disabled>Annulla</button>
+          <button id="paste-btn" class="btn small-btn" data-i18n="pasteAll">Incolla tutto il testo</button>
+          <button id="fix-done" class="btn btn-primary small-btn" data-i18n="done">Fatto</button>
+        </div>
+      </div>
+      <section class="panel fix">
+        <p class="hint" data-i18n="fixHint">Cambia qualsiasi riga. Invio la taglia in due.</p>
+        <ol id="fix-list" class="fix-list"></ol>
+        <button id="better-btn" class="btn better-btn" data-i18n="findAgain" hidden>Trovalo di nuovo, più preciso</button>
+      </section>
+    </main>
+
+    <footer class="tool-footer">
+      <a class="support-link" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+      <span class="legal-links"><a href="../privacy/" data-i18n="privacyLink">Privacy</a><a href="../terms/" data-i18n="termsLink">Condizioni</a></span>
+      <span class="designer-credit"><span data-i18n="designedBy">Progettato da</span> <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">@drephie</a></span>
+    </footer>
+  </div>
+
+  <p id="told" class="told" role="status"></p>
+  <p id="song-error" class="mic-msg over-page" role="alert" hidden></p>
+
+  <div id="paste-modal" class="centered-modal paste-modal" role="dialog" aria-modal="true" aria-labelledby="paste-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="paste-title" data-i18n="pasteTitle">Incolla tutto il testo</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <p id="paste-how" class="about-small" data-i18n="pasteHow">Una riga per ogni frase che canti. Sostituisce il testo che c’è ora. Annulla lo riporta.</p>
+    <textarea id="paste-words" class="words-input" rows="9" spellcheck="false" autocomplete="off" aria-labelledby="paste-title" aria-describedby="paste-how"></textarea>
+    <button id="paste-go" class="btn btn-primary" data-i18n="putWords" disabled>Mettilo nella canzone</button>
+  </div>
+
+  <div id="leave-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-body" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="leave-title" data-i18n="leaveTitle">Lasciare questa canzone?</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <p id="leave-body" class="about-text" role="status" data-i18n="leaveBody">Le tue modifiche sono solo qui: se non salvi la canzone vanno perse.</p>
+    <div class="leave-actions">
+      <button id="leave-save" class="btn btn-primary" data-i18n="saveSong">Salva la canzone</button>
+      <button id="leave-now" class="btn" data-i18n="leaveNow">Esci senza salvare</button>
+      <button id="leave-stay" class="btn" data-i18n="stay">Resta</button>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="settings-title" data-i18n="settings">Impostazioni</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="pair">
+      <div class="control-group">
+        <label for="theme-select" data-i18n="theme">Tema</label>
+        <div class="custom-select"><select id="theme-select"></select></div>
+      </div>
+      <div class="control-group">
+        <label for="lang-select" data-i18n="lang">Lingua</label>
+        <div class="custom-select"><select id="lang-select"></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="help-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="help-title" data-i18n="help">Come funziona</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <div class="about-blocks" data-i18n="helpBody"><h3>Crealo</h3><ol><li>Scegli una canzone o, su un computer, incolla un link di YouTube.</li><li>Aspetta mentre la voce viene tolta e il testo viene trovato. Hai il testo giusto? Incollalo mentre aspetti: è il modo che funziona meglio.</li><li>Premi Play e canta.</li></ol><h3>Mentre canti</h3><ul><li><strong>Voce</strong> fa tornare chi canta, piano quanto vuoi.</li><li>Tocca una riga per andarci.</li><li>Tre puntini si spengono uno a uno prima che inizi il canto.</li></ul><h3>Parole sbagliate?</h3><p class="about-text">Premi «Correggi il testo» e cambia qualsiasi riga. Il pulsante accanto a una riga la fa sentire con la voce. Invio taglia una riga in due.</p><h3>Cantala ancora</h3><p class="about-text">«Salva la canzone» crea un solo file con tutto. Riaprilo qui quando vuoi, anche su un altro dispositivo.</p></div>
+    <p class="about-small computer-only" data-i18n="helpKeys">Con la tastiera: Spazio avvia o mette in pausa, ← e → vanno alla riga prima o dopo, F è lo schermo intero, O sceglie un file.</p>
+  </div>
+
+  <div id="about-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1" style="display:none">
+    <div class="modal-header">
+      <h2 id="about-title" data-i18n="aboutTitle">Informazioni su Crea karaoke</h2>
+      <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+    </div>
+    <p class="about-text" data-i18n="aboutBody">Trasforma una canzone che hai in <strong>karaoke</strong>: la voce si spegne e le parole si illuminano mentre vengono cantate.<br><br>Niente è perfetto: un po’ di voce può restare nella musica, anche i cori si spengono e qualche parola viene sentita male. Quelle si possono correggere.</p>
+    <p class="about-small" data-i18n="aboutSite">Strumenti musicali gratuiti e <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">open source</a> di <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.</p>
+    <p class="about-small" data-i18n="aboutCredits">La voce è separata da <a href="https://github.com/ZFTurbo/Music-Source-Separation-Training" target="_blank" rel="noopener noreferrer">SC-Former</a> (dalla raccolta di Roman Solovyev) e il testo è ascoltato da <a href="https://github.com/openai/whisper" target="_blank" rel="noopener noreferrer">Whisper</a> (OpenAI), entrambi con licenza MIT, con <a href="https://onnxruntime.ai" target="_blank" rel="noopener noreferrer">ONNX Runtime</a> (Microsoft, licenza MIT); la voce di una canzone salvata è fatta da <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener noreferrer">LAME</a> in JavaScript (lamejs, LGPL-3.0). I video di YouTube suonano nel lettore di YouTube.</p>
+    <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+  </div>
+
+  <div id="support-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="support-title" aria-describedby="support-body" style="display:none">
+    <div class="centered-modal support-card">
+      <button class="close-btn support-close" data-i18n-aria="closeAria" aria-label="Chiudi" hidden>×</button>
+      <h2 id="support-title" data-i18n="supportTitle">Sostieni Crea karaoke</h2>
+      <p id="support-body" data-i18n="supportBody">Hai cantato bene? Aiuta questi strumenti musicali a restare gratuiti, senza pubblicità e a crescere!</p>
+      <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Sostienici su Patreon</a>
+      <button class="btn support-continue" disabled></button>
+    </div>
+  </div>
+
+  <script type="module" src="../../karaoke-maker/karaoke-maker.js"></script>
+</body>
+</html>

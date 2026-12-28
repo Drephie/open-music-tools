@@ -236,6 +236,23 @@ export const SEO = {
       "about": "Impara a suonare al pianoforte una canzone che ti piace: scegli un MP3 o un altro file, guarda con quali tasti e dita si suona ogni accordo, esercitati sui cambi, suona qualche battuta lentamente in loop e poi suona con tutta la canzone."
     }
   },
+  "karaoke-maker": {
+    "en": {
+      "title": "Karaoke Maker – Make Karaoke from Any Song or YouTube Link, Free | Open Music Tools",
+      "desc": "Make karaoke from a song you have, free, on your device. Open a sound or video file, or paste a YouTube link on a computer: the voice goes quiet and the words light up as they are sung. Nothing is uploaded.",
+      "about": "Turn a song you have into karaoke on your own device: open a sound or video file, or paste a YouTube link on a computer. The voice is taken out, the words are found and light up as they are sung, and you can fix any wrong word."
+    },
+    "es": {
+      "title": "Creador de karaoke – Haz karaoke con cualquier canción o YouTube, gratis | Open Music Tools",
+      "desc": "Haz karaoke gratis con una canción que tengas, en tu dispositivo. Abre un archivo de sonido o vídeo, o pega un enlace de YouTube en un equipo de escritorio o portátil: la voz se apaga y la letra se ilumina a tiempo. No se sube nada.",
+      "about": "Convierte una canción que tengas en karaoke en tu propio dispositivo: abre un archivo de sonido o vídeo, o pega un enlace de YouTube en un equipo de escritorio o portátil. Se quita la voz, se encuentra la letra, que se ilumina a medida que se canta, y puedes corregir cualquier palabra."
+    },
+    "it": {
+      "title": "Crea karaoke – Fai il karaoke da una canzone o da YouTube, gratis | Open Music Tools",
+      "desc": "Crea gratis il karaoke di una canzone che hai, sul tuo dispositivo. Apri un file audio o video, o incolla un link di YouTube su un computer: la voce si spegne e le parole si illuminano a tempo. Niente viene caricato.",
+      "about": "Trasforma una canzone che hai in karaoke sul tuo dispositivo: apri un file audio o video, o incolla un link di YouTube su un computer. La voce viene tolta, le parole vengono trovate e si illuminano mentre si cantano, e puoi correggere ogni parola sbagliata."
+    }
+  },
   "vocal-splitter": {
     "en": {
       "title": "Vocal Splitter – Free Vocal Remover, Get the Instrumental and the Voice | Open Music Tools",
