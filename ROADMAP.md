@@ -10,7 +10,7 @@
 |---|---|---|
 | **Choordination** | Hand-tracking chord instrument (exists; changes pending) | theory, sound, transport |
 | **Chordigits** | Count chords in front of the camera: the number hand shows I to VII (1-5 fingers, 🤙 VI, 🤘 VII, or sign-language 6 and 7) and its height the octave; the other hand shows its palm for major, its back for minor, its edge (sideways) for the key's own chord (2026-11-19, Drephie: tilting wasn't good), and its fingers add a 7th, sus4 or add9. A chord plays once both hands are still for 0.2 s; a fist stops. Full-screen camera page in the suite's style with the seven numbers (I ii iii IV V vi vii°) as buttons; Dreamy synth with glide; keys and buttons without the camera (Chromatic there only). Ideas from Eric Wei's Gesture Synth, not its code (built and redesigned 2026-11-04, `chordigits/`; spec `specs/chordigits.md`; camera hand test: Drephie) | hands, theory, sound |
-| **Digital Piano** | Touch-first piano with good sound that names the chord you play (done 2026-10-23 as **Piano**, `piano/`; spec `specs/piano.md`). MIDI keyboard input postponed by Drephie | theory, sound |
+| **Digital Piano** | Touch-first piano with good sound that names the chord you play (done 2026-10-23 as **Piano**, `piano/`; spec `specs/piano.md`). MIDI keyboard input postponed by Drephie . Since 2026-12-28 with a metronome window and recording to an MP3 (Drephie; the click in the file or not, and Record my voice in Settings; listening and iPhone test still to do) | theory, sound, transport, recorder |
 | **Metronome** | Metronome and tap tempo (done 2026-10-23; spec `specs/metronome.md`) | transport |
 | **Pitch Detection** | The Vocal Tuner and the Pitch Detector in one page at `vocal-tuner/` (2026-12-18, Drephie; spec `specs/pitch-detection.md`), with a **Tuner** view (the note, its cents, in tune within ±10 cents, ±5 in Hard mode, and the 3D wave ball) and a **Graph** view (the line of your pitch over time with piano keys to tap, pause and look back, a key to highlight, microphone sensitivity). One microphone feeds both, so the Graph can look back at what you sang in the Tuner view. The view you used last is remembered; `?view=graph` opens the Graph. `/pitch-detector/` stays as a small page that sends people to the Graph view (kept for search results and shared links). Old specs: `specs/vocal-tuner.md`, `specs/pitch-detector.md` (done 2026-10-30 as two tools; Drephie's phone tests: all good / passed). The merge is not yet phone-tested | pitch, theory, sound |
 | **Instrument Tuner** | Pick an instrument and tuning, play a string: which string, how far off, "tighten" or "loosen", in tune within 5 cents (2 in Hard mode). Guitar (standard, drop D, half step down, DADGAD, open G, open D), bass 4 and 5 strings, ukulele (standard, low G, baritone), violin, viola, cello, and any note. The strings are drawn down the screen and the one you play vibrates with your sound; strings are found automatically, or tap one to stay on it (done 2026-10-30, `instrument-tuner/`; spec `specs/instrument-tuner.md`; Drephie's phone test: all good; split from the Tuner by Drephie, 2026-10-24) | pitch, theory |
@@ -67,6 +67,7 @@ Each module starts with a header comment describing its API: read that, not the 
 - `model-files.js` (2026-12-16, for the three above): fetches the models in `vendor/` once and keeps them on the device, also ahead of time (`fetchAhead`) and on a first visit, when `sw.js` isn't running yet.
 - `project-file.js` (2026-12-16, for the Chord Finder): one `.omt` file with a sound file and a tool's data, packed and read back (`projectBlob`, `readProject`). The Jam Machine's `.omt` files are plain text: each tool refuses the other's. Tests: `tests/chord-finder.html`.
 - `vendor/signalsmith-stretch/` (Signalsmith Stretch 1.3.2, MIT) and `vendor/lamejs/` (`@breezystack/lamejs` 1.2.7, LGPL-3.0), 2026-12-11, for the Key & Speed Changer: our own copies, unchanged. The Key & Speed Changer drives the stretch library's WebAssembly core directly in a worker (`key-speed-changer/engine.js`, outside the audio clock) and uses its AudioWorklet node for Try it; tested on made-up tones measured with the pitch engine (`tests/key-speed-changer.html`, also with `jsc`).
+- `recorder.js` (2026-12-28; with `recorder-worker.js`, `recorder-worklet.js`, `mp4.js` and `ui/save-take.js`): records a tool's sound inside the page. The Piano uses it (`piano/record.js` cuts the count-in and makes the MP3); the picture part, for Chordigits and Choordination, is on the branch `claude/in-browser-recording-aa50e0`.
 
 ## Phases
 
@@ -93,7 +94,7 @@ Removed after Drephie's hand test (2026-10-23): the YOLO sign (didn't work) and 
 
 ## Piano: later ideas (not in the first version)
 
-MIDI keyboard input (Chrome, Edge and Firefox; not possible on iPhone, iPad or Safari), record and download, a key setting with scale dots, softer and louder by touch. Drephie picks.
+MIDI keyboard input (Chrome, Edge and Firefox; not possible on iPhone, iPad or Safari), a key setting with scale dots, softer and louder by touch. Drephie picks.
 
 ## Ear Trainer: later ideas (not in the first version)
 

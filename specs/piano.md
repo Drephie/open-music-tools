@@ -31,9 +31,9 @@ A piano in the browser for anyone: play notes and chords, hear a real grand pian
 - Keeps the phone screen awake while a drone sounds (on the real https site) *(Claude's pick, at build time)*.
 - On iPhone the very first touch may sound a moment late: browsers allow sound only once a finger has lifted after a tap.
 
-## Proposal: metronome and recording (2026-12-28, waiting for Drephie's yes)
+## Metronome and recording (approved by Drephie and built 2026-12-28)
 
-Drephie: "I would like for piano to have a metronome option and also a record option, where I can record an audio file of me playing the piano. And the BPM underneath can either be muted or heard in the audio based on what you choose." Everything else here is *Claude's pick* until approved.
+Drephie: "I would like for piano to have a metronome option and also a record option, where I can record an audio file of me playing the piano. And the BPM underneath can either be muted or heard in the audio based on what you choose." Everything else here was *Claude's pick*, approved with the plan.
 
 **On screen:** two new buttons in the top bar, left of "?": a metronome, then a red record dot (the place `design-rules.md` gives recording). On phones they join the one bar row; Hold | Ring | Drone moves to the bottom row when there is too little room, as it does today. The keys stay as tall as now.
 
@@ -45,8 +45,8 @@ Drephie: "I would like for piano to have a metronome option and also a record op
 - Speed, beats, volume and the Off / On choice are remembered. It never starts by itself.
 
 **Recording.** The piano's own sound, and your voice only if you switch it on in Settings. Nothing is uploaded.
-- Press the dot to start. If the metronome is on, one bar is counted in first; the count is never in the file, which starts on beat 1. If it is off, recording starts at once.
-- While it records, the dot becomes a stop square with the time beside it. Press it to stop.
+- Press the dot to start. If the metronome is on, one bar is counted in first; the count is never in the file, which starts 0.1 s before beat 1 *(at build time: a note struck a little early keeps its beginning)*. If it is off, recording starts at once.
+- While it records, the dot becomes a stop square with the time under it *(at build time: so no button moves under a finger)*. Press it to stop.
 - The file is an MP3: small, and it opens everywhere. It is saved the way Chordigits and Choordination will do it: downloaded on a computer; on a phone a small card offers Share or Download.
 - The metronome's speed, beats and Off / On choice can't change during a recording. Stopping the metronome or changing the piano's sound can.
 - A recording stops by itself after 30 minutes and is saved. Leaving the page while recording asks first: Leave or Stay.
@@ -62,7 +62,7 @@ Drephie: "I would like for piano to have a metronome option and also a record op
 
 **Built on:**
 - `shared/transport.js` for the click. One small addition: a way to send the clicks into a recording too. The Metronome and other tools don't change.
-- `shared/recorder.js` and `shared/ui/save-take.js`, from the branch `claude/in-browser-recording-aa50e0`, which is not in `main` yet. It already records sound alone as a WAV. So the metronome comes first, and recording follows when that branch is merged. Nothing is built twice.
+- `shared/recorder.js` and `shared/ui/save-take.js`, the engine made for Chordigits and Choordination on the branch `claude/in-browser-recording-aa50e0`. Only its shared files were taken from there, so the changes to those two tools wait for Drephie's own yes. It gained two things here: it says when a take begins, and it fills with silence what the browser skips while a take begins (up to 0.19 s in Chrome: everything after it came too early).
 - To turn that WAV into the MP3, the encoder the Vocal Splitter uses (`vocal-splitter/files.js`).
 
 **Also changes:** the Privacy page (it names every tool that uses the microphone or records), "Nothing is recorded" under Privacy and credits above, Help and About, all texts in English, Spanish and Italian, and the search texts.
@@ -73,7 +73,7 @@ Drephie: "I would like for piano to have a metronome option and also a record op
 
 ## Not in this version
 
-MIDI keyboard input (Drephie, 2026-10-23: computer keys only; MIDI wouldn't work on iPhone anyway), recording and download, a key setting with scale dots, softer and louder by touch, the pitch monitor (Phase 3, from Diapason's Intonazione), offline and install (Phase 6).
+MIDI keyboard input (Drephie, 2026-10-23: computer keys only; MIDI wouldn't work on iPhone anyway), a key setting with scale dots, softer and louder by touch, the pitch monitor (Phase 3, from Diapason's Intonazione), offline and install (Phase 6).
 
 ## Layout
 
@@ -104,7 +104,7 @@ In this browser only: sound, Hold/Ring/Drone, names on/off, Do/C, key size, wher
 
 ## Privacy and credits
 
-Nothing is recorded or uploaded, and there is no microphone. The piano samples (Salamander Grand Piano by Alexander Holm, CC BY 3.0) load from the Tone.js site and are credited in About. The other five sounds are made in the browser.
+Nothing is uploaded. A recording is made only when you press the dot, and the microphone is used only then and only with Record my voice on. The piano samples (Salamander Grand Piano by Alexander Holm, CC BY 3.0) load from the Tone.js site and are credited in About. The other five sounds are made in the browser.
 
 ## How we check it
 
