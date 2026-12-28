@@ -8,7 +8,7 @@
  *        { frame: VideoFrame }             a picture; its timestamp is the AudioContext's clock
  *   out  { can: { codec, bitrate } | null }
  *        { took: 1 }      a picture is encoded: the page never has more than a few waiting
- *        { file: Blob, seconds, frames }   after the sound's end
+ *        { file: Blob, seconds, began, lost, frames }   began: when its first sample sounded, on the AudioContext's clock; lost: seconds the browser skipped; after the sound's end
  *        { error }
  *
  * The encoded pieces go into Blobs of a few MB, which the browser may keep on disk, so
@@ -84,7 +84,7 @@ async function silenceBefore(rate) {
 
 function start({ video, width, height, rate, codec, bitrate }, sound) {
   const parts = [], blobs = [];
-  let waiting = 0, first = null, samples = 0, frames = 0, lastKey = -Infinity, lastTime = -1, early = null, ended = false;
+  let waiting = 0, first = null, samples = 0, frames = 0, lastKey = -Infinity, lastTime = -1, early = null, ended = false, lost = 0;
   const keep = (bytes) => {
     parts.push(bytes);
     waiting += bytes.byteLength;
@@ -134,6 +134,13 @@ function start({ video, width, height, rate, codec, bitrate }, sound) {
       first = at;
       if (early) { picture(early); early = null; }
     }
+    // A browser may skip some sound, mostly while a recording begins, and its clock goes on:
+    // silence takes the place of what it skipped, or everything after it comes too early.
+    const gap = at - first - samples;
+    if (gap > 0) { lost += gap; put(new Float32Array(gap), new Float32Array(gap), gap); }
+    put(left, right, n);
+  }
+  function put(left, right, n) {
     if (video) {
       const data = new Float32Array(n * 2);
       data.set(left.subarray(0, n)); data.set(right.subarray(0, n), n);
@@ -163,7 +170,7 @@ function start({ video, width, height, rate, codec, bitrate }, sound) {
       head = mp4.head({ avcC, colours, aac, skip: Math.max(0, await skip), samples });
       type = 'video/mp4';
     } else { head = [wavHead(samples, rate)]; type = 'audio/wav'; }
-    postMessage({ file: new Blob([...head, ...blobs, ...parts], { type }), seconds: samples / rate, frames });
+    postMessage({ file: new Blob([...head, ...blobs, ...parts], { type }), seconds: samples / rate, began: first / rate, lost: lost / rate, frames });
     job = null;
   }
 

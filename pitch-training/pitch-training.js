@@ -15,6 +15,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
+import { createMove } from '../shared/ui/move-progress.js';
 import { accidentalHtml, prettyName } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, spaceIsFor } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
@@ -712,12 +713,14 @@ const finder = createVoiceFinder({
 });
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
+const move = createMove({ t });
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, helpModal, supportModal, voiceModal],
+  modals: [settingsModal, move.modal, aboutModal, helpModal, supportModal, voiceModal],
   onHidden: (was) => { if (was.includes(voiceModal)) { finder.stop(); micNotice.hide(); if (!settings.asked) { settings.asked = true; save(); } } },   // closed without choosing: not asked twice
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
+move.connect(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 // After 30 s untouched, coming back opens the Patreon window (at most every 40 min).
 // A running warm-up counts as use, so it never interrupts singing.
@@ -817,3 +820,4 @@ measure();
 requestDraw();
 loadRack().catch(() => {});   // the piano samples start loading now, so Start is ready sooner
 registerHubWorker();
+move.start();

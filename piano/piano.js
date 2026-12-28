@@ -16,6 +16,8 @@ import { pageSound } from '../shared/audio-session.js';
 import { keepAwake } from '../shared/wake-lock.js';
 import { prettyChord as pretty, prettyChordHtml as prettyHtml } from '../shared/ui/accidentals.js';
 import { startGlass } from '../shared/ui/glass.js';
+import { createMetronome, readMetronome } from './metronome.js';
+import { createTakes } from './record.js';
 import { PIANO_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -34,7 +36,7 @@ const KEYMAP = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, 
 const SETTINGS_KEY = 'piano.settings.v1';
 
 // On iPhone, play even when the silent switch is on (Safari 16.4+; ignored elsewhere).
-pageSound({ isPlaying: () => sounding.size > 0, stop: () => { releaseEverything(); stopAll(); if (rack) rack.silence(); } });
+pageSound({ isPlaying: () => sounding.size > 0 || metronome.playing || takes.busy, stop: () => { takes.stop(); metronome.stop(); releaseEverything(); stopAll(); if (rack) rack.silence(); } });
 
 // --- SETTINGS (remembered in this browser only) ---
 function readSettings() {
@@ -49,6 +51,9 @@ function readSettings() {
     firstWhite: int(s.firstWhite, 0, 51, -1),   // the leftmost white key on screen; -1: around middle C
     volume: int(s.volume, 0, 100, 100),
     flip: s.flip === true,
+    ...readMetronome(s),
+    recClick: s.recClick === true,   // the metronome's click in the recording
+    recVoice: s.recVoice === true,   // the microphone too
   };
 }
 const settings = readSettings();
@@ -74,7 +79,7 @@ const soundSelect = $('sound-select'), modeSeg = $('mode-seg'), notationSeg = $(
 const sound = soundLine($('loading'), t);
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 const volSlider = $('volume-slider'), volOut = $('volume-out');
-const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpModal = $('help-modal'), supportModal = $('support-modal');
+const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), metModal = $('met-modal'), helpModal = $('help-modal'), supportModal = $('support-modal');
 
 // --- NOTE NAMES ---
 // Theory spells with '#' and 'b'; the screen shows ♯ and ♭.
@@ -92,8 +97,11 @@ function loadRack() {
   }
   return rackLoading;
 }
+// shared/sound.js plans sounds 20 ms ahead, less than Tone's own timer (50 ms): the metronome's
+// clicks would come late. The keys play at Tone.immediate(), so a longer look ahead never slows them.
+const wakeSound = () => startAudio().then(() => { Tone.getContext().lookAhead = 0.2; });   // Tone.start() runs at once, inside the tap
 function ensureAudio() {
-  if (Tone.context.state !== 'running') startAudio();   // Tone.start() runs at once, inside the tap
+  if (Tone.context.state !== 'running') wakeSound();
   if (!rack) {
     sound.asked();
     loadRack();
@@ -102,7 +110,7 @@ function ensureAudio() {
 // Browsers allow sound only after a tap, and for a finger they count the
 // lift, not the touch: keys play on touch-down, so the first lift (anywhere)
 // unlocks the sound too. A note struck before that sounds when it unlocks.
-const unlockAudio = () => { if (Tone.context.state !== 'running') startAudio(); };
+const unlockAudio = () => { if (Tone.context.state !== 'running') wakeSound(); };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, true));
 
 // What is sounding: midi -> { inst, drone, timer }. Keys held down count per
@@ -173,8 +181,11 @@ function stopAll() {
   for (const m of [...sounding.keys()]) stopNote(m);
   if (rack) Object.values(rack.instruments).forEach((inst) => inst.releaseAll(Tone.immediate()));
   paintKeys();
-  keepAwake(false);
+  stayAwake();
 }
+
+// The screen stays on while a drone, the metronome or a recording goes on by itself.
+const stayAwake = () => keepAwake(metronome.playing || takes.busy || [...sounding.values()].some((v) => v.drone));
 
 function pressKey(source, m) {
   if (m < LOW || m > HIGH) return;
@@ -186,7 +197,7 @@ function pressKey(source, m) {
   if (settings.mode === 'drone') {
     if (sounding.get(m)?.drone) stopNote(m);
     else startNote(m, { drone: true });
-    keepAwake([...sounding.values()].some((v) => v.drone));
+    stayAwake();
   } else {
     startNote(m, { ring: settings.mode === 'ring' });
   }
@@ -547,11 +558,12 @@ function layout() {
 // On a sideways phone the mode switch sits in the top row beside the chord
 // name. When that leaves the name too little room (small phones, longer words
 // in Spanish or Italian), it moves down beside the scroll bar (body.tight).
-const controls = document.querySelector('.controls'), scrubRow = document.querySelector('.scrub-row');
+const controls = document.querySelector('.controls'), scrubRow = document.querySelector('.scrub-row'), soundGroup = document.querySelector('.sound-group');
 function placeModeSwitch() {
   const body = document.body.classList;
-  if (body.contains('tight')) { body.remove('tight'); controls.prepend(modeSeg); }
+  if (body.contains('tight')) { body.remove('tight', 'tighter'); controls.prepend(modeSeg, soundGroup); }
   if (body.contains('compact') && readout.clientWidth < 140) { body.add('tight'); scrubRow.prepend(modeSeg); }
+  if (body.contains('tight') && readout.clientWidth < 110) { body.add('tighter'); modeSeg.after(soundGroup); }   // the smallest phones: the sound too
 }
 // Screen point -> point on the (possibly turned) stage.
 function toLocal(x, y) {
@@ -674,10 +686,26 @@ function setVolume(v) {
   save();
 }
 volSlider.addEventListener('input', () => setVolume(Number(volSlider.value)));
+const metronome = createMetronome({ settings, save, t, wakeSound, onChange: () => stayAwake() });
+const takes = createTakes({
+  settings, t, stage, metronome, rack: () => rack,
+  ready: () => { ensureAudio(); return Promise.all([wakeSound(), loadRack()]); },
+  onChange: () => { metronome.lock(takes.busy); $('rec-click').disabled = $('rec-voice').disabled = takes.busy; stayAwake(); },
+});
+function setSwitch(id, key, on) {
+  settings[key] = on;
+  $(id).setAttribute('aria-checked', String(on));
+  if (id === 'rec-voice') $('rec-voice-tip').hidden = !on;
+  save();
+}
+for (const [id, key] of [['rec-click', 'recClick'], ['rec-voice', 'recVoice']]) {
+  setSwitch(id, key, settings[key]);
+  $(id).addEventListener('click', () => setSwitch(id, key, !settings[key]));
+}
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, helpModal, supportModal],
+  modals: [settingsModal, metModal, aboutModal, helpModal, supportModal],
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
@@ -685,8 +713,9 @@ document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventL
 // After 30 s untouched, coming back opens the Patreon window (at most every 40 min).
 // A sounding note (held, ringing or a drone) counts as use, so it never interrupts.
 // Players pause between phrases: 8 s without a touch before the window may come.
-const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => sounding.size > 0 || holds.size > 0 });
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => sounding.size > 0 || holds.size > 0 || metronome.playing || takes.busy });
 document.querySelectorAll('.settings-btn').forEach((b) => b.addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget)));
+document.querySelectorAll('.met-btn').forEach((b) => b.addEventListener('click', (e) => modals.open(metModal, e.currentTarget)));
 aboutAndHelp(modals);
 // The phone layout has no name to press: its Help window leads to About.
 $('help-about').addEventListener('click', () => modals.open(aboutModal, document.querySelector('.bar-icons .help-btn')));
@@ -704,6 +733,8 @@ watchLook((look) => {
 
 function applyLanguage() {
   i18n.apply();
+  metronome.retell();
+  takes.retell();
   sound.retell();
   showNotation();   // Do/C may follow the language
   showModeHint();

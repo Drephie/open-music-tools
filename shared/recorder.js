@@ -14,7 +14,8 @@
  *                        the microphone is asked for here
  *   recorder.frame(nowMs, fresh)   after the tool has drawn, on every animation frame.
  *                        fresh: a new camera picture was used
- *   await recorder.stop() -> { file, seconds } (a File), or null when nothing was recorded
+ *   await recorder.stop() -> { file, seconds, began } (a File; began: when it starts, on the
+ *                        AudioContext's clock), or null when nothing was recorded
  *
  * HOW: shared/record-picture.js puts the picture together on the graphics chip, up to 30
  * times a second. The sound is tapped on the audio thread (recorder-worklet.js). Both go
@@ -212,7 +213,7 @@ export function createRecorder({ name, master, picture = null, voiceLost = () =>
       set('finishing');
       if (media) media.stop(); else node.port.postMessage({});
       closeVoice();
-      const { file, seconds, error } = await result;
+      const { file, seconds, began: first, error } = await result;
       disconnect();
       if (film) picture.close();
       media = null;
@@ -223,7 +224,7 @@ export function createRecorder({ name, master, picture = null, voiceLost = () =>
       const end = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'audio/wav': 'wav', 'audio/mp4': 'm4a', 'audio/webm': 'webm' }[file.type] || 'mp4';
       const day = new Date(), two = (n) => String(n).padStart(2, '0');
       const stamp = `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}-${two(day.getHours())}-${two(day.getMinutes())}-${two(day.getSeconds())}`;
-      return { file: new File([file], `${name}-${stamp}.${end}`, { type: file.type }), seconds };
+      return { file: new File([file], `${name}-${stamp}.${end}`, { type: file.type }), seconds, began: first };
     },
   };
 }

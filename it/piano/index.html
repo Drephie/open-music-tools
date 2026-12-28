@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
   <title>Pianoforte online che riconosce gli accordi – Gratis | Open Music Tools</title>
-  <meta name="description" content="Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni. Suono di pianoforte vero, con il dito o il mouse. Funziona nel browser; niente viene caricato.">
+  <meta name="description" content="Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni, con metronomo e registrazione in MP3. Suono vero, con il dito o il mouse. Niente viene caricato.">
   <link rel="canonical" href="https://openmusictools.org/it/piano/">
   <link rel="alternate" hreflang="en" href="https://openmusictools.org/piano/">
   <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/piano/">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Open Music Tools">
   <meta property="og:title" content="Pianoforte online che riconosce gli accordi – Gratis | Open Music Tools">
-  <meta property="og:description" content="Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni. Suono di pianoforte vero, con il dito o il mouse. Funziona nel browser; niente viene caricato.">
+  <meta property="og:description" content="Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni, con metronomo e registrazione in MP3. Suono vero, con il dito o il mouse. Niente viene caricato.">
   <meta property="og:url" content="https://openmusictools.org/it/piano/">
   <meta property="og:image" content="https://openmusictools.org/piano/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="../../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../../shared/ui/themes.css">
   <link rel="stylesheet" href="../../shared/ui/select.css">
+  <link rel="stylesheet" href="../../shared/ui/switch.css">
   <link rel="stylesheet" href="../../shared/ui/page.css">
   <link rel="stylesheet" href="../../shared/ui/glass.css">
   <link rel="stylesheet" href="../../piano/piano.css">
@@ -49,6 +50,14 @@
   <link rel="modulepreload" href="../../shared/wake-lock.js">
   <link rel="modulepreload" href="../../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../../shared/ui/glass.js">
+  <link rel="modulepreload" href="../../piano/metronome.js">
+  <link rel="modulepreload" href="../../shared/transport.js">
+  <link rel="modulepreload" href="../../piano/record.js">
+  <link rel="modulepreload" href="../../shared/recorder.js">
+  <link rel="modulepreload" href="../../shared/microphone.js">
+  <link rel="modulepreload" href="../../shared/ui/save-take.js">
+  <link rel="modulepreload" href="../../shared/ui/mic-notice.js">
+  <link rel="modulepreload" href="../../shared/media-errors.js">
   <link rel="modulepreload" href="../../piano/strings.js">
   <!-- /Modules -->
 </head>
@@ -67,6 +76,13 @@
         <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="Informazioni sul Piano"><span data-i18n="title">Piano</span></button></h1>
         <p id="seo-about" class="visually-hidden">Un pianoforte online gratuito: suona i tasti sullo schermo e ti mostra il nome dell’accordo o della nota che suoni. Utile per imparare gli accordi e controllare le note di una canzone.</p>
         <div class="header-actions">
+          <button class="icon-btn met-btn" aria-haspopup="dialog" data-i18n-aria="metronome" aria-label="Metronomo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 8.5 14.6 4H9.4L5.5 20.5h13L17.4 15"/><path d="M6.6 16.2h11"/><path d="M12 16 19.5 5.5"/></svg>
+          </button>
+          <button class="icon-btn rec-btn" data-i18n-aria="recStart" aria-label="Registra">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="rec-dot" cx="12" cy="12" r="7" fill="currentColor"/><rect class="rec-square" x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            <span class="rec-time" aria-hidden="true"></span>
+          </button>
           <button class="icon-btn help-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="Come funziona">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
           </button>
@@ -100,6 +116,13 @@
               <div class="custom-select"><select id="sound-select"></select></div>
             </div>
             <div class="bar-icons">
+              <button class="icon-btn met-btn" aria-haspopup="dialog" data-i18n-aria="metronome" aria-label="Metronomo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 8.5 14.6 4H9.4L5.5 20.5h13L17.4 15"/><path d="M6.6 16.2h11"/><path d="M12 16 19.5 5.5"/></svg>
+              </button>
+              <button class="icon-btn rec-btn" data-i18n-aria="recStart" aria-label="Registra">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="rec-dot" cx="12" cy="12" r="7" fill="currentColor"/><rect class="rec-square" x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+                <span class="rec-time" aria-hidden="true"></span>
+              </button>
               <button class="icon-btn help-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="Come funziona">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
               </button>
@@ -110,6 +133,7 @@
           </div>
         </section>
         <p id="mode-hint" class="mode-hint" aria-live="polite"></p>
+        <p id="rec-line" class="rec-line" role="status" hidden></p>
 
         <div id="keys-wrap" class="keys-wrap" role="group" data-i18n-aria="keysAria" aria-label="Tasti del pianoforte">
           <div id="kb" class="kb"></div>
@@ -181,6 +205,54 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/></svg>
         </button>
       </div>
+      <div class="setting-row switch-row voice-row">
+        <label id="rec-voice-label" for="rec-voice" data-i18n="recVoice">Registra la mia voce</label>
+        <button id="rec-voice" class="switch" role="switch" aria-checked="false" aria-labelledby="rec-voice-label" aria-describedby="rec-voice-tip"></button>
+        <p id="rec-voice-tip" class="hint" data-i18n="recVoiceTip" hidden>Usa le cuffie: senza, il microfono sente anche il pianoforte e il clic.</p>
+      </div>
+      </div>
+    </div>
+
+    <div id="met-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="met-title" tabindex="-1" style="display:none">
+      <div class="modal-header">
+        <h2 id="met-title" data-i18n="metronome">Metronomo</h2>
+        <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
+      </div>
+      <div class="met-grid">
+        <div class="met-main">
+          <button id="met-start" class="btn btn-primary">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            <span id="met-start-label" data-i18n="metStart">Avvia</span>
+          </button>
+          <button id="met-tap" class="btn" data-i18n="metTap" data-i18n-aria="metTapAria" aria-label="Batti il tempo: tocca a ritmo con la musica">Batti il tempo</button>
+        </div>
+        <div class="setting-row met-tempo">
+          <div class="stepper" role="group" data-i18n-aria="metTempo" aria-label="Tempo">
+            <button id="met-slower" class="round-btn small" data-i18n-aria="metSlower" aria-label="Più lento">−</button>
+            <span class="met-number"><output id="met-bpm" aria-live="polite">100</output> BPM</span>
+            <button id="met-faster" class="round-btn small plus" data-i18n-aria="metFaster" aria-label="Più veloce">+</button>
+          </div>
+          <input id="met-bpm-slider" class="range" type="range" min="40" max="240" step="1" value="100" data-i18n-aria="metTempo" aria-label="Tempo">
+        </div>
+        <div class="setting-row">
+          <span id="met-beats-label" class="setting-label" data-i18n="metBeats">Battiti per battuta</span>
+          <div id="met-beats" class="seg own-lens" role="group" aria-labelledby="met-beats-label">
+            <button data-beats="2" aria-pressed="false">2</button>
+            <button data-beats="3" aria-pressed="false">3</button>
+            <button data-beats="4" aria-pressed="true">4</button>
+            <button data-beats="6" aria-pressed="false">6</button>
+          </div>
+        </div>
+        <div class="setting-row volume-row">
+          <label for="met-volume" data-i18n="metVolume">Volume del clic</label>
+          <input id="met-volume" class="range" type="range" min="0" max="100" step="1" value="70">
+          <output id="met-volume-out" for="met-volume">70%</output>
+        </div>
+        <div class="setting-row switch-row">
+          <label id="rec-click-label" for="rec-click" data-i18n="recClick">Clic nella registrazione</label>
+          <button id="rec-click" class="switch" role="switch" aria-checked="false" aria-labelledby="rec-click-label"></button>
+        </div>
       </div>
     </div>
 
@@ -189,7 +261,7 @@
         <h2 id="help-title" data-i18n="help">Come funziona</h2>
         <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
       </div>
-      <div class="about-blocks" data-i18n="helpBody"><ul class="about-text"><li><strong>Tieni</strong>: il tasto suona finché lo tieni premuto.</li><li><strong>Risuona</strong>: suona e si spegne piano piano da solo.</li><li><strong>Bordone</strong>: tocca un tasto per farlo suonare, toccalo di nuovo per fermarlo.</li></ul></div>
+      <div class="about-blocks" data-i18n="helpBody"><ul class="about-text"><li><strong>Tieni</strong>: il tasto suona finché lo tieni premuto.</li><li><strong>Risuona</strong>: suona e si spegne piano piano da solo.</li><li><strong>Bordone</strong>: tocca un tasto per farlo suonare, toccalo di nuovo per fermarlo.</li><li><strong>Metronomo</strong> (il suo pulsante è in alto): un clic che tiene il tempo mentre suoni.</li><li><strong>Registra</strong> (il punto rosso): salva quello che suoni come MP3 sul tuo dispositivo. Con il metronomo attivo, prima senti una battuta a vuoto. Nella finestra del metronomo scegli se il clic va nel file, e nelle Impostazioni puoi aggiungere la tua voce.</li></ul></div>
       <p class="about-small computer-only" data-i18n="helpKeys">Al computer: A W S E D F T G Y H U J K suonano i tasti da Do (le letterine sui tasti), Z e X li spostano di un’ottava in giù o in su, e tenendo premuto Spazio le note continuano a suonare.</p>
       <button id="help-about" class="btn" data-i18n="aboutTitle">Informazioni sul Piano</button>
     </div>

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://openmusictools.org/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/"/>
@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/es/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/"/>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/it/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/"/>
@@ -74,7 +74,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/piano/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/piano/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/piano/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/piano/"/>
@@ -82,7 +82,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/es/piano/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/piano/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/piano/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/piano/"/>
@@ -90,7 +90,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/it/piano/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/piano/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/piano/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/piano/"/>
@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/ear-trainer/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/ear-trainer/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/ear-trainer/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/ear-trainer/"/>
@@ -106,7 +106,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/es/ear-trainer/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/ear-trainer/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/ear-trainer/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/ear-trainer/"/>
@@ -114,7 +114,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/it/ear-trainer/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/ear-trainer/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/ear-trainer/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/ear-trainer/"/>
@@ -167,6 +167,30 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/falls-flat/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/falls-flat/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/falls-flat/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/stringalong/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/stringalong/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/es/stringalong/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/stringalong/"/>
+  </url>
+  <url>
+    <loc>https://openmusictools.org/it/stringalong/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/stringalong/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/stringalong/"/>
   </url>
   <url>
     <loc>https://openmusictools.org/jam-machine/</loc>
@@ -386,7 +410,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/pitch-training/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/pitch-training/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/pitch-training/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/pitch-training/"/>
@@ -394,7 +418,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/es/pitch-training/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/pitch-training/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/pitch-training/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/pitch-training/"/>
@@ -402,7 +426,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/it/pitch-training/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/pitch-training/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/pitch-training/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/pitch-training/"/>
@@ -410,7 +434,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/harmony-trainer/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/harmony-trainer/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/harmony-trainer/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/harmony-trainer/"/>
@@ -418,7 +442,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/es/harmony-trainer/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/harmony-trainer/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/harmony-trainer/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/harmony-trainer/"/>
@@ -426,7 +450,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/it/harmony-trainer/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/harmony-trainer/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/harmony-trainer/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/harmony-trainer/"/>
@@ -434,7 +458,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/music-theory/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/music-theory/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/music-theory/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/music-theory/"/>
@@ -442,7 +466,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/es/music-theory/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/music-theory/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/music-theory/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/music-theory/"/>
@@ -450,7 +474,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/it/music-theory/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/music-theory/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/music-theory/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/music-theory/"/>
@@ -458,7 +482,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/privacy/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/privacy/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/privacy/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/privacy/"/>
@@ -466,7 +490,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/es/privacy/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/privacy/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/privacy/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/privacy/"/>
@@ -474,7 +498,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/it/privacy/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/privacy/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/privacy/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/privacy/"/>
@@ -482,7 +506,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/terms/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/terms/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/terms/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/terms/"/>
@@ -490,7 +514,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/es/terms/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/terms/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/terms/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/terms/"/>
@@ -498,7 +522,7 @@
   </url>
   <url>
     <loc>https://openmusictools.org/it/terms/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/terms/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/terms/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/terms/"/>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
   <title>Online Piano that Names Your Chords – Free | Open Music Tools</title>
-  <meta name="description" content="A free online piano keyboard that tells you the name of the chord you play. Real piano sound, works with touch and mouse. Runs in your browser; nothing is uploaded.">
+  <meta name="description" content="A free online piano that tells you the name of the chord you play, with a metronome and recording to MP3. Real piano sound, touch or mouse. Nothing is uploaded.">
   <link rel="canonical" href="https://openmusictools.org/piano/">
   <link rel="alternate" hreflang="en" href="https://openmusictools.org/piano/">
   <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/piano/">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Open Music Tools">
   <meta property="og:title" content="Online Piano that Names Your Chords – Free | Open Music Tools">
-  <meta property="og:description" content="A free online piano keyboard that tells you the name of the chord you play. Real piano sound, works with touch and mouse. Runs in your browser; nothing is uploaded.">
+  <meta property="og:description" content="A free online piano that tells you the name of the chord you play, with a metronome and recording to MP3. Real piano sound, touch or mouse. Nothing is uploaded.">
   <meta property="og:url" content="https://openmusictools.org/piano/">
   <meta property="og:image" content="https://openmusictools.org/piano/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="../shared/fonts/fonts.css">
   <link rel="stylesheet" href="../shared/ui/themes.css">
   <link rel="stylesheet" href="../shared/ui/select.css">
+  <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/page.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="piano.css">
@@ -48,6 +49,14 @@
   <link rel="modulepreload" href="../shared/wake-lock.js">
   <link rel="modulepreload" href="../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
+  <link rel="modulepreload" href="metronome.js">
+  <link rel="modulepreload" href="../shared/transport.js">
+  <link rel="modulepreload" href="record.js">
+  <link rel="modulepreload" href="../shared/recorder.js">
+  <link rel="modulepreload" href="../shared/microphone.js">
+  <link rel="modulepreload" href="../shared/ui/save-take.js">
+  <link rel="modulepreload" href="../shared/ui/mic-notice.js">
+  <link rel="modulepreload" href="../shared/media-errors.js">
   <link rel="modulepreload" href="strings.js">
   <!-- /Modules -->
 </head>
@@ -66,6 +75,13 @@
         <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="About the Piano"><span data-i18n="title">Piano</span></button></h1>
         <p id="seo-about" class="visually-hidden">A free online piano: play the keys on the screen and it shows the name of the chord or note you play. Useful for learning chords and checking the notes of a song.</p>
         <div class="header-actions">
+          <button class="icon-btn met-btn" aria-haspopup="dialog" data-i18n-aria="metronome" aria-label="Metronome">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 8.5 14.6 4H9.4L5.5 20.5h13L17.4 15"/><path d="M6.6 16.2h11"/><path d="M12 16 19.5 5.5"/></svg>
+          </button>
+          <button class="icon-btn rec-btn" data-i18n-aria="recStart" aria-label="Record">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="rec-dot" cx="12" cy="12" r="7" fill="currentColor"/><rect class="rec-square" x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            <span class="rec-time" aria-hidden="true"></span>
+          </button>
           <button class="icon-btn help-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="How it works">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
           </button>
@@ -99,6 +115,13 @@
               <div class="custom-select"><select id="sound-select"></select></div>
             </div>
             <div class="bar-icons">
+              <button class="icon-btn met-btn" aria-haspopup="dialog" data-i18n-aria="metronome" aria-label="Metronome">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 8.5 14.6 4H9.4L5.5 20.5h13L17.4 15"/><path d="M6.6 16.2h11"/><path d="M12 16 19.5 5.5"/></svg>
+              </button>
+              <button class="icon-btn rec-btn" data-i18n-aria="recStart" aria-label="Record">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="rec-dot" cx="12" cy="12" r="7" fill="currentColor"/><rect class="rec-square" x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+                <span class="rec-time" aria-hidden="true"></span>
+              </button>
               <button class="icon-btn help-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="How it works">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
               </button>
@@ -109,6 +132,7 @@
           </div>
         </section>
         <p id="mode-hint" class="mode-hint" aria-live="polite"></p>
+        <p id="rec-line" class="rec-line" role="status" hidden></p>
 
         <div id="keys-wrap" class="keys-wrap" role="group" data-i18n-aria="keysAria" aria-label="Piano keys">
           <div id="kb" class="kb"></div>
@@ -180,6 +204,54 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/></svg>
         </button>
       </div>
+      <div class="setting-row switch-row voice-row">
+        <label id="rec-voice-label" for="rec-voice" data-i18n="recVoice">Record my voice</label>
+        <button id="rec-voice" class="switch" role="switch" aria-checked="false" aria-labelledby="rec-voice-label" aria-describedby="rec-voice-tip"></button>
+        <p id="rec-voice-tip" class="hint" data-i18n="recVoiceTip" hidden></p>
+      </div>
+      </div>
+    </div>
+
+    <div id="met-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="met-title" tabindex="-1" style="display:none">
+      <div class="modal-header">
+        <h2 id="met-title" data-i18n="metronome">Metronome</h2>
+        <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
+      </div>
+      <div class="met-grid">
+        <div class="met-main">
+          <button id="met-start" class="btn btn-primary">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            <span id="met-start-label" data-i18n="metStart">Start</span>
+          </button>
+          <button id="met-tap" class="btn" data-i18n="metTap" data-i18n-aria="metTapAria" aria-label="Tap tempo: tap along with the music">Tap tempo</button>
+        </div>
+        <div class="setting-row met-tempo">
+          <div class="stepper" role="group" data-i18n-aria="metTempo" aria-label="Tempo">
+            <button id="met-slower" class="round-btn small" data-i18n-aria="metSlower" aria-label="Slower">−</button>
+            <span class="met-number"><output id="met-bpm" aria-live="polite">100</output> BPM</span>
+            <button id="met-faster" class="round-btn small plus" data-i18n-aria="metFaster" aria-label="Faster">+</button>
+          </div>
+          <input id="met-bpm-slider" class="range" type="range" min="40" max="240" step="1" value="100" data-i18n-aria="metTempo" aria-label="Tempo">
+        </div>
+        <div class="setting-row">
+          <span id="met-beats-label" class="setting-label" data-i18n="metBeats">Beats per bar</span>
+          <div id="met-beats" class="seg own-lens" role="group" aria-labelledby="met-beats-label">
+            <button data-beats="2" aria-pressed="false">2</button>
+            <button data-beats="3" aria-pressed="false">3</button>
+            <button data-beats="4" aria-pressed="true">4</button>
+            <button data-beats="6" aria-pressed="false">6</button>
+          </div>
+        </div>
+        <div class="setting-row volume-row">
+          <label for="met-volume" data-i18n="metVolume">Click volume</label>
+          <input id="met-volume" class="range" type="range" min="0" max="100" step="1" value="70">
+          <output id="met-volume-out" for="met-volume">70%</output>
+        </div>
+        <div class="setting-row switch-row">
+          <label id="rec-click-label" for="rec-click" data-i18n="recClick">Click in the recording</label>
+          <button id="rec-click" class="switch" role="switch" aria-checked="false" aria-labelledby="rec-click-label"></button>
+        </div>
       </div>
     </div>
 
