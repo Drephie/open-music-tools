@@ -49,13 +49,14 @@ HTMLAnchorElement.prototype.click = function () {};
 const ask = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = async (a) => { asked++; window.mic = await ask.call(navigator.mediaDevices, a); return mic; };
 window.wait = (ms) => new Promise((r) => setTimeout(r, ms));
 window.key = (code, ms) => { const say = (type) => document.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true })); say('keydown'); setTimeout(() => say('keyup'), ms); };
-window.take = async ({ met, click = false, voice = false, chords = false, ms = 2200 }) => {
+window.take = async ({ met, click = false, voice = false, chords = false, ms = 1200 }) => {
   const turn = (id, on) => { const b = document.getElementById(id); if ((b.ariaChecked === 'true') !== on) b.click(); };
   turn('rec-click', click); turn('rec-voice', voice);
   const s = document.getElementById('met-bpm-slider'); s.value = 240; s.dispatchEvent(new Event('input'));
   const start = document.getElementById('met-start'); if (start.classList.contains('playing') !== met) start.click();
   const dot = document.querySelector('.rec-btn');
   saved.length = 0; dot.click();
+  for (let i = 0; i < 400 && !dot.matches('.recording:not(.counting)'); i++) await wait(25);   // after the count
   for (let left = ms; left > 0; left -= 550) { if (chords) for (const c of 'ASDFGHJKWE') key('Key' + c, 500); await wait(Math.min(550, left)); }
   dot.click();
   for (let i = 0; i < 100 && !saved.length; i++) await wait(50);
@@ -104,20 +105,21 @@ def files():
     r = page.js('take({ met: true })')
     check('click off, nobody plays: a silent file', r and r['peak'] < 0.001 and r['seconds'] > 0.5, r)
     check('an MP3 with the day in its name', r and r['name'].startswith('piano-20') and r['name'].endswith('.mp3'), r)
-    r = page.js('take({ met: true, click: true, chords: true, ms: 3300 })')
+    r = page.js('take({ met: true, click: true, chords: true, ms: 2200 })')
     check('ten notes and the click: loud, never clipped', r and 0.3 < r['peak'] < 0.99, r)
     check('the microphone was never asked for', r and r['asked'] == 0, r)
     r = page.js('take({ met: false, voice: true })')
     check('Record my voice: asked once, heard, let go of', r and r['asked'] == 1 and r['peak'] > 0.05 and r['mic'] == 'ended', r)
     page.js("document.querySelector('.rec-btn').click()")
-    time.sleep(0.8)
-    check('while recording: Stop on the button, the tempo locked', page.js("document.querySelector('.rec-btn').matches('.recording') && document.getElementById('met-tap').disabled"))
+    check('while recording: Stop on the button, the tempo locked', page.until("document.querySelector('.rec-btn').matches('.recording') && document.getElementById('met-tap').disabled", 10))
     page.js("document.querySelector('.rec-btn').click()")
     page.until("!document.getElementById('met-tap').disabled", 10)
     n = page.js('saved.length')
-    page.js("(document.getElementById('met-start').click(), document.querySelector('.rec-btn').click(), wait(500).then(() => document.querySelector('.rec-btn').click()))")
+    page.js("(document.getElementById('rec-voice').click(), document.getElementById('met-start').click(), document.querySelector('.rec-btn').click())")
+    counting = page.until("document.querySelector('.rec-btn').matches('.counting')", 10)
+    page.js("document.querySelector('.rec-btn').click()")
     page.until("!document.getElementById('met-tap').disabled", 10)
-    check('stopped during the count: no file, no message', page.js('saved.length') == n and not page.js("!!document.getElementById('mic-notice')"))
+    check('stopped during the count: no file, no message', counting and page.js('saved.length') == n and not page.js("!!document.getElementById('mic-notice')"))
     check('no errors', not page.errors, page.errors)
     chrome.close()
 

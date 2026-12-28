@@ -186,7 +186,7 @@ const APP_SHELL = {
   'piano/index.html': '6b9a36ca3f',
   'es/piano/index.html': '185b59f244',
   'it/piano/index.html': '90da1dea01',
-  'piano/piano.css': 'd2d8572e39',
+  'piano/piano.css': '7f2420d502',
   'piano/piano.js': 'b1d6a6112a',
   'piano/record.js': '201bb67526',
   'piano/metronome.js': 'ba0f5bfbb7',

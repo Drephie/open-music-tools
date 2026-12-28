@@ -173,7 +173,7 @@ body.turned .flip-row { display: flex; }
 
 /* --- The metronome (metronome.js): its button lights up on each beat, its window --- */
 body[data-theme] .icon-btn.met-btn.running { border-color: var(--color-right); color: var(--color-right); }
-body[data-theme] .icon-btn.met-btn.running[data-beat] { background: color-mix(in srgb, var(--color-right) 35%, var(--color-panel)); }
+body[data-theme] .icon-btn.met-btn.running[data-beat] { transition: none; background: color-mix(in srgb, var(--color-right) 35%, var(--color-panel)); }
 body[data-theme] .icon-btn.met-btn.running[data-beat="strong"] { background: var(--color-right); color: var(--bg-page); }
 .met-grid { display: flex; flex-direction: column; }
 .met-main { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding-bottom: var(--space-3); }
