@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import wave
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -123,6 +124,11 @@ def without_words(path):
     press(page, '.find-form [type="submit"]')
     check('it opens the search, in a new tab', page.js('window.opened') == [['https://www.azlyrics.com/search/?q=Official%20Music', '_blank', 'noopener,noreferrer']], page.js('window.opened'))
     check('the name stays, as a link', seen(page, '#find-words a') and page.js(LINK).endswith('?q=Official%20Music'))
+    page.js("(() => { document.querySelector('#find-words button').click(); const x = document.getElementById('find-song'); x.value = 'A Very Long Name Of A Song That Never Seems To End On A Phone'; x.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.find-form [type=submit]').click(); })()")
+    for theme in ['liquid', 'retro', 'pink', 'bw', 'y2k']:
+        page.js(f"document.body.dataset.theme = '{theme}'")
+        time.sleep(0.4)
+        check(f'a long name stays inside its row ({theme})', page.js("document.querySelector('#find-words a').getBoundingClientRect().right <= document.getElementById('find-words').getBoundingClientRect().right + 0.5"))
     check('nothing sticks out', page.js('document.documentElement.scrollWidth') <= 375)
     check('no errors', not page.errors, page.errors)
 

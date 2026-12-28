@@ -12,6 +12,8 @@
   margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-control, 12px); font-size: calc(15 * var(--u)); line-height: 1.4; text-align: center; text-wrap: pretty;
   background: color-mix(in srgb, var(--color-warn-start) 16%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn-start) 45%, transparent);
 }
+/* Soft Pink's controls are pills: a tall note or text box would be a circle with its text outside. */
+body[data-theme="pink"] :is(.notice, .words-input) { border-radius: 22px; }
 .words-input { box-sizing: border-box; width: 100%; padding: 12px 14px; resize: vertical; font: 500 max(16px, calc(16 * var(--u)))/1.5 var(--font-main); color: var(--color-text); background: var(--bg-select); border: var(--border-width) solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: var(--radius-control); overscroll-behavior: contain; }
 :is(.words-input, .fix-list textarea):focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
 

@@ -2,7 +2,7 @@
 .find-words { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .find-words[hidden], .find-words > [hidden] { display: none; }
 .find-words .hint { flex: 1 1 100%; }
-.find-words .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; text-decoration: none; text-align: center; min-height: 44px; overflow-wrap: anywhere; }
+.find-words .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; max-width: 100%; box-sizing: border-box; white-space: normal; text-decoration: none; text-align: center; min-height: 44px; padding-block: 8px; overflow-wrap: anywhere; }
 .find-form { display: flex; flex-direction: column; gap: var(--space-2); }
 .find-form .setting-label:not(:first-child), .find-form .about-small { margin-top: var(--space-2); }
 .find-form .btn { min-height: 48px; margin-top: var(--space-2); }
