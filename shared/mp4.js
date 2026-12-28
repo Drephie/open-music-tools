@@ -15,7 +15,7 @@
  * It is a plain file: everything a player needs stands at the front, no fragments.
  * QuickTime, phones, TikTok, Instagram and video editors open it. Only the sizes and
  * times are kept here (a few bytes per picture); the data stays with the caller.
- * Tests: tests/recorder.html, tests/tools/run-recorder-test.js.
+ * Tests: tests/recorder.html (tests/tools/recorder-test.py page runs it).
  */
 
 const TICKS = 90000;       // the picture's clock, per second

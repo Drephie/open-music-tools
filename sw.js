@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v165';
+const CACHE_NAME = 'open-music-tools-v166';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -67,11 +67,11 @@ const APP_SHELL = {
   'shared/offline.js': 'c103f3e59c',
   'shared/audio-session.js': '2a4f560d55',
   'shared/wake-lock.js': '9dacc6ec21',
-  'shared/recorder.js': 'ebb94044e5',
+  'shared/recorder.js': '4666f383ff',
   'shared/recorder-worker.js': 'ce4bc34c05',
   'shared/recorder-worklet.js': 'a217a36566',
-  'shared/record-picture.js': 'bb07f408a3',
-  'shared/mp4.js': '1c9c5ad4b9',
+  'shared/record-picture.js': '74bd467962',
+  'shared/mp4.js': '8311ae2efe',
   'shared/ui/save-take.js': '39d69d8b82',
   'shared/microphone.js': 'ffba440db4',
   'shared/pitch.js': 'e6a1f2aa0b',

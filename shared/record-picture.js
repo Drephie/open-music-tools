@@ -16,14 +16,21 @@
  *     back         the element whose background lies behind the picture (<body>)
  *   picture.canvas           the canvas it draws on
  *   picture.open(longest)    before a recording: takes the graphics chip, sets the size
- *   picture.draw(nowMs)      one picture. Call it right after the tool has drawn
+ *   picture.draw(nowMs, at)  one picture. Call it right after the tool has drawn. With a
+ *                            time `at` it draws the moment before this one and returns that
+ *                            one's time, or null when it isn't ready (see HANDS)
  *   picture.changed(ms = 0)  the words or the theme changed: `still` is drawn again (and
  *                            at every picture for the next ms, for something that fades)
  *   picture.close()          gives the graphics chip back
  *
  * The graphics chip puts the layers together (WebGL), so it costs the page's own thread
  * well under a millisecond, and the colours work in Safari too, whose canvas has no
- * filters. CSS colour filters are sums of the three colours: matrices here, one per filter.
+ * filters.
+ * HANDS: copying the `over` canvas at once makes the graphics chip finish the hands' glow
+ * while the hand tracking waits for it. A copy made meanwhile (createImageBitmap) takes
+ * 4 to 5 ms less of every frame (measured in Choordination on an M1 Pro), and is there at the
+ * next picture. So the camera picture of the same moment is kept with it, in one of two textures.
+ * CSS colour filters are sums of the three colours: matrices here, one per filter.
  */
 
 const VERTEX = `attribute vec2 p; varying vec2 at; void main() { at = vec2(p.x + 1.0, 1.0 - p.y) / 2.0; gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -101,6 +108,7 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
   const stillCanvas = document.createElement('canvas'), ctx = stillCanvas.getContext('2d');
   const svgs = new Map();   // an element's drawing, as a picture: { key, img }
   let gl = null, at = {}, tex = {}, scale = 1, size = { width: 0, height: 0 }, fadesUntil = 0, dirty = true, lastVideo = -1, lookAt = 0;
+  let slot = 0, drawn = false, kept = null;   // kept: the moment to draw next, { at, slot, over }
 
   // --- copying the page's own elements ---
   function place(r) {
@@ -166,11 +174,11 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
       ctx.beginPath(); round(x, y, w, h, inner); ctx.clip();
       for (const s of shadows(cs.boxShadow)) {
         if (!s.inset) continue;
-        // The shadow of everything around the inside, thrown in from far away.
-        const far = r.w + r.h, k = s.spread;
+        // The shadow of everything around the inside, thrown in from so far away that the thing itself isn't in the picture.
+        const edge = (r.w + r.h) / 2, far = r.w + 2 * edge, k = s.spread;
         Object.assign(ctx, { fillStyle: '#000', shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: (s.x + far) * scale, shadowOffsetY: s.y * scale });
         ctx.beginPath();
-        ctx.rect(x - far * 1.5, y - far / 2, w + far, h + far);
+        ctx.rect(x - far - edge, y - edge, w + 2 * edge, h + 2 * edge);
         round(x - far + k, y + k, Math.max(0, w - 2 * k), Math.max(0, h - 2 * k), Math.max(0, inner - k));
         ctx.fill('evenodd');
       }
@@ -250,6 +258,12 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
     gl.uniform1f(at.lines, body.getPropertyValue('--crt-scanline').includes('repeating') ? 0.15 : 0);
   }
 
+  function keep(when) {
+    const one = kept = { at: when, slot, over: null };
+    createImageBitmap(canvases.over, { premultiplyAlpha: 'premultiply' }).then((copy) => { if (kept === one) one.over = copy; else copy.close(); }, () => { if (kept === one) kept = null; });
+  }
+  function forget() { kept?.over?.close(); kept = null; }
+
   return {
     get canvas() { return canvas; },
     open(longest = 1920) {
@@ -277,14 +291,17 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       at = {}; tex = {};
       for (const n of ['size', 'cover', 'inset', 'radius', 'colour', 'filters', 'shown', 'noise', 'seed', 'lines']) at[n] = gl.getUniformLocation(program, n);
-      ['back', 'cam', 'under', 'still', 'over'].forEach((n, i) => { tex[n] = texture(i); gl.uniform1i(gl.getUniformLocation(program, n), i); });
+      ['back', 'cam', 'under', 'still', 'over'].forEach((n, i) => { tex[n] = texture(i); gl.uniform1i(at[n] = gl.getUniformLocation(program, n), i); });
+      tex.cams = [tex.cam, texture(5)];
       gl.viewport(0, 0, canvas.width, canvas.height);
-      dirty = true; lastVideo = -1; lookAt = -1000;
+      dirty = true; lastVideo = -1; lookAt = -1000; slot = 0; drawn = false; forget();
       return { width: canvas.width, height: canvas.height };
     },
     changed(ms = 0) { dirty = true; if (ms) fadesUntil = Math.max(fadesUntil, performance.now() + ms); },
-    draw(nowMs) {
-      if (!gl || gl.isContextLost()) return false;
+    draw(nowMs, when = null) {
+      if (!gl || gl.isContextLost()) return null;
+      const later = when !== null && drawn && canvases.over?.width && 'createImageBitmap' in window;
+      if (later && kept && !kept.over) return null;
       setSize();
       if (fadesUntil && nowMs >= fadesUntil) { fadesUntil = 0; dirty = true; }   // how it ended
       if (nowMs - lookAt > 500) { lookAt = nowMs; readLook(); }   // Camera picture can be changed while it records
@@ -306,9 +323,14 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
         fill(tex.still, stillCanvas);
       }
       const live = video.srcObject && video.readyState >= 2 && video.videoWidth;
-      if (live && video.currentTime !== lastVideo) { lastVideo = video.currentTime; fill(tex.cam, video); }
+      if (live && video.currentTime !== lastVideo) { lastVideo = video.currentTime; slot = 1 - slot; fill(tex.cams[slot], video); }
+      const now = later ? kept : { at: when, slot, over: canvases.over };
+      if (later) keep(when);
+      if (!now) return null;
+      gl.uniform1i(at.cam, tex.cams[now.slot]);
       if (canvases.under?.width) fill(tex.under, canvases.under);
-      if (canvases.over?.width) fill(tex.over, canvases.over);
+      if (now.over?.width) fill(tex.over, now.over);
+      if (later) now.over.close();
       if (live) {
         const fit = Math.max(size.width / video.videoWidth, size.height / video.videoHeight);
         gl.uniform2f(at.cover, size.width / fit / video.videoWidth, size.height / fit / video.videoHeight);
@@ -317,9 +339,11 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
       gl.uniform1f(at.shown, live ? at.opacity : 0);
       gl.uniform1f(at.seed, Math.random() * 10);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      return true;
+      drawn = true;
+      return now.at ?? 0;
     },
     close() {
+      forget();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
       gl = canvas = null;
       stillCanvas.width = stillCanvas.height = 0;

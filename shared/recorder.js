@@ -198,11 +198,12 @@ export function createRecorder({ name, master, picture = null, voiceLost = () =>
       const at = now(ms);
       if (ms - lastAt < (fresh ? NEXT_MS : STILL_MS)) return;
       if (waiting >= WAITING) { skipped++; return; }
-      if (!picture.draw(ms)) return;
+      const shown = picture.draw(ms, media ? null : at);   // the time of what it drew
+      if (shown === null) return;
       lastAt = ms;
       sent++;
       if (media) return;   // captureStream takes it from the canvas
-      const frame = new VideoFrame(picture.canvas, { timestamp: Math.round(at * 1e6), alpha: 'discard' });
+      const frame = new VideoFrame(picture.canvas, { timestamp: Math.round(shown * 1e6), alpha: 'discard' });
       waiting++;
       worker.postMessage({ frame }, [frame]);
     },
