@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""The Karaoke Maker from a song to the karaoke and back. Run it from the repo root after
+changing karaoke-maker/, or the vocals and words engines (about a minute):
+
+    python3 tests/tools/karaoke-test.py [--pictures FOLDER]
+
+The Chrome on this Mac, hidden, with a made-up song: this Mac's own voice speaks made-up
+words over three chords, so it is known when each line is said. It checks that the words
+come at the right time and light up, that fixing, undoing and pasting do what they say with
+real keys, and that a saved song opens again as it was. Whether it sounds right is for ears.
+A YouTube video: python3 tests/tools/video-test.py
+"""
+import argparse
+import array
+import functools
+import http.server
+import math
+import pathlib
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import wave
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import chrome as tools  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+WORDS = ['Paper boats are sailing down the rainy street', 'Every little window has a light for me', 'Hold the lantern higher till the morning comes',
+         'We will sing together under yellow suns', 'Paper boats are sailing slowly out to sea', 'Leave the window open, leave a light for me']
+STARTS = [7.0, 11.5, 16.0, 20.5, 33.0, 37.5]
+options = argparse.ArgumentParser()
+options.add_argument('--pictures')
+options = options.parse_args()
+passed, failed = [], []
+
+
+def check(name, ok, more=''):
+    (passed if ok else failed).append(name)
+    print(('ok    ' if ok else 'FAIL  ') + name + ('' if ok else f'  ({more})'), flush=True)
+
+
+def made_up_song(folder, seconds=46):
+    rate, name = 44100, str(folder / 'Paper Boats.wav')
+    chords = [[261.6, 329.6, 392.0], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]]
+    mix = []
+    for i in range(seconds * rate):
+        t = i / rate
+        c, fade = chords[int(t / 2.25) % 4], 0.4 + math.exp(-3 * (t % 0.5625))
+        mix.append(sum(math.sin(2 * math.pi * f * t) for f in c) * 0.055 * fade + math.sin(math.pi * c[0] * t) * 0.09)
+    for k, (line, at) in enumerate(zip(WORDS, STARTS)):
+        spoken, wav = str(folder / f'{k}.aiff'), str(folder / f'{k}.wav')
+        subprocess.run(['say', '-v', 'Samantha', '-r', '150', '-o', spoken, line], check=True)
+        subprocess.run(['afconvert', '-f', 'WAVE', '-d', f'LEI16@{rate}', '-c', '1', spoken, wav], check=True)
+        with wave.open(wav) as w:
+            for j, x in enumerate(array.array('h', w.readframes(w.getnframes()))):
+                mix[int(at * rate) + j] += x / 32768 * 0.7
+    with wave.open(name, 'wb') as out:
+        out.setparams((1, 2, rate, 0, 'NONE', ''))
+        out.writeframes(array.array('h', [int(max(-1, min(1, x)) * 32000) for x in mix]).tobytes())
+    return name
+
+
+KEYS = {'Enter': 13, 'Backspace': 8, ' ': 32, 'z': 90, 'ArrowRight': 39}
+
+
+def key(page, name, command=False):
+    text = {'Enter': '\r', ' ': ' '}.get(name, '') if not command else ''
+    for kind in ['keyDown' if text else 'rawKeyDown', 'keyUp']:
+        page.send('Input.dispatchKeyEvent', {'type': kind, 'key': name, 'windowsVirtualKeyCode': KEYS[name], 'modifiers': 4 if command else 0, **({'text': text} if text and kind == 'keyDown' else {})})
+
+
+def give(page, path):
+    root = page.send('DOM.getDocument')['root']['nodeId']
+    node = page.send('DOM.querySelector', {'nodeId': root, 'selector': '#file-input'})['nodeId']
+    page.send('DOM.setFileInputFiles', {'files': [path], 'nodeId': node})
+
+
+STAGE = "!document.getElementById('stage-view').hidden"
+LINES = "[...document.querySelectorAll('.sing-line')].map((l) => [...l.querySelectorAll('.w')].map((w) => w.dataset.text).join(' '))"
+FIELDS = "[...document.querySelectorAll('#fix-list textarea')].map((x) => x.value)"
+BEFORE = "{ const make = URL.createObjectURL; URL.createObjectURL = (b) => { if (b.type === 'application/octet-stream') window.saved = b; return make.call(URL, b); }; }"
+DATA = """(async () => { const { readProject } = await import(new URL('../shared/project-file.js', location.href)); const p = readProject(await saved.arrayBuffer()); return { ...p.data, voiceBytes: p.voice && p.voice.byteLength, kind: p.kind }; })()"""
+
+
+def open_tool(size=(1280, 720), phone=False):
+    page = chrome.page(size=size, phone=phone)
+    page.before(BEFORE)
+    page.open(f'{address}/karaoke-maker/')
+    page.until("document.getElementById('theme-select').options.length > 0", 20)
+    return page
+
+
+def press(page, name):
+    page.js(f"document.getElementById('{name}').click()")
+
+
+def plain(text):
+    return ''.join(ch for ch in text.lower() if ch.isalnum() or ch == ' ')
+
+
+def whole_way(song):
+    page = open_tool()
+    give(page, song)
+    ready = page.until(STAGE, 120)
+    lines = page.js(LINES)
+    check('a song becomes karaoke', ready and len(lines) >= 5 and not page.errors, [lines, page.errors])
+    heard, right = plain(' '.join(lines)).split(), plain(' '.join(WORDS)).split()
+    check('most of its words are heard', sum(w in heard for w in right) > 0.8 * len(right), lines)
+    check('it says that words can be wrong', page.js("document.querySelector('#lines .notice').textContent.length > 20"))
+    check('the voice is off, Play has the focus', page.js("document.getElementById('voice-level').value === '0' && document.activeElement.id === 'play-btn'"))
+    if options.pictures:
+        page.picture(f'{options.pictures}/stage.png')
+
+    key(page, ' ')
+    page.until("Number(document.getElementById('pos-slider').value) > 8.2", 20)
+    lit = page.js("[...document.querySelectorAll('.sing-line.now .w')].map((w) => parseFloat(w.style.getPropertyValue('--lit')))")
+    check('the words light up in order while they are sung', lit and lit[0] == 100 and lit[-1] == 0 and lit == sorted(lit, reverse=True), lit)
+    check('no dots while it sings', page.js("document.querySelector('.sing-line.now').dataset.dots") == '0')
+    key(page, 'ArrowRight')
+    time.sleep(0.3)
+    check('the arrow goes to the next line', page.js("document.querySelector('.sing-line.now').dataset.r") == '1')
+    page.js("document.getElementById('lines').dispatchEvent(new WheelEvent('wheel'))")
+    check('looking ahead: Follow the song', page.js("!document.getElementById('follow-btn').hidden"))
+    press(page, 'follow-btn')
+    check('and back', page.js("document.getElementById('follow-btn').hidden"))
+    key(page, ' ')
+    check('Space pauses', page.js("document.getElementById('play-btn').getAttribute('aria-pressed')") == 'false')
+
+    press(page, 'fix-btn')
+    first = page.js(FIELDS)
+    page.js("(() => { const f = document.querySelectorAll('#fix-list textarea')[1]; f.focus(); f.setSelectionRange(0, 5); })()")
+    page.send('Input.insertText', {'text': 'Any'})
+    page.js("(() => { const f = document.querySelectorAll('#fix-list textarea')[0]; f.focus(); f.setSelectionRange(11, 11); })()")
+    key(page, 'Enter')
+    cut = page.js(FIELDS)
+    check('a word changed, a line cut in two', cut[0] + ' ' + cut[1] == first[0] and cut[2].startswith('Any ') and len(cut) == len(first) + 1, cut)
+    key(page, 'Backspace')
+    joined = page.js(FIELDS)
+    check('Backspace joins it again', joined[0] == first[0] and joined[1:] == cut[2:], joined)
+    for _ in range(2):
+        key(page, 'z', command=True)
+    after = page.js(FIELDS)
+    check('Undo twice: only the word is still changed', after == joined, after)
+    key(page, 'z', command=True)
+    check('Undo again: as it was', page.js(FIELDS) == first and page.js("document.getElementById('undo-btn').disabled"), page.js(FIELDS))
+    page.js("document.querySelectorAll('.hear')[2].click()")
+    time.sleep(0.6)
+    check('one line plays by itself', page.js("document.querySelectorAll('#fix-list li')[2].classList.contains('on')"))
+    check('and stops at its end', page.until("!document.querySelector('#fix-list li.on')", 8))
+    page.js("(() => { const f = document.querySelectorAll('#fix-list textarea')[1]; f.focus(); f.value = ''; f.blur(); })()")
+    time.sleep(0.6)
+    check('an empty line goes away', page.js(FIELDS) == first[:1] + first[2:], page.js(FIELDS))
+
+    press(page, 'paste-btn')
+    page.send('Input.insertText', {'text': '[Verse]\n' + '\n'.join(WORDS)})
+    press(page, 'paste-go')
+    page.until(STAGE, 40)
+    check('pasted words stay as they were written', page.js(LINES) == WORDS, page.js(LINES))
+    press(page, 'save-btn')
+    page.until('!!window.saved', 40)
+    data = page.js(DATA)
+    began = [next(w for w in line['words'])[1] for line in data['words']]
+    check('each line starts when it is sung', all(abs(a - b) < 0.45 for a, b in zip(began, STARTS)) and len(began) == len(STARTS), list(zip(began, STARTS)))
+    check('the file has the voice too', data['kind'] == 'karaoke-maker' and data['voiceBytes'] > 10000, data['voiceBytes'])
+    press(page, 'again-btn')
+    check('saved: nothing is asked', page.js("!document.getElementById('start-view').hidden && document.getElementById('leave-modal').style.display === 'none'"))
+    page.js("(() => { const d = new DataTransfer(); d.items.add(new File([saved], 'Paper Boats.omt')); const i = document.getElementById('saved-input'); i.files = d.files; i.dispatchEvent(new Event('change')); })()")
+    began = time.time()
+    opened = page.until(STAGE, 20)
+    check('a saved song opens as it was, at once', opened and page.js(LINES) == WORDS and time.time() - began < 10, [time.time() - began, page.js(LINES)])
+    page.until("!document.getElementById('play-btn').disabled", 2)
+    press(page, 'play-btn')
+    time.sleep(1.5)
+    check('and plays', page.js("Number(document.getElementById('pos-slider').value) > 0.5"))
+    check('no errors', not page.errors, page.errors)
+    page.close()
+
+
+def while_waiting(song):
+    page = open_tool((390, 664), True)
+    give(page, song)
+    page.until("!document.getElementById('wait-paste').hidden", 30)
+    page.js("document.getElementById('wait-words').focus()")
+    page.send('Input.insertText', {'text': '\n'.join(WORDS)})
+    ready = page.until("!document.getElementById('go-btn').hidden", 150)
+    check('phone size: someone typing is not interrupted', ready and not page.js(STAGE))
+    if options.pictures:
+        page.picture(f'{options.pictures}/wait.png')
+    press(page, 'go-btn')
+    page.until(STAGE, 60)
+    check('words given while waiting', page.js(LINES) == WORDS, page.js(LINES))
+    check('the page fits the phone', page.js('document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1'), page.js('[document.documentElement.scrollWidth, document.documentElement.scrollHeight, innerHeight]'))
+    check('no errors at phone size', not page.errors, page.errors)
+    page.close()
+
+
+def without_words(song, folder):
+    page = open_tool()
+    bad = folder / 'not a song.mp3'
+    bad.write_bytes(b'hello' * 100)
+    give(page, str(bad))
+    check('a file that is not a song: it says so', page.until("!document.getElementById('start-error').hidden && !document.getElementById('start-view').hidden", 20))
+    give(page, song)
+    page.until("!document.getElementById('skip-btn').hidden && !document.getElementById('skip-btn').disabled", 120)
+    press(page, 'skip-btn')
+    page.until(STAGE, 10)
+    check('Start without the words', page.js("!document.getElementById('empty').hidden && document.getElementById('fix-btn').hidden"))
+    press(page, 'play-btn')
+    time.sleep(1.5)
+    check('the music plays without them', page.js("Number(document.getElementById('pos-slider').value) > 0.5"))
+    press(page, 'empty-find')
+    check('they can still be found', page.until(STAGE, 90) and len(page.js(LINES)) >= 5, page.js(LINES))
+    check('no errors without words', not page.errors, page.errors)
+    page.close()
+
+
+class Files(http.server.SimpleHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+
+    def log_message(self, *_):
+        pass
+
+
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128
+
+
+def safely(run, *args):
+    try:
+        run(*args)
+    except Exception as e:
+        check(f'{run.__name__}: the test itself', False, repr(e))
+
+
+server = Server(('127.0.0.1', 0), functools.partial(Files, directory=str(ROOT)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+address = f'http://localhost:{server.server_port}'
+chrome = tools.Chrome(flags=['--disable-renderer-backgrounding', '--disable-background-timer-throttling'])
+try:
+    with tempfile.TemporaryDirectory() as folder:
+        folder = pathlib.Path(folder)
+        song = made_up_song(folder)
+        runs = [threading.Thread(target=safely, args=a) for a in [(whole_way, song), (while_waiting, song), (without_words, song, folder)]]
+        for run in runs:
+            run.start()
+        for run in runs:
+            run.join()
+finally:
+    chrome.close()
+print(f'\n{len(passed)} passed, {len(failed)} failed')
+sys.exit(1 if failed or not passed else 0)
