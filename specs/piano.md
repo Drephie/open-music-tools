@@ -44,25 +44,32 @@ Drephie: "I would like for piano to have a metronome option and also a record op
 - One click sound, the first beat stronger. Rhythm patterns, in-between clicks and other sounds stay in the Metronome tool.
 - Speed, beats, volume and the Off / On choice are remembered. It never starts by itself.
 
-**Recording.** Only the piano's own sound: no microphone, nothing uploaded.
+**Recording.** The piano's own sound, and your voice only if you switch it on in Settings. Nothing is uploaded.
 - Press the dot to start. If the metronome is on, one bar is counted in first; the count is never in the file, which starts on beat 1. If it is off, recording starts at once.
 - While it records, the dot becomes a stop square with the time beside it. Press it to stop.
 - The file is an MP3: small, and it opens everywhere. It is saved the way Chordigits and Choordination will do it: downloaded on a computer; on a phone a small card offers Share or Download.
 - The metronome's speed, beats and Off / On choice can't change during a recording. Stopping the metronome or changing the piano's sound can.
 - A recording stops by itself after 30 minutes and is saved. Leaving the page while recording asks first: Leave or Stay.
 
-**Not included:** listening back or trimming on the page, a list of recordings (we don't store people's work), recording your voice with the piano, MIDI files.
+**Record my voice.** Drephie: "Give an option hidden in settings to also record mic when recording the instrument."
+- A switch in Settings and nowhere else, with the name it has in Chordigits and Choordination. Off at first (there it is on), then remembered.
+- With it on, the browser asks for the microphone when you press the dot, before the count-in. The microphone is on only while recording. The voice goes into the file and never to the speakers.
+- Under the switch, when it is on, a short tip: wear headphones. Without them the microphone also hears the piano, and the click too, so the click can end up in the file even when Click in the recording is Off.
+- If the microphone is refused or silent, the piano is still recorded and a message says the voice isn't in it.
+- Voice and piano are one file, not two.
+
+**Not included:** listening back or trimming on the page, a list of recordings (we don't store people's work), MIDI files.
 
 **Built on:**
 - `shared/transport.js` for the click. One small addition: a way to send the clicks into a recording too. The Metronome and other tools don't change.
 - `shared/recorder.js` and `shared/ui/save-take.js`, from the branch `claude/in-browser-recording-aa50e0`, which is not in `main` yet. It already records sound alone as a WAV. So the metronome comes first, and recording follows when that branch is merged. Nothing is built twice.
 - To turn that WAV into the MP3, the encoder the Vocal Splitter uses (`vocal-splitter/files.js`).
 
-**Also changes:** "Nothing is recorded" under Privacy and credits above, Help and About, all texts in English, Spanish and Italian, and the search texts.
+**Also changes:** the Privacy page (it names every tool that uses the microphone or records), "Nothing is recorded" under Privacy and credits above, Help and About, all texts in English, Spanish and Italian, and the search texts.
 
-**Checks, Claude:** the click's timing in a finished file, measured; the click absent from the file when Off and present when On; the count-in never in the file; no clipping with many notes and the click; 8 themes, 3 languages, phone sizes from `design-rules.md`; `sound-test.py`, `window-test.py`, `release-check.sh`.
+**Checks, Claude:** the click's timing in a finished file, measured; the click absent from the file when Off and present when On; the count-in never in the file; the microphone never asked for with Record my voice off, let go of after every recording, and refused or silent without losing the take; no clipping with many notes and the click; 8 themes, 3 languages, phone sizes from `design-rules.md`; `sound-test.py`, `window-test.py`, `release-check.sh`.
 
-**Checks, Drephie:** by ear, click against piano loudness, whether playing with the click feels on time, and a recording with the click Off and On; on the iPhone, the new buttons, recording, and Share.
+**Checks, Drephie:** by ear, click against piano loudness, whether playing with the click feels on time, a recording with the click Off and On, and one with your voice (are voice and piano together, and is their balance right?); on the iPhone, the new buttons, recording, and Share.
 
 ## Not in this version
 
