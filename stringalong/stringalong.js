@@ -364,7 +364,8 @@ async function take() {
   falling = () => {
     if (good < sung.length) {
       cutTo(Math.max(1, good));
-      if (good > 1) say('wrongTake', 'wrongMore'); else say('wrongStart', 'wrongStartMore');
+      // Right notes can still lead nowhere: never send anyone on from a dead end.
+      if (good < 2) say('wrongStart', 'wrongStartMore'); else if (nextPad(board, line).keep < line.length) say('trap', 'trapMore'); else say('wrongTake', 'wrongMore');
     } else say('trap', left ? 'trapMore' : '');
     show();
   };
@@ -436,7 +437,7 @@ async function listen() {
   sing(board.music, {
     chords: !!m.d,
     onNote: (i) => (m.d ? light(line, i) : [...rhythmEl.children].forEach((x, k) => x.classList.toggle('now', k === i))),
-    onEnd: () => { quiet(); buttons(); },
+    onEnd: () => { quiet(); buttons(); if (part === 0 && !m.d && line.length === 1) say('', 'tip'); },
   });
 }
 function hint() {
@@ -446,13 +447,14 @@ function hint() {
   breath = 0;
   const h = nextPad(board, line);
   if (h.pad === null) return;
-  if (h.keep < line.length) cutTo(Math.max(1, h.keep));
+  const back = h.keep < line.length;
+  if (back) cutTo(Math.max(1, h.keep));
   note({ h: mine().h + 1 });
   touched(h.pad);
   hinted = h.pad;
   show();
   pluck(board.midi[h.pad]);
-  say('hinted');
+  say('hinted', back ? 'hintBack' : '');
 }
 
 // --- SCREEN ---
