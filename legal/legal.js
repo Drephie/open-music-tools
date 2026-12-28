@@ -1,5 +1,5 @@
-/* legal/legal.js: the Privacy and cookies page and the Terms page (plain
- * documents). Both pages share it: theme and language are the hub-wide choice
+/* legal/legal.js: the Privacy and cookies page, the Terms page and the Mission
+ * page (plain documents; the Mission has no date). They share it: theme and language are the hub-wide choice
  * (page.js), the texts are in legal/strings.js, and the owner's details come
  * from legal/details.js (details not filled in yet show marked, in [brackets]).
  */
@@ -15,7 +15,7 @@ import { LEGAL_DETAILS } from './details.js';
 
 const $ = (id) => document.getElementById(id);
 const look = loadLook();
-const page = document.body.dataset.page;   // 'privacy' or 'terms'
+const page = document.body.dataset.page;   // 'privacy', 'terms' or 'mission'
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isTodo = (v) => typeof v === 'string' && /^\[.*\]$/.test(v);
@@ -50,11 +50,13 @@ function setLanguage(lang) {
   look.lang = lang;
   langSelect.value = lang;
   i18n.apply();
-  // The date in the reader's language ("24 novembre 2026"), not the ISO form.
-  const day = new Date(`${LEGAL_DETAILS.updated}T12:00:00`);
-  const shown = isNaN(day) ? LEGAL_DETAILS.updated : day.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
-  $('updated').textContent = t('legalUpdated').replace('{updated}', shown);
-  $('todo-note').hidden = !anyTodo;
+  if ($('updated')) {
+    // The date in the reader's language ("24 novembre 2026"), not the ISO form.
+    const day = new Date(`${LEGAL_DETAILS.updated}T12:00:00`);
+    const shown = isNaN(day) ? LEGAL_DETAILS.updated : day.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+    $('updated').textContent = t('legalUpdated').replace('{updated}', shown);
+    $('todo-note').hidden = !anyTodo;
+  }
   setupCustomSelects();
 }
 watchLook((next) => {

@@ -36,20 +36,20 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v173';
+const CACHE_NAME = 'open-music-tools-v174';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': 'f3c655bcde',
-  'es/index.html': 'e652ceeb17',
-  'it/index.html': 'b40a12b8ca',
-  'hub/hub.css': '04893c5623',
+  'index.html': '1954fee33e',
+  'es/index.html': '36887bed15',
+  'it/index.html': 'f53dc54191',
+  'hub/hub.css': '99e70aafc2',
   'hub/hub.js': 'c3b6f69fa0',
   'hub/liquid.css': '2f1433d3f4',
   'hub/liquid.js': '5498b0fc39',
-  'hub/strings.js': '7a4ee9201d',
+  'hub/strings.js': 'aec627181f',
   'hub/favicon.svg': '78998f1a0c',
   'hub/favicon-liquid.png': '84a5b075e5',
   'hub/logo-liquid.webp': 'cdea66db27',
@@ -123,7 +123,7 @@ const APP_SHELL = {
   'shared/ui/modal.js': 'b7b3d0c35c',
   'shared/ui/mic-notice.js': '64f575d3cf',
   'shared/ui/i18n.js': '9104a72dc7',
-  'shared/ui/seo.js': 'b07e864dd3',
+  'shared/ui/seo.js': '1e3a553fee',
   'shared/ui/song-wait.css': '50e747aae6',
   'shared/ui/song-wait.js': '0ee2efe549',
   'shared/ui/strings.js': '8bf0375bce',
@@ -406,6 +406,9 @@ const APP_SHELL = {
   'music-theory/card-liquid.webp': 'eade31d850',
   'music-theory/icon-liquid.webp': '855c532ee0',
   'shared/ui/staff.js': '13bbcd4d02',
+  'mission/index.html': '93cb254703',
+  'es/mission/index.html': '5f7be8ad91',
+  'it/mission/index.html': '73a5549ff9',
   'privacy/index.html': 'eb0cb0f0ce',
   'es/privacy/index.html': 'ec79231d86',
   'it/privacy/index.html': '9eab22feac',
@@ -413,9 +416,9 @@ const APP_SHELL = {
   'es/terms/index.html': 'a1c26fceec',
   'it/terms/index.html': 'bf00a9d2fc',
   'legal/legal.css': '577dc91dc4',
-  'legal/legal.js': 'bec3a24dc1',
+  'legal/legal.js': '7f1929f804',
   'legal/details.js': '46fbe41b37',
-  'legal/strings.js': 'c0bcbae103',
+  'legal/strings.js': 'cfeb31ef7d',
 };
 // Only our own caches are ever deleted: the hub may share its origin with other sites.
 const OWN_CACHE = (k) => k.startsWith('open-music-tools-') || k.startsWith('choordination-');

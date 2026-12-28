@@ -189,6 +189,7 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 }
 .hub-mission p { margin: var(--space-4) auto 0; max-width: 36em; font-size: var(--text-lg); line-height: 1.5; text-wrap: balance; }
 .hub-mission p + p { margin-top: var(--space-2); font-weight: 700; }
+.mission-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-3); font-size: var(--text-md); font-weight: 700; color: var(--color-right); text-underline-offset: 3px; }
 
 /* ---- About and questions, folded into one panel as wide as the cards (Drephie, 2026-12-05:
    "hide it under an about section, margins justified"). Closed, the text is

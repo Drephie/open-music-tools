@@ -73,7 +73,11 @@ for folder in folders:
         need(picture.startswith(SITE) and (ROOT / picture[len(SITE):]).is_file(), 'share picture')
         data = re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S)
         try:
-            json.loads(data.group(1))
+            told = json.loads(data.group(1))
+            for part in told.get('@graph', []):
+                if part['@type'] == 'FAQPage':   # the same questions and answers people see on the page
+                    seen = [(html.unescape(q), html.unescape(a)) for q, a in re.findall(r'<dt data-i18n="faq\w+">(.*?)</dt>\s*<dd data-i18n="faq\w+">(.*?)</dd>', page)]
+                    need([(q['name'], q['acceptedAnswer']['text']) for q in part['mainEntity']] == seen, 'FAQPage differs from the questions on the page')
         except (AttributeError, ValueError):
             need(False, 'schema.org description missing or broken')
 

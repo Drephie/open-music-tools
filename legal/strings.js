@@ -1,4 +1,4 @@
-/* legal/strings.js: the Privacy and cookies page and the Terms page (en, es, it).
+/* legal/strings.js: the Privacy and cookies page, the Terms page and the Mission page (en, es, it).
  *
  * Placeholders Drephie must fill in are in legal/details.js ({legalName},
  * {country}, {email}, {taxInfo}, {governingLaw}); they show as marked text until then.
@@ -10,6 +10,16 @@
 
 export const LEGAL_STRINGS = {
   en: {
+    // Mission (words approved by Drephie, 2026-12-28)
+    mTitle: "Mission",
+    mH: "Music belongs to everyone who wants to make it",
+    m1: "Open Music Tools exists so that nobody has to stop because they can’t pay, don’t own an instrument, or never had a teacher.",
+    m2: "A songwriter with words and no chords can find the chords. A singer can learn to hear a harmony and sing it. Someone who loves a song with one stream can learn to play it.",
+    m3: "The goal is freedom: to see music, to perceive it, and to travel through it with the knowledge in your own head. Every tool is a step on that road. The more you learn, the more you create, and the more you create, the more you learn.",
+    m4: "The creative part always stays human. The tools help, and people make the music.",
+    m5: "Nobody knows what the coming years will look like, or who will be able to afford what. Tools that once took years to build can be made today for almost nothing. So this is the time to make them, make them beautifully, and keep them free, for everyone who will need them later.",
+    m6: "The dream is a full music academy, free and open source, for anyone who thought they couldn’t learn music.",
+
     lookNote: "The theme and language are used by every tool.",
     legalPrivacy: "Privacy and cookies", legalTerms: "Terms of use", legalUpdated: "Last updated: {updated}",
     legalHome: "Home: all the tools", legalOtherPrivacy: "Read the privacy and cookies page", legalOtherTerms: "Read the terms of use",
@@ -83,6 +93,16 @@ export const LEGAL_STRINGS = {
   },
 
   es: {
+    // Mission (words approved by Drephie, 2026-12-28)
+    mTitle: "Misión",
+    mH: "La música es de quien quiera hacerla",
+    m1: "Open Music Tools existe para que nadie tenga que parar porque no puede pagar, no tiene un instrumento o nunca tuvo quien le enseñara.",
+    m2: "Quien escribe canciones y tiene la letra pero no los acordes puede encontrarlos. Quien canta puede aprender a oír una segunda voz y cantarla. Quien ama una canción con una sola reproducción puede aprender a tocarla.",
+    m3: "La meta es la libertad: ver la música, percibirla y viajar por ella con lo que ya sabes, sin salir de tu cabeza. Cada herramienta es un paso en ese camino. Cuanto más aprendes, más creas, y cuanto más creas, más aprendes.",
+    m4: "La parte creativa siempre es humana. Las herramientas ayudan, y las personas hacen la música.",
+    m5: "Nadie sabe cómo serán los próximos años, ni quién podrá pagar qué. Herramientas que antes costaban años de trabajo hoy se pueden crear por casi nada. Por eso este es el momento de hacerlas, hacerlas bonitas y mantenerlas gratis, para todas las personas que las necesiten más adelante.",
+    m6: "El sueño es una academia de música completa, gratuita y de código abierto, para quien pensaba que no podía aprender música.",
+
     lookNote: "El tema y el idioma valen para todas las herramientas.",
     legalPrivacy: "Privacidad y cookies", legalTerms: "Condiciones de uso", legalUpdated: "Última actualización: {updated}",
     legalHome: "Inicio: todas las herramientas", legalOtherPrivacy: "Lee la página de privacidad y cookies", legalOtherTerms: "Lee las condiciones de uso",
@@ -154,6 +174,16 @@ export const LEGAL_STRINGS = {
   },
 
   it: {
+    // Mission (words approved by Drephie, 2026-12-28)
+    mTitle: "Missione",
+    mH: "La musica è di chiunque voglia farla",
+    m1: "Open Music Tools esiste perché nessuno debba fermarsi perché non può pagare, non ha uno strumento o non ha mai avuto un insegnante.",
+    m2: "Chi scrive canzoni e ha le parole ma non gli accordi può trovarli. Chi canta può imparare a sentire una seconda voce e a cantarla. Chi ama una canzone con un solo ascolto può imparare a suonarla.",
+    m3: "L’obiettivo è la libertà: vedere la musica, percepirla e viaggiarci dentro con quello che sai, nella tua testa. Ogni strumento è un passo su quella strada. Più impari, più crei, e più crei, più impari.",
+    m4: "La parte creativa resta sempre umana. Gli strumenti aiutano, e la musica la fanno le persone.",
+    m5: "Nessuno sa come saranno i prossimi anni, né chi potrà permettersi cosa. Strumenti che una volta richiedevano anni di lavoro oggi si possono creare quasi a costo zero. Quindi è questo il momento di farli, farli belli e tenerli gratuiti, per tutte le persone che ne avranno bisogno più avanti.",
+    m6: "Il sogno è un’accademia di musica completa, gratuita e open source, per chi pensava di non poter imparare la musica.",
+
     lookNote: "Il tema e la lingua valgono per tutti gli strumenti.",
     legalPrivacy: "Privacy e cookie", legalTerms: "Condizioni d’uso", legalUpdated: "Ultimo aggiornamento: {updated}",
     legalHome: "Home: tutti gli strumenti", legalOtherPrivacy: "Leggi la pagina su privacy e cookie", legalOtherTerms: "Leggi le condizioni d’uso",

@@ -59,7 +59,7 @@ echo "== Home page and old addresses"
 check "home page sections: Daily games, Instruments, Courses, Tools, Coming soon" "$( [ "$(grep -o -E '<h2 id="(group-[a-z]+|soon-heading)"' index.html | sed -E 's/<h2 id="//; s/"//' | tr '\n' ' ')" = 'group-daily group-instruments group-courses group-tools soon-heading ' ] || echo 'wrong sections or order')"
 CARDS=$(grep -o -E '<a class="tool-card" href="[^"]+"' index.html | sed -E 's/.*href="//; s/"//; s#/$##' | sort)
 # Every tool page has one card, and no card is there twice; /pitch-detector/ is only a redirect to Pitch Detection's Graph view.
-TOOL_DIRS=$(echo "$SITE" | grep -E '^[a-z-]+/index\.html$' | cut -d/ -f1 | grep -v -x -E 'privacy|terms|pitch-detector|es|it' | sort)
+TOOL_DIRS=$(echo "$SITE" | grep -E '^[a-z-]+/index\.html$' | cut -d/ -f1 | grep -v -x -E 'mission|privacy|terms|pitch-detector|es|it' | sort)
 check "every tool page has one card on the home page" "$(diff <(echo "$TOOL_DIRS") <(echo "$CARDS") | head -6)"
 check "/pitch-detector/ and /vocal-tuner/ both still open (the old one redirects to ?view=graph)" "$(grep -q 'url=../vocal-tuner/?view=graph' pitch-detector/index.html && grep -q "location.replace" pitch-detector/index.html && [ -f vocal-tuner/index.html ] || echo 'missing redirect')"
 check "Pitch Detection is named the same on the home page, the page and its search texts in en, es and it" "$(for w in 'pitchDet: "Pitch Detection"' 'pitchDet: "Detección de tono"' "pitchDet: \"Rilevamento dell’intonazione\""; do grep -q -F "$w" hub/strings.js || echo "hub: $w"; done; for w in 'title: "Pitch Detection"' 'title: "Detección de tono"' "title: \"Rilevamento dell’intonazione\""; do grep -q -F "$w" vocal-tuner/strings.js || echo "tool: $w"; done)"

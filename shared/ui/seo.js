@@ -355,6 +355,20 @@ export const SEO = {
       "about": "Vocalizzi ed esercizi di canto gratuiti: ascolta il pianoforte, ricanta ogni esercizio e guarda nota per nota dove la tua voce era intonata, per allenare l’intonazione e cantare meglio."
     }
   },
+  "mission": {
+    "en": {
+      "title": "Our mission – Open Music Tools",
+      "desc": "Music belongs to everyone who wants to make it: why Open Music Tools exists, and what it wants to become."
+    },
+    "es": {
+      "title": "Nuestra misión – Open Music Tools",
+      "desc": "La música es de quien quiera hacerla: por qué existe Open Music Tools y en qué quiere convertirse."
+    },
+    "it": {
+      "title": "La nostra missione – Open Music Tools",
+      "desc": "La musica è di chiunque voglia farla: perché esiste Open Music Tools e che cosa vuole diventare."
+    }
+  },
   "privacy": {
     "en": {
       "title": "Privacy and cookies – Open Music Tools",

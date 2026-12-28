@@ -15,7 +15,7 @@ for (const name of arguments) {
     const from = page.indexOf('const STRINGS = {') + 'const STRINGS = '.length;
     own = [(0, eval)('(' + page.slice(from, page.indexOf('\n  };', from) + 4) + ')')];
   } else {
-    const folder = { home: 'hub', privacy: 'legal', terms: 'legal' }[name] || name;
+    const folder = { home: 'hub', mission: 'legal', privacy: 'legal', terms: 'legal' }[name] || name;
     own = Object.values(await import(`../../${folder}/strings.js`)).filter((v) => v && v.en && v.es && v.it);
   }
   pages[name] = mergeStrings(HUB_STRINGS, ...own);
