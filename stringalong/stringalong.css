@@ -43,6 +43,7 @@
 
 .string { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; pointer-events: none; }
 .string path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.string .glow { display: none; }
 .string .under { stroke: var(--bg-page); stroke-width: 13; }
 .string .thread { stroke: var(--string); stroke-width: 7; transition: stroke 0.3s; }
 .string .loose { stroke: var(--string); stroke-width: 7; opacity: 0.55; }
@@ -95,6 +96,6 @@ body[data-theme="liquid"] .pad.on { box-shadow: inset 0 1px 1px rgba(255, 255, 2
 body[data-theme="liquid"] .pad.next { animation-name: breathe-glass; box-shadow: inset 0 0 0 2px #c9ecff, 0 0 30px 2px rgba(154, 219, 255, 0.7); }
 @keyframes breathe-glass { 50% { box-shadow: inset 0 0 0 2px #c9ecff, 0 0 14px 0 rgba(154, 219, 255, 0.35); } }
 body[data-theme="liquid"] .board.won .pad { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), inset 0 0 0 2px rgba(255, 224, 130, 0.9), 0 0 24px -4px rgba(255, 214, 10, 0.55); }
-body[data-theme="liquid"] .string { filter: drop-shadow(0 0 7px rgba(190, 232, 255, 0.75)); }
+body[data-theme="liquid"] .string .glow { display: block; stroke: rgba(190, 232, 255, 0.22); stroke-width: 22; }
 body[data-theme="liquid"] .string .under { stroke: rgba(8, 18, 28, 0.55); stroke-width: 11; }
-body[data-theme="liquid"] .string.gold-light { filter: drop-shadow(0 0 9px rgba(255, 214, 90, 0.8)); }
+body[data-theme="liquid"] .string.gold-light .glow { stroke: rgba(255, 214, 90, 0.25); }

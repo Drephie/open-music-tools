@@ -24,7 +24,7 @@ import { STRINGALONG_STRINGS } from './strings.js';
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'stringalong.settings.v1';
 
-pageSound({ isPlaying: () => isPlaying(), stop: () => quiet() });
+pageSound({ isPlaying: () => isPlaying(), stop: () => stopAll() });
 
 // --- SETTINGS: each day's three parts (game results, not people's work) ---
 function readResults() {
@@ -94,6 +94,7 @@ function quiet() {
   timers.forEach(clearTimeout);
   timers = [];
   clearTimeout(breath);
+  breath = 0;
   if (playing && rack) rack.silence();
   playing = '';
   held = null;
@@ -135,7 +136,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 function measure() {
   const side = matchMedia('(pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px)').matches;
   const wide = matchMedia('(min-width: 1000px) and (min-height: 600px)').matches;
-  const room = side ? Math.min(innerHeight - boardEl.getBoundingClientRect().top - 12, 340) : wide ? Math.min(440, Math.max(300, innerHeight - 430)) : Math.min(372, Math.max(232, innerHeight - 366));
+  const room = side ? Math.min(innerHeight - boardEl.getBoundingClientRect().top - 12, 340) : wide ? Math.min(440, Math.max(300, innerHeight - 430)) : Math.min(372, Math.max(232, innerHeight - 376));
   if (side) boardEl.style.setProperty('--board-w', room + 'px');
   boardEl.style.setProperty('--board-h', room + 'px');
   const width = side ? room : boardEl.clientWidth;
@@ -165,6 +166,8 @@ function build() {
   });
   const m = mine(), tidy = [];
   for (const p of m.s) { if (p >= pads.length || !joins(board, tidy, p)) break; tidy.push(p); }
+  // Left in the middle of a take: one pad back, so there is something to do.
+  if (!m.d && tidy.length > 1 && (tidy.length === pads.length || stuck(board, tidy))) tidy.pop();
   line = tidy.length ? tidy : [board.start];
   focusPad = board.start;
   loose = null;
@@ -184,7 +187,7 @@ function drawString() {
   const all = line.slice(1).map((_, i) => piece(i)).join('');
   const end = at[line[line.length - 1]];
   svg.classList.toggle('gold-light', gold);
-  svg.innerHTML = (all ? `<path class="under" d="${all}"/><path class="thread${gold ? ' gold' : ''}" d="${all}"/>` : '')
+  svg.innerHTML = (all ? `<path class="glow" d="${all}"/><path class="under" d="${all}"/><path class="thread${gold ? ' gold' : ''}" d="${all}"/>` : '')
     + (loose && !gold ? `<path class="loose" d="${mid(end, loose)}"/>` : '') + (gold ? '' : `<circle cx="${end.x}" cy="${end.y}" r="8"/>`);
 }
 function wobble(i) {
@@ -240,7 +243,8 @@ function sayRest() {   // the words of a part nobody is singing right now
   else if (line.length > 1) sayLeft();
   else say('', ['start', 'start2', 'start3'][part]);
 }
-const sayWon = () => { const m = mine(); say(() => (m.t === 1 ? t('won1') : tf('wonN', { n: m.t })), m.e || m.h ? '' : 'heart', { good: true }); };
+const hintsText = (n) => (n ? (n === 1 ? t('hints1') : tf('hintsN', { n })) : t('hints0'));
+const sayWon = () => { const m = mine(); say(() => (m.t === 1 ? t('won1') : tf('wonN', { n: m.t })), m.h ? () => hintsText(m.h) : m.e ? '' : 'heart', { good: true }); };
 function sayTitle() {
   const { by, year } = songOf(day).song;
   say(() => titleOf(day), () => tf(by ? 'doneBy' : year ? 'trad' : 'tradNoYear', { by, year }), { good: true, title: true });
@@ -252,6 +256,7 @@ const cutTo = (n) => { line = line.slice(0, n); note({ s: line }); };
 function changed() {
   hinted = -1;
   clearTimeout(breath);
+  breath = 0;
   show();
   if (line.length === pads.length) { sayLeft(); breath = setTimeout(take, 420); return; }
   if (stuck(board, line) && line.length > 1) {
@@ -411,14 +416,14 @@ async function playSong() {
     build();
     render();
     boardEl.classList.add('singing');
-    if (p === PARTS - 1) later(1.2, sayTitle); else say(() => tf('part', { n: p + 1 }), '');
-    sing(board.music, { chords: true, wait: p ? 0.02 : 0.25, onNote: (i) => light(line, i), onEnd: () => (p < PARTS - 1 ? go(p + 1) : (quiet(), part = back, render())) });
+    say(() => tf('part', { n: p + 1 }), '');
+    const end = sing(board.music, { chords: true, wait: p ? 0.02 : 0.25, onNote: (i) => light(line, i), onEnd: () => (p < PARTS - 1 ? go(p + 1) : (quiet(), part = back, render())) });
+    if (p === PARTS - 1) later(Math.max(0.5, end - 0.8), sayTitle);   // the name arrives with the last chord
   };
   falling = null;
   go(0);
 }
 async function listen() {
-  if (playing) { interrupt(); sayRest(); return; }
   quiet();
   const m = mine();
   playing = 'listen';
@@ -436,6 +441,7 @@ function hint() {
   if (partDone(day, part)) return;
   if (playing) interrupt();
   clearTimeout(breath);
+  breath = 0;
   const h = nextPad(board, line);
   if (h.pad === null) return;
   if (h.keep < line.length) cutTo(Math.max(1, h.keep));
@@ -485,14 +491,12 @@ function render() {
   beside.refresh([day, today, settings.lang, partsOf(day).map((p) => p.d).join('')].join());
 }
 function goTo(n, p = null) {
-  falling = null;
-  quiet();
+  if (falling) interrupt(); else quiet();   // a take that was singing is still a take
   day = n;
   part = p ?? (finished(n) ? PARTS - 1 : partsOf(n).filter((x) => x.d).length);
   build();
   render();
   sayRest();
-  // A line that was full or stuck when the page was left sings once it is touched again.
 }
 tabs.forEach((b, p) => b.addEventListener('click', () => goTo(day, p)));
 document.querySelector('.tabs').addEventListener('keydown', (e) => {
@@ -501,9 +505,16 @@ document.querySelector('.tabs').addEventListener('keydown', (e) => {
   e.preventDefault();
   if (tabs[to] && !tabs[to].disabled) { goTo(day, to); tabs[to].focus(); }
 });
+// Stop, whatever is playing, and the words go back to what they were.
+function stopAll() {
+  if (!playing) { if (!breath) quiet(); return; }
+  const song = playing === 'song' || finished(day);
+  interrupt();
+  if (song) goTo(day, PARTS - 1); else if (partDone(day, part)) sayRest();
+}
 function main() {
   const does = playBtn.dataset.does;
-  if (does === 'stop') { const song = playing === 'song' || finished(day); interrupt(); if (song) goTo(day, PARTS - 1); else if (partDone(day, part)) sayRest(); } else if (does === 'next') goTo(day, part + 1);
+  if (does === 'stop') stopAll(); else if (does === 'next') goTo(day, part + 1);
   else if (does === 'song') playSong(); else listen();
 }
 playBtn.addEventListener('click', main);
@@ -517,7 +528,7 @@ const copyBtn = $('copy-btn'), copiedEl = $('copied');
 copyBtn.addEventListener('click', async () => {
   const ps = partsOf(day), hints = ps.reduce((s, p) => s + p.h, 0);
   const row = ps.map((p) => (p.t === 1 ? t('takes1') : tf('takesN', { n: p.t })) + (p.e || p.h ? '' : ' ♥')).join(' · ');
-  const ok = await copyText(`Stringalong #${day}\n${row}\n${hints ? (hints === 1 ? t('hints1') : tf('hintsN', { n: hints })) : t('hints0')}\nopenmusictools.org/stringalong`);
+  const ok = await copyText(`Stringalong #${day}\n${row}\n${hintsText(hints)}\nopenmusictools.org/stringalong`);
   copiedEl.textContent = t(ok ? 'copied' : 'copyFailed');
   setTimeout(() => { copiedEl.textContent = ''; }, 2500);
 });
