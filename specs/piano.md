@@ -47,7 +47,7 @@ Drephie: "I would like for piano to have a metronome option and also a record op
 **Recording.** Only the piano's own sound: no microphone, nothing uploaded.
 - Press the dot to start. If the metronome is on, one bar is counted in first; the count is never in the file, which starts on beat 1. If it is off, recording starts at once.
 - While it records, the dot becomes a stop square with the time beside it. Press it to stop.
-- The file is saved the way Chordigits and Choordination will do it: downloaded on a computer; on a phone a small card offers Share or Download.
+- The file is an MP3: small, and it opens everywhere. It is saved the way Chordigits and Choordination will do it: downloaded on a computer; on a phone a small card offers Share or Download.
 - The metronome's speed, beats and Off / On choice can't change during a recording. Stopping the metronome or changing the piano's sound can.
 - A recording stops by itself after 30 minutes and is saved. Leaving the page while recording asks first: Leave or Stay.
 
@@ -56,7 +56,7 @@ Drephie: "I would like for piano to have a metronome option and also a record op
 **Built on:**
 - `shared/transport.js` for the click. One small addition: a way to send the clicks into a recording too. The Metronome and other tools don't change.
 - `shared/recorder.js` and `shared/ui/save-take.js`, from the branch `claude/in-browser-recording-aa50e0`, which is not in `main` yet. It already records sound alone as a WAV. So the metronome comes first, and recording follows when that branch is merged. Nothing is built twice.
-- For MP3, the encoder the Vocal Splitter uses (`vocal-splitter/files.js`).
+- To turn that WAV into the MP3, the encoder the Vocal Splitter uses (`vocal-splitter/files.js`).
 
 **Also changes:** "Nothing is recorded" under Privacy and credits above, Help and About, all texts in English, Spanish and Italian, and the search texts.
 
