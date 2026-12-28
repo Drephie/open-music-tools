@@ -69,17 +69,17 @@ export const SEO = {
   "piano": {
     "en": {
       "title": "Online Piano that Names Your Chords – Free | Open Music Tools",
-      "desc": "A free online piano keyboard that tells you the name of the chord you play. Real piano sound, works with touch and mouse. Runs in your browser; nothing is uploaded.",
+      "desc": "A free online piano that tells you the name of the chord you play, with a metronome and recording to MP3. Real piano sound, touch or mouse. Nothing is uploaded.",
       "about": "A free online piano: play the keys on the screen and it shows the name of the chord or note you play. Useful for learning chords and checking the notes of a song."
     },
     "es": {
       "title": "Piano online que te dice los acordes – Gratis | Open Music Tools",
-      "desc": "Un piano online gratis que te dice el nombre del acorde que tocas. Sonido de piano real, con el dedo o el ratón. Funciona en el navegador; nada se sube.",
+      "desc": "Un piano online gratis que te dice el nombre del acorde que tocas, con metrónomo y grabación en MP3. Sonido de piano real, con el dedo o el ratón. Nada se sube.",
       "about": "Un piano online gratis: toca las teclas en la pantalla y te muestra el nombre del acorde o la nota que tocas. Útil para aprender acordes y comprobar las notas de una canción."
     },
     "it": {
       "title": "Pianoforte online che riconosce gli accordi – Gratis | Open Music Tools",
-      "desc": "Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni. Suono di pianoforte vero, con il dito o il mouse. Funziona nel browser; niente viene caricato.",
+      "desc": "Un pianoforte online gratuito che ti dice il nome dell’accordo che suoni, con metronomo e registrazione in MP3. Suono vero, con il dito o il mouse. Niente viene caricato.",
       "about": "Un pianoforte online gratuito: suona i tasti sullo schermo e ti mostra il nome dell’accordo o della nota che suoni. Utile per imparare gli accordi e controllare le note di una canzone."
     }
   },

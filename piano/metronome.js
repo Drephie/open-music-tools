@@ -6,6 +6,10 @@
  *     settings   the Piano's: metBpm, metBeats, metVolume are read and written
  *     wakeSound() starts the sound, inside the tap (a promise)
  *     onChange() it started or stopped
+ *   metronome.countIn() -> the time (the AudioContext's clock) of the bar after the one that starts now:
+ *                      it starts again from beat 1. Only while playing. .beat: the beat now, 1 to metBeats
+ *   metronome.sendTo(node)   the clicks go there too (a recording); null: no more
+ *   metronome.lock(on)       the tempo and the beats can't change: a recording runs
  *   metronome.playing, .stop(), .retell() (the texts, after the language changed)
  *   readMetronome(saved) -> those three settings, checked
  */
@@ -28,7 +32,7 @@ export function createMetronome({ settings, save, t, wakeSound, onChange }) {
   const startBtn = $('met-start'), tapBtn = $('met-tap'), beatsSeg = $('met-beats');
   const bpmOut = $('met-bpm'), bpmSlider = $('met-bpm-slider'), volSlider = $('met-volume'), volOut = $('met-volume-out');
   const barBtns = document.querySelectorAll('.met-btn');
-  let clicks = null, loop = null, playing = false, dark = null;
+  let clicks = null, loop = null, playing = false, dark = null, beatNow = 0, target = null, locked = false;
 
   function flash(level) {
     clearTimeout(dark);
@@ -41,16 +45,24 @@ export function createMetronome({ settings, save, t, wakeSound, onChange }) {
     onChange();
     await wakeSound();
     if (!playing) return;   // stopped while the sound was starting
-    if (!clicks) { clicks = createClicks(); clicks.setVolume(settings.metVolume / 100); }
+    if (!clicks) { clicks = createClicks(); clicks.setVolume(settings.metVolume / 100); if (target) clicks.output.connect(target); }
     if (!loop) {
-      loop = startMetronome(clicks, {
+      // On a page too busy to plan a click in time, it comes a moment late; planned in the past it wouldn't sound.
+      const inTime = { play: (sound, time, level) => clicks.play(sound, Math.max(time, Tone.immediate() + 0.005), level) };
+      loop = startMetronome(inTime, {
         beatsPerBar: () => settings.metBeats,
-        onBeat: (beat, time, level) => Tone.Draw.schedule(() => { if (playing) flash(level); }, time),
+        onBeat: (beat, time, level) => Tone.Draw.schedule(() => { if (playing) { beatNow = beat + 1; flash(level); } }, time),
       });
     }
+    fromOne();
+  }
+  function fromOne() {
+    const at = Tone.now() + 0.05;
     Tone.Transport.stop();   // back to 0, so every start begins a bar
     Tone.Transport.bpm.value = settings.metBpm;
-    Tone.Transport.start('+0.05');
+    Tone.Transport.start(at);
+    beatNow = 1;
+    return at;
   }
   function stop() {
     if (!playing) return;
@@ -71,6 +83,7 @@ export function createMetronome({ settings, save, t, wakeSound, onChange }) {
     }
   }
   function setBpm(v) {
+    if (locked) v = settings.metBpm;
     settings.metBpm = clampBpm(Math.round(v));
     if (playing) Tone.Transport.bpm.value = settings.metBpm;
     bpmOut.textContent = settings.metBpm;
@@ -83,6 +96,7 @@ export function createMetronome({ settings, save, t, wakeSound, onChange }) {
     save();
   }
   function setBeats(n) {
+    if (locked) n = settings.metBeats;
     settings.metBeats = n;
     for (const b of beatsSeg.children) b.setAttribute('aria-pressed', String(Number(b.dataset.beats) === n));
     save();
@@ -132,5 +146,19 @@ export function createMetronome({ settings, save, t, wakeSound, onChange }) {
   setBpm(settings.metBpm);
   setBeats(settings.metBeats);
   setVolume(settings.metVolume);
-  return { get playing() { return playing; }, stop, retell: show };
+  return {
+    get playing() { return playing; },
+    get beat() { return beatNow; },
+    stop, retell: show,
+    countIn: () => fromOne() + settings.metBeats * 60 / settings.metBpm,
+    sendTo(node) {
+      if (target && clicks) try { clicks.output.disconnect(target); } catch { /* already */ }
+      target = node;
+      if (target && clicks) clicks.output.connect(target);
+    },
+    lock(on) {
+      locked = on;
+      for (const el of [tapBtn, bpmSlider, $('met-slower'), $('met-faster'), ...beatsSeg.children]) el.disabled = on;
+    },
+  };
 }
