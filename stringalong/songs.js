@@ -60,7 +60,7 @@ export const SONGS = [
   { id: 'largo', title: { en: 'New World Symphony (Largo)', es: 'Sinfonía del Nuevo Mundo (Largo)', it: 'Sinfonia Dal nuovo mondo (Largo)' }, by: 'Antonín Dvořák', year: 1893, bpm: 76, parts: [
     ['E4*1.5 G4/2 G4*2 E4*1.5 D4/2 C4*2', 'C*8'],
     ['E4*1.5 G4/2 G4*2 E4*1.5 D4/2 C4*2 D4*1.5 E4/2 D4*1.5 C4/2 C4*4', 'C*8 G*4 C*4'],
-    ['A4*1.5 C5/2 C5*2 B4 G4 A4*2 A4*1.5 C5/2 C5*2 B4 G4 A4*2', 'Am*4 Em*2 Am*2 Am*4 Em*2 Am*2']] },
+    ['A4*1.5 C5/2 C5*2 B4 G4 A4*2 A4 C5 B4 G4 A4*4', 'Am*4 Em*2 Am*2 Am*2 Em*2 Am*4']] },
   { id: 'greensleeves', title: 'Greensleeves', by: null, year: 1580, bpm: 160, parts: [
     ['A4 C5*2 D5 E5*1.5 F#5/2 E5 D5*2 B4 G4*3', '-*1 Am*6 G*6'],
     ['G5*3 G5*1.5 F#5/2 E5 D5*2 B4 G4*3', 'C*6 G*6'],
@@ -116,7 +116,7 @@ export const SONGS = [
   { id: 'jollygood', title: { en: 'For He’s a Jolly Good Fellow', es: 'Mambrú se fue a la guerra', it: 'Perché è un bravo ragazzo' }, by: null, year: 1780, bpm: 200, parts: [
     ['C4 E4*2 E4 E4 D4 E4 F4*3 E4*2', '-*1 C*6 F*3 C*2'],
     ['E4 D4*2 D4 D4 C4 D4 E4*3 C4*2', '-*1 G7*6 C*5'],
-    ['C4 E4*2 E4 E4 D4 E4 F4*3 A4*2 A4 G4 G4 G4 F4*2 D4 C4*5', '-*1 C*6 F*6 C*3 G7*3 C*5']] },
+    ['C4 E4*2 E4 E4 D4 E4 F4*3 A4*2 A4 G4*2 G4 G4*2 F4 D4*3 C4*5', '-*1 C*6 F*6 C*3 G7*6 C*5']] },
   { id: 'spider', title: { en: 'Itsy Bitsy Spider', es: 'La araña pequeñita', it: 'Whisky il ragnetto' }, by: null, year: 1910, bpm: 184, parts: [
     ['C4 F4*2 F4 F4*2 G4 A4*3 A4*2', '-*1 F*11'],
     ['A4 G4*2 F4 G4*2 A4 F4*5', '-*1 C7*6 F*5'],
@@ -127,7 +127,7 @@ export const SONGS = [
     ['A4 A4/2 A4/2 A4 A4/2 A4/2 A4 B4 C5 D5 C5 A4 G4 E4 D4*2 D4*2', 'Dm*8 C*4 Dm*4']] },
   { id: 'cucaracha', title: 'La cucaracha', by: null, year: 1883, bpm: 176, parts: [
     ['C4/2 C4/2 C4/2 F4*1.5 A4 C4/2 C4/2 C4/2 F4*1.5 A4*2', '-*1.5 F*7.5'],
-    ['F4*1.5 F4/2 E4/2 E4/2 D4/2 D4/2 C4*2.5', 'F*2 C7*4.5'],
+    ['F4 F4/2 E4/2 E4/2 D4/2 D4/2 C4*2.5', 'F*1.5 C7*4.5'],
     ['C4/2 C4/2 C4/2 E4*1.5 G4 C5 D5/2 C5/2 Bb4/2 A4/2 G4/2 F4*2.5', '-*1.5 C7*6 F*2.5']] },
   // Christmas: only from 18 to 26 December (game.js).
   { id: 'adeste', xmas: true, title: { en: 'O Come, All Ye Faithful', es: 'Adeste fideles', it: 'Adeste fideles' }, by: 'John Francis Wade', year: 1751, bpm: 116, parts: [
