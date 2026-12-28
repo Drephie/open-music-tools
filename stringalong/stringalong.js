@@ -168,7 +168,7 @@ function build() {
   for (const p of m.s) { if (p >= pads.length || !joins(board, tidy, p)) break; tidy.push(p); }
   // Left in the middle of a take: one pad back, so there is something to do.
   if (!m.d && tidy.length > 1 && (tidy.length === pads.length || stuck(board, tidy))) tidy.pop();
-  line = tidy.length ? tidy : [board.start];
+  line = m.d && tidy.length < pads.length ? [...board.path] : tidy.length ? tidy : [board.start];
   focusPad = board.start;
   loose = null;
   hinted = -1;

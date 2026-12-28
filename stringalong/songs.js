@@ -1,6 +1,7 @@
 /* stringalong/songs.js: the songs of Stringalong (spec: specs/stringalong.md). Pure data.
  * Only the tunes, all in the public domain in the US (published before 1931) and in the
- * EU (every author of the music dead before 1956, or traditional). No recordings.
+ * EU (every author of the music dead before 1956, or traditional). Spain counts 80 years
+ * for the old ones: Patty Hill died in 1946, so Happy Birthday waits for 2027 (tested). No recordings.
  *
  *   SONGS  [{ id, title, by, year, bpm, parts: [part, part, part] }]
  *     title  { en, es, it }, or one string for every language

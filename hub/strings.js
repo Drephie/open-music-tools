@@ -1,7 +1,7 @@
 /* hub/strings.js: the home page's own strings (en, es, it). Tool names and
  * descriptions are here too. Names that describe the tool are translated
  * (Ear Trainer: Oído musical, Orecchio musicale); invented names stay as they
- * are in every language (Choordination, Chordigits, Intervle, Falls Flat, Jam Machine;
+ * are in every language (Choordination, Chordigits, Intervle, Falls Flat, Stringalong, Jam Machine;
  * Drephie, 2026-12-05). When a tool is finished, its card moves up in
  * index.html and its description can change here.
  * Merged over shared/ui/strings.js with mergeStrings().
@@ -26,6 +26,7 @@ export const HUB_PAGE_STRINGS = {
     ear: "Ear Trainer", earDesc: "Lessons and a game to train your ear",
     intervle: "Intervle", intervleDesc: "Name an interval, a note and a chord by ear, daily",
     fallsFlat: "Falls Flat", fallsFlatDesc: "Find the out-of-tune note in a chord, every day",
+    stringalong: "Stringalong", stringalongDesc: "Draw one line that sings a famous tune, every day",
     theory: "Music Theory", theoryDesc: "A course from zero: read music, feel the beat, 5 minutes a day",
     met: "Metronome", metDesc: "A steady click for practice, with tap tempo",
     cho: "Choordination", choDesc: "Play chords with your hands, using your camera",
@@ -43,7 +44,7 @@ export const HUB_PAGE_STRINGS = {
     jam: "Jam Machine", jamDesc: "Chord progressions in many styles to play and sing over",
     // The About section at the bottom of the home page (also what search engines read).
     aboutHeading: "About Open Music Tools",
-    aboutWhat: "Free music tools that work in your browser, on phone and computer: a piano that names your chords, a music theory course, a course in singing harmony, an ear trainer, daily ear puzzles (Intervle and Falls Flat), a metronome, pitch detection with a vocal tuner and a graph of your voice, a tuner for guitar, bass, ukulele and violin, singing exercises, a backing band (Jam Machine), a BPM and key finder for songs, a chord finder, a key and speed changer, a vocal splitter, piano lessons from the songs you like (Learn a Song), and two instruments you play with your hands in front of the camera: Choordination and Chordigits.",
+    aboutWhat: "Free music tools that work in your browser, on phone and computer: a piano that names your chords, a music theory course, a course in singing harmony, an ear trainer, daily ear puzzles (Intervle, Falls Flat and Stringalong), a metronome, pitch detection with a vocal tuner and a graph of your voice, a tuner for guitar, bass, ukulele and violin, singing exercises, a backing band (Jam Machine), a BPM and key finder for songs, a chord finder, a key and speed changer, a vocal splitter, piano lessons from the songs you like (Learn a Song), and two instruments you play with your hands in front of the camera: Choordination and Chordigits.",
     aboutWho: "Made by Drephie, singer and vocal coach (<a href=\"{tiktok}\" target=\"_blank\" rel=\"noopener noreferrer\">TikTok</a>, <a href=\"{instagram}\" target=\"_blank\" rel=\"noopener noreferrer\">Instagram</a>). The tools help you learn music and make your own: no music is made for you by AI. The code is <a href=\"{repo}\" target=\"_blank\" rel=\"noopener noreferrer\">open source</a>.",
     faqHeading: "Questions",
     faqFreeQ: "Is it free?",
@@ -73,6 +74,7 @@ export const HUB_PAGE_STRINGS = {
     ear: "Oído musical", earDesc: "Lecciones y un juego para entrenar el oído",
     intervle: "Intervle", intervleDesc: "Reconoce de oído intervalo, nota y acorde, a diario",
     fallsFlat: "Falls Flat", fallsFlatDesc: "Halla la nota desafinada de un acorde, cada día",
+    stringalong: "Stringalong", stringalongDesc: "Dibuja una línea que canta una melodía famosa, cada día",
     theory: "Teoría musical", theoryDesc: "Un curso desde cero: lee música, siente el pulso, 5 minutos al día",
     met: "Metrónomo", metDesc: "Un pulso constante para practicar. Marca el ritmo y encuentra el tempo",
     cho: "Choordination", choDesc: "Toca acordes con las manos, usando tu cámara",
@@ -90,7 +92,7 @@ export const HUB_PAGE_STRINGS = {
     jam: "Jam Machine", jamDesc: "Progresiones de acordes de muchos estilos para tocar y cantar encima",
     // The About section at the bottom of the home page (also what search engines read).
     aboutHeading: "Acerca de Open Music Tools",
-    aboutWhat: "Herramientas musicales gratis que funcionan en el navegador, en cualquier dispositivo: un piano que te dice los acordes, un curso de teoría musical, un curso para cantar armonías, un entrenador auditivo, retos diarios de oído (Intervle y Falls Flat), un metrónomo, la detección de tono con un afinador de voz y un gráfico de tu voz, un afinador para guitarra, bajo, ukelele y violín, ejercicios de canto, una banda de acompañamiento (Jam Machine), un detector de BPM y tonalidad para canciones, un buscador de acordes, un cambiador de tono y velocidad, un separador de voz y música, lecciones de piano con las canciones que te gustan (Aprende una canción) y dos instrumentos que tocas con las manos delante de la cámara: Choordination y Chordigits.",
+    aboutWhat: "Herramientas musicales gratis que funcionan en el navegador, en cualquier dispositivo: un piano que te dice los acordes, un curso de teoría musical, un curso para cantar armonías, un entrenador auditivo, retos diarios de oído (Intervle, Falls Flat y Stringalong), un metrónomo, la detección de tono con un afinador de voz y un gráfico de tu voz, un afinador para guitarra, bajo, ukelele y violín, ejercicios de canto, una banda de acompañamiento (Jam Machine), un detector de BPM y tonalidad para canciones, un buscador de acordes, un cambiador de tono y velocidad, un separador de voz y música, lecciones de piano con las canciones que te gustan (Aprende una canción) y dos instrumentos que tocas con las manos delante de la cámara: Choordination y Chordigits.",
     aboutWho: "Creadas por Drephie, cantante y vocal coach (<a href=\"{tiktok}\" target=\"_blank\" rel=\"noopener noreferrer\">TikTok</a>, <a href=\"{instagram}\" target=\"_blank\" rel=\"noopener noreferrer\">Instagram</a>). Te ayudan a aprender música y a crear la tuya: ninguna IA hace música por ti. El código es <a href=\"{repo}\" target=\"_blank\" rel=\"noopener noreferrer\">de código abierto</a>.",
     faqHeading: "Preguntas",
     faqFreeQ: "¿Es gratis?",
@@ -120,6 +122,7 @@ export const HUB_PAGE_STRINGS = {
     ear: "Orecchio musicale", earDesc: "Lezioni e un gioco per allenare l’orecchio",
     intervle: "Intervle", intervleDesc: "Riconosci a orecchio intervallo, nota e accordo, ogni giorno",
     fallsFlat: "Falls Flat", fallsFlatDesc: "Trova la nota stonata in un accordo, ogni giorno",
+    stringalong: "Stringalong", stringalongDesc: "Disegna una linea che canta una melodia famosa, ogni giorno",
     theory: "Teoria musicale", theoryDesc: "Un corso da zero: leggi la musica, senti il tempo, 5 minuti al giorno",
     met: "Metronomo", metDesc: "Un clic regolare per esercitarti; tocca a ritmo per trovare la velocità",
     cho: "Choordination", choDesc: "Suona accordi con le mani, usando la fotocamera",
@@ -137,7 +140,7 @@ export const HUB_PAGE_STRINGS = {
     jam: "Jam Machine", jamDesc: "Giri di accordi in tanti stili su cui suonare e cantare",
     // The About section at the bottom of the home page (also what search engines read).
     aboutHeading: "Che cos’è Open Music Tools",
-    aboutWhat: "Strumenti musicali gratuiti che funzionano nel browser, su telefono e computer: un pianoforte che ti dice gli accordi, un corso di teoria musicale, un corso per cantare le armonie, un allenamento per l’orecchio (Orecchio musicale), sfide quotidiane per l’orecchio (Intervle e Falls Flat), un metronomo, il rilevamento dell’intonazione con un accordatore per voce e un grafico della tua voce, un accordatore per chitarra, basso, ukulele e violino, esercizi di canto, una band di accompagnamento (Jam Machine), un trova BPM e tonalità per le canzoni, un trova accordi, un modo per cambiare tonalità e velocità, un separatore di voce e base, lezioni di pianoforte con le canzoni che ti piacciono (Impara una canzone) e due strumenti che suoni con le mani davanti alla fotocamera: Choordination e Chordigits.",
+    aboutWhat: "Strumenti musicali gratuiti che funzionano nel browser, su telefono e computer: un pianoforte che ti dice gli accordi, un corso di teoria musicale, un corso per cantare le armonie, un allenamento per l’orecchio (Orecchio musicale), sfide quotidiane per l’orecchio (Intervle, Falls Flat e Stringalong), un metronomo, il rilevamento dell’intonazione con un accordatore per voce e un grafico della tua voce, un accordatore per chitarra, basso, ukulele e violino, esercizi di canto, una band di accompagnamento (Jam Machine), un trova BPM e tonalità per le canzoni, un trova accordi, un modo per cambiare tonalità e velocità, un separatore di voce e base, lezioni di pianoforte con le canzoni che ti piacciono (Impara una canzone) e due strumenti che suoni con le mani davanti alla fotocamera: Choordination e Chordigits.",
     aboutWho: "Creati da Drephie, cantante e vocal coach (<a href=\"{tiktok}\" target=\"_blank\" rel=\"noopener noreferrer\">TikTok</a>, <a href=\"{instagram}\" target=\"_blank\" rel=\"noopener noreferrer\">Instagram</a>). Ti aiutano a imparare la musica e a fare la tua: nessuna IA fa musica al posto tuo. Il codice è <a href=\"{repo}\" target=\"_blank\" rel=\"noopener noreferrer\">open source</a>.",
     faqHeading: "Domande",
     faqFreeQ: "È gratis?",
