@@ -63,5 +63,5 @@ Everything stays on the device; the words are never stored. Credits in About: SC
 
 ## How we check it
 
-**Claude:** `tests/karaoke-maker.html` and `run-karaoke-maker-test.js` (fixing a line, the light on the syllables, the dots, the saved file), `video-test.py` with a made-up video, every theme and language at phone and computer size.
+**Claude:** `tests/karaoke-maker.html` and `run-karaoke-maker-test.js` (fixing a line, the light on the syllables, the dots, the saved file), `karaoke-test.py` (a made-up song from the file to a saved karaoke), `video-test.py` with a made-up video, every theme and language at phone and computer size.
 **Drephie:** a real song from a file and one from YouTube. Is any voice left? Do the words light up when they are sung? Is a phone fast enough?
