@@ -134,23 +134,6 @@ export const SEO = {
       "about": "Falls Flat è un gioco quotidiano e gratuito per allenare l’orecchio: ogni giorno ci sono tre accordi con una nota stonata. Ascolta l’accordo e le sue note una alla volta, e trova quale è troppo alta o troppo bassa."
     }
   },
-  "stringalong": {
-    "en": {
-      "title": "Stringalong – Daily Melody Puzzle: Draw the Tune | Open Music Tools",
-      "desc": "Stringalong is a free daily music puzzle: draw one line through every pad until it sings a famous tune. A new hidden song every day, in three parts, to play by ear.",
-      "about": "Stringalong is a free daily music puzzle: every day a famous song hides on three small boards. Listen to a phrase, then draw one unbroken line through every pad so that the line sings the same tune."
-    },
-    "es": {
-      "title": "Stringalong – Juego diario de melodías | Open Music Tools",
-      "desc": "Stringalong es un juego musical diario y gratis: dibuja una línea por todos los botones hasta que cante una melodía famosa. Cada día, una canción escondida en tres partes.",
-      "about": "Stringalong es un juego musical diario y gratis: cada día una canción famosa se esconde en tres tableros pequeños. Escucha una frase y dibuja una sola línea por todos los botones para que la línea cante la misma melodía."
-    },
-    "it": {
-      "title": "Stringalong – Gioco quotidiano di melodie | Open Music Tools",
-      "desc": "Stringalong è un gioco musicale quotidiano e gratuito: disegna una linea attraverso tutti i tasti finché canta una melodia famosa. Ogni giorno una canzone nascosta in tre parti.",
-      "about": "Stringalong è un gioco musicale quotidiano e gratuito: ogni giorno una canzone famosa si nasconde in tre piccole griglie. Ascolta una frase e disegna una sola linea attraverso tutti i tasti, così che la linea canti la stessa melodia."
-    }
-  },
   "jam-machine": {
     "en": {
       "title": "Jam Machine – Free Backing Tracks and Chord Progressions | Open Music Tools",
