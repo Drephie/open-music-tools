@@ -17,6 +17,7 @@ Turn a song you have into karaoke: the singer goes quiet, and the words light up
   - **Start without the words**, once the voice is out.
 - **Sing:** the words large, the line being sung lit syllable by syllable, the next lines under it.
   - After a silence, **three dots** go out one by one before the singing starts *(Claude's pick)*.
+  - **Key** − and + (Drephie, 2026-12-28): half steps from the song's own key, 12 at most each way; the speed stays, and a saved song remembers it. Keys − and + on a keyboard.
   - **Voice** slider: 0% at first (no lead voice). Turn it up a little for a guide *(Claude's pick)*.
   - Tap a line to go there. If you scroll ahead while it plays, it stays where you are; **Follow the song** goes back.
   - **Full screen**, where the browser can *(Claude's pick)*.
@@ -26,7 +27,7 @@ Turn a song you have into karaoke: the singer goes quiet, and the words light up
 ## Not in this version (for Drephie to choose)
 
 - Saving a karaoke video, or only the backing track (the Vocal Splitter does the second).
-- Another key, slower or faster.
+- Slower or faster.
 - A score while you sing, or recording yourself.
 - Two singers in two colours.
 - Moving a line earlier or later by hand, or tapping the words in time.

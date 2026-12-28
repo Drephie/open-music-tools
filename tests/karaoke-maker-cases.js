@@ -112,12 +112,14 @@ export function checkKaraoke(rules, project) {
   });
 
   section('The saved file', (check) => {
-    const song = { title: 'My song', seconds: 30, words: SONG(), heardWords: SONG(), heardModel: 'big', wordsLang: 'en' };
+    const song = { title: 'My song', seconds: 30, words: SONG(), heardWords: SONG(), heardModel: 'big', wordsLang: 'en', shift: -3 };
     const file = JSON.parse(JSON.stringify({ kind: KIND, data: songFile(song) })), back = readSongFile(file, 30);
     check('everything comes back', back.title === 'My song' && JSON.stringify(back.words) === JSON.stringify(song.words) && back.heardModel === 'big' && back.wordsLang === 'en', back);
-    const chords = { kind: 'chord-finder', data: project.songData({ title: 'With chords', seconds: 30, keys: [{ time: 0, key: null }], shift: 0, beats: [], chords: [], fixed: [], anchors: [], per: null, speed: 1, view: 'words', words: [{ heading: 'Verse', words: [] }, ...SONG()], heardWords: null }) };
+    const keyOf = (shift) => readSongFile({ kind: KIND, data: { ...songFile(song), shift } }, 30).shift;
+    check('the key comes back, a wrong one is the song’s own', back.shift === -3 && [undefined, 13, 1.5, '2'].every((n) => keyOf(n) === 0));
+    const chords = { kind: 'chord-finder', data: project.songData({ title: 'With chords', seconds: 30, keys: [{ time: 0, key: null }], shift: 2, beats: [], chords: [], fixed: [], anchors: [], per: null, speed: 1, view: 'words', words: [{ heading: 'Verse', words: [] }, ...SONG()], heardWords: null }) };
     const other = readSongFile(JSON.parse(JSON.stringify(chords)), 30);
-    check('a Chord Finder project gives its words, without headings', other && other.title === 'With chords' && other.words.length === 4, other);
+    check('a Chord Finder project gives its words, without headings, and its key', other && other.title === 'With chords' && other.shift === 2 && other.words.length === 4, other);
     check('another tool’s file: no', readSongFile({ kind: 'jam', data: {} }, 30) === null && readSongFile({ kind: KIND, data: { version: 99 } }, 30) === null && readSongFile({ kind: KIND, data: null }, 30) === null);
     const odd = readSongFile({ kind: KIND, data: { version: 1, title: { a: 1 }, words: [{ words: [['ok', 1, 2, 1], ['late', 900, 901], ['back', 5, 4], [3, 1, 2], ['<b>', 2, 3]] }, 'x', null], wordsLang: '<script>' } }, 30);
     check('odd values are left out', odd.words.length === 1 && odd.words[0].words.map((w) => w.text).join() === 'ok,<b>' && odd.wordsLang === null, odd);

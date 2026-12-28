@@ -32,7 +32,7 @@ import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
-import { KIND, sungRows, stageAt, lineFrom, litPart, playSpan, setLine, splitLine, joinLine, withoutHeadings, songFile, readSongFile } from './rules.js';
+import { KIND, SHIFT_MAX, sungRows, stageAt, lineFrom, litPart, playSpan, setLine, splitLine, joinLine, withoutHeadings, songFile, readSongFile } from './rules.js';
 import { KARAOKE_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -83,7 +83,7 @@ const stayAwake = () => keepAwake(playing || view === 'busy');
 //   stop: ends what is still being done for this song, history: [words], changed: not in a file yet,
 //   note: () => what to say over the words, noWords: why there are none (a string's name) }
 let song = null, job = 0, stopWork = null, listener = null;
-const newSong = (fields, buffer, source) => ({ heardWords: null, heardModel: null, wordsLang: null, sound: null, vocals: null, voice: null, making: null, history: [], changed: false, note: null, noWords: null, ...fields, buffer, source, seconds: buffer.duration, stop: new AbortController() });
+const newSong = (fields, buffer, source) => ({ shift: 0, heardWords: null, heardModel: null, wordsLang: null, sound: null, vocals: null, voice: null, making: null, history: [], changed: false, note: null, noWords: null, ...fields, buffer, source, seconds: buffer.duration, stop: new AbortController() });
 function dropSong() {
   stopPlaying();
   if (song) song.stop.abort();
@@ -223,7 +223,7 @@ async function make(mine, my) {
     if (my !== job) return;
   }
   player.setParts([{ id: 'song', buffer: mine.buffer, whole: true }, { id: 'band', buffer: mine.band, limit: true }, { id: 'voice', buffer: mine.vocals, voice: true }]);
-  setVoice(0);
+  setVoice(0); setKey(mine.shift);
   if (!mine.words.length && !skipOnce) await findWords(my); else openStage(my);
   skipOnce = false;
 }
@@ -412,7 +412,7 @@ function showSong() {
   $('empty-why').textContent = t(song.noWords || 'noWords');
   $('empty-find').hidden = !canHearWords();
   playBtn.classList.toggle('btn-primary', !none);   // one bright button: without words, the one that brings them
-  linesEl.innerHTML = (song.note ? `<p class="notice">${esc(song.note())}</p>` : '') + rows.map((r, i) => {
+  linesEl.innerHTML = (song.note ? `<div class="notice">${esc(song.note())}${canBetter() ? `<button type="button" class="btn small-btn" data-better>${esc(t('findAgain'))}</button>` : ''}</div>` : '') + rows.map((r, i) => {
     const waits = r.start - (i ? rows[i - 1].end : 0) >= 4 ? '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
     return `<button type="button" class="sing-line" data-r="${i}">${waits}${r.words.map((w) => `<span class="w" data-text="${esc(w.text)}">${esc(w.text)}</span>`).join(' ')}</button>`;
   }).join('');
@@ -460,7 +460,7 @@ function look() { if (playing && following) { following = false; showFollow(); }
 for (const ev of ['wheel', 'touchmove']) linesEl.addEventListener(ev, look, { passive: true });
 linesEl.addEventListener('keydown', (e) => { if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) look(); });
 $('follow-btn').addEventListener('click', () => { following = true; glide(true); showFollow(); });
-linesEl.addEventListener('click', (e) => { const el = e.target.closest('.sing-line'); if (el) goTo(lineFrom(rows, Number(el.dataset.r))); });
+linesEl.addEventListener('click', (e) => { if (e.target.closest('[data-better]')) { findBetter(); return; } const el = e.target.closest('.sing-line'); if (el) goTo(lineFrom(rows, Number(el.dataset.r))); });
 new ResizeObserver(() => { if (following && shown > 0) glide(false); }).observe(linesEl);
 function step(dir) {
   if (rows.length) goTo(lineFrom(rows, Math.max(0, Math.min(rows.length - 1, stageAt(rows, now()).row + dir))));
@@ -538,6 +538,21 @@ function setVoice(n) {
 }
 $('voice-level').addEventListener('input', (e) => setVoice(Number(e.target.value)));
 
+// The key, in half steps from the song's own, to fit the singer's voice.
+function showKey() {
+  const n = song ? song.shift : 0;
+  $('key-now').textContent = n ? `${n > 0 ? '+' : '−'}${Math.abs(n)}` : '0';
+  $('key-down').disabled = n <= -SHIFT_MAX; $('key-up').disabled = n >= SHIFT_MAX;
+}
+function setKey(n) {
+  song.shift = n;
+  showKey();
+  player.setSemitones(n).catch((e) => console.error(e));
+}
+const moveKey = (by) => { if (song && Math.abs(song.shift + by) <= SHIFT_MAX) setKey(song.shift + by); };
+$('key-down').addEventListener('click', () => moveKey(-1));
+$('key-up').addEventListener('click', () => moveKey(1));
+
 // --- FULL SCREEN: only the words and the player ---
 const root = document.documentElement;
 $('full-btn').hidden = !(document.fullscreenEnabled && root.requestFullscreen);
@@ -576,7 +591,7 @@ function tidyRows() {
     li.lastElementChild.setAttribute('aria-label', tf('lineAria', { n: i + 1 }));
   });
   $('undo-btn').disabled = !song.history.length;
-  $('better-btn').hidden = !(canBig && song.heardModel === 'usual');
+  $('better-btn').hidden = !canBetter();
 }
 // A field taken out of the page while it has the focus says that it was left: what is in it was already dealt with.
 let redrawing = false;
@@ -737,7 +752,9 @@ function findAgain() {
   findWords(my, { again: true });
 }
 $('empty-find').addEventListener('click', findAgain);
-$('better-btn').addEventListener('click', () => { settings.bigWords = true; save(); showBig(); findAgain(); });
+const canBetter = () => canBig && song.heardModel === 'usual';
+function findBetter() { settings.bigWords = true; save(); showBig(); findAgain(); }
+$('better-btn').addEventListener('click', findBetter);
 function showBig() { $('big-row').hidden = !canBig; $('big-switch').setAttribute('aria-checked', String(settings.bigWords)); }
 $('big-switch').addEventListener('click', () => { settings.bigWords = !settings.bigWords; save(); showBig(); });
 
@@ -881,7 +898,7 @@ function applyLanguage() {
   setupCustomSelects();
 }
 
-// --- KEYBOARD: Space play/pause, ← → lines, F full screen, O choose a file, Cmd/Ctrl+Z undo ---
+// --- KEYBOARD: Space play/pause, ← → lines, − + the key, F full screen, O choose a file, Cmd/Ctrl+Z undo ---
 let spaceHandled = false;
 document.addEventListener('keydown', (e) => {
   const el = document.activeElement, typing = el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type !== 'range'));
@@ -898,6 +915,7 @@ document.addEventListener('keydown', (e) => {
       return;
     }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(el && el.type === 'range')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
+    if (['-', '+', '='].includes(e.key)) { moveKey(e.key === '-' ? -1 : 1); return; }
     if ((e.key === 'f' || e.key === 'F') && !e.repeat) { fullScreen(!document.fullscreenElement); return; }
   }
   if ((e.key === 'o' || e.key === 'O') && view !== 'busy' && !e.repeat) leaving(() => { stopPlaying(); fileInput.click(); }, el);

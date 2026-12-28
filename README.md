@@ -56,7 +56,7 @@ Other people's work used here, under their own licenses:
 - [SC-Former Small](https://github.com/ZFTurbo/Music-Source-Separation-Training) by Roman Solovyev (ZFTurbo), MIT License (its vocals part, turned into an ONNX file, in `shared/vendor/sc-former/`, takes the vocals out of a song in the Vocal Splitter, the Chord Finder and the Karaoke Maker)
 - [BS PolarFormer](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.20) from the same collection by Roman Solovyev (ZFTurbo), MIT License (turned into an ONNX file, in `shared/vendor/bs-polarformer/`, the Vocal Splitter's Best quality)
 - [Whisper](https://github.com/openai/whisper) base and small by OpenAI, MIT License (small ONNX files of it in `shared/vendor/whisper/`, hears the words of a song in the Chord Finder and the Karaoke Maker)
-- [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) 1.3.2 by Geraint Luff / Signalsmith Audio, MIT License (a copy in `shared/vendor/signalsmith-stretch/`, used by the Key & Speed Changer, the Chord Finder and Learn a Song)
+- [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) 1.3.2 by Geraint Luff / Signalsmith Audio, MIT License (a copy in `shared/vendor/signalsmith-stretch/`, used by the Key & Speed Changer, the Chord Finder, Learn a Song and the Karaoke Maker)
 - [lamejs](https://github.com/zhuker/lamejs) 1.2.7 (`@breezystack/lamejs`), from the LAME MP3 encoder, LGPL-3.0 (a copy in `shared/vendor/lamejs/`, used by the Key & Speed Changer and the Vocal Splitter)
 - Fonts: Rajdhani, Sora, Roundo, Nunito, Archivo, Azeret Mono, JetBrains Mono, Literata, Epilogue, Red Hat Display and Asap, from Fontshare's open-source shelf, SIL Open Font License 1.1 (`shared/fonts/`)
 

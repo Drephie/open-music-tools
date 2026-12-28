@@ -22,14 +22,14 @@
  *   joinLine(lines, l) -> lines       the line goes on at the end of the one before
  *   withoutHeadings(lines) -> lines   "[Chorus]" isn't sung
  *   songFile(song) -> data for a project file (../shared/project-file.js), kind KIND
- *   readSongFile({ kind, data }, seconds) -> { title, words, heardWords, heardModel, wordsLang } | null
+ *   readSongFile({ kind, data }, seconds) -> { title, shift, words, heardWords, heardModel, wordsLang } | null
  *     this tool's file, or a Chord Finder project: its words come along. Every value is checked.
  */
 import { syllables } from '../shared/syllables.js';
 import { syllableTimes } from '../shared/song-words.js';
 import { linesData, readLines, readSong } from '../shared/project.js';
 
-export const KIND = 'karaoke-maker', VERSION = 1;
+export const KIND = 'karaoke-maker', VERSION = 1, SHIFT_MAX = 12; // half steps the key can move
 const SILENCE = 4, READ = 1; // s: a silence worth counting in; how long before a line it is shown, at most, after the last one
 const ROOM = 0.14;           // s for a syllable: less than this between two words is no room for another
 
@@ -133,7 +133,7 @@ export function joinLine(lines, l) {
 
 export function songFile(song) {
   return {
-    version: VERSION, title: song.title, seconds: Math.round(song.seconds * 1000) / 1000,
+    version: VERSION, title: song.title, shift: song.shift || 0, seconds: Math.round(song.seconds * 1000) / 1000,
     words: linesData(song.words), heardWords: linesData(song.heardWords), heardModel: song.heardModel || null, wordsLang: song.wordsLang || null,
   };
 }
@@ -143,9 +143,9 @@ export function readSongFile({ kind, data }, seconds) {
   else if (kind === KIND && data && data.version === VERSION) {
     const heard = readLines(data.heardWords, seconds);
     from = {
-      title: String(data.title ?? '').slice(0, 120), words: readLines(data.words, seconds), ...(heard.length ? { heardWords: heard, heardModel: data.heardModel === 'big' ? 'big' : 'usual' } : {}),
+      title: String(data.title ?? '').slice(0, 120), shift: Number.isInteger(data.shift) && Math.abs(data.shift) <= SHIFT_MAX ? data.shift : 0, words: readLines(data.words, seconds), ...(heard.length ? { heardWords: heard, heardModel: data.heardModel === 'big' ? 'big' : 'usual' } : {}),
       wordsLang: typeof data.wordsLang === 'string' && /^[a-z]{2,3}$/.test(data.wordsLang) ? data.wordsLang : null,
     };
   }
-  return from && { title: from.title, words: withoutHeadings(from.words), heardWords: from.heardWords || null, heardModel: from.heardModel || null, wordsLang: from.wordsLang };
+  return from && { title: from.title, shift: from.shift || 0, words: withoutHeadings(from.words), heardWords: from.heardWords || null, heardModel: from.heardModel || null, wordsLang: from.wordsLang };
 }

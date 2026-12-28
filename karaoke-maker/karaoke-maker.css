@@ -71,6 +71,7 @@ body.on-stage .page { height: 100vh; height: 100dvh; min-height: 0; }
   scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 40%, transparent) transparent;
   -webkit-mask: linear-gradient(transparent, #000 28px calc(100% - 56px), transparent); mask: linear-gradient(transparent, #000 28px calc(100% - 56px), transparent);
 }
+.lines .notice .btn { display: block; margin: var(--space-2) auto 0; }
 .lines .notice { width: fit-content; max-width: min(100%, 60ch); box-sizing: border-box; margin: 0 auto var(--space-4); }
 .sing-line {
   display: block; box-sizing: border-box; width: 100%; max-width: 26em; margin: 0 auto; padding: 0.24em 0.3em; border: 0; border-radius: var(--radius-control); background: none; cursor: pointer; text-align: center; text-wrap: balance;
@@ -105,6 +106,10 @@ body:is([data-theme="retro"], [data-theme="y2k"], [data-theme="snap"]) .dots i {
 .play-row { display: flex; align-items: center; gap: var(--space-3); }
 .voice { flex: 1; min-width: 0; max-width: 420px; margin-right: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) 3em; align-items: center; gap: var(--space-3); min-height: 44px; font-size: var(--text-md); font-weight: 600; }
 .voice output { text-align: right; font-weight: 400; font-size: var(--text-sm); font-variant-numeric: var(--nums); }
+.key { flex: none; display: flex; align-items: center; gap: 2px; }
+.key .icon-btn { flex: none; width: 44px; height: 44px; }
+.key-now { min-width: 4.4em; display: flex; flex-direction: column; align-items: center; font-size: var(--text-sm); font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.key-now output { font-weight: 400; font-variant-numeric: var(--nums); }
 .full-btn { flex: none; width: 48px; height: 48px; }
 .full-btn[aria-pressed="true"] .go-full, .full-btn:not([aria-pressed="true"]) .end-full { display: none; }
 .big-btn { flex: none; min-height: 52px; font-size: calc(18 * var(--u)); display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; }
@@ -162,7 +167,6 @@ body.full .sing-line { font-size: clamp(28px, min(6.6vw, 9.4dvh), 108px); }
   .actions .btn { flex: 1 1 auto; min-width: 0; padding: 4px 8px; line-height: 1.15; }
   .lines { padding-inline: var(--space-2); }
   .player { padding: 4px 12px 10px; }
-  .play-row { gap: var(--space-2); }
   .voice { gap: 0 var(--space-2); grid-template: "name now" 18px "range range" 30px / 1fr auto; min-height: 0; font-size: var(--text-sm); }
   .voice .range { grid-area: range; }
   .voice output { grid-area: now; }
@@ -170,6 +174,18 @@ body.full .sing-line { font-size: clamp(28px, min(6.6vw, 9.4dvh), 108px); }
   .fix-bar { padding: 8px; }
   .fix-bar .actions .btn { min-width: min-content; overflow-wrap: normal; word-break: normal; }
   .fix-bar .song-name { display: none; }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 700px) and (min-height: 501px) {
+  /* Two rows with the key too: Play goes up beside the position, as a sign only. */
+  .player { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px var(--space-2); }
+  .play-row { display: contents; }
+  .pos-row { grid-area: 1 / 1 / 2 / 3; min-width: 0; }
+  #play-btn { grid-area: 1 / 3; width: 56px; height: 48px; min-height: 48px; padding: 0; }
+  #play-label { position: absolute; clip-path: inset(50%); }
+  .voice { grid-area: 2 / 1; margin: 0; }
+  .key { grid-area: 2 / 2; }
+  .key-now { min-width: 3.6em; }
+  .full-btn { grid-area: 2 / 3; justify-self: end; }
 }
 /* A phone on its side, or a very low window: the words get all the height there is. */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -179,8 +195,10 @@ body.full .sing-line { font-size: clamp(28px, min(6.6vw, 9.4dvh), 108px); }
   #stage-view { gap: 6px; }
   .on-stage .tool-title { font-size: var(--text-lg); }
   .player { flex-direction: row; align-items: center; gap: var(--space-3); padding: 2px 12px; }
-  .pos-row { flex: 1.4; }
-  .play-row { flex: 1; min-width: 0; }
+  .pos-row { flex: 1 1 0; min-width: 0; }
+  .play-row { flex: none; }
+  .voice { flex: none; width: 104px; }
+  .key-now { min-width: 3.6em; font-size: var(--text-xs); }
   .voice { gap: 0 var(--space-2); grid-template: "name now" 16px "range range" 26px / 1fr auto; min-height: 44px; font-size: var(--text-xs); }
   .voice .range { grid-area: range; }
   .voice output { grid-area: now; }
@@ -190,11 +208,14 @@ body.full .sing-line { font-size: clamp(28px, min(6.6vw, 9.4dvh), 108px); }
   .told { bottom: calc(70px + env(safe-area-inset-bottom)); }
 }
 @media (orientation: landscape) and (max-height: 300px) { body:not(.full) .sing-line { font-size: 19px; } .lines { padding-top: 4px; } }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { .times { display: none; } .player, .play-row { gap: var(--space-2); } .voice { width: 84px; } }
 /* No room for the word Play beside the voice: its sign says it (the word stays for screen readers). */
-@media (max-width: 340px), (orientation: landscape) and (max-height: 500px) and (max-width: 800px) {
+@media (max-width: 340px), (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
   #play-label { position: absolute; clip-path: inset(50%); }
   .big-btn { padding: 0 14px; }
 }
+
+@media (max-width: 340px) { .key { gap: 0; } .key-now { min-width: 2.6em; font-size: var(--text-xs); } .voice { font-size: var(--text-xs); } }
 
 /* ---- Liquid Glass (after shared/ui/glass.css) */
 body[data-theme="liquid"] .sing-line { font-weight: 800; }

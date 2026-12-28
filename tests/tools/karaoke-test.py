@@ -108,6 +108,7 @@ def whole_way(song):
     check('a song becomes karaoke', ready and len(lines) >= 5 and not page.errors, [lines, page.errors])
     heard, right = plain(' '.join(lines)).split(), plain(' '.join(WORDS)).split()
     check('most of its words are heard', sum(w in heard for w in right) > 0.8 * len(right), lines)
+    check('better words are one press away', page.js("!!document.querySelector('#lines [data-better]')"))
     check('it says that words can be wrong', page.js("document.querySelector('#lines .notice').textContent.length > 20"))
     check('the voice is off, Play has the focus', page.js("document.getElementById('voice-level').value === '0' && document.activeElement.id === 'play-btn'"))
     if options.pictures:
@@ -125,6 +126,10 @@ def whole_way(song):
     check('looking ahead: Follow the song', page.js("!document.getElementById('follow-btn').hidden"))
     press(page, 'follow-btn')
     check('and back', page.js("document.getElementById('follow-btn').hidden"))
+    press(page, 'key-down'); press(page, 'key-down')
+    at = page.js("Number(document.getElementById('pos-slider').value)")
+    moved = page.until(f"Number(document.getElementById('pos-slider').value) > {at + 1}", 8)
+    check('the key goes down while it plays', moved and page.js("document.getElementById('key-now').textContent") == '−2', page.js("document.getElementById('key-now').textContent"))
     key(page, ' ')
     check('Space pauses', page.js("document.getElementById('play-btn').getAttribute('aria-pressed')") == 'false')
 
@@ -169,6 +174,7 @@ def whole_way(song):
     page.js("(() => { const d = new DataTransfer(); d.items.add(new File([saved], 'Paper Boats.omt')); const i = document.getElementById('saved-input'); i.files = d.files; i.dispatchEvent(new Event('change')); })()")
     began = time.time()
     opened = page.until(STAGE, 20)
+    check('in the key it was saved in', page.js("document.getElementById('key-now').textContent") == '−2')
     check('a saved song opens as it was, at once', opened and page.js(LINES) == WORDS and time.time() - began < 10, [time.time() - began, page.js(LINES)])
     page.until("!document.getElementById('play-btn').disabled", 2)
     press(page, 'play-btn')

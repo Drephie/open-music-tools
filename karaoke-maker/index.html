@@ -203,6 +203,11 @@
         </div>
         <div class="play-row">
           <label class="voice"><span data-i18n="voice">Voice</span><input id="voice-level" class="range" type="range" min="0" max="100" step="1" value="0"><output id="voice-now" for="voice-level" aria-hidden="true">0%</output></label>
+          <div class="key" role="group" data-i18n-aria="moveKey" aria-label="Change the key">
+            <button id="key-down" class="btn icon-btn" data-i18n-aria="keyDown" aria-label="Key down a half step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+            <span class="key-now"><span data-i18n="key">Key</span><output id="key-now" aria-live="polite">0</output></span>
+            <button id="key-up" class="btn icon-btn" data-i18n-aria="keyUp" aria-label="Key up a half step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+          </div>
           <button id="full-btn" class="btn icon-btn full-btn" aria-pressed="false" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="go-full" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="end-full" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
           </button>

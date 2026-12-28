@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v167';
+const CACHE_NAME = 'open-music-tools-v168';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -311,13 +311,13 @@ const APP_SHELL = {
   'vocal-splitter/favicon-liquid.png': 'dbda9f0a95',
   'vocal-splitter/card-liquid.webp': 'a6f45631fd',
   'vocal-splitter/icon-liquid.webp': '15f1f2f3f1',
-  'karaoke-maker/index.html': '322357b79b',
-  'es/karaoke-maker/index.html': '6217cd684c',
-  'it/karaoke-maker/index.html': 'b766f9b456',
-  'karaoke-maker/karaoke-maker.css': '45d0d038f7',
-  'karaoke-maker/karaoke-maker.js': '1638520721',
-  'karaoke-maker/rules.js': 'a401a37f56',
-  'karaoke-maker/strings.js': '955faa4583',
+  'karaoke-maker/index.html': 'ec19e35d8b',
+  'es/karaoke-maker/index.html': '4284028452',
+  'it/karaoke-maker/index.html': '67864e05e7',
+  'karaoke-maker/karaoke-maker.css': '8a02d3639f',
+  'karaoke-maker/karaoke-maker.js': '65dfdaad3e',
+  'karaoke-maker/rules.js': '6fb4d5bd95',
+  'karaoke-maker/strings.js': '4bf796ce9c',
   'karaoke-maker/favicon.svg': 'e60f2af713',
   'karaoke-maker/favicon-liquid.png': 'eed1c215b2',
   'karaoke-maker/card-liquid.webp': 'fea2238f61',
