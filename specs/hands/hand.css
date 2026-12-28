@@ -1,0 +1,36 @@
+/* A finished hand in the material of the theme:
+ *   <span class="hand piano-right"><i class="hand-cast"></i><i class="hand-skin"></i></span>
+ * Give .hand the size and place of the picture (piano-right.json). hand-cast is its shadow on the keys: only the piano hands.
+ * Liquid Glass shows it in real glass, its own picture. In every other theme it is matt: the picture is grey and middle grey
+ * becomes --hand, mixed from the theme's own variables (shared/ui/themes.css), never a skin tone: the hand stands for everyone.
+ * --hand is far enough from --key-hand-right that a number on a fingertip shows, and from --key-white and the page. */
+:root { --hand: color-mix(in srgb, var(--key-hand-right) 52%, var(--key-black)); }
+body[data-theme="y2k"] { --hand: color-mix(in srgb, var(--key-hand-left) 48%, var(--key-black)); }
+body[data-theme="pink"] { --hand: color-mix(in srgb, var(--key-hand-left) 55%, var(--key-white)); }
+body[data-theme="bw"] { --hand: color-mix(in srgb, var(--key-black) 42%, var(--key-white)); }
+body[data-theme="retro"] { --hand: color-mix(in srgb, var(--key-hand-left) 66%, var(--key-black)); }
+body[data-theme="rouge"] { --hand: #87527a; }   /* a plum: mixes of Rouge's own colours come too close to skin */
+body[data-theme="snap"] { --hand: color-mix(in srgb, var(--key-black) 58%, var(--key-white)); }
+body[data-theme="christmas"] { --hand: color-mix(in srgb, var(--color-good) 62%, var(--key-black)); }
+.hand { position: absolute; display: block; pointer-events: none; }
+.hand > i { position: absolute; inset: 0; }
+.hand-skin { background: var(--grey) 0 0 / 100% 100% no-repeat var(--hand); background-blend-mode: hard-light; -webkit-mask: var(--grey) 0 0 / 100% 100% no-repeat; mask: var(--grey) 0 0 / 100% 100% no-repeat; }
+.hand-cast { background: var(--key-black); -webkit-mask: var(--shadow) 0 0 / 100% 100% no-repeat; mask: var(--shadow) 0 0 / 100% 100% no-repeat; }
+body[data-theme="liquid"] .hand-skin { background: var(--glass) 0 0 / 100% 100% no-repeat; background-blend-mode: normal; -webkit-mask: none; mask: none; }
+body[data-theme="liquid"] .hand-cast { opacity: 0.6; }   /* glass lets light through: a lighter shadow */
+/* the pictures (a browser only fetches the ones it shows) */
+.hand.piano-right { --grey: url(piano-right.webp); --glass: url(piano-right-glass.webp); --shadow: url(piano-right-shadow.webp); }
+.hand.piano-left { --grey: url(piano-left.webp); --glass: url(piano-left-glass.webp); --shadow: url(piano-left-shadow.webp); }
+.hand.sign-fist { --grey: url(sign-fist.webp); --glass: url(sign-fist-glass.webp); }
+.hand.sign-1 { --grey: url(sign-1.webp); --glass: url(sign-1-glass.webp); }
+.hand.sign-2 { --grey: url(sign-2.webp); --glass: url(sign-2-glass.webp); }
+.hand.sign-3 { --grey: url(sign-3.webp); --glass: url(sign-3-glass.webp); }
+.hand.sign-4 { --grey: url(sign-4.webp); --glass: url(sign-4-glass.webp); }
+.hand.sign-5 { --grey: url(sign-5.webp); --glass: url(sign-5-glass.webp); }
+.hand.sign-6 { --grey: url(sign-6.webp); --glass: url(sign-6-glass.webp); }
+.hand.sign-7 { --grey: url(sign-7.webp); --glass: url(sign-7-glass.webp); }
+.hand.left-palm { --grey: url(left-palm.webp); --glass: url(left-palm-glass.webp); }
+.hand.left-back { --grey: url(left-back.webp); --glass: url(left-back-glass.webp); }
+.hand.left-edge { --grey: url(left-edge.webp); --glass: url(left-edge-glass.webp); }
+.hand.pinch { --grey: url(pinch.webp); --glass: url(pinch-glass.webp); }
+.hand.left-pinch { --grey: url(left-pinch.webp); --glass: url(left-pinch-glass.webp); }

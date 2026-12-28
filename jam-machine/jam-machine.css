@@ -14,7 +14,7 @@ body:not([data-theme="liquid"]) .seg button[aria-pressed="true"]:focus-visible {
 body[data-theme="pink"] .seg button:first-child:focus-visible { border-radius: 99px 0 0 99px; }
 body[data-theme="pink"] .seg button:last-child:focus-visible { border-radius: 0 99px 99px 0; }
 
-.jm { width: 100%; max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: clamp(8px, 1.6dvh, 14px); }
+.jm { width: 100%; max-width: var(--column); margin: 0 auto; display: flex; flex-direction: column; gap: clamp(8px, 1.6dvh, 14px); }
 .col { display: contents; }
 .style-group { order: 1; }
 .sheet-head { order: 2; }

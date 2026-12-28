@@ -32,7 +32,7 @@
  */
 (function () {
   var THEMES = ['liquid', 'rouge', 'bw', 'retro', 'snap', 'pink', 'y2k'];
-  var SEASONAL = [['christmas', 1201, 106]]; // [value, from MMDD, to MMDD], both days included
+  var SEASONAL = [['christmas', 1201, 1227]]; // [value, from MMDD, to MMDD], both days included
   var body = document.body;
   // The old language addresses (/metronome/?lang=es, until 2026-12-27) go to that language's page.
   // /es/metronome/ is the Spanish page (tests/tools/site-lists.py writes it).

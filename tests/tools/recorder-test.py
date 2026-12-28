@@ -304,7 +304,9 @@ APART = """(async () => { const read = async (b) => { const i = new Image(); i.s
 
 def looks():
     page = begin()
-    for theme in THEMES:
+    offered = page.js("[...document.querySelector('#theme-select, #theme-selector').options].map((o) => o.value)")   # Christmas only in its season
+    print('not offered today:', [t for t in THEMES if t not in offered] or 'none')
+    for theme in [t for t in THEMES if t in offered]:
         page.js("(() => { const s = document.querySelector('#theme-select, #theme-selector'); s.value = '%s'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()" % theme)
         time.sleep(1.2)
         going = start(page)

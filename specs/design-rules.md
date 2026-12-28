@@ -20,6 +20,14 @@ The rules every tool follows, agreed in the design overhaul (started 2026-12-23;
 - Colour never says something alone: right has a tick, wrong a cross, the choice in use a tick.
 - The bright button (`btn-primary`) is the one most people want next. One per screen, never the one that erases.
 
+## The bar at the top (Drephie, 2026-12-28)
+
+- **The same place in every tool:** the house in the window's top left corner, then the tool's name; Settings in the top right corner, "?" just left of it, recording left of "?". Every one is 44 px, 8 px apart.
+- **One distance from the edges for all:** `--bar-top` and `--bar-side` in `shared/ui/themes.css`, after the theme's frame and the phone's safe area. No tool sets its own. On computers the bar and the foot of the page go to the window's edges; the tool stays in its column (`--column` in `page.css`).
+- A long name on two lines never moves the buttons.
+- **Choordination and Chordigits:** the name stands alone and big in the left corner, for the videos people share. On the right: recording (a red dot), the house, Settings; "How it works" is the first button inside Settings (Drephie, 2026-12-28).
+- Exceptions: a lesson being played (its × takes the bar's place), Choordination's welcome on phones (the house is inside the window, which covers the corner).
+
 ## Keys
 
 - **Space** plays and stops, whatever was clicked last. Only a button reached with Tab is pressed by it (`spaceIsFor` in `shared/ui/page.js`). The Piano's pedal and the Jam Machine keep Space always, and a chosen note in Falls Flat leaves it to the chord. **Escape** closes the nearest thing: the list, then the window, then the lesson. While someone is singing it stops the round first.

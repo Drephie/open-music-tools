@@ -20,6 +20,7 @@ never touches the Chrome you use.
     page.close(); chrome.close()
 """
 import base64
+import itertools
 import json
 import os
 import queue
@@ -50,7 +51,7 @@ class Chrome:
         os.close(to_chrome)
         os.close(from_chrome)
         self.out, self.inp = os.fdopen(our_out, 'wb', 0), os.fdopen(our_in, 'rb', 0)
-        self.count, self.waiting, self.listeners = 0, {}, []
+        self.count, self.waiting, self.listeners = itertools.count(1), {}, []   # several threads may send
         threading.Thread(target=self._listen, daemon=True).start()
 
     def _listen(self):
@@ -68,11 +69,11 @@ class Chrome:
                         listener(message)
 
     def send(self, method, params=None, session=None, seconds=60):
-        self.count += 1
-        message = {'id': self.count, 'method': method, 'params': params or {}}
+        number = next(self.count)
+        message = {'id': number, 'method': method, 'params': params or {}}
         if session:
             message['sessionId'] = session
-        answer = self.waiting[self.count] = queue.Queue()
+        answer = self.waiting[number] = queue.Queue()
         self.out.write(json.dumps(message).encode() + b'\0')
         result = answer.get(timeout=seconds)
         if 'error' in result:

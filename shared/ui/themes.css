@@ -459,7 +459,7 @@ body[data-theme="snap"] {
   --note-wait: 0.12;
 }
 
-/* Christmas (seasonal: 1 Dec – 6 Jan, SEASONAL_THEMES in page.js; for now
+/* Christmas (seasonal: 1–27 Dec, SEASONAL_THEMES in page.js; for now
    only Choordination offers it, Drephie 2026-12-07): warm and cosy, a dark
    walnut room in firelight, cranberry red fills, candle gold, cream text, a
    bookish serif for titles. Its string of lights is the tool's own. */
@@ -510,3 +510,14 @@ body[data-theme="christmas"] {
   --color-select-hover: rgba(204, 56, 44, 0.35);
   --range-empty: rgba(0, 0, 0, 0.45); --range-rim: 0 0 0 1px color-mix(in srgb, var(--color-text) 40%, transparent);
 }
+
+/* The bar at the top is in the same place in every tool (Drephie, 2026-12-28): the house in the window's top
+   left corner, Settings in the right one, "?" beside it. --bar-top and --bar-side are the only distances from
+   the edges (after the theme's frame and the phone's safe area); no tool has its own. */
+body { --bar-top: 16px; --bar-side: 24px; }
+@media (min-width: 601px) and (max-height: 740px) { body { --bar-top: 8px; } }   /* a low window */
+@media (max-width: 600px) { body { --bar-top: 12px; --bar-side: 16px; } body[data-theme="christmas"] { --bar-top: 22px; } }   /* the bulbs end above the buttons */
+@media (orientation: landscape) and (max-height: 500px) { body { --bar-top: 8px; } body[data-theme="christmas"] { --bar-top: 18px; } }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) { body { --bar-side: 16px; } }
+body.turned { --bar-top: 8px; --bar-side: 16px; }   /* an upright phone whose page lies on its side */
+body.turned[data-theme="christmas"] { --bar-top: 18px; }

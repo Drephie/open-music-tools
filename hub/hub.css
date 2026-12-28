@@ -13,7 +13,8 @@
  * pull-to-refresh and bounce (page.css turns them off for the tools).
  */
 html, body { overscroll-behavior: auto; }
-.hub-page { max-width: 1168px; }
+.hub-page { max-width: 1168px; --column: none; --bar-side: var(--gutter); }
+@media (min-width: 601px) { .hub-page { --bar-top: var(--space-4); } }
 
 /* ---- The top: language left, About and Settings right (as in every tool), the rest centred */
 .hub-top { position: relative; }
