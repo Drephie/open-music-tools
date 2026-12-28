@@ -199,6 +199,14 @@
         <input id="volume-slider" class="range" type="range" min="0" max="100" step="1" value="100">
         <output id="volume-out" for="volume-slider">100%</output>
       </div>
+      <div class="setting-row control-group keyboard-row computer-only">
+        <label for="keyboard-select" data-i18n="keyboard">Computer keyboard</label>
+        <div class="custom-select"><select id="keyboard-select">
+          <option value="qwerty">QWERTY</option>
+          <option value="qwertz" data-i18n="kbdQwertz">QWERTZ (German)</option>
+          <option value="azerty" data-i18n="kbdAzerty">AZERTY (French)</option>
+        </select></div>
+      </div>
       <div class="setting-row flip-row">
         <span id="flip-label" class="setting-label" data-i18n="flip">Turn the piano around</span>
         <button id="flip-btn" class="icon-btn" aria-labelledby="flip-label">
@@ -262,7 +270,7 @@
         <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
       </div>
       <div class="about-blocks" data-i18n="helpBody"></div>
-      <p class="about-small computer-only" data-i18n="helpKeys"></p>
+      <p id="help-keys" class="about-small computer-only" data-i18n="helpKeys"></p>
       <button id="help-about" class="btn" data-i18n="aboutTitle">About the Piano</button>
     </div>
 

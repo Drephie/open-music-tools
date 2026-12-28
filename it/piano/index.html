@@ -200,6 +200,14 @@
         <input id="volume-slider" class="range" type="range" min="0" max="100" step="1" value="100">
         <output id="volume-out" for="volume-slider">100%</output>
       </div>
+      <div class="setting-row control-group keyboard-row computer-only">
+        <label for="keyboard-select" data-i18n="keyboard">Tastiera del computer</label>
+        <div class="custom-select"><select id="keyboard-select">
+          <option value="qwerty">QWERTY</option>
+          <option value="qwertz" data-i18n="kbdQwertz">QWERTZ (tedesca)</option>
+          <option value="azerty" data-i18n="kbdAzerty">AZERTY (francese)</option>
+        </select></div>
+      </div>
       <div class="setting-row flip-row">
         <span id="flip-label" class="setting-label" data-i18n="flip">Gira il piano</span>
         <button id="flip-btn" class="icon-btn" aria-labelledby="flip-label">
@@ -263,7 +271,7 @@
         <button class="close-btn" data-i18n-aria="closeAria" aria-label="Chiudi">×</button>
       </div>
       <div class="about-blocks" data-i18n="helpBody"><ul class="about-text"><li><strong>Tieni</strong>: il tasto suona finché lo tieni premuto.</li><li><strong>Risuona</strong>: suona e si spegne piano piano da solo.</li><li><strong>Bordone</strong>: tocca un tasto per farlo suonare, toccalo di nuovo per fermarlo.</li><li><strong>Metronomo</strong> (il suo pulsante è in alto): un clic che tiene il tempo mentre suoni.</li><li><strong>Registra</strong> (il punto rosso): salva quello che suoni come MP3 sul tuo dispositivo. Con il metronomo attivo, prima senti una battuta a vuoto. Nella finestra del metronomo scegli se il clic va nel file, e nelle Impostazioni puoi aggiungere la tua voce.</li></ul></div>
-      <p class="about-small computer-only" data-i18n="helpKeys">Al computer: A W S E D F T G Y H U J K O L suonano i tasti da Do (le letterine sui tasti), Z e X li spostano di un’ottava in giù o in su, e tenendo premuto Spazio le note continuano a suonare.</p>
+      <p id="help-keys" class="about-small computer-only" data-i18n="helpKeys">Al computer: A W S E D F T G Y H U J K O L suonano i tasti da Do (le letterine sui tasti), Z e X li spostano di un’ottava in giù o in su, e tenendo premuto Spazio le note continuano a suonare.</p>
       <button id="help-about" class="btn" data-i18n="aboutTitle">Informazioni sul Piano</button>
     </div>
 
