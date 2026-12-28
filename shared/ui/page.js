@@ -25,7 +25,7 @@
  * The theme and language are one choice for the whole hub (the home page and
  * every tool), saved in localStorage under LOOK_KEY:
  *   SEASONAL_THEMES, seasonalThemes(date)   themes offered only in their
- *                     season (Christmas, 1 Dec – 6 Jan): [[value, key], …] in
+ *                     season (Christmas, 1–27 Dec): [[value, key], …] in
  *                     season on that date
  *   loadLook(saved)   { theme, lang } for this page. A seasonal theme is
  *                     accepted in its season (it is in THEMES then); once the
@@ -117,10 +117,10 @@ export const THEMES = [
 ];
 // Seasonal themes: [value, HUB_STRINGS key, [from month, day], [to month, day]],
 // offered only in their season (the device's date, both days included) and
-// in every page's theme list. Christmas: 1 Dec – 6 Jan (Drephie, 2026-12-07:
-// Choordination first; 2026-12-11: sitewide). Keep both lists in step with
+// in every page's theme list. Christmas: 1–27 Dec (Drephie, 2026-12-07:
+// Choordination first; 2026-12-11: sitewide; 2026-12-28: gone after the 27th). Keep both lists in step with
 // look-early.js, which sets the theme before the first paint.
-export const SEASONAL_THEMES = [['christmas', 'themeChristmas', [12, 1], [1, 6]]];
+export const SEASONAL_THEMES = [['christmas', 'themeChristmas', [12, 1], [12, 27]]];
 export function seasonalThemes(date = new Date()) {
   const day = (date.getMonth() + 1) * 100 + date.getDate();
   return SEASONAL_THEMES.filter(([, , [fm, fd], [tm, td]]) => {
@@ -135,7 +135,7 @@ THEMES.splice(1, 0, ...seasonalThemes());
 if (typeof document !== 'undefined' && THEMES.some(([v]) => SEASONAL_THEMES.some(([s]) => s === v))) {
   const pick = document.getElementById('theme-select')?.closest('.custom-select');
   // Under the Theme | Language pair when there is one, so it runs the full width.
-  if (pick && !document.getElementById('season-note')) (pick.closest('.pair') || pick).insertAdjacentHTML('afterend', '<p id="season-note" class="season-note" data-i18n="seasonNote">New for the holidays: a Christmas theme, here until 6 January.</p>');
+  if (pick && !document.getElementById('season-note')) (pick.closest('.pair') || pick).insertAdjacentHTML('afterend', '<p id="season-note" class="season-note" data-i18n="seasonNote">New for the holidays: a Christmas theme, here until 27 December.</p>');
   // Christmas hangs its string of lights along the top of every page (Drephie,
   // 2026-12-15). A page with its own #xmas-lights (Choordination) hangs it itself.
   if (document.querySelector('.tool-header, .hub-top') && !document.getElementById('xmas-lights')) {

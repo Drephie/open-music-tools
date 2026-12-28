@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v165';
+const CACHE_NAME = 'open-music-tools-v166';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -105,7 +105,7 @@ const APP_SHELL = {
   'shared/wave.js': '32c631cfd8',
   'shared/hands.js': 'd646c18a9b',
   'shared/camera-look.js': '9243d135f2',
-  'shared/ui/themes.css': '3db07db538',
+  'shared/ui/themes.css': 'fe701b54e7',
   'shared/ui/select.css': '2c94625a63',
   'shared/ui/switch.css': '79e4c5ca15',
   'shared/ui/select.js': '0e09a29893',
@@ -115,11 +115,11 @@ const APP_SHELL = {
   'shared/ui/seo.js': 'c2c0172b22',
   'shared/ui/song-wait.css': '50e747aae6',
   'shared/ui/song-wait.js': '0ee2efe549',
-  'shared/ui/strings.js': 'ab8537355b',
+  'shared/ui/strings.js': 'b81f6d331a',
   'shared/ui/page.css': 'a4dcded479',
-  'shared/ui/page.js': 'a07af0d694',
+  'shared/ui/page.js': '5033022152',
   'shared/ui/xmas-lights.js': 'c9ff9165c9',
-  'shared/ui/look-early.js': '77966b6b75',
+  'shared/ui/look-early.js': '7ca8844edb',
   'shared/ui/bug-report.js': '54729b40d1',
   'shared/ui/hearing.js': '3cf2573233',
   'shared/ui/accidentals.js': 'f6808baf75',
@@ -138,9 +138,9 @@ const APP_SHELL = {
   'shared/fonts/red-hat-display.woff2': '7355b16c9f',
   'shared/fonts/roundo.woff2': '74481965a4',
   'shared/fonts/sora.woff2': 'd1df497ac5',
-  'choordination/index.html': '8771135e9e',
-  'es/choordination/index.html': 'bc49e0d7a2',
-  'it/choordination/index.html': 'ebc362b23a',
+  'choordination/index.html': 'd062fc22cf',
+  'es/choordination/index.html': '675559e4f5',
+  'it/choordination/index.html': 'e06854d810',
   'choordination/hands.css': 'f60df9c8ad',
   'choordination/hands.webp': 'd30b0f935c',
   'choordination/hands-shape.webp': 'bef0f02653',

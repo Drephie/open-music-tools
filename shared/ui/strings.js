@@ -23,7 +23,7 @@ export const HUB_STRINGS = {
     aboutSite: 'Free, <a href="{repo}" target="_blank" rel="noopener noreferrer">open-source</a> music tools by <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. No ads, no trackers, nothing uploaded: everything runs in your browser.',   // every tool's About window
     supportContinue: "Continue", supportWait: "Continue in {s} s…",
     // Themes (shared/ui/themes.css)
-    seasonNote: "New for the holidays: a Christmas theme, here until 6 January.", theme: "Theme", themeLiquid: "Liquid Glass", themeY2k: "Y2K Cyber", themePink: "Soft Pink", themeBw: "Monochrome", themeRetro: "Retro CRT", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Christmas",
+    seasonNote: "New for the holidays: a Christmas theme, here until 27 December.", theme: "Theme", themeLiquid: "Liquid Glass", themeY2k: "Y2K Cyber", themePink: "Soft Pink", themeBw: "Monochrome", themeRetro: "Retro CRT", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Christmas",
     // Instrument rack (shared/sound.js INSTRUMENTS)
     inst: "Instrument Rack", instPiano: "Grand Piano", instEpiano: "Classic Electric Piano", instEsynth: "Electric Synth", instPad: "Smooth Analog Pad", instOrgan: "Warm Organ", instHarp: "Dream Harp", instDreamy: "Dreamy Synth",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
@@ -76,7 +76,7 @@ export const HUB_STRINGS = {
     aboutSite: 'Herramientas musicales gratuitas y <a href="{repo}" target="_blank" rel="noopener noreferrer">de código abierto</a> de <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Sin anuncios, sin rastreadores y sin subir nada: todo funciona en tu navegador.',   // every tool's About window
     supportContinue: "Continuar", supportWait: "Continuar en {s} s…",
     // Themes (shared/ui/themes.css)
-    seasonNote: "Novedad para las fiestas: un tema de Navidad, disponible hasta el 6 de enero.", theme: "Tema", themeLiquid: "Cristal líquido", themeY2k: "Cyber Y2K", themePink: "Rosa suave", themeBw: "Monocromo", themeRetro: "CRT Retro", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Navidad",
+    seasonNote: "Novedad para las fiestas: un tema de Navidad, disponible hasta el 27 de diciembre.", theme: "Tema", themeLiquid: "Cristal líquido", themeY2k: "Cyber Y2K", themePink: "Rosa suave", themeBw: "Monocromo", themeRetro: "CRT Retro", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Navidad",
     // Instrument rack (shared/sound.js INSTRUMENTS)
     inst: "Instrumento", instPiano: "Piano de cola", instEpiano: "Piano eléctrico clásico", instEsynth: "Sintetizador eléctrico", instPad: "Pad analógico suave", instOrgan: "Órgano cálido", instHarp: "Arpa de ensueño", instDreamy: "Sintetizador soñador",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
@@ -126,7 +126,7 @@ export const HUB_STRINGS = {
     aboutSite: 'Strumenti musicali gratuiti e <a href="{repo}" target="_blank" rel="noopener noreferrer">open source</a> di <a href="{instagram}" target="_blank" rel="noopener noreferrer">Drephie</a>. Niente pubblicità, niente tracciamento, nulla viene caricato online: tutto funziona nel tuo browser.',   // every tool's About window
     supportContinue: "Continua", supportWait: "Continua tra {s} s…",
     // Themes (shared/ui/themes.css)
-    seasonNote: "Novità per le feste: un tema Natale, disponibile fino al 6 gennaio.", theme: "Tema", themeLiquid: "Vetro Liquido", themeY2k: "Cyber Y2K", themePink: "Rosa Tenue", themeBw: "Monocromatico", themeRetro: "CRT Retrò", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Natale",
+    seasonNote: "Novità per le feste: un tema Natale, disponibile fino al 27 dicembre.", theme: "Tema", themeLiquid: "Vetro Liquido", themeY2k: "Cyber Y2K", themePink: "Rosa Tenue", themeBw: "Monocromatico", themeRetro: "CRT Retrò", themeRouge: "Rouge", themeSnap: "Retrosnap", themeChristmas: "Natale",
     // Instrument rack (shared/sound.js INSTRUMENTS)
     inst: "Strumento", instPiano: "Pianoforte a coda", instEpiano: "Piano elettrico classico", instEsynth: "Synth elettrico", instPad: "Pad analogico morbido", instOrgan: "Organo caldo", instHarp: "Arpa da sogno", instDreamy: "Synth sognante",
     // Metronome sounds (shared/transport.js CLICK_SOUNDS)
