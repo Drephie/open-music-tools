@@ -194,18 +194,18 @@
           <button id="keys-more" class="round-btn small plus" data-i18n-aria="keysMore" aria-label="Más teclas, más pequeñas">+</button>
         </div>
       </div>
-      <div class="setting-row control-group computer-only">
+      <div class="setting-row volume-row">
+        <label for="volume-slider" data-i18n="volume">Volumen</label>
+        <input id="volume-slider" class="range" type="range" min="0" max="100" step="1" value="100">
+        <output id="volume-out" for="volume-slider">100%</output>
+      </div>
+      <div class="setting-row control-group keyboard-row computer-only">
         <label for="keyboard-select" data-i18n="keyboard">Teclado del ordenador</label>
         <div class="custom-select"><select id="keyboard-select">
           <option value="qwerty">QWERTY</option>
           <option value="qwertz" data-i18n="kbdQwertz">QWERTZ (alemán)</option>
           <option value="azerty" data-i18n="kbdAzerty">AZERTY (francés)</option>
         </select></div>
-      </div>
-      <div class="setting-row volume-row">
-        <label for="volume-slider" data-i18n="volume">Volumen</label>
-        <input id="volume-slider" class="range" type="range" min="0" max="100" step="1" value="100">
-        <output id="volume-out" for="volume-slider">100%</output>
       </div>
       <div class="setting-row flip-row">
         <span id="flip-label" class="setting-label" data-i18n="flip">Girar el piano</span>
