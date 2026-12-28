@@ -42,7 +42,7 @@ Start the `hub` server (`hub-8001` when another session has port 8000). The pane
 - **Credits**: any sound, sample, font or model added since the last release has its license checked and is credited where its license asks (About window and README).
 - **Privacy**: the home page line ("Everything runs on your device: nothing is uploaded, no ads, no trackers.") and the Privacy note in its About window are still true: no new outside address, nothing uploaded, settings only in `localStorage`.
 - **https-only features**: the microphone (tuners, Pitch Detector, Pitch Training), the camera (Choordination), AudioWorklet (the pitch engine), the service worker and screen wake lock only work on https or localhost. GitHub Pages serves https; "Enforce HTTPS" must stay on in the repository's Settings → Pages.
-- **Beta tags**: the home page's "Beta" tags (`.beta-badge`) still match what Drephie wants (Choordination and Pitch Training at the first launch).
+- **"!" marks**: the tools in `DEVELOPING` (`shared/ui/bug-report.js`) are still the ones Drephie wants marked as being worked on.
 - **Drephie's phone**: every tool changed since the last release passed Drephie's phone test (recorded in `ROADMAP.md`). If not, run the `hub-https` server and ask for one first.
 
 ## 4. Record and publish

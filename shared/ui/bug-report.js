@@ -7,6 +7,11 @@
  * Nothing leaves the device before Send is pressed. While INBOX is empty, or
  * when sending fails, the report can be copied instead.
  *
+ * It also adds the small "!" square of every tool in DEVELOPING (Drephie, 2026-12-28, instead
+ * of "Beta"): in the corner of its card on the home page, and in its own Settings. Pointed at,
+ * tapped or reached with Tab, it says the tool is still being worked on. A tool that is
+ * finished only leaves the list.
+ *
  * A plain (not module) script, loaded right after look-early.js at the top of
  * <body>, so it also catches errors that happen while the page starts:
  *   <script src="../shared/ui/bug-report.js"></script>
@@ -146,6 +151,101 @@
     });
   }
 
+  // ---- The "!" of what is still being worked on
+  var DEVELOPING = {   // folder: its words in strings.js
+    choordination: 'devInstrument', chordigits: 'devInstrument',
+    'music-theory': 'devCourse', 'ear-trainer': 'devCourse', 'harmony-trainer': 'devCourse', 'pitch-training': 'devCourse',
+    'bpm-key-finder': 'devTool', 'key-speed-changer': 'devTool', 'chord-finder': 'devTool', 'vocal-splitter': 'devTool', 'karaoke-maker': 'devTool', 'learn-a-song': 'devTool',
+  };
+  var DEV_CSS = '.dev-mark { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; margin: 0; padding: 0; border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: min(var(--radius-control, 6px), 6px); background: none; color: var(--color-text); cursor: help; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }'
+    + '.dev-mark::after { content: ""; position: absolute; inset: -9px; }'   // easier to hit than it looks
+    + '.dev-mark svg { width: 14px; height: 14px; }'
+    + '.dev-mark[aria-expanded="true"] { border-color: var(--color-right); color: var(--color-right); }'
+    + '@media (hover: hover) { .dev-mark:hover { border-color: var(--color-right); color: var(--color-right); } }'
+    + '.dev-mark:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }'
+    + '.dev-start { display: flex; margin: 0 0 0 auto; } .dev-start .dev-mark::after { right: 0; } .dev-start + .bug-start { margin-left: 0; } .bug-open .dev-start { display: none; }'
+    + '.dev-tip { position: fixed; inset: auto; z-index: 9999; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 24px)); margin: 0; padding: 12px 14px; border: 1px solid var(--border-panel); border-radius: min(var(--radius-panel, 14px), 14px); background: var(--bg-select); color: var(--color-text); box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.55); font: 500 14px/1.45 var(--font-main); letter-spacing: 0; text-transform: none; text-align: left; text-wrap: pretty; }'
+    + '.dev-tip[hidden] { display: none; }';
+  var showing = null, hiding = 0;   // the mark whose words are open
+  function hideTip() {
+    clearTimeout(hiding);
+    if (!showing) return;
+    var m = showing;
+    showing = null;
+    m.button.setAttribute('aria-expanded', 'false');
+    if (m.tip.hidePopover) m.tip.hidePopover();
+    m.tip.hidden = true;
+  }
+  function showTip(m) {
+    clearTimeout(hiding);
+    if (showing === m) return;
+    hideTip();
+    showing = m;
+    m.button.setAttribute('aria-expanded', 'true');
+    m.tip.hidden = false;
+    if (m.tip.showPopover) m.tip.showPopover();   // above everything, also a window that scrolls
+    var b = m.button.getBoundingClientRect(), w = m.tip.offsetWidth, h = m.tip.offsetHeight, body = document.body.classList;
+    // Choordination on an upright phone draws its page on its side: so do its words, "under" the mark as it is seen.
+    var side = body.contains('turned') ? (body.contains('flipped') ? -1 : 1) : 0;
+    m.tip.style.transform = side ? 'rotate(' + side * 90 + 'deg)' : '';
+    if (side) {
+      var x = side > 0 ? b.left - 10 - h : b.right + 10, y = side > 0 ? b.bottom - w + 8 : b.top - 8;   // the corner of the turned box
+      y = Math.max(12, Math.min(y, innerHeight - w - 12));
+      m.tip.style.left = Math.max(8, Math.min(x, innerWidth - h - 8)) + (h - w) / 2 + 'px';
+      m.tip.style.top = y + (w - h) / 2 + 'px';
+      return;
+    }
+    m.tip.style.left = Math.max(12, Math.min(b.right - w + 8, innerWidth - w - 12)) + 'px';
+    m.tip.style.top = (b.bottom + 10 + h > innerHeight - 8 && b.top - 10 - h > 8 ? b.top - 10 - h : b.bottom + 10) + 'px';
+  }
+  function devMark(tool) {
+    var box = document.createElement('div'), id = 'dev-' + tool, m;
+    box.innerHTML = '<button type="button" class="dev-mark" data-i18n-aria="devLabel" aria-label="Under development" aria-expanded="false" aria-describedby="' + id + '"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v5.6M7 11.4v.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>'
+      + '<div class="dev-tip" id="' + id + '" role="tooltip" popover="manual" data-i18n="' + DEVELOPING[tool] + '" hidden></div>';
+    m = { button: box.firstChild, tip: box.lastChild };
+    document.body.appendChild(m.tip);
+    // A mouse opens it by pointing, and can move onto the words; a finger taps; Tab reaches it.
+    var later = function (e) { if (e.pointerType === 'mouse') { clearTimeout(hiding); hiding = setTimeout(hideTip, 160); } };
+    var byFinger = false, wasOpen = false;
+    m.button.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showTip(m); });
+    m.button.addEventListener('pointerleave', later);
+    m.tip.addEventListener('pointerenter', function () { clearTimeout(hiding); });
+    m.tip.addEventListener('pointerleave', later);
+    m.button.addEventListener('pointerdown', function (e) { byFinger = e.pointerType !== 'mouse'; wasOpen = showing === m; });
+    m.button.addEventListener('click', function () { if (byFinger && wasOpen) hideTip(); else showTip(m); byFinger = wasOpen = false; });
+    m.button.addEventListener('focus', function () { if (m.button.matches(':focus-visible')) showTip(m); });
+    m.button.addEventListener('blur', hideTip);
+    return m.button;
+  }
+  function addMarks() {
+    var here = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop(), done = false;
+    var modal = document.getElementById('settings-modal') || document.getElementById('controls-panel');
+    if (Object.prototype.hasOwnProperty.call(DEVELOPING, here) && modal) {
+      var p = document.createElement('p');   // in a <p>: see START below
+      p.className = 'bug-report dev-start';
+      p.appendChild(devMark(here));
+      var start = modal.querySelector('.bug-start');
+      start.parentNode.insertBefore(p, start);
+      done = true;
+    }
+    Object.keys(DEVELOPING).forEach(function (tool) {
+      var card = document.querySelector('a.tool-card[href="' + tool + '/"]');
+      if (!card) return;
+      card.parentNode.classList.add('developing');
+      card.parentNode.appendChild(devMark(tool));
+      done = true;
+    });
+    if (!done) return;
+    var style = document.createElement('style');
+    style.textContent = DEV_CSS;
+    document.head.insertBefore(style, document.head.firstChild);   // first, so a page's own rules win
+    document.addEventListener('pointerdown', function (e) { if (showing && !showing.button.contains(e.target) && !showing.tip.contains(e.target)) hideTip(); }, true);
+    window.addEventListener('scroll', hideTip, { capture: true, passive: true });
+    window.addEventListener('resize', hideTip);
+    // Escape closes the words first, then the window behind them.
+    window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && showing) { hideTip(); e.stopPropagation(); } }, true);
+  }
+
   // ---- The button and the text field in Settings
   var CSS = '.bug-report[hidden], .bug-report [hidden], .bug-open > :not(.modal-header, .bug-report) { display: none !important; }'
     + '.bug-panel { display: flex; flex-direction: column; gap: 10px; }'
@@ -270,6 +370,7 @@
     new MutationObserver(function () { if (!panel.hidden && getComputedStyle(modal).display === 'none') show(false); }).observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
   }
   // "interactive" comes after the page's HTML and before its module runs.
-  if (document.readyState === 'loading') document.addEventListener('readystatechange', build, { once: true });
-  else build();
+  function begin() { build(); addMarks(); }
+  if (document.readyState === 'loading') document.addEventListener('readystatechange', begin, { once: true });
+  else begin();
 })();

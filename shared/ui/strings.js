@@ -17,7 +17,8 @@ export const HUB_STRINGS = {
     // Common controls
     lang: "Language", vol: "Master Volume", closeAria: "Close", cardAria: "Show the lesson’s card", retry: "Retry", waitReady: "Ready",
     settings: "Settings", about: "About", help: "How it works", home: "Home: all the tools",
-    // "Report a bug" in Settings (shared/ui/bug-report.js)
+    // The "!" of what is still being worked on, and "Report a bug" in Settings (shared/ui/bug-report.js)
+    devLabel: "Under development", devTool: "This tool is still under development and may break at any point. Bug reports and feedback are welcome.", devInstrument: "This instrument is still under development and may break at any point. Bug reports and feedback are welcome.", devCourse: "This course is still under development and may break at any point. Bug reports and feedback are welcome.",
     bugReport: "Report a bug", bugAsk: "What went wrong?", bugNote: "Drephie reads every report. Please leave out names and contact details: there is no way to reply.", bugWith: "See what goes with it", bugWithNote: "The page, your device, any errors and the last things you tapped. Delete anything you don’t want to share.", bugSend: "Send", bugSending: "Sending…", bugSent: "Sent. Thank you!", bugFail: "It couldn’t be sent. Check your connection and try again, or copy it.", bugCopy: "Copy", bugCopied: "Copied", bugBack: "Back",
     // Move my progress (move-progress.js), in the four courses
     moveBtn: "Move my progress", moveSendH: "To another device", moveSend: "Point the other device’s camera at this code. It opens this course there, with your stars.", moveCode: "QR code with your progress", moveHave: "Stars in it:", moveNone: "There are no stars on this device yet.",
@@ -79,7 +80,8 @@ export const HUB_STRINGS = {
     // Common controls
     lang: "Idioma", vol: "Volumen", closeAria: "Cerrar", cardAria: "Ver la ficha de la lección", retry: "Reintentar", waitReady: "Listo",
     settings: "Ajustes", about: "Información", help: "Cómo funciona", home: "Inicio: todas las herramientas",
-    // "Report a bug" in Settings (shared/ui/bug-report.js)
+    // The "!" of what is still being worked on, and "Report a bug" in Settings (shared/ui/bug-report.js)
+    devLabel: "En desarrollo", devTool: "Esta herramienta sigue en desarrollo y puede fallar en cualquier momento. Agradecemos avisos de errores y sugerencias.", devInstrument: "Este instrumento sigue en desarrollo y puede fallar en cualquier momento. Agradecemos avisos de errores y sugerencias.", devCourse: "Este curso sigue en desarrollo y puede fallar en cualquier momento. Agradecemos avisos de errores y sugerencias.",
     bugReport: "Informar de un error", bugAsk: "¿Qué ha fallado?", bugNote: "Drephie lee todos los informes. No incluyas nombres ni datos de contacto: no hay forma de responder.", bugWith: "Ver lo que se envía con él", bugWithNote: "La página, tu dispositivo, los errores que haya y lo último que pulsaste. Borra lo que no quieras compartir.", bugSend: "Enviar", bugSending: "Enviando…", bugSent: "Enviado. ¡Gracias!", bugFail: "No se pudo enviar. Revisa tu conexión y vuelve a intentarlo, o cópialo.", bugCopy: "Copiar", bugCopied: "Copiado", bugBack: "Volver",
     // Move my progress (move-progress.js), in the four courses
     moveBtn: "Llevar mi progreso", moveSendH: "A otro dispositivo", moveSend: "Apunta con la cámara del otro dispositivo a este código. Allí se abre este curso, con tus estrellas.", moveCode: "Código QR con tu progreso", moveHave: "Estrellas que lleva:", moveNone: "En este dispositivo aún no hay estrellas.",
@@ -138,7 +140,8 @@ export const HUB_STRINGS = {
     // Common controls
     lang: "Lingua", vol: "Volume", closeAria: "Chiudi", cardAria: "Mostra la scheda della lezione", retry: "Riprova", waitReady: "Pronto",
     settings: "Impostazioni", about: "Informazioni", help: "Come funziona", home: "Home: tutti gli strumenti",
-    // "Report a bug" in Settings (shared/ui/bug-report.js)
+    // The "!" of what is still being worked on, and "Report a bug" in Settings (shared/ui/bug-report.js)
+    devLabel: "In sviluppo", devTool: "Questo strumento è ancora in sviluppo e potrebbe smettere di funzionare in qualsiasi momento. Segnalazioni di errori e suggerimenti sono benvenuti.", devInstrument: "Questo strumento è ancora in sviluppo e potrebbe smettere di funzionare in qualsiasi momento. Segnalazioni di errori e suggerimenti sono benvenuti.", devCourse: "Questo corso è ancora in sviluppo e potrebbe smettere di funzionare in qualsiasi momento. Segnalazioni di errori e suggerimenti sono benvenuti.",
     bugReport: "Segnala un errore", bugAsk: "Cosa non ha funzionato?", bugNote: "Drephie legge tutte le segnalazioni. Non scrivere nomi o contatti: non c’è modo di rispondere.", bugWith: "Vedi cosa viene inviato insieme", bugWithNote: "La pagina, il tuo dispositivo, gli eventuali errori e le ultime cose che hai toccato. Cancella ciò che non vuoi condividere.", bugSend: "Invia", bugSending: "Invio…", bugSent: "Inviato. Grazie!", bugFail: "Invio non riuscito. Controlla la connessione e riprova, oppure copia il testo.", bugCopy: "Copia", bugCopied: "Copiato", bugBack: "Indietro",
     // Move my progress (move-progress.js), in the four courses
     moveBtn: "Sposta i miei progressi", moveSendH: "Su un altro dispositivo", moveSend: "Inquadra questo codice con la fotocamera dell’altro dispositivo. Lì si apre questo corso, con le tue stelle.", moveCode: "Codice QR con i tuoi progressi", moveHave: "Stelle che contiene:", moveNone: "Su questo dispositivo non ci sono ancora stelle.",
