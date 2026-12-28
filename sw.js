@@ -42,9 +42,9 @@ const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
 const MODEL_FILES = /\/shared\/vendor\/(onnxruntime|lv-chordia|beat-this|sc-former|bs-polarformer|whisper|salamander)\/[^/]+\.(wasm|mjs|onnx|json|mp3)$/;
 const APP_SHELL = {
-  'index.html': '9cff0c5a69',
-  'es/index.html': '30b600b831',
-  'it/index.html': '54771a7483',
+  'index.html': '17e1bc1bee',
+  'es/index.html': '995014c4ef',
+  'it/index.html': '93d9e00e5b',
   'hub/hub.css': '2714ebcb9c',
   'hub/hub.js': 'c3b6f69fa0',
   'hub/liquid.css': 'adaf280af7',
@@ -220,13 +220,13 @@ const APP_SHELL = {
   'es/stringalong/index.html': '281c1d1ed7',
   'it/stringalong/index.html': 'fd2f6f90e9',
   'stringalong/stringalong.css': '786aaec309',
-  'stringalong/stringalong.js': 'e25af24208',
+  'stringalong/stringalong.js': 'fccc41ffef',
   'stringalong/game.js': '0007213dfc',
   'stringalong/songs.js': '471b8cb687',
   'stringalong/strings.js': '4717c817d0',
   'stringalong/favicon.svg': '17ef561768',
   'stringalong/favicon-liquid.png': '48ee61dcc6',
-  'stringalong/card-liquid.webp': '8335d14d2c',
+  'stringalong/card-liquid.webp': '2e5041325c',
   'bpm-key-finder/index.html': '79d6f1ccbd',
   'es/bpm-key-finder/index.html': 'ce0cf0e9d7',
   'it/bpm-key-finder/index.html': '6ad4465ae8',

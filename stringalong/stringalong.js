@@ -136,7 +136,9 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 function measure() {
   const side = matchMedia('(pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px)').matches;
   const wide = matchMedia('(min-width: 1000px) and (min-height: 600px)').matches;
-  const room = side ? Math.min(innerHeight - boardEl.getBoundingClientRect().top - 12, 340) : wide ? Math.min(440, Math.max(300, innerHeight - 430)) : Math.min(372, Math.max(232, innerHeight - 376));
+  const most = wide ? 440 : 372;
+  if (!side) boardEl.style.setProperty('--board-h', most + 'px');   // as high as we'd like, then less by what doesn't fit
+  const room = side ? Math.min(innerHeight - boardEl.getBoundingClientRect().top - 12, 340) : Math.max(232, most - Math.max(0, document.documentElement.scrollHeight - innerHeight));
   if (side) boardEl.style.setProperty('--board-w', room + 'px');
   boardEl.style.setProperty('--board-h', room + 'px');
   const width = side ? room : boardEl.clientWidth;
@@ -577,17 +579,18 @@ aboutAndHelp(modals);
 
 const themeSelect = $('theme-select'), langSelect = $('lang-select');
 themeSelect.innerHTML = THEMES.map(([value, key]) => `<option value="${value}" data-i18n="${key}"></option>`).join('');
-themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); saveLook({ theme: settings.theme }); });
+themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); saveLook({ theme: settings.theme }); measure(); });
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; saveLook({ lang: settings.lang }); applyLanguage(); });
 watchLook((look) => {
-  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); setupCustomSelects(); }
+  if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); setupCustomSelects(); measure(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
 function applyLanguage() {
   i18n.apply();
   render();
   if (words) say(...words);
+  measure();
   sound.retell();
   if (modals.current() === pastModal) renderPast();
   setupCustomSelects();
@@ -626,4 +629,5 @@ goTo(today);
 applyLanguage();
 startGlass();
 loadRack();
+document.fonts?.ready.then(measure);   // the real letters may be taller
 registerHubWorker();
