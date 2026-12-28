@@ -203,8 +203,6 @@ const APP_SHELL = {
   'it/ear-trainer/index.html': '322328a4c5',
   'ear-trainer/ear-trainer.css': 'ee0e9437b1',
   'ear-trainer/ear-trainer.js': 'c259b358ce',
-  'piano/record.js': '201bb67526',
-  'piano/metronome.js': 'ba0f5bfbb7',
   'ear-trainer/questions.js': 'c99a0887cc',
   'ear-trainer/course.js': '014edce80a',
   'ear-trainer/course-strings.js': '6caa4c5f3b',
