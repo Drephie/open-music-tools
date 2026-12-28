@@ -284,11 +284,16 @@ body.tighter .designer-link { display: none; }
 }
 @container (max-width: 540px) { body.compact .met-grid .volume-row output { display: none; } }
 body.compact .tick { font-size: calc(10 * var(--u)); }
-body.compact #settings-modal { width: min(680px, calc(100cqw - 32px)); padding: 12px 20px; gap: 2px; }
-body.compact .settings-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
-body.compact .settings-grid > .setting-row { border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
+/* Settings on phones and low windows: no lines, the space between the rows parts them. The rows
+   share the height there is (--rows: how many), from a finger's 44 px up to 60. */
+body.compact #settings-modal { --rows: 4; width: min(720px, calc(100cqw - 32px)); padding: 12px 24px; gap: 2px; }
+body.compact #settings-modal:has(.keyboard-row) { --rows: 5; }
+@media (hover: none), (pointer: coarse) { body.compact:not(.turned) #settings-modal { --rows: 4; } }
+body.compact .settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+body.compact .settings-grid > .setting-row { flex-wrap: nowrap; border-top: 0; }   /* a long name takes two lines beside its control */
+body.compact .settings-grid > .setting-row > :is(.seg, .stepper) { flex: none; }
 body.compact .settings-grid > .season-note { grid-column: 1 / -1; margin: 4px 0; }
-body.compact .settings-grid > .pair { grid-column: 1 / -1; gap: 28px; padding: 0; }
+body.compact .settings-grid > .pair { grid-column: 1 / -1; gap: 40px; padding: 0; align-items: center; }
 body.compact .settings-grid > .pair .control-group { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
 body.compact #met-modal { width: min(680px, calc(100cqw - 32px)); padding: 8px 20px; gap: 0; }
 /* Record my voice and its tip: one row, so that turning it on moves nothing. */
@@ -303,7 +308,13 @@ body.compact .met-grid > .setting-row { flex-wrap: nowrap; gap: 8px; border-top:
 body.compact .met-grid .range { min-width: 56px; }
 body.compact .met-grid .setting-row > :is(label, .setting-label) { font-size: calc(14 * var(--u)); line-height: 1.2; }
 body.compact #settings-modal .modal-header { padding-bottom: 6px; }
-body.compact #settings-modal .setting-row { min-height: 44px; }
+body.compact #settings-modal :is(.setting-row, .settings-grid > .pair) { min-height: clamp(44px, (100cqh - 116px) / var(--rows), 60px); }
+@container (max-width: 640px) {   /* the smallest phones */
+  body.compact #settings-modal { padding-inline: 16px; }
+  body.compact .settings-grid, body.compact .settings-grid > .pair { column-gap: 20px; }
+  body.compact .settings-grid > .setting-row { gap: 8px; }
+  body.compact .settings-grid :is(.setting-row > label, .setting-label, .control-group > label) { font-size: calc(14 * var(--u)); line-height: 1.2; }
+}
 body.compact #settings-modal .round-btn.small { width: 44px; height: 44px; }
 
 /* Theme shapes and sizes */
