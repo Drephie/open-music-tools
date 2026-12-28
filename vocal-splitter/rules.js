@@ -10,7 +10,7 @@
  *     part: 'voice' | 'music' | 'mix'; kind: 'mp3' | 'wav'
  *   gainOf(volume) -> 0..1   what a volume slider (0 to 100) multiplies a part
  *     by: squared, so half way sounds about half as loud (the same as
- *     ../chord-finder/player.js, so My mix is what was heard)
+ *     ../shared/song-player.js, so My mix is what was heard)
  *   loudest(parts) -> the loudest sample of the parts added together
  *     parts: [{ channels: [Float32Array, …], gain }]
  *   scaleFor(peak) -> 0..1   how much to turn a file down so it never clips

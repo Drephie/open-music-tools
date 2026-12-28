@@ -1,4 +1,4 @@
-/* chord-finder/syllables.js: where the syllables of a sung word begin, so a chord
+/* shared/syllables.js: where the syllables of a sung word begin, so a chord
  * can stand over the one it is played on. Pure. Tested by tests/chord-finder.html (and jsc).
  *
  *   syllables(word, lang) -> [0, 3, ...]   the place of each syllable's first letter

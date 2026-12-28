@@ -1,4 +1,4 @@
-/* chord-finder/words.js: the song's words and where its chords fall on them
+/* shared/song-words.js: the song's words and where its chords fall on them
  * (spec: specs/chord-finder.md). Pure: no DOM. Tested by tests/chord-finder.html (and jsc).
  *
  * Words are kept as lines: [{ words: [{ text, start, end, known, at }] }], times in

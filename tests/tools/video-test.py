@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A YouTube video listened to, from the link to the chords, in the Chord Finder and the
-BPM & Key Finder. Run it from the repo root after changing shared/video-song.js, listen()
+BPM & Key Finder. Run it from the repo root after changing shared/video-song.js, shared/youtube.js, listen()
 in shared/analysis.js, or how one of the two tools hears a video (about a minute):
 
     python3 tests/tools/video-test.py
@@ -79,7 +79,7 @@ def safely(name, *args, **more):
 def video(chrome, address, name, tool, silent=False, start='{}', length=17, halfway=False, stop=False):
     page = chrome.page()
     page.before(PLAYER % (start, length))
-    page.block(['*youtube*'])
+    page.block(['*youtube.com*', '*youtube-nocookie.com*'])   # not shared/youtube.js
     page.open(f'{address}/{tool}/')
     if not page.until("!!document.querySelector('.wait-doing')", 30):
         check(name, False, 'the page did not start')

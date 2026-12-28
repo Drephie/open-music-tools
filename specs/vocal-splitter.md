@@ -35,7 +35,7 @@ In this browser only: MP3 or WAV, Best or Quick, theme and language. Never the s
 
 ## Built on
 
-`shared/stems.js` (the splitting; it now needs about half the memory for a song at 44100 Hz), `chord-finder/player.js` (playing the two parts), the file rules of the Key & Speed Changer (`key-speed-changer/rules.js`), lamejs for the MP3s, `shared/ui/`.
+`shared/stems.js` (the splitting; it now needs about half the memory for a song at 44100 Hz), `shared/song-player.js` (playing the two parts), the file rules of the Key & Speed Changer (`key-speed-changer/rules.js`), lamejs for the MP3s, `shared/ui/`.
 
 ## Privacy and credits
 
