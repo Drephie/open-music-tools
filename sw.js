@@ -225,7 +225,7 @@ const APP_SHELL = {
   'es/stringalong/index.html': '281c1d1ed7',
   'it/stringalong/index.html': '261bb2c45b',
   'stringalong/stringalong.css': '786aaec309',
-  'stringalong/stringalong.js': '7038e9153b',
+  'stringalong/stringalong.js': '7f674e7537',
   'stringalong/game.js': '0007213dfc',
   'stringalong/songs.js': '471b8cb687',
   'stringalong/strings.js': '3e6d42bedc',

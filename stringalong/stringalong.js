@@ -64,7 +64,7 @@ const liveResult = (n) => (finished(n) ? (settings.results[n].l ? 'won' : 'late'
 const titleOf = (n) => { const { title } = songOf(n).song; return typeof title === 'string' ? title : title[settings.lang] || title.en; };
 
 // --- SOUND ---
-let rack = null, rackLoading = null, plop = null, held = null, timers = [], token = 0, playing = '';   // playing: '' | 'listen' | 'take' | 'song'
+let rack = null, rackLoading = null, plop = null, held = null, heldEnd = 0, timers = [], token = 0, playing = '';   // playing: '' | 'listen' | 'take' | 'song'
 const sound = soundLine($('loading'), t);
 function loadRack() {
   rackLoading ||= createRack().then((r) => {
@@ -83,10 +83,16 @@ const freq = (m) => 440 * 2 ** ((m - 69) / 12);
 function pluck(midi, strength = 0.75, length = 0.9) {
   if (!rack) { sound.asked(); loadRack(); return; }
   const piano = rack.instruments.piano, at = Tone.immediate();
-  if (held) piano.triggerRelease(held, at + 0.12);
-  held = freq(midi);
-  piano.triggerAttackRelease(held, length, at, strength);
+  damp(at + 0.12);
+  const f = held = freq(midi);
+  piano.triggerAttack(f, at, strength);
+  heldEnd = setTimeout(() => { if (held === f) damp(); }, length * 1000);
   busyUntil = at + length;
+}
+function damp(at) {   // lets go of the pad's note that still sounds
+  clearTimeout(heldEnd);
+  if (held && rack) rack.instruments.piano.triggerRelease(held, at);
+  held = null;
 }
 const later = (seconds, fn) => timers.push(setTimeout(fn, Math.max(0, seconds * 1000)));
 function quiet() {
@@ -95,14 +101,16 @@ function quiet() {
   timers = [];
   clearTimeout(breath);
   breath = 0;
+  damp();
   if (playing && rack) rack.silence();
   playing = '';
-  held = null;
   busyUntil = 0;
   boardEl.classList.remove('singing');
   boardEl.querySelectorAll('.lit').forEach((p) => p.classList.remove('lit'));
   rhythmEl.querySelectorAll('.now').forEach((x) => x.classList.remove('now'));
 }
+// A tune that reached its end: its last note may ring on.
+const ended = () => { playing = ''; quiet(); };
 async function soundReady() {
   const mineToken = token;
   if (Tone.context.state !== 'running') await startAudio();
@@ -255,16 +263,24 @@ function sayTitle() {
 // --- THE LINE ---
 let drag = null;
 const cutTo = (n) => { line = line.slice(0, n); note({ s: line }); };
+let sung = false;   // this line has had its take
+// The line sings after a short breath, once, when it can go no further.
+function arm(ms) {
+  clearTimeout(breath);
+  breath = 0;
+  if (!sung && !playing && !partDone(day, part) && line.length > 1 && (line.length === pads.length || stuck(board, line))) breath = setTimeout(take, ms);
+}
 function changed() {
   hinted = -1;
+  sung = false;
   clearTimeout(breath);
   breath = 0;
   show();
-  if (line.length === pads.length) { sayLeft(); breath = setTimeout(take, 420); return; }
+  if (line.length === pads.length) { sayLeft(); arm(420); return; }
   if (stuck(board, line) && line.length > 1) {
     say('stuck', 'stuckMore');
     if (!still.matches) pads.forEach((p, i) => { if (!line.includes(i)) { p.classList.remove('shiver'); void p.offsetWidth; p.classList.add('shiver'); } });
-    if (!drag) breath = setTimeout(take, 1600);   // time to slide back, for free
+    if (!drag) arm(1600);   // time to slide back, for free
     return;
   }
   sayLeft();
@@ -306,6 +322,8 @@ boardEl.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   pads[i].focus({ preventScroll: true });
   boardEl.setPointerCapture(e.pointerId);
+  clearTimeout(breath);   // never under the finger; letGo starts it again
+  breath = 0;
   drag = { id: e.pointerId, last: p, over: i, harp: false };
   press(i);
   drag.harp = line[line.length - 1] !== i || partDone(day, part);   // from a pad that isn't on the line: only a harp
@@ -331,11 +349,10 @@ boardEl.addEventListener('pointermove', (e) => {
 });
 function letGo(e) {
   if (!drag || drag.id !== e.pointerId) return;
-  const { harp } = drag;
   drag = null;
   loose = null;
   drawString();
-  if (!harp && !playing && line.length > 1 && line.length < pads.length && stuck(board, line)) { clearTimeout(breath); breath = setTimeout(take, 700); }
+  if (!breath) arm(700);
 }
 boardEl.addEventListener('pointerup', letGo);
 boardEl.addEventListener('pointercancel', letGo);
@@ -351,42 +368,46 @@ function interrupt() {
 }
 async function take() {
   if (partDone(day, part) || playing) return;
-  const good = goodUntil(board, line), won = solves(board, line), sung = [...line], left = pads.length - line.length;
+  const good = goodUntil(board, line), won = solves(board, line), path = [...line], left = pads.length - line.length;
   quiet();
-  if (!await soundReady()) return;
+  if (!await soundReady() || line.join() !== path.join()) return;   // the line may change while the piano loads
   playing = 'take';
+  sung = true;
   drag = null;
   loose = null;
   note({ t: mine().t + 1 });
-  if (won) { win(sung); return; }
+  if (won) { win(path); return; }
   buttons();
   boardEl.classList.add('singing');
   falling = () => {
-    if (good < sung.length) {
+    if (good < path.length) {
       cutTo(Math.max(1, good));
       // Right notes can still lead nowhere: never send anyone on from a dead end.
       if (good < 2) say('wrongStart', 'wrongStartMore'); else if (nextPad(board, line).keep < line.length) say('trap', 'trapMore'); else say('wrongTake', 'wrongMore');
     } else say('trap', left ? 'trapMore' : '');
     show();
   };
-  const upTo = Math.min(sung.length, good + 1), beat = 60 / songOf(day).song.bpm;
+  const upTo = Math.min(path.length, good + 1), beat = 60 / songOf(day).song.bpm;
   say('', '');
   sing(board.music, {
-    upTo, midi: sung.map((p) => board.midi[p]),
+    upTo, midi: path.map((p) => board.midi[p]),
     onNote: (i) => {
-      light(sung, i);
+      light(path, i);
       if (i !== good) return;   // the wrong note: it plops, and the rest of the line falls
       plop.triggerAttackRelease(190, 0.12, Tone.now());
       later(Math.min(0.3, beat * 0.6), () => {
-        const rest = sung.slice(Math.max(0, good - 1)).map((p) => at[p]);
+        const rest = path.slice(Math.max(0, good - 1)).map((p) => at[p]);
         rack.silence();
-        line = sung.slice(0, Math.max(1, good));
+        cancelAnimationFrame(bowing);   // or the wobble would paint over the falling piece
+        bowing = 0;
+        bows = {};
+        line = path.slice(0, Math.max(1, good));
         show();
         svg.insertAdjacentHTML('beforeend', `<path class="thread fall" d="${rest.slice(1).map((b, k) => mid(rest[k], b)).join('')}"/>`);
         later(0.36, interrupt);
       });
     },
-    onEnd: () => { if (good >= sung.length) interrupt(); },
+    onEnd: () => { if (good >= path.length) interrupt(); },
   });
 }
 function light(path, i) {
@@ -395,16 +416,16 @@ function light(path, i) {
   wobble(i - 1);
   [...rhythmEl.children].forEach((x, k) => x.classList.toggle('now', k === i));
 }
-function win(sung) {
-  line = sung;
-  note({ d: 1, s: sung });
+function win(path) {
+  line = path;
+  note({ d: 1, s: path });
   playing = 'take';
   boardEl.classList.add('singing');
   show();
   sayWon();
   render();
   const end = part === PARTS - 1;
-  sing(board.music, { chords: true, onNote: (i) => light(sung, i), onEnd: () => { quiet(); if (end) later(0.5, playSong); else buttons(); } });
+  sing(board.music, { chords: true, onNote: (i) => light(path, i), onEnd: () => { if (end) { playing = 'song'; later(0.5, playSong); } else { ended(); buttons(); } } });
 }
 
 // The whole song: its three parts one after the other, each on its own board.
@@ -420,24 +441,25 @@ async function playSong() {
     render();
     boardEl.classList.add('singing');
     say(() => tf('part', { n: p + 1 }), '');
-    const end = sing(board.music, { chords: true, wait: p ? 0.02 : 0.25, onNote: (i) => light(line, i), onEnd: () => (p < PARTS - 1 ? go(p + 1) : (quiet(), part = back, render())) });
+    const end = sing(board.music, { chords: true, wait: p ? 0.02 : 0.25, onNote: (i) => light(line, i), onEnd: () => (p < PARTS - 1 ? go(p + 1) : (ended(), part = back, build(), render())) });
     if (p === PARTS - 1) later(Math.max(0.5, end - 0.8), sayTitle);   // the name arrives with the last chord
   };
   falling = null;
   go(0);
 }
 async function listen() {
+  if (breath && line.length === pads.length) { take(); return; }   // a full line sings first
   quiet();
   const m = mine();
   playing = 'listen';
   buttons();
-  if (!m.d && !m.e) note({ e: 1 });
   if (!await soundReady()) { if (playing === 'listen' && !rack) { playing = ''; buttons(); } return; }
+  if (!m.d && !m.e) note({ e: 1 });
   if (m.d) boardEl.classList.add('singing');
   sing(board.music, {
     chords: !!m.d,
     onNote: (i) => (m.d ? light(line, i) : [...rhythmEl.children].forEach((x, k) => x.classList.toggle('now', k === i))),
-    onEnd: () => { quiet(); buttons(); if (part === 0 && !m.d && line.length === 1) say('', 'tip'); },
+    onEnd: () => { ended(); buttons(); if (part === 0 && !m.d && line.length === 1) say('', 'tip'); },
   });
 }
 function hint() {
@@ -446,7 +468,7 @@ function hint() {
   clearTimeout(breath);
   breath = 0;
   const h = nextPad(board, line);
-  if (h.pad === null) return;
+  if (h.pad === null) { take(); return; }
   const back = h.keep < line.length;
   if (back) cutTo(Math.max(1, h.keep));
   note({ h: mine().h + 1 });
@@ -496,6 +518,7 @@ function render() {
 }
 function goTo(n, p = null) {
   if (falling) interrupt(); else quiet();   // a take that was singing is still a take
+  drag = null;
   day = n;
   part = p ?? (finished(n) ? PARTS - 1 : partsOf(n).filter((x) => x.d).length);
   build();
