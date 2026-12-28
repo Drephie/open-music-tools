@@ -87,9 +87,54 @@ DATA = """(async () => { const { readProject } = await import(new URL('../shared
 def open_tool(size=(1280, 720), phone=False):
     page = chrome.page(size=size, phone=phone)
     page.before(BEFORE)
+    page.before(NOTED)
     page.open(f'{address}/karaoke-maker/')
     page.until("document.getElementById('theme-select').options.length > 0", 20)
     return page
+
+
+LINK = "(document.querySelector('#find-words a') || {}).href"
+NOTED = "window.went = []; window.open = (...a) => { window.went.push(a); return null; };"   # nothing goes to AZLyrics
+
+
+def shown(page, selector):
+    return page.js(f"[...document.querySelectorAll('{selector}')].some((x) => x.getClientRects().length > 0)")
+
+
+def write(page, name, text):
+    page.js(f"(() => {{ const x = document.getElementById('{name}'); x.value = '{text}'; x.dispatchEvent(new Event('input', {{ bubbles: true }})); }})()")
+
+
+def picture(page, name):
+    if options.pictures:
+        page.picture(f'{options.pictures}/{name}.png')
+
+
+def right_words(page):
+    check('the link to the right words, under what it heard', shown(page, '#lines .notice #find-words a') and page.js(LINK).endswith('/search/?q=Paper%20Boats'), page.js(LINK))
+    page.js("document.querySelector('#lines [data-paste]').click()")
+    write(page, 'paste-words', 'la la')
+    check('in the paste window too', shown(page, '#paste-modal #find-words a'))
+    picture(page, 'paste')
+    page.js("document.querySelector('#find-words button').click()")
+    check('another name: its own window', shown(page, '#find-modal') and not shown(page, '#paste-modal'))
+    write(page, 'find-artist', 'Some Singer')
+    page.js("document.querySelector('.find-form [type=submit]').click()")
+    page.until("document.getElementById('paste-modal').style.display === 'flex'", 3)
+    check('it opens the search in a new tab', page.js('went') == [['https://www.azlyrics.com/search/?q=Some%20Singer%20Paper%20Boats', '_blank', 'noopener,noreferrer']], page.js('went'))
+    check('and the paste window is back, with what was in it', shown(page, '#paste-modal #find-words a') and page.js("document.getElementById('paste-words').value") == 'la la' and page.js('document.activeElement.id') == 'paste-words')
+    write(page, 'paste-words', '')
+    page.js("document.querySelector('#paste-modal .close-btn').click()")
+    time.sleep(0.2)
+    check('closed: it stays closed, the link goes back', not shown(page, '.centered-modal') and shown(page, '#lines .notice #find-words a'))
+    press(page, 'play-btn')
+    page.until("Number(document.getElementById('pos-slider').value) > 0.3", 8)
+    press(page, 'play-btn')
+    press(page, 'fix-btn')
+    check('and in Fix the words', shown(page, '#fix-view #find-words a'))
+    picture(page, 'fix')
+    press(page, 'fix-done')
+    press(page, 'play-btn'); press(page, 'play-btn')
 
 
 def press(page, name):
@@ -114,6 +159,8 @@ def whole_way(song):
     if options.pictures:
         page.picture(f'{options.pictures}/stage.png')
 
+    right_words(page)
+    page.js("document.getElementById('play-btn').focus()")
     key(page, ' ')
     page.until("Number(document.getElementById('pos-slider').value) > 8.2", 20)
     lit = page.js("[...document.querySelectorAll('.sing-line.now .w')].map((w) => parseFloat(w.style.getPropertyValue('--lit')))")
@@ -196,6 +243,7 @@ def while_waiting(song):
         page.picture(f'{options.pictures}/wait.png')
     press(page, 'go-btn')
     page.until(STAGE, 60)
+    check('their own words: no link over them', not shown(page, '#find-words a'))
     check('words given while waiting', page.js(LINES) == WORDS, page.js(LINES))
     check('the page fits the phone', page.js('document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1'), page.js('[document.documentElement.scrollWidth, document.documentElement.scrollHeight, innerHeight]'))
     check('no errors at phone size', not page.errors, page.errors)
@@ -203,7 +251,7 @@ def while_waiting(song):
 
 
 def without_words(song, folder):
-    page = open_tool()
+    page = open_tool((375, 667), True)
     bad = folder / 'not a song.mp3'
     bad.write_bytes(b'hello' * 100)
     give(page, str(bad))
@@ -213,11 +261,19 @@ def without_words(song, folder):
     press(page, 'skip-btn')
     page.until(STAGE, 10)
     check('Start without the words', page.js("!document.getElementById('empty').hidden && document.getElementById('fix-btn').hidden"))
+    check('the link is there without words too', shown(page, '#empty #find-words a'))
+    picture(page, 'none')
     press(page, 'play-btn')
     time.sleep(1.5)
     check('the music plays without them', page.js("Number(document.getElementById('pos-slider').value) > 0.5"))
     press(page, 'empty-find')
     check('they can still be found', page.until(STAGE, 90) and len(page.js(LINES)) >= 5, page.js(LINES))
+    picture(page, 'phone')
+    press(page, 'play-btn')
+    time.sleep(1.2)
+    check('Play brings the first line into sight', page.js("(() => { const a = document.querySelector('.sing-line').getBoundingClientRect(), b = document.getElementById('lines').getBoundingClientRect(); return a.top >= b.top && a.bottom <= b.bottom; })()"))
+    press(page, 'play-btn')
+    check('the link fits a phone', shown(page, '#lines .notice #find-words a') and page.js('document.documentElement.scrollWidth <= innerWidth'))
     check('no errors without words', not page.errors, page.errors)
     page.close()
 

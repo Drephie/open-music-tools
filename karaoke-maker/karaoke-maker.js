@@ -32,6 +32,7 @@ import { createSongWait } from '../shared/ui/song-wait.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound } from '../shared/audio-session.js';
+import { createFindWords } from '../shared/ui/find-words.js';
 import { KIND, SHIFT_MAX, sungRows, stageAt, lineFrom, litPart, playSpan, setLine, splitLine, joinLine, withoutHeadings, songFile, readSongFile } from './rules.js';
 import { KARAOKE_STRINGS } from './strings.js';
 
@@ -412,13 +413,15 @@ function showSong() {
   $('empty-why').textContent = t(song.noWords || 'noWords');
   $('empty-find').hidden = !canHearWords();
   playBtn.classList.toggle('btn-primary', !none);   // one bright button: without words, the one that brings them
-  linesEl.innerHTML = (song.note ? `<div class="notice">${esc(song.note())}${canBetter() ? `<button type="button" class="btn small-btn" data-better>${esc(t('findAgain'))}</button>` : ''}</div>` : '') + rows.map((r, i) => {
+  const button = (what, say) => `<button type="button" class="btn small-btn" data-${what}>${esc(t(say))}</button>`;
+  linesEl.innerHTML = (song.note ? `<div class="notice"><p>${esc(song.note())}</p><div class="notice-actions">${canBetter() ? button('better', 'findAgain') : ''}${button('paste', 'pasteAll')}</div></div>` : '') + rows.map((r, i) => {
     const waits = r.start - (i ? rows[i - 1].end : 0) >= 4 ? '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
     return `<button type="button" class="sing-line" data-r="${i}">${waits}${r.words.map((w) => `<span class="w" data-text="${esc(w.text)}">${esc(w.text)}</span>`).join(' ')}</button>`;
   }).join('');
   rowEls = [...linesEl.querySelectorAll('.sing-line')];
   wordEls = rowEls.map((el) => [...el.querySelectorAll('.w')]);
   shown = -2; following = true;
+  placeFind();
   updatePosition();
 }
 // The line being sung stays about a third down, the next ones under it. Whoever scrolls it out of
@@ -460,7 +463,7 @@ function look() { if (playing && following) { following = false; showFollow(); }
 for (const ev of ['wheel', 'touchmove']) linesEl.addEventListener(ev, look, { passive: true });
 linesEl.addEventListener('keydown', (e) => { if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) look(); });
 $('follow-btn').addEventListener('click', () => { following = true; glide(true); showFollow(); });
-linesEl.addEventListener('click', (e) => { if (e.target.closest('[data-better]')) { findBetter(); return; } const el = e.target.closest('.sing-line'); if (el) goTo(lineFrom(rows, Number(el.dataset.r))); });
+linesEl.addEventListener('click', (e) => { if (e.target.closest('[data-better]')) { findBetter(); return; } const paste = e.target.closest('[data-paste]'); if (paste) { askPaste(paste); return; } const el = e.target.closest('.sing-line'); if (el) goTo(lineFrom(rows, Number(el.dataset.r))); });
 new ResizeObserver(() => { if (following && shown > 0) glide(false); }).observe(linesEl);
 function step(dir) {
   if (rows.length) goTo(lineFrom(rows, Math.max(0, Math.min(rows.length - 1, stageAt(rows, now()).row + dir))));
@@ -474,7 +477,7 @@ async function play() {
   if (!song) return;
   if (position >= song.seconds - 0.05) position = 0;
   playing = true;
-  if (!hearing) { following = true; if (shown >= 0 && position > 0) glide(true); }
+  if (!hearing) { following = true; if (shown >= 0 && (position > 0 || !inSight(rowEls[shown]))) glide(true); }
   showPlaying();
   const ready = player.play(position);
   cancelAnimationFrame(frame);
@@ -592,6 +595,7 @@ function tidyRows() {
   });
   $('undo-btn').disabled = !song.history.length;
   $('better-btn').hidden = !canBetter();
+  placeFind();
 }
 // A field taken out of the page while it has the focus says that it was left: what is in it was already dealt with.
 let redrawing = false;
@@ -724,12 +728,40 @@ fixList.addEventListener('click', (e) => {
   play();
 });
 
+// The way to the right words (AZLyrics' own search) is one row, and it goes where it is wanted: in
+// the paste window, over the lines being fixed, under what is said about the words heard, or
+// where there are none. Its window takes the place of the paste window, which then comes back.
+let pasteAfter = null;
+const findRow = $('find-words');
+const find = createFindWords(findRow, {
+  t, tf, close: () => modals.hideAll(),
+  open(box, opener) {
+    stopPlaying();
+    const back = modals.current() === pasteModal ? pasteOpener : null;
+    modals.open(box, opener);
+    pasteAfter = back;
+  },
+});
+function placeFind() {
+  const row = findRow, notice = linesEl.querySelector('.notice');
+  const put = (next, inside) => { if (inside ? row.parentElement !== inside : row.nextElementSibling !== next) { if (inside) inside.append(row); else next.before(row); } };
+  if (song && pasteModal.style.display === 'flex') put($('paste-words'));
+  else if (song && view === 'fix' && song.heardWords) put(fixList);
+  else if (song && view === 'stage' && !rows.length) put(null, $('empty'));
+  else if (song && view === 'stage' && notice) put(null, notice);
+  else { find.hide(); return; }
+  find.show(song, song.title === t('sourceYoutube') ? '' : song.title);
+}
+
 // All the words at once, from the stage or from the fixing.
+let pasteOpener = null;
 function askPaste(opener) {
   stopPlaying();
   if (view === 'fix') commitAll();
   $('paste-go').disabled = !$('paste-words').value.trim();
+  pasteOpener = opener;
   modals.open(pasteModal, opener);
+  placeFind();
   $('paste-words').focus({ preventScroll: true });
 }
 for (const id of ['paste-btn', 'empty-paste']) $(id).addEventListener('click', (e) => askPaste(e.currentTarget));
@@ -870,7 +902,14 @@ songDrop({
 
 // --- SETTINGS, ABOUT, HELP AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, helpModal, supportModal, leaveModal, pasteModal],
+  modals: [settingsModal, aboutModal, helpModal, supportModal, leaveModal, pasteModal, find.window],
+  onHidden(was) {
+    placeFind();
+    if (!was.includes(find.window) || !pasteAfter) return;
+    const opener = pasteAfter;
+    pasteAfter = null;
+    queueMicrotask(() => { if (song && !modals.current()) askPaste(opener); });
+  },
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);

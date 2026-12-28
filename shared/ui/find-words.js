@@ -1,6 +1,6 @@
 /* shared/ui/find-words.js: a way to a song's right words: a link to AZLyrics' own search,
  * with the artist and the song already typed there (Drephie, 2026-12-28). Used by the Chord
- * Finder, over the box where words are pasted. Needs find-words.css, and the strings find*
+ * Finder and the Karaoke Maker, wherever words are pasted or looked over. Needs find-words.css, and the strings find*
  * (chord-finder/strings.js) in the tool's own. Nothing is loaded from AZLyrics and nothing is
  * sent there before the person opens the link; then it gets the song's name.
  *

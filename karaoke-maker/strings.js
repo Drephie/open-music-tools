@@ -10,7 +10,8 @@ const SHARED = ['chooseSong', 'chooseHint', 'privacyLine', 'dropHint', 'youtubeT
   'ytSilent', 'ytSilentHint', 'ytSilentTip', 'ytBusyTip', 'ytMuted', 'ytMutedTip', 'ytQuietTip', 'micOff', 'sourceYoutube', 'reading', 'hearing', 'stopEarly', 'cancel',
   'tooShort', 'badFile', 'tabDenied', 'tabNoAudio', 'unsupported', 'heardTooLittle', 'silentFile', 'silentVideo', 'downloadFirst', 'loadingWhy', 'splitOffline',
   'positionAria', 'play', 'pause', 'anotherSong', 'undo', 'follow', 'done', 'bigWords', 'bigWordsHint', 'wordsLanguages', 'shareHalf', 'shareThird', 'shareQuarter', 'shareMany',
-  'savedTitle', 'savedBody', 'saveAgain', 'goHome', 'saving', 'leaveTitle', 'leaveReading', 'leaveAnyway', 'leaveNow', 'stay', 'moveKey', 'keyUp', 'keyDown'];
+  'savedTitle', 'savedBody', 'saveAgain', 'goHome', 'saving', 'leaveTitle', 'leaveReading', 'leaveAnyway', 'leaveNow', 'stay', 'moveKey', 'keyUp', 'keyDown',
+  'findKnown', 'findUnknown', 'findLook', 'findAsk', 'findOther', 'findTitle', 'findArtist', 'findSong', 'findHow', 'findGo'];
 const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
 const SC = link('https://github.com/ZFTurbo/Music-Source-Separation-Training', 'SC-Former'), WHISPER = link('https://github.com/openai/whisper', 'Whisper'), ORT = link('https://onnxruntime.ai', 'ONNX Runtime'), LAME = link('https://lame.sourceforge.io/', 'LAME'), STRETCH = link('https://signalsmith-audio.co.uk/code/stretch/', 'Signalsmith Stretch');
 const shared = (lang) => Object.fromEntries(SHARED.map((k) => [k, CHORD_STRINGS[lang][k]]));

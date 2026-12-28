@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="../shared/ui/switch.css">
   <link rel="stylesheet" href="../shared/ui/glass.css">
   <link rel="stylesheet" href="../shared/ui/song-wait.css">
+  <link rel="stylesheet" href="../shared/ui/find-words.css">
   <link rel="stylesheet" href="karaoke-maker.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="karaoke-maker.js">
@@ -70,6 +71,7 @@
   <link rel="modulepreload" href="../shared/ui/song-wait.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <link rel="modulepreload" href="../shared/offline.js">
+  <link rel="modulepreload" href="../shared/ui/find-words.js">
   <link rel="modulepreload" href="rules.js">
   <link rel="modulepreload" href="../shared/project.js">
   <link rel="modulepreload" href="../shared/chords.js">
@@ -193,6 +195,7 @@
             <button id="empty-find" class="btn" data-i18n="findWords">Find the words</button>
             <button id="empty-paste" class="btn btn-primary" data-i18n="pasteAll">Paste all the words</button>
           </div>
+          <div id="find-words" hidden></div>
         </div>
         <button id="follow-btn" class="btn small-btn follow-btn" data-i18n="follow" hidden>Follow the song</button>
       </section>

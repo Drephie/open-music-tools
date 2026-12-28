@@ -22,6 +22,7 @@ Turn a song you have into karaoke: the singer goes quiet, and the words light up
   - Tap a line to go there. If you scroll ahead while it plays, it stays where you are; **Follow the song** goes back.
   - **Full screen**, where the browser can *(Claude's pick)*.
 - **Fix the words:** every line is a text you can change. The words you leave alone keep their time; new ones share the time of those they replace. Enter cuts a line in two, Backspace at its start joins it to the one before, an empty line goes away. The play button beside a line plays it **with the voice**, to check it *(Claude's pick)*. **Undo** takes back a change. **Paste all the words** replaces them all.
+- **Look for the right words** (Drephie, 2026-12-28): a link that opens AZLyrics' own search in a new tab with the song's name typed in, as in the Chord Finder (`shared/ui/find-words.js`). It stands under the message about wrong words, in Fix the words, in the paste window and where there are no words.
 - **Save the song** *(Claude's pick)*: one `.omt` file with the song, its voice and its words, to sing again later or on another device with nothing to wait for. Nothing is kept on the site; leaving with fixes that aren't saved asks first.
 
 ## Not in this version (for Drephie to choose)

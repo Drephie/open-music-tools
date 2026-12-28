@@ -71,7 +71,11 @@ body.on-stage .page { height: 100vh; height: 100dvh; min-height: 0; }
   scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 40%, transparent) transparent;
   -webkit-mask: linear-gradient(transparent, #000 28px calc(100% - 56px), transparent); mask: linear-gradient(transparent, #000 28px calc(100% - 56px), transparent);
 }
-.lines .notice .btn { display: block; margin: var(--space-2) auto 0; }
+.notice p { margin: 0; }
+.notice-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+:is(.notice-actions, .notice .find-words, .empty .find-words) { justify-content: center; margin-top: var(--space-2); }
+.empty .find-words { max-width: 52ch; }
+.fix .find-words { margin: var(--space-2) 0 var(--space-3); }
 .lines .notice { width: fit-content; max-width: min(100%, 60ch); box-sizing: border-box; margin: 0 auto var(--space-4); }
 .sing-line {
   display: block; box-sizing: border-box; width: 100%; max-width: 26em; margin: 0 auto; padding: 0.24em 0.3em; border: 0; border-radius: var(--radius-control); background: none; cursor: pointer; text-align: center; text-wrap: balance;
