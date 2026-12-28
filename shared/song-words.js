@@ -59,6 +59,12 @@
  *     inside a word.
  *   songText({ rows, name }) -> the whole chord sheet as text
  *   wordAt(rows, time) -> [row, word] being sung, or the row's last word before it; [-1, -1]
+ *   songName(title) -> { artist, song }  from a video's title or a file's name, without
+ *     "(Official Video)", "feat. ...", track numbers and the like: one word too many and a
+ *     search finds nothing. Only whole phrases go, or what stands in brackets: a song or an
+ *     artist may be called "Official" or "Music" (Drephie, 2026-12-28). artist: what comes before
+ *     " - " ('' without one); some titles have them the other way round. Both '' when no name is
+ *     left ("Track 01").
  */
 import { syllables } from './syllables.js';
 
@@ -387,4 +393,27 @@ export function wordAt(rows, time) {
   let w = -1;
   rows[r].words.forEach((x, i) => { if (x.text && !x.unsung && x.start <= time) w = i; });
   return [r, w];
+}
+
+// What titles say after the artist and the song, in the site's three languages.
+const KIND = '(?:(?:music|lyrics?|hd|4k) )*(?:video ?clip|video|audio|visuali[sz]er)';
+const PHRASE = new RegExp(`(?:^|\\s+)(?:(?:the )?official ${KIND}|${KIND} (?:official|ufficiale|oficial)|(?:lyrics?|music) video|(?:with|con) (?:lyrics|testo|letra)|(?:(?:19|20)\\d\\d )?remaster(?:ed)?(?: (?:19|20)\\d\\d)?|(?:live|dal vivo|en vivo) (?:at|from|in|on|a|al|en|desde) .*)$`, 'i');
+const TAG = /\s+(?:lyrics|testo|letra|m\/v|hd|hq|4k|\d{2,3} ?kbps)$/i;   // alone, only after a name
+const ASIDE = /\b(?:official|ufficiale|oficial|video|audio|visuali[sz]er|lyrics?|testo|letra|live|dal vivo|en vivo|remaster(?:ed)?|remix|version|versione|versi[oó]n|edit|mix|acoustic|acustic[ao]|ac[uú]stic[ao]|karaoke|instrumental|cover|session|demo|explicit|prod|feat|ft|featuring|hd|hq|4k|m\/?v|kbps|soundtrack)\b|^\s*from\b|^[\d\s]*$/i;
+const NO_NAME = /^(?:(?:audio ?track|track|traccia|pista|audio|(?:new )?recording|registrazione|grabaci[oó]n|video|untitled|unknown|voice memo|youtube)?[\s\d]*|(?:whatsapp|aud|vid|rec|ptt|img|mov)\b[\s\d].*)$/i;
+export function songName(title) {
+  let s = title.normalize('NFC').replace(/_/g, ' ').replace(/[–—―]/g, '-').replace(/[‘’`´]/g, "'").trim();
+  s = s.replace(/^(?:\d{1,3}\s*[.)-]\s+|0\d\s+)/, '');                         // 01 - , 7. , 03
+  s = s.replace(/[[{【][^\]}】]*[\]}】]/g, ' ').trim();
+  s = s.replace(/\(([^()]*)\)/g, (_, inside, at) => (at > 0 && ASIDE.test(inside) ? ' ' : ` ${inside} `)); // a name may begin with brackets
+  const [first, ...rest] = s.split(/\s*(?:\||\/\/)\s*/);
+  s = / - /.test(first) ? first : [first, ...rest].join(' ');                  // "Artist - Song | a channel's name"
+  let parts = s.split(/\s+-\s+/).map((part) => {
+    let x = part.replace(/\s+/g, ' ').trim(), was;
+    do { was = x; x = x.replace(PHRASE, '').replace(TAG, ''); } while (x !== was);
+    return x.replace(/\s(?:feat|ft|featuring)\b\.?\s.*$/i, '')
+      .replace(/[^\p{L}\p{M}\p{N}'.]+/gu, ' ').replace(/(^|\s)['.]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  }).filter(Boolean);
+  if (NO_NAME.test(parts.join(' '))) parts = [];
+  return { artist: parts.length > 1 ? parts[0].slice(0, 80) : '', song: parts.slice(parts.length > 1 ? 1 : 0).join(' ').slice(0, 80) };
 }

@@ -441,6 +441,20 @@ export function checkRules(R, N, B, S, W, P, Y, T, J, V) {
     check(typed.map((x) => Math.round(x)).join() === '2,22,42', `typed words spread over the song: ${typed}`);
     const all = W.matchText('a\nb c d e f\ng', [{ words: [{ text: 'c', start: 5, end: 5.2 }] }], { seconds: 10 }).flatMap((l) => l.words);
     check(all.every((w, i) => w.start >= 0 && w.end <= 10.001 && w.end >= w.start && (!i || w.start >= all[i - 1].start)), 'times always go forward');
+    const NAMES = [
+      ['Aretha Franklin - Amazing Grace (Official Video)', 'Aretha Franklin|Amazing Grace'], ['Amazing Grace - Aretha Franklin [Official Audio] HD', 'Amazing Grace|Aretha Franklin'],
+      ['01 - Amazing_Grace', '|Amazing Grace'], ['03 Amazing Grace', '|Amazing Grace'], ['Some Singer – Some Song ft. Other Person (Lyrics)', 'Some Singer|Some Song'],
+      ['Some Singer feat. Other Person - Some Song', 'Some Singer|Some Song'], ['Some Singer - Some Song | A Big Channel', 'Some Singer|Some Song'], ['Some Song | Some Singer', '|Some Song Some Singer'],
+      ['Nome - Canzone (Video Ufficiale)', 'Nome|Canzone'], ['Nombre - Canción (Letra)', 'Nombre|Canción'], ['Nome - Canzone con testo', 'Nome|Canzone'], ['Some Singer - Some Song - 2011 Remaster', 'Some Singer|Some Song'],
+      ['Some Singer - Some Song (Live at the Big Hall)', 'Some Singer|Some Song'], ['Some Singer - Some Song - Live at the Big Hall', 'Some Singer|Some Song'], ['Some Singer - Some Song Official Music Video 4K', 'Some Singer|Some Song'],
+      // Names made of the same words stay whole.
+      ['Official', '|Official'], ['Music', '|Music'], ['Some Singer - Official', 'Some Singer|Official'], ['Some Singer - Music', 'Some Singer|Music'], ['Official - Some Song', 'Official|Some Song'],
+      ['Official - Music (Official Music Video)', 'Official|Music'], ['Some Singer - Lyrics', 'Some Singer|Lyrics'], ['Some Singer - Official Girl', 'Some Singer|Official Girl'], ['Roxy Music - Some Song', 'Roxy Music|Some Song'],
+      ["(I Can't Get No) Satisfaction", "|I Can't Get No Satisfaction"], ['Live Forever', '|Live Forever'], ['Video Games', '|Video Games'], ['Video Killed the Radio Star', '|Video Killed the Radio Star'], ['Some Singer - Live', 'Some Singer|Live'],
+      ['99 Luftballons', '|99 Luftballons'], ['7 rings', '|7 rings'], ['1-800-273-8255', ''], ['Simon & Garfunkel - America', 'Simon Garfunkel|America'], ['R.E.M. - Everybody Hurts', 'R.E.M.|Everybody Hurts'],
+      ['Some Song [dQw4w9WgXcQ]', '|Some Song'], ['Some Song (1)', '|Some Song'], ['Track 01', ''], ['audio', ''], ['AUD-20261228-WA0003', ''], ['WhatsApp Audio 2026-12-28 at 10.11.12', ''], ['', ''],
+    ];
+    for (const [title, want] of NAMES) { const n = W.songName(title), got = n.artist || n.song ? `${n.artist}|${n.song}` : ''; check(got === want, `looked up by: ${title} -> ${got}`); }
     check(W.matchText('', heard, o).length === 0 && W.matchText(' \n\n ', heard, o).length === 0, 'no text, no words');
     const at = (lines) => lines.map((l) => l.words.map((w) => `${w.text}@${Math.round(w.start * 100) / 100}`).join(' ')).join(' / ');
     const one = W.setWord(heard, 0, 3, 'road,');

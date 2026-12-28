@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="../../shared/ui/page.css">
   <link rel="stylesheet" href="../../shared/ui/glass.css">
   <link rel="stylesheet" href="../../shared/ui/song-wait.css">
+  <link rel="stylesheet" href="../../shared/ui/find-words.css">
   <link rel="stylesheet" href="../../chord-finder/chord-finder.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="../../chord-finder/chord-finder.js">
@@ -77,6 +78,7 @@
   <link rel="modulepreload" href="../../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../../shared/ui/page.js">
   <link rel="modulepreload" href="../../shared/ui/song-wait.js">
+  <link rel="modulepreload" href="../../shared/ui/find-words.js">
   <link rel="modulepreload" href="../../shared/ui/glass.js">
   <link rel="modulepreload" href="../../shared/offline.js">
   <link rel="modulepreload" href="../../chord-finder/strings.js">
@@ -275,6 +277,7 @@
               <button id="words-paste" class="btn" data-i18n="pasteWords">Incolla il testo giusto</button>
               <button id="words-back" class="btn" data-i18n="backToHeard" hidden>Torna a quello trovato</button>
             </div>
+            <div id="find-words" hidden></div>
             <textarea id="words-input" class="words-input" rows="9" spellcheck="false" autocomplete="off"></textarea>
             <div id="hear-more" class="hear-more">
               <p class="hint" data-i18n="wordsLanguages">Trova meglio il testo di canzoni in inglese e spagnolo, poi in italiano, e ci prova anche con molte altre lingue. La lingua in cui usi il sito non conta.</p>

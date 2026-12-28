@@ -169,30 +169,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/falls-flat/"/>
   </url>
   <url>
-    <loc>https://openmusictools.org/stringalong/</loc>
-    <lastmod>2026-12-28</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/stringalong/"/>
-  </url>
-  <url>
-    <loc>https://openmusictools.org/es/stringalong/</loc>
-    <lastmod>2026-12-28</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/stringalong/"/>
-  </url>
-  <url>
-    <loc>https://openmusictools.org/it/stringalong/</loc>
-    <lastmod>2026-12-28</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://openmusictools.org/es/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://openmusictools.org/it/stringalong/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://openmusictools.org/stringalong/"/>
-  </url>
-  <url>
     <loc>https://openmusictools.org/jam-machine/</loc>
     <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://openmusictools.org/jam-machine/"/>

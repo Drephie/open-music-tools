@@ -12,7 +12,6 @@ The home page sorts them into five sections, top to bottom: Daily games, Instrum
 - **Ear Trainer**: lessons and a game to train your ear (intervals, chords, scale degrees)
 - **Intervle** (Beta): a daily ear puzzle: an interval, a note and a chord
 - **Falls Flat** (Beta): a daily ear puzzle: find the note of a chord that is out of tune
-- **Stringalong** (Beta): a daily melody puzzle: draw one line that sings a famous tune
 - **Metronome**: a steady click to practise with, and tap tempo
 - **Pitch Detection** (the Vocal Tuner and the Pitch Detector in one): a Tuner view (sing a note and see if it is too low, too high or in tune, with a 3D ball of your voice) and a Graph view (the line your voice draws as you sing, with piano keys to tap)
 - **Instrument Tuner**: guitar, bass, ukulele, violin, viola and cello, string by string

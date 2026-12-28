@@ -42,6 +42,7 @@ import { keepAwake } from '../shared/wake-lock.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo, goHome, waitTitle } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
+import { createFindWords } from '../shared/ui/find-words.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound, keepContext } from '../shared/audio-session.js';
@@ -779,6 +780,7 @@ document.fonts.addEventListener('loadingdone', redraw);
 // --- THE WORDS ---
 // Typed, pasted, or heard from the vocals; each chord stands over its word.
 const wordsEl = $('song-words'), wordsInput = $('words-input');
+const find = createFindWords($('find-words'), { t, tf, open: (box, opener) => modals.open(box, opener), close: () => modals.hideAll() });
 new ResizeObserver(() => {
   const w = wordsEl.clientWidth;
   if (w && w !== wordsWidth) { wordsWidth = w; redraw(); }
@@ -838,6 +840,7 @@ function showWordsBox() {
   $('words-back').hidden = !!hearingWords || !heard || !!text;
   $('words-actions').hidden = [...$('words-actions').children].every((b) => b.hidden);
   wordsInput.classList.toggle('short', !text);
+  if (text || hearingWords) find.hide(); else find.show(song, song.title === t('sourceYoutube') ? '' : song.title);
 }
 function wordsNote(text, quiet = false) { const el = $('words-note'); el.setAttribute('aria-live', quiet ? 'off' : 'polite'); el.textContent = text; }
 // Chords stand over words whose times are only guessed: say so, with the way to mend it.
@@ -1955,7 +1958,7 @@ $('pdf-btn').addEventListener('click', () => {
   download(new Blob([bytes], { type: 'application/pdf' }), `${fileTitle()}.pdf`);
   tell(t('pdfSaved'));
 });
-$('file-name').addEventListener('input', () => { if (song) { song.title = $('file-name').value; song.loose = true; } });
+$('file-name').addEventListener('input', () => { if (song) { song.title = $('file-name').value; song.loose = true; showWordsBox(); } });
 $('file-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('file-name').blur(); });
 const copyText = () => (keyFact() ? `${keyFact()}\n` : '') + (showsWords() ? `\n${songText({ rows: song.rows, name: shortOf })}` : chartText(song.chart, shortOf));
 $('copy-btn').addEventListener('click', async () => {
@@ -2112,7 +2115,7 @@ songDrop({
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, helpModal, supportModal, editModal, leaveModal],
+  modals: [settingsModal, aboutModal, helpModal, supportModal, editModal, leaveModal, find.window],
   // A changed chord was drawn again: the focus goes to the new one.
   onHidden: (was) => { if (was.includes(editModal)) { stopCompare(); dropClip(); reviewing = null; relight(); } setTimeout(() => { if ((document.activeElement === document.body || !document.activeElement.getClientRects().length) && song && !modals.current() && editing >= 0) { const el = (song.view === 'words' ? wordsEl : sheetEl).querySelector(`[data-i="${editing}"]:not(.held)`); if (el) el.focus({ preventScroll: true }); } }); },
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),

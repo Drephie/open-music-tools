@@ -69,9 +69,6 @@ body[data-theme="liquid"] .hub-logo { display: none; }
 .tool-grid > li { display: flex; min-width: 0; }
 .tool-grid > li:is(.wide, .featured) { grid-column: span 2; }
 .camera-grid + .tool-grid { margin-top: var(--space-4); }
-/* The three daily games: three to a row; in two columns the third takes the whole row. */
-.daily-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tool-grid.daily-grid > li { grid-column: auto; }
 
 /* ---- A card */
 .tool-card {
@@ -129,7 +126,6 @@ body[data-theme="liquid"] .card-glass + .card-art { display: none; }
 [href="choordination/"] { --card: url(../choordination/card-liquid.webp); }
 [href="intervle/"] { --card: url(../intervle/card-liquid.webp); }
 [href="falls-flat/"] { --card: url(../falls-flat/card-liquid.webp); }
-[href="stringalong/"] { --card: url(../stringalong/card-liquid.webp); }
 [href="chordigits/"] { --card: url(../chordigits/card-liquid.webp); }
 [href="piano/"] { --card: url(../piano/card-liquid.webp); }
 [href="jam-machine/"] { --card: url(../jam-machine/card-liquid.webp); }
@@ -233,7 +229,6 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
 @media (max-width: 900px) {
   .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tool-grid > li:is(.wide, .featured) { grid-column: auto; }
-  .tool-grid.daily-grid > li:last-child { grid-column: 1 / -1; }
   .featured .tool-name { font-size: var(--text-2xl); }
   .wide .tool-name { font-size: var(--text-xl); }
 }
