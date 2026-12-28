@@ -33,6 +33,9 @@ const KEY_WIDTHS = [92, 80, 71, 64, 58, 53, 49, 45, 42, 38];
 const DEFAULT_KEY_SIZE = 5;
 // Computer keys (by position, so any keyboard layout works): an octave from C, and the C♯ and D above it.
 const KEYMAP = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14 };
+// The same places carry other letters on German and French keyboards: what is printed there
+// instead of the QWERTY letter. Only the letters shown change, never which place plays what.
+const LAYOUTS = { qwerty: {}, qwertz: { Y: 'Z', Z: 'Y' }, azerty: { Q: 'A', A: 'Q', W: 'Z', Z: 'W' } };
 const SETTINGS_KEY = 'piano.settings.v1';
 
 // On iPhone, play even when the silent switch is on (Safari 16.4+; ignored elsewhere).
@@ -51,6 +54,7 @@ function readSettings() {
     firstWhite: int(s.firstWhite, 0, 51, -1),   // the leftmost white key on screen; -1: around middle C
     volume: int(s.volume, 0, 100, 100),
     flip: s.flip === true,
+    keyboard: Object.hasOwn(LAYOUTS, s.keyboard) ? s.keyboard : null,   // null: not chosen, so as the browser says
     ...readMetronome(s),
     recClick: s.recClick === true,   // the metronome's click in the recording
     recVoice: s.recVoice === true,   // the microphone too
@@ -268,13 +272,32 @@ function paintKeys() {
   }
   labelKeys();
 }
+// The computer's keyboard: the one chosen in Settings, or else the one the browser reports
+// (Chrome and Edge do; elsewhere QWERTY until it is chosen).
+const keyboardSelect = $('keyboard-select');
+let foundKeyboard = 'qwerty';
+const printed = (letter) => LAYOUTS[settings.keyboard || foundKeyboard][letter] || letter;
+function showKeyboard() {
+  keyboardSelect.value = settings.keyboard || foundKeyboard;
+  letterKeys();
+  $('help-keys').textContent = t('helpKeys').replace(/\b[A-Z]\b/g, printed);
+}
+async function findKeyboard() {
+  try {
+    const map = await navigator.keyboard.getLayoutMap();
+    foundKeyboard = map.get('KeyQ') === 'a' ? 'azerty' : map.get('KeyY') === 'z' ? 'qwertz' : 'qwerty';
+  } catch { return; }
+  if (settings.keyboard || foundKeyboard === 'qwerty') return;
+  showKeyboard();
+  setupCustomSelects();
+}
 // Small letters on the keys the computer keys play (computers only, via CSS).
 let kbdBase = 60;
 function letterKeys() {
   for (const el of keyEls.values()) el.querySelector('.kletter').textContent = '';
   for (const [code, i] of Object.entries(KEYMAP)) {
     const el = keyEls.get(kbdBase + i);
-    if (el) el.querySelector('.kletter').textContent = code.slice(3);
+    if (el) el.querySelector('.kletter').textContent = printed(code.slice(3));
   }
 }
 
@@ -725,6 +748,7 @@ langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAM
 soundSelect.innerHTML = INSTRUMENTS.map((id) => `<option value="${id}" data-i18n="${SOUND_KEYS[id]}"></option>`).join('');
 themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); save(); saveLook({ theme: settings.theme }); setTimeout(() => { placeModeSwitch(); fitBig(); }, 500); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); save(); saveLook({ lang: settings.lang }); });
+keyboardSelect.addEventListener('change', () => { settings.keyboard = keyboardSelect.value; save(); showKeyboard(); });
 // Chosen on the home page or in another tool, in another tab or before coming Back here.
 watchLook((look) => {
   if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); setupCustomSelects(); setTimeout(fitBig, 500); }
@@ -738,6 +762,7 @@ function applyLanguage() {
   sound.retell();
   showNotation();   // Do/C may follow the language
   showModeHint();
+  showKeyboard();
   setupCustomSelects();   // labels and option texts changed
   placeModeSwitch();
   fitBig();
@@ -788,7 +813,7 @@ soundSelect.value = settings.instrument;
 volSlider.value = settings.volume;
 pressIn(namesSeg, 'names', settings.names ? 'on' : 'off');
 for (const b of modeSeg.children) b.setAttribute('aria-pressed', String(b.dataset.mode === settings.mode));
-letterKeys();
+findKeyboard();
 layout();
 setKeySize(settings.keySize);
 setVolume(settings.volume);
