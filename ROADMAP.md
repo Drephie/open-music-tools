@@ -147,6 +147,14 @@ A song player that grows "over much time and iterations", one step at a time:
 
 Guitar, ukulele and other instruments; MIDI keyboards; listening to you while the song plays; the words on screen; the song's own rhythm; moving the song to an easier key; keeping your progress in the project file. Drephie picks.
 
+## Learning and recording songs: the order (Drephie, 2026-12-29)
+
+1. **Learn a song in Choordination and Chordigits:** the next chord, what the hands do for it, the words and the beats on the screen, and a video that shows none of it. Plan: `specs/song-guide.md`, approved. It needs the in-browser recording on main first.
+2. **Guitar in Learn a Song:** the same steps with guitar chord shapes. Needs its own spec.
+3. **Record a cover:** one screen for any instrument, with the words and the next chords in front of you and a video without them, everything on one device. Uses the guide of step 1. Needs its own spec.
+
+Left out (Drephie): pasting guitar tabs. Also agreed: fixing a wrong chord inside Learn a Song.
+
 ## Jam Machine: later ideas (not in the first version)
 
 Two chords in one bar or one over two bars; downloading as audio or MIDI; a keyboard or guitar shapes for the chords; your own drum patterns; more styles (Funk, Gospel, Folk, Waltz); more acoustic hits (open hi-hat accents, round-robin variations, brushes for Jazz). Drephie picks.
