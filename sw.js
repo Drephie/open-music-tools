@@ -15,7 +15,7 @@
  *     remembers which), so files of two versions never mix.
  *   - Files are saved without their ?query, so a shared link with tracking bits
  *     still opens offline. A file that isn't in the set comes from the network.
- * On this computer (localhost, or its Wi-Fi address for a phone) our files come
+ * On this computer (localhost, or its Wi-Fi or hotspot address for a phone) our files come
  * from the network first instead, so a change shows at once, and fingerprints
  * aren't checked. The address live.localhost behaves like the real site.
  *
@@ -429,7 +429,7 @@ const RUNTIME_HOSTS = [
   'storage.googleapis.com'  // hand_landmarker.task, face_landmarker.task
 ];
 
-const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/.test(self.location.hostname);
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/.test(self.location.hostname);
 const urlOf = (path) => new URL(path, self.location.href).href;
 
 // --- INSTALL: the whole set, or nothing ---
