@@ -73,7 +73,7 @@ See the chords of a song you have, follow them while it plays, and fix the ones 
 
 ## Not in this version
 
-Saving a song's chords on the site (our rule). Microphone and other-tab listening (Drephie asked for MP3, WAV and YouTube; easy to add later). Chord diagrams for guitar or piano. Slowing down (the Practice Player). Sheet music.
+Saving a song's chords on the site (our rule). Microphone and other-tab listening (Drephie asked for MP3, WAV and YouTube; easy to add later). Links on phones (Drephie, 2026-12-29: it stays as it is): no phone browser gives a page the sound of a tab or an app (Chrome for Android has no `getDisplayMedia`; Safari 27 on iPhone has it, listed without sound), and fetching the song from its link would need a server. Spotify, also on computers: its developer policy forbids analysing its content. YouTube Music links work on computers, as YouTube's do. Chord diagrams for guitar or piano. Slowing down (the Practice Player). Sheet music.
 
 ## Controls
 
