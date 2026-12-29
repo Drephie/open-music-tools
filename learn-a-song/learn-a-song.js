@@ -7,7 +7,8 @@
  * slowly, with the song), the keys, options and windows.
  * The song, its chords and what was learned are never stored: only the settings.
  */
-import { decodeFile } from '../shared/analysis.js';
+import { decodeFile, listen, canListenToTab, canListenSilently } from '../shared/analysis.js';
+import { createYouTube } from '../shared/youtube.js';
 import { formatTime } from '../shared/analysis-rules.js';
 import { readSongSound } from '../shared/song-reader.js';
 import { isProject, readProject } from '../shared/project-file.js';
@@ -39,8 +40,9 @@ import { LEARN_STRINGS } from './strings.js';
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'learn-a-song.settings.v1';
 const LONGEST = 900; // seconds of song; more than that isn't one song
+const LONGEST_VIDEO = 600, EARLY_STOP = 15; // s of a video, and before "Done, use this"
 
-pageSound({ isPlaying: () => playing || !!ear, stop: () => { if (playing) stopPlaying(); stopEar(); } });
+pageSound({ isPlaying: () => playing || !!ear || !!listener, stop: () => { if (playing) stopPlaying(); stopEar(); } });
 
 // --- SETTINGS (never the song, its chords, your shapes or what you learned) ---
 const speedOr = (x, other) => (Number.isInteger(x) && x >= 40 && x <= 100 ? x : other);
@@ -48,7 +50,7 @@ const yes = (x, other) => (typeof x === 'boolean' ? x : other);
 function readSettings() {
   const s = loadSettings(SETTINGS_KEY);
   return {
-    hands: s.hands === 'right' ? 'right' : 'both', simple: yes(s.simple, false), sounds: yes(s.sounds, true), keyNames: yes(s.keyNames, true),
+    hands: s.hands === 'right' ? 'right' : 'both', simple: yes(s.simple, false), sounds: yes(s.sounds, true), ytSilent: yes(s.ytSilent, false), keyNames: yes(s.keyNames, true),
     bars: [2, 4, 8].includes(s.bars) ? s.bars : 4, slow: speedOr(s.slow, 60), fast: speedOr(s.fast, 100),
     volume: Number.isInteger(s.volume) && s.volume >= 0 && s.volume <= 100 ? s.volume : 100,
     names: s.names === 'solfege' ? 'solfege' : s.names === 'letters' ? 'letters' : null,
@@ -74,6 +76,9 @@ const { t, tf } = i18n;
 const views = { start: $('start-view'), busy: $('busy-view'), lesson: $('lesson-view') };
 function show(view) {
   for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
+  $('yt-view').hidden = !yt.id || !(view === 'start' || (view === 'busy' && listener));
+  $('yt-view').classList.toggle('listening', view === 'busy');
+  $('mic-off').hidden = $('stop-early-btn').hidden = !listener;
   keepAwake(wantsAwake());
   if (view !== 'busy') waitTitle(null);
 }
@@ -84,7 +89,7 @@ const themeSelect = $('theme-select'), langSelect = $('lang-select'), namesSeg =
 // song: { title, buffer, seconds, chords, keys, beats, per, speed, anchors, shift, simple,
 //   chart (shared/bars.js), picks: { chord: inversion } you chose, learned: Set of card keys,
 //   played (the chords as you play them), plan (their shapes), chordCards, changeCards, pieces }
-let song = null, job = 0, stopReading = null, busy = false;
+let song = null, job = 0, stopReading = null, listener = null, busy = false;
 let step = 1, at = 0, side = 0; // the step, the card in it, and which chord of a change is shown
 const player = createPracticePlayer();
 
@@ -100,13 +105,16 @@ function setBusy(key, p = null) {
   wait.sound(null); wait.say(() => t(key)); wait.progress(p);
 }
 
-async function openFile(file) {
-  if (!file) return;
-  const my = ++job;
+function startWork() {
   stopPlaying(); stopEar();
   busy = true;
   hideProblem($('start-error'));
   $('hands-pic').classList.toggle('one', settings.hands === 'right');
+  return ++job;
+}
+async function openFile(file) {
+  if (!file) return;
+  const my = startWork();
   show('busy');
   setBusy('reading');
   let buffer = null, fields = null;
@@ -126,16 +134,26 @@ async function openFile(file) {
       try { buffer = await decodeFile(file); } catch { if (my === job) startError('badFile'); return; }
       if (my !== job) return;
       if (buffer.duration > LONGEST) { startError('tooLong', { max: LONGEST / 60 }); return; }
-      setBusy('loadingEngine', 0);
-      const mine = (f) => (...args) => { if (my === job) f(...args); };
-      stopReading = new AbortController();
-      const reading = wait.reading(buffer, { download: () => t('downloadFirst'), why: () => t('loadingWhy'), listening: () => t('listening'), then: () => t('thenLearn') });
-      fields = await readSongSound(buffer, { signal: stopReading.signal, onStage: mine(reading.onStage), onProgress: mine(reading.onProgress) });
-      if (my !== job || !fields) return;
-      if (fields.reason === 'short') { startError('tooShort'); return; }
-      fields = { ...fields, title: file.name.replace(/\.[a-z0-9]{2,4}$/i, ''), shift: 0, per: null, speed: 1, anchors: [] };
+      fields = await readChords(buffer, file.name.replace(/\.[a-z0-9]{2,4}$/i, ''), my);
+      if (!fields) return;
     }
   } catch (e) { console.error(e); if (my === job) startError('failed'); return; }
+  teach(fields, buffer);
+}
+// The chords of a sound, found here on the device. null: it was stopped, or there is nothing to
+// learn in it and the page has said so.
+async function readChords(buffer, title, my, { video = false } = {}) {
+  setBusy('loadingEngine', 0);
+  const mine = (f) => (...args) => { if (my === job) f(...args); };
+  stopReading = new AbortController();
+  const reading = wait.reading(buffer, { download: () => t('downloadFirst'), why: () => t('loadingWhy'), listening: () => t('listening'), then: () => t('thenLearn') });
+  const fields = await readSongSound(buffer, { signal: stopReading.signal, onStage: mine(reading.onStage), onProgress: mine(reading.onProgress) });
+  if (my !== job || !fields) return null;
+  if (fields.reason === 'short') { startError('tooShort'); return null; }
+  if (video && fields.reason === 'silent') { startError('silentVideo'); return null; }
+  return { ...fields, title, shift: 0, per: null, speed: 1, anchors: [] };
+}
+function teach(fields, buffer) {
   if (!fields.chords.some((c) => c.root !== null)) { startError('noChords'); return; }
   busy = false;
   song = { ...fields, buffer, picks: {}, learned: new Set() };
@@ -149,12 +167,14 @@ async function openFile(file) {
   loadPiano().catch(() => {});
   $('hear-btn').focus({ preventScroll: true });
 }
-$('cancel-btn').addEventListener('click', () => {
+function cancelWork() {
   job++; busy = false;
+  if (listener) { listener.cancel(); listener = null; }
   if (stopReading) { stopReading.abort(); stopReading = null; }
   show(song ? 'lesson' : 'start');
   if (!song) $('choose-btn').focus();
-});
+}
+$('cancel-btn').addEventListener('click', cancelWork);
 
 // Which shapes, and so which cards: again after every change of hands, chords or shape.
 function plan() {
@@ -684,6 +704,85 @@ $('again-btn').addEventListener('click', () => {
   show('start');
   $('choose-btn').focus();
 });
+// --- A YOUTUBE VIDEO (computers) ---
+// It plays in the page and is heard from this same tab. It starts when the tab is really being
+// heard, and only the song is recorded: ads, loading and pauses are left out (shared/video-song.js).
+const yt = createYouTube($('yt-frame'), { onLength: () => showYtHow() });
+$('yt-form').hidden = !canListenToTab();
+$('youtube-tip').hidden = canListenToTab();
+$('yt-input').addEventListener('input', () => {
+  if (!$('yt-input').hasAttribute('aria-invalid')) return;
+  $('yt-input').removeAttribute('aria-invalid');
+  hideProblem($('start-error'));
+});
+$('yt-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!yt.load($('yt-input').value)) {
+    showProblem($('start-error'), () => t('ytBad'));
+    $('yt-input').setAttribute('aria-invalid', 'true');
+    $('yt-input').setAttribute('aria-describedby', 'start-error');
+    $('yt-input').focus(); $('yt-input').select();
+    return;
+  }
+  hideProblem($('start-error'));
+  $('yt-view').hidden = false;
+  $('yt-find').focus();
+});
+function closeVideo() { yt.close(); $('yt-view').hidden = true; $('yt-input').value = ''; }
+$('yt-close').addEventListener('click', () => { closeVideo(); $('yt-input').focus(); });
+$('yt-find').addEventListener('click', () => listenToVideo(Math.min(LONGEST_VIDEO, yt.duration > 0 ? Math.ceil(yt.duration) + 2 : LONGEST_VIDEO)));
+$('stop-early-btn').addEventListener('click', () => { if (listener) listener.stop(); });
+// Heard by the tool, not by you: the browser keeps this tab out of the speakers.
+$('yt-silent-row').hidden = !canListenSilently();
+const showYtSilent = () => $('yt-silent').setAttribute('aria-checked', String(settings.ytSilent));
+$('yt-silent').addEventListener('click', () => { settings.ytSilent = !settings.ytSilent; showYtSilent(); save(); });
+showYtSilent();
+function showYtHow() {
+  $('yt-whole-hint').textContent = yt.duration > 0 && yt.duration <= LONGEST_VIDEO ? tf('ytHowLong', { time: formatTime(yt.duration) }) : t('ytHow');
+}
+async function listenToVideo(total) {
+  const my = startWork();
+  let tip = () => t('ytBusyTip');
+  const count = (s) => wait.progress(s / total, `${formatTime(s)} / ${formatTime(total)}`);
+  const tells = (state) => wait.say(() => t({ away: 'ytWaiting', muted: 'ytMuted' }[state] || 'hearing'), state ? () => t({ away: 'ytAdTip', muted: 'ytMutedTip', quiet: 'ytQuietTip' }[state]) : tip);
+  wait.live(true); tells(null); count(0);
+  yt.unfollow();
+  $('stop-early-btn').disabled = true;
+  const mine = listener = listen('tab', {
+    seconds: total, currentTab: true, silent: settings.ytSilent && canListenSilently(), hold: true,
+    onStart({ silent }) {
+      if (my !== job) return;
+      tip = () => t(silent ? 'ytSilentTip' : 'ytBusyTip');
+      tells(null);
+      yt.follow({ listener: mine, from: 0, silent, onState: tells, alive: () => listener === mine });
+    },
+    onStop: () => yt.command('pauseVideo'),
+    onLevel: wait.level,
+    onTime(s) { if (my !== job) return; count(s); $('stop-early-btn').disabled = s < EARLY_STOP; },
+  });
+  show('busy');
+  let buffer;
+  try { buffer = await mine.done; } catch (e) {
+    if (my !== job) return;
+    listener = null;
+    yt.command('pauseVideo');
+    const reason = e && e.message;
+    if (reason === 'cancelled') { cancelWork(); return; }
+    startError({ denied: 'tabDenied', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
+    return;
+  }
+  if (my !== job) return;
+  listener = null;
+  yt.command('pauseVideo');
+  const title = yt.title || t('sourceYoutube');
+  show('busy');
+  let fields = null;
+  try { fields = await readChords(buffer, title, my, { video: true }); } catch (e) { console.error(e); if (my === job) startError('failed'); return; }
+  if (!fields) return;
+  teach(fields, buffer);
+  if (song) closeVideo();
+}
+
 songDrop({ zone: $('drop-zone'), onStart: () => !views.start.hidden, can: () => !busy && !modals.current(), take: openFile });
 
 // --- OPTIONS, SETTINGS, ABOUT AND PATREON WINDOWS ---
@@ -761,7 +860,7 @@ function applyLanguage() {
   pressNames();
   retellProblem($('start-error'));
   i18n.apply();
-  wait.redraw(); showHelp(); showOptions(); showPlaying();
+  wait.redraw(); showHelp(); showOptions(); showPlaying(); showYtHow();
   listenUi(!!ear);
   shapeDrawn = ''; saying = '';
   if (song) render();

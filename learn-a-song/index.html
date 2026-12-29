@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- What search engines and link previews show. The same texts in Spanish and Italian are in shared/ui/seo.js: change both. -->
   <title>Learn a Song on the Piano – Chords Step by Step | Open Music Tools</title>
-  <meta name="description" content="Give it a song you like: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.">
+  <meta name="description" content="Give it a song file, or a YouTube link on a computer: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.">
   <link rel="canonical" href="https://openmusictools.org/learn-a-song/">
   <link rel="alternate" hreflang="en" href="https://openmusictools.org/learn-a-song/">
   <link rel="alternate" hreflang="es" href="https://openmusictools.org/es/learn-a-song/">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Open Music Tools">
   <meta property="og:title" content="Learn a Song on the Piano – Chords Step by Step | Open Music Tools">
-  <meta property="og:description" content="Give it a song you like: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.">
+  <meta property="og:description" content="Give it a song file, or a YouTube link on a computer: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.">
   <meta property="og:url" content="https://openmusictools.org/learn-a-song/">
   <meta property="og:image" content="https://openmusictools.org/learn-a-song/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
   <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:locale:alternate" content="it_IT">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Learn a Song", "url": "https://openmusictools.org/learn-a-song/", "description": "Learn to play a song you like on the piano: choose an MP3 or another song file, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right.", "image": "https://openmusictools.org/learn-a-song/share.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Learn a Song", "url": "https://openmusictools.org/learn-a-song/", "description": "Learn to play a song you like on the piano: choose an MP3 or another song file, or paste a YouTube link on a computer, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right.", "image": "https://openmusictools.org/learn-a-song/share.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires a modern web browser with JavaScript", "isAccessibleForFree": true, "inLanguage": ["en", "es", "it"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/agpl-3.0.html", "creator": {"@type": "Person", "@id": "https://openmusictools.org/#drephie", "name": "Drephie", "jobTitle": "Singer and vocal coach", "url": "https://openmusictools.org/", "sameAs": ["https://www.tiktok.com/@itsnotdre", "https://instagram.com/drephie", "https://patreon.com/drephie", "https://github.com/Drephie"]}, "isPartOf": {"@type": "WebSite", "@id": "https://openmusictools.org/#website", "name": "Open Music Tools", "url": "https://openmusictools.org/"}}</script>
   <meta name="theme-color" content="#0f1419">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" data-liquid="favicon-liquid.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous" defer></script>
@@ -44,6 +44,8 @@
   <link rel="modulepreload" href="../shared/media-errors.js">
   <link rel="modulepreload" href="../shared/microphone.js">
   <link rel="modulepreload" href="../shared/audio-session.js">
+  <link rel="modulepreload" href="../shared/youtube.js">
+  <link rel="modulepreload" href="../shared/video-song.js">
   <link rel="modulepreload" href="../shared/song-reader.js">
   <link rel="modulepreload" href="../shared/chord-model.js">
   <link rel="modulepreload" href="../shared/cqt.js">
@@ -92,7 +94,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
       </a>
       <h1 class="tool-title"><button id="title-btn" class="title-btn" aria-haspopup="dialog" data-i18n-aria="aboutTitle" aria-label="About Learn a Song"><span data-i18n="title">Learn a Song</span></button></h1>
-      <p id="seo-about" class="visually-hidden">Learn to play a song you like on the piano: choose an MP3 or another song file, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right.</p>
+      <p id="seo-about" class="visually-hidden">Learn to play a song you like on the piano: choose an MP3 or another song file, or paste a YouTube link on a computer, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right.</p>
       <div class="header-actions">
         <button id="help-btn" class="icon-btn" aria-haspopup="dialog" data-i18n-aria="help" aria-label="How it works">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
@@ -102,6 +104,24 @@
         </button>
       </div>
     </header>
+
+    <!-- A YouTube video (computers): stays in view while it's being listened to -->
+    <div id="yt-view" class="las narrow" hidden>
+      <section class="panel yt">
+        <div class="yt-frame"><iframe id="yt-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="yt-actions">
+          <button id="yt-find" class="btn btn-primary" aria-describedby="yt-whole-hint" data-i18n="ytFind">Learn this song</button>
+          <button id="yt-close" class="btn" data-i18n="ytClose">Close the video</button>
+        </div>
+        <p id="yt-whole-hint" class="yt-how"></p>
+        <div id="yt-silent-row" class="yt-silent setting-row switch-row" hidden>
+          <label id="yt-silent-label" for="yt-silent" class="setting-label" data-i18n="ytSilent">Listen in silence</label>
+          <button id="yt-silent" class="switch" role="switch" aria-checked="false" aria-labelledby="yt-silent-label" aria-describedby="yt-silent-hint"></button>
+          <p id="yt-silent-hint" class="hint" data-i18n="ytSilentHint">Nothing from your speakers: only the tool hears the video.</p>
+        </div>
+        <p class="hint" data-i18n="ytTip">When the browser asks, choose this tab and tick “Share tab audio”. The video plays while it listens.</p>
+      </section>
+    </div>
 
     <!-- 1. Give it a song -->
     <main id="start-view" class="las narrow">
@@ -117,9 +137,17 @@
           <p id="start-error" class="mic-msg" role="alert" hidden></p>
         </div>
         <div class="pick-about">
+          <form id="yt-form" class="yt-form" novalidate hidden>
+            <label for="yt-input" class="setting-label" data-i18n="ytLabel">Or paste a YouTube link</label>
+            <div class="yt-row">
+              <input id="yt-input" class="yt-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="youtube.com/watch?v=…">
+              <button id="yt-load" class="btn" type="submit" data-i18n="ytLoad">Load</button>
+            </div>
+          </form>
           <p class="pick-privacy" data-i18n="privacyLine">Your song stays on your device.</p>
-          <p class="pick-tip" data-i18n="fromFinder"></p>
+          <p id="youtube-tip" class="pick-tip" data-i18n="youtubeTip"></p>
           <p class="pick-tip" data-i18n="downloadNote"></p>
+          <p class="pick-tip" data-i18n="fromFinder"></p>
         </div>
       </section>
     </main>
@@ -127,7 +155,11 @@
     <!-- 2. Finding the chords -->
     <main id="busy-view" class="las reading wait-page" hidden>
       <div id="busy-wait" class="big"></div>
-      <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
+      <p id="mic-off" class="wait-note flat" data-i18n="micOff" hidden>Talk freely: the microphone is off. Only this tab’s sound is heard.</p>
+      <div class="wait-do">
+        <button id="stop-early-btn" class="btn btn-primary" data-i18n="stopEarly" hidden>Done, use this</button>
+        <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
+      </div>
       <section class="teach">
         <div><h2 data-i18n="fingersTitle">Your fingers have numbers</h2><p class="flat" data-i18n="fingersTeach">1 is the thumb, 5 the little finger. The lesson shows the numbers on the keys.</p></div>
         <div id="hands-pic" class="hands-pic" aria-hidden="true"></div>

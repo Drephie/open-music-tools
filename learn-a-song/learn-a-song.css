@@ -21,12 +21,31 @@ svg.acc, .acc { font-size: 0.72em; vertical-align: 0.34em; line-height: 0; }
 .pick-tip { margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-text-inactive); max-width: 44ch; text-wrap: pretty; }
 .pick-tip:empty { display: none; }
 .pick-tip a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; }
+.hint { margin: 0; font-size: calc(14 * var(--u)); line-height: 1.35; color: var(--color-text-inactive); }
+/* A YouTube video (computers), as in the Chord Finder and the Karaoke Maker. While it is heard it is
+ * small, so the wave and the buttons stay on the screen (YouTube asks for a player of 200 px at least). */
+.yt-form { display: flex; flex-direction: column; gap: var(--space-2); width: min(100%, 340px); margin-top: var(--space-2); text-align: left; }
+.yt-row { display: flex; gap: var(--space-2); }
+.yt-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: max(16px, calc(16 * var(--u))); color: var(--color-text); background: var(--bg-select); border: var(--border-width, 1px) solid color-mix(in srgb, var(--color-text) 35%, transparent); border-radius: var(--radius-control, 12px); }
+.yt-input:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.yt { display: flex; flex-direction: column; gap: var(--space-3); align-items: center; text-align: center; }
+.yt-frame { width: 100%; aspect-ratio: 16 / 9; border-radius: min(16px, var(--radius-control, 12px)); overflow: hidden; background: #000; }
+.yt-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.yt-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+.yt-how { margin: 0; font-size: calc(15 * var(--u)); line-height: 1.35; max-width: 46ch; }
+.yt-silent { flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-3); max-width: 46ch; }
+.yt-silent .hint { flex-basis: 100%; }
+#yt-view.listening { max-width: 400px; }
+#yt-view.listening .yt { padding: var(--space-2); }
+#yt-view.listening :is(.yt-actions, .yt-how, .yt-silent, .hint) { display: none; }
 .note { margin: 0; padding: var(--space-3) var(--space-4); border-radius: min(16px, var(--radius-control, 12px)); font-size: var(--text-sm); line-height: 1.4; background: color-mix(in srgb, var(--color-warn-start) 16%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn-start) 45%, transparent); }
 
 /* 2. Finding the chords (the wave: shared/ui/song-wait.css): from one side of the screen to the other */
 .las.reading { justify-content: center; align-items: flex-start; gap: var(--space-3); max-width: 1000px; }
 .reading .wait-wave { --wave-h: clamp(56px, 13dvh, 190px); width: calc(100vw - 2 * var(--fx)); margin-left: calc(50% - 50vw + var(--fx)); }
 .reading .btn { min-height: 48px; padding: 0 26px; }
+.wait-do { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.las.reading > .wait-note { margin: 0; }
 /* Meanwhile: the fingers' numbers, on two hands on the keys (hands.js). In mm: 100 of the keys and 85 of the hands before them. */
 .teach { width: 100%; display: grid; gap: var(--space-3); margin-top: var(--space-3); }
 .teach h2 { margin: 0; font: var(--title-weight) var(--text-lg)/1.2 var(--font-display); letter-spacing: var(--title-spacing); text-transform: var(--title-transform); color: var(--color-title); text-wrap: balance; }
@@ -69,6 +88,17 @@ body[data-theme="liquid"] .hands-cast { opacity: 0.6; }
   .teach > div:first-child { grid-area: 2 / 2; align-self: start; }
   .teach p { font-size: var(--text-sm); }
   .hands-pic { grid-area: 1 / 2; height: 150px; }
+}
+/* While a video is heard: the video, the wave and the buttons. The hands come after, while the chords are found. */
+#yt-view.listening ~ #busy-view { justify-content: flex-start; align-content: start; gap: var(--space-4); }
+#yt-view.listening ~ #busy-view .teach { display: none; }
+#yt-view.listening ~ #busy-view .wait-wave { --wave-h: clamp(56px, 11dvh, 130px); }
+#yt-view.listening ~ #busy-view .wait-line { margin-top: var(--space-3); }
+#yt-view.listening ~ #busy-view :is(.wait-doing, .wait-num) { font-size: clamp(calc(24 * var(--u)), 3.4vw, calc(38 * var(--u))); }
+@media (min-width: 720px) {
+  #yt-view.listening ~ #busy-view { grid-template: auto auto / auto minmax(0, 1fr); align-items: center; }
+  #yt-view.listening ~ #busy-view .wait-do { grid-area: 2 / 1; }
+  #yt-view.listening ~ #busy-view #mic-off { grid-area: 2 / 2; }
 }
 
 /* 3. The lesson */

@@ -205,18 +205,18 @@ export const SEO = {
   "learn-a-song": {
     "en": {
       "title": "Learn a Song on the Piano – Chords Step by Step | Open Music Tools",
-      "desc": "Give it a song you like: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.",
-      "about": "Learn to play a song you like on the piano: choose an MP3 or another song file, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right."
+      "desc": "Give it a song file, or a YouTube link on a computer: it finds the chords and shows your hands how to play them on a piano, slowly and then with the song. Free, for beginners. Nothing is uploaded.",
+      "about": "Learn to play a song you like on the piano: choose an MP3 or another song file, or paste a YouTube link on a computer, see which keys and fingers play each chord, practise the changes, play a few bars slowly in a loop, then play along with the whole song. It can listen to your piano and tell you when the chord is right."
     },
     "es": {
       "title": "Aprende una canción al piano – Los acordes paso a paso | Open Music Tools",
-      "desc": "Dale una canción que te guste: encuentra los acordes y enseña a tus manos a tocarlos en un piano, despacio y luego con la canción. Gratis, para principiantes. No se sube nada.",
-      "about": "Aprende a tocar al piano una canción que te gusta: elige un MP3 u otro archivo, mira con qué teclas y dedos se toca cada acorde, practica los cambios, toca unos compases despacio en bucle y luego toca con toda la canción."
+      "desc": "Dale una canción, o un enlace de YouTube en un equipo de escritorio: encuentra los acordes y enseña a tus manos a tocarlos en un piano, despacio y luego con la canción. Gratis, para principiantes. No se sube nada.",
+      "about": "Aprende a tocar al piano una canción que te gusta: elige un MP3 u otro archivo, o pega un enlace de YouTube en un equipo de escritorio, mira con qué teclas y dedos se toca cada acorde, practica los cambios, toca unos compases despacio en bucle y luego toca con toda la canción."
     },
     "it": {
       "title": "Impara una canzone al pianoforte – Gli accordi un passo alla volta | Open Music Tools",
-      "desc": "Dai una canzone che ti piace: trova gli accordi e ti mostra dove mettere le mani sul pianoforte, prima lentamente e poi con la canzone. Gratis, per principianti. Niente viene caricato.",
-      "about": "Impara a suonare al pianoforte una canzone che ti piace: scegli un MP3 o un altro file, guarda con quali tasti e dita si suona ogni accordo, esercitati sui cambi, suona qualche battuta lentamente in loop e poi suona con tutta la canzone."
+      "desc": "Dai una canzone, o un link di YouTube su un computer: trova gli accordi e ti mostra dove mettere le mani sul pianoforte, prima lentamente e poi con la canzone. Gratis, per principianti. Niente viene caricato.",
+      "about": "Impara a suonare al pianoforte una canzone che ti piace: scegli un MP3 o un altro file, o incolla un link di YouTube su un computer, guarda con quali tasti e dita si suona ogni accordo, esercitati sui cambi, suona qualche battuta lentamente in loop e poi suona con tutta la canzone."
     }
   },
   "karaoke-maker": {
