@@ -1,6 +1,6 @@
 # Learn a song in Choordination and Chordigits: spec
 
-**Status:** approved by Drephie, 2026-12-29. Being built.
+**Status:** approved by Drephie, 2026-12-29. Built on the branch `claude/song-guide` (it contains the in-browser recording), not merged: Drephie tests it first.
 Drephie's answers of 2026-12-29 are marked *(Drephie)*. Everything else is *(Claude's pick)*: say what to change.
 
 ## What it is for
@@ -27,7 +27,7 @@ You give Choordination or Chordigits a song. The screen then tells you, in time,
 - **The original song, if you want it** *(Drephie)*: on at 50% volume, with a slider for the **voice** and one for the **instruments**. Splitting them takes a while, so the whole song plays at 50% first and the two sliders appear when they are ready.
 - **Speed:** 100% at first, down to 50% at the same pitch.
 - **Wait for me:** a switch, off. The guide stops at each chord until you play it.
-- **A piece at a time:** tap a line of the words to start there; Repeat this line.
+- **A piece at a time:** the arrows go one line back or on; Repeat this line.
 - One bar of clicks (or only the dots, with the click off) before you come in.
 
 **4. Recording.**
@@ -64,7 +64,7 @@ Pasting guitar tabs *(Drephie)*. Fixing a wrong chord here (Learn a Song gets th
 
 ## Layout
 
-**Computer:** the guide in a band at the top, Now on the left, Next on the right, the words between them. A slim row at the bottom: play, back to the start, Click, Song, Speed, Record. **Phone, sideways:** the same, smaller: one line of words, the controls under one button. The hands always keep most of the screen.
+**Computer:** the guide in a band at the top, over the tool's name (a video still shows the name): Now on the left, Next on the right, the words between them, and under the words the controls: a line back, play, a line on, Repeat, Click, Song options, close. Volumes, speed, Wait for me and Words are in Song options. Record stays the tool's own button. **Phone, sideways:** the same, smaller: one line of words; Repeat and Click move to Song options. Choordination's wheels and touch pads move under the band, in a video too. The yellow outline shows the chord to get ready for.
 
 ## Remembered
 

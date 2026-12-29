@@ -149,7 +149,7 @@ Guitar, ukulele and other instruments; MIDI keyboards; listening to you while th
 
 ## Learning and recording songs: the order (Drephie, 2026-12-29)
 
-1. **Learn a song in Choordination and Chordigits:** the next chord, what the hands do for it, the words and the beats on the screen, and a video that shows none of it. Plan: `specs/song-guide.md`, approved. It needs the in-browser recording on main first.
+1. **Learn a song in Choordination and Chordigits:** the next chord, what the hands do for it, the words and the beats on the screen, and a video that shows none of it. Plan: `specs/song-guide.md`. **Built 2026-12-29** on `claude/song-guide`, not merged or published: it waits for the in-browser recording on main and for Drephie's test (real hands, a phone, by ear). `shared/song-guide.js` (the band, its two windows), `song-guide-rules.js` (chords to what the hands do), `guide-player.js` (click and song, never in a recording): Record a cover uses the same ones.
 2. **Guitar in Learn a Song:** the same steps with guitar chord shapes. Needs its own spec.
 3. **Record a cover:** one screen for any instrument, with the words and the next chords in front of you and a video without them, everything on one device. Uses the guide of step 1. Needs its own spec.
 

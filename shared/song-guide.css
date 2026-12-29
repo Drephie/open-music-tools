@@ -5,6 +5,8 @@
  * reaches at least (song-guide.js sets them). Sizes follow the stage (cqw), not the window. */
 .song-guide { position: absolute; inset: 0; z-index: 10; pointer-events: none; font-family: var(--font-main); color: var(--color-text); }
 .song-guide[hidden] { display: none; }
+/* The tool's name is behind the band, and taller in some themes: cut away here, still whole in a video (record-picture.js draws it itself). */
+body.song-guided :is(#choordination-watermark, .tool-header .tool-title) { clip-path: inset(50%); }
 .sg-aim, .sg-aim svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sg-aim path, .sg-aim rect { fill: color-mix(in srgb, var(--color-star) 16%, transparent); stroke: var(--color-star); stroke-width: 5; stroke-linejoin: round; }
 .sg-band {
@@ -60,7 +62,7 @@ body[data-theme="retro"] .sg-dots i, body[data-theme="y2k"] .sg-dots i { border-
 .sg-quiet .sg-bar { visibility: hidden; }   /* while recording nothing here can be pressed by mistake */
 /* A phone on its side: smaller, the controls under the words, the rest of them in Song options. */
 @container (max-height: 500px) {
-  .sg-grid { grid-template: "now mid next" 1fr "now bar next" auto / minmax(84px, 0.6fr) minmax(0, 2fr) minmax(84px, 0.6fr); gap: 0 6px; padding: 6px 8px 2px; }
+  .sg-grid { grid-template: "now mid next" 1fr "now bar next" auto / minmax(108px, 0.6fr) minmax(0, 2fr) minmax(108px, 0.6fr); gap: 3px 6px; padding: 6px 8px 2px; }
   .sg-label { font-size: 12px; height: 15px; } .sg-tick { width: 15px; height: 15px; }
   .sg-chord { font-size: 30px; } .sg-chord.sg-long { font-size: 20px; line-height: 32px; } .sg-chord.sg-words-name { font-size: 15px; line-height: 32px; }
   .sg-hands { font-size: 12px; gap: 4px; } .sg-slice { padding: 2px 6px; border-width: 1.5px; }
@@ -69,6 +71,11 @@ body[data-theme="retro"] .sg-dots i, body[data-theme="y2k"] .sg-dots i { border-
   .sg-ctl { height: 40px; } .sg-ctl svg { width: 20px; height: 20px; } .sg-toggle { width: 48px; } .sg-leave { margin-left: 0; }
   .sg-bar { gap: 2px; } .sg-bar .sg-repeat, .sg-bar .sg-click { display: none; }
   .sg-band[data-count]:not([data-count=""]) .sg-mid::after { font-size: 44px; }
+}
+/* The narrowest phones. */
+@container band (max-width: 480px) {
+  .sg-grid { grid-template-columns: minmax(100px, 0.6fr) minmax(0, 2fr) minmax(100px, 0.6fr); }
+  .sg-slice { padding: 2px 5px; } .sg-hands { gap: 3px; } .sg-line { font-size: 14.5px; } .sg-mid { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .sg-soon { animation: none; } .sg-ctl:active { transform: none; } }
 

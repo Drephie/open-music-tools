@@ -470,6 +470,7 @@
     #song-btn { order: 0; } #song-btn svg { width: 22px; height: 22px; }
     body.song-guided :is(#chord-banner, #open-modifiers-btn, .control-group:has(> .custom-select > #mode-selector)) { display: none; }
     body.touch-mode.song-guided #touch-ui { padding-top: calc(var(--sg-bottom, 0px) + 6px); }
+    @container stage (max-height: 400px) { body.touch-mode.song-guided #touch-roots { grid-template-columns: repeat(3, 1fr); } }   /* four rows would run under Sustain */
     #ui-edit-bar { position: absolute; top: calc(20px + var(--frame-top)); left: 50%; transform: translateX(-50%); z-index: 30; display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; width: max-content; max-width: min(92cqw, 760px); padding: 10px 16px; background: var(--color-panel); border: 1px solid var(--border-panel); border-radius: 10px; backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,0.5); text-align: center; }
     body.ui-editing #ui-edit-bar { display: flex; }
     body.ui-editing #top-right-menu, body.ui-editing #choordination-watermark, body.ui-editing #patreon-link, body.ui-editing #designer-credit { opacity: 0.15; pointer-events: none; }
