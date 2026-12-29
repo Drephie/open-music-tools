@@ -27,7 +27,7 @@ import { keepAwake } from '../shared/wake-lock.js';
 import { CHORDIGITS_STRINGS } from './strings.js';
 
 const $ = (id) => document.getElementById(id);
-pageSound({ isPlaying: () => recorder.busy || !!sounding, stop: () => { letGo(); if (rack) rack.silence(); } });
+pageSound({ isPlaying: () => recorder.busy || !!sounding || !!(guide && guide.playing), stop: () => { if (guide) guide.stop(); letGo(); if (rack) rack.silence(); } });
 
 // --- SETTINGS (only these are remembered; the rest starts fresh) ---
 const SETTINGS_KEY = 'chordigits.settings.v2';
@@ -64,12 +64,13 @@ const styleSelect = $('style-select'), handSelect = $('hand-select'), sixSelect 
 // quality 0 = as in the key, 1 = major, -1 = minor; colour 0 plain, 1 7th, 2 sus4, 3 add9.
 const KINDS = { 0: ['Triad', '7th', 'Sus4', 'Add9'], 1: ['Maj', 'Dom7', 'Sus4', 'MajAdd9'], [-1]: ['Min', 'Min7', 'Sus4', 'MinAdd9'] };
 const COLOR_OF_COUNT = [0, 1, 2, 3, 0, 0]; // fist or 4-5 fingers: plain
+let songKey = null, resting = false, heldAs = null; // Learn a song: its key now; a song is being read; what goes on over a change of key
 let key = parseKey(settings.key), names = [], numerals = [];
 let degree = 0, quality = 0, color = 0, handOctave = 0;
 let lastUpper = null;
 
 function keyContext() {
-  key = parseKey(settings.key);
+  key = parseKey(songKey || settings.key);
   const solfege = inSolfege();
   names = keyChordNames(key, solfege);
   numerals = key.chromatic ? names.map(() => '') : names.map((_, d) => chordNumeral(d, getChordInfo({ key, degree: d, modifiers: ['Triad', null] }).suffix));
@@ -101,6 +102,7 @@ function loadRack() {
 const unlockAudio = () => { if (window.Tone && Tone.context.state !== 'running') startAudio(); };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, true));
 
+const handsSay = () => `${degree} ${quality} ${color} ${handOctave}`;
 let sounding = null;        // the chord playing now: { freqs, label, ... }
 let sustainKey = false, sustainBrow = false, sustained = false; // sustained: a stopped chord still ringing
 const sustain = () => sustainKey || sustainBrow;
@@ -113,6 +115,8 @@ function releaseAll() {
 }
 function play() {
   if (!rack) { loadRack(); status('loadingSound'); return; } // the sounds are still loading
+  if (sounding && heldAs === handsSay()) return;
+  heldAs = null;
   const info = chordNow();
   if (sounding && sounding.freqs.join() === info.freqs.join()) return;
   if (info.upper) lastUpper = info.upper;
@@ -222,6 +226,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input, select, textarea, .custom-select')) return;
   if (e.code === 'Space') { e.preventDefault(); sustainKey = true; return; }
   if (e.repeat) return;
+  if (guide && guide.key(e)) { e.preventDefault(); return; }
   const d = NUM_KEYS.indexOf(e.code);
   if (d >= 0 && d < names.length) { keysDown.push(d); degree = d; play(); return; }
   if (e.code in Q_KEYS) { quality = quality === Q_KEYS[e.code] ? 0 : Q_KEYS[e.code]; replay(); }
@@ -382,7 +387,7 @@ function status(k) { statusKey = k; statusEl.textContent = k ? t(k) : ''; status
 const HINTS = ['showHands', 'playNumbers'], KNOWS_MS = 2000, NO_HAND_MS = 2000;
 let heardMs = 0, lastHandMs = 0, lastTickMs = 0;
 function hint(nowMs) {
-  if (heardMs >= KNOWS_MS || recorder.busy) return null;
+  if (heardMs >= KNOWS_MS || recorder.busy || resting || (guide && guide.on)) return null;
   if (cameraOn) return nowMs - lastHandMs >= NO_HAND_MS ? 'showHands' : null;
   return withMouse() && !starting && startCard.hidden ? 'playNumbers' : null;
 }
@@ -450,7 +455,7 @@ function tick(nowMs) {
   requestAnimationFrame(tick);
   if (sounding && rack) heardMs += Math.min(100, nowMs - lastTickMs);
   lastTickMs = nowMs;
-  if (!cameraOn || !handLandmarker) {
+  if (!cameraOn || !handLandmarker || resting) {
     const k = hint(nowMs);
     if (k !== statusKey && (!statusKey || HINTS.includes(statusKey))) status(k);
     recorder.frame(nowMs, false);
@@ -655,7 +660,7 @@ function updateRecordButton() {
 function showRecording() {
   clearInterval(recTimer);
   if (recorder.on) recTimer = setInterval(updateRecordButton, 500);
-  if (recorder.finishing) setFilming(false);
+  if (recorder.finishing) { setFilming(false); if (guide) guide.recorded(); }
   updateRecordButton();
   $('busy').hidden = !recorder.finishing;
 }
@@ -678,7 +683,8 @@ async function record(film) {
   modals.hideAll();
   micNotice.hide();
   setFilming(film);
-  if (await recorder.start({ film, voice: $('rec-voice').checked })) return;
+  if (await recorder.start({ film, voice: $('rec-voice').checked, before: guide && guide.on ? guide.countIn : null })) return;
+  if (guide) guide.recorded();
   setFilming(false);
   micNotice.show('recording');
 }
@@ -687,19 +693,73 @@ $('rec-video').addEventListener('click', () => record(true));
 
 // --- WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, recModal, supportModal, helpModal],
+  modals: [settingsModal, aboutModal, recModal, supportModal, helpModal, $('song-modal'), $('song-options')],
   onHidden: wakeWave,
-  escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),
+  escapeAction: (m) => ((m === supportModal && support.locked()) || (guide && guide.escape(m)) ? 'ignore' : 'hide'),
 });
 closeOnBackdrop(modals);
 document.querySelectorAll('.modal-header .close-btn').forEach((b) => b.addEventListener('click', () => modals.hideAll()));
 // The Patreon window waits for a pause after playing (never during a chord).
-const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => !!sounding || recorder.busy });
+const support = createSupportPrompt({ dialog: supportModal, modals, t, isBusy: () => !!sounding || recorder.busy || !!(guide && guide.busy) });
 $('settings-btn').addEventListener('click', (e) => modals.open(settingsModal, e.currentTarget));
 aboutAndHelp(modals);
 $('start-camera').addEventListener('click', startCamera);
 $('no-camera').addEventListener('click', () => { loadRack(); showMsg(null); });
 $('how-ok').addEventListener('click', () => modals.hideAll());
+
+// --- LEARN A SONG (shared/song-guide.js, loaded when it is wanted; spec: specs/song-guide.md) ---
+// It lies over the stage and is not among the things the video draws.
+var guide = null;   // var: the loop and the sound's end ask for it before this line has run
+const marks = (els) => `<svg>${els.filter(Boolean).map((el) => {
+  const r = el.getBoundingClientRect(), a = toLocal(r.left, r.top), z = toLocal(r.right, r.bottom);
+  return `<rect x="${Math.round(Math.min(a.x, z.x)) - 3}" y="${Math.round(Math.min(a.y, z.y)) - 3}" width="${Math.round(Math.abs(a.x - z.x)) + 6}" height="${Math.round(Math.abs(a.y - z.y)) + 6}" rx="12"/>`;
+}).join('')}</svg>`;
+const songTool = {
+  name: 'chordigits', stage, dialog: $('song-modal'), options: $('song-options'),
+  get fits() { return !(coarse.matches && Math.min(innerWidth, innerHeight) < 600); },
+  openWindow: (el, opener) => { modals.open(el, opener); el.scrollTop = 0; },
+  closeWindows: () => modals.hideAll(),
+  lang: () => settings.lang, solfege: inSolfege,
+  // The two hands as you see yourself: the signs of "How it works", each on its own side.
+  hands(step, say, sayN) {
+    const asl = settings.sixSeven === 'asl' && step.degree >= 5, n = step.color;
+    const sign = (at, words) => `<span><i style="--at: ${at}"></i>${words}</span>`;
+    const count = sign(asl ? step.degree + 3 : step.degree, step.degree + 1);
+    const kind = sign(step.quality > 0 ? 10 : step.quality < 0 ? 11 : 12, `${say(step.quality > 0 ? 'palm' : step.quality < 0 ? 'back' : 'edge')}${n ? `<b>${n === 1 ? say('plusFinger1') : sayN('plusFingerN', { n })}</b>` : ''}`);
+    const right = settings.hand === 'right';
+    return `<span class="cdg-signs sg-signs${right ? '' : ' swapped'}">${right ? kind + count : count + kind}</span>`;
+  },
+  // Without the camera: the buttons to press.
+  aim(step) {
+    if (cameraOn) return '';
+    const other = step.quality !== quality ? step.quality || quality : 0;
+    return marks([numbersEl.children[step.degree], other && document.querySelector(`#qualities [data-q="${other}"]`), step.color !== color && document.querySelector(`#colors [data-c="${step.color}"]`)]);
+  },
+  room() {
+    const actions = document.querySelector('.header-actions'), header = document.querySelector('.tool-header');
+    return { left: header.offsetLeft, top: header.offsetTop, right: stageW - actions.offsetLeft + 10 };
+  },
+  played: () => (sounding ? sounding.midiNotes : null),
+  begin() { stop(); heldAs = null; },
+  end() { stop(); songKey = heldAs = null; keyContext(); },
+  setKey(k, goesOn) {
+    const id = `${k.rootIdx}_${k.scaleType}`;
+    if (songKey !== id) { songKey = id; keyContext(); if (goesOn && sounding) heldAs = handsSay(); } else if (!goesOn) heldAs = null;
+  },
+  rest(on) { resting = on; if (on) { hands = []; handsPlaying = false; stop(); ctx.clearRect(0, 0, canvas.width, canvas.height); status(null); } },
+};
+$('song-btn').addEventListener('click', async (e) => {
+  const opener = e.currentTarget;
+  if (recorder.busy || opener.getAttribute('aria-busy') === 'true') return;
+  opener.setAttribute('aria-busy', 'true');
+  loadRack();
+  try {
+    if (!guide) { const { createSongGuide } = await import('../shared/song-guide.js'); const made = createSongGuide(songTool); await made.styled; guide = made; }
+    if (startCard.classList.contains('intro')) showMsg(null);
+    guide.open(opener);
+  } catch (err) { console.warn('Chordigits: Learn a song', err); status('songFailed'); }
+  opener.removeAttribute('aria-busy');
+});
 
 // --- SETTINGS WINDOW ---
 function keyOptions() {
@@ -712,7 +772,7 @@ function keyOptions() {
 themeSelect.innerHTML = THEMES.map(([value, k]) => `<option value="${value}" data-i18n="${k}"></option>`).join('');
 langSelect.innerHTML = LANGUAGES.map((l) => `<option value="${l}">${LANGUAGE_NAMES[l]}</option>`).join('');
 soundSelect.innerHTML = INSTRUMENTS.map((id) => `<option value="${id}" data-i18n="inst${id[0].toUpperCase()}${id.slice(1)}"></option>`).join('');
-themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); readLook(); saveLook({ theme: settings.theme }); });
+themeSelect.addEventListener('change', () => { settings.theme = themeSelect.value; applyTheme(settings.theme); readLook(); if (guide) guide.redraw(); saveLook({ theme: settings.theme }); });
 langSelect.addEventListener('change', () => { settings.lang = langSelect.value; applyLanguage(); saveLook({ lang: settings.lang }); });
 watchLook((l) => {
   if (l.theme !== settings.theme) { settings.theme = themeSelect.value = l.theme; applyTheme(l.theme); readLook(); setupCustomSelects(); }
@@ -721,7 +781,7 @@ watchLook((l) => {
 const onChange = (el, fn) => el.addEventListener('change', () => { fn(el.value); });
 onChange(keySelect, (v) => { settings.key = v; save(); stop(); keyContext(); });
 const pressNames = () => [...namesSeg.children].forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.names === 'solfege') === inSolfege())));
-const showNames = () => { pressNames(); keyContext(); keyOptions(); };
+const showNames = () => { pressNames(); keyContext(); keyOptions(); if (guide) guide.redraw(); };
 [...namesSeg.children].forEach((b) => b.addEventListener('click', () => { settings.notation = b.dataset.names; saveLook({ names: settings.notation }); showNames(); }));
 watchNames((v) => { settings.notation = v; showNames(); });
 onChange(soundSelect, (v) => { stop(); releaseAll(); settings.sound = v; save(); });
@@ -735,8 +795,8 @@ function showVolume() {
 volumeSlider.addEventListener('input', () => { settings.volume = Number(volumeSlider.value); showVolume(); if (rack) rack.setVolume(settings.volume); });
 onChange(octaveSelect, (v) => { settings.octave = Number(v); lastUpper = null; stop(); });
 onChange(styleSelect, (v) => { settings.style = v; lastUpper = null; stop(); });
-onChange(handSelect, (v) => { settings.hand = v; save(); howToPlay(); numberSteady.reset(); typeSteady.reset(); });
-onChange(sixSelect, (v) => { settings.sixSeven = v; save(); howToPlay(); });
+onChange(handSelect, (v) => { settings.hand = v; save(); howToPlay(); numberSteady.reset(); typeSteady.reset(); if (guide) guide.redraw(); });
+onChange(sixSelect, (v) => { settings.sixSeven = v; save(); howToPlay(); if (guide) guide.redraw(); });
 browSwitch.addEventListener('click', () => { settings.brow = !settings.brow; showSwitches(); sustainBrow = false; howToPlay(); });
 
 function applyLanguage() {
@@ -757,6 +817,7 @@ function applyLanguage() {
   if (statusKey) status(statusKey);
   if (waitKey) waitFor(waitKey);
   if (sounding) showChord(sounding);
+  if (guide) guide.redraw();
 }
 
 // --- START ---

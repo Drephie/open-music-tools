@@ -82,6 +82,9 @@
         <button id="record-btn" class="icon-btn" data-i18n-aria="recordAria" aria-label="Record">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg><span id="rec-time" class="rec-time"></span>
         </button>
+        <button id="song-btn" class="icon-btn song-btn" aria-haspopup="dialog" data-i18n-aria="learnSong" aria-label="Learn a song">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5V5l10.5-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg>
+        </button>
         <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Home: all the tools">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
         </a>
@@ -162,7 +165,7 @@
     <div class="settings-cols">
     <div>
       <div class="pair">
-      <div class="control-group">
+      <div class="control-group key-group">
         <label for="key-select" data-i18n="keyLabel">Musical key</label>
         <div class="custom-select"><select id="key-select"></select></div>
       </div>
@@ -262,6 +265,10 @@
       <button class="btn support-continue" disabled></button>
     </div>
   </div>
+
+  <!-- Learn a song: shared/song-guide.js fills them -->
+  <div id="song-modal" class="centered-modal sg-window" role="dialog" aria-modal="true" aria-labelledby="sg-title" tabindex="-1" style="display:none"></div>
+  <div id="song-options" class="centered-modal sg-window" role="dialog" aria-modal="true" aria-labelledby="sg-options-title" tabindex="-1" style="display:none"></div>
 
   <div id="busy" class="cdg-busy" role="status" hidden><p data-i18n="finalizing">Finishing your recording</p><span class="busy-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
   </div>

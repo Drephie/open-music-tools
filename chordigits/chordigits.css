@@ -300,3 +300,17 @@ body[data-theme="liquid"] .cam-look-reset { border-color: transparent; border-ra
 
 /* Bigger text has no room on this page, so the text size chosen in the browser does not change it (--u: themes.css). */
 :root { --u: 1px; }
+
+/* Learn a song (shared/song-guide.js) stands at the top: the chord playing goes down, over the
+   numbers, and the song's own key rules. Its button is not in a video. */
+body.filming .song-btn { display: none; }
+body.song-guided .cdg { justify-content: flex-end; }
+body.song-guided .cdg-chord { order: 1; display: flex; align-items: baseline; gap: 10px; }
+body.song-guided .cdg-chord[hidden] { display: none; }
+body.song-guided .cdg-bar { order: 2; }
+body.song-guided .key-group { display: none; }
+.sg-signs, .sg-signs.swapped { display: flex; justify-content: center; gap: 10px; margin: 0; font-size: 14px; }
+.sg-signs > span { width: 74px; }
+.sg-signs b { display: block; font-size: 13px; }
+.sg-signs.cdg-signs i { width: 42px; }
+@container (max-height: 500px) { .sg-signs { gap: 2px; font-size: 11px; } .sg-signs > span { width: 46px; } .sg-signs b { font-size: 11px; } .sg-signs.cdg-signs i { width: 27px; } }

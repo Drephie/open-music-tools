@@ -16,6 +16,8 @@ its workers, record-picture.js, mp4.js or how the two tools draw:
         --size 1000x900   another window
     python3 tests/tools/recorder-test.py long chordigits --minutes 5     memory, and sync at the end
         --save DIR    keeps the films and the pictures
+    python3 tests/tools/recorder-test.py guide chordigits     Learn a song (shared/song-guide.js):
+                      the guide, the click and the song are in no film; and practising with it
 
 speed fails when recording takes more than 12 in 100 of the frames: on this Mac (M1 Pro, busy) it
 takes about 5 to 10. It prints, for each turn: frames per second, the time between frames (the middle one,
@@ -45,7 +47,7 @@ from chrome import Chrome  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ask.add_argument('part', choices=['page', 'speed', 'looks', 'long'])
+ask.add_argument('part', choices=['page', 'speed', 'looks', 'long', 'guide'])
 ask.add_argument('tool', nargs='?', default='chordigits', choices=['chordigits', 'choordination'])
 ask.add_argument('themes', nargs='*')
 ask.add_argument('--rounds', type=int, default=3)
@@ -366,6 +368,105 @@ def long():
     check('no error in the page', not page.errors, page.errors or '')
 
 
+# How much of a picture is the colour the test gives the guide, in parts of a thousand.
+PINK = """const pink = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 200 && d[k + 1] < 90 && d[k + 2] > 200) n++; return Math.round(4000 * n / d.length * 10) / 10; };"""
+LOUD = """(async () => { const c = new OfflineAudioContext(1, 44100, 44100), b = await c.decodeAudioData(await takes[0].arrayBuffer()), x = b.getChannelData(0); let most = 0; for (const v of x) most = Math.max(most, Math.abs(v)); return [most, b.duration]; })()"""
+
+
+def guide():
+    page = begin()
+    now = "document.querySelector('.sg-now .sg-chord').textContent"
+    press = lambda what: page.js("document.querySelector('.sg-%s').click()" % what)
+    page.js("document.getElementById('song-btn').click()")
+    check('the window opens', page.until("!!document.querySelector('.sg-choose') && document.querySelector('.sg-choose').offsetParent !== null", 15))
+    page.js("(async () => { const m = await import('/tests/song-guide-song.js'); m.giveSong(document.querySelector('.sg-file'), await m.makeSong({ voice: true })); return true; })()", 40)
+    check('the song is ready', page.until("document.querySelector('.sg-go').offsetParent !== null", 40))
+    press('go')
+    # Bright pink, so a trace of it in the film can't be missed.
+    page.js("(() => { const s = document.createElement('style'); s.textContent = '.sg-band, .sg-band * { background: #ff00ff !important; } .sg-aim * { stroke: #ff00ff !important; fill: #ff00ff !important; }'; document.head.append(s); window.counts = []; new MutationObserver(() => { const n = document.querySelector('.sg-band').dataset.count; if (n) counts.push([n, document.getElementById('record-btn').classList.contains('recording')]); }).observe(document.querySelector('.sg-band'), { attributes: true }); return true; })()")
+    time.sleep(0.5)
+    check('it films', start(page))
+    counts = page.js('counts')
+    check('it counts in, and the film begins on the last beat', [c[0] for c in counts][:3] == ['4', '3', '2'] and not any(c[1] for c in counts[:3]), counts)
+    first = page.js(now)
+    time.sleep(1.5)
+    page.picture(str(SAVE / f'{args.tool}-guide-page.png'))
+    time.sleep(2.2)
+    check('the guide goes on while it films', page.js(now) != first, [first, page.js(now)])
+    check('its buttons are away', page.js("getComputedStyle(document.querySelector('.sg-bar')).visibility") == 'hidden')
+    about = stop(page, f'{args.tool}-guide')
+    check('a film', bool(about) and about[2] == 'video/mp4', about)
+    there = page.js("(async () => { %s const i = new Image(); i.src = 'data:image/png;base64,%s'; await i.decode(); const c = document.createElement('canvas'); c.width = 640; c.height = 360; c.getContext('2d').drawImage(i, 0, 0, 640, 360); return pink(c); })()" % (PINK, base64.b64encode((SAVE / f'{args.tool}-guide-page.png').read_bytes()).decode()))
+    check('the guide is on the screen', there > 50, f'{there} in 1000')
+    film = page.js("(async () => { %s const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(new Blob([takes[0]], { type: takes[0].type })); await new Promise((r) => { v.onloadeddata = r; }); const c = document.createElement('canvas'), out = []; c.width = 640; c.height = 360; for (const at of [0.05, 0.5, 1, 1.7, 2.5, 3.2]) { v.currentTime = Math.min(at, v.duration - 0.05); await new Promise((r) => { v.onseeked = r; }); c.getContext('2d').drawImage(v, 0, 0, 640, 360); out.push(pink(c)); } c.width = 1280; c.height = 720; c.getContext('2d').drawImage(v, 0, 0, 1280, 720); return [out, c.toDataURL('image/png').split(',')[1]]; })()" % PINK, 30)
+    (SAVE / f'{args.tool}-guide-film.png').write_bytes(base64.b64decode(film[1]))
+    check('and in no picture of the film', max(film[0]) < 1, film[0])
+    check('the buttons are back', page.until("getComputedStyle(document.querySelector('.sg-bar')).visibility === 'visible' && document.querySelector('.sg-toggle').dataset.on === 'false'", 5))
+
+    # Without hands, so whatever is heard in the sound is the song or the click.
+    if args.tool == 'chordigits':
+        page.js("document.querySelector('.cam-switch').click(), true")
+    else:
+        page.js("(() => { const s = document.getElementById('acc-mode'); s.value = 'keyboard'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()")
+    time.sleep(1.5)
+    key = lambda code, kind='keydown': page.js("document.body.dispatchEvent(new KeyboardEvent('%s', { code: '%s', key: '%s', bubbles: true })), true" % (kind, code, 'Enter' if code == 'Enter' else code[-1]))
+    check('it records the sound', start(page, film=False, voice=False))
+    time.sleep(3)
+    about = stop(page)
+    loud = page.js(LOUD, 20)
+    check('neither the song nor the click is in it', loud[0] < 0.003 and loud[1] > 2.5, loud)
+
+    # Practising: the right chord, waiting, another key, the way back.
+    def play(degree, kind=None):
+        if kind is not None:
+            key(kind)
+        key(f'Digit{degree}')
+        if args.tool == 'choordination':
+            key('Enter')
+
+    def leave(degree):
+        key(f'Digit{degree}', 'keyup')
+        if args.tool == 'choordination':
+            key('Enter', 'keyup')
+    done = "document.querySelector('.sg-now').classList.contains('sg-done')"
+    press('back')
+    page.js("document.querySelector('.sg-back').click(), true")
+    check('back at the beginning', page.until(f"/^(C|Do)/.test({now}.trim())", 3), page.js(now))
+    kinds = page.js("[...document.querySelectorAll('.sg-now .sg-slice')].map((s) => s.textContent)")
+    play(1, 'KeyQ' if args.tool == 'choordination' else None)
+    check('the right chord is seen', page.until(done, 3), [page.js(CHORD), kinds])
+    leave(1)
+    page.js("document.querySelector('.sg-options').click(), true")
+    time.sleep(0.3)
+    page.js("document.querySelector('[data-switch=waitMe]').click(), document.querySelector('#song-options .close-btn').click(), true")
+    press('toggle')
+    waits = lambda name: page.until("document.querySelector('.sg-tell').textContent.includes('%s')" % name, 9)
+    check('"Wait for me": the song stops at the first chord', waits('C'), page.js(now))
+    play(1)
+    page.until("document.querySelector('.sg-tell').textContent === ''", 3)
+    leave(1)
+    check('once played it goes on, and stops at the next', waits('G'), page.js("document.querySelector('.sg-tell').textContent"))
+    where = page.js(now)
+    time.sleep(1)
+    check('and stays there', page.js(now) == where and where.strip().startswith('G'), page.js(now))
+    play(5)
+    check('until it is played', page.until("document.querySelector('.sg-tell').textContent === ''", 3))
+    leave(5)
+    check('then goes on to the one after', page.until(f"{now}.includes('A')", 5), page.js(now))
+    press('toggle')
+    for _ in range(4):
+        press('forth')
+    check('in the last line the chords are in the new key', page.until(f"/^D/.test({now}.trim())", 3), page.js(now))
+    if args.tool == 'chordigits':
+        names = page.js("document.getElementById('numbers').textContent")
+        check('and so are the numbers', 'IDii' in names.replace(' ', ''), names)
+    press('leave')
+    check('closed, the tool has its own key and kinds again', page.until("document.querySelector('.song-guide').hidden && !document.body.classList.contains('song-guided')", 3)
+          and (page.js("document.getElementById('numbers').textContent.replace(/ /g, '').startsWith('IC')") if args.tool == 'chordigits' else page.js("document.getElementById('mode-selector').value === '0_maj' && JSON.parse(localStorage.getItem('choordination.settings.v1')).key === '0_maj'")))
+    check('no error in the page', not page.errors, page.errors or '')
+    print('films and pictures:', SAVE)
+
+
 def page_():
     global chrome
     chrome = Chrome(flags=['--disable-renderer-backgrounding'])
@@ -378,7 +479,7 @@ def page_():
 
 
 try:
-    {'page': page_, 'speed': speed, 'looks': looks, 'long': long}[args.part]()
+    {'page': page_, 'speed': speed, 'looks': looks, 'long': long, 'guide': guide}[args.part]()
 finally:
     if chrome:
         chrome.close()

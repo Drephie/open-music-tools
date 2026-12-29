@@ -10,8 +10,9 @@
  *     onChange()   it began or ended: read .on, .finishing, .seconds
  *   recorder.prepare()   when the Record window opens: loads what it needs, so it starts at once
  *   recorder.canFilm()   false where the browser can't record a picture
- *   await recorder.start({ film, voice }) -> true, or false when it couldn't. In the tap:
- *                        the microphone is asked for here
+ *   await recorder.start({ film, voice, before }) -> true, or false when it couldn't. In the tap:
+ *                        the microphone is asked for here. before: (optional) an async function,
+ *                        run once everything is ready: it begins when it comes back (a count-in)
  *   recorder.frame(nowMs, fresh)   after the tool has drawn, on every animation frame.
  *                        fresh: a new camera picture was used
  *   await recorder.stop() -> { file, seconds, began } (a File; began: when it starts, on the
@@ -177,7 +178,7 @@ export function createRecorder({ name, master, picture = null, voiceLost = () =>
     get finishing() { return state === 'finishing'; },
     get seconds() { return state === 'on' ? (performance.now() - began) / 1000 : 0; },
     get counts() { return { sent, skipped }; },
-    async start({ film: wantsFilm = false, voice = false } = {}) {
+    async start({ film: wantsFilm = false, voice = false, before = null } = {}) {
       if (state !== 'off') return false;
       state = 'starting';
       film = wantsFilm && !!picture;
@@ -187,6 +188,7 @@ export function createRecorder({ name, master, picture = null, voiceLost = () =>
         if (voice) await openVoice();
         const raw = sound().rawContext;
         if (raw.state !== 'running') await raw.resume();
+        if (before) { await loaded.catch(() => {}); await before(); }
         let going = false;
         if (codecs() || !film) going = await loaded.then(startCodecs, (err) => { console.warn('Recorder:', err); return false; });
         if (!going) { disconnect(); startMedia(); }

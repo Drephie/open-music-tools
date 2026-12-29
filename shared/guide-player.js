@@ -11,6 +11,7 @@
  *     await player.play(at, { clicks = 0 })   call it in the tap. clicks: how many to
  *         count in first, at the song's speed. False when it was stopped meanwhile
  *     player.pause() -> where it stopped; player.playing
+ *     player.begins            where it was started: after a count-in the song is heard from there
  *     player.time()            where the song is, as it is heard; while counting in, before `at`
  *     player.setSpeed(n)       0.5 to 1, also while it plays
  *     player.setLevel(id, n)   0 to 1, for each part, and 'click'
@@ -185,6 +186,7 @@ export function createGuidePlayer({ onEnd = () => {} } = {}) {
   const api = {
     play,
     get playing() { return !!live; },
+    get begins() { return live ? live.from : at; },
     get context() { return ctx; },
     time: () => (!live ? at : live.when === Infinity ? live.from : Math.min(song.seconds, place(heard()))),
     pause() {

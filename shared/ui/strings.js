@@ -11,6 +11,7 @@
 
 export const HUB_STRINGS = {
   en: {
+    learnSong: "Learn a song", songFailed: "Learn a song couldn’t open. Check your connection and try again.",
     // Hub footer and links
     supportLink: "Support on Patreon", designedBy: "Designed by",
     privacyLink: "Privacy", termsLink: "Terms",
@@ -74,6 +75,7 @@ export const HUB_STRINGS = {
     checkpoint: "Checkpoint", type_meet: "Meet", type_practise: "Practise", type_mix: "Mix", nodeLocked: "{name}, locked", nodeStars: "{name}, {s} of 3 stars", dayN: "Day {n}!", goalReached: "Goal reached!", goalOf: "Today: {n} of {g}", lockTip: "First finish “{name}”", courseFinished: "Course finished. Repeat any lesson to keep it fresh.", toFix: "{n} to fix", backCourse: "Back to the course", again: "Again", wrong: "Not quite", right: "Right!",
   },
   es: {
+    learnSong: "Aprende una canción", songFailed: "No se pudo abrir Aprende una canción. Comprueba tu conexión e inténtalo de nuevo.",
     // Hub footer and links
     supportLink: "Apóyanos en Patreon", designedBy: "Diseñado por",
     privacyLink: "Privacidad", termsLink: "Condiciones",
@@ -134,6 +136,7 @@ export const HUB_STRINGS = {
     checkpoint: "Prueba", type_meet: "Conocer", type_practise: "Practicar", type_mix: "Mezclar", nodeLocked: "{name}, bloqueada", nodeStars: "{name}, {s} de 3 estrellas", dayN: "¡Día {n}!", goalReached: "¡Meta cumplida!", goalOf: "Hoy: {n} de {g}", lockTip: "Primero termina «{name}»", courseFinished: "Curso terminado. Repite cualquier lección para no perder la práctica.", toFix: "{n} por corregir", backCourse: "Volver al curso", again: "Otra vez", wrong: "No es eso", right: "¡Bien!",
   },
   it: {
+    learnSong: "Impara una canzone", songFailed: "Impara una canzone non si è aperto. Controlla la connessione e riprova.",
     // Hub footer and links
     supportLink: "Sostienici su Patreon", designedBy: "Progettato da",
     privacyLink: "Privacy", termsLink: "Condizioni",
