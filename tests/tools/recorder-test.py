@@ -321,6 +321,10 @@ def looks():
         page.js("document.activeElement?.blur(), document.getElementById('record-btn').style.animation = 'none', true")   # no ring, no blink: the two pictures are not of the same moment
         time.sleep(1.6)
         page.picture(str(SAVE / f'{args.tool}-{theme}-page.png'))
+        if theme == THEMES[0]:   # a wrong name in a tool's `still` leaves a button out without a word
+            source = (ROOT / ('chordigits/chordigits.js' if args.tool == 'chordigits' else 'choordination/index.html')).read_text()
+            names = [n for n in re.findall(r"'([#.][\w .#-]+)'", re.search(r"for \(const part of \[(.*?)\]\)", source).group(1))] if args.tool == 'chordigits' else []
+            check('every element the film names is on the page', all(page.js(f'!!document.querySelector({json.dumps(n)})') for n in names), names)
         stage = page.js(STAGE)
         time.sleep(0.6)
         about = stop(page, f'{args.tool}-{theme}') if going else None
