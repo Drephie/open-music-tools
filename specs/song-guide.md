@@ -1,0 +1,84 @@
+# Learn a song in Choordination and Chordigits: spec
+
+**Status:** approved by Drephie, 2026-12-29. Being built.
+Drephie's answers of 2026-12-29 are marked *(Drephie)*. Everything else is *(Claude's pick)*: say what to change.
+
+## What it is for
+
+You give Choordination or Chordigits a song. The screen then tells you, in time, which chord comes next, what your hands do to play it, and the words to sing, like a teleprompter. When you are ready you press Record, and the video shows none of that help: it looks as if you know the song by heart *(Drephie)*.
+
+## What it does
+
+**1. Give it a song.** A new button, **Learn a song**, in both tools. A song file, a YouTube link (computers, Chrome or Edge) or a Chord Finder project, as in Learn a Song. The chords, key, beats and words are found on the device. The camera rests while the song is read.
+- The tool sets itself to the song's key, and puts your own settings back when you close the song.
+- **Words:** heard by themselves, often with mistakes, so "Have the words? Paste them" is there too, as in the Karaoke Maker.
+
+**2. The guide on the screen.**
+- **Now** and **Next:** two chords with their names, and what to do for each one in this tool:
+  - Chordigits: the pictures of the two hands (how many fingers; palm, back or sideways; colour fingers), the 3D ones already in How to play.
+  - Choordination: the slice to choose on each wheel, also outlined on the wheels themselves.
+- **The words:** the line being sung, with the next one under it, and each chord above the syllable where it changes.
+- **The time, for the eyes** *(Drephie)*: a dot for each beat left before the next chord, going out one by one. Always there, also while recording.
+- It stands at the top of the screen, close to the camera, so your eyes stay near the lens.
+- When you play the right chord, it gets a tick. The tool knows what you played from your hands, so no microphone is needed.
+
+**3. Practising.**
+- **Click** *(Drephie)*: a metronome click on each beat, the first of the bar stronger. On at first, one tap to turn it off.
+- **The original song, if you want it** *(Drephie)*: on at 50% volume, with a slider for the **voice** and one for the **instruments**. Splitting them takes a while, so the whole song plays at 50% first and the two sliders appear when they are ready.
+- **Speed:** 100% at first, down to 50% at the same pitch.
+- **Wait for me:** a switch, off. The guide stops at each chord until you play it.
+- **A piece at a time:** tap a line of the words to start there; Repeat this line.
+- One bar of clicks (or only the dots, with the click off) before you come in.
+
+**4. Recording.**
+- The tool's own Record, as it is (sound only or video, "Record my voice").
+- **You see** the guide: chords, words and beats. **The video never has it:** no words, no suggested chords, no beats, no outlines on the wheels *(Drephie)*.
+- **You hear and record only your instrument, and your voice if "Record my voice" is on.** The click and the original song turn off by themselves and come back afterwards *(Drephie)*.
+- A silent count on screen (4, 3, 2, 1) before it starts; the count isn't in the video.
+- The speed is the one you practised at.
+
+**5. Chords a tool can't play.**
+- Kinds it doesn't have become the nearest one (G13 is shown as G7).
+- Main notes outside the key: Choordination switches its wheel to all 12 notes. Chordigits has only the key's seven chords with the camera, so it shows the one with most notes in common.
+- The page says how many chords were changed, before you start.
+
+## Not in this version
+
+Pasting guitar tabs *(Drephie)*. Fixing a wrong chord here (Learn a Song gets that; a fixed Chord Finder project opens here). A score. The original song inside the recording. Editing the video.
+
+## After this one
+
+1. **Guitar in Learn a Song** *(Drephie)*: the same steps, with guitar chord shapes instead of piano keys. Its own spec.
+2. **Record a cover** *(Drephie)*: one screen for any instrument (guitar, piano, only the voice): your camera, with the words and the next chords in front of you, and a video without them. Everything on one device. Its own spec. The guide is built as a shared part from the start, so this uses the same one.
+
+## Controls
+
+| Control | Range | Default |
+|---|---|---|
+| Click | on / off (always off while recording) | on |
+| Original song | on / off (always off while recording) | on |
+| Voice, Instruments | 0 to 100% each | 50% |
+| Speed | 50 to 100% | 100% |
+| Wait for me | on / off | off |
+| Words | show / hide | show |
+
+## Layout
+
+**Computer:** the guide in a band at the top, Now on the left, Next on the right, the words between them. A slim row at the bottom: play, back to the start, Click, Song, Speed, Record. **Phone, sideways:** the same, smaller: one line of words, the controls under one button. The hands always keep most of the screen.
+
+## Remembered
+
+In this browser: Click, Original song and its volumes, Speed, Wait for me, Words. Never the song, its chords or its words.
+
+## Built on
+
+`shared/song-reader.js`, `video-song.js`, `lyrics.js`, `song-words.js`, `stems.js`, `transport.js` (the click), `recorder.js` and `record-picture.js` (the in-browser recording, which must be on main first). New and shared: the guide itself and the rules that turn a chord into what the hands do, tested without a camera. `learn-a-song/practice-player.js` moves to `shared/` if both need it.
+
+## Privacy and credits
+
+Nothing is uploaded, and the song and words are never stored. No new outside service, sound or model.
+
+## How we check it
+
+**Claude:** every chord kind on 12 notes in every key gives hands that the tool reads as that same chord; the beats against known songs; a recorded video's pictures and sound searched for any trace of the guide, the click or the song; how smooth the hand tracking stays with the guide on; all themes, three languages, phone sideways and computer.
+**Drephie:** is the next chord shown early enough? Can you read the words and still play? Does the click fit the song? Does the video look as if you know the song? On a phone, does it stay smooth?
