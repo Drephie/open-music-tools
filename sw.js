@@ -36,7 +36,7 @@
  * fingerprint. Bump CDN_CACHE only when a pinned CDN version changes, and
  * MODEL_CACHE only when a file in MODEL_FILES changes.
  */
-const CACHE_NAME = 'open-music-tools-v176';
+const CACHE_NAME = 'open-music-tools-v177';
 const CDN_CACHE = 'open-music-tools-cdn-v1';
 const MODEL_CACHE = 'open-music-tools-models-v1';
 const PAGES_CACHE = 'open-music-tools-pages';
@@ -70,7 +70,7 @@ const APP_SHELL = {
   'shared/recorder.js': '8ad8b55477',
   'shared/recorder-worker.js': '0c9bb6b770',
   'shared/recorder-worklet.js': 'a217a36566',
-  'shared/record-picture.js': '1dde4b403c',
+  'shared/record-picture.js': '680353dad6',
   'shared/mp4.js': '8311ae2efe',
   'shared/ui/save-take.js': '39d69d8b82',
   'shared/microphone.js': 'ffba440db4',
@@ -153,9 +153,9 @@ const APP_SHELL = {
   'shared/fonts/red-hat-display.woff2': '7355b16c9f',
   'shared/fonts/roundo.woff2': '74481965a4',
   'shared/fonts/sora.woff2': 'd1df497ac5',
-  'choordination/index.html': 'ef9b9c4d74',
-  'es/choordination/index.html': '22956c20db',
-  'it/choordination/index.html': 'c13ce32959',
+  'choordination/index.html': 'e87354462f',
+  'es/choordination/index.html': 'a052486673',
+  'it/choordination/index.html': '8b2f4568f2',
   'choordination/hands.css': 'f60df9c8ad',
   'choordination/hands.webp': 'd30b0f935c',
   'choordination/hands-shape.webp': 'bef0f02653',
@@ -169,7 +169,7 @@ const APP_SHELL = {
   'es/chordigits/index.html': '9a72ae45db',
   'it/chordigits/index.html': '58835ed58a',
   'chordigits/chordigits.css': 'f6f40dcd5e',
-  'chordigits/chordigits.js': 'a1c814376a',
+  'chordigits/chordigits.js': 'c700988efc',
   'chordigits/strings.js': '289af76532',
   'chordigits/manifest.json': 'dc4d425228',
   'chordigits/favicon.svg': '5fc53bbc77',

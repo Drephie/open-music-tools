@@ -146,7 +146,7 @@ function showChord(info) {
     chordEl.classList.add('fading');
     chordLive.textContent = '';
   }
-  picture.changed(info ? 0 : 800);   // the video fades it out too
+  picture.fading(info ? 0 : 800);   // the video fades it out too
   lightUp();
 }
 function lightUp() {
@@ -376,7 +376,7 @@ document.addEventListener('visibilitychange', () => {
   if (cameraPause === 'hidden') startCamera();
 });
 let statusKey = null;
-function status(k) { statusKey = k; statusEl.textContent = k ? t(k) : ''; statusEl.classList.toggle('piano-keys', k === 'loadingSound'); statusEl.classList.toggle('hint', HINTS.includes(k)); }
+function status(k) { statusKey = k; const says = k ? t(k) : ''; if (statusEl.textContent !== says) statusEl.textContent = says; statusEl.classList.toggle('piano-keys', k === 'loadingSound'); statusEl.classList.toggle('hint', HINTS.includes(k)); }
 // One line that says how to begin, until chords have sounded for 2 seconds in
 // all: then never again in this visit. Never while recording.
 const HINTS = ['showHands', 'playNumbers'], KNOWS_MS = 2000, NO_HAND_MS = 2000;
@@ -635,13 +635,11 @@ const micNotice = createMicNotice({ t });
 const picture = createPicture({
   video, canvases: { under: waveCanvas, over: canvas },
   stage: () => ({ width: stageW, height: stageH }), toStage: toLocal,
-  watch: [document.querySelector('.page')],
   still(pen) {
     pen.frame($('theme-frame'));
     pen.svg($('xmas-lights'));
-    for (const part of ['.tool-header', '#status', '.cdg-bar', '.tool-footer']) pen.all(document.querySelector(part));
+    for (const part of ['#title-btn', '#record-btn', '.header-actions .home-link', '#settings-btn', '#status', '.cdg-bar', '.support-link', '.designer-credit', '#chord']) pen.all(document.querySelector(part));
   },
-  fades(pen) { pen.all(chordEl); },
 });
 const recorder = createRecorder({ name: 'chordigits', master: () => rack.master, picture, voiceLost: () => micNotice.show('voice'), onChange: showRecording });
 let recTimer = null;

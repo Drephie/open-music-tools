@@ -1712,14 +1712,10 @@
   const picture = createPicture({
     video, canvases: { over: canvas }, shape: $('media-wrapper'), back: document.body,
     stage: () => ({ width: room.clientWidth, height: room.clientHeight }), toStage: toLocal,
-    watch: [$('top-right-menu'), $('patreon-link'), $('designer-credit')],
     still(pen) {
       pen.frame($('theme-frame'));
       pen.svg($('xmas-lights'));
-      pen.text($('choordination-watermark'));
-      pen.text($('patreon-link'));
-      pen.text($('designer-credit'));
-      pen.all($('top-right-menu'));
+      for (const part of [$('choordination-watermark'), $('patreon-link'), $('designer-credit'), ...$('top-right-menu').children]) pen.all(part);
     },
   });
   const recorder = createRecorder({ name: 'choordination', master: () => rack.master, picture, voiceLost: () => micNotice.show('voice'), onChange: showRecording });

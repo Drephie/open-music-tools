@@ -8,13 +8,11 @@
  *                  with its look in the CSS filter and opacity
  *     canvases     { under, over }  canvases as big as the stage: under the words, or over
  *                  them (the hands). Either may be missing
- *     still(pen)   draws what changes seldom. pen.all(el) copies an element and everything in
- *                  it as it looks now: backgrounds, edges, shadows, icons, words. pen.text(el)
- *                  only its words, pen.frame(el) the theme's frame, pen.svg(el) a drawing in it
- *     fades(pen)   (optional) draws, over that, the one thing that fades often (the chord), so
- *                  its fade doesn't draw all the rest at every picture
- *     watch        elements to keep an eye on while it records: when a word, a class or a
- *                  pressed button in them changes, it is drawn again by itself
+ *     still(pen)   draws the interface. pen.all(el) copies an element and everything in it as it
+ *                  looks now: backgrounds, edges, shadows, icons, words. pen.frame(el) the
+ *                  theme's frame, pen.svg(el) a drawing in it. Each element is drawn once and kept
+ *                  as a picture (KEPT), drawn again by itself when a word, a class or a pressed
+ *                  button in it changes: so give what changes often on its own
  *     stage()      { width, height } of the stage in CSS pixels
  *     toStage(x, y)  a point of the window as { x, y } on the stage (a turned phone)
  *     shape        the element whose clip-path cuts the camera picture (the video, or
@@ -25,8 +23,10 @@
  *   picture.draw(nowMs, at)  one picture. Call it right after the tool has drawn. With a
  *                            time `at` it draws the moment before this one and returns that
  *                            one's time, or null when it isn't ready (see HANDS)
- *   picture.changed(ms = 0)  the words or the theme changed: `still` is drawn again, now and
- *                            when it has settled (and `fades` at every picture for the next ms)
+ *   picture.changed(ms = 0)  the theme, the language or the layout changed: all of it is drawn
+ *                            again, now and when it has settled (after ms, at least 300)
+ *   picture.fading(ms = 0)   something changed place or fades for the next ms (only the see-through
+ *                            of an element given to pen.all is followed, not of one inside it)
  *   picture.close()          gives the graphics chip back
  *   filmSize(width, height, tall) -> { width, height }   the biggest stage of a video's
  *                  shape, 16:9 (tall: 9:16), that fits in the window. The stage takes it
@@ -40,6 +40,8 @@
  * while the hand tracking waits for it. A copy made meanwhile (createImageBitmap) takes
  * 4 to 5 ms less of every frame (measured in Choordination on an M1 Pro), and is there at the
  * next picture. So the camera picture of the same moment is kept with it, in one of two textures.
+ * KEPT: drawing the whole interface takes 7 ms on an M1 Pro, some 30 on a phone. Done at each
+ * change it took a third of the hand tracking's pictures; putting ready pictures together does not.
  * CSS colour filters are sums of the three colours: matrices here, one per filter.
  */
 
@@ -118,15 +120,24 @@ export function filmSize(width, height, tall = false) {
   return width / height > shape ? { width: even(height * shape), height } : { width, height: even(width / shape) };
 }
 
-export function createPicture({ video, canvases = {}, still, fades = null, watch = [], stage, toStage = (x, y) => ({ x, y }), shape = video, back = document.body }) {
+export function createPicture({ video, canvases = {}, still, stage, toStage = (x, y) => ({ x, y }), shape = video, back = document.body }) {
   let canvas = null;   // a new one for each recording: the old one gives its memory back
-  const stillCanvas = document.createElement('canvas'), ctx = stillCanvas.getContext('2d');
-  const base = document.createElement('canvas'), baseCtx = base.getContext('2d');   // what `still` drew, while something fades over it
+  const stillCanvas = document.createElement('canvas'), stillCtx = stillCanvas.getContext('2d');
+  let ctx = stillCtx;      // what is drawn on now: the picture itself, or an element's own
+  const kepts = new Map();  // an element of the interface: { canvas, x, y, w, h, html, old }
   const svgs = new Map();   // an element's drawing, as a picture: { key, img }
   const tiles = new Map();  // a background's own picture (the grain of the glass), by its address
-  const eye = new MutationObserver(() => { dirty = true; settleAt = performance.now() + 300; });
-  let settleAt = 0;         // buttons change colour over a fifth of a second: drawn again when they have
-  let gl = null, at = {}, tex = {}, scale = 1, size = { width: 0, height: 0 }, fadesUntil = 0, dirty = true, lastVideo = -1, lookAt = 0;
+  const eye = new MutationObserver((changes) => {
+    for (const [el, one] of kepts) {
+      const mine = changes.filter((c) => el.contains(c.target));
+      if (!mine.length || one.html === el.outerHTML) continue;   // the same words written again
+      one.old = dirty = true;
+      if (mine.some((c) => c.type === 'attributes')) { one.settles = true; settleAt = performance.now() + 300; }
+    }
+  });
+  let settleAt = 0, settleAll = false;   // buttons change colour over a fifth of a second: drawn again when they have
+  function forgetAll() { for (const one of kepts.values()) one.old = true; dirty = true; }
+  let gl = null, at = {}, tex = {}, scale = 1, size = { width: 0, height: 0 }, fadesUntil = 0, newBack = true, dirty = true, lastVideo = -1, lookAt = 0;
   let slot = 0, drawn = false, kept = null;   // kept: the moment to draw next, { at, slot, over }
 
   // --- copying the page's own elements ---
@@ -155,77 +166,16 @@ export function createPicture({ video, canvases = {}, still, fades = null, watch
     for (const letter of s) { ctx.fillText(letter, x, y); x += ctx.measureText(letter).width + gap; }
   }
   const pen = {
-    text(el, alpha = 1) {
-      if (!seen(el)) return;
-      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange();
-      while (walk.nextNode()) {
-        const node = walk.currentNode;
-        if (!node.data.trim() || !seen(node.parentElement)) continue;
-        range.selectNodeContents(node);
-        const rects = range.getClientRects();
-        if (!rects.length) continue;
-        const cs = getComputedStyle(node.parentElement), gap = parseFloat(cs.letterSpacing) || 0;
-        const lines = rects.length > 1 ? linesOf(node, range) : [{ r: place(rects[0]), words: node.data.replace(/\s+/g, ' ').replace(node.previousSibling ? /^$/ : /^ /, '') }];
-        ctx.save();
-        ctx.globalAlpha = alpha * Number(getComputedStyle(el).opacity);
-        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        if (spaced) ctx.letterSpacing = `${gap}px`;
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = cs.color;
-        for (const { r, words } of lines) {
-          const said = cs.textTransform === 'uppercase' ? words.toUpperCase() : cs.textTransform === 'lowercase' ? words.toLowerCase() : words;
-          const m = ctx.measureText(said), up = m.fontBoundingBoxAscent, y = r.y + (r.h - up - m.fontBoundingBoxDescent) / 2 + up;
-          for (const s of shadows(cs.textShadow).reverse()) {
-            Object.assign(ctx, { shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: s.x * scale, shadowOffsetY: s.y * scale });
-            write(said, r.x, y, gap);
-          }
-          ctx.shadowColor = 'transparent';
-          write(said, r.x, y, gap);
-        }
-        ctx.restore();
-      }
-    },
     frame(el) {
-      if (!seen(el)) return;
-      const cs = getComputedStyle(el), r = place(el.getBoundingClientRect()), wide = (side) => parseFloat(cs[`border${side}Width`]) || 0;
-      const top = wide('Top'), right = wide('Right'), bottom = wide('Bottom'), left = wide('Left'), outer = parseFloat(cs.borderTopLeftRadius) || 0;
-      const x = r.x + left, y = r.y + top, w = r.w - left - right, h = r.h - top - bottom, inner = Math.max(0, outer - Math.max(top, left));
-      ctx.save();
-      if (top + right + bottom + left > 0) {
-        // Outside a round frame the page shows: here the frame's colour goes to the edge of the picture.
-        ctx.fillStyle = cs[`border${top ? 'Top' : bottom ? 'Bottom' : left ? 'Left' : 'Right'}Color`];
-        ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); round(x, y, w, h, inner); ctx.fill('evenodd');
-      }
-      ctx.beginPath(); round(x, y, w, h, inner); ctx.clip();
-      for (const s of shadows(cs.boxShadow)) {
-        if (!s.inset) continue;
-        // The shadow of everything around the inside, thrown in from so far away that the thing itself isn't in the picture.
-        const edge = (r.w + r.h) / 2, far = r.w + 2 * edge, k = s.spread;
-        Object.assign(ctx, { fillStyle: '#000', shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: (s.x + far) * scale, shadowOffsetY: s.y * scale });
-        ctx.beginPath();
-        ctx.rect(x - far - edge, y - edge, w + 2 * edge, h + 2 * edge);
-        round(x - far + k, y + k, Math.max(0, w - 2 * k), Math.max(0, h - 2 * k), Math.max(0, inner - k));
-        ctx.fill('evenodd');
-      }
-      ctx.restore();
+      const cs = el && getComputedStyle(el);
+      if (seen(el) && (cs.boxShadow !== 'none' || cs.borderStyle !== 'none')) keptAs(el, 0, () => frame(el, cs));
     },
     all(root) {
       if (!seen(root)) return;
-      const visit = (el, above) => {
-        if (!seen(el)) return;
-        const cs = getComputedStyle(el), alpha = above * (cs.animationName === 'none' ? Number(cs.opacity) : 1);   // a blinking button: as when it's lit
-        if (!alpha) return;
-        ctx.globalAlpha = alpha;
-        if (el instanceof SVGElement) { icon(el, cs); return; }
-        const r = place(el.getBoundingClientRect());
-        panel(r, cs);
-        pseudo(el, r, cs, '::before'); pseudo(el, r, cs, '::after');
-        for (const child of el.children) visit(child, alpha);
-      };
-      ctx.save();
-      visit(root, 1);
-      ctx.restore();
-      pen.text(root);
+      const cs = getComputedStyle(root);
+      stillCtx.globalAlpha = cs.animationName === 'none' ? Number(cs.opacity) : 1;   // a blinking button: as when it's lit
+      if (stillCtx.globalAlpha) keptAs(root, 64, () => all(root));
+      stillCtx.globalAlpha = 1;
     },
     svg(el) {
       const svg = el?.querySelector('svg');
@@ -243,6 +193,96 @@ export function createPicture({ video, canvases = {}, still, fades = null, watch
       if (had.ready) ctx.drawImage(had.img, r.x, r.y, r.w, r.h);
     },
   };
+  /* An element's own picture, with `pad` around it for its shadows: drawn when it is new, old or of another size. */
+  function keptAs(el, pad, draw) {
+    const r = place(el.getBoundingClientRect()), tall = canvas.height / size.height;
+    let one = kepts.get(el);
+    if (!one) {
+      kepts.set(el, one = { canvas: document.createElement('canvas'), old: true });
+      if (pad) eye.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-pressed'] });
+    }
+    if (one.old || Math.abs(one.w - r.w) > 0.1 || Math.abs(one.h - r.h) > 0.1) {
+      const left = Math.floor((r.x - pad) * scale), top = Math.floor((r.y - pad) * tall);
+      Object.assign(one, { old: false, x: r.x * scale - left, y: r.y * tall - top, w: r.w, h: r.h, html: pad ? el.outerHTML : '' });
+      one.canvas.width = Math.ceil((r.w + 2 * pad) * scale) + 1; one.canvas.height = Math.ceil((r.h + 2 * pad) * tall) + 1;
+      ctx = one.canvas.getContext('2d');
+      ctx.setTransform(scale, 0, 0, tall, -left, -top);
+      draw();
+      ctx = stillCtx;
+    }
+    stillCtx.save();
+    stillCtx.setTransform(1, 0, 0, 1, 0, 0);
+    stillCtx.drawImage(one.canvas, Math.round(r.x * scale - one.x), Math.round(r.y * tall - one.y));
+    stillCtx.restore();
+  }
+  function text(el) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange();
+    while (walk.nextNode()) {
+      const node = walk.currentNode;
+      if (!node.data.trim() || !seen(node.parentElement)) continue;
+      range.selectNodeContents(node);
+      const rects = range.getClientRects();
+      if (!rects.length) continue;
+      const cs = getComputedStyle(node.parentElement), gap = parseFloat(cs.letterSpacing) || 0;
+      const lines = rects.length > 1 ? linesOf(node, range) : [{ r: place(rects[0]), words: node.data.replace(/\s+/g, ' ').replace(node.previousSibling ? /^$/ : /^ /, '') }];
+      ctx.save();
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      if (spaced) ctx.letterSpacing = `${gap}px`;
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = cs.color;
+      for (const { r, words } of lines) {
+        const said = cs.textTransform === 'uppercase' ? words.toUpperCase() : cs.textTransform === 'lowercase' ? words.toLowerCase() : words;
+        const m = ctx.measureText(said), up = m.fontBoundingBoxAscent, y = r.y + (r.h - up - m.fontBoundingBoxDescent) / 2 + up;
+        for (const s of shadows(cs.textShadow).reverse()) {
+          Object.assign(ctx, { shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: s.x * scale, shadowOffsetY: s.y * scale });
+          write(said, r.x, y, gap);
+        }
+        ctx.shadowColor = 'transparent';
+        write(said, r.x, y, gap);
+      }
+      ctx.restore();
+    }
+  }
+  function frame(el, cs) {
+    const r = place(el.getBoundingClientRect()), wide = (side) => parseFloat(cs[`border${side}Width`]) || 0;
+    const top = wide('Top'), right = wide('Right'), bottom = wide('Bottom'), left = wide('Left'), outer = parseFloat(cs.borderTopLeftRadius) || 0;
+    const x = r.x + left, y = r.y + top, w = r.w - left - right, h = r.h - top - bottom, inner = Math.max(0, outer - Math.max(top, left));
+    ctx.save();
+    if (top + right + bottom + left > 0) {
+      // Outside a round frame the page shows: here the frame's colour goes to the edge of the picture.
+      ctx.fillStyle = cs[`border${top ? 'Top' : bottom ? 'Bottom' : left ? 'Left' : 'Right'}Color`];
+      ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); round(x, y, w, h, inner); ctx.fill('evenodd');
+    }
+    ctx.beginPath(); round(x, y, w, h, inner); ctx.clip();
+    for (const s of shadows(cs.boxShadow)) {
+      if (!s.inset) continue;
+      // The shadow of everything around the inside, thrown in from so far away that the thing itself isn't in the picture.
+      const edge = (r.w + r.h) / 2, far = r.w + 2 * edge, k = s.spread;
+      Object.assign(ctx, { fillStyle: '#000', shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: (s.x + far) * scale, shadowOffsetY: s.y * scale });
+      ctx.beginPath();
+      ctx.rect(x - far - edge, y - edge, w + 2 * edge, h + 2 * edge);
+      round(x - far + k, y + k, Math.max(0, w - 2 * k), Math.max(0, h - 2 * k), Math.max(0, inner - k));
+      ctx.fill('evenodd');
+    }
+    ctx.restore();
+  }
+  function all(root) {
+    const visit = (el, above) => {
+      if (!seen(el)) return;
+      const cs = getComputedStyle(el), alpha = el === root ? 1 : above * Number(cs.opacity);   // the root's own: when it is put in the picture
+      if (!alpha) return;
+      ctx.globalAlpha = alpha;
+      if (el instanceof SVGElement) { icon(el, cs); return; }
+      const r = place(el.getBoundingClientRect());
+      panel(r, cs);
+      pseudo(el, r, cs, '::before'); pseudo(el, r, cs, '::after');
+      for (const child of el.children) visit(child, alpha);
+    };
+    ctx.save();
+    visit(root, 1);
+    ctx.restore();
+    text(root);
+  }
   const clear = (colour) => !colour || colour === 'transparent' || /^rgba\(.*, 0\)$|\/ 0\)$/.test(colour);
   const parts = (css) => css.split(/,(?![^(]*\))/).map((s) => s.trim());
   // Commas outside every bracket: "linear-gradient(1deg, rgb(1, 2, 3)), none" is two layers.
@@ -275,7 +315,7 @@ export function createPicture({ video, canvases = {}, still, fades = null, watch
       if (!src.startsWith('data:')) return null;
       if (!tiles.has(src)) {
         const img = new Image();
-        img.onload = () => { dirty = true; };
+        img.onload = forgetAll;
         img.src = src;
         tiles.set(src, img);
       }
@@ -351,7 +391,7 @@ export function createPicture({ video, canvases = {}, still, fades = null, watch
       copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       copy.setAttribute('width', r.w * scale); copy.setAttribute('height', r.h * scale);
       copy.style.color = cs.color;
-      img.onload = () => { one.ready = true; dirty = true; };
+      img.onload = () => { one.ready = true; forgetAll(); };
       const one = had = { key, img, ready: false };
       svgs.set(svg, one);
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
@@ -398,8 +438,9 @@ export function createPicture({ video, canvases = {}, still, fades = null, watch
     if (s.width === size.width && s.height === size.height) return;
     size = { width: s.width, height: s.height };
     // The file's size stays for the whole recording; a window made bigger or smaller fills it again.
-    stillCanvas.width = base.width = canvas.width; stillCanvas.height = base.height = canvas.height;
-    dirty = true;
+    stillCanvas.width = canvas.width; stillCanvas.height = canvas.height;
+    forgetAll();
+    newBack = true;
   }
   function readLook() {
     const cs = getComputedStyle(video), [cut, corner] = (getComputedStyle(shape).clipPath.match(/inset\((.*)\)/)?.[1] || '0px').split('round');
@@ -452,39 +493,31 @@ export function createPicture({ video, canvases = {}, still, fades = null, watch
       ['back', 'cam', 'under', 'still', 'over'].forEach((n, i) => { tex[n] = texture(i); gl.uniform1i(at[n] = gl.getUniformLocation(program, n), i); });
       tex.cams = [tex.cam, texture(5)];
       gl.viewport(0, 0, canvas.width, canvas.height);
-      dirty = true; lastVideo = -1; lookAt = -1000; slot = 0; drawn = false; settleAt = 0; forget();
-      for (const el of watch) eye.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-pressed'] });
+      newBack = dirty = true; lastVideo = -1; lookAt = -1000; slot = 0; drawn = false; settleAt = 0; forget();
       return { width: canvas.width, height: canvas.height };
     },
-    changed(ms = 0) { dirty = true; settleAt = performance.now() + 300; if (ms) fadesUntil = Math.max(fadesUntil, performance.now() + ms); },
+    changed(ms = 0) { forgetAll(); newBack = settleAll = true; settleAt = performance.now() + Math.max(300, ms); },
+    fading(ms = 0) { dirty = true; if (ms) fadesUntil = Math.max(fadesUntil, performance.now() + ms); },
     draw(nowMs, when = null) {
       if (!gl || gl.isContextLost()) return null;
       const later = when !== null && drawn && canvases.over?.width && 'createImageBitmap' in window;
       if (later && kept && !kept.over) return null;
       setSize();
       if (fadesUntil && nowMs >= fadesUntil) { fadesUntil = 0; dirty = true; }   // how it ended
-      if (settleAt && nowMs >= settleAt) { settleAt = 0; dirty = true; }
+      if (settleAt && nowMs >= settleAt) {
+        settleAt = 0; dirty = true;
+        for (const one of kepts.values()) if (one.settles || settleAll) { one.old = true; one.settles = false; }
+        newBack ||= settleAll; settleAll = false;
+      }
       if (nowMs - lookAt > 500) { lookAt = nowMs; readLook(); }   // Camera picture can be changed while it records
       if (dirty || fadesUntil) {
-        const whole = dirty;
         dirty = false;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
         scale = canvas.width / size.width;
         const tall = canvas.height / size.height;
-        if (whole) {
-          ctx.setTransform(scale, 0, 0, tall, 0, 0);
-          paintBack();
-          fill(tex.back, stillCanvas);
-          ctx.setTransform(1, 0, 0, 1, 0, 0);
-        }
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (whole || !fades) {
-          ctx.setTransform(scale, 0, 0, tall, 0, 0);
-          still(pen);
-          if (fades) { baseCtx.clearRect(0, 0, base.width, base.height); baseCtx.drawImage(stillCanvas, 0, 0); }
-        } else ctx.drawImage(base, 0, 0);
         ctx.setTransform(scale, 0, 0, tall, 0, 0);
-        fades?.(pen);
+        if (newBack) { newBack = false; paintBack(); fill(tex.back, stillCanvas); }
+        ctx.clearRect(0, 0, size.width, size.height);
+        still(pen);
         fill(tex.still, stillCanvas);
       }
       const live = video.srcObject && video.readyState >= 2 && video.videoWidth;
@@ -511,8 +544,8 @@ export function createPicture({ video, canvases = {}, still, fades = null, watch
       forget();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
       gl = canvas = null;
-      stillCanvas.width = stillCanvas.height = base.width = base.height = 0;
-      eye.disconnect();
+      stillCanvas.width = stillCanvas.height = 0;
+      eye.disconnect(); kepts.clear();
       svgs.clear(); tiles.clear();
     },
   };
