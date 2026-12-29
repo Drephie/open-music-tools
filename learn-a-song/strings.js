@@ -7,7 +7,9 @@ import { CHORD_STRINGS } from '../chord-finder/strings.js';
 
 const SHARED = ['chooseSong', 'privacyLine', 'dropHint', 'downloadNote', 'openProject', 'openingProject', 'reading', 'loadingEngine', 'listening',
   'downloadFirst', 'loadingWhy', 'simpleReading', 'cancel', 'tooShort', 'badFile', 'failed', 'anotherSong', 'options', 'chordSounds', 'positionAria',
-  'names', 'namesSolfege', 'namesLetters', 'play', 'pause', 'noChord'];
+  'names', 'namesSolfege', 'namesLetters', 'play', 'pause', 'noChord',
+  'youtubeTip', 'ytLabel', 'ytLoad', 'ytBad', 'ytClose', 'ytTip', 'ytHow', 'ytHowLong', 'ytWaiting', 'ytAdTip', 'ytSilent', 'ytSilentHint', 'ytSilentTip', 'ytBusyTip',
+  'ytMuted', 'ytMutedTip', 'ytQuietTip', 'micOff', 'sourceYoutube', 'hearing', 'stopEarly', 'tabDenied', 'tabNoAudio', 'unsupported', 'heardTooLittle', 'silentVideo'];
 // Only what this tool uses (the Chord Finder's credits name more).
 const CREDITS = {
   en: 'Chords heard by <a href="https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition" target="_blank" rel="noopener noreferrer">lv-chordia</a> (Junyan Jiang, Ke Chen, Wei Li, Gus Xia), the beats by <a href="https://github.com/CPJKU/beat_this" target="_blank" rel="noopener noreferrer">Beat This!</a> (Francesco Foscarin, Jan Schlüter, Gerhard Widmer), both run by <a href="https://onnxruntime.ai" target="_blank" rel="noopener noreferrer">ONNX Runtime</a> (Microsoft). Songs slowed down by <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener noreferrer">Signalsmith Stretch</a> (Geraint Luff). All MIT licensed.<br>The key is found by <a href="https://essentia.upf.edu" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), licensed under AGPL-3.0.<br>Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> by Alexander Holm, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.',
@@ -27,7 +29,8 @@ export const LEARN_STRINGS = {
     supportTitle: 'Support Learn a Song',
     supportBody: 'Playing your song? Help keep these music tools free, ad-free and growing!',
     chooseHint: 'It finds the chords and shows your hands how to play them on a piano.',
-    fromFinder: 'A song from YouTube, or a wrong chord? Open it in the <a href="../chord-finder/">Chord Finder</a>, save the project, then open it here.',
+    ytFind: 'Learn this song',
+    fromFinder: 'A wrong chord? Fix it in the <a href="../chord-finder/">Chord Finder</a>, save the project, then open it here.',
     thenLearn: "Then you learn them on the piano, one at a time.",
     fingersTitle: "Your fingers have numbers", fingersTeach: "1 is the thumb, 5 the little finger. The lesson shows the numbers on the keys.",
     badProject: "This isn’t a Chord Finder project, or the file is damaged.",
@@ -72,7 +75,8 @@ export const LEARN_STRINGS = {
     supportTitle: 'Apoya Aprende una canción',
     supportBody: '¿Ya tocas tu canción? ¡Ayuda a que estas herramientas sigan siendo gratuitas y sin anuncios, y a que crezcan!',
     chooseHint: 'Encuentra los acordes y enseña a tus manos a tocarlos en un piano.',
-    fromFinder: '¿Una canción de YouTube o un acorde equivocado? Ábrela en el <a href="../chord-finder/">Buscador de acordes</a>, guarda el proyecto y ábrelo aquí.',
+    ytFind: 'Aprender esta canción',
+    fromFinder: '¿Un acorde equivocado? Corrígelo en el <a href="../chord-finder/">Buscador de acordes</a>, guarda el proyecto y ábrelo aquí.',
     thenLearn: "Después los aprendes en el piano, uno por uno.",
     fingersTitle: "Tus dedos tienen números", fingersTeach: "1 es el pulgar, 5 el meñique. La lección muestra los números en las teclas.",
     badProject: 'No es un proyecto del Buscador de acordes, o el archivo está dañado.',
@@ -117,7 +121,8 @@ export const LEARN_STRINGS = {
     supportTitle: 'Sostieni Impara una canzone',
     supportBody: 'Stai suonando la tua canzone? Aiutaci a tenere questi strumenti gratuiti e senza pubblicità, e a crearne di nuovi!',
     chooseHint: 'Trova gli accordi e ti mostra dove mettere le mani sul pianoforte.',
-    fromFinder: 'Una canzone da YouTube, o un accordo sbagliato? Aprila in <a href="../chord-finder/">Trova accordi</a>, salva il progetto e aprilo qui.',
+    ytFind: 'Impara questa canzone',
+    fromFinder: 'Un accordo sbagliato? Correggilo in <a href="../chord-finder/">Trova accordi</a>, salva il progetto e aprilo qui.',
     thenLearn: "Poi li impari al pianoforte, uno alla volta.",
     fingersTitle: "Le dita hanno un numero", fingersTeach: "1 è il pollice, 5 il mignolo. La lezione mostra i numeri sui tasti.",
     badProject: 'Non è un progetto di Trova accordi, o il file è danneggiato.',

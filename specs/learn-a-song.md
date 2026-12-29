@@ -12,7 +12,8 @@ You give it a song you like; it finds the chords and shows your hands how to pla
 **1. Give it a song.** One of:
 - **A song file** (MP3, WAV, or anything the browser plays). Its chords, key, beats and bars are found on the device exactly as the Chord Finder does, so both tools always say the same.
 - **A project file from the Chord Finder** (the song with its chords, words and settings). It opens at once, with your fixes and your key, and no new listening.
-- **A YouTube song or a wrong chord:** the page sends you to the Chord Finder: fix it there, save the project, open it here. No second chord editor.
+- **A YouTube link**, on a computer, in Chrome or Edge *(Drephie, 2026-12-29: finding the chords should never need the Chord Finder)*: the video plays in the page and is heard from this same tab, as in the Chord Finder and the Karaoke Maker; then the lesson opens. On a phone the page says how to record the screen and open the recording.
+- **A wrong chord:** the page sends you to the Chord Finder: fix it there, save the project, open it here. No second chord editor.
 
 **2. Four steps**, as tabs. They are in order, but nothing is locked.
 1. **Chords:** each different chord of the song once, the most used first ("These 4 chords are 90% of the song"). See it on the keys, hear it, play it.
@@ -75,7 +76,7 @@ Learn a Song (Impara una canzone, Aprende una canción); Chords; Changes; Slowly
 
 ## Remembered
 
-In this browser: hands, Simple chords, Play the chords too, names, speed, volume. Never the song, its chords, your shapes or what you ticked: a new visit starts fresh.
+In this browser: Listen in silence (YouTube), hands, Simple chords, Play the chords too, names, speed, volume. Never the song, its chords, your shapes or what you ticked: a new visit starts fresh.
 
 ## Built on
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A YouTube video listened to, from the link to the result, in the Chord Finder, the
-BPM & Key Finder and the Karaoke Maker. Run it from the repo root after changing shared/video-song.js, shared/youtube.js, listen()
-in shared/analysis.js, or how one of the three tools hears a video (about a minute):
+BPM & Key Finder, the Karaoke Maker and Learn a Song. Run it from the repo root after changing shared/video-song.js, shared/youtube.js, listen()
+in shared/analysis.js, or how one of the four tools hears a video (about a minute):
 
     python3 tests/tools/video-test.py
 
@@ -109,6 +109,14 @@ def video(chrome, address, name, tool, silent=False, start='{}', length=17, half
         check(f'{name}: the song is there to play', page.js(there), page.js("document.getElementById('stage-view').innerText.slice(0, 200)"))
         page.close()
         return
+    if tool == 'learn-a-song':
+        done = page.until("!document.getElementById('lesson-view').hidden", 90)
+        check(f'{name}: it ends in a lesson', done and not page.errors, page.errors or page.js(SAYS))
+        cards = page.js("[...document.querySelectorAll('#cards .card')].map((c) => c.textContent.trim())")
+        check(f'{name}: with the three chords that were played', [any(c.startswith(x) for c in cards) for x in 'CFG'] == [True] * 3, cards)
+        check(f'{name}: its name, and the video is gone', page.js("document.getElementById('song-name').textContent === 'Made up' && document.getElementById('yt-view').hidden"))
+        page.close()
+        return
     ready = "!document.getElementById('result-view').hidden || (document.getElementById('ready-btn') && !document.getElementById('ready-btn').hidden && (document.getElementById('ready-btn').click(), true))"
     done = page.until(ready, 90) and page.until("!document.getElementById('result-view').hidden", 5)
     check(f'{name}: it ends in a result', done and not page.errors, page.errors or page.js(SAYS))
@@ -142,6 +150,8 @@ try:
         (('Chord Finder, a player that is ready late', 'chord-finder'), {'start': '{ late: 8000 }'}),
         (('Karaoke Maker, to the end', 'karaoke-maker'), {}),
         (('Karaoke Maker, in silence, Done', 'karaoke-maker'), {'silent': True, 'start': '{ muted: true }', 'length': 60, 'stop': True}),
+        (('Learn a Song, to the end', 'learn-a-song'), {}),
+        (('Learn a Song, in silence, muted before, Done', 'learn-a-song'), {'silent': True, 'start': '{ muted: true }', 'length': 60, 'stop': True}),
         (('BPM & Key Finder, volume at 0 before', 'bpm-key-finder'), {'silent': True, 'start': '{ volume: 0 }'}),
     ]]
     for run in runs:

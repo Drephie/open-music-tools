@@ -1,6 +1,6 @@
 /* shared/youtube.js: a YouTube video in the page, in YouTube's own player
  * (youtube-nocookie.com). Nothing is loaded from YouTube before load(). Used by the
- * Chord Finder and the Karaoke Maker, which listen to the video from this same tab
+ * Chord Finder, the Karaoke Maker and Learn a Song, which listen to the video from this same tab
  * (listen in ./analysis.js, recordSong in ./video-song.js). The whole way, from the
  * link to the result: python3 tests/tools/video-test.py
  *
