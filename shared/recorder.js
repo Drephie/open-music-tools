@@ -41,7 +41,8 @@ import { askMicrophone, watchVoice } from './microphone.js';
 // on too (WebKit bug 326286; Drephie compared six ways on a phone with tests/phone-volume.html,
 // 2026-12-29). Only there: people have to hear the chords they sing to. In iOS 27.0 the
 // loudspeaker crackles with it (reported as fixed in 27.2); the chords in the recording don't come from there.
-const quietPhone = () => 'audioSession' in navigator && matchMedia('(pointer: coarse)').matches;
+// Every browser on an iPhone has Safari's engine; an iPad may call itself a Mac.
+const quietPhone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const micWishes = () => ({ echoCancellation: quietPhone(), noiseSuppression: false, autoGainControl: false });
 const NEXT_MS = 20, STILL_MS = 32;   // between two pictures: with a new camera picture, and without
 const WAITING = 4;                   // pictures the encoder may be behind before one is skipped
