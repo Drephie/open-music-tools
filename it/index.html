@@ -45,6 +45,7 @@
   <link rel="modulepreload" href="../shared/ui/page.js">
   <link rel="modulepreload" href="../shared/offline.js">
   <link rel="modulepreload" href="../hub/strings.js">
+  <link rel="modulepreload" href="../mission/strings.js">
   <link rel="modulepreload" href="../hub/liquid.js">
   <link rel="modulepreload" href="../shared/ui/glass.js">
   <!-- /Modules -->
@@ -282,20 +283,42 @@
         </ul>
       </section>
 
+      <div class="hub-boxes">
       <section class="hub-mission" aria-labelledby="mission-heading">
         <h2 id="mission-heading" data-i18n="missionHeading">La musica la fai tu, gli strumenti li facciamo noi</h2>
         <p data-i18n="missionWhy">L’IA non deve sostituire il processo creativo. Questi strumenti sono al servizio di chi fa la musica: ti aiutano ad ascoltarla, suonarla, cantarla e creare la tua.</p>
         <p data-i18n="missionFree">Sono gratuiti per tutti, sempre.</p>
-        <a class="mission-more" href="mission/" data-i18n="missionMore">Leggi la missione</a>
+        <div class="mission-full" id="mission-full">
+          <div class="mission-full-inner">
+            <h3 data-i18n="mH">La musica è di chiunque voglia farla</h3>
+            <p data-i18n="m1">Open Music Tools esiste perché tutti possano fare musica, a prescindere dal proprio portafoglio, anche senza uno strumento o un insegnante.</p>
+            <p data-i18n="m2">Chi scrive canzoni e ha le parole ma non gli accordi può trovarli. Chi canta può imparare a sentire una seconda voce e a cantarla. Chi ama una canzone che ha un solo stream può imparare a suonarla.</p>
+            <p data-i18n="m3">L’obiettivo è la libertà: vedere la musica, percepirla e viaggiarci dentro con quello che sai. Ogni strumento è un passo su quella strada. Più impari, più crei, e più crei, più impari.</p>
+            <p data-i18n="m4">La parte creativa resta sempre umana. Gli strumenti aiutano, e la musica la fanno le persone.</p>
+            <p data-i18n="m5">Nessuno sa come saranno i prossimi anni, né chi potrà permettersi cosa. Strumenti che una volta richiedevano anni di lavoro oggi si possono creare quasi a costo zero. Quindi è questo il momento di farli, farli belli e tenerli gratuiti, per tutte le persone che ne avranno bisogno più avanti.</p>
+            <p data-i18n="m6">Il sogno è un’accademia di musica completa, gratuita e open source, per chi pensava di non poter imparare la musica.</p>
+          </div>
+        </div>
+        <button type="button" class="btn mission-toggle" aria-expanded="false" aria-controls="mission-full"><span class="mission-open-word" data-i18n="missionMore">Leggi di più sulla missione</span><span class="mission-close-word" data-i18n="missionLess">Chiudi</span></button>
       </section>
 
       <section class="hub-about" aria-labelledby="about-heading">
-        <details class="hub-about-box">
+        <div class="hub-about-box">
+        <details>
         <summary><h2 id="about-heading" class="hub-section-title" data-i18n="aboutHeading">Che cos’è Open Music Tools</h2></summary>
         <div class="hub-about-body">
         <p data-i18n="aboutWhat">Strumenti musicali gratuiti che funzionano nel browser, su telefono e computer: un pianoforte che ti dice gli accordi, un corso di teoria musicale, un corso per cantare le armonie, un allenamento per l’orecchio (Orecchio musicale), sfide quotidiane per l’orecchio (Intervle e Falls Flat), un metronomo, il rilevamento dell’intonazione con un accordatore per voce e un grafico della tua voce, un accordatore per chitarra, basso, ukulele e violino, esercizi di canto, una band di accompagnamento (Jam Machine), un trova BPM e tonalità per le canzoni, un trova accordi, un modo per cambiare tonalità e velocità, un separatore di voce e base, un modo per creare karaoke, lezioni di pianoforte con le canzoni che ti piacciono (Impara una canzone) e due strumenti che suoni con le mani davanti alla fotocamera: Choordination e Chordigits.</p>
         <p data-i18n="aboutWho">Creati da Drephie, cantante e vocal coach (<a href="https://www.tiktok.com/@itsnotdre" target="_blank" rel="noopener noreferrer">TikTok</a>, <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Instagram</a>). Ti aiutano a imparare la musica e a fare la tua: nessuna IA fa musica al posto tuo. Il codice è <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">open source</a>.</p>
-        <h3 class="hub-section-title" data-i18n="faqHeading">Domande</h3>
+        </div>
+        </details>
+        </div>
+      </section>
+
+      <section class="hub-about" aria-labelledby="faq-heading">
+        <div class="hub-about-box">
+        <details>
+        <summary><h2 id="faq-heading" class="hub-section-title" data-i18n="faqHeading">Domande frequenti</h2></summary>
+        <div class="hub-about-body">
         <dl class="hub-faq">
           <div>
             <dt data-i18n="faqFreeQ">È gratis?</dt>
@@ -340,6 +363,19 @@
         </dl>
         </div>
         </details>
+        </div>
+      </section>
+      </div>
+
+      <section class="hub-contact" aria-labelledby="contact-heading">
+        <h2 id="contact-heading" class="hub-section-title" data-i18n="contactHeading">Contatti</h2>
+        <form class="contact-box" novalidate>
+          <label for="contact-text" data-i18n="contactLabel">Il tuo messaggio</label>
+          <textarea id="contact-text" rows="4" maxlength="4000" autocapitalize="sentences"></textarea>
+          <p class="contact-note" data-i18n="contactNote">Drephie legge tutti i messaggi. Da qui non si può rispondere: se vuoi una risposta, scrivi su <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
+          <p class="contact-status" role="status"><span data-say="sending" data-i18n="contactSending" hidden>Invio in corso…</span><span data-say="sent" data-i18n="contactSent" hidden>Inviato. Grazie!</span><span data-say="fail" data-i18n="contactFail" hidden>Non è stato possibile inviarlo. Controlla la connessione e riprova.</span></p>
+          <button type="submit" class="btn btn-primary" data-i18n="contactSend">Invia</button>
+        </form>
       </section>
     </main>
 

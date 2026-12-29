@@ -4,3 +4,5 @@ tests/analysis-songs/*
 !tests/analysis-songs/README.md
 # bug reports people send (inbox/pull.py): other people's words, never published
 bug-reports.txt
+# the same, as a page (inbox/view.py)
+inbox.html

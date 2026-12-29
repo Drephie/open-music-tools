@@ -8,17 +8,13 @@
  * This is plain-language information, not legal advice.
  */
 
+import { MISSION_STRINGS } from '../mission/strings.js';
+
 export const LEGAL_STRINGS = {
   en: {
     // Mission (words approved by Drephie, 2026-12-28)
     mTitle: "Mission",
-    mH: "Music belongs to everyone who wants to make it",
-    m1: "Open Music Tools exists so that nobody has to stop because they can’t pay, don’t own an instrument, or never had a teacher.",
-    m2: "A songwriter with words and no chords can find the chords. A singer can learn to hear a harmony and sing it. Someone who loves a song with one stream can learn to play it.",
-    m3: "The goal is freedom: to see music, to perceive it, and to travel through it with the knowledge in your own head. Every tool is a step on that road. The more you learn, the more you create, and the more you create, the more you learn.",
-    m4: "The creative part always stays human. The tools help, and people make the music.",
-    m5: "Nobody knows what the coming years will look like, or who will be able to afford what. Tools that once took years to build can be made today for almost nothing. So this is the time to make them, make them beautifully, and keep them free, for everyone who will need them later.",
-    m6: "The dream is a full music academy, free and open source, for anyone who thought they couldn’t learn music.",
+    ...MISSION_STRINGS.en,
 
     lookNote: "The theme and language are used by every tool.",
     legalPrivacy: "Privacy and cookies", legalTerms: "Terms of use", legalUpdated: "Last updated: {updated}",
@@ -28,7 +24,7 @@ export const LEGAL_STRINGS = {
     // Privacy and cookies
     pTitle: "Privacy and cookies",
     pShortH: "The short version",
-    pShort: "Open Music Tools does not collect your data, except a bug report if you choose to send one. There are no accounts, no ads, no analytics, no tracking and no cookies. Your microphone and camera are used on your device only: what they hear and see is never sent anywhere. A tool may hold sound in memory while you use it, and no file is saved unless you ask for it. The few things the tools remember (your theme, language, settings and progress) stay in your browser.",
+    pShort: "Open Music Tools does not collect your data, except a bug report or a message if you choose to send one. There are no accounts, no ads, no analytics, no tracking and no cookies. Your microphone and camera are used on your device only: what they hear and see is never sent anywhere. A tool may hold sound in memory while you use it, and no file is saved unless you ask for it. The few things the tools remember (your theme, language, settings and progress) stay in your browser.",
     pWhoH: "Who runs this site",
     pWho: "Open Music Tools is made by Drephie, a singer and vocal coach. Responsible for the site: {legalName}, {country}. Contact: {email}. {taxInfo}",
     pMicH: "Microphone and camera",
@@ -52,10 +48,10 @@ export const LEGAL_STRINGS = {
     pOut2: "<strong>cdnjs</strong> (Cloudflare, Inc.) gives the Tone.js sound engine, for most tools.",
     pOut4: "<strong>jsDelivr</strong> gives the MediaPipe hand-tracking code, and <strong>Google Cloud Storage</strong> the hand and face models, for Choordination and Chordigits only. The models run on your device; Google receives only the file request.",
     pOut5: "<strong>YouTube</strong> (Google LLC), only if you paste a YouTube link in the BPM & Key Finder, the Chord Finder, the Karaoke Maker or Learn a Song: the video plays in YouTube’s own player, from youtube-nocookie.com, and YouTube sees that it was watched. Nothing loads from YouTube before you paste a link.",
-    pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), only if you press Send in “Report a bug”: it keeps the report in our private inbox, stored in the European Union.",
+    pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), only if you press Send in “Report a bug” or in the home page’s contact form: it keeps what you sent in our private inbox, stored in the European Union.",
     pOutEnd: "Each of these companies has its own privacy policy. Your browser also keeps these files after the first visit, so later visits ask less often.",
     pBugH: "Bug reports",
-    pBug: "“Report a bug”, in every page’s Settings, sends us what you write, together with the page you were on, your browser, screen size and settings, any errors, your last taps, and the text on the screen (which may include the name of a song you opened). You can read and change all of it before you press Send; nothing is sent before that.",
+    pBug: "“Report a bug”, in every page’s Settings, sends us what you write, together with the page you were on, your browser, screen size and settings, any errors, your last taps, and the text on the screen (which may include the name of a song you opened). You can read and change all of it before you press Send; nothing is sent before that. The contact form on the home page sends only your message and the language you were reading in.",
     pBug2: "We don’t ask who you are and we don’t store your internet address. Please don’t write personal details. We use reports only to fix and improve the tools, Drephie reads them, sometimes with the help of Claude, an AI assistant by Anthropic, and they are never published. The inbox deletes each report after 90 days; our own copy is deleted when it’s no longer needed for a fix.",
     pLinksH: "Links",
     pLinks: "Links to Patreon, Instagram, TikTok, GitHub, AZLyrics, archive.org, Creative Commons and the makers named in the credits only open when you tap them; those sites then follow their own privacy policies. The link that looks for a song’s words opens AZLyrics in a new tab and gives it the artist and the title, nothing else about the song; AZLyrics shows ads and uses cookies. Supporting on Patreon is optional and happens on Patreon, not here: we don’t see your payment details.",
@@ -95,13 +91,7 @@ export const LEGAL_STRINGS = {
   es: {
     // Mission (words approved by Drephie, 2026-12-28)
     mTitle: "Misión",
-    mH: "La música es de quien quiera hacerla",
-    m1: "Open Music Tools existe para que nadie tenga que parar porque no puede pagar, no tiene un instrumento o nunca tuvo quien le enseñara.",
-    m2: "Quien escribe canciones y tiene la letra pero no los acordes puede encontrarlos. Quien canta puede aprender a oír una segunda voz y cantarla. Quien ama una canción con una sola reproducción puede aprender a tocarla.",
-    m3: "La meta es la libertad: ver la música, percibirla y viajar por ella con lo que llevas en la cabeza. Cada herramienta es un paso en ese camino. Cuanto más aprendes, más creas, y cuanto más creas, más aprendes.",
-    m4: "La parte creativa siempre es humana. Las herramientas ayudan, y las personas hacen la música.",
-    m5: "Nadie sabe cómo serán los próximos años, ni quién podrá pagar qué. Herramientas que antes costaban años de trabajo hoy se pueden crear por casi nada. Por eso este es el momento de hacerlas, hacerlas bonitas y mantenerlas gratis, para todas las personas que las necesiten más adelante.",
-    m6: "El sueño es una academia de música completa, gratuita y de código abierto, para quien pensaba que no podía aprender música.",
+    ...MISSION_STRINGS.es,
 
     lookNote: "El tema y el idioma valen para todas las herramientas.",
     legalPrivacy: "Privacidad y cookies", legalTerms: "Condiciones de uso", legalUpdated: "Última actualización: {updated}",
@@ -110,7 +100,7 @@ export const LEGAL_STRINGS = {
 
     pTitle: "Privacidad y cookies",
     pShortH: "En pocas palabras",
-    pShort: "Open Music Tools no recoge tus datos, salvo un informe de error si decides enviarlo. No hay cuentas, anuncios, analítica, seguimiento ni cookies. El micrófono y la cámara se usan solo en tu dispositivo: lo que oyen y ven nunca se envía a ninguna parte. Una herramienta puede tener el sonido en la memoria mientras la usas, y no se guarda ningún archivo si no lo pides. Lo poco que recuerdan las herramientas (tema, idioma, ajustes y progreso) se queda en tu navegador.",
+    pShort: "Open Music Tools no recoge tus datos, salvo un informe de error o un mensaje si decides enviarlo. No hay cuentas, anuncios, analítica, seguimiento ni cookies. El micrófono y la cámara se usan solo en tu dispositivo: lo que oyen y ven nunca se envía a ninguna parte. Una herramienta puede tener el sonido en la memoria mientras la usas, y no se guarda ningún archivo si no lo pides. Lo poco que recuerdan las herramientas (tema, idioma, ajustes y progreso) se queda en tu navegador.",
     pWhoH: "Quién está detrás de este sitio",
     pWho: "Open Music Tools lo hace Drephie, cantante y vocal coach. Responsable del sitio: {legalName}, {country}. Contacto: {email}. {taxInfo}",
     pMicH: "Micrófono y cámara",
@@ -134,10 +124,10 @@ export const LEGAL_STRINGS = {
     pOut2: "<strong>cdnjs</strong> (Cloudflare, Inc.) entrega el motor de sonido Tone.js, en la mayoría de las herramientas.",
     pOut4: "<strong>jsDelivr</strong> entrega el código de seguimiento de manos de MediaPipe, y <strong>Google Cloud Storage</strong> los modelos de manos y cara, solo para Choordination y Chordigits. Los modelos funcionan en tu dispositivo; Google solo recibe la petición del archivo.",
     pOut5: "<strong>YouTube</strong> (Google LLC), solo si pegas un enlace de YouTube en el Detector de BPM y tonalidad, el Buscador de acordes, el Creador de karaoke o Aprende una canción: el vídeo se reproduce en el propio reproductor de YouTube, desde youtube-nocookie.com, y YouTube ve que se vio. No se carga nada de YouTube antes de pegar un enlace.",
-    pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), solo si pulsas Enviar en «Informar de un error»: guarda el informe en nuestro buzón privado, en la Unión Europea.",
+    pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), solo si pulsas Enviar en «Informar de un error» o en el formulario de contacto de la portada: guarda lo que envías en nuestro buzón privado, en la Unión Europea.",
     pOutEnd: "Cada una de estas empresas tiene su propia política de privacidad. Tu navegador también guarda estos archivos tras la primera visita, así que en las siguientes los pide con menos frecuencia.",
     pBugH: "Informes de error",
-    pBug: "«Informar de un error», en los Ajustes de cada página, nos envía lo que escribas junto con la página en la que estabas, tu navegador, el tamaño de la pantalla y los ajustes, los errores que haya, tus últimos toques y el texto de la pantalla (que puede incluir el nombre de una canción que abriste). Puedes leerlo y cambiarlo todo antes de pulsar Enviar; antes de eso no se envía nada.",
+    pBug: "«Informar de un error», en los Ajustes de cada página, nos envía lo que escribas junto con la página en la que estabas, tu navegador, el tamaño de la pantalla y los ajustes, los errores que haya, tus últimos toques y el texto de la pantalla (que puede incluir el nombre de una canción que abriste). Puedes leerlo y cambiarlo todo antes de pulsar Enviar; antes de eso no se envía nada. El formulario de contacto de la portada envía solo tu mensaje y el idioma en que estabas leyendo.",
     pBug2: "No preguntamos quién eres ni guardamos tu dirección de internet. Por favor, no escribas datos personales. Usamos los informes solo para arreglar y mejorar las herramientas; los lee Drephie, a veces con la ayuda de Claude, un asistente de IA de Anthropic, y nunca se publican. El buzón borra cada informe a los 90 días; nuestra copia se borra cuando ya no hace falta para arreglar algo.",
     pLinksH: "Enlaces",
     pLinks: "Los enlaces a Patreon, Instagram, TikTok, GitHub, AZLyrics, archive.org, Creative Commons y los autores nombrados en los créditos solo se abren cuando los pulsas; esos sitios siguen entonces su propia política de privacidad. El enlace para buscar la letra de una canción abre AZLyrics en otra pestaña y le da el artista y el título, nada más de la canción; AZLyrics muestra anuncios y usa cookies. Apoyar en Patreon es opcional y se hace en Patreon, no aquí: no vemos tus datos de pago.",
@@ -176,13 +166,7 @@ export const LEGAL_STRINGS = {
   it: {
     // Mission (words approved by Drephie, 2026-12-28)
     mTitle: "Missione",
-    mH: "La musica è di chiunque voglia farla",
-    m1: "Open Music Tools esiste perché tutti possano fare musica, a prescindere dal proprio portafoglio, anche senza uno strumento o un insegnante.",
-    m2: "Chi scrive canzoni e ha le parole ma non gli accordi può trovarli. Chi canta può imparare a sentire una seconda voce e a cantarla. Chi ama una canzone che ha un solo stream può imparare a suonarla.",
-    m3: "L’obiettivo è la libertà: vedere la musica, percepirla e viaggiarci dentro con quello che sai. Ogni strumento è un passo su quella strada. Più impari, più crei, e più crei, più impari.",
-    m4: "La parte creativa resta sempre umana. Gli strumenti aiutano, e la musica la fanno le persone.",
-    m5: "Nessuno sa come saranno i prossimi anni, né chi potrà permettersi cosa. Strumenti che una volta richiedevano anni di lavoro oggi si possono creare quasi a costo zero. Quindi è questo il momento di farli, farli belli e tenerli gratuiti, per tutte le persone che ne avranno bisogno più avanti.",
-    m6: "Il sogno è un’accademia di musica completa, gratuita e open source, per chi pensava di non poter imparare la musica.",
+    ...MISSION_STRINGS.it,
 
     lookNote: "Il tema e la lingua valgono per tutti gli strumenti.",
     legalPrivacy: "Privacy e cookie", legalTerms: "Condizioni d’uso", legalUpdated: "Ultimo aggiornamento: {updated}",
@@ -191,7 +175,7 @@ export const LEGAL_STRINGS = {
 
     pTitle: "Privacy e cookie",
     pShortH: "In breve",
-    pShort: "Open Music Tools non raccoglie i tuoi dati, tranne una segnalazione di errore se scegli di inviarla. Non ci sono account, pubblicità, analisi, tracciamento né cookie. Il microfono e la fotocamera sono usati solo sul tuo dispositivo: ciò che sentono e vedono non viene mai inviato da nessuna parte. Uno strumento può tenere il suono in memoria mentre lo usi, e nessun file viene salvato se non lo chiedi tu. Le poche cose che gli strumenti ricordano (tema, lingua, impostazioni e progressi) restano nel tuo browser.",
+    pShort: "Open Music Tools non raccoglie i tuoi dati, tranne una segnalazione di errore o un messaggio se scegli di inviarli. Non ci sono account, pubblicità, analisi, tracciamento né cookie. Il microfono e la fotocamera sono usati solo sul tuo dispositivo: ciò che sentono e vedono non viene mai inviato da nessuna parte. Uno strumento può tenere il suono in memoria mentre lo usi, e nessun file viene salvato se non lo chiedi tu. Le poche cose che gli strumenti ricordano (tema, lingua, impostazioni e progressi) restano nel tuo browser.",
     pWhoH: "Chi gestisce questo sito",
     pWho: "Open Music Tools è realizzato da Drephie, cantante e insegnante di canto. Responsabile del sito: {legalName}, {country}. Contatto: {email}. {taxInfo}",
     pMicH: "Microfono e fotocamera",
@@ -215,10 +199,10 @@ export const LEGAL_STRINGS = {
     pOut2: "<strong>cdnjs</strong> (Cloudflare, Inc.) fornisce il motore audio Tone.js, per la maggior parte degli strumenti.",
     pOut4: "<strong>jsDelivr</strong> fornisce il codice di MediaPipe per seguire le mani, e <strong>Google Cloud Storage</strong> i modelli di mani e viso, solo per Choordination e Chordigits. I modelli funzionano sul tuo dispositivo; Google riceve solo la richiesta del file.",
     pOut5: "<strong>YouTube</strong> (Google LLC), solo se incolli un link di YouTube in Trova BPM e tonalità, Trova accordi, Crea karaoke o Impara una canzone: il video si riproduce nel player di YouTube, da youtube-nocookie.com, e YouTube vede che è stato guardato. Da YouTube non si carica niente prima di incollare un link.",
-    pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), solo se premi Invia in «Segnala un errore»: conserva la segnalazione nella nostra casella privata, nell’Unione Europea.",
+    pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), solo se premi Invia in «Segnala un errore» o nel modulo di contatto della pagina iniziale: conserva ciò che invii nella nostra casella privata, nell’Unione Europea.",
     pOutEnd: "Ognuna di queste aziende ha una propria informativa sulla privacy. Il tuo browser conserva questi file anche dopo la prima visita, quindi nelle visite successive li chiede meno spesso.",
     pBugH: "Segnalazioni di errore",
-    pBug: "«Segnala un errore», nelle Impostazioni di ogni pagina, ci invia ciò che scrivi insieme alla pagina in cui eri, al tuo browser, alle dimensioni dello schermo e alle impostazioni, agli eventuali errori, ai tuoi ultimi tocchi e al testo sullo schermo (che può includere il nome di un brano che hai aperto). Puoi leggere e cambiare tutto prima di premere Invia; prima di allora non viene inviato niente.",
+    pBug: "«Segnala un errore», nelle Impostazioni di ogni pagina, ci invia ciò che scrivi insieme alla pagina in cui eri, al tuo browser, alle dimensioni dello schermo e alle impostazioni, agli eventuali errori, ai tuoi ultimi tocchi e al testo sullo schermo (che può includere il nome di un brano che hai aperto). Puoi leggere e cambiare tutto prima di premere Invia; prima di allora non viene inviato niente. Il modulo di contatto della pagina iniziale invia solo il tuo messaggio e la lingua in cui stavi leggendo.",
     pBug2: "Non chiediamo chi sei e non salviamo il tuo indirizzo internet. Per favore, non scrivere dati personali. Usiamo le segnalazioni solo per correggere e migliorare gli strumenti; le legge Drephie, a volte con l’aiuto di Claude, un assistente IA di Anthropic, e non vengono mai pubblicate. La casella cancella ogni segnalazione dopo 90 giorni; la nostra copia viene cancellata quando non serve più per una correzione.",
     pLinksH: "Link",
     pLinks: "I link a Patreon, Instagram, TikTok, GitHub, AZLyrics, archive.org, Creative Commons e agli autori citati nei crediti si aprono solo quando li tocchi; quei siti seguono poi la propria informativa sulla privacy. Il link per cercare il testo di una canzone apre AZLyrics in un’altra scheda e gli dà l’artista e il titolo, nient’altro della canzone; AZLyrics mostra pubblicità e usa cookie. Sostenere su Patreon è facoltativo e avviene su Patreon, non qui: non vediamo i tuoi dati di pagamento.",

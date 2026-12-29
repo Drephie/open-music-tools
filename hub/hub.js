@@ -121,6 +121,28 @@ watchLook((next) => {
   if (next.lang !== look.lang) setLanguage(next.lang);
 });
 
+// --- THE MISSION OPENS IN ITS BOX ---
+const mission = document.querySelector('.hub-mission'), missionToggle = mission.querySelector('.mission-toggle');
+missionToggle.addEventListener('click', () => {
+  const open = mission.classList.toggle('open');
+  missionToggle.setAttribute('aria-expanded', String(open));
+  if (!open) mission.scrollIntoView({ block: 'nearest' });
+});
+
+// --- CONTACT: one message to Drephie, sent through the inbox of "Report a bug" ---
+const contact = document.querySelector('.contact-box'), contactText = $('contact-text'), contactSend = contact.querySelector('[type="submit"]');
+const say = (what) => contact.querySelectorAll('[data-say]').forEach((el) => { el.hidden = el.dataset.say !== what; });
+contactText.addEventListener('input', () => say(''));
+contact.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!contactText.value.trim()) { contactText.focus(); return; }
+  say('sending');
+  contactSend.disabled = true;
+  window.sendToInbox(contactText.value, `Contact form on the home page\nLanguage: ${look.lang}`)
+    .then(() => { contactText.value = ''; say('sent'); }, () => say('fail'))
+    .finally(() => { contactSend.disabled = false; });
+});
+
 // --- START ---
 setTheme(look.theme);
 setLanguage(look.lang);

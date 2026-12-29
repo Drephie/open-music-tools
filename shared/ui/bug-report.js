@@ -246,6 +246,13 @@
     window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && showing) { hideTip(); e.stopPropagation(); } }, true);
   }
 
+  // ---- Sending (also the home page's contact form)
+  window.sendToInbox = function (text, details) {
+    // No content type of its own: a plain text request, so no extra question to the server first.
+    return fetch(INBOX, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', body: JSON.stringify({ text: text, details: String(details).slice(0, 16000) }) })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); });
+  };
+
   // ---- The button and the text field in Settings
   var CSS = '.bug-report[hidden], .bug-report [hidden], .bug-open > :not(.modal-header, .bug-report) { display: none !important; }'
     + '.bug-panel { display: flex; flex-direction: column; gap: 10px; }'
@@ -339,10 +346,8 @@
     send.addEventListener('click', function () {
       if (!field.value.trim()) { field.focus(); return; }
       say('sending');
-      // No content type of its own: a plain text request, so no extra question to the server first.
-      fetch(INBOX, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', body: JSON.stringify({ text: field.value, details: details.value.slice(0, 16000) }) })
-        .then(function (res) {
-          if (!res.ok) throw new Error(res.status);
+      window.sendToInbox(field.value, details.value)
+        .then(function () {
           field.value = '';
           copy.hidden = true;
           say('sent');

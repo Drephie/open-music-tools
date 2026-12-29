@@ -22,6 +22,13 @@ html, body { overscroll-behavior: auto; }
 .hub-top { position: relative; }
 .lang-pick { position: absolute; top: 0; left: 0; z-index: 20; }
 .hub-top > .header-actions { position: absolute; top: 0; right: 0; }
+/* Wider than a phone: the flag, About and Settings stand in the screen's corners, not at the cards' edges (Drephie, 2026-12-29). */
+@media (min-width: 601px) {
+  .hub-top { position: static; }
+  .lang-pick, .hub-top > .header-actions { top: calc(var(--fy-top) + var(--space-4) + env(safe-area-inset-top)); }
+  .lang-pick { left: calc(var(--fx) + var(--space-4) + env(safe-area-inset-left)); }
+  .hub-top > .header-actions { right: calc(var(--fx) + var(--space-4) + env(safe-area-inset-right)); }
+}
 .hub-hero { display: flex; flex-direction: column; align-items: center; padding: var(--space-5) 0 var(--space-6); text-align: center; }
 .hub-logo { width: 96px; height: auto; color: var(--color-right); }
 body:is([data-theme="y2k"], [data-theme="retro"]) .hub-logo { color: var(--color-left); }
@@ -195,21 +202,48 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
    "hide it under an about section, margins justified"). Closed, the text is
    still in the page for screen readers' find and search engines. */
 .hub-about-box { background: var(--color-panel); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); }
-.hub-about-box > summary {
+.hub-about-box summary {
   position: relative; display: flex; align-items: center; justify-content: center;
   min-height: 52px; box-sizing: border-box; padding: 10px 48px; cursor: pointer; list-style: none; border-radius: var(--radius-panel);
   -webkit-tap-highlight-color: transparent;
 }
-.hub-about-box > summary::-webkit-details-marker { display: none; }
-.hub-about-box > summary::after {
+.hub-about-box summary::-webkit-details-marker { display: none; }
+.hub-about-box summary::after {
   content: ""; position: absolute; right: 22px; top: 50%; width: 9px; height: 9px; margin-top: -8px;
   border-right: 2px solid var(--color-text-inactive); border-bottom: 2px solid var(--color-text-inactive);
   transform: rotate(45deg); transition: transform 0.15s ease-out;
 }
-.hub-about-box[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
-@media (hover: hover) and (pointer: fine) { .hub-about-box > summary:hover { background: var(--color-hover); } }
-.hub-about-box > summary:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
-.hub-about-box > summary:active:not(:focus-visible) { outline: 2px solid currentColor; outline-offset: -4px; }
+.hub-about-box details[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
+@media (hover: hover) and (pointer: fine) { .hub-about-box summary:hover { background: var(--color-hover); } }
+.hub-about-box summary:focus-visible { outline: 2px solid var(--color-right); outline-offset: 3px; }
+.hub-about-box summary:active:not(:focus-visible) { outline: 2px solid currentColor; outline-offset: -4px; }
+.hub-boxes { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* The mission opens inside its own box (Drephie, 2026-12-29): the box grows, then the words rise in. */
+.mission-full { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.6s; }
+.mission-full-inner { min-height: 0; overflow: hidden; }
+.mission-full-inner > * { opacity: 0; transform: translateY(14px); transition: opacity 0.25s ease-out, transform 0.25s ease-out; }
+.hub-mission.open .mission-full { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+.hub-mission.open .mission-full-inner > * { opacity: 1; transform: none; transition: opacity 0.45s ease-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(0.12s + var(--i, 0) * 0.07s); }
+.mission-full-inner > :nth-child(2) { --i: 1; } .mission-full-inner > :nth-child(3) { --i: 2; } .mission-full-inner > :nth-child(4) { --i: 3; }
+.mission-full-inner > :nth-child(5) { --i: 4; } .mission-full-inner > :nth-child(6) { --i: 5; } .mission-full-inner > :nth-child(7) { --i: 6; }
+.hub-mission .mission-full h3 { margin: var(--space-6) 0 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.25; font-weight: var(--title-weight); color: var(--color-title); text-wrap: balance; }
+.hub-mission .mission-full p { margin-top: var(--space-3); font-size: var(--text-md); font-weight: 500; line-height: 1.6; }
+.mission-toggle { margin-top: var(--space-4); }
+.mission-toggle[aria-expanded="false"] .mission-close-word, .mission-toggle[aria-expanded="true"] .mission-open-word { display: none; }
+
+/* ---- Contact: one message to Drephie, through the bug inbox */
+.hub-contact { width: 100%; max-width: 36em; margin: 0 auto; }
+.contact-box { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: var(--color-panel); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); }
+.contact-box label { font-weight: 600; }
+.contact-box textarea { box-sizing: border-box; width: 100%; resize: vertical; padding: 10px 12px; border: 1px solid var(--border-panel); border-radius: min(var(--radius-control), 14px); background: var(--bg-page); color: inherit; font: inherit; font-size: 16px; line-height: 1.45; }
+.contact-box textarea:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }
+.contact-note, .contact-status { margin: 0; font-size: var(--text-sm); line-height: 1.45; }
+.contact-note { color: var(--color-text-inactive); }
+.contact-note a { color: inherit; font-weight: 700; }
+.contact-status { min-height: 1.45em; font-weight: 600; }
+.contact-box .btn { align-self: center; min-width: 160px; }
+
 .hub-about .hub-section-title { margin: 0; font-family: var(--font-main); font-size: var(--text-md); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--color-text); }
 .hub-about h3.hub-section-title { margin: var(--space-5) 0 var(--space-3); text-align: left; }
 .hub-about-body { max-width: 46em; margin: 0 auto; padding: var(--space-3) 20px var(--space-5); }
@@ -218,6 +252,7 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 .hub-about p { margin: 0 0 var(--space-3); font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
 .hub-about a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
 .hub-faq { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.hub-faq > div + div { border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent); padding-top: var(--space-3); }
 .hub-faq dt { font-size: var(--text-md); font-weight: 700; line-height: 1.4; }
 .hub-faq dd { margin: 2px 0 0; font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
 
@@ -310,8 +345,9 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
 
 /* Reduce motion: cards light up without lifting. */
 @media (prefers-reduced-motion: reduce) {
+  .mission-full, .hub-mission.open .mission-full, .mission-full-inner > *, .hub-mission.open .mission-full-inner > * { transition: none; transform: none; }
   a.tool-card:hover, a.tool-card:active { transform: none; }
-  .hub-about-box > summary::after { transition: none; }
+  .hub-about-box summary::after { transition: none; }
 }
 
 /* ---- A phone on its side: the phone's page, lower, with its lists in two columns */

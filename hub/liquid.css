@@ -64,9 +64,20 @@ body[data-theme="liquid"] .tool-card.soon::before { opacity: 0.45; }
 body[data-theme="liquid"] .hub-mission { --glass-border: 0px; padding: 52px 32px 56px; border-radius: 36px; }
 body[data-theme="liquid"] .hub-mission h2 { font-size: calc(40 * var(--u)); letter-spacing: -0.034em; line-height: 1.05; }
 body[data-theme="liquid"] .hub-about .hub-section-title { font-size: var(--text-md); letter-spacing: 0; }
-body[data-theme="liquid"] .hub-about-box > summary { min-height: 60px; }
-@media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] .hub-about-box > summary:hover { background: rgba(154, 219, 255, 0.1); } }
+body[data-theme="liquid"] .hub-about-box summary { min-height: 60px; }
+@media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] .hub-about-box summary:hover { background: rgba(154, 219, 255, 0.1); } }
 body[data-theme="liquid"] .tool-footer { --glass-border: 0px; padding: 16px 24px; border-radius: 30px; background: var(--frost); color: var(--color-text); }
+
+body[data-theme="liquid"] .hub-contact { max-width: 38em; }
+body[data-theme="liquid"] .contact-box { padding: 24px; }
+body[data-theme="liquid"] .contact-box textarea { border-color: transparent; background: var(--groove); box-shadow: var(--groove-depth), inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
+/* The boxes under the tools catch the pointer's light as the cards do (Drephie, 2026-12-29). */
+body[data-theme="liquid"] :is(.hub-mission, .hub-about-box, .contact-box) { transition: box-shadow 0.35s ease-out, background-color 0.25s ease-out; }
+@media (hover: hover) and (pointer: fine) { body[data-theme="liquid"] :is(.hub-mission, .hub-about-box, .contact-box):hover { background: var(--frost-lit); box-shadow: var(--depth), 0 26px 44px -30px rgba(120, 200, 255, 0.55); } }
+/* Opening the mission: a band of light crosses the glass once. */
+body[data-theme="liquid"] .hub-mission.open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(190, 228, 255, 0.2) 50%, transparent 65%) 150% 0 / 300% 100% no-repeat; animation: mission-sweep 1.1s ease-out 0.1s both; }
+@keyframes mission-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { body[data-theme="liquid"] .hub-mission.open::after { display: none; } }
 
 /* ---- The language menu */
 body[data-theme="liquid"] .lang-menu { top: calc(100% + 10px); padding: 7px; border-radius: 24px; }
