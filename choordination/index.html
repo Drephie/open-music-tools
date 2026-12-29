@@ -250,6 +250,9 @@
     body[data-theme="pink"] .tutorial-content li { border-radius: 14px; }
 
     #record-btn.recording { color: var(--color-warn-end); border-color: var(--color-warn-end); animation: recblink 1.2s infinite; }
+    /* Red on its pink button can't be read: the running time in white there. */
+    body[data-theme="pink"] #record-btn.recording { color: var(--color-text-pinched); border-color: var(--color-text-pinched); }
+    body[data-theme="pink"] #record-btn.recording::before { background: currentColor; }
     @keyframes recblink { 50% { opacity: 0.55; } }
     /* Reduce motion: nothing goes round, buttons don't shrink when pressed; recording still shows in red. */
     @media (prefers-reduced-motion: reduce) {
@@ -526,6 +529,10 @@
       #sustain-latch { min-height: 44px; font-size: 13px; }
       #touch-record-btn, #touch-settings-btn, #touch-home-btn { min-width: 46px; min-height: 44px; font-size: 16px; }
     }
+    /* While a video is recorded, phones show the Patreon link and the credit too, small in the corners: they are in the video (Drephie, 2026-12-29). */
+    body.mobile-mode.filming:not(.touch-mode) :is(#patreon-link, #designer-credit) { display: block; bottom: calc(10px + var(--frame-bottom)); font-size: 12px; }
+    body.mobile-mode.filming #patreon-link { left: calc(14px + var(--frame-sides)); }
+    body.mobile-mode.filming #designer-credit { right: calc(14px + var(--frame-sides)); }
     /* Lower still (Safari's bars and tabs on a sideways phone): four rows of chords would
        run under Sustain, so they stand in three. */
     @container stage (max-height: 345px) { #touch-roots { grid-template-columns: repeat(3, 1fr); } }
@@ -1698,19 +1705,21 @@
   }
 
   // --- RECORDING (shared/recorder.js: the sound alone, or a video of the stage, your voice mixed in) ---
-  // The video has what people look at: the camera, the wheels, the hands, the chord,
-  // the name and the credit. The buttons and windows stay out of it.
+  // The video shows the page as it is: the camera, the wheels, the hands and the whole interface,
+  // with the running time and the credit (Drephie, 2026-12-29). Only windows stay out.
   const micNotice = createMicNotice({ t });
   const room = $('container');
   const picture = createPicture({
     video, canvases: { over: canvas }, shape: $('media-wrapper'), back: document.body,
     stage: () => ({ width: room.clientWidth, height: room.clientHeight }), toStage: toLocal,
+    watch: [$('top-right-menu'), $('patreon-link'), $('designer-credit')],
     still(pen) {
       pen.frame($('theme-frame'));
       pen.svg($('xmas-lights'));
       pen.text($('choordination-watermark'));
       pen.text($('patreon-link'));
       pen.text($('designer-credit'));
+      pen.all($('top-right-menu'));
     },
   });
   const recorder = createRecorder({ name: 'choordination', master: () => rack.master, picture, voiceLost: () => micNotice.show('voice'), onChange: showRecording });
@@ -2478,7 +2487,7 @@
       ctx.font = `bold ${Math.round((big ? (th.isRetro ? 32 : 24) : th.isRetro ? 26 : 20) * uiScale)}px ${th.font}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = th.colorLeft;
-      ctx.fillText(t('sustainOn'), W / 2, filming ? H - (big ? 218 : 190) * uiScale : (big ? 232 : 152) * uiScale + chordDrop());
+      ctx.fillText(t('sustainOn'), W / 2, (big ? 232 : 152) * uiScale + chordDrop());
     }
     drawStatus(active && browSustainOn && !calib.done ? t('calibrating') : hintNow(active, nowMs), nowMs, W, H);
 
@@ -2645,13 +2654,11 @@
     ctx.font = `900 ${px}px ${th.font}`;
     const wide = big ? ctx.measureText(st.name).width : 0;
     if (wide > W * 0.6) ctx.font = `900 ${px * W * 0.6 / wide}px ${th.font}`;
-    // In a video it stands at the bottom, not over the face (Drephie, 2026-12-29).
-    const H = canvas.height;
-    ctx.fillText(st.name, W / 2, filming ? H - (big ? 158 : 146) * uiScale : (big ? 140 : 74) * uiScale + chordDrop());
+    ctx.fillText(st.name, W / 2, (big ? 140 : 74) * uiScale + chordDrop());
     ctx.shadowBlur = 0;
     ctx.fillStyle = th.colorRight;
     ctx.font = `700 ${Math.round((big ? (th.isRetro ? 32 : 24) : th.isRetro ? 26 : 17) * uiScale)}px ${th.font}`;
-    ctx.fillText(st.notes.join('  ·  '), W / 2, filming ? H - 110 * uiScale : (big ? 192 : 112) * uiScale + chordDrop());
+    ctx.fillText(st.notes.join('  ·  '), W / 2, (big ? 192 : 112) * uiScale + chordDrop());
     ctx.restore();
   }
 

@@ -296,12 +296,13 @@ def speed():
     check('no error in the page', not page.errors, page.errors or '')
 
 
-# The camera moves a little between the two pictures, so each place is an average of a square. Places with
-# buttons or the chord bar, which are not in the film, are left out: the left and right edge and the middle.
-# Rows 6 to 10 of 18: above them Chordigits' chord stands on the page only, below them its numbers.
-APART = """(async () => { const read = async (b, part) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = new OffscreenCanvas(32, 18), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; const [l, t, w, h] = part || [0, 0, 1, 1]; x.drawImage(i, l * i.width, t * i.height, w * i.width, h * i.height, 0, 0, 32, 18); return x.getImageData(0, 0, 32, 18).data; };
+# The camera moves a little between the two pictures, so each place is an average of a square.
+# The whole picture is compared: the video shows the page with its buttons, the time and the credit.
+# Not its four corners: outside a round frame the film has the frame's colour, the page its own.
+APART = """(async () => { const read = async (b, part) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = new OffscreenCanvas(640, 360), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; const [l, t, w, h] = part || [0, 0, 1, 1]; x.drawImage(i, l * i.width, t * i.height, w * i.width, h * i.height, 0, 0, 640, 360);
+    const d = x.getImageData(0, 0, 640, 360).data, sums = new Float64Array(32 * 18 * 4); for (let k = 0; k < d.length; k++) { const n = k >> 2; sums[4 * (32 * Math.floor(n / 640 / 20) + Math.floor(n %% 640 / 20)) + (k & 3)] += d[k] / 400; } return sums; };
   const a = await read('%s', %s), b = await read('%s'); let most = [0];
-  for (let y = 6; y < 11; y++) for (let x = 0; x < 32; x++) { const k = 4 * (y * 32 + x), d = Math.max(...[0, 1, 2].map((n) => Math.abs(a[k + n] - b[k + n]))); if (d > most[0]) most = [d, x, y]; }
+  for (let y = 0; y < 18; y++) for (let x = 0; x < 32; x++) { if ((x === 0 || x === 31) && (y === 0 || y === 17)) continue; const k = 4 * (y * 32 + x), d = Math.max(...[0, 1, 2].map((n) => Math.abs(a[k + n] - b[k + n]))); if (d > most[0]) most = [Math.round(d), x, y]; }
   return most; })()"""
 
 
@@ -317,6 +318,7 @@ def looks():
         page.js("(() => { const s = document.querySelector('#theme-select, #theme-selector'); s.value = '%s'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()" % theme)
         time.sleep(1.2)
         going = start(page)
+        page.js("document.activeElement?.blur(), document.getElementById('record-btn').style.animation = 'none', true")   # no ring, no blink: the two pictures are not of the same moment
         time.sleep(1.6)
         page.picture(str(SAVE / f'{args.tool}-{theme}-page.png'))
         stage = page.js(STAGE)

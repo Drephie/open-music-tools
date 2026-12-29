@@ -221,6 +221,22 @@ body.compact .chip::after { content: ''; position: absolute; inset: calc(-3px - 
 body.compact .num-btn::after { content: ''; position: absolute; inset: calc(-6px - var(--border-width)) calc(-1px - var(--border-width)) calc(-2px - var(--border-width)); }
 body.compact .cdg-chord { padding: 2px 14px; }
 body.compact .tool-footer { font-size: calc(12 * var(--u)); }
+/* A video on a phone: the chord on one line just above the numbers, not over the face (Drephie, 2026-12-29), and hints above it. */
+body.compact.filming .cdg { justify-content: flex-end; }
+body.compact.filming .cdg-chord { order: 1; display: flex; align-items: baseline; gap: 10px; }
+body.compact.filming .cdg-chord[hidden] { display: none; }
+body.compact.filming .cdg-sub { margin: 0; }
+body.compact.filming .cdg-bar { order: 2; }
+/* Privacy and Terms are not in a video, so the numbers go down to the bottom, between the Patreon link and the credit (Drephie, 2026-12-29). */
+body.filming .legal-links { display: none; }
+body.filming:not(.narrow) .tool-footer { position: absolute; inset: auto calc(var(--fx) + var(--bar-side)) calc(var(--fy-bottom) + var(--space-3)); display: flex; flex-wrap: nowrap; align-items: flex-end; }
+body.filming:not(.narrow) .cdg-bar { width: min(980px, 100% - 400px); }
+body.filming:not(.narrow) .designer-credit { text-align: right; }
+@container (max-width: 1150px) {   /* the two in the corners on two lines each */
+  body.filming:not(.narrow) .tool-footer > * { width: min-content; min-width: 74px; }
+  body.filming:not(.narrow) .designer-credit > span { white-space: nowrap; }
+  body.filming:not(.narrow) .cdg-bar { width: min(980px, 100% - 200px); }
+}
 /* Retro's wide letters on the smallest phones: every chord's name and the foot of the page stay on one line. */
 body[data-theme="retro"].compact.narrow .num-btn span { letter-spacing: -0.04em; }
 body[data-theme="retro"].compact.narrow .page .tool-footer { column-gap: 6px; letter-spacing: -0.06em; }

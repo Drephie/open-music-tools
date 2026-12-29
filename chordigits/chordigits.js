@@ -629,22 +629,19 @@ function draw() {
 }
 
 // --- RECORDING (shared/recorder.js: the sound alone, or a video of the stage, your voice mixed in) ---
-// The video has what people look at: the camera, the hands, the chord, the name and the
-// credit. The buttons and windows stay out of it, so the chord goes where the numbers are
-// on the page: at the bottom, not over the face (Drephie, 2026-12-29).
+// The video shows the page as it is: the camera, the hands and the whole interface, with
+// the running time, the numbers and the credit (Drephie, 2026-12-29). Only windows stay out.
 const micNotice = createMicNotice({ t });
 const picture = createPicture({
   video, canvases: { under: waveCanvas, over: canvas },
   stage: () => ({ width: stageW, height: stageH }), toStage: toLocal,
+  watch: [document.querySelector('.page')],
   still(pen) {
     pen.frame($('theme-frame'));
     pen.svg($('xmas-lights'));
-    pen.text($('title-btn'));
-    const foot = document.querySelector('.tool-footer'), under = foot.getClientRects().length ? Math.min(toLocal(0, foot.getBoundingClientRect().top).y, toLocal(foot.getBoundingClientRect().right, foot.getBoundingClientRect().bottom).y) : stageH;
-    pen.moved(chordEl, (r) => ({ x: (stageW - r.w) / 2, y: under - r.h - 6 }), () => { pen.box(chordEl); pen.text(chordEl); });
-    pen.text(document.querySelector('.support-link'));
-    pen.text(document.querySelector('.designer-credit'));
+    for (const part of ['.tool-header', '#status', '.cdg-bar', '.tool-footer']) pen.all(document.querySelector(part));
   },
+  fades(pen) { pen.all(chordEl); },
 });
 const recorder = createRecorder({ name: 'chordigits', master: () => rack.master, picture, voiceLost: () => micNotice.show('voice'), onChange: showRecording });
 let recTimer = null;

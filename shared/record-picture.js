@@ -1,16 +1,20 @@
 /* shared/record-picture.js: draws what a camera tool shows into one picture, for its
  * recording (shared/recorder.js): the camera with the theme's colours, the tool's own
- * canvases, its name, the credit and the theme's frame. Buttons and windows are left out.
+ * canvases, the theme's frame and the whole interface: the name, the buttons, the running
+ * time, the credit (Drephie, 2026-12-29). Windows (Settings, …) are left out.
  *
  *   const picture = createPicture({ video, canvases, still, stage, toStage, shape })
  *     video        the camera's <video>, mirrored, filling the stage (object-fit: cover),
  *                  with its look in the CSS filter and opacity
  *     canvases     { under, over }  canvases as big as the stage: under the words, or over
  *                  them (the hands). Either may be missing
- *     still(pen)   draws what changes seldom: pen.text(el), pen.box(el, alpha), pen.frame(el)
- *                  copy an element of the page as it looks now; pen.svg(el) a drawing in it;
- *                  pen.moved(el, to, paint)  what paint() draws, moved: to({ x, y, w, h }) gives
- *                  the new { x, y } of the element's top left corner
+ *     still(pen)   draws what changes seldom. pen.all(el) copies an element and everything in
+ *                  it as it looks now: backgrounds, edges, shadows, icons, words. pen.text(el)
+ *                  only its words, pen.frame(el) the theme's frame, pen.svg(el) a drawing in it
+ *     fades(pen)   (optional) draws, over that, the one thing that fades often (the chord), so
+ *                  its fade doesn't draw all the rest at every picture
+ *     watch        elements to keep an eye on while it records: when a word, a class or a
+ *                  pressed button in them changes, it is drawn again by itself
  *     stage()      { width, height } of the stage in CSS pixels
  *     toStage(x, y)  a point of the window as { x, y } on the stage (a turned phone)
  *     shape        the element whose clip-path cuts the camera picture (the video, or
@@ -21,8 +25,8 @@
  *   picture.draw(nowMs, at)  one picture. Call it right after the tool has drawn. With a
  *                            time `at` it draws the moment before this one and returns that
  *                            one's time, or null when it isn't ready (see HANDS)
- *   picture.changed(ms = 0)  the words or the theme changed: `still` is drawn again (and
- *                            at every picture for the next ms, for something that fades)
+ *   picture.changed(ms = 0)  the words or the theme changed: `still` is drawn again, now and
+ *                            when it has settled (and `fades` at every picture for the next ms)
  *   picture.close()          gives the graphics chip back
  *   filmSize(width, height, tall) -> { width, height }   the biggest stage of a video's
  *                  shape, 16:9 (tall: 9:16), that fits in the window. The stage takes it
@@ -114,10 +118,14 @@ export function filmSize(width, height, tall = false) {
   return width / height > shape ? { width: even(height * shape), height } : { width, height: even(width / shape) };
 }
 
-export function createPicture({ video, canvases = {}, still, stage, toStage = (x, y) => ({ x, y }), shape = video, back = document.body }) {
+export function createPicture({ video, canvases = {}, still, fades = null, watch = [], stage, toStage = (x, y) => ({ x, y }), shape = video, back = document.body }) {
   let canvas = null;   // a new one for each recording: the old one gives its memory back
   const stillCanvas = document.createElement('canvas'), ctx = stillCanvas.getContext('2d');
+  const base = document.createElement('canvas'), baseCtx = base.getContext('2d');   // what `still` drew, while something fades over it
   const svgs = new Map();   // an element's drawing, as a picture: { key, img }
+  const tiles = new Map();  // a background's own picture (the grain of the glass), by its address
+  const eye = new MutationObserver(() => { dirty = true; settleAt = performance.now() + 300; });
+  let settleAt = 0;         // buttons change colour over a fifth of a second: drawn again when they have
   let gl = null, at = {}, tex = {}, scale = 1, size = { width: 0, height: 0 }, fadesUntil = 0, dirty = true, lastVideo = -1, lookAt = 0;
   let slot = 0, drawn = false, kept = null;   // kept: the moment to draw next, { at, slot, over }
 
@@ -126,7 +134,21 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
     const a = toStage(r.left, r.top), z = toStage(r.right, r.bottom);
     return { x: Math.min(a.x, z.x), y: Math.min(a.y, z.y), w: Math.abs(z.x - a.x), h: Math.abs(z.y - a.y) };
   }
-  const seen = (el) => el && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+  function seen(el) {
+    if (!el || el.hidden || !el.getClientRects().length) return false;
+    const cs = getComputedStyle(el);
+    return cs.visibility !== 'hidden' && !cs.clip.startsWith('rect');   // rect: words for screen readers only
+  }
+  /* The words of a text that stands on more than one line, line by line. */
+  function linesOf(node, range) {
+    const lines = [];
+    for (const word of node.data.matchAll(/\S+/g)) {
+      range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length);
+      const r = place(range.getClientRects()[0] || range.getBoundingClientRect()), last = lines.at(-1);
+      if (last && Math.abs(last.r.y - r.y) < r.h / 2) last.words += ' ' + word[0]; else lines.push({ r, words: word[0] });
+    }
+    return lines;
+  }
   const spaced = 'letterSpacing' in ctx;   // older Safari: letter by letter
   function write(s, x, y, gap) {
     if (spaced || !gap) { ctx.fillText(s, x, y); return; }
@@ -142,34 +164,26 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
         range.selectNodeContents(node);
         const rects = range.getClientRects();
         if (!rects.length) continue;
-        const r = place(rects[0]), cs = getComputedStyle(node.parentElement), gap = parseFloat(cs.letterSpacing) || 0;
-        const words = node.data.replace(/\s+/g, ' ').replace(rects.length > 1 || !node.previousSibling ? /^ / : /^$/, '');
-        const said = cs.textTransform === 'uppercase' ? words.toUpperCase() : cs.textTransform === 'lowercase' ? words.toLowerCase() : words;
+        const cs = getComputedStyle(node.parentElement), gap = parseFloat(cs.letterSpacing) || 0;
+        const lines = rects.length > 1 ? linesOf(node, range) : [{ r: place(rects[0]), words: node.data.replace(/\s+/g, ' ').replace(node.previousSibling ? /^$/ : /^ /, '') }];
         ctx.save();
         ctx.globalAlpha = alpha * Number(getComputedStyle(el).opacity);
         ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
         if (spaced) ctx.letterSpacing = `${gap}px`;
         ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = cs.color;
-        const m = ctx.measureText(said), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
-        const y = r.y + (r.h - up - down) / 2 + up;
-        for (const s of shadows(cs.textShadow).reverse()) {
-          Object.assign(ctx, { shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: s.x * scale, shadowOffsetY: s.y * scale });
+        for (const { r, words } of lines) {
+          const said = cs.textTransform === 'uppercase' ? words.toUpperCase() : cs.textTransform === 'lowercase' ? words.toLowerCase() : words;
+          const m = ctx.measureText(said), up = m.fontBoundingBoxAscent, y = r.y + (r.h - up - m.fontBoundingBoxDescent) / 2 + up;
+          for (const s of shadows(cs.textShadow).reverse()) {
+            Object.assign(ctx, { shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: s.x * scale, shadowOffsetY: s.y * scale });
+            write(said, r.x, y, gap);
+          }
+          ctx.shadowColor = 'transparent';
           write(said, r.x, y, gap);
         }
-        ctx.shadowColor = 'transparent';
-        write(said, r.x, y, gap);
         ctx.restore();
       }
-    },
-    box(el, alpha = 1) {
-      if (!seen(el)) return;
-      const cs = getComputedStyle(el), r = place(el.getBoundingClientRect());
-      ctx.save();
-      ctx.globalAlpha = alpha * Number(cs.opacity);
-      ctx.fillStyle = cs.backgroundColor;
-      ctx.beginPath(); round(r.x, r.y, r.w, r.h, parseFloat(cs.borderTopLeftRadius) || 0); ctx.fill();
-      ctx.restore();
     },
     frame(el) {
       if (!seen(el)) return;
@@ -195,13 +209,23 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
       }
       ctx.restore();
     },
-    moved(el, to, paint) {
-      if (!seen(el)) return;
-      const r = place(el.getBoundingClientRect()), z = to(r);
+    all(root) {
+      if (!seen(root)) return;
+      const visit = (el, above) => {
+        if (!seen(el)) return;
+        const cs = getComputedStyle(el), alpha = above * (cs.animationName === 'none' ? Number(cs.opacity) : 1);   // a blinking button: as when it's lit
+        if (!alpha) return;
+        ctx.globalAlpha = alpha;
+        if (el instanceof SVGElement) { icon(el, cs); return; }
+        const r = place(el.getBoundingClientRect());
+        panel(r, cs);
+        pseudo(el, r, cs, '::before'); pseudo(el, r, cs, '::after');
+        for (const child of el.children) visit(child, alpha);
+      };
       ctx.save();
-      ctx.translate(z.x - r.x, z.y - r.y);
-      paint();
+      visit(root, 1);
       ctx.restore();
+      pen.text(root);
     },
     svg(el) {
       const svg = el?.querySelector('svg');
@@ -219,6 +243,121 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
       if (had.ready) ctx.drawImage(had.img, r.x, r.y, r.w, r.h);
     },
   };
+  const clear = (colour) => !colour || colour === 'transparent' || /^rgba\(.*, 0\)$|\/ 0\)$/.test(colour);
+  const parts = (css) => css.split(/,(?![^(]*\))/).map((s) => s.trim());
+  // Commas outside every bracket: "linear-gradient(1deg, rgb(1, 2, 3)), none" is two layers.
+  function layers(css) {
+    const out = [];
+    let depth = 0, from = 0;
+    for (let i = 0; i <= css.length; i++) {
+      if (css[i] === '(') depth++; else if (css[i] === ')') depth--;
+      if (i === css.length || (css[i] === ',' && !depth)) { out.push(css.slice(from, i).trim()); from = i + 1; }
+    }
+    return out;
+  }
+  function stops(fade, list) {
+    const at = list.map((s) => s.match(/^(.*?)(?:\s+(-?[\d.]+)%)?$/)).map((m) => ({ colour: m[1], at: m[2] === undefined ? null : m[2] / 100 }));
+    at[0].at ??= 0; at.at(-1).at ??= 1;
+    for (let i = 1, last = 0; i < at.length; i++) {
+      if (at[i].at === null) continue;
+      for (let k = last + 1; k < i; k++) at[k].at = at[last].at + (at[i].at - at[last].at) * (k - last) / (i - last);
+      last = i;
+    }
+    for (const s of at) fade.addColorStop(Math.min(1, Math.max(0, s.at)), s.colour);
+    return fade;
+  }
+  /* One layer of a background as something to fill with, or null: a gradient, or a small picture repeated. */
+  function paint(layer, r, tile) {
+    const [, kind, inside] = layer.match(/^(linear-gradient|conic-gradient|url)\((.*)\)$/s) || [];
+    if (!kind) return null;
+    if (kind === 'url') {
+      const src = inside.replace(/^"|"$/g, '');
+      if (!src.startsWith('data:')) return null;
+      if (!tiles.has(src)) {
+        const img = new Image();
+        img.onload = () => { dirty = true; };
+        img.src = src;
+        tiles.set(src, img);
+      }
+      const img = tiles.get(src);
+      if (!img.complete || !img.naturalWidth) return null;
+      const pattern = ctx.createPattern(img, 'repeat'), k = (parseFloat(tile) || img.naturalWidth) / img.naturalWidth;
+      pattern.setTransform(new DOMMatrix([k, 0, 0, k, r.x, r.y]));
+      return pattern;
+    }
+    const list = layers(inside), way = list[0].match(/^(?:from )?(-?[\d.]+)deg$/);
+    if (way) list.shift();
+    if (kind === 'conic-gradient') return ctx.createConicGradient ? stops(ctx.createConicGradient(((way ? Number(way[1]) : 0) - 90) * Math.PI / 180, r.x + r.w / 2, r.y + r.h / 2), list) : null;
+    const turn = (way ? Number(way[1]) : 180) * Math.PI / 180, sin = Math.sin(turn), cos = Math.cos(turn);
+    const half = (Math.abs(r.w * sin) + Math.abs(r.h * cos)) / 2, x = r.x + r.w / 2, y = r.y + r.h / 2;
+    return stops(ctx.createLinearGradient(x - sin * half, y + cos * half, x + sin * half, y - cos * half), list);
+  }
+  /* A box as CSS draws it: the shadow outside, the background, the shadow inside, the edge. */
+  function panel(r, cs) {
+    const corner = cs.borderTopLeftRadius, radius = corner.endsWith('%') ? Math.min(r.w, r.h) * parseFloat(corner) / 100 : parseFloat(corner) || 0;
+    const wide = cs.borderTopStyle === 'none' ? 0 : parseFloat(cs.borderTopWidth) || 0, cast = shadows(cs.boxShadow).reverse();
+    const inner = Math.max(0, Math.min(radius, r.w / 2, r.h / 2) - wide), far = r.w + r.h + 400;
+    for (const s of cast) {
+      if (s.inset || clear(s.colour)) continue;
+      ctx.save();
+      // Only outside the box: glass shows what is behind it.
+      ctx.beginPath(); ctx.rect(r.x - 200, r.y - 200, r.w + 400, r.h + 400); round(r.x, r.y, r.w, r.h, radius); ctx.clip('evenodd');
+      Object.assign(ctx, { fillStyle: '#000', shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: (s.x + far) * scale, shadowOffsetY: s.y * scale });
+      ctx.beginPath(); round(r.x - far - s.spread, r.y - s.spread, r.w + 2 * s.spread, r.h + 2 * s.spread, Math.max(0, radius + s.spread)); ctx.fill();
+      ctx.restore();
+    }
+    const fillAll = (style) => { ctx.fillStyle = style; ctx.beginPath(); round(r.x, r.y, r.w, r.h, radius); ctx.fill(); };
+    if (!clear(cs.backgroundColor)) fillAll(cs.backgroundColor);
+    if (cs.backgroundImage !== 'none') {
+      const sizes = parts(cs.backgroundSize), all = layers(cs.backgroundImage);
+      for (let i = all.length - 1; i >= 0; i--) { const style = paint(all[i], r, sizes[i % sizes.length]); if (style) fillAll(style); }
+    }
+    for (const s of cast) {
+      if (!s.inset || clear(s.colour)) continue;
+      const x = r.x + wide, y = r.y + wide, w = r.w - 2 * wide, h = r.h - 2 * wide, k = s.spread;
+      ctx.save();
+      ctx.beginPath(); round(x, y, w, h, inner); ctx.clip();
+      Object.assign(ctx, { fillStyle: '#000', shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: (s.x + far) * scale, shadowOffsetY: s.y * scale });
+      ctx.beginPath(); ctx.rect(x - far - 100, y - 100, w + 200, h + 200);
+      round(x - far + k, y + k, Math.max(0, w - 2 * k), Math.max(0, h - 2 * k), Math.max(0, inner - k)); ctx.fill('evenodd');
+      ctx.restore();
+    }
+    if (wide && !clear(cs.borderTopColor)) ring(r, wide, radius, cs.borderTopColor);
+  }
+  function ring(r, wide, radius, style) {
+    ctx.fillStyle = style;
+    ctx.beginPath(); round(r.x, r.y, r.w, r.h, radius);
+    round(r.x + wide, r.y + wide, r.w - 2 * wide, r.h - 2 * wide, Math.max(0, Math.min(radius, r.w / 2, r.h / 2) - wide)); ctx.fill('evenodd');
+  }
+  /* What CSS adds to an element: the bright edge of the glass, or a dot in front of its words. */
+  function pseudo(el, r, own, which) {
+    const cs = getComputedStyle(el, which);
+    if (cs.content !== '""' || cs.display === 'none') return;
+    if (cs.position === 'absolute' && cs.maskImage && cs.maskImage !== 'none') {
+      const style = paint(layers(cs.backgroundImage)[0], r);
+      if (style) ring(r, parseFloat(cs.paddingTop) || 1, parseFloat(own.borderTopLeftRadius.endsWith('%') ? 999 : own.borderTopLeftRadius) || 0, style);
+    } else if (cs.position === 'static' && !clear(cs.backgroundColor) && el.firstChild) {
+      const range = document.createRange(), w = parseFloat(cs.width), h = parseFloat(cs.height);
+      range.selectNodeContents(el);
+      const words = [...range.getClientRects()].map(place).reduce((a, b) => (b.w && b.x > a.x ? b : a), { x: r.x, w: 0 });
+      if (w && h && words.w) panel({ x: words.x - parseFloat(cs.marginRight) - w, y: r.y + (r.h - h) / 2, w, h }, cs);
+    }
+  }
+  function icon(svg, cs) {
+    const r = place(svg.getBoundingClientRect()), key = `${cs.color} ${r.w} ${r.h} ${scale}`;
+    let had = svgs.get(svg);
+    if (had?.key !== key) {
+      const copy = svg.cloneNode(true), img = new Image();
+      copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      copy.setAttribute('width', r.w * scale); copy.setAttribute('height', r.h * scale);
+      copy.style.color = cs.color;
+      img.onload = () => { one.ready = true; dirty = true; };
+      const one = had = { key, img, ready: false };
+      svgs.set(svg, one);
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    }
+    if (had.ready) ctx.drawImage(had.img, r.x, r.y, r.w, r.h);
+  }
   function round(x, y, w, h, r) { if (r && ctx.roundRect) ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else ctx.rect(x, y, w, h); }
 
   /* The page's colour and its glows, as shared/ui/themes.css writes them. */
@@ -259,7 +398,7 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
     if (s.width === size.width && s.height === size.height) return;
     size = { width: s.width, height: s.height };
     // The file's size stays for the whole recording; a window made bigger or smaller fills it again.
-    stillCanvas.width = canvas.width; stillCanvas.height = canvas.height;
+    stillCanvas.width = base.width = canvas.width; stillCanvas.height = base.height = canvas.height;
     dirty = true;
   }
   function readLook() {
@@ -313,16 +452,18 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
       ['back', 'cam', 'under', 'still', 'over'].forEach((n, i) => { tex[n] = texture(i); gl.uniform1i(at[n] = gl.getUniformLocation(program, n), i); });
       tex.cams = [tex.cam, texture(5)];
       gl.viewport(0, 0, canvas.width, canvas.height);
-      dirty = true; lastVideo = -1; lookAt = -1000; slot = 0; drawn = false; forget();
+      dirty = true; lastVideo = -1; lookAt = -1000; slot = 0; drawn = false; settleAt = 0; forget();
+      for (const el of watch) eye.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-pressed'] });
       return { width: canvas.width, height: canvas.height };
     },
-    changed(ms = 0) { dirty = true; if (ms) fadesUntil = Math.max(fadesUntil, performance.now() + ms); },
+    changed(ms = 0) { dirty = true; settleAt = performance.now() + 300; if (ms) fadesUntil = Math.max(fadesUntil, performance.now() + ms); },
     draw(nowMs, when = null) {
       if (!gl || gl.isContextLost()) return null;
       const later = when !== null && drawn && canvases.over?.width && 'createImageBitmap' in window;
       if (later && kept && !kept.over) return null;
       setSize();
       if (fadesUntil && nowMs >= fadesUntil) { fadesUntil = 0; dirty = true; }   // how it ended
+      if (settleAt && nowMs >= settleAt) { settleAt = 0; dirty = true; }
       if (nowMs - lookAt > 500) { lookAt = nowMs; readLook(); }   // Camera picture can be changed while it records
       if (dirty || fadesUntil) {
         const whole = dirty;
@@ -337,8 +478,13 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
           ctx.setTransform(1, 0, 0, 1, 0, 0);
         }
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (whole || !fades) {
+          ctx.setTransform(scale, 0, 0, tall, 0, 0);
+          still(pen);
+          if (fades) { baseCtx.clearRect(0, 0, base.width, base.height); baseCtx.drawImage(stillCanvas, 0, 0); }
+        } else ctx.drawImage(base, 0, 0);
         ctx.setTransform(scale, 0, 0, tall, 0, 0);
-        still(pen);
+        fades?.(pen);
         fill(tex.still, stillCanvas);
       }
       const live = video.srcObject && video.readyState >= 2 && video.videoWidth;
@@ -365,8 +511,9 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
       forget();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
       gl = canvas = null;
-      stillCanvas.width = stillCanvas.height = 0;
-      svgs.clear();
+      stillCanvas.width = stillCanvas.height = base.width = base.height = 0;
+      eye.disconnect();
+      svgs.clear(); tiles.clear();
     },
   };
 }
