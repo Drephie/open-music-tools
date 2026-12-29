@@ -91,7 +91,7 @@
         await $('cam').play();
         const over = $('over').getContext('2d');
         const picture = createPicture({
-          video: $('cam'), canvases: { over: $('over') }, still: (pen) => pen.text($('word')),
+          video: $('cam'), canvases: { over: $('over') }, still: (pen) => pen.all($('word')),
           stage: () => ({ width: $('stage').clientWidth, height: $('stage').clientHeight }),
           toStage: (x, y) => { const r = $('stage').getBoundingClientRect(); return { x: x - r.left, y: y - r.top }; },
         });
