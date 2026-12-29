@@ -321,8 +321,17 @@ def looks():
         time.sleep(1.2)
         going = start(page)
         page.js("document.activeElement?.blur(), document.getElementById('record-btn').style.animation = 'none', true")   # no ring, no blink: the two pictures are not of the same moment
-        time.sleep(1.6)
+        time.sleep(0.5)
+        if args.tool == 'chordigits':   # another chord while it films: its light must move in the film too
+            page.js("(() => { const all = [...document.querySelectorAll('#numbers > *')]; all.forEach((b, i) => b.classList.toggle('on', i === 1)); return true; })()")
+        time.sleep(1.1)
+        if args.tool == 'chordigits':
+            check(f'{theme}: the second chord is lit when the pictures are taken', page.js("[...document.querySelectorAll('#numbers > *')].findIndex((b) => b.classList.contains('on'))") == 1)
         page.picture(str(SAVE / f'{args.tool}-{theme}-page.png'))
+        if theme == THEMES[0]:   # a wrong name in a tool's `still` leaves a button out without a word
+            source = (ROOT / ('chordigits/chordigits.js' if args.tool == 'chordigits' else 'choordination/index.html')).read_text()
+            names = [n for n in re.findall(r"'([#.][\w .#-]+)'", re.search(r"for \(const part of \[(.*?)\]\)", source).group(1))] if args.tool == 'chordigits' else []
+            check('every element the film names is on the page', all(page.js(f'!!document.querySelector({json.dumps(n)})') for n in names), names)
         stage = page.js(STAGE)
         time.sleep(0.6)
         about = stop(page, f'{args.tool}-{theme}') if going else None

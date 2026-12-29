@@ -334,16 +334,16 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
   }
   /* A box as CSS draws it: the shadow outside, the background, the shadow inside, the edge. */
   function panel(r, cs) {
-    const corner = cs.borderTopLeftRadius, radius = corner.endsWith('%') ? Math.min(r.w, r.h) * parseFloat(corner) / 100 : parseFloat(corner) || 0;
+    const radius = corners(cs, r);
     const wide = cs.borderTopStyle === 'none' ? 0 : parseFloat(cs.borderTopWidth) || 0, cast = shadows(cs.boxShadow).reverse();
-    const inner = Math.max(0, Math.min(radius, r.w / 2, r.h / 2) - wide), far = r.w + r.h + 400;
+    const inner = tighter(radius, r, wide), far = r.w + r.h + 400;
     for (const s of cast) {
       if (s.inset || clear(s.colour)) continue;
       ctx.save();
       // Only outside the box: glass shows what is behind it.
       ctx.beginPath(); ctx.rect(r.x - 200, r.y - 200, r.w + 400, r.h + 400); round(r.x, r.y, r.w, r.h, radius); ctx.clip('evenodd');
       Object.assign(ctx, { fillStyle: '#000', shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: (s.x + far) * scale, shadowOffsetY: s.y * scale });
-      ctx.beginPath(); round(r.x - far - s.spread, r.y - s.spread, r.w + 2 * s.spread, r.h + 2 * s.spread, Math.max(0, radius + s.spread)); ctx.fill();
+      ctx.beginPath(); round(r.x - far - s.spread, r.y - s.spread, r.w + 2 * s.spread, r.h + 2 * s.spread, radius.map((one) => one && one + s.spread)); ctx.fill();
       ctx.restore();
     }
     const fillAll = (style) => { ctx.fillStyle = style; ctx.beginPath(); round(r.x, r.y, r.w, r.h, radius); ctx.fill(); };
@@ -359,7 +359,7 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
       ctx.beginPath(); round(x, y, w, h, inner); ctx.clip();
       Object.assign(ctx, { fillStyle: '#000', shadowColor: s.colour, shadowBlur: s.blur * scale, shadowOffsetX: (s.x + far) * scale, shadowOffsetY: s.y * scale });
       ctx.beginPath(); ctx.rect(x - far - 100, y - 100, w + 200, h + 200);
-      round(x - far + k, y + k, Math.max(0, w - 2 * k), Math.max(0, h - 2 * k), Math.max(0, inner - k)); ctx.fill('evenodd');
+      round(x - far + k, y + k, Math.max(0, w - 2 * k), Math.max(0, h - 2 * k), inner.map((one) => one - k)); ctx.fill('evenodd');
       ctx.restore();
     }
     if (wide && !clear(cs.borderTopColor)) ring(r, wide, radius, cs.borderTopColor);
@@ -367,7 +367,7 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
   function ring(r, wide, radius, style) {
     ctx.fillStyle = style;
     ctx.beginPath(); round(r.x, r.y, r.w, r.h, radius);
-    round(r.x + wide, r.y + wide, r.w - 2 * wide, r.h - 2 * wide, Math.max(0, Math.min(radius, r.w / 2, r.h / 2) - wide)); ctx.fill('evenodd');
+    round(r.x + wide, r.y + wide, r.w - 2 * wide, r.h - 2 * wide, tighter(radius, r, wide)); ctx.fill('evenodd');
   }
   /* What CSS adds to an element: the bright edge of the glass, or a dot in front of its words. */
   function pseudo(el, r, own, which) {
@@ -375,7 +375,7 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
     if (cs.content !== '""' || cs.display === 'none') return;
     if (cs.position === 'absolute' && cs.maskImage && cs.maskImage !== 'none') {
       const style = paint(layers(cs.backgroundImage)[0], r);
-      if (style) ring(r, parseFloat(cs.paddingTop) || 1, parseFloat(own.borderTopLeftRadius.endsWith('%') ? 999 : own.borderTopLeftRadius) || 0, style);
+      if (style) ring(r, parseFloat(cs.paddingTop) || 1, corners(own, r), style);
     } else if (cs.position === 'static' && !clear(cs.backgroundColor) && el.firstChild) {
       const range = document.createRange(), w = parseFloat(cs.width), h = parseFloat(cs.height);
       range.selectNodeContents(el);
@@ -398,7 +398,10 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
     }
     if (had.ready) ctx.drawImage(had.img, r.x, r.y, r.w, r.h);
   }
-  function round(x, y, w, h, r) { if (r && ctx.roundRect) ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else ctx.rect(x, y, w, h); }
+  /* r: one number, or four (Rouge's leaf: top left, top right, bottom right, bottom left). */
+  function round(x, y, w, h, r) { if (ctx.roundRect) ctx.roundRect(x, y, w, h, [r].flat().map((one) => Math.max(0, Math.min(one, w / 2, h / 2)))); else ctx.rect(x, y, w, h); }
+  const corners = (cs, r) => ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map((c) => cs[`border${c}Radius`]).map((c) => (c.endsWith('%') ? Math.min(r.w, r.h) * parseFloat(c) / 100 : parseFloat(c) || 0));
+  const tighter = (radius, r, wide) => radius.map((one) => Math.max(0, Math.min(one, r.w / 2, r.h / 2) - wide));
 
   /* The page's colour and its glows, as shared/ui/themes.css writes them. */
   function paintBack() {

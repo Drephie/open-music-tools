@@ -643,7 +643,7 @@ const picture = createPicture({
   still(pen) {
     pen.frame($('theme-frame'));
     pen.svg($('xmas-lights'));
-    for (const part of ['#title-btn', '#record-btn', '.header-actions .home-link', '#settings-btn', '#status', '.cdg-bar', '.support-link', '.designer-credit', '#chord']) pen.all(document.querySelector(part));
+    for (const part of ['#title-btn', '#record-btn', '.header-actions .home-btn', '#settings-btn', '#status', '.cdg-bar', '.support-link', '.designer-credit', '#chord']) pen.all(document.querySelector(part));
   },
 });
 const recorder = createRecorder({ name: 'chordigits', master: () => rack.master, picture, voiceLost: () => micNotice.show('voice'), onChange: showRecording });
