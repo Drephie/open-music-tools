@@ -67,7 +67,7 @@ const APP_SHELL = {
   'shared/offline.js': 'c103f3e59c',
   'shared/audio-session.js': '2a4f560d55',
   'shared/wake-lock.js': '9dacc6ec21',
-  'shared/recorder.js': '22bb6a6224',
+  'shared/recorder.js': '5dfeb40358',
   'shared/recorder-worker.js': '0c9bb6b770',
   'shared/recorder-worklet.js': 'a217a36566',
   'shared/record-picture.js': '49e5d14430',

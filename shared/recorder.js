@@ -28,7 +28,8 @@
  * of its MP4 files (WebKit bug 299164).
  *
  * The voice goes only into the recording, never to the speakers, and as it is: echo
- * cancelling and noise cleaning muted it under the chords (Drephie's test). People sing
+ * cancelling and noise cleaning muted it under the chords (Drephie's test; on an iPhone
+ * echo cancelling is needed all the same, see micWishes). People sing
  * to what they hear, which is late by the way to their ears (wireless headphones: up to
  * 0.2 s and more), so the chords go into the recording that much later when there is a voice.
  * Tests: tests/recorder.html, tests/tools/recorder-test.py.
@@ -36,7 +37,12 @@
 import { recordingSession } from './audio-session.js';
 import { askMicrophone, watchVoice } from './microphone.js';
 
-const MIC = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+// An iPhone or iPad plays much quieter while the microphone is on, unless echo cancelling is
+// on too (WebKit bug 326286; Drephie compared six ways on a phone with tests/phone-volume.html,
+// 2026-12-29). Only there: people have to hear the chords they sing to. In iOS 27.0 the
+// loudspeaker crackles with it (reported as fixed in 27.2); the chords in the recording don't come from there.
+const quietPhone = () => 'audioSession' in navigator && matchMedia('(pointer: coarse)').matches;
+const micWishes = () => ({ echoCancellation: quietPhone(), noiseSuppression: false, autoGainControl: false });
 const NEXT_MS = 20, STILL_MS = 32;   // between two pictures: with a new camera picture, and without
 const WAITING = 4;                   // pictures the encoder may be behind before one is skipped
 const LATEST = 0.35;                 // the most the chords are moved, in seconds
@@ -75,7 +81,7 @@ export function createRecorder({ name, master, picture = null, voiceLost = () =>
   async function openVoice() {
     doneVoice = recordingSession();
     try {
-      mic = await askMicrophone(MIC);
+      mic = await askMicrophone(micWishes());
       micNode = sound().rawContext.createMediaStreamSource(mic);
       stopWatching = watchVoice(mic.getAudioTracks()[0], voiceLost);
     } catch (err) {
