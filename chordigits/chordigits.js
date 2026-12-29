@@ -18,7 +18,7 @@ import { registerHubWorker } from '../shared/offline.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { createMicNotice } from '../shared/ui/mic-notice.js';
 import { createRecorder } from '../shared/recorder.js';
-import { createPicture } from '../shared/record-picture.js';
+import { createPicture, filmSize } from '../shared/record-picture.js';
 import { saveTake } from '../shared/ui/save-take.js';
 import { pageSound } from '../shared/audio-session.js';
 import { mountCameraLook } from '../shared/camera-look.js';
@@ -491,21 +491,28 @@ function tick(nowMs) {
 // sideways, so nothing jumps; sideways phones and computers fit the window.
 const stage = $('stage'), coarse = matchMedia('(pointer: coarse)');
 let stageW = innerWidth, stageH = innerHeight, turnMatrix = null, lastAngle = 90;
+let filming = false, stageX = 0, stageY = 0;   // while a video is recorded the stage has the video's shape, in the middle of the window
 function layout() {
   const w = innerWidth, h = innerHeight;
   const angle = screen.orientation ? screen.orientation.angle : window.orientation;
   if (w > h && typeof angle === 'number') lastAngle = angle;
   const phone = coarse.matches && Math.min(w, h) < 600, turned = phone && h > w;
   stageW = turned ? h : w; stageH = turned ? w : h;
+  if (filming) ({ width: stageW, height: stageH } = filmSize(stageW, stageH, !phone && video.videoHeight > video.videoWidth));
+  stageX = (w - (turned ? stageH : stageW)) / 2; stageY = (h - (turned ? stageW : stageH)) / 2;
   const b = document.body.classList;
   b.toggle('phone', phone); b.toggle('turned', turned); b.toggle('flipped', turned && (lastAngle === 270 || lastAngle === -90));
-  b.toggle('compact', stageH <= 500); b.toggle('narrow', stageW < 640);
+  b.toggle('filming', filming); b.toggle('compact', stageH <= 500); b.toggle('narrow', stageW < 640);
   stage.style.width = `${stageW}px`; stage.style.height = `${stageH}px`;
+  stage.style.left = `${stageX}px`; stage.style.top = `${stageY}px`;
   turnMatrix = turned ? new DOMMatrixReadOnly(getComputedStyle(stage).transform) : null;
   sizeCanvas(); sizeWave();
 }
 // Dropdown lists open up or down by the room on the stage, not on the screen.
-function toLocal(x, y) { return turnMatrix ? turnMatrix.inverse().transformPoint(new DOMPoint(x, y)) : { x, y }; }
+function toLocal(x, y) {
+  x -= stageX; y -= stageY;
+  return turnMatrix ? turnMatrix.inverse().transformPoint(new DOMPoint(x, y)) : { x, y };
+}
 setSelectRoom((trigger) => {
   const r = trigger.getBoundingClientRect(), a = toLocal(r.left, r.top), z = toLocal(r.right, r.bottom);
   return { above: Math.min(a.y, z.y), below: stageH - Math.max(a.y, z.y) };
@@ -548,7 +555,7 @@ function drawWave(now) {
   const low = Math.min(...waveNotes.filter((n) => n.a > 0.05).map((n) => n.f), 110);
   const span = 2.5 / low, drift = waveTime * 0.004; // 2.5 periods of the lowest note, drifting slowly
   const sum = waveNotes.reduce((s, n) => s + n.a, 0) || 1;
-  const amp = H * (0.012 + 0.13 * waveLevel), mid = H * 0.5;
+  const amp = H * (0.012 + 0.13 * waveLevel), mid = H * (filming ? 0.66 : 0.5);   // in a video: under the face
   wctx.beginPath();
   for (let x = 0; x <= W; x += 3 * r) {
     const t = (x / W) * span + drift;
@@ -623,7 +630,8 @@ function draw() {
 
 // --- RECORDING (shared/recorder.js: the sound alone, or a video of the stage, your voice mixed in) ---
 // The video has what people look at: the camera, the hands, the chord, the name and the
-// credit. The buttons and windows stay out of it.
+// credit. The buttons and windows stay out of it, so the chord goes where the numbers are
+// on the page: at the bottom, not over the face (Drephie, 2026-12-29).
 const micNotice = createMicNotice({ t });
 const picture = createPicture({
   video, canvases: { under: waveCanvas, over: canvas },
@@ -632,7 +640,8 @@ const picture = createPicture({
     pen.frame($('theme-frame'));
     pen.svg($('xmas-lights'));
     pen.text($('title-btn'));
-    pen.box(chordEl); pen.text(chordEl);
+    const foot = document.querySelector('.tool-footer'), under = foot.getClientRects().length ? Math.min(toLocal(0, foot.getBoundingClientRect().top).y, toLocal(foot.getBoundingClientRect().right, foot.getBoundingClientRect().bottom).y) : stageH;
+    pen.moved(chordEl, (r) => ({ x: (stageW - r.w) / 2, y: under - r.h - 6 }), () => { pen.box(chordEl); pen.text(chordEl); });
     pen.text(document.querySelector('.support-link'));
     pen.text(document.querySelector('.designer-credit'));
   },
@@ -649,6 +658,7 @@ function updateRecordButton() {
 function showRecording() {
   clearInterval(recTimer);
   if (recorder.on) recTimer = setInterval(updateRecordButton, 500);
+  if (recorder.finishing) setFilming(false);
   updateRecordButton();
   $('busy').hidden = !recorder.finishing;
 }
@@ -666,10 +676,14 @@ recordBtn.addEventListener('click', async (e) => {
   $('rec-video').hidden = !recorder.canFilm();
   modals.open(recModal, opener);
 });
+function setFilming(on) { if (filming !== on) { filming = on; layout(); picture.changed(); } }
 async function record(film) {
   modals.hideAll();
   micNotice.hide();
-  if (!await recorder.start({ film, voice: $('rec-voice').checked })) micNotice.show('recording');
+  setFilming(film);
+  if (await recorder.start({ film, voice: $('rec-voice').checked })) return;
+  setFilming(false);
+  micNotice.show('recording');
 }
 $('rec-audio').addEventListener('click', () => record(false));
 $('rec-video').addEventListener('click', () => record(true));

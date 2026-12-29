@@ -230,6 +230,8 @@
     .help-row svg { vertical-align: -5px; margin-right: 8px; }
     @media (min-width: 601px) and (max-height: 740px) { #choordination-watermark { font-size: min(5cqw, 54px); } }
     body.mobile-mode { --corner-x: 14px; }
+    /* A video is being recorded: the stage has the video's shape (filmSize), clear of the notch and the round corners. */
+    body:is(.filming, .filming.turned.flipped) { --safe-l: 0px; --safe-r: 0px; --corner-x: 0px; }
     body.turned { --safe-t: env(safe-area-inset-right); --safe-r: env(safe-area-inset-bottom); --safe-l: env(safe-area-inset-top); }
     body.turned.flipped { --safe-t: env(safe-area-inset-left); --safe-r: env(safe-area-inset-top); --safe-l: env(safe-area-inset-bottom); }
 
@@ -947,7 +949,7 @@
   import { warmVision, openVision } from '../../shared/vision-files.js';
   import { keepAwake } from '../../shared/wake-lock.js';
   import { createRecorder } from '../../shared/recorder.js';
-  import { createPicture } from '../../shared/record-picture.js';
+  import { createPicture, filmSize } from '../../shared/record-picture.js';
   import { saveTake } from '../../shared/ui/save-take.js';
   import { createMicNotice } from '../../shared/ui/mic-notice.js';
   import { loadLook, saveLook, watchLook, hubNames, watchNames, themeFavicon, closeOnBackdrop, SEASONAL_THEMES, seasonalThemes } from '../../shared/ui/page.js';
@@ -1724,7 +1726,7 @@
     clearInterval(recTimer);
     if (recorder.on) recTimer = setInterval(updateRecordButtons, 500);
     updateRecordButtons();
-    if (recorder.finishing) showFinalizing(); else hideFinalizing();
+    if (recorder.finishing) { setFilming(false); showFinalizing(); } else hideFinalizing();
   }
   // Brief overlay shown while a finished recording becomes a file.
   let finalizing = false;
@@ -1755,8 +1757,12 @@
   async function record(film) {
     hideAllModals();
     micNotice.hide();
-    if (!await recorder.start({ film, voice: recVoiceToggle.checked })) micNotice.show('recording');
+    setFilming(film);
+    if (await recorder.start({ film, voice: recVoiceToggle.checked })) return;
+    setFilming(false);
+    micNotice.show('recording');
   }
+  function setFilming(on) { if (filming !== on) { filming = on; turnLayout(); picture.changed(); } }
 
   // --- PATREON NAG (a natural pause: 10 s with no chord after playing; at most
   // every 40 min, shared with the hub's other tools; × and Escape work at once) ---
@@ -2469,7 +2475,7 @@
       ctx.font = `bold ${Math.round((big ? (th.isRetro ? 32 : 24) : th.isRetro ? 26 : 20) * uiScale)}px ${th.font}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = th.colorLeft;
-      ctx.fillText(t('sustainOn'), W / 2, (big ? 232 : 152) * uiScale + chordDrop());
+      ctx.fillText(t('sustainOn'), W / 2, filming ? H - (big ? 218 : 190) * uiScale : (big ? 232 : 152) * uiScale + chordDrop());
     }
     drawStatus(active && browSustainOn && !calib.done ? t('calibrating') : hintNow(active, nowMs), nowMs, W, H);
 
@@ -2636,11 +2642,13 @@
     ctx.font = `900 ${px}px ${th.font}`;
     const wide = big ? ctx.measureText(st.name).width : 0;
     if (wide > W * 0.6) ctx.font = `900 ${px * W * 0.6 / wide}px ${th.font}`;
-    ctx.fillText(st.name, W / 2, (big ? 140 : 74) * uiScale + chordDrop());
+    // In a video it stands at the bottom, not over the face (Drephie, 2026-12-29).
+    const H = canvas.height;
+    ctx.fillText(st.name, W / 2, filming ? H - (big ? 158 : 146) * uiScale : (big ? 140 : 74) * uiScale + chordDrop());
     ctx.shadowBlur = 0;
     ctx.fillStyle = th.colorRight;
     ctx.font = `700 ${Math.round((big ? (th.isRetro ? 32 : 24) : th.isRetro ? 26 : 17) * uiScale)}px ${th.font}`;
-    ctx.fillText(st.notes.join('  ·  '), W / 2, (big ? 192 : 112) * uiScale + chordDrop());
+    ctx.fillText(st.notes.join('  ·  '), W / 2, filming ? H - 110 * uiScale : (big ? 192 : 112) * uiScale + chordDrop());
     ctx.restore();
   }
 
@@ -2965,23 +2973,31 @@
   // The way the phone was last held sideways, so nothing jumps (as Chordigits).
   const container = $("container");
   let turnMatrix = null, lastAngle = 90, wasTurned = null;
+  let filming = false, stageX = 0, stageY = 0;   // while a video is recorded the stage has the video's shape, in the middle of the window
   function turnLayout() {
-    if (!IS_MOBILE) return;
+    if (!IS_MOBILE && !filming && !document.body.classList.contains('filming')) return;
     const w = window.innerWidth, h = window.innerHeight;
     const angle = screen.orientation ? screen.orientation.angle : window.orientation;
     if (w > h && typeof angle === 'number') lastAngle = angle;
-    const turned = h > w, b = document.body.classList;
+    const turned = IS_MOBILE && h > w, b = document.body.classList;
     b.toggle('turned', turned);
     b.toggle('flipped', turned && (lastAngle === 270 || lastAngle === -90));
-    container.style.width = turned ? `${h}px` : '';
-    container.style.height = turned ? `${w}px` : '';
+    b.toggle('filming', filming);
+    const film = filming && filmSize(turned ? h : w, turned ? w : h, !IS_MOBILE && video.videoHeight > video.videoWidth);
+    container.style.width = film ? `${film.width}px` : turned ? `${h}px` : '';
+    container.style.height = film ? `${film.height}px` : turned ? `${w}px` : '';
+    stageX = film ? (w - (turned ? film.height : film.width)) / 2 : 0; stageY = film ? (h - (turned ? film.width : film.height)) / 2 : 0;
+    container.style.left = film ? `${stageX}px` : ''; container.style.top = film ? `${stageY}px` : '';
     turnMatrix = turned ? new DOMMatrixReadOnly(getComputedStyle(container).transform) : null;
     if (wasTurned !== null && wasTurned !== turned) { heldRootPointers.clear(); releaseAudio(); }   // the fingers on the pads moved
     wasTurned = turned;
     sizeCanvas();
   }
   // A point on the screen, on the (maybe turned) page.
-  function toLocal(x, y) { return turnMatrix ? turnMatrix.inverse().transformPoint(new DOMPoint(x, y)) : { x, y }; }
+  function toLocal(x, y) {
+    x -= stageX; y -= stageY;
+    return turnMatrix ? turnMatrix.inverse().transformPoint(new DOMPoint(x, y)) : { x, y };
+  }
   setSelectRoom((trigger) => {
     const r = trigger.getBoundingClientRect(), a = toLocal(r.left, r.top), z = toLocal(r.right, r.bottom);
     return { above: Math.min(a.y, z.y), below: container.clientHeight - Math.max(a.y, z.y) };

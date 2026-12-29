@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>How loud is it with the microphone on?</title>
+<!-- A phone may play much quieter while the microphone is on (WebKit bugs 326286 and 236219).
+     The same chord is played in several ways, one after the other: which ones are loud? The
+     microphone measures them too, except where echo cancelling takes the chord out of it. -->
+<style>
+  body { margin: 0; padding: 24px; font: 18px/1.45 system-ui, sans-serif; background: #10151c; color: #f3f6fa; }
+  button { min-height: 60px; width: 100%; font: 700 20px system-ui, sans-serif; border: 0; border-radius: 14px; background: #9fd3f5; color: #10151c; }
+  button:disabled { opacity: 0.4; }
+  #now { font-size: 110px; font-weight: 800; text-align: center; margin: 12px 0; min-height: 1.4em; }
+  table { width: 100%; border-collapse: collapse; } td { padding: 7px 4px; border-top: 1px solid #33404f; } td:last-child { text-align: right; white-space: nowrap; }
+  #about { font-size: 13px; opacity: 0.8; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<p>No headphones, volume at about half. Press Start, allow the microphone and stay quiet. You hear the same chord six times. <b>Remember which numbers are loud.</b></p>
+<button id="start">Start</button>
+<div id="now"></div>
+<table id="rows"></table>
+<p id="about"></p>
+<script type="module">
+  const $ = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const NOTES = [440, 554.4, 659.3], OFF = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+  const WAYS = [
+    ['Without the microphone', { mic: null }],
+    ['As the tools do it today', { mic: OFF }],
+    ['Through a player', { mic: OFF, player: true }],
+    ['Through a player, speaker chosen', { mic: OFF, player: true, choose: true }],
+    ['Session on “auto”', { mic: OFF, type: 'auto' }],
+    ['Echo cancelling on', { mic: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } }],
+  ];
+  const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* not there */ } };
+  const about = [navigator.userAgent, `audioSession: ${!!navigator.audioSession}`, `player.setSinkId: ${'setSinkId' in HTMLMediaElement.prototype}`, `context.setSinkId: ${'setSinkId' in AudioContext.prototype}`];
+  const tell = () => { $('about').textContent = about.join(' · '); };
+  tell();
+
+  async function play(ctx, player, way) {
+    let stream = null, level = null, source = null, note = '';
+    if (way.mic) {
+      session(way.type || 'play-and-record');
+      stream = await navigator.mediaDevices.getUserMedia({ audio: way.mic });
+      if (way.mic.echoCancellation !== stream.getAudioTracks()[0].getSettings().echoCancellation) note += ' echo setting refused';
+    }
+    if (ctx.state !== 'running') await ctx.resume();
+    const out = ctx.createGain(), notes = NOTES.map((f) => { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(out); return o; });
+    out.gain.value = 0;
+    if (way.player) {
+      const to = ctx.createMediaStreamDestination();
+      out.connect(to);
+      player.srcObject = to.stream;
+      if (way.choose) {
+        const outs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput');
+        if (!about.some((s) => s.startsWith('outputs'))) about.push(`outputs: ${outs.map((d) => d.label || '?').join(', ') || 'none'}`);
+        const one = outs.find((d) => /speaker|altavoz|altoparlante|vivavoce/i.test(d.label) && !/receiver|ear/i.test(d.label));
+        if (one && player.setSinkId) { try { await player.setSinkId(one.deviceId); note += ` ${one.label}`; } catch (e) { note += ` ${e.name}`; } } else note += ' no choice';
+      }
+      await player.play();
+    } else out.connect(ctx.destination);
+    let hear = null;
+    if (stream) { source = ctx.createMediaStreamSource(stream); hear = ctx.createAnalyser(); hear.fftSize = 8192; hear.smoothingTimeConstant = 0; source.connect(hear); }
+    const t = ctx.currentTime;
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.2, t + 0.05);
+    out.gain.setValueAtTime(0.2, t + 3); out.gain.linearRampToValueAtTime(0, t + 3.1);
+    notes.forEach((o) => { o.start(t); o.stop(t + 3.2); });
+    const seen = [];
+    for (let i = 0; i < 6; i++) {
+      await wait(i ? 350 : 1000);
+      if (!hear) continue;
+      const bins = new Float32Array(hear.frequencyBinCount);
+      hear.getFloatFrequencyData(bins);
+      seen.push(...NOTES.map((f) => { const k = Math.round(f / ctx.sampleRate * hear.fftSize); return Math.max(...bins.slice(k - 2, k + 3)); }));
+    }
+    await wait(700);
+    if (seen.length) level = seen.reduce((a, b) => a + b, 0) / seen.length;
+    stream?.getTracks().forEach((track) => track.stop());
+    source?.disconnect(); out.disconnect(); player.pause(); player.srcObject = null;
+    session('playback');
+    return [level, note];
+  }
+
+  $('start').addEventListener('click', async () => {
+    $('start').disabled = true;
+    $('rows').textContent = '';
+    session('playback');
+    const ctx = new AudioContext(), player = new Audio();
+    await ctx.resume();
+    for (const [i, [name, way]] of WAYS.entries()) {
+      $('now').textContent = i + 1;
+      let said;
+      try { const [level, note] = await play(ctx, player, way); said = (level === null ? '–' : `${level.toFixed(0)} dB`) + note; } catch (e) { said = `${e.name}: ${e.message}`; }
+      const row = $('rows').insertRow();
+      row.insertCell().textContent = `${i + 1}. ${name}`;
+      row.insertCell().textContent = said;
+      tell();
+      await wait(1200);
+    }
+    $('now').textContent = '✓';
+    ctx.close();
+    $('start').disabled = false;
+  });
+</script>
+</body>
+</html>

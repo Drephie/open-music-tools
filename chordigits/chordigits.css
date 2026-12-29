@@ -26,6 +26,8 @@ body.turned.flipped #stage {
   --safe-t: env(safe-area-inset-left); --safe-r: env(safe-area-inset-top);
   --safe-b: env(safe-area-inset-right); --safe-l: env(safe-area-inset-bottom);
 }
+/* A video is being recorded: the stage has the video's shape (filmSize, chordigits.js), clear of the notch and the round corners. */
+body:is(.filming, .filming.turned.flipped, .filming.phone) #stage { --corner: 0px; --safe-l: 0px; --safe-r: 0px; contain: layout; }   /* contain: the picture, the frame and the wave (position: fixed) fill the stage, not the window */
 .centered-modal { width: min(420px, calc(100cqw - 32px)); max-height: calc(100cqh - 24px); }
 /* Settings: one column, two on wide windows (.wide in page.css), the camera in view beside it. */
 .centered-modal.over-picture { width: min(460px, calc(100cqw - 32px)); }

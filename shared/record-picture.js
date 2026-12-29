@@ -8,7 +8,9 @@
  *     canvases     { under, over }  canvases as big as the stage: under the words, or over
  *                  them (the hands). Either may be missing
  *     still(pen)   draws what changes seldom: pen.text(el), pen.box(el, alpha), pen.frame(el)
- *                  copy an element of the page as it looks now; pen.svg(el) a drawing in it
+ *                  copy an element of the page as it looks now; pen.svg(el) a drawing in it;
+ *                  pen.moved(el, to, paint)  what paint() draws, moved: to({ x, y, w, h }) gives
+ *                  the new { x, y } of the element's top left corner
  *     stage()      { width, height } of the stage in CSS pixels
  *     toStage(x, y)  a point of the window as { x, y } on the stage (a turned phone)
  *     shape        the element whose clip-path cuts the camera picture (the video, or
@@ -22,6 +24,10 @@
  *   picture.changed(ms = 0)  the words or the theme changed: `still` is drawn again (and
  *                            at every picture for the next ms, for something that fades)
  *   picture.close()          gives the graphics chip back
+ *   filmSize(width, height, tall) -> { width, height }   the biggest stage of a video's
+ *                  shape, 16:9 (tall: 9:16), that fits in the window. The stage takes it
+ *                  while a video is recorded, so people see what the video will show, and
+ *                  a phone's long screen or a window's odd shape is not in it (Drephie, 2026-12-29)
  *
  * The graphics chip puts the layers together (WebGL), so it costs the page's own thread
  * well under a millisecond, and the colours work in Safari too, whose canvas has no
@@ -103,6 +109,11 @@ function shadows(css) {
   });
 }
 
+export function filmSize(width, height, tall = false) {
+  const shape = tall ? 9 / 16 : 16 / 9, even = (n) => 2 * Math.round(n / 2);
+  return width / height > shape ? { width: even(height * shape), height } : { width, height: even(width / shape) };
+}
+
 export function createPicture({ video, canvases = {}, still, stage, toStage = (x, y) => ({ x, y }), shape = video, back = document.body }) {
   let canvas = null;   // a new one for each recording: the old one gives its memory back
   const stillCanvas = document.createElement('canvas'), ctx = stillCanvas.getContext('2d');
@@ -182,6 +193,14 @@ export function createPicture({ video, canvases = {}, still, stage, toStage = (x
         round(x - far + k, y + k, Math.max(0, w - 2 * k), Math.max(0, h - 2 * k), Math.max(0, inner - k));
         ctx.fill('evenodd');
       }
+      ctx.restore();
+    },
+    moved(el, to, paint) {
+      if (!seen(el)) return;
+      const r = place(el.getBoundingClientRect()), z = to(r);
+      ctx.save();
+      ctx.translate(z.x - r.x, z.y - r.y);
+      paint();
       ctx.restore();
     },
     svg(el) {

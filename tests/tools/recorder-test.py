@@ -13,6 +13,7 @@ its workers, record-picture.js, mp4.js or how the two tools draw:
     python3 tests/tools/recorder-test.py looks choordination [theme …]   records in each theme:
                       the film must look like the page
         --phone       a phone's size
+        --size 1000x900   another window
     python3 tests/tools/recorder-test.py long chordigits --minutes 5     memory, and sync at the end
         --save DIR    keeps the films and the pictures
 
@@ -50,6 +51,7 @@ ask.add_argument('themes', nargs='*')
 ask.add_argument('--rounds', type=int, default=3)
 ask.add_argument('--minutes', type=float)
 ask.add_argument('--phone', action='store_true')
+ask.add_argument('--size')
 ask.add_argument('--window', action='store_true')
 ask.add_argument('--save')
 args = ask.parse_args()
@@ -187,7 +189,7 @@ def share(values, p):
 
 
 chrome = None
-SIZE = (844, 390) if args.phone else (1440, 810)
+SIZE = tuple(map(int, args.size.split('x'))) if args.size else (844, 390) if args.phone else (1440, 810)
 
 
 def begin():
@@ -296,10 +298,15 @@ def speed():
 
 # The camera moves a little between the two pictures, so each place is an average of a square. Places with
 # buttons or the chord bar, which are not in the film, are left out: the left and right edge and the middle.
-APART = """(async () => { const read = async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = new OffscreenCanvas(32, 18), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 32, 18); return x.getImageData(0, 0, 32, 18).data; };
-  const a = await read('%s'), b = await read('%s'); let most = [0];
-  for (let y = 5; y < 11; y++) for (let x = 0; x < 32; x++) { const k = 4 * (y * 32 + x), d = Math.max(...[0, 1, 2].map((n) => Math.abs(a[k + n] - b[k + n]))); if (d > most[0]) most = [d, x, y]; }
+# Rows 6 to 10 of 18: above them Chordigits' chord stands on the page only, below them its numbers.
+APART = """(async () => { const read = async (b, part) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = new OffscreenCanvas(32, 18), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; const [l, t, w, h] = part || [0, 0, 1, 1]; x.drawImage(i, l * i.width, t * i.height, w * i.width, h * i.height, 0, 0, 32, 18); return x.getImageData(0, 0, 32, 18).data; };
+  const a = await read('%s', %s), b = await read('%s'); let most = [0];
+  for (let y = 6; y < 11; y++) for (let x = 0; x < 32; x++) { const k = 4 * (y * 32 + x), d = Math.max(...[0, 1, 2].map((n) => Math.abs(a[k + n] - b[k + n]))); if (d > most[0]) most = [d, x, y]; }
   return most; })()"""
+
+
+# Where the stage is in the window (parts of its width and height), and its shape.
+STAGE = "(() => { const r = document.querySelector('#stage, #container').getBoundingClientRect(); return [r.left / innerWidth, r.top / innerHeight, r.width / innerWidth, r.height / innerHeight, r.width / r.height]; })()"
 
 
 def looks():
@@ -312,6 +319,7 @@ def looks():
         going = start(page)
         time.sleep(1.6)
         page.picture(str(SAVE / f'{args.tool}-{theme}-page.png'))
+        stage = page.js(STAGE)
         time.sleep(0.6)
         about = stop(page, f'{args.tool}-{theme}') if going else None
         check(f'{theme}: a film', bool(about) and about[2] == 'video/mp4', about)
@@ -320,8 +328,11 @@ def looks():
               v.currentTime = Math.min(1.7, v.duration - 0.1); await new Promise((r) => { v.onseeked = r; }); const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); return [c.toDataURL('image/png').split(',')[1], v.videoWidth, v.videoHeight, v.duration]; })()""")
             (SAVE / f'{args.tool}-{theme}-film.png').write_bytes(base64.b64decode(shot[0]))
             print('      ', shot[1:])
-            off = page.js(APART % (base64.b64encode((SAVE / f'{args.tool}-{theme}-page.png').read_bytes()).decode(), shot[0]))
+            off = page.js(APART % (base64.b64encode((SAVE / f'{args.tool}-{theme}-page.png').read_bytes()).decode(), json.dumps(stage), shot[0]))
+            check(f'{theme}: the stage and the film have the same shape, 16:9', abs(shot[1] / shot[2] - 16 / 9) < 0.02 and abs(stage[4] - 16 / 9) < 0.02, [shot[1:3], stage])
             check(f'{theme}: the film looks like the page', off[0] < 40, f'the most different place: {off}')
+    full = page.js(STAGE)
+    check('after the film the stage fills the window again', full[:4] == [0, 0, 1, 1], full)
     if start(page, film=False, voice=True):
         time.sleep(3)
     about = stop(page, f'{args.tool}-sound')
