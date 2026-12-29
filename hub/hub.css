@@ -1,8 +1,10 @@
 /* hub/hub.css: the home page (spec: specs/hub.md). Loads after shared/ui/page.css.
  * Theme variables only. Everything is centred (Drephie, 2026-12-20): the logo, the
  * name, the headings, and on every card the tool's picture, name and description.
- *   Computers: four cards to a row; li.wide (the daily games, Piano, Jam Machine) and
- *     li.featured (the flagships Choordination and Chordigits) two to a row.
+ *   Computers: Courses four cards to a row, Tools three (ul.three, nine tools); li.wide and
+ *     li.featured two to a row. Their sizes say what comes first (Drephie, 2026-12): the
+ *     flagships Choordination and Chordigits (.featured) are the biggest cards of the page,
+ *     then the daily games (.wide.daily); Piano and Jam Machine (.wide.minor) are the lowest.
  *   Phones, also on their side (the last rules): the daily games, Piano and Jam Machine side by side, the flagships across
  *     the screen, all with their pictures; Courses and Tools are lists (small drawing,
  *     name, description, arrow), so their names and descriptions stay easy to read.
@@ -66,12 +68,10 @@ body[data-theme="liquid"] .hub-logo { display: none; }
   text-transform: var(--title-transform); letter-spacing: var(--title-spacing); color: var(--color-title);
 }
 .tool-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.tool-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tool-grid > li { display: flex; min-width: 0; }
 .tool-grid > li:is(.wide, .featured) { grid-column: span 2; }
 .camera-grid + .tool-grid { margin-top: var(--space-4); }
-/* The three daily games: three to a row; in two columns the third takes the whole row. */
-.daily-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tool-grid.daily-grid > li { grid-column: auto; }
 
 /* ---- A card */
 .tool-card {
@@ -90,16 +90,22 @@ body[data-theme="liquid"] .hub-logo { display: none; }
 .tool-desc { max-width: 30em; font-size: var(--text-sm); line-height: 1.45; color: color-mix(in srgb, var(--color-text) 84%, transparent); text-wrap: balance; }
 .wide .tool-name { font-size: var(--text-2xl); }
 .wide .tool-desc, .featured .tool-desc { font-size: var(--text-md); }
-.featured .tool-name { font-size: var(--text-3xl); line-height: 1.05; letter-spacing: calc(var(--title-spacing) - var(--tight)); }
-.featured .tool-card { padding: 36px 24px 32px; }
-/* "Beta": a tool still being tried out. Quiet: most tools have it. */
-.beta-badge { position: absolute; top: 12px; right: 14px; font-size: var(--text-xs); font-weight: 600; line-height: 1.3; color: var(--color-text-inactive); }
-@media (min-width: 1000px) { .beta-badge { font-size: var(--text-sm); } }
+.daily .tool-name { font-size: calc(28 * var(--u)); }
+.minor .tool-name { font-size: var(--text-xl); }
+.featured .tool-name { font-size: calc(40 * var(--u)); line-height: 1.05; letter-spacing: calc(var(--title-spacing) - var(--tight)); }
+.daily .tool-card { padding: 32px 20px 30px; }
+.minor .tool-card { padding: 20px 20px 18px; gap: 4px; }
+.featured .tool-card { padding: 40px 24px 38px; }
+/* The "!" of what is still being worked on (shared/ui/bug-report.js adds it): beside the card's link, over its corner. */
+.developing { position: relative; }
+.developing > .dev-mark { position: absolute; top: 14px; right: 14px; z-index: 2; }
 
 /* ---- The pictures */
 .card-art { display: block; flex: none; width: min(100%, 196px); height: auto; margin-bottom: var(--space-3); overflow: visible; pointer-events: none; }
 .wide .card-art { width: min(100%, 232px); }
-.featured .card-art { width: min(100%, 340px); margin-bottom: var(--space-4); }
+.daily .card-art { width: min(100%, 272px); }
+.minor .card-art { width: min(100%, 160px); margin-bottom: var(--space-2); }
+.featured .card-art { width: min(100%, 440px); margin-bottom: var(--space-4); }
 /* The parts are named after the glass they are in Liquid Glass: i0 clear, i1 lit white, i2 lit blue,
    i3 blue, iw / ib white and black keys, ik a lit key (as on the theme's own piano) and ikt its number,
    it words, ion words on a lit part. Class o: drawn as a line. */
@@ -129,7 +135,6 @@ body[data-theme="liquid"] .card-glass + .card-art { display: none; }
 [href="choordination/"] { --card: url(../choordination/card-liquid.webp); }
 [href="intervle/"] { --card: url(../intervle/card-liquid.webp); }
 [href="falls-flat/"] { --card: url(../falls-flat/card-liquid.webp); }
-[href="stringalong/"] { --card: url(../stringalong/card-liquid.webp); }
 [href="chordigits/"] { --card: url(../chordigits/card-liquid.webp); }
 [href="piano/"] { --card: url(../piano/card-liquid.webp); }
 [href="jam-machine/"] { --card: url(../jam-machine/card-liquid.webp); }
@@ -141,6 +146,7 @@ body[data-theme="liquid"] .card-glass + .card-art { display: none; }
 [href="key-speed-changer/"] { --card: url(../key-speed-changer/card-liquid.webp); --icon: url(../key-speed-changer/icon-liquid.webp); }
 [href="chord-finder/"] { --card: url(../chord-finder/card-liquid.webp); --icon: url(../chord-finder/icon-liquid.webp); }
 [href="vocal-splitter/"] { --card: url(../vocal-splitter/card-liquid.webp); --icon: url(../vocal-splitter/icon-liquid.webp); }
+[href="karaoke-maker/"] { --card: url(../karaoke-maker/card-liquid.webp); --icon: url(../karaoke-maker/icon-liquid.webp); }
 [href="learn-a-song/"] { --card: url(../learn-a-song/card-liquid.webp); --icon: url(../learn-a-song/icon-liquid.webp); }
 [href="metronome/"] { --card: url(../metronome/card-liquid.webp); --icon: url(../metronome/icon-liquid.webp); }
 [href="vocal-tuner/"] { --card: url(../vocal-tuner/card-liquid.webp); --icon: url(../vocal-tuner/icon-liquid.webp); }
@@ -183,6 +189,7 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 }
 .hub-mission p { margin: var(--space-4) auto 0; max-width: 36em; font-size: var(--text-lg); line-height: 1.5; text-wrap: balance; }
 .hub-mission p + p { margin-top: var(--space-2); font-weight: 700; }
+.mission-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-3); font-size: var(--text-md); font-weight: 700; color: var(--color-right); text-underline-offset: 3px; }
 
 /* ---- About and questions, folded into one panel as wide as the cards (Drephie, 2026-12-05:
    "hide it under an about section, margins justified"). Closed, the text is
@@ -206,7 +213,8 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 .hub-about .hub-section-title { margin: 0; font-family: var(--font-main); font-size: var(--text-md); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--color-text); }
 .hub-about h3.hub-section-title { margin: var(--space-5) 0 var(--space-3); text-align: left; }
 .hub-about-body { max-width: 46em; margin: 0 auto; padding: var(--space-3) 20px var(--space-5); }
-.hub-about-body :is(p, dd) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.hub-about-body :is(p, dd) { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+.hub-about-body :is(p, dd) :is(a, strong) { -webkit-hyphens: manual; hyphens: manual; }
 .hub-about p { margin: 0 0 var(--space-3); font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
 .hub-about a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
 .hub-faq { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
@@ -232,9 +240,12 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
 @media (max-width: 900px) {
   .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tool-grid > li:is(.wide, .featured) { grid-column: auto; }
-  .tool-grid.daily-grid > li:last-child { grid-column: 1 / -1; }
-  .featured .tool-name { font-size: var(--text-2xl); }
-  .wide .tool-name { font-size: var(--text-xl); }
+  .featured .tool-name { font-size: calc(30 * var(--u)); }
+  .daily .tool-name { font-size: var(--text-2xl); }
+  .minor .tool-name { font-size: var(--text-lg); }
+  .daily .card-art { width: min(100%, 220px); }
+  .minor .card-art { width: min(100%, 140px); }
+  .three .tool-card { padding-inline: 12px; }
 }
 
 @media (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
@@ -248,13 +259,17 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
   .tool-grid, .soon-list { gap: 10px; }
   .camera-grid + .tool-grid { margin-top: 10px; }
   .tool-card { padding: 18px 12px 16px; }
-  .wide .tool-name { font-size: var(--text-lg); }
+  .daily .tool-name { font-size: var(--text-xl); }
+  .minor .tool-name { font-size: var(--text-md); }
   .wide .tool-desc, .featured .tool-desc { font-size: var(--text-sm); line-height: 1.35; }
   .wide .card-art { margin-bottom: var(--space-2); }
+  .minor .card-art { width: min(100%, 112px); margin-bottom: 4px; }
+  .daily .tool-card { padding: 24px 8px 22px; }
+  .minor .tool-card { padding: 26px 12px 14px; }   /* the picture starts under the corner */
   .camera-grid { grid-template-columns: minmax(0, 1fr); }
   .featured .tool-card { padding: 22px 16px 18px; }
-  .featured .card-art { width: 208px; margin-bottom: var(--space-2); }
-  .beta-badge { top: 7px; right: 10px; }
+  .featured .card-art { width: min(100%, 260px); margin-bottom: var(--space-3); }
+  .developing > .dev-mark { top: 10px; right: 10px; }
 
   /* Courses and Tools: one list, rows split by a thin line. */
   .tool-list { display: flex; flex-direction: column; gap: 0; }
@@ -268,7 +283,8 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
   body[data-theme="liquid"] .tool-list .icon-glass + .tool-icon { display: none; }
   .tool-list .tool-name { grid-column: 2; grid-row: 1; }
   .tool-list .tool-desc { grid-column: 2 / span 2; grid-row: 2; line-height: 1.35; text-wrap: pretty; }
-  .tool-list .beta-badge { position: static; grid-column: 3; grid-row: 1; align-self: start; padding-top: 3px; }
+  .tool-list > .developing > .dev-mark { top: 12px; right: 42px; }
+  .tool-list > .developing .tool-name { padding-right: 36px; }
   /* A small arrow says each row opens a tool. */
   .tool-list .tool-card::after {
     content: ''; grid-column: 4; grid-row: 1 / span 2; width: 8px; height: 8px; justify-self: end;
@@ -290,7 +306,7 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
   .tool-footer { padding-top: var(--space-2); }   /* the page scrolls here, so it may wrap */
 }
 /* Small phones, and long words: the pair of cards keeps its words whole. */
-@media (max-width: 360px) { .wide .tool-name { font-size: var(--text-md); } }
+@media (max-width: 360px) { .daily .tool-name { font-size: var(--text-lg); } }
 
 /* Reduce motion: cards light up without lifting. */
 @media (prefers-reduced-motion: reduce) {
@@ -307,19 +323,23 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
   .hub-main { gap: 28px; }
   .camera-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .camera-grid > li.featured { grid-column: auto; }   /* the longest phones are wider than 900 px */
-  .wide .card-art { width: 150px; margin-bottom: 4px; }
-  .featured .card-art { width: 180px; margin-bottom: 4px; }
+  .daily .card-art { width: 160px; margin-bottom: 4px; }
+  .minor .card-art { width: 112px; margin-bottom: 4px; }
+  .featured .card-art { width: 220px; margin-bottom: 4px; }
   .wide .tool-card, .featured .tool-card { padding: 12px 16px 14px; }
+  .minor .tool-card { padding-block: 10px; }
   .featured .tool-name { font-size: var(--text-xl); }
   /* The list itself has the frame and the round corners, whatever the theme's; its rows only thin lines. */
-  .tool-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); overflow: hidden; }
+  .tool-list, .tool-list.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tool-list { display: grid; border: var(--border-width) solid var(--border-panel); border-radius: var(--radius-panel); overflow: hidden; }
   .tool-list > li:nth-child(n) > .tool-card, body[data-theme="rouge"] .tool-list > li:nth-child(n) > .tool-card { border-width: 0; border-radius: 0; }
   .tool-list .tool-card { align-content: center; }
   .tool-list > li:nth-child(even):nth-child(n) > .tool-card, body[data-theme="rouge"] .tool-list > li:nth-child(even) > .tool-card { border-left: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent); }
   .tool-list > li:nth-child(n+3):nth-child(n) > .tool-card, body[data-theme="rouge"] .tool-list > li:nth-child(n+3) > .tool-card { border-top: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent); }
   .tool-list a.tool-card:focus-visible { outline-offset: -3px; }
   .tool-list .tool-name { grid-column: 2 / span 2; padding-right: 18px; font-size: var(--text-md); }
-  .tool-list .beta-badge { position: absolute; grid-area: auto; top: 6px; right: 10px; padding: 0; }   /* auto: measured from the card, not from its row of words */
+  .tool-list > .developing > .dev-mark { top: 8px; right: 38px; }
+  .tool-list > .developing .tool-name { padding-right: 52px; }
 }
 @media (max-width: 600px) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   body[data-theme="retro"] .tool-list .tool-name { font-size: calc(14 * var(--u)); letter-spacing: 0; }

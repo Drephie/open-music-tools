@@ -5,9 +5,9 @@
  * (offline the first time, an old browser), the chords come from Essentia's
  * notes over time instead (chords: true), and the page says so. The bars and
  * beats the chords are drawn in are worked out by shared/bars.js. The song plays
- * through ./player.js, in its own key or another, whole or as vocals and
+ * through shared/song-player.js, in its own key or another, whole or as vocals and
  * instrumental (shared/stems.js takes them apart). The words are typed, pasted
- * or heard (shared/lyrics.js), and laid under the chords by ./words.js; ./pdf.js
+ * or heard (shared/lyrics.js), and laid under the chords by shared/song-words.js; ./pdf.js
  * makes the PDFs.
  * This file is the screen: giving it a song (a file, or a YouTube video heard
  * from this tab), the chord now and next, the chord sheet, fixing a chord,
@@ -24,14 +24,14 @@ import { packVoice, unpackVoice, readVoiceInfo } from '../shared/voice-file.js';
 import { fetchAhead } from '../shared/model-files.js';
 import { canHearWords, hearWords, placeWords, wordFiles } from '../shared/lyrics.js';
 import { CHORD_TYPES, chordName, setChord, setEverywhere, splitAt, joinNext, moveStart, roomFor, chordAt, chordNotes, moveChord, moveKey, keyAt } from '../shared/chords.js';
-import { createSongPlayer } from './player.js';
+import { createSongPlayer } from '../shared/song-player.js';
 import { layOut, beatAt, chordBeats, chartText } from '../shared/bars.js';
 import { songData, readSong } from '../shared/project.js';
-import { linesText, matchText, fitWords, keepPace, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from './words.js';
+import { linesText, matchText, fitWords, keepPace, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from '../shared/song-words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
-import { syllables, guessLang } from './syllables.js';
+import { syllables, guessLang } from '../shared/syllables.js';
 import { createSnake } from './snake.js';
-import { recordSong } from '../shared/video-song.js';
+import { createYouTube } from '../shared/youtube.js';
 import { midiToFreq } from '../shared/theory.js';
 import { startAudio, createRack } from '../shared/sound.js';
 import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
@@ -42,6 +42,7 @@ import { keepAwake } from '../shared/wake-lock.js';
 import { accidentalHtml, prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, tabbedTo, goHome, waitTitle } from '../shared/ui/page.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
+import { createFindWords } from '../shared/ui/find-words.js';
 import { startGlass } from '../shared/ui/glass.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { pageSound, keepContext } from '../shared/audio-session.js';
@@ -96,9 +97,9 @@ const settingsModal = $('settings-modal'), aboutModal = $('about-modal'), helpMo
 function show(view) {
   if (view !== 'busy') endReadingAsk();
   for (const [name, el] of Object.entries(views)) el.hidden = name !== view;
-  $('yt-view').hidden = !ytId || view === 'result';
+  $('yt-view').hidden = !yt.id || view === 'result';
   $('yt-view').classList.toggle('listening', view === 'busy');
-  if (view === 'result') ytCommand('pauseVideo');
+  if (view === 'result') yt.command('pauseVideo');
   if (view !== 'result') stopPlaying();
   if (view === 'result') stillHere();
   keepAwake(wantsAwake());
@@ -111,7 +112,7 @@ function show(view) {
 //   keys: [{ time: 0, key }, ...key changes], shift (half steps the key is moved),
 //   split: the vocals are out (two parts), vocals: their sound,
 //   voice: { blob, gain, rate } their file for the project, once made (making: on its way), stop: ends what is still being done for this song,
-//   view: 'bars' or 'words', words: the lines (words.js), rows: them laid under the chords, writing: their text is open, beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
+//   view: 'bars' or 'words', words: the lines (song-words.js), rows: them laid under the chords, writing: their text is open, beats, per / speed / anchors (how you set the bars: bars.js), chart (the bars),
 //   source: the sound file itself, for the project file; changed: something isn't in a project file yet,
 //   heardWords, heardModel: what the tool found and with which model, sound: what it made of the voice (lyrics.js), to place other words,
 //   chording: the chords are being changed (a tap opens one, over the words they can be dragged),
@@ -426,11 +427,11 @@ async function listenToVideo(total, from) {
   show('busy');
   readStarted = performance.now();
   setBusy('hearing', { progress: 0, tip: t('ytBusyTip'), live: true });
-  nameWait(ytTitle || t('sourceYoutube'));
+  nameWait(yt.title || t('sourceYoutube'));
   let tip = '';
   const count = (s) => wait.progress(s / total, `${formatTime(s)} / ${formatTime(total)}`);
   count(0);
-  tellSong = null;
+  yt.unfollow();
   const tells = (state) => wait.say(() => t({ away: 'ytWaiting', muted: 'ytMuted' }[state] || 'hearing'), state ? t({ away: 'ytAdTip', muted: 'ytMutedTip', quiet: 'ytQuietTip' }[state]) : tip);
   listener = listen('tab', {
     seconds: total,
@@ -438,7 +439,7 @@ async function listenToVideo(total, from) {
     silent: settings.ytSilent && canListenSilently(),
     hold: true,
     onStart: ({ silent }) => { if (my !== job) return; tip = t(silent ? 'ytSilentTip' : 'ytBusyTip'); tells(null); followSong(from, silent, tells); },
-    onStop: () => ytCommand('pauseVideo'),
+    onStop: () => yt.command('pauseVideo'),
     onLevel: wait.level,
     onTime: (s) => {
       if (my !== job) return;
@@ -454,16 +455,16 @@ async function listenToVideo(total, from) {
     listener = null;
     if (my !== job) return;
     busy = false;
-    ytCommand('pauseVideo');
+    yt.command('pauseVideo');
     const reason = e && e.message;
     if (reason === 'cancelled') { closeGame(); show('start'); return; }
     startError({ denied: 'tabDenied', 'no-audio': 'tabNoAudio', unsupported: 'unsupported', 'too-short': 'heardTooLittle' }[reason] || 'failed');
     return;
   }
   listener = null;
-  ytCommand('pauseVideo');
+  yt.command('pauseVideo');
   if (my !== job) return;
-  try { heard = true; await useBuffer(buffer, ytTitle || t('sourceYoutube'), my, recording); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
+  try { heard = true; await useBuffer(buffer, yt.title || t('sourceYoutube'), my, recording); } catch (e) { console.error(e); if (my === job) { busy = false; startError('failed'); } }
 }
 
 function cancelBusy() {
@@ -779,6 +780,7 @@ document.fonts.addEventListener('loadingdone', redraw);
 // --- THE WORDS ---
 // Typed, pasted, or heard from the vocals; each chord stands over its word.
 const wordsEl = $('song-words'), wordsInput = $('words-input');
+const find = createFindWords($('find-words'), { t, tf, open: (box, opener) => modals.open(box, opener), close: () => modals.hideAll() });
 new ResizeObserver(() => {
   const w = wordsEl.clientWidth;
   if (w && w !== wordsWidth) { wordsWidth = w; redraw(); }
@@ -838,6 +840,18 @@ function showWordsBox() {
   $('words-back').hidden = !!hearingWords || !heard || !!text;
   $('words-actions').hidden = [...$('words-actions').children].every((b) => b.hidden);
   wordsInput.classList.toggle('short', !text);
+  showFind();
+}
+// The way to the right words is there while the words aren't a person's own yet: over the
+// box, or under the note that says what was heard, and while those words are edited.
+function showFind() {
+  const row = $('find-words'), text = wordsInput.value.trim(), boxed = !$('words-box').hidden;
+  const wanted = song.view === 'words' && !hearingWords && (boxed ? !text || (!!song.heardWords && text === linesText(song.heardWords).trim())
+    : !!song.heardWords && (!$('rough-note').hidden || song.editing));
+  if (!wanted) { find.hide(); return; }
+  const next = boxed ? wordsInput : $('words-wrap');
+  if (row.nextElementSibling !== next) next.before(row);
+  find.show(song, song.title === t('sourceYoutube') ? '' : song.title);
 }
 function wordsNote(text, quiet = false) { const el = $('words-note'); el.setAttribute('aria-live', quiet ? 'off' : 'polite'); el.textContent = text; }
 // Chords stand over words whose times are only guessed: say so, with the way to mend it.
@@ -849,6 +863,7 @@ function showRough(here) {
   $('rough-text').textContent = unread ? tf('wordsCheck', { share: t(wrongShare(song.heardModel, song.wordsLang)) }) : t(song.heardWords ? 'wordsPoor' : 'wordsRough');
   $('rough-match').hidden = !!song.heardWords;
   $('rough-close').hidden = !unread;
+  $('rough-paste').hidden = !song.heardWords;
 }
 // The words' own language, for where their syllables begin.
 const wordsLang = () => guessLang(linesText(song.words)) || song.wordsLang || settings.lang;
@@ -1215,6 +1230,7 @@ function swapWords() {
   wordsInput.focus({ preventScroll: true });
 }
 $('words-paste').addEventListener('click', swapWords);
+$('rough-paste').addEventListener('click', swapWords);
 $('words-swap').addEventListener('click', () => { if (openWord) closeField(); swapWords(); });
 $('words-back').addEventListener('click', () => {
   song.swapping = false;
@@ -1955,7 +1971,7 @@ $('pdf-btn').addEventListener('click', () => {
   download(new Blob([bytes], { type: 'application/pdf' }), `${fileTitle()}.pdf`);
   tell(t('pdfSaved'));
 });
-$('file-name').addEventListener('input', () => { if (song) { song.title = $('file-name').value; song.loose = true; } });
+$('file-name').addEventListener('input', () => { if (song) { song.title = $('file-name').value; song.loose = true; showWordsBox(); } });
 $('file-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('file-name').blur(); });
 const copyText = () => (keyFact() ? `${keyFact()}\n` : '') + (showsWords() ? `\n${songText({ rows: song.rows, name: shortOf })}` : chartText(song.chart, shortOf));
 $('copy-btn').addEventListener('click', async () => {
@@ -1982,24 +1998,8 @@ fileInput.addEventListener('change', () => { const f = fileInput.files && fileIn
 $('cancel-btn').addEventListener('click', cancelBusy);
 
 // A YouTube link (computers, where a tab can be listened to): the video plays
-// in the page from youtube-nocookie.com (nothing loads before a link is
-// pasted) and this tab is listened to. Commands go to the player by postMessage.
-let ytId = '';
-function youtubeId(text) {
-  let url;
-  try { url = new URL(text.trim().replace(/^(?!https?:\/\/)/i, 'https://')); } catch { return ''; }
-  const host = url.hostname.replace(/^(www\.|m\.|music\.)/, '');
-  let id = '';
-  if (host === 'youtu.be') id = url.pathname.split('/')[1] || '';
-  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-    id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/) || [])[1] || '';
-  }
-  return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : '';
-}
-function ytCommand(func, args = []) {
-  const f = $('yt-frame');
-  if (ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
-}
+// in the page (nothing loads before a link is pasted) and this tab is listened to.
+const yt = createYouTube($('yt-frame'), { onLength: () => showYtHow() });
 $('yt-form').hidden = !canListenToTab();
 $('youtube-tip').hidden = canListenToTab();
 $('yt-input').addEventListener('input', () => {
@@ -2009,8 +2009,7 @@ $('yt-input').addEventListener('input', () => {
 });
 $('yt-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const id = youtubeId($('yt-input').value);
-  if (!id) {
+  if (!yt.load($('yt-input').value)) {
     startError('ytBad');
     $('yt-input').setAttribute('aria-invalid', 'true');
     $('yt-input').setAttribute('aria-describedby', 'start-error');
@@ -2018,22 +2017,18 @@ $('yt-form').addEventListener('submit', (e) => {
     return;
   }
   hideProblem($('start-error'));
-  ytId = id;
-  $('yt-frame').src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
-  askPlayer();
   $('yt-view').hidden = false;
   $('yt-find').focus();
 });
 // The whole song: from the start, until the video ends (or 10 minutes).
 $('yt-find').addEventListener('click', () => {
-  listenToVideo(Math.min(WHOLE_SONG_MAX, ytDuration > 0 ? Math.ceil(ytDuration) + 2 : WHOLE_SONG_MAX), 0);
+  listenToVideo(Math.min(WHOLE_SONG_MAX, yt.duration > 0 ? Math.ceil(yt.duration) + 2 : WHOLE_SONG_MAX), 0);
 });
 // Or 30 seconds from where the video is.
-$('yt-short').addEventListener('click', () => listenToVideo(LISTEN_SECONDS, ytDuration && ytAt > ytDuration - 3 ? 0 : ytAt));
-let tellSong = null; // what the player says goes here while a video is being heard
+$('yt-short').addEventListener('click', () => listenToVideo(LISTEN_SECONDS, yt.duration && yt.at > yt.duration - 3 ? 0 : yt.at));
 function followSong(from, silent, onState) {
   const mine = listener;
-  tellSong = recordSong({ listener: mine, command: ytCommand, id: ytId, duration: ytDuration, from, silent, sound: ytSound, onState, alive: () => listener === mine });
+  yt.follow({ listener: mine, from, silent, onState, alive: () => listener === mine });
 }
 // Heard by the tool, not by you: the browser keeps this tab out of the speakers.
 $('yt-silent-row').hidden = !canListenSilently();
@@ -2042,35 +2037,10 @@ $('yt-silent').addEventListener('click', () => { settings.ytSilent = !settings.y
 showYtSilent();
 // How long it will take, as soon as the player says how long the video is.
 function showYtHow() {
-  $('yt-whole-hint').textContent = ytDuration > 0 && ytDuration <= WHOLE_SONG_MAX ? tf('ytHowLong', { time: formatTime(ytDuration) }) : t('ytHow');
+  $('yt-whole-hint').textContent = yt.duration > 0 && yt.duration <= WHOLE_SONG_MAX ? tf('ytHowLong', { time: formatTime(yt.duration) }) : t('ytHow');
 }
-let ytDuration = 0, ytAt = 0, ytTitle = '', ytSound = {}, asking = 0; // ytSound: { muted, volume }
-// A new video: the player is asked to tell about itself until it answers. Not only
-// once its page has loaded, which on a slow computer comes after it already plays.
-function askPlayer() {
-  ytDuration = ytAt = 0; ytTitle = ''; ytSound = {}; showYtHow();
-  const f = $('yt-frame'), id = ytId;
-  clearInterval(asking);
-  asking = setInterval(() => {
-    if (id === ytId && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), 'https://www.youtube-nocookie.com'); else clearInterval(asking);
-  }, 500);
-}
-window.addEventListener('message', (e) => {
-  if (e.origin !== 'https://www.youtube-nocookie.com' || e.source !== $('yt-frame').contentWindow) return;
-  let data; try { data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
-  const info = data && data.info;
-  if (!info || typeof info !== 'object') return;
-  clearInterval(asking);
-  if (info.muted !== undefined || info.volume !== undefined) ytSound = { muted: info.muted ?? ytSound.muted, volume: info.volume ?? ytSound.volume };
-  // An ad may tell its own name and length while it plays.
-  const mine = !info.videoData || !info.videoData.video_id || info.videoData.video_id === ytId;
-  if (listener && tellSong) { tellSong(info); return; }
-  if (mine && typeof info.duration === 'number' && info.duration > 0 && (!ytDuration || Math.abs(info.duration - ytDuration) < 2) && info.duration !== ytDuration) { ytDuration = info.duration; showYtHow(); }
-  if (mine && typeof info.currentTime === 'number') ytAt = info.currentTime;
-  if (mine && info.videoData && typeof info.videoData.title === 'string') ytTitle = info.videoData.title.slice(0, 120);
-});
 $('yt-close').addEventListener('click', () => {
-  ytId = ''; $('yt-frame').src = 'about:blank'; $('yt-view').hidden = true; $('yt-input').value = '';
+  yt.close(); $('yt-view').hidden = true; $('yt-input').value = '';
   if (listener) cancelBusy();
 });
 $('stop-early-btn').addEventListener('click', () => { if (listener) listener.stop(); });
@@ -2158,7 +2128,7 @@ songDrop({
 
 // --- SETTINGS, ABOUT AND PATREON WINDOWS ---
 const modals = createModalManager({
-  modals: [settingsModal, aboutModal, helpModal, supportModal, editModal, leaveModal],
+  modals: [settingsModal, aboutModal, helpModal, supportModal, editModal, leaveModal, find.window],
   // A changed chord was drawn again: the focus goes to the new one.
   onHidden: (was) => { if (was.includes(editModal)) { stopCompare(); dropClip(); reviewing = null; relight(); } setTimeout(() => { if ((document.activeElement === document.body || !document.activeElement.getClientRects().length) && song && !modals.current() && editing >= 0) { const el = (song.view === 'words' ? wordsEl : sheetEl).querySelector(`[data-i="${editing}"]:not(.held)`); if (el) el.focus({ preventScroll: true }); } }); },
   escapeAction: (m) => (m === supportModal && support.locked() ? 'ignore' : 'hide'),

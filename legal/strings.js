@@ -1,4 +1,4 @@
-/* legal/strings.js: the Privacy and cookies page and the Terms page (en, es, it).
+/* legal/strings.js: the Privacy and cookies page, the Terms page and the Mission page (en, es, it).
  *
  * Placeholders Drephie must fill in are in legal/details.js ({legalName},
  * {country}, {email}, {taxInfo}, {governingLaw}); they show as marked text until then.
@@ -10,6 +10,16 @@
 
 export const LEGAL_STRINGS = {
   en: {
+    // Mission (words approved by Drephie, 2026-12-28)
+    mTitle: "Mission",
+    mH: "Music belongs to everyone who wants to make it",
+    m1: "Open Music Tools exists so that nobody has to stop because they can’t pay, don’t own an instrument, or never had a teacher.",
+    m2: "A songwriter with words and no chords can find the chords. A singer can learn to hear a harmony and sing it. Someone who loves a song with one stream can learn to play it.",
+    m3: "The goal is freedom: to see music, to perceive it, and to travel through it with the knowledge in your own head. Every tool is a step on that road. The more you learn, the more you create, and the more you create, the more you learn.",
+    m4: "The creative part always stays human. The tools help, and people make the music.",
+    m5: "Nobody knows what the coming years will look like, or who will be able to afford what. Tools that once took years to build can be made today for almost nothing. So this is the time to make them, make them beautifully, and keep them free, for everyone who will need them later.",
+    m6: "The dream is a full music academy, free and open source, for anyone who thought they couldn’t learn music.",
+
     lookNote: "The theme and language are used by every tool.",
     legalPrivacy: "Privacy and cookies", legalTerms: "Terms of use", legalUpdated: "Last updated: {updated}",
     legalHome: "Home: all the tools", legalOtherPrivacy: "Read the privacy and cookies page", legalOtherTerms: "Read the terms of use",
@@ -23,7 +33,7 @@ export const LEGAL_STRINGS = {
     pWho: "Open Music Tools is made by Drephie, a singer and vocal coach. Responsible for the site: {legalName}, {country}. Contact: {email}. {taxInfo}",
     pMicH: "Microphone and camera",
     pMic: "The tuners (Pitch Detection and the Instrument Tuner), Pitch Training, the Harmony Trainer and “Listen to me” in Learn a Song use your microphone. Choordination and Chordigits use your camera, and your microphone if you switch it on. The Piano uses your microphone only while it records, and only if you switch on “Record my voice”. Your browser always asks first, and you can say no or take the permission back at any time in your browser’s settings.",
-    pMic2: "The sound and the pictures are analysed on your device, while a tool is on, and are never uploaded. The Harmony Trainer keeps your last round in the page’s memory, so you can listen back, until the next round or until you leave. The BPM & Key Finder can also listen through the microphone for 30 seconds, and it and the Chord Finder can hear another browser tab you share (on computers). That sound, like a song file you open, stays in the page’s memory until you choose another song or close the page.",
+    pMic2: "The sound and the pictures are analysed on your device, while a tool is on, and are never uploaded. The Harmony Trainer keeps your last round in the page’s memory, so you can listen back, until the next round or until you leave. The BPM & Key Finder can also listen through the microphone for 30 seconds, and it, the Chord Finder and the Karaoke Maker can hear another browser tab you share (on computers). That sound, like a song file you open, stays in the page’s memory until you choose another song or close the page.",
     pMic3: "A recording is made only when you ask for it: the recording buttons in Choordination, Chordigits and the Piano make a video or sound file on your device, and you choose whether to download or share it. We never receive it.",
     pStoreH: "What your browser remembers",
     pStore: "Some things are saved in your browser’s local storage, on your device only, so the tools keep what you chose:",
@@ -41,14 +51,14 @@ export const LEGAL_STRINGS = {
     pOut1: "<strong>GitHub Pages</strong> (GitHub, Inc.) hosts this site and gives you its pages, code, fonts and piano sounds.",
     pOut2: "<strong>cdnjs</strong> (Cloudflare, Inc.) gives the Tone.js sound engine, for most tools.",
     pOut4: "<strong>jsDelivr</strong> gives the MediaPipe hand-tracking code, and <strong>Google Cloud Storage</strong> the hand and face models, for Choordination and Chordigits only. The models run on your device; Google receives only the file request.",
-    pOut5: "<strong>YouTube</strong> (Google LLC), only if you paste a YouTube link in the BPM & Key Finder or the Chord Finder: the video plays in YouTube’s own player, from youtube-nocookie.com, and YouTube sees that it was watched. Nothing loads from YouTube before you paste a link.",
+    pOut5: "<strong>YouTube</strong> (Google LLC), only if you paste a YouTube link in the BPM & Key Finder, the Chord Finder or the Karaoke Maker: the video plays in YouTube’s own player, from youtube-nocookie.com, and YouTube sees that it was watched. Nothing loads from YouTube before you paste a link.",
     pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), only if you press Send in “Report a bug”: it keeps the report in our private inbox, stored in the European Union.",
     pOutEnd: "Each of these companies has its own privacy policy. Your browser also keeps these files after the first visit, so later visits ask less often.",
     pBugH: "Bug reports",
     pBug: "“Report a bug”, in every page’s Settings, sends us what you write, together with the page you were on, your browser, screen size and settings, any errors, your last taps, and the text on the screen (which may include the name of a song you opened). You can read and change all of it before you press Send; nothing is sent before that.",
     pBug2: "We don’t ask who you are and we don’t store your internet address. Please don’t write personal details. We use reports only to fix and improve the tools, Drephie reads them, sometimes with the help of Claude, an AI assistant by Anthropic, and they are never published. The inbox deletes each report after 90 days; our own copy is deleted when it’s no longer needed for a fix.",
     pLinksH: "Links",
-    pLinks: "Links to Patreon, Instagram, TikTok, GitHub, archive.org, Creative Commons and the makers named in the credits only open when you tap them; those sites then follow their own privacy policies. Supporting on Patreon is optional and happens on Patreon, not here: we don’t see your payment details.",
+    pLinks: "Links to Patreon, Instagram, TikTok, GitHub, AZLyrics, archive.org, Creative Commons and the makers named in the credits only open when you tap them; those sites then follow their own privacy policies. The link that looks for a song’s words opens AZLyrics in a new tab and gives it the artist and the title, nothing else about the song; AZLyrics shows ads and uses cookies. Supporting on Patreon is optional and happens on Patreon, not here: we don’t see your payment details.",
     pNoH: "What we don’t do",
     pNo: "No analytics, no advertising, no tracking, no accounts, no sales, no profiling, and no sharing or selling of data.",
     pKidsH: "Children",
@@ -83,6 +93,16 @@ export const LEGAL_STRINGS = {
   },
 
   es: {
+    // Mission (words approved by Drephie, 2026-12-28)
+    mTitle: "Misión",
+    mH: "La música es de quien quiera hacerla",
+    m1: "Open Music Tools existe para que nadie tenga que parar porque no puede pagar, no tiene un instrumento o nunca tuvo quien le enseñara.",
+    m2: "Quien escribe canciones y tiene la letra pero no los acordes puede encontrarlos. Quien canta puede aprender a oír una segunda voz y cantarla. Quien ama una canción con una sola reproducción puede aprender a tocarla.",
+    m3: "La meta es la libertad: ver la música, percibirla y viajar por ella con lo que llevas en la cabeza. Cada herramienta es un paso en ese camino. Cuanto más aprendes, más creas, y cuanto más creas, más aprendes.",
+    m4: "La parte creativa siempre es humana. Las herramientas ayudan, y las personas hacen la música.",
+    m5: "Nadie sabe cómo serán los próximos años, ni quién podrá pagar qué. Herramientas que antes costaban años de trabajo hoy se pueden crear por casi nada. Por eso este es el momento de hacerlas, hacerlas bonitas y mantenerlas gratis, para todas las personas que las necesiten más adelante.",
+    m6: "El sueño es una academia de música completa, gratuita y de código abierto, para quien pensaba que no podía aprender música.",
+
     lookNote: "El tema y el idioma valen para todas las herramientas.",
     legalPrivacy: "Privacidad y cookies", legalTerms: "Condiciones de uso", legalUpdated: "Última actualización: {updated}",
     legalHome: "Inicio: todas las herramientas", legalOtherPrivacy: "Lee la página de privacidad y cookies", legalOtherTerms: "Lee las condiciones de uso",
@@ -95,7 +115,7 @@ export const LEGAL_STRINGS = {
     pWho: "Open Music Tools lo hace Drephie, cantante y vocal coach. Responsable del sitio: {legalName}, {country}. Contacto: {email}. {taxInfo}",
     pMicH: "Micrófono y cámara",
     pMic: "Los afinadores (la Detección de tono y el afinador de instrumentos), las Vocalizaciones, Armonías vocales y «Escúchame» en Aprende una canción usan tu micrófono. Choordination y Chordigits usan tu cámara, y tu micrófono si lo activas. El Piano usa tu micrófono solo mientras graba, y solo si activas «Grabar mi voz». Tu navegador siempre pregunta antes, y puedes decir que no o retirar el permiso cuando quieras en los ajustes del navegador.",
-    pMic2: "El sonido y las imágenes se analizan en tu dispositivo, mientras una herramienta está activa, y nunca se suben. Armonías vocales guarda tu última ronda en la memoria de la página, para que puedas volver a oírla, hasta la ronda siguiente o hasta que salgas. El Detector de BPM y tonalidad también puede escuchar por el micrófono durante 30 segundos, y tanto él como el Buscador de acordes pueden oír otra pestaña del navegador que compartes (en un ordenador). Ese sonido, igual que un archivo de canción que abres, queda en la memoria de la página hasta que elijas otra canción o cierres la página.",
+    pMic2: "El sonido y las imágenes se analizan en tu dispositivo, mientras una herramienta está activa, y nunca se suben. Armonías vocales guarda tu última ronda en la memoria de la página, para que puedas volver a oírla, hasta la ronda siguiente o hasta que salgas. El Detector de BPM y tonalidad también puede escuchar por el micrófono durante 30 segundos, y tanto él como el Buscador de acordes y el Creador de karaoke pueden oír otra pestaña del navegador que compartes (en un ordenador). Ese sonido, igual que un archivo de canción que abres, queda en la memoria de la página hasta que elijas otra canción o cierres la página.",
     pMic3: "Una grabación solo se hace cuando tú la pides: los botones de grabación de Choordination, Chordigits y el Piano crean un archivo de vídeo o sonido en tu dispositivo, y tú decides si lo descargas o lo compartes. Nosotros nunca lo recibimos.",
     pStoreH: "Qué recuerda tu navegador",
     pStore: "Algunas cosas se guardan en el almacenamiento local de tu navegador, solo en tu dispositivo, para que las herramientas conserven lo que elegiste:",
@@ -113,14 +133,14 @@ export const LEGAL_STRINGS = {
     pOut1: "<strong>GitHub Pages</strong> (GitHub, Inc.) aloja este sitio y te entrega sus páginas, su código, sus tipografías y los sonidos de piano.",
     pOut2: "<strong>cdnjs</strong> (Cloudflare, Inc.) entrega el motor de sonido Tone.js, en la mayoría de las herramientas.",
     pOut4: "<strong>jsDelivr</strong> entrega el código de seguimiento de manos de MediaPipe, y <strong>Google Cloud Storage</strong> los modelos de manos y cara, solo para Choordination y Chordigits. Los modelos funcionan en tu dispositivo; Google solo recibe la petición del archivo.",
-    pOut5: "<strong>YouTube</strong> (Google LLC), solo si pegas un enlace de YouTube en el Detector de BPM y tonalidad o el Buscador de acordes: el vídeo se reproduce en el propio reproductor de YouTube, desde youtube-nocookie.com, y YouTube ve que se vio. No se carga nada de YouTube antes de pegar un enlace.",
+    pOut5: "<strong>YouTube</strong> (Google LLC), solo si pegas un enlace de YouTube en el Detector de BPM y tonalidad, el Buscador de acordes o el Creador de karaoke: el vídeo se reproduce en el propio reproductor de YouTube, desde youtube-nocookie.com, y YouTube ve que se vio. No se carga nada de YouTube antes de pegar un enlace.",
     pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), solo si pulsas Enviar en «Informar de un error»: guarda el informe en nuestro buzón privado, en la Unión Europea.",
     pOutEnd: "Cada una de estas empresas tiene su propia política de privacidad. Tu navegador también guarda estos archivos tras la primera visita, así que en las siguientes los pide con menos frecuencia.",
     pBugH: "Informes de error",
     pBug: "«Informar de un error», en los Ajustes de cada página, nos envía lo que escribas junto con la página en la que estabas, tu navegador, el tamaño de la pantalla y los ajustes, los errores que haya, tus últimos toques y el texto de la pantalla (que puede incluir el nombre de una canción que abriste). Puedes leerlo y cambiarlo todo antes de pulsar Enviar; antes de eso no se envía nada.",
     pBug2: "No preguntamos quién eres ni guardamos tu dirección de internet. Por favor, no escribas datos personales. Usamos los informes solo para arreglar y mejorar las herramientas; los lee Drephie, a veces con la ayuda de Claude, un asistente de IA de Anthropic, y nunca se publican. El buzón borra cada informe a los 90 días; nuestra copia se borra cuando ya no hace falta para arreglar algo.",
     pLinksH: "Enlaces",
-    pLinks: "Los enlaces a Patreon, Instagram, TikTok, GitHub, archive.org, Creative Commons y los autores nombrados en los créditos solo se abren cuando los pulsas; esos sitios siguen entonces su propia política de privacidad. Apoyar en Patreon es opcional y se hace en Patreon, no aquí: no vemos tus datos de pago.",
+    pLinks: "Los enlaces a Patreon, Instagram, TikTok, GitHub, AZLyrics, archive.org, Creative Commons y los autores nombrados en los créditos solo se abren cuando los pulsas; esos sitios siguen entonces su propia política de privacidad. El enlace para buscar la letra de una canción abre AZLyrics en otra pestaña y le da el artista y el título, nada más de la canción; AZLyrics muestra anuncios y usa cookies. Apoyar en Patreon es opcional y se hace en Patreon, no aquí: no vemos tus datos de pago.",
     pNoH: "Lo que no hacemos",
     pNo: "Ni analítica, ni publicidad, ni seguimiento, ni cuentas, ni ventas, ni perfiles, ni compartimos o vendemos datos.",
     pKidsH: "Menores",
@@ -154,6 +174,16 @@ export const LEGAL_STRINGS = {
   },
 
   it: {
+    // Mission (words approved by Drephie, 2026-12-28)
+    mTitle: "Missione",
+    mH: "La musica è di chiunque voglia farla",
+    m1: "Open Music Tools esiste perché tutti possano fare musica, a prescindere dal proprio portafoglio, anche senza uno strumento o un insegnante.",
+    m2: "Chi scrive canzoni e ha le parole ma non gli accordi può trovarli. Chi canta può imparare a sentire una seconda voce e a cantarla. Chi ama una canzone che ha un solo stream può imparare a suonarla.",
+    m3: "L’obiettivo è la libertà: vedere la musica, percepirla e viaggiarci dentro con quello che sai. Ogni strumento è un passo su quella strada. Più impari, più crei, e più crei, più impari.",
+    m4: "La parte creativa resta sempre umana. Gli strumenti aiutano, e la musica la fanno le persone.",
+    m5: "Nessuno sa come saranno i prossimi anni, né chi potrà permettersi cosa. Strumenti che una volta richiedevano anni di lavoro oggi si possono creare quasi a costo zero. Quindi è questo il momento di farli, farli belli e tenerli gratuiti, per tutte le persone che ne avranno bisogno più avanti.",
+    m6: "Il sogno è un’accademia di musica completa, gratuita e open source, per chi pensava di non poter imparare la musica.",
+
     lookNote: "Il tema e la lingua valgono per tutti gli strumenti.",
     legalPrivacy: "Privacy e cookie", legalTerms: "Condizioni d’uso", legalUpdated: "Ultimo aggiornamento: {updated}",
     legalHome: "Home: tutti gli strumenti", legalOtherPrivacy: "Leggi la pagina su privacy e cookie", legalOtherTerms: "Leggi le condizioni d’uso",
@@ -166,7 +196,7 @@ export const LEGAL_STRINGS = {
     pWho: "Open Music Tools è realizzato da Drephie, cantante e insegnante di canto. Responsabile del sito: {legalName}, {country}. Contatto: {email}. {taxInfo}",
     pMicH: "Microfono e fotocamera",
     pMic: "Gli accordatori (il Rilevamento dell’intonazione e l’accordatore per strumenti), i Vocalizzi, Armonie vocali e «Ascoltami» in Impara una canzone usano il tuo microfono. Choordination e Chordigits usano la tua fotocamera, e il tuo microfono se lo attivi. Il Piano usa il tuo microfono solo mentre registra, e solo se attivi «Registra la mia voce». Il browser chiede sempre prima, e puoi dire di no o ritirare il permesso in qualsiasi momento dalle impostazioni del browser.",
-    pMic2: "Il suono e le immagini sono analizzati sul tuo dispositivo, mentre uno strumento è acceso, e non vengono mai caricati online. Armonie vocali tiene il tuo ultimo giro nella memoria della pagina, così puoi riascoltarlo, fino al giro successivo o finché non esci. Trova BPM e tonalità può anche ascoltare dal microfono per 30 secondi, e sia questo strumento sia Trova accordi possono sentire un’altra scheda del browser che condividi (sul computer). Quel suono, come il file di una canzone che apri, resta nella memoria della pagina finché non scegli un’altra canzone o chiudi la pagina.",
+    pMic2: "Il suono e le immagini sono analizzati sul tuo dispositivo, mentre uno strumento è acceso, e non vengono mai caricati online. Armonie vocali tiene il tuo ultimo giro nella memoria della pagina, così puoi riascoltarlo, fino al giro successivo o finché non esci. Trova BPM e tonalità può anche ascoltare dal microfono per 30 secondi, e questo strumento, Trova accordi e Crea karaoke possono sentire un’altra scheda del browser che condividi (sul computer). Quel suono, come il file di una canzone che apri, resta nella memoria della pagina finché non scegli un’altra canzone o chiudi la pagina.",
     pMic3: "Una registrazione si fa solo quando la chiedi tu: i pulsanti di registrazione di Choordination, Chordigits e Piano creano un file video o audio sul tuo dispositivo, e sei tu a scegliere se scaricarlo o condividerlo. Noi non lo riceviamo mai.",
     pStoreH: "Cosa ricorda il tuo browser",
     pStore: "Alcune cose sono salvate nella memoria locale del tuo browser, solo sul tuo dispositivo, perché gli strumenti conservino ciò che hai scelto:",
@@ -184,14 +214,14 @@ export const LEGAL_STRINGS = {
     pOut1: "<strong>GitHub Pages</strong> (GitHub, Inc.) ospita questo sito e ti fornisce le sue pagine, il codice, i caratteri e i suoni del pianoforte.",
     pOut2: "<strong>cdnjs</strong> (Cloudflare, Inc.) fornisce il motore audio Tone.js, per la maggior parte degli strumenti.",
     pOut4: "<strong>jsDelivr</strong> fornisce il codice di MediaPipe per seguire le mani, e <strong>Google Cloud Storage</strong> i modelli di mani e viso, solo per Choordination e Chordigits. I modelli funzionano sul tuo dispositivo; Google riceve solo la richiesta del file.",
-    pOut5: "<strong>YouTube</strong> (Google LLC), solo se incolli un link di YouTube in Trova BPM e tonalità o in Trova accordi: il video si riproduce nel player di YouTube, da youtube-nocookie.com, e YouTube vede che è stato guardato. Da YouTube non si carica niente prima di incollare un link.",
+    pOut5: "<strong>YouTube</strong> (Google LLC), solo se incolli un link di YouTube in Trova BPM e tonalità, Trova accordi o Crea karaoke: il video si riproduce nel player di YouTube, da youtube-nocookie.com, e YouTube vede che è stato guardato. Da YouTube non si carica niente prima di incollare un link.",
     pOut6: "<strong>Cloudflare</strong> (Cloudflare, Inc.), solo se premi Invia in «Segnala un errore»: conserva la segnalazione nella nostra casella privata, nell’Unione Europea.",
     pOutEnd: "Ognuna di queste aziende ha una propria informativa sulla privacy. Il tuo browser conserva questi file anche dopo la prima visita, quindi nelle visite successive li chiede meno spesso.",
     pBugH: "Segnalazioni di errore",
     pBug: "«Segnala un errore», nelle Impostazioni di ogni pagina, ci invia ciò che scrivi insieme alla pagina in cui eri, al tuo browser, alle dimensioni dello schermo e alle impostazioni, agli eventuali errori, ai tuoi ultimi tocchi e al testo sullo schermo (che può includere il nome di un brano che hai aperto). Puoi leggere e cambiare tutto prima di premere Invia; prima di allora non viene inviato niente.",
     pBug2: "Non chiediamo chi sei e non salviamo il tuo indirizzo internet. Per favore, non scrivere dati personali. Usiamo le segnalazioni solo per correggere e migliorare gli strumenti; le legge Drephie, a volte con l’aiuto di Claude, un assistente IA di Anthropic, e non vengono mai pubblicate. La casella cancella ogni segnalazione dopo 90 giorni; la nostra copia viene cancellata quando non serve più per una correzione.",
     pLinksH: "Link",
-    pLinks: "I link a Patreon, Instagram, TikTok, GitHub, archive.org, Creative Commons e agli autori citati nei crediti si aprono solo quando li tocchi; quei siti seguono poi la propria informativa sulla privacy. Sostenere su Patreon è facoltativo e avviene su Patreon, non qui: non vediamo i tuoi dati di pagamento.",
+    pLinks: "I link a Patreon, Instagram, TikTok, GitHub, AZLyrics, archive.org, Creative Commons e agli autori citati nei crediti si aprono solo quando li tocchi; quei siti seguono poi la propria informativa sulla privacy. Il link per cercare il testo di una canzone apre AZLyrics in un’altra scheda e gli dà l’artista e il titolo, nient’altro della canzone; AZLyrics mostra pubblicità e usa cookie. Sostenere su Patreon è facoltativo e avviene su Patreon, non qui: non vediamo i tuoi dati di pagamento.",
     pNoH: "Cosa non facciamo",
     pNo: "Niente analisi, pubblicità, tracciamento, account, vendite né profilazione, e non condividiamo né vendiamo dati.",
     pKidsH: "Minori",

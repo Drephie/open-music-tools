@@ -23,7 +23,7 @@ SITE=$(git ls-files | grep -vE '^(tests|specs|inbox|\.claude|\.github)/|\.md$|^(
 TEXT=$(echo "$SITE" | grep -E '\.(html|js|css|json|svg)$' | grep -v '^shared/vendor/')
 
 echo "== Tests (JavaScriptCore)"
-for t in theory ear-trainer pitch instrument-tuner pitch-detector pitch-training hands intervle falls-flat stringalong jam-machine bpm-key-finder harmony-trainer music-theory key-speed-changer vocal-splitter chord-finder learn-a-song stems lyrics progress strings; do
+for t in theory ear-trainer pitch instrument-tuner pitch-detector pitch-training hands intervle falls-flat jam-machine bpm-key-finder harmony-trainer music-theory key-speed-changer vocal-splitter karaoke-maker chord-finder learn-a-song stems lyrics progress strings; do
   case $t in strings) f=tests/tools/run-strings-check.js ;; *) f=tests/tools/run-$t-test.js ;; esac
   if out=$("$JSC" -m "$f" 2>&1); then pass "$f"; else fail "$f: $(echo "$out" | grep -E 'FAIL|Error' | head -5 | tr '\n' ' ')"; fi
 done
@@ -59,7 +59,7 @@ echo "== Home page and old addresses"
 check "home page sections: Daily games, Instruments, Courses, Tools, Coming soon" "$( [ "$(grep -o -E '<h2 id="(group-[a-z]+|soon-heading)"' index.html | sed -E 's/<h2 id="//; s/"//' | tr '\n' ' ')" = 'group-daily group-instruments group-courses group-tools soon-heading ' ] || echo 'wrong sections or order')"
 CARDS=$(grep -o -E '<a class="tool-card" href="[^"]+"' index.html | sed -E 's/.*href="//; s/"//; s#/$##' | sort)
 # Every tool page has one card, and no card is there twice; /pitch-detector/ is only a redirect to Pitch Detection's Graph view.
-TOOL_DIRS=$(echo "$SITE" | grep -E '^[a-z-]+/index\.html$' | cut -d/ -f1 | grep -v -x -E 'privacy|terms|pitch-detector|es|it' | sort)
+TOOL_DIRS=$(echo "$SITE" | grep -E '^[a-z-]+/index\.html$' | cut -d/ -f1 | grep -v -x -E 'mission|privacy|terms|pitch-detector|es|it' | sort)
 check "every tool page has one card on the home page" "$(diff <(echo "$TOOL_DIRS") <(echo "$CARDS") | head -6)"
 check "/pitch-detector/ and /vocal-tuner/ both still open (the old one redirects to ?view=graph)" "$(grep -q 'url=../vocal-tuner/?view=graph' pitch-detector/index.html && grep -q "location.replace" pitch-detector/index.html && [ -f vocal-tuner/index.html ] || echo 'missing redirect')"
 check "Pitch Detection is named the same on the home page, the page and its search texts in en, es and it" "$(for w in 'pitchDet: "Pitch Detection"' 'pitchDet: "Detección de tono"' "pitchDet: \"Rilevamento dell’intonazione\""; do grep -q -F "$w" hub/strings.js || echo "hub: $w"; done; for w in 'title: "Pitch Detection"' 'title: "Detección de tono"' "title: \"Rilevamento dell’intonazione\""; do grep -q -F "$w" vocal-tuner/strings.js || echo "tool: $w"; done)"
@@ -76,7 +76,8 @@ check "no tracker or ad code" "$(echo "$TEXT" | xargs grep -n -i -E "$TRACKERS" 
 LOADS='bugs.openmusictools.workers.dev|cdnjs.cloudflare.com|cdn.jsdelivr.net|storage.googleapis.com|www.youtube-nocookie.com'
 # tonejs.github.io: the Tone.js credit (Harmony Trainer), and sw.js moving recordings saved before v146.
 # Our own address and schema.org are names in the search tags (canonical, hreflang, share picture), never loaded.
-LINKS='patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org|signalsmith-audio.co.uk|lame.sourceforge.io|onnxruntime.ai|tonejs.github.io'
+# www.azlyrics.com: a search for the song's words, only when its link is opened (Drephie, 2026-12-28).
+LINKS='www.azlyrics.com|patreon.com|instagram.com|www.tiktok.com|github.com|archive.org|creativecommons.org|essentia.upf.edu|www.gnu.org|www.w3.org|openmusictools.org|schema.org|signalsmith-audio.co.uk|lame.sourceforge.io|onnxruntime.ai|tonejs.github.io'
 HOSTS=$(echo "$TEXT" | xargs grep -h -o -E 'https?://[a-zA-Z0-9.-]+' 2>/dev/null | sed -E 's#https?://##' | sort -u)
 check "only known outside addresses ($LOADS; links: $LINKS)" "$(echo "$HOSTS" | grep -v -x -E "$LOADS|$LINKS|localhost")"
 check "the piano comes from our own copy" "$(echo "$TEXT" | grep -v '^sw\.js$' | xargs grep -n 'tonejs\.github\.io/audio' 2>/dev/null)"

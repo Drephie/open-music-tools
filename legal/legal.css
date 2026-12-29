@@ -9,7 +9,8 @@ html, body { overscroll-behavior: auto; }
 }
 .legal-main h2:first-of-type { margin-top: 0; }
 /* Lines of about 70 characters at most, and no lone word on the last line. */
-.legal-main p, .legal-main li { font-size: var(--text-md); line-height: 1.6; margin: 0; max-width: 52ch; text-wrap: pretty; }
+.legal-main p, .legal-main li { font-size: var(--text-md); line-height: 1.6; margin: 0; max-width: 52ch; text-align: justify; text-wrap: wrap; -webkit-hyphens: auto; hyphens: auto; }
+.legal-main :is(p, li) :is(a, strong, .address) { -webkit-hyphens: manual; hyphens: manual; }
 .legal-main ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: var(--space-1); }
 .legal-main a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .legal-main :is(.legal-updated, .legal-note) { font-size: var(--text-sm); line-height: 1.5; color: var(--color-text-inactive); margin: 0; }

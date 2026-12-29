@@ -37,6 +37,7 @@
   <link rel="modulepreload" href="../../legal/legal.js">
   <link rel="modulepreload" href="../../shared/ui/i18n.js">
   <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/flat-text.js">
   <link rel="modulepreload" href="../../shared/ui/strings.js">
   <link rel="modulepreload" href="../../shared/ui/select.js">
   <link rel="modulepreload" href="../../shared/ui/modal.js">
@@ -75,7 +76,7 @@
         <p data-i18n="pWho"></p>
         <h2 data-i18n="pMicH">Microfono e fotocamera</h2>
         <p data-i18n="pMic">Gli accordatori (il Rilevamento dell’intonazione e l’accordatore per strumenti), i Vocalizzi, Armonie vocali e «Ascoltami» in Impara una canzone usano il tuo microfono. Choordination e Chordigits usano la tua fotocamera, e il tuo microfono se lo attivi. Il Piano usa il tuo microfono solo mentre registra, e solo se attivi «Registra la mia voce». Il browser chiede sempre prima, e puoi dire di no o ritirare il permesso in qualsiasi momento dalle impostazioni del browser.</p>
-        <p data-i18n="pMic2">Il suono e le immagini sono analizzati sul tuo dispositivo, mentre uno strumento è acceso, e non vengono mai caricati online. Armonie vocali tiene il tuo ultimo giro nella memoria della pagina, così puoi riascoltarlo, fino al giro successivo o finché non esci. Trova BPM e tonalità può anche ascoltare dal microfono per 30 secondi, e sia questo strumento sia Trova accordi possono sentire un’altra scheda del browser che condividi (sul computer). Quel suono, come il file di una canzone che apri, resta nella memoria della pagina finché non scegli un’altra canzone o chiudi la pagina.</p>
+        <p data-i18n="pMic2">Il suono e le immagini sono analizzati sul tuo dispositivo, mentre uno strumento è acceso, e non vengono mai caricati online. Armonie vocali tiene il tuo ultimo giro nella memoria della pagina, così puoi riascoltarlo, fino al giro successivo o finché non esci. Trova BPM e tonalità può anche ascoltare dal microfono per 30 secondi, e questo strumento, Trova accordi e Crea karaoke possono sentire un’altra scheda del browser che condividi (sul computer). Quel suono, come il file di una canzone che apri, resta nella memoria della pagina finché non scegli un’altra canzone o chiudi la pagina.</p>
         <p data-i18n="pMic3">Una registrazione si fa solo quando la chiedi tu: i pulsanti di registrazione di Choordination, Chordigits e Piano creano un file video o audio sul tuo dispositivo, e sei tu a scegliere se scaricarlo o condividerlo. Noi non lo riceviamo mai.</p>
         <h2 data-i18n="pStoreH">Cosa ricorda il tuo browser</h2>
         <p data-i18n="pStore">Alcune cose sono salvate nella memoria locale del tuo browser, solo sul tuo dispositivo, perché gli strumenti conservino ciò che hai scelto:</p>
@@ -96,7 +97,7 @@
           <li data-i18n="pOut1"><strong>GitHub Pages</strong> (GitHub, Inc.) ospita questo sito e ti fornisce le sue pagine, il codice, i caratteri e i suoni del pianoforte.</li>
           <li data-i18n="pOut2"><strong>cdnjs</strong> (Cloudflare, Inc.) fornisce il motore audio Tone.js, per la maggior parte degli strumenti.</li>
           <li data-i18n="pOut4"><strong>jsDelivr</strong> fornisce il codice di MediaPipe per seguire le mani, e <strong>Google Cloud Storage</strong> i modelli di mani e viso, solo per Choordination e Chordigits. I modelli funzionano sul tuo dispositivo; Google riceve solo la richiesta del file.</li>
-          <li data-i18n="pOut5"><strong>YouTube</strong> (Google LLC), solo se incolli un link di YouTube in Trova BPM e tonalità o in Trova accordi: il video si riproduce nel player di YouTube, da youtube-nocookie.com, e YouTube vede che è stato guardato. Da YouTube non si carica niente prima di incollare un link.</li>
+          <li data-i18n="pOut5"><strong>YouTube</strong> (Google LLC), solo se incolli un link di YouTube in Trova BPM e tonalità, Trova accordi o Crea karaoke: il video si riproduce nel player di YouTube, da youtube-nocookie.com, e YouTube vede che è stato guardato. Da YouTube non si carica niente prima di incollare un link.</li>
           <li data-i18n="pOut6"><strong>Cloudflare</strong> (Cloudflare, Inc.), solo se premi Invia in «Segnala un errore»: conserva la segnalazione nella nostra casella privata, nell’Unione Europea.</li>
         </ul>
         <p data-i18n="pOutEnd">Ognuna di queste aziende ha una propria informativa sulla privacy. Il tuo browser conserva questi file anche dopo la prima visita, quindi nelle visite successive li chiede meno spesso.</p>
@@ -104,7 +105,7 @@
         <p data-i18n="pBug">«Segnala un errore», nelle Impostazioni di ogni pagina, ci invia ciò che scrivi insieme alla pagina in cui eri, al tuo browser, alle dimensioni dello schermo e alle impostazioni, agli eventuali errori, ai tuoi ultimi tocchi e al testo sullo schermo (che può includere il nome di un brano che hai aperto). Puoi leggere e cambiare tutto prima di premere Invia; prima di allora non viene inviato niente.</p>
         <p data-i18n="pBug2">Non chiediamo chi sei e non salviamo il tuo indirizzo internet. Per favore, non scrivere dati personali. Usiamo le segnalazioni solo per correggere e migliorare gli strumenti; le legge Drephie, a volte con l’aiuto di Claude, un assistente IA di Anthropic, e non vengono mai pubblicate. La casella cancella ogni segnalazione dopo 90 giorni; la nostra copia viene cancellata quando non serve più per una correzione.</p>
         <h2 data-i18n="pLinksH">Link</h2>
-        <p data-i18n="pLinks">I link a Patreon, Instagram, TikTok, GitHub, archive.org, Creative Commons e agli autori citati nei crediti si aprono solo quando li tocchi; quei siti seguono poi la propria informativa sulla privacy. Sostenere su Patreon è facoltativo e avviene su Patreon, non qui: non vediamo i tuoi dati di pagamento.</p>
+        <p data-i18n="pLinks">I link a Patreon, Instagram, TikTok, GitHub, AZLyrics, archive.org, Creative Commons e agli autori citati nei crediti si aprono solo quando li tocchi; quei siti seguono poi la propria informativa sulla privacy. Il link per cercare il testo di una canzone apre AZLyrics in un’altra scheda e gli dà l’artista e il titolo, nient’altro della canzone; AZLyrics mostra pubblicità e usa cookie. Sostenere su Patreon è facoltativo e avviene su Patreon, non qui: non vediamo i tuoi dati di pagamento.</p>
         <h2 data-i18n="pNoH">Cosa non facciamo</h2>
         <p data-i18n="pNo">Niente analisi, pubblicità, tracciamento, account, vendite né profilazione, e non condividiamo né vendiamo dati.</p>
         <h2 data-i18n="pKidsH">Minori</h2>

@@ -139,7 +139,7 @@ sitemap = read('sitemap.xml').decode()
 
 def last_change(folder):
     """The day the page or its texts last changed. The legal pages share legal/."""
-    texts = {'': 'hub/strings.js', 'privacy': 'legal', 'terms': 'legal'}.get(folder, f'{folder}/strings.js')
+    texts = {'': 'hub/strings.js', 'mission': 'legal', 'privacy': 'legal', 'terms': 'legal'}.get(folder, f'{folder}/strings.js')
     paths = [posixpath.join(folder, 'index.html'), texts]
     if not CHECK and git('status', '--porcelain', '--', *paths).stdout:
         return datetime.date.today().isoformat()

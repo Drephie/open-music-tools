@@ -15,12 +15,13 @@
  *     apply()        sets <html lang>, fills every [data-i18n] element's
  *                    innerHTML with interp(t(key)) and every [data-i18n-aria]
  *                    element's aria-label (and an icon button's title) with t(key), then the page's search
- *                    texts and canonical link (applySeo in seo.js)
+ *                    texts and canonical link (applySeo in seo.js), then the flat paragraphs (flat-text.js)
  *
  * Strings may contain HTML (links, <strong>); they are trusted, never user input.
  */
 
 import { applySeo } from './seo.js';
+import { flatText } from './flat-text.js';
 
 export const LANGUAGES = ['en', 'es', 'it'];
 
@@ -63,6 +64,7 @@ export function createI18n({ strings, getLang, vars = {} }) {
       if (el.matches('.icon-btn, .bug-start button') && !el.textContent.trim()) el.title = name;
     });
     applySeo(getLang(), urlLang());
+    flatText();
   };
   const tf = (key, values) => t(key).replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
   return { t, tf, interp, apply };

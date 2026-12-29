@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="../../shared/ui/page.css">
   <link rel="stylesheet" href="../../shared/ui/glass.css">
   <link rel="stylesheet" href="../../shared/ui/song-wait.css">
+  <link rel="stylesheet" href="../../shared/ui/find-words.css">
   <link rel="stylesheet" href="../../chord-finder/chord-finder.css">
   <!-- Modules: all fetched at once. tests/tools/site-lists.py writes this list. -->
   <link rel="modulepreload" href="../../chord-finder/chord-finder.js">
@@ -59,16 +60,18 @@
   <link rel="modulepreload" href="../../vocal-splitter/rules.js">
   <link rel="modulepreload" href="../../shared/lyrics.js">
   <link rel="modulepreload" href="../../shared/lyrics-rules.js">
-  <link rel="modulepreload" href="../../chord-finder/player.js">
+  <link rel="modulepreload" href="../../shared/song-player.js">
   <link rel="modulepreload" href="../../shared/project.js">
-  <link rel="modulepreload" href="../../chord-finder/words.js">
-  <link rel="modulepreload" href="../../chord-finder/syllables.js">
+  <link rel="modulepreload" href="../../shared/song-words.js">
+  <link rel="modulepreload" href="../../shared/syllables.js">
   <link rel="modulepreload" href="../../chord-finder/pdf.js">
   <link rel="modulepreload" href="../../chord-finder/snake.js">
+  <link rel="modulepreload" href="../../shared/youtube.js">
   <link rel="modulepreload" href="../../shared/video-song.js">
   <link rel="modulepreload" href="../../shared/sound.js">
   <link rel="modulepreload" href="../../shared/ui/i18n.js">
   <link rel="modulepreload" href="../../shared/ui/seo.js">
+  <link rel="modulepreload" href="../../shared/ui/flat-text.js">
   <link rel="modulepreload" href="../../shared/ui/strings.js">
   <link rel="modulepreload" href="../../shared/ui/select.js">
   <link rel="modulepreload" href="../../shared/ui/modal.js">
@@ -76,6 +79,7 @@
   <link rel="modulepreload" href="../../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../../shared/ui/page.js">
   <link rel="modulepreload" href="../../shared/ui/song-wait.js">
+  <link rel="modulepreload" href="../../shared/ui/find-words.js">
   <link rel="modulepreload" href="../../shared/ui/glass.js">
   <link rel="modulepreload" href="../../shared/offline.js">
   <link rel="modulepreload" href="../../chord-finder/strings.js">
@@ -160,7 +164,7 @@
       </div>
       <section class="panel busy">
         <div id="busy-wait"></div>
-        <p id="mic-off" class="wait-note" data-i18n="micOff" hidden>Habla sin problema: el micrófono está apagado. Solo se escucha el sonido de esta pestaña.</p>
+        <p id="mic-off" class="wait-note flat" data-i18n="micOff" hidden>Habla sin problema: el micrófono está apagado. Solo se escucha el sonido de esta pestaña.</p>
         <button id="stop-early-btn" class="btn btn-primary" data-i18n="stopEarly" hidden>Parar y usar lo escuchado</button>
         <div id="game" class="game">
           <div class="game-about">
@@ -232,7 +236,7 @@
             <label id="sounds-label" for="sounds-switch" class="setting-label" data-i18n="chordSounds">Tocar también los acordes</label>
             <button id="sounds-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="sounds-label" aria-describedby="sounds-hint"></button>
           </div>
-          <p id="sounds-hint" class="hint" data-i18n="chordSoundsHint">Un piano suave toca cada acorde con la canción, para comprobarlo de oído.</p>
+          <p id="sounds-hint" class="hint flat" data-i18n="chordSoundsHint">Un piano suave toca cada acorde con la canción, para comprobarlo de oído.</p>
           <div id="check-row" class="setting-row switch-row" hidden>
             <label id="check-label" for="check-switch" class="setting-label" data-i18n="checkUnsure">Mostrar los acordes menos seguros</label>
             <button id="check-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="check-label" aria-describedby="unsure-note"></button>
@@ -274,19 +278,21 @@
               <button id="words-paste" class="btn" data-i18n="pasteWords">Pegar la letra correcta</button>
               <button id="words-back" class="btn" data-i18n="backToHeard" hidden>Volver a la encontrada</button>
             </div>
+            <div id="find-words" hidden></div>
             <textarea id="words-input" class="words-input" rows="9" spellcheck="false" autocomplete="off"></textarea>
             <div id="hear-more" class="hear-more">
-              <p class="hint" data-i18n="wordsLanguages">Encuentra mejor la letra de canciones en español e inglés, luego en italiano, y también lo intenta con muchos otros idiomas. El idioma en el que usas la web no importa.</p>
+              <p class="hint flat" data-i18n="wordsLanguages">Encuentra mejor la letra de canciones en español e inglés, luego en italiano, y también lo intenta con muchos otros idiomas. El idioma en el que usas la web no importa.</p>
               <div id="big-row" class="setting-row switch-row">
                 <label id="big-label" for="big-switch" class="setting-label" data-i18n="bigWords">Letra más precisa</label>
                 <button id="big-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="big-label" aria-describedby="big-hint"></button>
               </div>
-              <p id="big-hint" class="hint" data-i18n="bigWordsHint">Un modelo más grande acierta más palabras. La primera vez es una descarga mucho mayor, así que usa wifi, y tarda unas tres veces más.</p>
+              <p id="big-hint" class="hint flat" data-i18n="bigWordsHint">Un modelo más grande acierta más palabras. La primera vez es una descarga mucho mayor, así que usa wifi, y tarda unas tres veces más.</p>
             </div>
           </div>
           <div id="rough-note" class="notice rough" hidden>
             <p id="rough-text"></p>
             <button id="rough-match" class="btn btn-primary small-btn" data-i18n="matchWords">Ajustarla a la canción</button>
+            <button id="rough-paste" class="btn small-btn" data-i18n="pasteWords">Pegar la letra correcta</button>
             <button id="rough-close" class="close-btn" type="button" data-i18n-aria="closeAria" aria-label="Cerrar" hidden>×</button>
           </div>
           <div id="words-wrap" class="words-wrap" hidden>
@@ -432,7 +438,7 @@
     <div id="auto-row" class="setting-row auto-words switch-row">
       <label id="auto-label" for="auto-switch" class="setting-label" data-i18n="autoWords">Encontrar también la letra</label>
       <button id="auto-switch" class="switch" role="switch" aria-checked="true" aria-labelledby="auto-label" aria-describedby="auto-hint"></button>
-      <p id="auto-hint" class="hint" data-i18n="autoWordsHint">Con cada canción nueva, en la pantalla de carga. Sin ella, los acordes llegan antes.</p>
+      <p id="auto-hint" class="hint flat" data-i18n="autoWordsHint">Con cada canción nueva, en la pantalla de carga. Sin ella, los acordes llegan antes.</p>
     </div>
   </div>
 

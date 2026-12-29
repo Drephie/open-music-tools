@@ -65,6 +65,7 @@
   <link rel="modulepreload" href="../shared/ui/accidentals.js">
   <link rel="modulepreload" href="../shared/ui/i18n.js">
   <link rel="modulepreload" href="../shared/ui/seo.js">
+  <link rel="modulepreload" href="../shared/ui/flat-text.js">
   <link rel="modulepreload" href="../shared/ui/strings.js">
   <link rel="modulepreload" href="../shared/ui/select.js">
   <link rel="modulepreload" href="../shared/ui/modal.js">
@@ -128,7 +129,7 @@
       <div id="busy-wait" class="big"></div>
       <button id="cancel-btn" class="btn" data-i18n="cancel">Cancel</button>
       <section class="teach">
-        <div><h2 data-i18n="fingersTitle">Your fingers have numbers</h2><p data-i18n="fingersTeach">1 is the thumb, 5 the little finger. The lesson shows the numbers on the keys.</p></div>
+        <div><h2 data-i18n="fingersTitle">Your fingers have numbers</h2><p class="flat" data-i18n="fingersTeach">1 is the thumb, 5 the little finger. The lesson shows the numbers on the keys.</p></div>
         <div id="hands-pic" class="hands-pic" aria-hidden="true"></div>
       </section>
     </main>
@@ -147,7 +148,7 @@
         <button class="step" data-step="4"><span class="step-n" aria-hidden="true">4</span><span data-i18n="stepSong">With the song</span></button>
       </nav>
       <section class="panel lesson">
-        <p id="simple-note" class="note" data-i18n="simpleReading" hidden></p>
+        <p id="simple-note" class="note flat" data-i18n="simpleReading" hidden></p>
         <div id="cards" class="cards" role="group"></div>
         <div class="now">
           <div id="now-names" class="now-names"></div>

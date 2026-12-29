@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stringalong tests</title>
+  <title>Karaoke Maker tests</title>
   <style>
     :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
     body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
@@ -16,24 +16,23 @@
   </style>
 </head>
 <body>
-  <h1>Stringalong tests</h1>
+  <h1>Karaoke Maker tests</h1>
   <p id="summary">Running…</p>
   <table>
     <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <p>Every board of three years is solved again by a second solver, and every song checked. The rules also run from the terminal: <code>tools/run-stringalong-test.js</code>.</p>
+  <p>Which line is on, the light on the syllables, the three dots, fixing the words line by line, and the saved file. The words are made up. They also run from the terminal: <code>tools/run-karaoke-maker-test.js</code>.</p>
 
 <script type="module">
-  import * as songs from '../stringalong/songs.js';
-  import * as daily from '../shared/daily.js';
-  import * as game from '../stringalong/game.js';
-  import { checkGame } from './stringalong-cases.js';
+  import * as project from '../shared/project.js';
+  import * as rules from '../karaoke-maker/rules.js';
+  import { checkKaraoke } from './karaoke-maker-cases.js';
 
   const rows = document.getElementById('rows');
   let failed = 0, total = 0;
   setTimeout(() => {
-    for (const row of checkGame(game, songs, daily)) {
+    for (const row of checkKaraoke(rules, project)) {
       total++;
       if (row.failed) failed++;
       const tr = document.createElement('tr');

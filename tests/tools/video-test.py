@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A YouTube video listened to, from the link to the chords, in the Chord Finder and the
-BPM & Key Finder. Run it from the repo root after changing shared/video-song.js, listen()
-in shared/analysis.js, or how one of the two tools hears a video (about a minute):
+"""A YouTube video listened to, from the link to the result, in the Chord Finder, the
+BPM & Key Finder and the Karaoke Maker. Run it from the repo root after changing shared/video-song.js, shared/youtube.js, listen()
+in shared/analysis.js, or how one of the three tools hears a video (about a minute):
 
     python3 tests/tools/video-test.py
 
@@ -79,7 +79,7 @@ def safely(name, *args, **more):
 def video(chrome, address, name, tool, silent=False, start='{}', length=17, halfway=False, stop=False):
     page = chrome.page()
     page.before(PLAYER % (start, length))
-    page.block(['*youtube*'])
+    page.block(['*youtube.com*', '*youtube-nocookie.com*'])   # not shared/youtube.js
     page.open(f'{address}/{tool}/')
     if not page.until("!!document.querySelector('.wait-doing')", 30):
         check(name, False, 'the page did not start')
@@ -88,7 +88,7 @@ def video(chrome, address, name, tool, silent=False, start='{}', length=17, half
     time.sleep(1)
     if silent:
         page.js("document.getElementById('yt-silent').click()")
-    page.js(f"document.getElementById('{'yt-find' if tool == 'chord-finder' else 'yt-whole'}').click()")
+    page.js(f"document.getElementById('{'yt-whole' if tool == 'bpm-key-finder' else 'yt-find'}').click()")
     if halfway:
         page.until('player.at > 5', 15)
         page.js('player.does.mute()')
@@ -102,6 +102,13 @@ def video(chrome, address, name, tool, silent=False, start='{}', length=17, half
     if stop:
         page.until("!document.getElementById('stop-early-btn').disabled", 40)
         page.js("document.getElementById('stop-early-btn').click()")
+    if tool == 'karaoke-maker':
+        done = page.until("!document.getElementById('stage-view').hidden", 90)
+        check(f'{name}: it ends on the stage', done and not page.errors, page.errors or page.js(SAYS))
+        there = "Number(document.getElementById('pos-slider').max) > 5 && !document.getElementById('play-btn').disabled"
+        check(f'{name}: the song is there to play', page.js(there), page.js("document.getElementById('stage-view').innerText.slice(0, 200)"))
+        page.close()
+        return
     ready = "!document.getElementById('result-view').hidden || (document.getElementById('ready-btn') && !document.getElementById('ready-btn').hidden && (document.getElementById('ready-btn').click(), true))"
     done = page.until(ready, 90) and page.until("!document.getElementById('result-view').hidden", 5)
     check(f'{name}: it ends in a result', done and not page.errors, page.errors or page.js(SAYS))
@@ -133,6 +140,8 @@ try:
         (('Chord Finder, in silence, muted halfway', 'chord-finder'), {'silent': True, 'halfway': True}),
         (('Chord Finder, muted halfway', 'chord-finder'), {'halfway': True}),
         (('Chord Finder, a player that is ready late', 'chord-finder'), {'start': '{ late: 8000 }'}),
+        (('Karaoke Maker, to the end', 'karaoke-maker'), {}),
+        (('Karaoke Maker, in silence, Done', 'karaoke-maker'), {'silent': True, 'start': '{ muted: true }', 'length': 60, 'stop': True}),
         (('BPM & Key Finder, volume at 0 before', 'bpm-key-finder'), {'silent': True, 'start': '{ volume: 0 }'}),
     ]]
     for run in runs:

@@ -90,7 +90,7 @@ def try_page(page, folder, size):
         page.js("[...document.querySelectorAll('[role=dialog]')].filter((m) => m.offsetHeight).forEach((m) => { m.style.display = 'none'; })")
     page.js("""(() => { window.openers = [...document.querySelectorAll('.title-btn, .header-actions button, .bar-icons button, .past-btn, #cards-btn, #settings-toggle, #tutorial-toggle, #choordination-watermark')].filter((b) => b.offsetParent && !b.disabled && !b.matches('#record-btn, .rec-btn, #lang-btn')); })()""")
     count, tried = page.js('openers.length'), 0
-    if folder and folder not in ('privacy/', 'terms/', 'choordination/'):   # the name opens About; nothing else does (Choordination has its own markup)
+    if folder and folder not in ('mission/', 'privacy/', 'terms/', 'choordination/'):   # the name opens About; nothing else does (Choordination has its own markup)
         check(f'{folder} {size[0]}: the name is a button in the h1, with a window', page.js("!!document.querySelector('h1 > #title-btn') && !!document.getElementById('about-modal') && !document.getElementById('about-btn')"))
         if folder == 'chordigits/':   # its name has the bar for itself: How it works is the first button inside Settings
             check(f'{folder} {size[0]}: How it works is inside Settings', page.js("!!document.querySelector('#settings-modal > .modal-header + #help-btn')"))

@@ -40,6 +40,7 @@
   <link rel="modulepreload" href="../shared/theory.js">
   <link rel="modulepreload" href="../shared/ui/i18n.js">
   <link rel="modulepreload" href="../shared/ui/seo.js">
+  <link rel="modulepreload" href="../shared/ui/flat-text.js">
   <link rel="modulepreload" href="../shared/ui/strings.js">
   <link rel="modulepreload" href="../shared/ui/select.js">
   <link rel="modulepreload" href="../shared/ui/modal.js">
@@ -198,6 +199,14 @@
         <input id="volume-slider" class="range" type="range" min="0" max="100" step="1" value="100">
         <output id="volume-out" for="volume-slider">100%</output>
       </div>
+      <div class="setting-row control-group keyboard-row computer-only">
+        <label for="keyboard-select" data-i18n="keyboard">Computer keyboard</label>
+        <div class="custom-select"><select id="keyboard-select">
+          <option value="qwerty">QWERTY</option>
+          <option value="qwertz" data-i18n="kbdQwertz">QWERTZ (German)</option>
+          <option value="azerty" data-i18n="kbdAzerty">AZERTY (French)</option>
+        </select></div>
+      </div>
       <div class="setting-row flip-row">
         <span id="flip-label" class="setting-label" data-i18n="flip">Turn the piano around</span>
         <button id="flip-btn" class="icon-btn" aria-labelledby="flip-label">
@@ -207,7 +216,7 @@
       <div class="setting-row switch-row voice-row">
         <label id="rec-voice-label" for="rec-voice" data-i18n="recVoice">Record my voice</label>
         <button id="rec-voice" class="switch" role="switch" aria-checked="false" aria-labelledby="rec-voice-label" aria-describedby="rec-voice-tip"></button>
-        <p id="rec-voice-tip" class="hint" data-i18n="recVoiceTip" hidden></p>
+        <p id="rec-voice-tip" class="hint flat" data-i18n="recVoiceTip" hidden></p>
       </div>
       </div>
     </div>
@@ -261,7 +270,7 @@
         <button class="close-btn" data-i18n-aria="closeAria" aria-label="Close">×</button>
       </div>
       <div class="about-blocks" data-i18n="helpBody"></div>
-      <p class="about-small computer-only" data-i18n="helpKeys"></p>
+      <p id="help-keys" class="about-small computer-only" data-i18n="helpKeys"></p>
       <button id="help-about" class="btn" data-i18n="aboutTitle">About the Piano</button>
     </div>
 

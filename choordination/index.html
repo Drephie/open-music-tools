@@ -41,6 +41,7 @@
   <link rel="modulepreload" href="../shared/sound.js">
   <link rel="modulepreload" href="../shared/ui/i18n.js">
   <link rel="modulepreload" href="../shared/ui/seo.js">
+  <link rel="modulepreload" href="../shared/ui/flat-text.js">
   <link rel="modulepreload" href="../shared/ui/strings.js">
   <link rel="modulepreload" href="../shared/media-errors.js">
   <link rel="modulepreload" href="../shared/ui/select.js">
@@ -405,6 +406,10 @@
     :is(.tutorial-content, .about-text, .about-credits, .boot-project) a:active { text-decoration-thickness: 3px; }
     .about-credits { font-size: 13px; line-height: 1.5; padding: 0 10px 10px; margin: 0; color: var(--color-text-inactive); }
     .about-credits a { color: var(--color-right); }
+    /* Paragraphs flat on both sides, short lines centered: the rule is in shared/ui/page.css, which this page doesn't load. */
+    :is(.about-text, .about-credits, .tutorial-content li:not(.hand-does)) { text-align: justify; text-wrap: wrap; -webkit-hyphens: auto; hyphens: auto; }
+    :is(.about-text, .about-credits, .tutorial-content li) :is(a, strong) { -webkit-hyphens: manual; hyphens: manual; }
+    :is(.boot-camera, .boot-project, .modal-note, .season-note, .tutorial-tip, .hand-mode) { text-align: center; text-wrap: balance; }
     @media (min-width: 900px) {
       .tutorial-tip, :is(#tutorial-modal, #boot-modal) .modal-note { font-size: 14px; line-height: 1.5; color: var(--color-text); }
       .tutorial-tip em { font-style: normal; }

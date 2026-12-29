@@ -34,7 +34,9 @@ The same rules and the same 8-bit files as the page, listening to the vocals. It
 | Whisper base (the usual one) | 40% wrong (34%) | 51% wrong (52%) | 28 s |
 | **Whisper small (the choice)** | **27% wrong (23%)** | **40% wrong (35%)** | 88 s |
 
-Both pick the right language in all 16 songs. Other languages aren't measured. The small model looks at each word about 0.12 s early. If these numbers change, change `wrongShare` in `chord-finder/chord-finder.js`, which tells people how many words to expect wrong.
+Both pick the right language in all 16 songs. Other languages aren't measured. The small model looks at each word about 0.12 s early. If these numbers change, change `wrongShare` in `chord-finder/chord-finder.js`, which tells people how many words to expect wrong (and the one in `karaoke-maker/karaoke-maker.js`).
+
+Tried and left out (2026-12-28): weighing four sentences side by side (beam search) instead of always taking the likeliest next word. Base model, ten songs (these nine and one Italian pop song): 40.6% to 38.4% wrong on average, for clearly more time; the small model on the Italian song: no better (24% before, 25% after). On that Italian song the base model got 45% of the words wrong and the small one 24%.
 
 ### Words you already have (measured 2026-12-16)
 

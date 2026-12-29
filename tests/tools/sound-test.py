@@ -107,17 +107,17 @@ PLAYS = {
     'jam-machine/': (['#play-btn'], True),
     'key-speed-changer/': (['#play-btn'], True),
     'bpm-key-finder/': (['#play-btn'], True),
+    'karaoke-maker/': (['#play-btn'], True),
     'piano/': (['.middle-c'], False),
     'ear-trainer/': (['#mode-practice', '#game-btn', '#hear-btn'], False),
     'intervle/': (['#play-btn'], False),
     'falls-flat/': (['#play-btn'], False),
-    'stringalong/': (['#play-btn'], False),
     'music-theory/': (['#course-next', '#learn-go', '#hear-btn'], False),
     'harmony-trainer/': (['#course-next', '.chip', '.hear-choice', '#setup-go', '#learn-go', '#hear-btn'], False),
     'pitch-training/': (['#start-note'], False),
     'vocal-tuner/?view=graph': (['#graph-canvas'], False),
 }
-SONGS = {'key-speed-changer/': '#file-input', 'bpm-key-finder/': '#file-input'}
+SONGS = {'key-speed-changer/': '#file-input', 'bpm-key-finder/': '#file-input', 'karaoke-maker/': '#file-input'}
 # These need a song and a model, or a camera: their page's own piano instead.
 OTHERS = ('chord-finder/', 'learn-a-song/', 'chordigits/', 'choordination/')
 ALL_ASLEEP = "states().length > 0 && states().every((s) => s === 'suspended') && navigator.audioSession.type === 'auto'"

@@ -3,7 +3,8 @@
  * cameras read it best like that. */
 #move-btn { font-size: calc(14 * var(--u)); }   /* as Start the course over */
 .move-modal [hidden] { display: none; }
-.move-modal :is(p, h3) { margin: 0; text-wrap: pretty; }
+.move-modal :is(p, h3) { margin: 0; }
+.move-modal h3 { text-wrap: balance; }
 .move-modal p:not(.about-small, .mic-msg) { font-size: var(--text-md); line-height: 1.45; }
 .move-modal h3 { font-size: var(--text-lg); line-height: 1.25; font-weight: 700; }
 .move-main, .move-found, .move-part, .move-send { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
@@ -12,7 +13,7 @@
 .move-part + .move-part { padding-top: var(--space-5); border-top: 1px solid color-mix(in srgb, var(--border-panel) 50%, transparent); }
 .move-code { align-self: center; width: min(100%, 248px); }
 .move-code svg { display: block; width: 100%; height: auto; border-radius: 12px; }
-.move-have { text-align: center; }
+.move-modal .move-have { text-align: center; text-wrap: balance; }
 .move-form { display: flex; gap: var(--space-2); }
 .move-form .btn { flex: none; }
 .move-paste {

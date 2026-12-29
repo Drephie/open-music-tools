@@ -12,6 +12,8 @@
   margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-control, 12px); font-size: calc(15 * var(--u)); line-height: 1.4; text-align: center;
   background: color-mix(in srgb, var(--color-warn-start) 16%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn-start) 45%, transparent);
 }
+/* Soft Pink's controls are pills: a tall note or text box would be a circle with its text outside. */
+body[data-theme="pink"] :is(.notice, .words-input) { border-radius: 22px; }
 
 /* 1. Give it a song */
 .pick { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; padding: var(--space-5) var(--space-4); }

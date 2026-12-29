@@ -310,7 +310,17 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 .centered-modal:not(.has-dropdowns) { scroll-padding-top: 96px; }
 .season-note { margin: var(--space-2) 0 0; font-size: 14px; line-height: 1.45; color: var(--color-right); text-wrap: pretty; }
 .about-text { font-size: var(--text-md); line-height: 1.55; margin: 0; }
-:is(.about-text, .about-small) { text-wrap: pretty; }
+/* Paragraphs are flat on both sides, short lines that stand alone are centered (Drephie,
+ * 2026-12-27). Long words break at a syllable, in the page's language, so the words of a line
+ * stay close; names, links and button names stay whole. Labels, lists of choices and lines beside
+ * a picture or a switch stay on the left. tests/tools/text-test.py measures the gaps. */
+:is(.about-text, .about-small, .learn-text, .setup-hint, .sens-hint, .flat) {
+  text-align: justify; text-wrap: wrap; -webkit-hyphens: auto; hyphens: auto;
+}
+:is(.about-text, .about-small, .learn-text, .setup-hint, .sens-hint, .flat) :is(a, strong, b, kbd) { -webkit-hyphens: manual; hyphens: manual; }
+.setting-text .about-small { text-align: start; -webkit-hyphens: manual; hyphens: manual; }   /* beside a switch */
+.season-note { text-align: center; text-wrap: balance; }
+.support-card :is(.about-text, .about-small, p) { text-align: center; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
 /* A long About text in blocks, each with its heading. */
 .about-blocks { display: flex; flex-direction: column; gap: var(--space-2); }
 .about-blocks h3 { margin: var(--space-2) 0 0; font-size: var(--text-md); font-weight: 700; line-height: 1.3; }
@@ -319,7 +329,7 @@ html.window-open.keeps-scrollbar { scrollbar-gutter: stable; }
 .about-blocks ol { list-style: decimal; } .about-blocks ul { list-style: disc; }
 .about-blocks li::marker { color: var(--color-right); font-weight: 700; }
 .about-text a, .about-small a { color: var(--color-right); font-weight: 700; text-underline-offset: 3px; }
-.about-lead { font-size: var(--text-lg); line-height: 1.45; font-weight: 600; text-wrap: pretty; }
+.about-lead { font-size: var(--text-lg); line-height: 1.45; font-weight: 600; }
 .about-small { font-size: var(--text-sm); line-height: 1.5; margin: 0; color: var(--color-text-inactive); }
 
 .tool-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm); font-weight: 600; line-height: 1.3; color: var(--color-text-inactive); }

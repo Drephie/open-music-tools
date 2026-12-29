@@ -20,6 +20,14 @@ The rules every tool follows, agreed in the design overhaul (started 2026-12-23;
 - Colour never says something alone: right has a tick, wrong a cross, the choice in use a tick.
 - The bright button (`btn-primary`) is the one most people want next. One per screen, never the one that erases.
 
+## Text: flat or centered (Drephie, 2026-12-27)
+
+- **A paragraph is flat on both sides** (`text-align: justify` with `hyphens: auto`, the class `flat` or one of the classes named in `shared/ui/page.css`): About, Help, lessons, hints under a setting, Privacy and Terms. **A short text that stands alone is centered** and balanced: intros, captions, the holiday note, the Patreon window.
+- **On the left stay** headings over a paragraph, labels, lists of choices, song names, chords and words, and lines beside a picture, a switch or a button.
+- **No wide holes.** `shared/ui/flat-text.js` tunes a paragraph whose lines stretch too much and centers it when nothing helps (mostly the credits, on phones). `text-wrap: pretty` never goes on flat text: it makes the holes.
+- Names, links and button names stay whole; an address never gets a hyphen.
+- `python3 tests/tools/text-test.py` measures every text in the three languages; `--theme=retro` for another theme.
+
 ## The bar at the top (Drephie, 2026-12-28)
 
 - **The same place in every tool:** the house in the window's top left corner, then the tool's name; Settings in the top right corner, "?" just left of it, recording left of "?". Every one is 44 px, 8 px apart.

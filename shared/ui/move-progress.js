@@ -35,9 +35,9 @@ const HTML = `
     <div class="move-cols">
       <section class="move-part" aria-labelledby="move-send-h">
         <h3 id="move-send-h" data-i18n="moveSendH"></h3>
-        <p class="move-none" data-i18n="moveNone" hidden></p>
+        <p class="move-none flat" data-i18n="moveNone" hidden></p>
         <div class="move-send">
-          <p data-i18n="moveSend"></p>
+          <p class="flat" data-i18n="moveSend"></p>
           <div class="move-code"></div>
           <p class="move-have about-small"></p>
           <button type="button" class="btn move-link"></button>
@@ -46,7 +46,7 @@ const HTML = `
       </section>
       <section class="move-part" aria-labelledby="move-get-h">
         <h3 id="move-get-h" data-i18n="moveGetH"></h3>
-        <p id="move-get-p" data-i18n="moveGet"></p>
+        <p id="move-get-p" class="flat" data-i18n="moveGet"></p>
         <form class="move-form">
           <input type="url" class="move-paste" placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria="movePaste" aria-describedby="move-get-p">
           <button type="submit" class="btn move-open" data-i18n="moveOpen"></button>
@@ -60,7 +60,7 @@ const HTML = `
     </div>
   </div>
   <div class="move-found" hidden>
-    <p class="move-say"></p>
+    <p class="move-say flat"></p>
     <table class="move-table"><thead><tr><th scope="col" data-i18n="moveStars"></th><th scope="col" class="move-here" data-i18n="moveHere"></th><th scope="col" class="move-after" data-i18n="moveAfter"></th></tr></thead><tbody></tbody></table>
     <p class="about-small move-keep" data-i18n="moveKeep"></p>
     <p class="mic-msg move-blocked" role="alert" hidden></p>

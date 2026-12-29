@@ -20,16 +20,16 @@
 export const SEO = {
   "": {
     "en": {
-      "title": "Open Music Tools – Free Online Music Tools by Drephie",
-      "desc": "Free music tools in your browser: find a song’s chords, split the vocals, train your ear and voice, play daily pitch games. By vocal coach Drephie. No ads."
+      "title": "Open Music Tools: Sing, Play and Train Your Ear",
+      "desc": "Play chords with your hands, train your ear and voice, find a song’s chords. Free, in your browser, no ads. You make the music, not AI."
     },
     "es": {
-      "title": "Open Music Tools – Herramientas musicales gratis de Drephie",
-      "desc": "Herramientas musicales gratis en tu navegador: acordes de canciones, separador de voz, cursos de entrenamiento auditivo y canto, juegos diarios. De Drephie, vocal coach. Sin anuncios."
+      "title": "Open Music Tools: canta, toca y entrena tu oído",
+      "desc": "Toca acordes con las manos, entrena el oído y la voz, encuentra los acordes de una canción. Gratis, en tu navegador, sin anuncios. La música la haces tú, no la IA."
     },
     "it": {
-      "title": "Open Music Tools – Strumenti musicali gratis di Drephie",
-      "desc": "Strumenti musicali gratis nel browser: accordi delle canzoni, separatore di voce, corsi di ear training e canto, giochi quotidiani. Di Drephie, vocal coach. Niente pubblicità."
+      "title": "Open Music Tools: canta, suona e allena l’orecchio",
+      "desc": "Suona accordi con le mani, allena l’orecchio e la voce, trova gli accordi di una canzone. Gratis, nel browser, senza pubblicità. La musica la fai tu, non l’IA."
     }
   },
   "choordination": {
@@ -134,23 +134,6 @@ export const SEO = {
       "about": "Falls Flat è un gioco quotidiano e gratuito per allenare l’orecchio: ogni giorno ci sono tre accordi con una nota stonata. Ascolta l’accordo e le sue note una alla volta, e trova quale è troppo alta o troppo bassa."
     }
   },
-  "stringalong": {
-    "en": {
-      "title": "Stringalong – Daily Melody Puzzle: Draw the Tune | Open Music Tools",
-      "desc": "Stringalong is a free daily music puzzle: draw one line through every pad until it sings a famous tune. A new hidden song every day, in three parts, to play by ear.",
-      "about": "Stringalong is a free daily music puzzle: every day a famous song hides on three small boards. Listen to a phrase, then draw one unbroken line through every pad so that the line sings the same tune."
-    },
-    "es": {
-      "title": "Stringalong – Juego diario de melodías | Open Music Tools",
-      "desc": "Stringalong es un juego musical diario y gratis: dibuja una línea por todos los botones hasta que cante una melodía famosa. Cada día, una canción escondida en tres partes.",
-      "about": "Stringalong es un juego musical diario y gratis: cada día una canción famosa se esconde en tres tableros pequeños. Escucha una frase y dibuja una sola línea por todos los botones para que la línea cante la misma melodía."
-    },
-    "it": {
-      "title": "Stringalong – Gioco quotidiano di melodie | Open Music Tools",
-      "desc": "Stringalong è un gioco musicale quotidiano e gratuito: disegna una linea attraverso tutti i tasti finché canta una melodia famosa. Ogni giorno una canzone nascosta in tre parti.",
-      "about": "Stringalong è un gioco musicale quotidiano e gratuito: ogni giorno una canzone famosa si nasconde in tre piccole griglie. Ascolta una frase e disegna una sola linea attraverso tutti i tasti, così che la linea canti la stessa melodia."
-    }
-  },
   "jam-machine": {
     "en": {
       "title": "Jam Machine – Free Backing Tracks and Chord Progressions | Open Music Tools",
@@ -234,6 +217,23 @@ export const SEO = {
       "title": "Impara una canzone al pianoforte – Gli accordi un passo alla volta | Open Music Tools",
       "desc": "Dai una canzone che ti piace: trova gli accordi e ti mostra dove mettere le mani sul pianoforte, prima lentamente e poi con la canzone. Gratis, per principianti. Niente viene caricato.",
       "about": "Impara a suonare al pianoforte una canzone che ti piace: scegli un MP3 o un altro file, guarda con quali tasti e dita si suona ogni accordo, esercitati sui cambi, suona qualche battuta lentamente in loop e poi suona con tutta la canzone."
+    }
+  },
+  "karaoke-maker": {
+    "en": {
+      "title": "Karaoke Maker – Make Karaoke from Any Song or YouTube Link, Free | Open Music Tools",
+      "desc": "Make karaoke from a song you have, free, on your device. Open a sound or video file, or paste a YouTube link on a computer: the voice goes quiet and the words light up as they are sung. Nothing is uploaded.",
+      "about": "Turn a song you have into karaoke on your own device: open a sound or video file, or paste a YouTube link on a computer. The voice is taken out, the words are found and light up as they are sung, and you can fix any wrong word."
+    },
+    "es": {
+      "title": "Creador de karaoke – Haz karaoke con cualquier canción o YouTube, gratis | Open Music Tools",
+      "desc": "Haz karaoke gratis con una canción que tengas, en tu dispositivo. Abre un archivo de sonido o vídeo, o pega un enlace de YouTube en un equipo de escritorio o portátil: la voz se apaga y la letra se ilumina a tiempo. No se sube nada.",
+      "about": "Convierte una canción que tengas en karaoke en tu propio dispositivo: abre un archivo de sonido o vídeo, o pega un enlace de YouTube en un equipo de escritorio o portátil. Se quita la voz, se encuentra la letra, que se ilumina a medida que se canta, y puedes corregir cualquier palabra."
+    },
+    "it": {
+      "title": "Crea karaoke – Fai il karaoke da una canzone o da YouTube, gratis | Open Music Tools",
+      "desc": "Crea gratis il karaoke di una canzone che hai, sul tuo dispositivo. Apri un file audio o video, o incolla un link di YouTube su un computer: la voce si spegne e le parole si illuminano a tempo. Niente viene caricato.",
+      "about": "Trasforma una canzone che hai in karaoke sul tuo dispositivo: apri un file audio o video, o incolla un link di YouTube su un computer. La voce viene tolta, le parole vengono trovate e si illuminano mentre si cantano, e puoi correggere ogni parola sbagliata."
     }
   },
   "vocal-splitter": {
@@ -353,6 +353,20 @@ export const SEO = {
       "title": "Vocalizzi – Esercizi per cantare intonati | Open Music Tools",
       "desc": "Esercizi di canto online e gratuiti: il pianoforte suona un vocalizzo su una base, tu lo ricanti e vedi quali note hai cantato intonate. Niente viene registrato.",
       "about": "Vocalizzi ed esercizi di canto gratuiti: ascolta il pianoforte, ricanta ogni esercizio e guarda nota per nota dove la tua voce era intonata, per allenare l’intonazione e cantare meglio."
+    }
+  },
+  "mission": {
+    "en": {
+      "title": "Our mission – Open Music Tools",
+      "desc": "Music belongs to everyone who wants to make it: why Open Music Tools exists, and what it wants to become."
+    },
+    "es": {
+      "title": "Nuestra misión – Open Music Tools",
+      "desc": "La música es de quien quiera hacerla: por qué existe Open Music Tools y en qué quiere convertirse."
+    },
+    "it": {
+      "title": "La nostra missione – Open Music Tools",
+      "desc": "La musica è di chiunque voglia farla: perché esiste Open Music Tools e che cosa vuole diventare."
     }
   },
   "privacy": {
