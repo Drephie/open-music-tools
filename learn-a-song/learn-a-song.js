@@ -359,6 +359,7 @@ function render() {
   $('play-box').hidden = learning;
   $('shape-box').hidden = step !== 1;
   $('next-box').hidden = learning;
+  $('next-box').parentElement.classList.toggle('playing', !learning);
   $('also').hidden = !learning;
   $('piece-row').hidden = step !== 3;
   $('pos-row').hidden = step !== 4;
@@ -642,7 +643,8 @@ function showNow() {
   const key = waiting ? -2 : next ? left * 1000 + next.i : -3;
   if (key !== shownBeats) {
     shownBeats = key;
-    $('next-box').innerHTML = waiting ? `<strong>${t('countIn')}</strong>` : next ? `${tf('next', { chord: `<strong>${htmlOf(song.played[next.i])}</strong>` })} <span class="beats">${tf(left === 1 ? 'beatsOne' : 'beatsMany', { n: left })}</span>` : step === 3 ? '' : t('lastChord');
+const beats = next && tf(left === 1 ? 'beatsOne' : 'beatsMany', { n: left });
+    $('next-box').innerHTML = waiting ? `<strong>${t('countIn')}</strong>` : next ? `<span class="next-name">${tf('next', { chord: `<strong>${htmlOf(song.played[next.i])}</strong>` })}</span><span class="beats"><span class="beat-dots" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i${k < left ? ' class="on"' : ''}></i>`).join('')}</span><span class="beats-text">${beats}</span></span>` : step === 3 ? '' : t('lastChord');
   }
   if (step === 4) {
     const s = $('pos-slider');

@@ -11,11 +11,11 @@ You give Choordination or Chordigits a song. The screen then tells you, in time,
 
 **1. Give it a song.** A new button, **Learn a song**, in both tools. A song file, a YouTube link (computers, Chrome or Edge) or a Chord Finder project, as in Learn a Song. The chords, key, beats and words are found on the device. The camera rests while the song is read.
 - The tool sets itself to the song's key, and puts your own settings back when you close the song.
-- **Words:** heard by themselves, often with mistakes, so "Have the words? Paste them" is there too, as in the Karaoke Maker.
+- **Words:** heard by themselves, often with mistakes, so "Have the words? Paste them" is there too, as in the Karaoke Maker. **With words pasted, it only starts when each has its real place in the song** *(Drephie, 2026-12-29)*; if that can't be found, or they are another song's, it says so and shows none of them. The same in the Karaoke Maker and the Chord Finder.
 
 **2. The guide on the screen.**
 - **Now** and **Next:** two chords with their names, and what to do for each one in this tool:
-  - Chordigits: the pictures of the two hands (how many fingers; palm, back or sideways; colour fingers), the 3D ones already in How to play.
+  - Chordigits: the pictures of the two hands (how many fingers; palm, back or sideways; colour fingers), the 3D ones already in How to play. With colour fingers it is one picture: the hand as it is held, with those fingers up ("1 finger, sideways") *(Drephie)*.
   - Choordination: the slice to choose on each wheel, also outlined on the wheels themselves.
 - **The words:** the line being sung, with the next one under it, and each chord above the syllable where it changes.
 - **The time, for the eyes** *(Drephie)*: a dot for each beat left before the next chord, going out one by one. Always there, also while recording.
@@ -33,7 +33,8 @@ You give Choordination or Chordigits a song. The screen then tells you, in time,
 **4. Recording.**
 - The tool's own Record, as it is (sound only or video, "Record my voice").
 - **You see** the guide: chords, words and beats. **The video never has it:** no words, no suggested chords, no beats, no outlines on the wheels *(Drephie)*.
-- **You hear and record only your instrument, and your voice if "Record my voice" is on.** The click and the original song turn off by themselves and come back afterwards *(Drephie)*.
+- **You hear and record only your instrument, and your voice if "Record my voice" is on.** The original song turns off by itself and comes back afterwards. So does the click, unless you tick **Hear the click while recording** in the Record window: it never goes into the file, but with the voice on it needs headphones, or the microphone hears it *(Drephie)*.
+- **The beat you see is bigger:** where the controls were, a wide bar for each beat of the measure, the first in another colour.
 - A silent count on screen (4, 3, 2, 1) before it starts; the count isn't in the video.
 - The speed is the one you practised at.
 
@@ -55,7 +56,7 @@ Pasting guitar tabs *(Drephie)*. Fixing a wrong chord here (Learn a Song gets th
 
 | Control | Range | Default |
 |---|---|---|
-| Click | on / off (always off while recording) | on |
+| Click | on / off (off while recording, unless asked for) | on |
 | Original song | on / off (always off while recording) | on |
 | Voice, Instruments | 0 to 100% each | 50% |
 | Speed | 50 to 100% | 100% |
@@ -64,7 +65,7 @@ Pasting guitar tabs *(Drephie)*. Fixing a wrong chord here (Learn a Song gets th
 
 ## Layout
 
-**Computer:** the guide in a band at the top, over the tool's name (a video still shows the name): Now on the left, Next on the right, the words between them, and under the words the controls: a line back, play, a line on, Repeat, Click, Song options, close. Volumes, speed, Wait for me and Words are in Song options. Record stays the tool's own button. **Phone, sideways:** the same, smaller: one line of words; Repeat and Click move to Song options. Choordination's wheels and touch pads move under the band, in a video too. The yellow outline shows the chord to get ready for.
+**Computer:** the guide in a band at the top, over the tool's name (a video still shows the name): three chords: Now on the left, Next in the middle over the words, Then on the right, and under the words the controls: a line back, play, a line on, Repeat, Click, Song options, close. Volumes, speed, Wait for me and Words are in Song options. Record stays the tool's own button. **Phone, sideways:** the same, smaller: one line of words; Repeat and Click move to Song options. Choordination's wheels and touch pads move under the band, in a video too. The yellow outline shows the chord to get ready for.
 
 ## Remembered
 

@@ -674,6 +674,7 @@ recordBtn.addEventListener('click', async (e) => {
   if (!rack) return;
   recorder.prepare();
   $('rec-video').hidden = !recorder.canFilm();
+  if (guide) guide.askClick($('rec-audio'));
   modals.open(recModal, opener);
 });
 function setFilming(on) { if (filming !== on) { filming = on; layout(); picture.changed(); } }

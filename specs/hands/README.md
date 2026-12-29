@@ -12,6 +12,7 @@ Look at them: `python3 -m http.server 8000`, then http://localhost:8000/specs/ha
 | `sign-fist` | closed hand | Chordigits, silence |
 | `sign-6-asl`, `sign-7-asl` | sign language's 6 and 7: thumb on the little finger, thumb on the ring finger | Chordigits' other hand signs |
 | `chordigits-hands` | all of Chordigits' signs side by side in one picture, small: greys, their outline (`-shape`), glass | `chordigits/hands*.webp` |
+| `chordigits-colors` | the hand with 1 to 3 colour fingers up: palm, back, sideways (nine pictures, made from `left-palm-1` to `left-edge-3`); same three files | `chordigits/hands-colors*.webp`, in the song guide |
 | `choordination-hands` | `left-pinch` and `pinch` side by side, small: greys, `-shape`, glass | `choordination/hands*.webp`, used by `choordination/hands.css` |
 | `learn-hands` | both piano hands in one picture, each on its own C to G, an octave apart: 324.5 x 196 mm (greys, `-shape`, `-shadow`, glass) | `learn-a-song/hands*.webp`, placed by `learn-a-song/hands.js` |
 | `left-palm`, `left-back`, `left-edge` | palm, back, side of the left hand | Chordigits' other hand: major, minor, as the key has it |

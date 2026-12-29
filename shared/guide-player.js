@@ -15,7 +15,8 @@
  *     player.time()            where the song is, as it is heard; while counting in, before `at`
  *     player.setSpeed(n)       0.5 to 1, also while it plays
  *     player.setLevel(id, n)   0 to 1, for each part, and 'click'
- *     player.setQuiet(on)      a recording: no song and no click, the time goes on
+ *     player.setQuiet(on, { click = false })   a recording: no song, and the click only when
+ *         asked for (in headphones); the time goes on
  *     player.close()           lets the song go
  *   beatAfter(beats, time) -> the number of the first beat at or after a time
  *
@@ -33,11 +34,13 @@ export function beatAfter(beats, time) {
 }
 
 export function createGuidePlayer({ onEnd = () => {} } = {}) {
-  let ctx = null, songOut = null, clickOut = null, run = 0, timer = 0, speed = 1, quiet = false, at = 0;
+  let ctx = null, songOut = null, clickOut = null, run = 0, timer = 0, speed = 1, quiet = false, still = false, at = 0;   // still: no click either
+ 
   let song = { seconds: 0, parts: [], beats: [], strong: [], semitones: 0 };
   let set = null;    // the parts as they sound: { parts: [{ id, gain }], stretch: a Promise, sources, stretched: which of the two is heard }
   let live = null;   // { from: song time, when: context time, clicked: the next beat to click, count }
   const levels = { click: 1 }, loud = (id) => (levels[id] ?? 1) ** 2;   // squared: half way sounds about half as loud
+  const clickLevel = () => (still ? 0 : quiet ? 0.5 : loud('click'));   // asked for in a recording: heard, also when it is off for practice
 
   function context() {
     if (ctx) return ctx;
@@ -51,7 +54,7 @@ export function createGuidePlayer({ onEnd = () => {} } = {}) {
     trim.gain.value = 10 ** (-2 * (1 - 1 / 20) * 0.6 / 20);   // a compressor turns its sound up by itself by this much
     songOut.connect(hold).connect(trim).connect(ctx.destination);
     clickOut.connect(ctx.destination);
-    songOut.gain.value = quiet ? 0 : 1; clickOut.gain.value = quiet ? 0 : loud('click');
+    songOut.gain.value = quiet ? 0 : 1; clickOut.gain.value = clickLevel();
     return ctx;
   }
   const heard = () => ctx.currentTime - (ctx.outputLatency || 0);
@@ -207,15 +210,15 @@ export function createGuidePlayer({ onEnd = () => {} } = {}) {
     setLevel(id, n) {
       levels[id] = n;
       if (!ctx) return;
-      if (id === 'click') { if (!quiet) clickOut.gain.setTargetAtTime(loud('click'), ctx.currentTime, FADE); return; }
+      if (id === 'click') { clickOut.gain.setTargetAtTime(clickLevel(), ctx.currentTime, FADE); return; }
       if (set) for (const p of set.parts) if (p.id === id) p.gain.gain.setTargetAtTime(loud(id), ctx.currentTime, FADE);
     },
-    setQuiet(on) {
-      quiet = on;
+    setQuiet(on, { click = false } = {}) {
+      quiet = on; still = on && !click;
       if (!ctx) return;
       const now = ctx.currentTime;
       songOut.gain.setTargetAtTime(on ? 0 : 1, now, FADE / 2);
-      clickOut.gain.setTargetAtTime(on ? 0 : loud('click'), now, FADE / 2);
+      clickOut.gain.setTargetAtTime(clickLevel(), now, FADE / 2);
     },
     setParts(parts) {
       const was = live, here = was ? api.time() : at, old = set;

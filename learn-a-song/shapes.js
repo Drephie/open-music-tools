@@ -32,12 +32,13 @@
  *     name (never E# or Cb)
  *   LOW..HIGH   the right hand's keys: F3..B4, middle C in the middle. Only a
  *     shape whose lowest note is fixed may go higher: one the person picked (up
- *     to E5), or a chord like C/E for the right hand only (up to Eb5). The left hand: C2..B2.
+ *     to E5), or a chord like C/E for the right hand only (up to Eb5). The left hand: F2..E3,
+ *     right under it (Drephie, 2026-12-29: two octaves lower was too low).
  */
 import { CHORD_TYPES, chordName } from '../shared/chords.js';
 import { closeVoicings, voicingDistance, spellOnLetter, pc, LETTERS } from '../shared/theory.js';
 
-export const LOW = 53, HIGH = 71, LEFT_LOW = 36;
+export const LOW = 53, HIGH = 71, LEFT_LOW = 41;
 const NOTES = Object.fromEntries(CHORD_TYPES.map((t) => [t.id, [...new Set(t.iv.map(pc))]]));
 const MIDDLE = (LOW + HIGH) / 2;
 const intervals = (type) => NOTES[type] || NOTES.maj;
@@ -84,7 +85,7 @@ function waysTo(chord, hands, pick) {
   const fit = ways.filter((w) => top(w) <= HIGH);
   if (!fit.length) ways = ways.filter((w) => top(w) === Math.min(...ways.map(top))); else ways = fit;
   return ways.map((w) => ({
-    key: chordKey(chord), inversion: w.inversion, right: w.notes, left: left === null ? null : LEFT_LOW + left,
+    key: chordKey(chord), inversion: w.inversion, right: w.notes, left: left === null ? null : LEFT_LOW + pc(left - LEFT_LOW),
     fingers: fingersFor(w.notes), leftFinger: 5, skipped,
   }));
 }

@@ -7,7 +7,7 @@
  *
  *   createNoteReader(sampleRate) -> { size, read(samples) }
  *     size: how many samples one look needs (about a third of a second)
- *     read(Float32Array(size)) -> { level, notes: Float32Array(12) }
+ *     read(Float32Array(size), wanted) -> { level, notes: Float32Array(12) }
  *       level: how loud, 0..1 (rms); notes: how strongly each note class (C
  *       first) sounds, the strongest 1. A piano note holds others in it (its
  *       overtones: a C has a G and an E inside), so the sound is explained as a
@@ -17,6 +17,12 @@
  *       right chords taken as right, 2% of those with a wrong key, 6% with a key
  *       too many, 0.3% of other chords. The weak spot is a forgotten note: 10%
  *       still pass, 31% when it is the 5th, because a low note has it inside.
+ *       wanted: the note classes of the chord it waits for, taken a little more easily than the
+ *       others. Added 2026-12-29: Drephie's piano passed only with the bass as low as it was shown.
+ *       Which octave was never asked for, but the limits had been set with that bass alone. The
+ *       trial with new chords in every room, before and after: right chords 86 -> 94%, with
+ *       another bass 90 -> 95%, without it 76 -> 88%; a wrong key 1 -> 4%, a key too many
+ *       3 -> 7%, a forgotten note 9 -> 20%, the 5th 14 -> 29%, other chords 0%.
  *   EAR   the judge's limits
  *   createChordJudge(wanted, options) -> { next({ time, level, notes }) -> state, reset() }
  *     wanted: the note classes of the chord. state: { playing, right, heard:
@@ -33,6 +39,9 @@ const LOW = 36, HIGH = 84, PER = 5, FIRST = 33, TOP = 112, BANDS = (TOP - FIRST)
 const OVERTONES = 18;
 
 export const EAR = { wanted: 0.02, other: 0.08, ease: 0.6, level: 0.003, hold: 0.18, patience: 0.9 };
+
+// The price of a note that explains the sound: knowing the chord, its own notes cost less.
+export const PRICE = { any: 0.12, wanted: 0.08 };
 
 function makeFft(n) {
   const bits = Math.log2(n), rev = new Uint32Array(n), cos = new Float64Array(n / 2), sin = new Float64Array(n / 2);
@@ -123,8 +132,8 @@ export function createNoteReader(sampleRate) {
 
   // The sum of whole notes nearest to the sound (a note can't be less than
   // silent), where each note has a price, so the fewest are used.
-  const PRICE = 0.12;
-  function explain(out) {
+  function explain(out, wanted) {
+    const price = shapes.map((_, i) => (wanted && wanted.includes((LOW + i) % 12) ? PRICE.wanted : PRICE.any));
     const like = shapes.map((s) => { let v = 0; for (let b = 0; b < BANDS; b++) v += s[b] * out[b]; return v; }), x = new Float64Array(n);
     for (let i = 0; i < n; i++) x[i] = real(out, i) ? like[i] : 0;
     const inUse = []; // only notes that may sound
@@ -132,7 +141,7 @@ export function createNoteReader(sampleRate) {
     for (let r = 0; r < 80; r++) {
       let most = 0;
       for (const i of inUse) {
-        let d = like[i] - PRICE;
+        let d = like[i] - price[i];
         const row = pairs[i];
         for (const j of inUse) if (j !== i) d -= row[j] * x[j];
         const now = d > 0 ? d : 0;
@@ -146,10 +155,10 @@ export function createNoteReader(sampleRate) {
 
   return {
     size,
-    read(samples) {
+    read(samples, wanted = null) {
       const { level, out } = look(samples), notes = new Float32Array(12);
       if (!level) return { level, notes };
-      const x = explain(out);
+      const x = explain(out, wanted);
       x.forEach((v, i) => { const k = (LOW + i) % 12; notes[k] = Math.max(notes[k], v); });
       const top = Math.max(...notes);
       if (top > 0) for (let k = 0; k < 12; k++) notes[k] /= top;

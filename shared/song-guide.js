@@ -30,6 +30,7 @@
  *   await guide.countIn()   before a recording: silent from now on, goes to where the practice
  *                           last began and counts in; it comes back one beat before the song
  *   guide.recorded()        the recording is over: the song and the click are back
+ *   guide.askClick(button)  the Record window opens: puts "Hear the click" before its first button
  *   guide.redraw()          after a change of language, theme, note names or hands
  *   guide.stop()            pause (the page is left)
  *   guide.key(e)            a keydown the tool doesn't use: true when it was for the guide
@@ -49,7 +50,7 @@ import { matchText, fitWords, keepPace, knownShare, hasTimes, OTHER_SONG, layWor
 import { guessLang } from './syllables.js';
 import { moveChord, moveKey } from './chords.js';
 import { layOut } from './bars.js';
-import { createGuidePlayer } from './guide-player.js';
+import { createGuidePlayer, beatAfter } from './guide-player.js';
 import { planGuide, stepInfo, isPlayed, stepAt, beatsLeft, guidePieces, pieceAt } from './song-guide-rules.js';
 import { mergeStrings, createI18n } from './ui/i18n.js';
 import { HUB_STRINGS } from './ui/strings.js';
@@ -76,7 +77,7 @@ const yes = (x, other) => (typeof x === 'boolean' ? x : other), share = (x, othe
 
 export function createSongGuide(tool) {
   const s = loadSettings(SETTINGS_KEY);
-  const settings = { click: yes(s.click, true), song: yes(s.song, true), volume: share(s.volume, 50), voice: share(s.voice, 50), band: share(s.band, 50), speed: share(s.speed, 100, 50), waitMe: yes(s.waitMe, false), words: yes(s.words, true), ytSilent: yes(s.ytSilent, false) };
+  const settings = { click: yes(s.click, true), recClick: yes(s.recClick, false), song: yes(s.song, true), volume: share(s.volume, 50), voice: share(s.voice, 50), band: share(s.band, 50), speed: share(s.speed, 100, 50), waitMe: yes(s.waitMe, false), words: yes(s.words, true), ytSilent: yes(s.ytSilent, false) };
   const save = () => saveSettings(SETTINGS_KEY, settings);
   const { t, tf } = createI18n({ strings: mergeStrings(HUB_STRINGS, GUIDE_STRINGS), getLang: tool.lang });
 
@@ -128,7 +129,7 @@ export function createSongGuide(tool) {
   const card = (which) => `<div class="sg-card sg-${which}"><div class="sg-what"><p class="sg-label"><span data-sg="${which}"></span><svg class="sg-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.6l4 4 8-9"/></svg></p><p class="sg-chord"></p>${which === 'next' ? '<div class="sg-dots" role="img"><i></i><i></i><i></i><i></i></div>' : ''}</div><div class="sg-hands"></div></div>`;
   const button = (name, key, icon = name) => `<button type="button" class="sg-ctl sg-${name}" data-sg-aria="${key}">${svg(icon)}</button>`;
   layer.innerHTML = `<div class="sg-aim" aria-hidden="true"></div><section class="sg-band" data-sg-aria="guideAria"><div class="sg-grid">${card('now')}${card('next')}${card('then')}<div class="sg-mid"><p class="sg-line"></p><p class="sg-after"></p><p class="sg-tell" role="status"></p></div>
-    <div class="sg-bar">${button('back', 'prevLine', 'prev')}${button('toggle', 'play', 'play')}${button('forth', 'nextLine', 'next')}${button('repeat', 'repeat')}${button('click', 'click')}${button('options', 'options')}${button('leave', 'leave', 'close')}</div></div></section>`;
+    <div class="sg-bar">${button('back', 'prevLine', 'prev')}${button('toggle', 'play', 'play')}${button('forth', 'nextLine', 'next')}${button('repeat', 'repeat')}${button('click', 'click')}${button('options', 'options')}${button('leave', 'leave', 'close')}</div><div class="sg-pulse" aria-hidden="true"></div></div></section>`;
   tool.stage.append(layer);
   const d = (c) => dialog.querySelector(`.sg-${c}`), o = (c) => options.querySelector(`.sg-${c}`), l = (c) => layer.querySelector(`.sg-${c}`);
   const nowCard = l('now'), nextCard = l('next'), thenCard = l('then'), dots = [...l('dots').children];
@@ -534,6 +535,7 @@ export function createSongGuide(tool) {
     const n = playing && time < player.begins - 0.02 ? Math.min(song.chart.per, Math.ceil((player.begins - time) / song.beat - 0.05)) : 0;
     if (shown.count !== n) { shown.count = n; l('mid').dataset.count = l('band').dataset.count = n || ''; }
     if (counting && time >= player.begins - song.beat) { counting(); counting = null; }
+    if (quiet) drawPulse(time, playing);
     const target = next && !next.rest && (toGo < 4 * song.beat || !playing) ? next : now && !now.rest && !done.has(i) ? now : null;
     if (shown.target !== target || ++frames % 20 === 0) {   // 20: a window or a wheel that changed its size
       shown.target = target;
@@ -541,6 +543,22 @@ export function createSongGuide(tool) {
       if (shown.aim !== aim) { shown.aim = aim; l('aim').innerHTML = aim; }
       place();
     }
+  }
+
+  // A recording is silent, so its beat is seen: where the buttons were, one wide bar for each
+  // beat of the measure, the first in another colour.
+  function drawPulse(time, playing) {
+    const { per, beats } = song.chart, el = l('pulse');
+    if (el.children.length !== per) el.innerHTML = '<i></i>'.repeat(per);
+    let on = -1;
+    if (playing && time < player.begins - 0.02) on = per - Math.min(per, Math.ceil((player.begins - time) / song.beat - 0.05));
+    else if (playing) {
+      const b = beatAfter(beats, time + 0.02) - 1;
+      let first = b;
+      while (first >= 0 && !song.strong[first]) first--;
+      if (b >= 0) on = first >= 0 ? (b - first) % per : (per - (song.strong.indexOf(true) - b) % per) % per;
+    }
+    if (shown.pulse !== on) { shown.pulse = on; [...el.children].forEach((x, k) => x.classList.toggle('sg-lit', k === on)); }
   }
 
   // --- THE CONTROLS ---
@@ -609,9 +627,16 @@ export function createSongGuide(tool) {
       if (!song || layer.hidden) return Promise.resolve();
       pause();
       quiet = true;
-      player.setQuiet(true);
+      player.setQuiet(true, { click: settings.recClick });
       tell('');
       return new Promise((go) => { counting = go; start(from).then(() => { if (!player.playing && counting) { counting(); counting = null; } }); });
+    },
+    askClick(button) {
+      const box = button.parentElement;
+      box.querySelectorAll('.sg-rec-click').forEach((el) => el.remove());
+      if (!song || layer.hidden) return;
+      button.insertAdjacentHTML('beforebegin', `<label class="rec-voice sg-rec-click"><input type="checkbox"${settings.recClick ? ' checked' : ''}> <span>${escaped(t('recClick'))}</span></label><p class="${button.previousElementSibling.className} sg-rec-click">${escaped(t('recClickTip'))}</p>`);
+      box.querySelector('.sg-rec-click input').addEventListener('change', (e) => { settings.recClick = e.target.checked; save(); });
     },
     recorded() { if (!quiet) return; quiet = false; pause(); player.setQuiet(false); if (counting) { counting(); counting = null; } },
     redraw() { shown = { height: shown.height }; delete nowCard.dataset.step; delete nextCard.dataset.step; delete thenCard.dataset.step; relabel(); wait.redraw(); },

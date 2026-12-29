@@ -27,7 +27,7 @@ export function checkShapes(shapes, chordTypes) {
       ok(s.fingers.length === r.length && s.fingers.every((f, i) => f >= 1 && f <= 5 && (!i || f > s.fingers[i - 1])), `fingers go up: ${text} ${s.fingers}`);
       const bass = c.bass ?? c.root;
       ok([...played].every((n) => want.has(n) || n === bass), `no strange note: ${text}`);
-      if (hands === 'both') ok(s.left >= 36 && s.left < 48 && pc(s.left) === bass, `the bass: ${text}`);
+      if (hands === 'both') ok(s.left >= 41 && s.left < 53 && s.left < r[0] && pc(s.left) === bass, `the bass: ${text}`);
       if (hands === 'both' && want.has(bass)) ok(played.size === want.size, `every note of the chord: ${text}`);
       if (hands === 'right' && want.has(bass) && bass !== c.root) ok(pc(r[0]) === bass, `the bass is the lowest: ${text}`);
       if (hands === 'right' && !want.has(bass)) ok(s.skipped, `says the bass is left out: ${text}`);
@@ -49,7 +49,7 @@ export function checkShapes(shapes, chordTypes) {
     same(right([C(0), C(5), C(7), C(0)]), [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]], 'C F G C');
     same(right([C(0), C(9, 'min'), C(5), C(7)]), [[60, 64, 67], [60, 64, 69], [60, 65, 69], [59, 62, 67]], 'C Am F G');
     same(right([C(0), C(null, null), C(0)]), [[60, 64, 67], null, [60, 64, 67]], 'a silence keeps the hand where it was');
-    same(planShapes([C(0, 'maj', 4)])[0].left, 40, 'C/E: the left hand on E');
+    same(planShapes([C(0, 'maj', 4)])[0].left, 52, 'C/E: the left hand on E');
     same(right([C(0, 'maj', 4)], { hands: 'right' }), [[64, 67, 72]], 'C/E, right hand only');
     same(handNotes(C(0, '9')).right, [2, 4, 7, 10], 'C9: the left hand has the C');
     same(handNotes(C(0, '9'), 'right').right, [0, 2, 4, 10], 'C9, right hand only: no G');

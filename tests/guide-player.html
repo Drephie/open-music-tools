@@ -90,6 +90,10 @@
       const t0 = p.time(), c0 = p.context.currentTime, none = await hear(p, 1.2), t1 = p.time(), c1 = p.context.currentTime;
       say('Recording: nothing at all is heard', peak(none.x) < 0.0005, peak(none.x).toFixed(6));
       say('and the time goes on', Math.abs((t1 - t0) - (c1 - c0)) < 0.06, (t1 - t0).toFixed(2));
+      p.setLevel('band', 1); p.setLevel('click', 0); p.setQuiet(true, { click: true }); await wait(0.3);
+      const only = await hear(p, 1.2);
+      say('Recording with the click asked for: the click, and none of the song', peak(only.x) > 0.05 && top(only.band) < 0.003, `${peak(only.x).toFixed(3)}, ${top(only.band).toFixed(4)}`);
+      p.setLevel('band', 0.5); p.setLevel('click', 1);
       p.setQuiet(false); await wait(0.2);
       say('and it all comes back', top((await hear(p, 1)).band) > 0.05);
       p.close();

@@ -137,9 +137,18 @@ body[data-theme="liquid"] .hands-cast { opacity: 0.6; }
 .pickable[aria-pressed="true"] { border-color: var(--color-right); background: color-mix(in srgb, var(--color-right) 18%, transparent); color: var(--color-title); }
 .arrow { font-size: calc(22 * var(--u)); opacity: 0.7; }
 .shape-box { flex: 0 1 190px; min-width: 150px; }
-.next-box { margin: 0; text-align: right; font-size: var(--text-md); line-height: 1.25; font-variant-numeric: var(--nums); }
-.next-box strong { font-size: var(--text-lg); }
-.next-box .beats { display: block; color: var(--color-right); font-weight: 700; }
+/* While it plays: the next chord in the middle, right over the keys, with a dot for each beat
+   left (Drephie, 2026-12-29: small and far right, nobody saw it). As in the song guide. */
+.now.playing { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.next-box { margin: 0; text-align: center; font-size: var(--text-md); line-height: 1; font-variant-numeric: var(--nums); }
+.next-name { display: block; white-space: nowrap; }
+.next-box strong { font: var(--title-weight) calc(27 * var(--u))/1.1 var(--font-display); color: var(--color-right); }
+.beats { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
+.beat-dots { display: flex; gap: 9px; }
+.beat-dots i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-text) 45%, transparent); }
+.beat-dots i.on { background: var(--color-star); box-shadow: none; }
+body:is([data-theme="retro"], [data-theme="y2k"]) .beat-dots i { border-radius: 3px; }
+.beats-text { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 .say { margin: 0; min-height: 1.3em; font-size: var(--text-sm); line-height: 1.3; font-weight: 600; }
 .also { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 36px; font-size: var(--text-sm); line-height: 1.3; }
 .also:has(.mini) { gap: 6px; }
@@ -205,6 +214,7 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
   .lesson { padding: var(--space-5); gap: var(--space-4); }
   .now-name, .now-name.long { font-size: calc(48 * var(--u)); } .now-name.longest { font-size: calc(40 * var(--u)); } .pickable, .pickable.long { font-size: calc(34 * var(--u)); min-height: 60px; }
   .step, .say, .also { font-size: var(--text-md); }
+  .next-box strong { font-size: calc(34 * var(--u)); line-height: 1; } .beats { margin-top: 2px; } .beat-dots { gap: 11px; } .beat-dots i { width: 18px; height: 18px; }
   #kb-main { --kb-height: clamp(150px, 24dvh, 230px); }
   #main-label.both { display: none; }
   .learn-row { grid-template-columns: 1fr 1fr 1.4fr; }

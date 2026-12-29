@@ -1778,6 +1778,7 @@
     recorder.prepare();
     // The touch pads are buttons, with no camera and no wheels: only their sound is recorded.
     $("rec-video-btn").style.display = recorder.canFilm() && !touchOnly() ? '' : 'none';
+    if (guide) guide.askClick($("rec-audio-btn"));
     openModal(recChoiceModal, opener || null);
   }
   async function record(film) {

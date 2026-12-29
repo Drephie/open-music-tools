@@ -48,9 +48,13 @@ export function makeCases(shapes, chordTypes, { count = 40, types = ['maj', 'min
     const add = (kind, right, left = low) => {
       const notes = [...left, ...right], got = new Set(notes.map(pc));
       const right_ = got.size === want.length && want.every((k) => got.has(k));
-      if ((kind === 'right') === right_) out.push({ kind, want, name: shapes.chordKey(chord), notes });
+      if (kind.startsWith('right') === right_) out.push({ kind, want, name: shapes.chordKey(chord), notes });
     };
     add('right', s.right);
+    // Any octave counts: the bass higher than shown, or left out.
+    if (low.length && low[0] + 12 < s.right[0]) add('right, another bass', s.right, [low[0] + 12]);
+    if (low.length && low[0] >= 41) add('right, another bass', s.right, [low[0] - 12 < 36 ? low[0] : low[0] - 12]);
+    add('right, no bass', s.right, []);
     const k = Math.floor(random() * s.right.length), by = pickOne([-2, -1, 1, 2]);
     add('one note off', s.right.map((n, j) => (j === k ? n + by : n)));
     const j = Math.floor(random() * s.right.length);
@@ -86,7 +90,7 @@ export function listenTo(rules, reader, rate, sound, want, options = {}) {
   padded.set(sound, reader.size);
   let last = null;
   for (let end = hop; end <= sound.length; end += hop) {
-    const seen = reader.read(padded.subarray(end, end + reader.size)), state = judge.next({ time: end / rate, ...seen });
+    const seen = reader.read(padded.subarray(end, end + reader.size), want), state = judge.next({ time: end / rate, ...seen });
     last = { ...state, notes: seen.notes };
     if (state.right) return { at: end / rate, last };
   }
@@ -96,12 +100,16 @@ export function listenTo(rules, reader, rate, sound, want, options = {}) {
 export function runTrial({ rules, piano, rate, cases, room = ROOMS.room, options, seed = 11, changing = false }) {
   const reader = rules.createNoteReader(rate), random = makeRandom(seed), out = {};
   cases.forEach((one, i) => {
-    const before = changing ? cases[(i + 7) % cases.length].notes : null;
+    // The chord that still rings is another one: hearing the wanted one there would be right.
+    const asked = (notes) => { const got = new Set(notes.map(pc)); return got.size === one.want.length && one.want.every((k) => got.has(k)); };
+    let k = i + 7;
+    while (asked(cases[k % cases.length].notes) && k < i + 7 + cases.length) k++;
+    const before = changing ? cases[k % cases.length].notes : null;
     const r = listenTo(rules, reader, rate, play(piano, rate, one, room, random, before), one.want, options);
     const row = out[one.kind] = out[one.kind] || { n: 0, accepted: 0, wait: 0, examples: [] };
     row.n++;
     if (r.at !== null) { row.accepted++; row.wait += r.at - (changing ? 0.4 : 0.1); }
-    if ((r.at !== null) !== (one.kind === 'right')) row.examples.push(`${one.name} want ${one.want} played ${one.notes}: ${[...r.last.notes].map((v) => v.toFixed(2)).join(' ')}`);
+    if ((r.at !== null) !== one.kind.startsWith('right')) row.examples.push(`${one.name} want ${one.want} played ${one.notes}: ${[...r.last.notes].map((v) => v.toFixed(2)).join(' ')}`);
   });
   return out;
 }
@@ -116,8 +124,9 @@ export function checkEar({ rules, piano, rate, shapes, chordTypes, count = 20, s
   }
   const most = { 'one note off': 0.06, 'one note too many': 0.1, 'one note missing': 0.28, 'another chord': 0.02, 'the 5th missing': 0.55 };
   for (const [kind, t] of Object.entries(sum)) {
-    const right = kind === 'right', share = t.accepted / t.n, ok = right ? share >= 0.86 : share <= most[kind];
-    rows.push({ section: `chord listener: ${right ? 'right chords' : kind}: ${t.accepted} of ${t.n} taken as right (${(share * 100).toFixed(0)}%)${right ? `, after ${(t.wait / t.accepted).toFixed(2)} s` : ''}`, checked: t.n, failed: ok ? 0 : 1, examples: ok ? [] : t.examples.slice(0, 5) });
+    const right = kind.startsWith('right'), share = t.accepted / t.n, ok = right ? share >= (kind === 'right, no bass' ? 0.8 : 0.86) :   // no bass: 76% before 2026-12-29
+      share <= most[kind];
+    rows.push({ section: `chord listener: ${kind === 'right' ? 'right chords' : kind}: ${t.accepted} of ${t.n} taken as right (${(share * 100).toFixed(0)}%)${right ? `, after ${(t.wait / t.accepted).toFixed(2)} s` : ''}`, checked: t.n, failed: ok ? 0 : 1, examples: ok ? [] : t.examples.slice(0, 5) });
   }
   return rows;
 }

@@ -18,11 +18,11 @@ You give it a song you like; it finds the chords and shows your hands how to pla
 **2. Four steps**, as tabs. They are in order, but nothing is locked.
 1. **Chords:** each different chord of the song once, the most used first ("These 4 chords are 90% of the song"). See it on the keys, hear it, play it.
 2. **Changes:** going from one chord to the next and back, the most common changes first. Keys that stay have a small = ; a dashed outline shows where the others go, and a line says it in notes ("= Do: stays, Mi → Fa"). Listen to me asks for the first chord, the second, and the first again.
-3. **Slowly:** a few bars in a loop (4 to start; 2 or 8), at 60% speed at the same pitch, with a bar of clicks first. Previous and next piece; the speed goes from 40 to 100%.
+3. **Slowly:** a few bars in a loop (4 to start; 2 or 8), at 60% speed at the same pitch, with a bar of clicks first. Previous and next piece; the speed goes from 40 to 100%. The next chord stands in the middle, right over the keys, with a dot for each beat left *(Drephie, 2026-12-29)*; the same in "With the song", and as in the song guide of Chordigits and Choordination.
 4. **With the song:** the whole song, the chord to play now big, the next one beside it with the beats left. The same speed control, at 100% to start.
 
 **3. The keys show the hands.**
-- **Both hands** *(Drephie: the default)*: the right hand plays the chord, the left hand one low note. **Right hand only** is an option.
+- **Both hands** *(Drephie: the default)*: the right hand plays the chord, the left hand one low note. **Right hand only** is an option. It is shown right under the right hand's keys (F2 to E3), and any octave counts when it listens *(Drephie, 2026-12-29: two octaves lower was too low)*.
 - The keys to press are filled: one colour for each hand, and also a shape and a finger number, so colour is never the only sign. The name is on the key (Do, Mi, Sol), spelled for the song's key (Si♭, not La♯), in letters or Do Re Mi.
 - Middle C is marked, with the words "the Do in the middle of your piano", so the place can be found on a real one.
 - **Fingers:** 1 is the thumb, 5 the little finger. Right hand, three notes: 1 3 5, or 1 2 5 for the first inversion; four notes: 1 2 3 5, or 1 2 4 5 when the top two are neighbours; sus4: 1 4 5. Left hand: 5. They are a suggestion, and the page says so.
