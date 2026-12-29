@@ -3,6 +3,7 @@
 changing karaoke-maker/, or the vocals and words engines (about a minute):
 
     python3 tests/tools/karaoke-test.py [--pictures FOLDER]
+    python3 tests/tools/karaoke-test.py --guide [--phone]      the same song in Learn a song (shared/song-guide.js) in Chordigits
 
 The Chrome on this Mac, hidden, with a made-up song: this Mac's own voice speaks made-up
 words over three chords, so it is known when each line is said. It checks that the words
@@ -32,6 +33,8 @@ WORDS = ['Paper boats are sailing down the rainy street', 'Every little window h
 STARTS = [7.0, 11.5, 16.0, 20.5, 33.0, 37.5]
 options = argparse.ArgumentParser()
 options.add_argument('--pictures')
+options.add_argument('--guide', action='store_true')
+options.add_argument('--phone', action='store_true')
 options = options.parse_args()
 passed, failed = [], []
 
@@ -278,6 +281,49 @@ def without_words(song, folder):
     page.close()
 
 
+# Learn a song in Chordigits (shared/song-guide.js) with the same song: its chords first, then the voice and the words while it plays.
+def in_the_guide(song, phone=False):
+    page = chrome.page(size=(844, 390) if phone else (1280, 720), phone=phone)
+    name = 'guide, phone size' if phone else 'guide'
+    page.open(f'{address}/chordigits/')
+    page.js("localStorage.setItem('chordigits.settings.v2', JSON.stringify({ seenHow: true }))")
+    page.open(f'{address}/chordigits/')
+    time.sleep(3)
+    press(page, 'song-btn')
+    page.until("!!document.querySelector('.sg-choose') && document.querySelector('.sg-choose').offsetParent !== null", 20)
+    root = page.send('DOM.getDocument')['root']['nodeId']
+    page.send('DOM.setFileInputFiles', {'files': [song], 'nodeId': page.send('DOM.querySelector', {'nodeId': root, 'selector': '.sg-file'})['nodeId']})
+    ready = page.until("document.querySelector('.sg-go').offsetParent !== null", 100)
+    check(f'{name}: the chords are ready', ready, page.js("document.querySelector('.sg-problem').textContent"))
+    if phone:
+        page.until("document.querySelector('.sg-rest').textContent === ''", 100)
+        page.js("document.querySelector('.sg-paste').value = " + repr('\n'.join(WORDS)))
+    page.js("document.querySelector('.sg-go').click()")
+    page.js("document.querySelector('.sg-toggle').click()")
+    time.sleep(3)
+    check(f'{name}: it plays at once', page.js("document.querySelector('.sg-toggle').dataset.on") == 'true')
+    words = "document.querySelector('.sg-line').textContent + ' ' + document.querySelector('.sg-after').textContent"
+    if not phone:
+        page.until("document.querySelector('.sg-said').textContent === ''", 100)
+        for _ in range(9):
+            page.js("document.querySelector('.sg-back').click()")
+        check(f'{name}: the words arrive meanwhile', page.until(f"/boats/i.test({words})", 30), page.js("document.querySelector('.sg-band').innerText"))
+        page.js("document.querySelector('.sg-options').click()")
+        check(f'{name}: the voice and the instruments have their own volume', page.js("!document.querySelector('[data-row=voice]').hidden && !document.querySelector('[data-row=band]').hidden && document.querySelector('[data-row=volume]').hidden"))
+        page.js("document.querySelectorAll('.sg-paste')[1].value = " + repr('\n'.join(WORDS)))
+        page.js("document.querySelector('.sg-use').click()")
+        page.until("document.getElementById('song-options').style.display === 'none'", 40)
+    for _ in range(9):
+        page.js("document.querySelector('.sg-back').click()")
+    page.js("document.querySelector('.sg-toggle').dataset.on === 'true' && document.querySelector('.sg-toggle').click()")
+    page.until("/rainy/.test(document.querySelector('.sg-band').innerText)", 30)
+    text = plain(page.js("[...document.querySelectorAll('.sg-line, .sg-after')].map((x) => { const c = x.cloneNode(true); c.querySelectorAll('b').forEach((b) => b.remove()); return c.textContent; }).join(' ')"))
+    check(f'{name}: pasted words stay as they were written', plain(WORDS[0]).replace(' ', '') in text.replace(' ', ''), text)
+    check(f'{name}: no errors', not page.errors, page.errors)
+    picture(page, name.replace(', ', '-').replace(' ', '-'))
+    page.close()
+
+
 class Files(http.server.SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -304,7 +350,7 @@ try:
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         song = made_up_song(folder)
-        runs = [threading.Thread(target=safely, args=a) for a in [(whole_way, song), (while_waiting, song), (without_words, song, folder)]]
+        runs = [threading.Thread(target=safely, args=a) for a in [(whole_way, song), (while_waiting, song), (without_words, song, folder)]] if not options.guide else [threading.Thread(target=safely, args=a) for a in [(in_the_guide, song, options.phone)]]
         for run in runs:
             run.start()
         for run in runs:

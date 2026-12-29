@@ -4,6 +4,7 @@ BPM & Key Finder, the Karaoke Maker and Learn a Song. Run it from the repo root 
 in shared/analysis.js, or how one of the four tools hears a video (about a minute):
 
     python3 tests/tools/video-test.py
+    python3 tests/tools/video-test.py guide      Learn a song in Chordigits and Choordination (shared/song-guide.js)
 
 The Chrome on this Mac, hidden, with a made-up player that talks like YouTube's and
 plays three chords: nothing is loaded from YouTube. It checks that the listening always
@@ -51,7 +52,8 @@ PLAYER = """if (top === window) {
     gain.gain.value = p.state === 1 && !p.muted ? p.volume / 100 : 0;
     voices.forEach((o, i) => { o.frequency.value = chords[Math.floor(p.at / 2) %% 3][i]; });
   }, 40);
-  addEventListener('DOMContentLoaded', () => Object.defineProperty(document.getElementById('yt-frame'), 'contentWindow', { get: () => port }));
+  const real = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'contentWindow').get;
+  Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', { get() { return this.id === 'yt-frame' || this.className === 'sg-video' ? port : real.call(this); } });
   MediaDevices.prototype.getDisplayMedia = async (o) => {
     const track = out.stream.getAudioTracks()[0].clone(), real = track.getSettings.bind(track);
     track.getSettings = () => ({ ...real(), suppressLocalAudioPlayback: !!(o.audio && o.audio.suppressLocalAudioPlayback) });
@@ -81,6 +83,9 @@ def video(chrome, address, name, tool, silent=False, start='{}', length=17, half
     page.before(PLAYER % (start, length))
     page.block(['*youtube.com*', '*youtube-nocookie.com*'])   # not shared/youtube.js
     page.open(f'{address}/{tool}/')
+    if tool in ('chordigits', 'choordination'):
+        through_guide(page, name, tool, silent, stop)
+        return
     if not page.until("!!document.querySelector('.wait-doing')", 30):
         check(name, False, 'the page did not start')
         return
@@ -126,6 +131,35 @@ def video(chrome, address, name, tool, silent=False, start='{}', length=17, half
     page.close()
 
 
+# Learn a song inside a camera tool (shared/song-guide.js).
+def through_guide(page, name, tool, silent, stop):
+    page.js("localStorage.setItem('chordigits.settings.v2', JSON.stringify({ seenHow: true }))")
+    page.open(f'{address}/{tool}/')
+    time.sleep(3)
+    if tool == 'choordination':
+        page.js("document.getElementById('boot-nocam').click()")
+        page.until("document.body.classList.contains('engine-on') && !document.body.classList.contains('booting')", 60)
+    page.js("document.getElementById('song-btn').click()")
+    if not page.until("!!document.querySelector('.sg-choose') && document.querySelector('.sg-choose').offsetParent !== null", 30):
+        check(name, False, 'the window did not open')
+        return
+    page.js("(document.getElementById('sg-link').value = 'https://youtu.be/aaaaaaaaaaa', document.querySelector('.sg-yt button').click())")
+    time.sleep(1)
+    if silent:
+        page.js("document.querySelector('.sg-silent').click()")
+    page.js("document.querySelector('.sg-find').click()")
+    if stop:
+        page.until("!document.querySelector('.sg-early').disabled", 40)
+        page.js("document.querySelector('.sg-early').click()")
+    done = page.until("document.querySelector('.sg-go').offsetParent !== null", 90)
+    check(f'{name}: the chords are ready', done and not page.errors, page.errors or page.js(SAYS))
+    check(f'{name}: its name, and the video is gone', page.js("document.querySelector('.sg-name').textContent === 'Made up' && !document.querySelector('.sg-video').src.includes('youtube')"), page.js("document.querySelector('.sg-name').textContent + document.querySelector('.sg-video').src"))
+    page.js("document.querySelector('.sg-go').click()")
+    time.sleep(0.6)
+    check(f'{name}: the guide is on the stage', page.js("!document.querySelector('.song-guide').hidden && /^(C|F|G|Let go)/.test(document.querySelector('.sg-now .sg-chord').textContent.trim() || document.querySelector('.sg-next .sg-chord').textContent.trim())"), page.js("document.querySelector('.sg-band').innerText"))
+    page.close()
+
+
 class Files(http.server.SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -153,6 +187,9 @@ try:
         (('Learn a Song, to the end', 'learn-a-song'), {}),
         (('Learn a Song, in silence, muted before, Done', 'learn-a-song'), {'silent': True, 'start': '{ muted: true }', 'length': 60, 'stop': True}),
         (('BPM & Key Finder, volume at 0 before', 'bpm-key-finder'), {'silent': True, 'start': '{ volume: 0 }'}),
+    ] if 'guide' not in sys.argv] or [threading.Thread(target=safely, args=a, kwargs=k) for a, k in [   # Learn a song in the camera tools
+        (('Chordigits, to the end', 'chordigits'), {}),
+        (('Choordination, in silence, Done', 'choordination'), {'silent': True, 'start': '{ muted: true }', 'length': 60, 'stop': True}),
     ]]
     for run in runs:
         run.start()

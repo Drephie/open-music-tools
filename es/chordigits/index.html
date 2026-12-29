@@ -83,6 +83,9 @@
         <button id="record-btn" class="icon-btn" data-i18n-aria="recordAria" aria-label="Grabar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg><span id="rec-time" class="rec-time"></span>
         </button>
+        <button id="song-btn" class="icon-btn song-btn" aria-haspopup="dialog" data-i18n-aria="learnSong" aria-label="Aprende una canción">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5V5l10.5-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg>
+        </button>
         <a class="icon-btn home-btn" href="../" data-i18n-aria="home" aria-label="Inicio: todas las herramientas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
         </a>
@@ -163,7 +166,7 @@
     <div class="settings-cols">
     <div>
       <div class="pair">
-      <div class="control-group">
+      <div class="control-group key-group">
         <label for="key-select" data-i18n="keyLabel">Tonalidad</label>
         <div class="custom-select"><select id="key-select"></select></div>
       </div>
@@ -239,6 +242,7 @@
     <p class="about-text" data-i18n="aboutBody">Cuenta los acordes con los dedos delante de la cámara. Herramientas musicales gratuitas y de <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">código abierto</a> de Drephie (<a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.tiktok.com/@itsnotdre" target="_blank" rel="noopener noreferrer">TikTok</a>). Sin anuncios, sin rastreadores, nada se sube: la cámara y el micrófono se quedan en este dispositivo.</p>
     <p class="about-small" data-i18n="aboutThanks">La altura de la mano y el Sintetizador soñador son ideas del Gesture Synth de Eric Wei.</p>
     <p class="about-small" data-i18n="aboutCredits">Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+    <p class="about-small" data-i18n="songCredits">Aprende una canción: los acordes los escucha <a href="https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition" target="_blank" rel="noopener noreferrer">lv-chordia</a> (Junyan Jiang, Ke Chen, Wei Li, Gus Xia) y el pulso <a href="https://github.com/CPJKU/beat_this" target="_blank" rel="noopener noreferrer">Beat This!</a> (Francesco Foscarin, Jan Schlüter, Gerhard Widmer), la voz la separa <a href="https://github.com/ZFTurbo/Music-Source-Separation-Training" target="_blank" rel="noopener noreferrer">SC-Former</a> (de la colección de Roman Solovyev) y la letra la escucha <a href="https://github.com/openai/whisper" target="_blank" rel="noopener noreferrer">Whisper</a> (OpenAI), todos con <a href="https://onnxruntime.ai" target="_blank" rel="noopener noreferrer">ONNX Runtime</a> (Microsoft); las canciones las ralentiza <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener noreferrer">Signalsmith Stretch</a> (Geraint Luff). Todos con licencia MIT. La tonalidad la encuentra <a href="https://essentia.upf.edu" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), AGPL-3.0. Los vídeos de YouTube suenan en el reproductor de YouTube.</p>
     <a class="btn patreon-btn" href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer" data-i18n="supportLink">Apóyanos en Patreon</a>
   </div>
 
@@ -263,6 +267,10 @@
       <button class="btn support-continue" disabled></button>
     </div>
   </div>
+
+  <!-- Learn a song: shared/song-guide.js fills them -->
+  <div id="song-modal" class="centered-modal sg-window" role="dialog" aria-modal="true" aria-labelledby="sg-title" tabindex="-1" style="display:none"></div>
+  <div id="song-options" class="centered-modal sg-window" role="dialog" aria-modal="true" aria-labelledby="sg-options-title" tabindex="-1" style="display:none"></div>
 
   <div id="busy" class="cdg-busy" role="status" hidden><p data-i18n="finalizing">Terminando tu grabación</p><span class="busy-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
   </div>

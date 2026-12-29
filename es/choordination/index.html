@@ -465,6 +465,12 @@
     /* A way out when the phone can't turn (rotation locked): the hint, and home. */
 
     /* On-canvas widget edit toolbar */
+    /* Learn a song (shared/song-guide.js) stands at the top: the touch pads begin under it, and
+       the song's own key and kinds of chord rule. Its button is not in a video. */
+    body.filming #song-btn { display: none; }
+    #song-btn { order: 0; } #song-btn svg { width: 22px; height: 22px; }
+    body.song-guided :is(#chord-banner, #open-modifiers-btn, .control-group:has(> .custom-select > #mode-selector)) { display: none; }
+    body.touch-mode.song-guided #touch-ui { padding-top: calc(var(--sg-bottom, 0px) + 6px); }
     #ui-edit-bar { position: absolute; top: calc(20px + var(--frame-top)); left: 50%; transform: translateX(-50%); z-index: 30; display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; width: max-content; max-width: min(92cqw, 760px); padding: 10px 16px; background: var(--color-panel); border: 1px solid var(--border-panel); border-radius: 10px; backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,0.5); text-align: center; }
     body.ui-editing #ui-edit-bar { display: flex; }
     body.ui-editing #top-right-menu, body.ui-editing #choordination-watermark, body.ui-editing #patreon-link, body.ui-editing #designer-credit { opacity: 0.15; pointer-events: none; }
@@ -598,6 +604,7 @@
   <div id="top-right-menu">
     <a class="menu-btn icon-btn home-link" href="../" data-i18n-aria="home" aria-label="Inicio: todas las herramientas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a>
     <button id="record-btn" class="menu-btn" data-i18n-aria="recordAria" aria-label="Grabar audio">REC</button>
+    <button id="song-btn" class="menu-btn icon-btn" aria-haspopup="dialog" data-i18n-aria="learnSong" aria-label="Aprende una canción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5V5l10.5-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg></button>
     <button id="settings-toggle" class="menu-btn icon-btn" data-i18n-aria="settingsTitle" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 
@@ -878,6 +885,7 @@
     </div>
     <p id="about-body" class="about-text" data-i18n="aboutBody">Toca acordes con las manos delante de la cámara: una mano elige la nota y la otra, el tipo de acorde. Choordination está diseñado y cuidado por Drephie (<a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.tiktok.com/@itsnotdre" target="_blank" rel="noopener noreferrer">TikTok</a>), para poner herramientas musicales al alcance de todo el mundo: cada línea de código es pública en el <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">repositorio</a>.<br><br>Es <strong>100% privado</strong>: todo el vídeo se procesa en tu dispositivo, dentro de tu navegador, y nunca se sube ni se almacena. Además es <strong>totalmente libre de anuncios</strong> y se financia gracias a la comunidad.<br><br>Para seguir las novedades y otros proyectos, ¡pásate por el <a href="https://patreon.com/drephie" target="_blank" rel="noopener noreferrer">Patreon</a>!</p>
     <p class="about-credits" data-i18n="aboutCredits">Sonido de piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> de Alexander Holm, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+    <p class="about-credits" data-i18n="songCredits">Aprende una canción: los acordes los escucha <a href="https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition" target="_blank" rel="noopener noreferrer">lv-chordia</a> (Junyan Jiang, Ke Chen, Wei Li, Gus Xia) y el pulso <a href="https://github.com/CPJKU/beat_this" target="_blank" rel="noopener noreferrer">Beat This!</a> (Francesco Foscarin, Jan Schlüter, Gerhard Widmer), la voz la separa <a href="https://github.com/ZFTurbo/Music-Source-Separation-Training" target="_blank" rel="noopener noreferrer">SC-Former</a> (de la colección de Roman Solovyev) y la letra la escucha <a href="https://github.com/openai/whisper" target="_blank" rel="noopener noreferrer">Whisper</a> (OpenAI), todos con <a href="https://onnxruntime.ai" target="_blank" rel="noopener noreferrer">ONNX Runtime</a> (Microsoft); las canciones las ralentiza <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener noreferrer">Signalsmith Stretch</a> (Geraint Luff). Todos con licencia MIT. La tonalidad la encuentra <a href="https://essentia.upf.edu" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), AGPL-3.0. Los vídeos de YouTube suenan en el reproductor de YouTube.</p>
     <p class="about-credits"><a href="../privacy/" data-i18n="privacyLink">Privacidad</a> · <a href="../terms/" data-i18n="termsLink">Condiciones</a></p>
   </div>
 
@@ -916,6 +924,10 @@
     </div>
   </div>
 
+  <!-- Learn a song: shared/song-guide.js fills them -->
+  <div id="song-modal" class="centered-modal sg-window" role="dialog" aria-modal="true" aria-labelledby="sg-title" tabindex="-1"></div>
+  <div id="song-options" class="centered-modal sg-window" role="dialog" aria-modal="true" aria-labelledby="sg-options-title" tabindex="-1"></div>
+
   <!-- Recording chooser: audio only, or video + audio -->
   <div id="rec-choice-modal" class="centered-modal" role="dialog" aria-modal="true" aria-labelledby="rec-choice-title" tabindex="-1">
     <div class="modal-header">
@@ -949,7 +961,7 @@
   import { cameraErrorKey } from '../../shared/media-errors.js';
   import { setupCustomSelects, setSelectRoom } from '../../shared/ui/select.js';
   import { createModalManager } from '../../shared/ui/modal.js';
-  import { prettyChord } from '../../shared/ui/accidentals.js';
+  import { prettyChord, prettyChordHtml } from '../../shared/ui/accidentals.js';
   import { registerHubWorker } from '../../shared/offline.js';
   import { startGlass } from '../../shared/ui/glass.js';
   import { pageSound } from '../../shared/audio-session.js';
@@ -1084,7 +1096,7 @@
   const recChoiceModal = $("rec-choice-modal");
   const recVoiceToggle = $("rec-voice");
 
-  const allModals = [controlsPanel, modifiersModal, uiLayoutModal, tutorialModal, logoInfoModal, patreonNag, recChoiceModal];
+  const allModals = [controlsPanel, modifiersModal, uiLayoutModal, tutorialModal, logoInfoModal, patreonNag, recChoiceModal, $("song-modal"), $("song-options")];
 
   // --- I18N: Choordination's own strings ({repo}/{patreon} are interpolated);
   // hub-wide ones (themes, instruments, footer...) are in shared/ui/strings.js ---
@@ -1359,6 +1371,8 @@
   let browThreshold = 0.5;
   let savedModifiers = null;
   let currentModifiers = [];
+  let ownChoice = null;   // while a song is learned: the person's own key and kinds of chord, for afterwards
+  let guide = null, resting = false;   // shared/song-guide.js; resting: it is reading a song
 
   function loadStoredSettings() {
     try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; }
@@ -1369,7 +1383,7 @@
   // language are the hub's one shared choice (loadLook/saveLook in shared/ui/page.js).
   function saveSettings() {
     const data = { leftShape: leftShape.value, rightShape: rightShape.value, uiOffsets: { ...uiOffsets }, remember: rememberSel.value === 'on' };
-    if (data.remember) Object.assign(data, { key: modeSelector.value, modifiers: currentModifiers.slice(), hand: handednessMode.value, instrument: instrumentSelector.value, holdChord: holdChordSel.value, browSustain: browSustainSel.value });
+    if (data.remember) Object.assign(data, { key: ownChoice ? ownChoice.key : modeSelector.value, modifiers: ownChoice ? ownChoice.modifiers : currentModifiers.slice(), hand: handednessMode.value, instrument: instrumentSelector.value, holdChord: holdChordSel.value, browSustain: browSustainSel.value });
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(data)); } catch { /* storage unavailable */ }
   }
   function restoreSettings() {
@@ -1410,7 +1424,7 @@
     modals: allModals,
     fallback: () => (bootModal.style.display !== 'none' ? bootModal : null),
     onHidden: (wasOpen) => { if (wasOpen.includes(patreonNag)) nagDismissed(); if (wasOpen.includes(uiLayoutModal)) forgetPlaces(); },
-    escapeAction: (modal) => (modal === patreonNag ? dismissNag : modal === bootModal ? 'ignore' : 'hide'),
+    escapeAction: (modal) => (guide && guide.escape(modal) ? 'ignore' : modal === patreonNag ? dismissNag : modal === bootModal ? 'ignore' : 'hide'),
     scrim: false,   // the camera stays in view
   });
   closeOnBackdrop(modals);
@@ -1551,7 +1565,7 @@
   // "Touch Pads (no camera)" is a regular accessibility mode now — phones
   // default to full camera hand-tracking like desktop.
   const touchOnly = () => accMode.value === 'touch';
-  const visionOn = () => cameraReady && visionReady && accMode.value !== 'keyboard' && !touchOnly();
+  const visionOn = () => cameraReady && visionReady && !resting && accMode.value !== 'keyboard' && !touchOnly();
   function applyTouchClass() { document.body.classList.toggle('touch-mode', touchOnly()); }
 
   function updateModifiersList() {
@@ -1646,6 +1660,7 @@
     liveNotes = [];
   }
 
+  let soundingNotes = null;
   function playChord(info) {
     if (!audioReady || !instruments[currentInstrument]) return;
     const now = Tone.now();
@@ -1654,6 +1669,7 @@
     if (info.upper) lastUpper = info.upper;
     liveNotes = liveNotes.concat(info.freqs);
     currentlyPlayingKeys = info.freqs;
+    soundingNotes = info.midiNotes;
     setChordDisplay(info);
     flareLights();
     lastActivityTime = Date.now();
@@ -1671,8 +1687,9 @@
 
   // Leaving the page ends the sound, a latched Sustain included.
   pageSound({
-    isPlaying: () => recorder.busy || currentlyPlayingKeys.length > 0,
+    isPlaying: () => recorder.busy || currentlyPlayingKeys.length > 0 || !!(guide && guide.playing),
     stop: () => {
+      if (guide) guide.stop();
       sustainLatchOn = false;
       sustainLatchBtn.classList.remove('latched');
       sustainLatchBtn.setAttribute('aria-pressed', 'false');
@@ -1731,7 +1748,7 @@
     clearInterval(recTimer);
     if (recorder.on) recTimer = setInterval(updateRecordButtons, 500);
     updateRecordButtons();
-    if (recorder.finishing) { setFilming(false); showFinalizing(); } else hideFinalizing();
+    if (recorder.finishing) { setFilming(false); if (guide) guide.recorded(); showFinalizing(); } else hideFinalizing();
   }
   // Brief overlay shown while a finished recording becomes a file.
   let finalizing = false;
@@ -1763,7 +1780,8 @@
     hideAllModals();
     micNotice.hide();
     setFilming(film);
-    if (await recorder.start({ film, voice: recVoiceToggle.checked })) return;
+    if (await recorder.start({ film, voice: recVoiceToggle.checked, before: guide && guide.on ? guide.countIn : null })) return;
+    if (guide) guide.recorded();
     setFilming(false);
     micNotice.show('recording');
   }
@@ -1802,7 +1820,7 @@
     if (nagShownAt() && Date.now() - nagShownAt() < NAG_INTERVAL_MS) return;
     if (currentDialog()) return;
     if (recorder.busy) return;
-    if (currentlyPlayingKeys.length > 0) { lastActivityTime = Date.now(); return; }
+    if (currentlyPlayingKeys.length > 0 || (guide && guide.busy)) { lastActivityTime = Date.now(); return; }
     if (Date.now() - lastActivityTime < NAG_IDLE_MS) return; // wait for a 10 s idle window
     openModal(patreonNag, null);
     startNagCountdown();
@@ -1887,7 +1905,9 @@
     boot.moving = boot.drawn < boot.p;
     if (boot.moving) requestAnimationFrame(moveBoot);
   }
-  const zonesOf = (W, H) => Object.fromEntries([['left', 0.25, 'l', leftShape], ['right', 0.75, 'r', rightShape]].map(([side, x, k, shape]) => [side, { x: W * x + uiOffsets[k + 'x'] / 100 * W, y: H * 0.5 + uiOffsets[k + 'y'] / 100 * H, r: H * 0.25 * (uiOffsets[k + 's'] / 100), shape: shape.value }]));
+  // While a song is learned they stand under its band (shared/song-guide.js), in a video too.
+  const underGuide = (y, r, H) => (guide && guide.bottom ? Math.min(Math.max(y, guide.bottom + 10 + r), Math.max(y, H - r - 10)) : y);
+  const zonesOf = (W, H) => Object.fromEntries([['left', 0.25, 'l', leftShape], ['right', 0.75, 'r', rightShape]].map(([side, x, k, shape]) => [side, { x: W * x + uiOffsets[k + 'x'] / 100 * W, y: underGuide(H * 0.5 + uiOffsets[k + 'y'] / 100 * H, H * 0.25 * (uiOffsets[k + 's'] / 100), H), r: H * 0.25 * (uiOffsets[k + 's'] / 100), shape: shape.value }]));
   function drawBoot() {
     const W = canvas.width, H = canvas.height, layout = computeLayout(), zones = zonesOf(W, H);
     ctx.clearRect(0, 0, W, H);
@@ -2497,7 +2517,9 @@
   const KNOWS_MS = 2000, NO_HAND_MS = 2000;
   let heardMs = 0, lastLoopMs = 0, handsSeen = 0, handsSince = 0;
   const statusLine = { text: '', since: 0 };
+  let songFailedMs = -Infinity;
   function hintNow(active, nowMs) {
+    if (nowMs - songFailedMs < 8000) return t('songFailed');
     const n = active ? visionState.hands.length : 0;
     if (!active || n !== handsSeen || (browSustainOn && !calib.done)) { handsSeen = n; handsSince = nowMs; }
     if (heardMs >= KNOWS_MS || recorder.busy || uiEditMode) return '';
@@ -2686,6 +2708,7 @@
     const onControl = e.target.closest && e.target.closest('input, select, textarea, button, a, [role="combobox"], [contenteditable]');
     if (e.code === 'Space' && !onControl) { sustainKey = true; e.preventDefault(); }
     if (e.repeat) return;
+    if (guide && !currentDialog() && !(onControl && !e.target.closest('button')) && guide.key(e)) { e.preventDefault(); return; }
     if (accMode.value !== 'keyboard' || onControl || currentDialog()) return;
     // Keyboard mode triggers audio directly in the handlers (not the render
     // loop) so latency never depends on animation-frame timing.
@@ -3093,6 +3116,82 @@
     updateTutorialText();
     saveSettings();
   });
+  // --- LEARN A SONG (shared/song-guide.js, loaded when it is wanted; spec: specs/song-guide.md) ---
+  // It lies over the stage and is not among the things the video draws.
+  const songBtn = $("song-btn");
+  function useSong(key, modifiers) {
+    modeSelector.value = key;
+    savedModifiers = modifiers; currentModifiers = [];
+    buildModifierCheckboxes();
+    updateKeyContext();
+    setupCustomSelects();
+  }
+  // The outline of one choice: a slice of a wheel, or a box of the other shapes.
+  function outline(z, i, n) {
+    const at = (v) => Math.round(v * 10) / 10;
+    if (z.shape === 'wheel') {
+      if (n === 1) return `<path d="M${at(z.x - z.r)} ${at(z.y)}a${at(z.r)} ${at(z.r)} 0 1 0 ${at(2 * z.r)} 0a${at(z.r)} ${at(z.r)} 0 1 0 ${at(-2 * z.r)} 0z"/>`;
+      const a = i * 2 * Math.PI / n, b = (i + 1) * 2 * Math.PI / n, big = b - a > Math.PI ? 1 : 0, p = (r, t) => `${at(z.x + r * Math.cos(t))} ${at(z.y + r * Math.sin(t))}`, inner = z.r * 0.4;
+      return `<path d="M${p(z.r, a)}A${at(z.r)} ${at(z.r)} 0 ${big} 1 ${p(z.r, b)}L${p(inner, b)}A${at(inner)} ${at(inner)} 0 ${big} 0 ${p(inner, a)}z"/>`;
+    }
+    const cols = z.shape === 'slider' ? 1 : 2, w = z.r * (cols === 1 ? 1.1 : 2.2), h = 2 * z.r / Math.ceil(n / cols), pad = cols === 1 ? 0 : 6;
+    return `<rect x="${at(z.x - w / 2 + (i % cols) * w / cols + pad)}" y="${at(z.y - z.r + Math.floor(i / cols) * h + 4)}" width="${at(w / cols - 2 * pad)}" height="${at(h - 8)}" rx="12"/>`;
+  }
+  function outlinePad(el) {
+    if (!el) return '';
+    const r = el.getBoundingClientRect(), a = toLocal(r.left, r.top), b = toLocal(r.right, r.bottom);
+    return `<rect x="${Math.round(Math.min(a.x, b.x))}" y="${Math.round(Math.min(a.y, b.y))}" width="${Math.round(Math.abs(a.x - b.x))}" height="${Math.round(Math.abs(a.y - b.y))}" rx="12"/>`;
+  }
+  const placeOf = (step) => ({ note: step.degree, type: Math.max(0, currentModifiers.indexOf(step.modifier)) });
+  const songTool = {
+    name: 'choordination', stage: room, dialog: $("song-modal"), options: $("song-options"),
+    get fits() { return !IS_MOBILE; },
+    openWindow: (el, opener) => { openModal(el, opener); el.scrollTop = 0; },
+    closeWindows: () => hideAllModals(),
+    lang: () => languageSelector.value, solfege: () => notationSelector.value === 'solfeggio',
+    // What each hand points at, the left one on the left.
+    hands(step) {
+      const at = placeOf(step), layout = computeLayout();
+      return ['left', 'right'].map((side) => {
+        const word = layout[side] === 'note' ? prettyChordHtml(leftChordNames[at.note] || '') : escapeHtml(modShortLabel(currentModifiers[at.type]));
+        return `<span class="sg-slice" style="--of: var(--color-${side})">${word}</span>`;
+      }).join('');
+    },
+    aim(step) {
+      const at = placeOf(step);
+      if (touchOnly()) return `<svg>${outlinePad(touchRoots.children[at.note])}${outlinePad(touchMods.children[at.type])}</svg>`;
+      if (boot || !engineStarted) return '';
+      const zones = zonesOf(canvas.width, canvas.height), layout = computeLayout();
+      return `<svg>${['left', 'right'].map((side) => outline(zones[side], at[layout[side]], (layout[side] === 'note' ? leftChordNames : currentModifiers).length)).join('')}</svg>`;
+    },
+    room() {
+      const first = [...topRightMenu.children].filter((el) => el.offsetWidth), left = topRightMenu.offsetLeft;
+      const right = first.length ? room.clientWidth - left - Math.min(...first.map((el) => el.offsetLeft)) + 10 : left;
+      // As far down as the chord's name and notes, which are drawn on the picture.
+      return { left, top: topRightMenu.offsetTop, right, low: touchOnly() ? 0 : (bigStage() ? 214 : 126) * uiScale + chordDrop() };
+    },
+    played: () => (currentlyPlayingKeys.length ? soundingNotes : null),
+    begin(plan) {
+      if (!ownChoice) ownChoice = { key: modeSelector.value, modifiers: currentModifiers.slice() };
+      const { key } = plan.steps.find((x) => !x.rest);
+      useSong(key.chromatic ? 'chromatic' : `${key.rootIdx}_${key.scaleType}`, plan.modifiers);
+    },
+    end() { if (!ownChoice) return; const { key, modifiers } = ownChoice; ownChoice = null; useSong(key, modifiers); },
+    setKey() {},   // one wheel for the whole song
+    rest(on) { resting = on; if (on) { visionState.hands = []; releaseAudio(); } },
+  };
+  songBtn.addEventListener('click', async () => {
+    if (recorder.busy || songBtn.getAttribute('aria-busy') === 'true') return;
+    songBtn.setAttribute('aria-busy', 'true');
+    try {
+      if (!guide) { const { createSongGuide } = await import('../shared/song-guide.js'); const made = createSongGuide(songTool); await made.styled; guide = made; }
+      guide.open(songBtn);
+    } catch (err) { console.warn('Choordination: Learn a song', err); songFailedMs = performance.now(); }
+    songBtn.removeAttribute('aria-busy');
+  });
+  const redrawGuide = () => { if (guide) guide.redraw(); };
+  for (const el of [themeSelector, languageSelector, notationSelector, handednessMode, accMode]) el.addEventListener('change', () => setTimeout(redrawGuide));
+
   recordBtn.addEventListener('click', () => toggleRecording(recordBtn));
   $("rec-audio-btn").addEventListener('click', () => record(false));
   $("rec-video-btn").addEventListener('click', () => record(true));

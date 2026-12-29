@@ -12,6 +12,7 @@
 export const HUB_STRINGS = {
   en: {
     learnSong: "Learn a song", songFailed: "Learn a song couldn’t open. Check your connection and try again.",
+    songCredits: 'Learn a song: the chords are heard by <a href="https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition" target="_blank" rel="noopener noreferrer">lv-chordia</a> (Junyan Jiang, Ke Chen, Wei Li, Gus Xia), the beats by <a href="https://github.com/CPJKU/beat_this" target="_blank" rel="noopener noreferrer">Beat This!</a> (Francesco Foscarin, Jan Schlüter, Gerhard Widmer), the voice is separated by <a href="https://github.com/ZFTurbo/Music-Source-Separation-Training" target="_blank" rel="noopener noreferrer">SC-Former</a> (Roman Solovyev’s collection), the words are heard by <a href="https://github.com/openai/whisper" target="_blank" rel="noopener noreferrer">Whisper</a> (OpenAI), all run by <a href="https://onnxruntime.ai" target="_blank" rel="noopener noreferrer">ONNX Runtime</a> (Microsoft); songs are slowed down by <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener noreferrer">Signalsmith Stretch</a> (Geraint Luff). All MIT licensed. The key is found by <a href="https://essentia.upf.edu" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), AGPL-3.0. YouTube videos play in YouTube’s own player.',
     // Hub footer and links
     supportLink: "Support on Patreon", designedBy: "Designed by",
     privacyLink: "Privacy", termsLink: "Terms",
@@ -76,6 +77,7 @@ export const HUB_STRINGS = {
   },
   es: {
     learnSong: "Aprende una canción", songFailed: "No se pudo abrir Aprende una canción. Comprueba tu conexión e inténtalo de nuevo.",
+    songCredits: 'Aprende una canción: los acordes los escucha <a href="https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition" target="_blank" rel="noopener noreferrer">lv-chordia</a> (Junyan Jiang, Ke Chen, Wei Li, Gus Xia) y el pulso <a href="https://github.com/CPJKU/beat_this" target="_blank" rel="noopener noreferrer">Beat This!</a> (Francesco Foscarin, Jan Schlüter, Gerhard Widmer), la voz la separa <a href="https://github.com/ZFTurbo/Music-Source-Separation-Training" target="_blank" rel="noopener noreferrer">SC-Former</a> (de la colección de Roman Solovyev) y la letra la escucha <a href="https://github.com/openai/whisper" target="_blank" rel="noopener noreferrer">Whisper</a> (OpenAI), todos con <a href="https://onnxruntime.ai" target="_blank" rel="noopener noreferrer">ONNX Runtime</a> (Microsoft); las canciones las ralentiza <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener noreferrer">Signalsmith Stretch</a> (Geraint Luff). Todos con licencia MIT. La tonalidad la encuentra <a href="https://essentia.upf.edu" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), AGPL-3.0. Los vídeos de YouTube suenan en el reproductor de YouTube.',
     // Hub footer and links
     supportLink: "Apóyanos en Patreon", designedBy: "Diseñado por",
     privacyLink: "Privacidad", termsLink: "Condiciones",
@@ -137,6 +139,7 @@ export const HUB_STRINGS = {
   },
   it: {
     learnSong: "Impara una canzone", songFailed: "Impara una canzone non si è aperto. Controlla la connessione e riprova.",
+    songCredits: 'Impara una canzone: gli accordi li ascolta <a href="https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition" target="_blank" rel="noopener noreferrer">lv-chordia</a> (Junyan Jiang, Ke Chen, Wei Li, Gus Xia) e il tempo <a href="https://github.com/CPJKU/beat_this" target="_blank" rel="noopener noreferrer">Beat This!</a> (Francesco Foscarin, Jan Schlüter, Gerhard Widmer), la voce la separa <a href="https://github.com/ZFTurbo/Music-Source-Separation-Training" target="_blank" rel="noopener noreferrer">SC-Former</a> (dalla raccolta di Roman Solovyev) e il testo lo ascolta <a href="https://github.com/openai/whisper" target="_blank" rel="noopener noreferrer">Whisper</a> (OpenAI), tutti con <a href="https://onnxruntime.ai" target="_blank" rel="noopener noreferrer">ONNX Runtime</a> (Microsoft); le canzoni le rallenta <a href="https://signalsmith-audio.co.uk/code/stretch/" target="_blank" rel="noopener noreferrer">Signalsmith Stretch</a> (Geraint Luff). Tutti con licenza MIT. La tonalità la trova <a href="https://essentia.upf.edu" target="_blank" rel="noopener noreferrer">Essentia.js</a> (Music Technology Group, Universitat Pompeu Fabra), AGPL-3.0. I video di YouTube suonano nel lettore di YouTube.',
     // Hub footer and links
     supportLink: "Sostienici su Patreon", designedBy: "Progettato da",
     privacyLink: "Privacy", termsLink: "Condizioni",
