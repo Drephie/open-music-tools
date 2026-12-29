@@ -28,8 +28,9 @@
  *     faces: 1 = palm towards the camera, -1 = back of the hand, 0 = edge-on
  *     (sideways, like a karate chop). side ('Left' | 'Right') is which hand
  *     it is: a left palm and a right back look alike, so it can't be told
- *     from the points alone. Turned less than about 57° from facing the
- *     camera counts as facing it, more than about 70° as sideways; between
+ *     from the points alone. Turned less than about 41° from facing the
+ *     camera counts as facing it, more than about 53° as sideways (Drephie,
+ *     2026-12-29: more tolerance for sideways); between
  *     the two it stays as it was. Tilting or leaning the hand changes nothing.
  *   heightBand(y, prev = 0) -> 1 | 0 | -1  where a hand is up the picture:
  *     y is the picture `landmarks` y (0 top, 1 bottom) of the middle knuckle;
@@ -102,7 +103,7 @@ export function palmFacing(p, side, prev = 0) {
   const a = sub(p[5], p[0]), b = sub(p[17], p[0]);
   const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const s = (n[2] / (len(n) || 1e-9)) * (side === 'Left' ? 1 : -1);
-  return Math.abs(s) > (Math.sign(s) === prev ? 0.35 : 0.55) ? Math.sign(s) : 0;
+  return Math.abs(s) > (Math.sign(s) === prev ? 0.6 : 0.75) ? Math.sign(s) : 0;
 }
 
 export function heightBand(y, prev = 0) {

@@ -313,4 +313,6 @@ body.song-guided .key-group { display: none; }
 .sg-signs > span { width: 74px; }
 .sg-signs b { display: block; font-size: 13px; }
 .sg-signs.cdg-signs i { width: 42px; }
-@container (max-height: 500px) { .sg-signs { gap: 2px; font-size: 11px; } .sg-signs > span { width: 46px; } .sg-signs b { font-size: 11px; } .sg-signs.cdg-signs i { width: 27px; } }
+.sg-signs.cdg-signs i.colors { --sheet: calc(var(--at) / 8 * 100%) 0 / 900% 100% no-repeat; background-image: url(hands-colors.webp); -webkit-mask-image: url(hands-colors-shape.webp); mask-image: url(hands-colors-shape.webp); }
+body[data-theme="liquid"] .sg-signs.cdg-signs i.colors { background: url(hands-colors-glass.webp) var(--sheet); -webkit-mask: none; mask: none; }
+@container (max-height: 500px) { .sg-signs { gap: 2px; font-size: 11px; } .sg-signs > span { width: 49px; } .sg-signs b { font-size: 11px; } .sg-signs.cdg-signs i { width: 27px; } }

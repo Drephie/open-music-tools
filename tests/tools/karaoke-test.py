@@ -4,6 +4,7 @@ changing karaoke-maker/, or the vocals and words engines (about a minute):
 
     python3 tests/tools/karaoke-test.py [--pictures FOLDER]
     python3 tests/tools/karaoke-test.py --guide [--phone]      the same song in Learn a song (shared/song-guide.js) in Chordigits
+    python3 tests/tools/karaoke-test.py --chords     the same song in the Chord Finder, its words given by hand
 
 The Chrome on this Mac, hidden, with a made-up song: this Mac's own voice speaks made-up
 words over three chords, so it is known when each line is said. It checks that the words
@@ -35,6 +36,7 @@ options = argparse.ArgumentParser()
 options.add_argument('--pictures')
 options.add_argument('--guide', action='store_true')
 options.add_argument('--phone', action='store_true')
+options.add_argument('--chords', action='store_true')
 options = options.parse_args()
 passed, failed = [], []
 
@@ -213,6 +215,12 @@ def whole_way(song):
     press(page, 'paste-go')
     page.until(STAGE, 40)
     check('pasted words stay as they were written', page.js(LINES) == WORDS, page.js(LINES))
+    press(page, 'paste-btn')
+    page.send('Input.insertText', {'text': '\n'.join(['Completely different text about pizza'] * 6)})
+    press(page, 'paste-go')
+    time.sleep(0.5)
+    page.until(STAGE, 40)
+    check("another song's words don't go in, and it says so", page.js(LINES) == WORDS and 'Few of the words you pasted' in page.js("document.querySelector('#lines .notice').textContent"), page.js(LINES))
     press(page, 'save-btn')
     page.until('!!window.saved', 40)
     data = page.js(DATA)
@@ -240,6 +248,7 @@ def while_waiting(song):
     page.until("!document.getElementById('wait-paste').hidden", 30)
     page.js("document.getElementById('wait-words').focus()")
     page.send('Input.insertText', {'text': '\n'.join(WORDS)})
+    check('words given: it cannot start without their places', page.js("document.getElementById('skip-btn').disabled"))
     ready = page.until("!document.getElementById('go-btn').hidden", 150)
     check('phone size: someone typing is not interrupted', ready and not page.js(STAGE))
     if options.pictures:
@@ -282,6 +291,31 @@ def without_words(song, folder):
 
 
 # Learn a song in Chordigits (shared/song-guide.js) with the same song: its chords first, then the voice and the words while it plays.
+# The Chord Finder with the words given by hand before the song was listened to.
+def in_chords(song):
+    page = chrome.page(size=(1280, 720))
+    page.before("localStorage.setItem('chord-finder.settings.v1', JSON.stringify({ autoWords: false }))")
+    page.open(f'{address}/chord-finder/')
+    page.until("document.getElementById('theme-select').options.length > 0", 20)
+    time.sleep(1)
+    give(page, song)
+    page.until("!document.getElementById('result-view').hidden || (!document.getElementById('ready-btn').hidden && (document.getElementById('ready-btn').click(), false))", 100)
+    page.js("document.querySelector('[data-view=words]').click()")
+    write(page, 'words-input', '\\n'.join(WORDS))
+    check('chords: words nobody has heard can only be matched', page.js("document.getElementById('words-done').hidden && !document.getElementById('words-hear').hidden"))
+    press(page, 'words-hear')
+    check('chords: then they stand over the song', page.until("!document.getElementById('words-wrap').hidden && document.getElementById('words-busy').hidden", 120), page.js("document.getElementById('words-note').textContent"))
+    text = plain(page.js("[...document.querySelectorAll('#song-words .w-text')].map((x) => { const c = x.cloneNode(true); c.querySelectorAll('.w-at, .w-dash').forEach((b) => b.remove()); return c.textContent; }).join(' ')")).replace(' ', '')
+    check('chords: as they were written', plain(WORDS[0]).replace(' ', '') in text, text[:200])
+    press(page, 'words-edit'); press(page, 'words-swap')
+    write(page, 'words-input', '\\n'.join(['Completely different text about pizza'] * 6))
+    press(page, 'words-done')
+    time.sleep(1)
+    check('chords: the words of another song stay in the box', page.js("!document.getElementById('words-box').hidden && /Few of these/.test(document.getElementById('words-note').textContent)"), page.js("document.getElementById('words-note').textContent"))
+    check('chords: no errors', not page.errors, page.errors)
+    page.close()
+
+
 def in_the_guide(song, phone=False):
     page = chrome.page(size=(844, 390) if phone else (1280, 720), phone=phone)
     name = 'guide, phone size' if phone else 'guide'
@@ -295,28 +329,41 @@ def in_the_guide(song, phone=False):
     page.send('DOM.setFileInputFiles', {'files': [song], 'nodeId': page.send('DOM.querySelector', {'nodeId': root, 'selector': '.sg-file'})['nodeId']})
     ready = page.until("document.querySelector('.sg-go').offsetParent !== null", 100)
     check(f'{name}: the chords are ready', ready, page.js("document.querySelector('.sg-problem').textContent"))
+    go = "document.querySelector('.sg-go')"
     if phone:
-        page.until("document.querySelector('.sg-rest').textContent === ''", 100)
-        page.js("document.querySelector('.sg-paste').value = " + repr('\n'.join(WORDS)))
-    page.js("document.querySelector('.sg-go').click()")
-    page.js("document.querySelector('.sg-toggle').click()")
-    time.sleep(3)
-    check(f'{name}: it plays at once', page.js("document.querySelector('.sg-toggle').dataset.on") == 'true')
-    words = "document.querySelector('.sg-line').textContent + ' ' + document.querySelector('.sg-after').textContent"
+        check(f'{name}: with no words pasted it can start without them', page.until(f"{go}.textContent === 'Start without the words' && !{go}.disabled", 5), page.js(f'{go}.textContent'))
+    # Pasted before the voice was heard: it doesn't start until each word has its place (Drephie, 2026-12-29).
+    put = lambda text: page.js("(() => { const b = document.querySelector('.sg-paste'); b.value = " + repr(text) + "; b.dispatchEvent(new Event('input')); })()")
+    put('\n'.join(WORDS))
+    page.js(f'{go}.click()')
+    time.sleep(0.5)
+    check(f'{name}: words pasted, not placed yet: it does not start', page.js(f"{go}.disabled && document.querySelector('.song-guide').hidden && /in its place/.test(document.querySelector('.sg-rest').textContent)"), page.js("document.querySelector('.sg-rest').textContent"))
+    check(f'{name}: then it can', page.until(f'!{go}.disabled', 120))
     if not phone:
-        page.until("document.querySelector('.sg-said').textContent === ''", 100)
-        for _ in range(9):
-            page.js("document.querySelector('.sg-back').click()")
-        check(f'{name}: the words arrive meanwhile', page.until(f"/boats/i.test({words})", 30), page.js("document.querySelector('.sg-band').innerText"))
+        put('\n'.join(['Completely different text about pizza'] * 6))
+        page.js(f'{go}.click()')
+        time.sleep(1)
+        check(f'{name}: the words of another song: it says so and does not start', page.js("document.querySelector('.song-guide').hidden && /Few of these/.test(document.querySelector('.sg-rest').textContent)"), page.js("document.querySelector('.sg-rest').textContent"))
+        put('\n'.join(WORDS))
+    page.js(f'{go}.click()')
+    check(f'{name}: it starts', page.until("!document.querySelector('.song-guide').hidden", 60))
+    if not phone:
         page.js("document.querySelector('.sg-options').click()")
         check(f'{name}: the voice and the instruments have their own volume', page.js("!document.querySelector('[data-row=voice]').hidden && !document.querySelector('[data-row=band]').hidden && document.querySelector('[data-row=volume]').hidden"))
-        page.js("document.querySelectorAll('.sg-paste')[1].value = " + repr('\n'.join(WORDS)))
-        page.js("document.querySelector('.sg-use').click()")
-        page.until("document.getElementById('song-options').style.display === 'none'", 40)
+        page.js("document.querySelector('#song-options .close-btn, #song-options .modal-close').click()")
+    # Back to the start, and through the first four lines: each stands there while it is sung.
+    page.js("document.querySelector('.sg-toggle').dataset.on === 'true' && document.querySelector('.sg-toggle').click()")
     for _ in range(9):
         page.js("document.querySelector('.sg-back').click()")
-    page.js("document.querySelector('.sg-toggle').dataset.on === 'true' && document.querySelector('.sg-toggle').click()")
-    page.until("/rainy/.test(document.querySelector('.sg-band').innerText)", 30)
+    page.js("(window.when = [], window.zero = 0, setInterval(() => { const n = document.querySelector('.sg-mid').dataset.count; if (n) zero = -1; else if (zero === -1) zero = performance.now(); const w = [...document.querySelectorAll('.sg-line .sg-w')]; w.forEach((x) => { const word = x.lastChild && x.lastChild.textContent; if (zero > 0 && x.classList.contains('sg-sung') && !x.classList.contains('sg-alone')) { const c = x.closest('.sg-line').cloneNode(true); c.querySelectorAll('b').forEach((b) => b.remove()); const line = c.textContent; if (!when.some((y) => y[0] === line)) when.push([line, (performance.now() - zero) / 1000]); } }); }, 30), true)")
+    page.js("document.querySelector('.sg-toggle').click()")
+    page.until('when.length >= 4', 40)
+    when = page.js('when')
+    check(f'{name}: each pasted line comes when it is sung', len(when) >= 4 and all(plain(a[0]).replace(' ', '') == plain(b).replace(' ', '') and abs(a[1] - s) < 0.6 for a, b, s in zip(when, WORDS, STARTS)), when)
+    page.js("document.querySelector('.sg-toggle').click()")
+    for _ in range(9):
+        page.js("document.querySelector('.sg-back').click()")
+    page.until("/rainy/.test(document.querySelector('.sg-band').innerText)", 10)
     text = plain(page.js("[...document.querySelectorAll('.sg-line, .sg-after')].map((x) => { const c = x.cloneNode(true); c.querySelectorAll('b').forEach((b) => b.remove()); return c.textContent; }).join(' ')"))
     check(f'{name}: pasted words stay as they were written', plain(WORDS[0]).replace(' ', '') in text.replace(' ', ''), text)
     check(f'{name}: no errors', not page.errors, page.errors)
@@ -350,7 +397,7 @@ try:
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         song = made_up_song(folder)
-        runs = [threading.Thread(target=safely, args=a) for a in [(whole_way, song), (while_waiting, song), (without_words, song, folder)]] if not options.guide else [threading.Thread(target=safely, args=a) for a in [(in_the_guide, song, options.phone)]]
+        runs = [threading.Thread(target=safely, args=a) for a in [(whole_way, song), (while_waiting, song), (without_words, song, folder)]] if not options.guide and not options.chords else [threading.Thread(target=safely, args=(in_chords, song))] if options.chords else [threading.Thread(target=safely, args=a) for a in [(in_the_guide, song, options.phone)]]
         for run in runs:
             run.start()
         for run in runs:

@@ -197,17 +197,17 @@ export function checkHands(H, T) {
   // faces +z (away from the camera, z grows away): turned 0° it shows its
   // back, 180° its palm, 90° its edge.
   {
-    const r = row('Palm or back: palm towards the camera reads +1, back -1, edge-on 0, either hand, any fingers, turned up to 40° off, tilted or leaning 20°; no flip-flop turning between 62° and 66° off');
+    const r = row('Palm or back: palm towards the camera reads +1, back -1, edge-on 0, either hand, any fingers, the palm and the back turned up to 30° off, the edge up to 35°, tilted or leaning 20°; no flip-flop turning between 46° and 50° off');
     const shapes = [SHAPES[0][1], SHAPES[12][1], SHAPES[3][1], SHAPES[6][1]]; // fist, open, 1, 2
     for (const shape of shapes) for (const mirror of [false, true]) for (const roll of [-40, 0, 40]) for (const pitch of [-20, 0, 20]) {
-      for (const [yaw, want] of [[180, 1], [140, 1], [-140, 1], [0, -1], [40, -1], [-40, -1], [90, 0], [75, 0], [-90, 0], [-105, 0]]) {
+      for (const [yaw, want] of [[180, 1], [150, 1], [-150, 1], [0, -1], [30, -1], [-30, -1], [90, 0], [55, 0], [125, 0], [-90, 0], [-55, 0], [-125, 0]]) {
         const p = place(makeHand(shape), { roll, yaw, pitch, mirror, jitter: 0.02, rand });
         const got = H.palmFacing(p, mirror ? 'Left' : 'Right');
         r.checked++;
         if (got !== want) fail(r, `turned ${yaw}° roll ${roll}° pitch ${pitch}°${mirror ? ' left hand' : ''}: ${got}, expected ${want}`);
       }
     }
-    for (const [start, startWant, wobble] of [[180, 1, [118, 114]], [0, -1, [62, 66]], [90, 0, [118, 114]], [90, 0, [62, 66]]]) {
+    for (const [start, startWant, wobble] of [[180, 1, [134, 130]], [0, -1, [46, 50]], [90, 0, [134, 130]], [90, 0, [46, 50]]]) {
       for (const mirror of [false, true]) {
         const side = mirror ? 'Left' : 'Right';
         let prev = H.palmFacing(place(makeHand(shapes[1]), { yaw: start, mirror, rand }), side);

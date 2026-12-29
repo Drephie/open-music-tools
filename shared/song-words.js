@@ -33,6 +33,10 @@
  *   knownShare(lines) -> 0..1   how many of the words were heard
  *   allTimes(lines, heard) -> [{ words }]   every known time: the words as they are now,
  *     and the heard ones where none of these is
+ *   hasTimes(lines, heard) -> true when it is known when at least some of the words are sung.
+ *     Without that, and with fewer than OTHER_SONG of the words heard, no tool shows pasted
+ *     words: they would only be a guess (Drephie, 2026-12-29: "don't let me continue unless
+ *     we've found the correct spot for pasted lyrics").
  *   setWord(lines, line, word, text) -> { lines, word }   one word changed where it
  *     stands; everything else keeps its time, so the chords stay where they are.
  *     Several words share its time, no text takes the word out (and a line with
@@ -233,6 +237,10 @@ export function allTimes(lines, heard) {
   const rest = heard.flatMap((l) => l.words).filter((w) => !known.some((k) => w.start < k.end - 0.02 && w.end > k.start + 0.02 || Math.abs(w.start - k.start) < 0.05));
   return [{ words: [...known, ...rest].sort((p, q) => p.start - q.start) }];
 }
+
+// Another song's words share under an eighth with what was heard, the right ones over a fifth.
+export const OTHER_SONG = 0.17;
+export const hasTimes = (lines, heard) => !!(heard && heard.length) || lines.some((l) => l.words.some((w) => w.known));
 
 export function setWord(lines, line, word, text) {
   const was = lines[line].words[word], parts = text.trim().split(/\s+/).filter(Boolean);

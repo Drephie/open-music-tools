@@ -1,6 +1,6 @@
 /* shared/song-guide.js: Learn a song in Chordigits and Choordination (spec:
  * specs/song-guide.md). You give it a song; a layer over the stage then shows the chord to
- * play now, the next one, what the hands do for each, the beats left and the words. The
+ * play now (left), the next one (in the center, over the words), the one after it (right), what the hands do for each, the beats left and the words. The
  * layer is its own element, never named in shared/record-picture.js's list, so a video never
  * has it; the sound comes from ./guide-player.js, which the recorder doesn't take.
  * Loaded when the button is pressed first (import()); it brings ./song-guide.css itself.
@@ -45,7 +45,7 @@ import { readSong } from './project.js';
 import { readVoiceInfo, unpackVoice } from './voice-file.js';
 import { canSplit, splitSong, joinVoice } from './stems.js';
 import { canHearWords, hearWords, placeWords } from './lyrics.js';
-import { matchText, fitWords, keepPace, knownShare, layWords, wordAt } from './song-words.js';
+import { matchText, fitWords, keepPace, knownShare, hasTimes, OTHER_SONG, layWords, wordAt } from './song-words.js';
 import { guessLang } from './syllables.js';
 import { moveChord, moveKey } from './chords.js';
 import { layOut } from './bars.js';
@@ -63,7 +63,7 @@ const styled = new Promise((done) => { sheet.onload = sheet.onerror = done; });
 document.head.append(sheet, Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./ui/song-wait.css', import.meta.url).href }));
 
 const LONGEST = 900, LONGEST_VIDEO = 600, EARLY_STOP = 15;   // s of a song, of a video, and before "Done, use this"
-const OTHER_SONG = 0.17, ALL_HEARD = 0.98, ROUGH = 0.3;      // shares of pasted words that were heard (as in the Karaoke Maker)
+const ALL_HEARD = 0.98;      // shares of pasted words that were heard (as in the Karaoke Maker)
 const SETTINGS_KEY = 'song-guide.settings.v1';
 const ICON = {
   play: '<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>', pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
@@ -125,13 +125,13 @@ export function createSongGuide(tool) {
   const layer = document.createElement('div');
   layer.className = 'song-guide';
   layer.hidden = true;
-  const card = (which) => `<div class="sg-card sg-${which}"><p class="sg-label"><span data-sg="${which}"></span><svg class="sg-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.6l4 4 8-9"/></svg></p><p class="sg-chord"></p><div class="sg-hands"></div>${which === 'next' ? '<div class="sg-dots" role="img"><i></i><i></i><i></i><i></i></div>' : ''}</div>`;
+  const card = (which) => `<div class="sg-card sg-${which}"><div class="sg-what"><p class="sg-label"><span data-sg="${which}"></span><svg class="sg-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.6l4 4 8-9"/></svg></p><p class="sg-chord"></p>${which === 'next' ? '<div class="sg-dots" role="img"><i></i><i></i><i></i><i></i></div>' : ''}</div><div class="sg-hands"></div></div>`;
   const button = (name, key, icon = name) => `<button type="button" class="sg-ctl sg-${name}" data-sg-aria="${key}">${svg(icon)}</button>`;
-  layer.innerHTML = `<div class="sg-aim" aria-hidden="true"></div><section class="sg-band" data-sg-aria="guideAria"><div class="sg-grid">${card('now')}<div class="sg-mid"><p class="sg-line"></p><p class="sg-after"></p><p class="sg-tell" role="status"></p></div>${card('next')}
+  layer.innerHTML = `<div class="sg-aim" aria-hidden="true"></div><section class="sg-band" data-sg-aria="guideAria"><div class="sg-grid">${card('now')}${card('next')}${card('then')}<div class="sg-mid"><p class="sg-line"></p><p class="sg-after"></p><p class="sg-tell" role="status"></p></div>
     <div class="sg-bar">${button('back', 'prevLine', 'prev')}${button('toggle', 'play', 'play')}${button('forth', 'nextLine', 'next')}${button('repeat', 'repeat')}${button('click', 'click')}${button('options', 'options')}${button('leave', 'leave', 'close')}</div></div></section>`;
   tool.stage.append(layer);
   const d = (c) => dialog.querySelector(`.sg-${c}`), o = (c) => options.querySelector(`.sg-${c}`), l = (c) => layer.querySelector(`.sg-${c}`);
-  const nowCard = l('now'), nextCard = l('next'), dots = [...l('dots').children];
+  const nowCard = l('now'), nextCard = l('next'), thenCard = l('then'), dots = [...l('dots').children];
 
   function relabel() {
     for (const root of [dialog, options, layer]) {
@@ -225,14 +225,15 @@ export function createSongGuide(tool) {
     chart.bars.forEach((b) => { if (b.count === chart.per || b !== chart.bars[0]) strong[b.first] = true; });
     song.strong = strong;
     player.setSong({ seconds: song.seconds, parts: [{ id: 'song', buffer }], beats: chart.beats.filter((b) => b < song.seconds), strong, semitones: shift });
-    if (fields.parts) giveParts(fields.parts);
+    song.heard = song.words.length ? song.words : null; song.heardLang = song.lang;
+    if (fields.parts) { giveParts(fields.parts); song.vocals = fields.parts.vocals; }
     lay();
     for (const el of [d('paste'), o('paste')]) el.value = '';
     yt.close(); d('yt').reset();
     tool.rest(!tool.fits);
     showReady(); showLevels();
     show('ready');
-    theRest();
+    song.working = theRest();
   }
   function lay() {
     const { steps } = song.plan, { beats } = song.chart, beat = beats.length > 1 ? (beats[beats.length - 1] - beats[0]) / (beats.length - 1) : 0.5;
@@ -264,7 +265,7 @@ export function createSongGuide(tool) {
         giveParts({ vocals, band: instrumental });
         tell(t('partsReady'));
       }
-    } catch (e) { if (off()) return; console.warn('voice:', e.message); rest = null; showRest(); tell(t('noVoice')); showReady(); if (d('paste').value.trim()) await putWords(d('paste').value); return; }
+    } catch (e) { if (off()) return; console.warn('voice:', e.message); rest = null; if (d('paste').value.trim()) its.trouble = 'noTime'; showRest(); showReady(); tell(t('noVoice')); return; }
     if (needWords && its.vocals && canHearWords()) {
       try {
         at('findWords')(0);
@@ -274,36 +275,42 @@ export function createSongGuide(tool) {
         lines.forEach((x) => x.words.forEach((w) => { w.known = true; }));
         its.heard = sound ? fitWords(lines, sound.attacks, lang) : lines;
         its.heardLang = lang;
-        rest = null;
-        if (its.pasted) await putWords(its.pasted); else if (lines.length && !its.words.length) { its.words = its.heard; its.lang = lang; lay(); tell(t('wordsReady')); } else if (!lines.length) tell(t('noWords'));
+        if (lines.length) { its.words = its.heard; its.lang = lang; lay(); }
+        tell(t(lines.length ? 'wordsReady' : 'noWords'));
       } catch (e) { if (off()) return; console.warn('words:', e.message); tell(t('noWords')); }
     }
-    if (song === its) { rest = null; showRest(); showReady(); }
+    if (song !== its) return;
+    rest = null;
+    // Pasted while it listened: placed now, unless they are still being typed.
+    const text = d('paste').value.trim();
+    if (text && layer.hidden && document.activeElement !== d('paste')) await putWords(text);
+    if (song === its) { showRest(); showReady(); }
   }
-  // The person's words: laid on what was heard, then read along with the voice.
+  // The person's words: laid on what was heard, then read along with the voice -> true when each
+  // has its place. Otherwise they are never shown and nothing goes on with them: spread by guess
+  // they stood over the wrong chords (Drephie, 2026-12-29).
   async function putWords(text) {
-    const its = song;
-    its.pasted = text.trim() ? text : '';
-    if (!its.pasted) return;
+    const its = song, fail = (why) => { its.trouble = why; showRest(); tell(t(why)); return false; };
+    its.trouble = null;
     const heard = its.heard || [], lang = guessLang(text) || its.heardLang || tool.lang();
-    const first = its.plan.steps.find((x) => !x.rest);
-    let lines = matchText(text, heard, { seconds: its.seconds, from: heard.length || !first ? 0 : first.start, lang, voice: its.sound && its.sound.on }).filter((x) => x.words.length);
+    if (!hasTimes(heard, heard)) return fail('noTime');
+    let lines = matchText(text, heard, { seconds: its.seconds, from: 0, lang, voice: its.sound && its.sound.on }).filter((x) => x.words.length);
     if (its.sound) lines = fitWords(lines, its.sound.attacks, lang);
-    if (!lines.length) return;
     const part = knownShare(lines);
-    if (its.sound && part >= OTHER_SONG && part <= ALL_HEARD) {
+    if (part < OTHER_SONG) return fail('fewMatch');
+    if (its.sound && part <= ALL_HEARD) {
       const stop = new AbortController();
       rest = { stop, say: 'placing', p: 0 }; showRest();
       try {
         const placed = await placeWords(lines, its.sound, { signal: stop.signal, onProgress: (p) => { if (rest) { rest.p = p; showRest(); } } });
         if (placed) lines = fitWords(keepPace(placed, lines, lang, its.sound.on).filter((x) => x.words.length), its.sound.attacks, lang);
       } catch (e) { if (e.message !== 'cancelled') console.warn('placing the words:', e.message); }
+      if (song !== its) return false;
       rest = null;
     }
-    if (song !== its) return;
-    its.words = lines; its.lang = lang;
+    its.words = lines; its.lang = lang; its.placed = text;
     lay(); showRest(); showReady();
-    if (heard.length && part < ROUGH) tell(t('fewMatch'));
+    return true;
   }
 
   function showReady() {
@@ -311,23 +318,34 @@ export function createSongGuide(tool) {
     const { changed, different } = song.plan;
     for (const el of [d('name'), o('name')]) el.textContent = song.title || '';
     d('exact').textContent = changed ? tf('someChanged', { n: changed, m: different }) : t('allExact');
-    d('go').textContent = t(rest ? 'startNow' : 'start');
+    showGo();
     dialog.querySelector('.sg-paste-box').hidden = !!song.words.length && !song.heard;
   }
+  // With words pasted, it only starts when each of them has its place.
+  const pasted = () => d('paste').value.trim();
+  function showGo() {
+    if (!song) return;
+    d('go').disabled = !!rest && !!pasted();
+    d('go').textContent = t(!rest || pasted() ? 'start' : tool.fits || song.words.length ? 'startNow' : 'startNoWords');
+  }
   function showRest() {
+    showGo();
     const text = rest ? `${t(rest.say)} · ${Math.round(rest.p * 100)}%` : '';
-    d('rest').textContent = rest ? `${text}. ${t(tool.fits ? 'whilePlay' : 'stopsRest')}` : '';
-    o('said').textContent = text;
+    d('rest').textContent = rest ? `${text}. ${t(pasted() ? 'waitPlaced' : tool.fits ? 'whilePlay' : 'stopsRest')}` : song && song.trouble && pasted() ? t(song.trouble) : '';
+    o('said').textContent = text || (song && song.trouble && o('paste').value.trim() ? t(song.trouble) : '');
     if (rest) tell(text, true); else if (told.working) tell('');
   }
-  d('go').addEventListener('click', () => {
+  d('paste').addEventListener('input', () => { if (song) { song.trouble = null; showRest(); } });
+  d('go').addEventListener('click', async () => {
     if (!song) return;
+    const its = song, text = pasted();
+    if (text && text !== its.placed) {
+      if (rest || !await putWords(text) || song !== its || d('go').offsetParent === null) return;
+    }
     if (!tool.fits && rest) { rest.stop.abort(); rest = null; }
-    const text = d('paste').value;
     tool.rest(false);
     tool.closeWindows();
     begin();
-    if (text.trim() && text !== song.pasted) putWords(text);
   });
   function dropSong() {
     if (rest) { rest.stop.abort(); rest = null; }
@@ -506,7 +524,7 @@ export function createSongGuide(tool) {
       if (time >= piece.end - 0.02) start(piece.start);
     }
 
-    put(nowCard, now, `${i}`); put(nextCard, next, `${i + 1}`);
+    put(nowCard, now, `${i}`); put(nextCard, next, `${i + 1}`); put(thenCard, steps[i + 2] || null, `${i + 2}`);
     nowCard.classList.toggle('sg-done', !!now && !now.rest && done.has(i));
     nextCard.classList.toggle('sg-soon', playing && left > 0 && left <= 1);
     const lit = next ? Math.min(4, left) : 0;
@@ -558,7 +576,14 @@ export function createSongGuide(tool) {
   });
   options.addEventListener('input', (e) => { const id = e.target.id && e.target.id.slice(3); if (!['volume', 'voice', 'band', 'speed'].includes(id)) return; settings[id] = Number(e.target.value); if (id !== 'speed') showLevels(); showControls(); });
   options.addEventListener('change', (e) => { if (e.target.type === 'range') { save(); showLevels(); } });
-  o('use').addEventListener('click', () => { if (!song || rest && rest.say === 'placing') return; const text = o('paste').value; if (!text.trim()) { o('paste').focus(); return; } if (rest) song.pasted = text; else rest = null; putWords(text).then(() => { if (song) { tool.closeWindows(); } }); });
+  o('use').addEventListener('click', async () => {
+    const its = song, text = o('paste').value.trim();
+    if (!its || rest && rest.say === 'placing') return;
+    if (!text) { o('paste').focus(); return; }
+    its.trouble = null;
+    if (rest) { o('use').disabled = true; try { await its.working; } finally { o('use').disabled = false; } if (song !== its) return; }
+    if (await putWords(text) && song === its && o('use').offsetParent !== null) tool.closeWindows();
+  });
   o('another').addEventListener('click', () => { dropSong(); show('start'); tool.openWindow(dialog, null); });
   l('toggle').addEventListener('click', toggle);
   l('back').addEventListener('click', () => jump(-1));
@@ -589,7 +614,7 @@ export function createSongGuide(tool) {
       return new Promise((go) => { counting = go; start(from).then(() => { if (!player.playing && counting) { counting(); counting = null; } }); });
     },
     recorded() { if (!quiet) return; quiet = false; pause(); player.setQuiet(false); if (counting) { counting(); counting = null; } },
-    redraw() { shown = { height: shown.height }; delete nowCard.dataset.step; delete nextCard.dataset.step; relabel(); wait.redraw(); },
+    redraw() { shown = { height: shown.height }; delete nowCard.dataset.step; delete nextCard.dataset.step; delete thenCard.dataset.step; relabel(); wait.redraw(); },
     stop() { if (busy) cancelWork(); if (song) pause(); },
     key(e) {
       if (!song || layer.hidden || e.repeat) return false;

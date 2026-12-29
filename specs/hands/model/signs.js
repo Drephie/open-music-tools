@@ -1,7 +1,8 @@
 /* Hand signs in the air (counting, a pinch): each joint gets its own angle.
  *   sign(hand, SIGNS.two) → { V, F, joints, info }   in hand axes: x to the little finger, y up from the wrist, z out of the back
  *   seen(result, 'palm' | 'back' | 'edge' | 'pinch') turned to the viewer (z towards the viewer): a right hand as its owner
- *                                                    sees it on screen, in the mirror picture of the camera (palm: thumb left)
+ *                                                    sees it on screen, in the mirror picture of the camera (palm: thumb left);
+ *                                                    side: nearly edge-on, so that fingers held up can be counted
  * A finger: [knuckle, middle joint, end joint] bent in degrees (0 = straight), then where it points (degrees from straight
  * up, towards the little finger), then how much a folded finger leans towards its neighbours. The thumb goes to a place:
  * at [x, y, z] in mm (or tipOf a finger, and by how much beside it), bent in the proportion [middle, end], its nail
@@ -66,5 +67,5 @@ export function sign(hand, pose) {
 const about = (deg) => (p) => turn(p, [0, 1, 0], deg);
 // palm: turned to the viewer. The others start from it: the hand turns on its forearm, as it does in front of a camera
 const facing = (deg) => ([x, y, z]) => about(deg)([x, y, -z]);
-const VIEWS = { back: (p) => p, palm: facing(0), edge: facing(-90), pinch: facing(-45) };
+const VIEWS = { back: (p) => p, palm: facing(0), edge: facing(-90), side: facing(-62), pinch: facing(-45) };
 export const seen = (r, side) => ({ ...r, V: r.V.map(VIEWS[side]), F: side !== 'back' ? r.F.map((f) => f.slice().reverse()) : r.F, joints: Object.fromEntries(Object.entries(r.joints).map(([n, l]) => [n, l.map(VIEWS[side])])) });

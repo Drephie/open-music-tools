@@ -17,7 +17,7 @@ import { canSplit, splitSong, joinVoice } from '../shared/stems.js';
 import { packVoice, unpackVoice, readVoiceInfo } from '../shared/voice-file.js';
 import { projectBlob, isProject, readProject } from '../shared/project-file.js';
 import { canHearWords, hearWords, placeWords } from '../shared/lyrics.js';
-import { linesText, matchText, fitWords, keepPace, knownShare, allTimes } from '../shared/song-words.js';
+import { linesText, matchText, fitWords, keepPace, knownShare, allTimes, hasTimes, OTHER_SONG } from '../shared/song-words.js';
 import { guessLang } from '../shared/syllables.js';
 import { createSongPlayer } from '../shared/song-player.js';
 import { createYouTube } from '../shared/youtube.js';
@@ -40,7 +40,7 @@ const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'karaoke-maker.settings.v1';
 const EARLY_STOP = 15; // s of a video before "Done, use this"
 // Another song's words share under an eighth with what was heard, the right ones over a fifth.
-const OTHER_SONG = 0.17, ALL_HEARD = 0.98, ROUGH = 0.3;
+const ALL_HEARD = 0.98, ROUGH = 0.3;
 
 pageSound({ isPlaying: () => playing || !!listener, stop: () => stopPlaying() });
 
@@ -96,6 +96,10 @@ function dropSong() {
 
 const wait = createSongWait($('busy-wait'), { tool: () => t('title') });
 const nameWait = (name) => { $('busy-song').textContent = $('busy-song').title = name; };
+// With words pasted it waits until each has its place, never a guess (Drephie, 2026-12-29).
+let canSkip = false;
+const showSkip = () => { $('skip-btn').disabled = !canSkip || !!$('wait-words').value.trim(); };
+$('wait-words').addEventListener('input', showSkip);
 // live: a video is being listened to; paste: the words can be given meanwhile; skip: the song can start now.
 function setBusy(say, { progress = null, tip = '', live = false, paste = false, skip = false } = {}) {
   if (live) wait.live(true);
@@ -105,7 +109,7 @@ function setBusy(say, { progress = null, tip = '', live = false, paste = false, 
   $('stop-early-btn').disabled = true;
   $('wait-paste').hidden = !paste;
   // Its place is kept, so nothing moves when it can be pressed.
-  $('skip-btn').hidden = !paste; $('skip-btn').disabled = !skip;
+  $('skip-btn').hidden = !paste; canSkip = skip; showSkip();
   $('go-btn').hidden = true;
 }
 
@@ -285,22 +289,26 @@ async function finish(my) {
   openStage(my);
 }
 $('skip-btn').addEventListener('click', () => {
-  const my = ++job, text = $('wait-words').value;
+  const my = ++job;
   stopWork.abort(); stopWork = new AbortController();
   finding = false; markWords(false);
   song.noWords = song.words.length ? null : 'noWords';
-  (text.trim() ? putWords(text, my) : Promise.resolve()).then(() => openStage(my));
+  openStage(my);
 });
 
 // The person's words, laid on what was heard; then the model reads them along with the
 // voice, so the ones it had misheard stand where they are sung too.
 async function putWords(text, my) {
   const mine = song, lang = guessLang(text) || mine.wordsLang || settings.lang;
+  // Nobody knows when they are sung: they don't go in, and stay in the box to try again.
+  const refuse = () => { $('paste-words').value = text; };
+  if (!hasTimes(mine.words, mine.heardWords)) { mine.noWords = 'noPlace'; refuse(); return; }
   const lines = withoutHeadings(onVoice(matchText(text, allTimes(mine.words, mine.heardWords), { seconds: mine.seconds, from: 0, lang, voice: mine.sound && mine.sound.on }), lang));
   if (!lines.length) return;
   const share = knownShare(lines);
+  if (share < OTHER_SONG) { mine.note = () => t('otherNote'); mine.noWords = 'noPlace'; refuse(); return; }
   let placed = null;
-  if (mine.sound && share >= OTHER_SONG && share <= ALL_HEARD) {
+  if (mine.sound && share <= ALL_HEARD) {
     setBusy(() => t('placing'), { progress: 0 });
     try { placed = await placeWords(lines, mine.sound, { signal: stopWork.signal, onProgress: (p) => { if (my === job) wait.progress(p); } }); } catch (e) { if (e.message !== 'cancelled') console.warn('placing the words:', e.message); }   // they stay about where they are sung
     if (my !== job) return;
@@ -771,10 +779,13 @@ $('paste-go').addEventListener('click', async () => {
   modals.hideAll(false);
   const my = startWork(song.title);
   wait.sound(song.vocals);
+  // The voice hasn't been heard yet: first that, then they go in.
+  if (!hasTimes(song.words, song.heardWords) && canHearWords()) { $('paste-words').value = ''; $('wait-words').value = text; position = 0; show('busy'); findWords(my, { again: true }); return; }
   setBusy(() => t('placing'));
   show('busy');
+  $('paste-words').value = '';
   await putWords(text, my);
-  if (my === job) { $('paste-words').value = ''; position = 0; openStage(my); }
+  if (my === job) { position = 0; openStage(my); }
 });
 function findAgain() {
   stopPlaying();

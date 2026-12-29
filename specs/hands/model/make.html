@@ -16,6 +16,8 @@ const DONE = {
   'sign-fist': { sign: 'fist', view: P, ...AIR }, 'sign-1': { sign: 'one', view: P, lit: UP.slice(0, 1), ...AIR }, 'sign-2': { sign: 'two', view: P, lit: UP.slice(0, 2), ...AIR }, 'sign-3': { sign: 'three', view: P, lit: UP.slice(0, 3), ...AIR }, 'sign-4': { sign: 'four', view: P, lit: UP, ...AIR }, 'sign-5': { sign: 'five', view: P, lit: ALL, ...AIR }, 'sign-6': { sign: 'six', view: P, lit: ['thumb', 'little'], ...AIR }, 'sign-7': { sign: 'seven', view: P, lit: ['index', 'little'], ...AIR },
   'sign-6-asl': { sign: 'sixAsl', view: P, lit: ['thumb', 'little'], ...AIR }, 'sign-7-asl': { sign: 'sevenAsl', view: P, lit: ['thumb', 'ring'], ...AIR },
   'left-palm': { sign: 'five', view: P, ...LEFT }, 'left-back': { sign: 'five', view: 'back', glass: 'clear', ...AIR }, 'left-edge': { sign: 'chop', view: 'edge', ...LEFT },
+  // the other hand with 1, 2 or 3 fingers up: the colour of the chord
+  ...Object.fromEntries([['palm', P, LEFT], ['back', 'back', { glass: 'clear', ...AIR }], ['edge', 'side', LEFT]].flatMap(([n, view, o]) => ['one', 'two', 'three'].map((s, i) => [`left-${n}-${i + 1}`, { sign: s, view, lit: UP.slice(0, i + 1), ...o }]))),
   pinch: { sign: 'pinch', view: 'pinch', lit: ['thumb', 'index'], ...AIR }, 'left-pinch': { sign: 'pinch', view: 'pinch', lit: ['thumb', 'index'], ...LEFT },
 };
 const only = new URLSearchParams(location.search).get('only')?.split(',');
@@ -47,7 +49,7 @@ async function card(hand, files) {
 }
 // All the signs of a tool side by side in one picture, smaller: 4 to 5, down to the wrist. Matt: the greys and their
 // outline (-shape) are two files, because Safari fetches a picture over and over when it is a background and a mask at once
-const SHEETS = { 'chordigits-hands': ['sign-1', 'sign-2', 'sign-3', 'sign-4', 'sign-5', 'sign-6', 'sign-7', 'sign-fist', 'sign-6-asl', 'sign-7-asl', 'left-palm', 'left-back', 'left-edge'], 'choordination-hands': ['left-pinch', 'pinch'] }, SIZE = { 'choordination-hands': 400 };   // how tall: 300 dots, or as said here
+const SHEETS = { 'chordigits-hands': ['sign-1', 'sign-2', 'sign-3', 'sign-4', 'sign-5', 'sign-6', 'sign-7', 'sign-fist', 'sign-6-asl', 'sign-7-asl', 'left-palm', 'left-back', 'left-edge'], 'chordigits-colors': ['palm', 'back', 'edge'].flatMap((n) => [1, 2, 3].map((i) => `left-${n}-${i}`)), 'choordination-hands': ['left-pinch', 'pinch'] }, SIZE = { 'choordination-hands': 400 };   // how tall: 300 dots, or as said here
 async function sheet(name, files) {
   for (const kind of ['', '-glass']) {
     const c = document.createElement('canvas'), x = c.getContext('2d'), H = SIZE[name] || 300, W = H * 0.8, long = H / W * 184; c.width = W * SHEETS[name].length; c.height = H; x.imageSmoothingQuality = 'high';

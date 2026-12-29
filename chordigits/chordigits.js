@@ -721,9 +721,10 @@ const songTool = {
   // The two hands as you see yourself: the signs of "How it works", each on its own side.
   hands(step, say, sayN) {
     const asl = settings.sixSeven === 'asl' && step.degree >= 5, n = step.color;
-    const sign = (at, words) => `<span><i style="--at: ${at}"></i>${words}</span>`;
-    const count = sign(asl ? step.degree + 3 : step.degree, step.degree + 1);
-    const kind = sign(step.quality > 0 ? 10 : step.quality < 0 ? 11 : 12, `${say(step.quality > 0 ? 'palm' : step.quality < 0 ? 'back' : 'edge')}${n ? `<b>${n === 1 ? say('plusFinger1') : sayN('plusFingerN', { n })}</b>` : ''}`);
+    const sign = (at, words, sheet = '') => `<span><i${sheet} style="--at: ${at}"></i>${words}</span>`;
+    const count = sign(asl ? step.degree + 3 : step.degree, step.degree + 1), way = step.quality > 0 ? 0 : step.quality < 0 ? 1 : 2;
+    // With a colour: the hand as it has to be, with those fingers up (hands-colors.webp: palm, back, sideways, each with 1 to 3).
+    const kind = n ? sign(way * 3 + n - 1, sayN(['withPalm', 'withBack', 'withEdge'][way], { fingers: n === 1 ? say('finger1') : sayN('fingerN', { n }) }), ' class="colors"') : sign(10 + way, say(['palm', 'back', 'edge'][way]));
     const right = settings.hand === 'right';
     return `<span class="cdg-signs sg-signs${right ? '' : ' swapped'}">${right ? kind + count : count + kind}</span>`;
   },

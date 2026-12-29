@@ -27,7 +27,7 @@ import { CHORD_TYPES, chordName, setChord, setEverywhere, splitAt, joinNext, mov
 import { createSongPlayer } from '../shared/song-player.js';
 import { layOut, beatAt, chordBeats, chartText } from '../shared/bars.js';
 import { songData, readSong } from '../shared/project.js';
-import { linesText, matchText, fitWords, keepPace, knownShare, allTimes, setWord, syllableTimes, layWords, songText, wordAt } from '../shared/song-words.js';
+import { linesText, matchText, fitWords, keepPace, knownShare, allTimes, hasTimes, OTHER_SONG, setWord, syllableTimes, layWords, songText, wordAt } from '../shared/song-words.js';
 import { barsPdf, wordsPdf } from './pdf.js';
 import { syllables, guessLang } from '../shared/syllables.js';
 import { createSnake } from './snake.js';
@@ -827,15 +827,15 @@ function showView() {
 }
 // The box's buttons say what can be done with what is in it.
 function showWordsBox() {
-  const text = wordsInput.value.trim(), heard = song.heardWords, found = !!heard && text === linesText(heard).trim();
+  const text = wordsInput.value.trim(), heard = song.heardWords, found = !!heard && text === linesText(heard).trim(), times = hasTimes(song.words, heard);
   $('words-hear').hidden = !!hearingWords || !canHearWords() || (!!heard && song.heardModel === wordsModel());
   $('hear-more').hidden = !!hearingWords || !canHearWords() || song.swapping || (!!heard && !canBigWords);
   $('words-hear').textContent = t(text && !found && !heard ? 'matchWords' : 'hearWords');
   $('words-hear').classList.toggle('btn-primary', !heard);
-  $('words-help').textContent = heard && !text ? t('pasteHow') : text && !heard && canHearWords() ? t('matchHow') : t('wordsHelp');
+  $('words-help').textContent = heard && !text ? t('pasteHow') : text && !times ? t(canHearWords() ? 'matchHow' : 'wordsNoPlace') : t('wordsHelp');
   $('words-help').hidden = !!heard && !!text;
-  $('words-done').hidden = !!hearingWords || (!text && (!song.words.length || song.swapping));
-  $('words-done').classList.toggle('btn-primary', !!heard || !canHearWords());
+  $('words-done').hidden = !!hearingWords || (!!text && !times) || (!text && (!song.words.length || song.swapping));
+  $('words-done').classList.toggle('btn-primary', !!heard || !canHearWords() || !$('words-hear').classList.contains('btn-primary'));
   $('words-paste').hidden = !!hearingWords || !heard || !text;
   $('words-back').hidden = !!hearingWords || !heard || !!text;
   $('words-actions').hidden = [...$('words-actions').children].every((b) => b.hidden);
@@ -1240,14 +1240,18 @@ $('words-back').addEventListener('click', () => {
   wordsInput.focus({ preventScroll: true });
 });
 // The text in the box becomes the song's words: each one heard in the song
-// stands where it is sung, the others between them, on the voice's attacks.
+// stands where it is sung, the others between them, on the voice's attacks. When nobody knows
+// when they are sung, or they are another song's, they stay in the box: never a guess (Drephie, 2026-12-29).
 const onVoice = (lines, lang) => (song.sound ? fitWords(lines, song.sound.attacks, lang) : lines);
 function placeText() {
   const text = wordsInput.value.trim();
   if (!text || hearingWords || !(song.writing || !song.words.length)) return;
+  if (!hasTimes(song.words, song.heardWords)) return;
+  const lang = guessLang(text) || song.wordsLang || settings.lang;
+  const lines = onVoice(matchText(wordsInput.value, allTimes(song.words, song.heardWords), { seconds: song.seconds, from: 0, lang, voice: song.sound && song.sound.on }), lang);
+  if (knownShare(lines) < OTHER_SONG) { song.writing = true; showView(); wordsNote(t('wordsOther')); return; }
   if (song.words.length) remember();
-  const first = song.chords.find((c) => c.root !== null), lang = guessLang(text) || song.wordsLang || settings.lang;
-  song.words = onVoice(matchText(wordsInput.value, allTimes(song.words, song.heardWords), { seconds: song.seconds, from: first ? first.start : 0, lang, voice: song.sound && song.sound.on }), lang);
+  song.words = lines;
   song.writing = false; song.swapping = false; song.loose = true;
   if (!song.words.some((l) => l.words.length)) song.words = [];
   showView();
@@ -1255,7 +1259,7 @@ function placeText() {
 // Then the model reads the person's words along with the voice, so the ones it
 // had misheard stand where they are sung too. With another song's words (the two
 // share under an eighth, the right ones over a fifth) there is nothing to read.
-const OTHER_SONG = 0.17, ALL_HEARD = 0.98;
+const ALL_HEARD = 0.98;
 async function placeExactly() {
   const mine = song, share = knownShare(mine.words);
   if (!mine.sound || hearingWords || share < OTHER_SONG || share > ALL_HEARD) return;
@@ -1283,7 +1287,7 @@ function tellMatch(share) {
 $('words-done').addEventListener('click', async () => {
   const line = wordsInput.value.slice(0, wordsInput.selectionStart).split('\n').filter((l) => l.trim()).length - 1, again = song.words.length > 0;
   if (wordsInput.value.trim()) placeText(); else { remember(); song.words = []; song.writing = false; showView(); }
-  if (!song.words.length) return;
+  if (!song.words.length || song.writing) return;
   const mine = song, share = knownShare(song.words);
   await placeExactly();
   if (song !== mine || song.writing) return;
@@ -1373,6 +1377,7 @@ async function findWords({ ahead: early = false } = {}) {
   if (given && !error && !stop.signal.aborted) {
     wordsNote('');
     placeText();
+    if (song.writing) { if (inside) wordsInput.focus({ preventScroll: true }); return; }
     const share = knownShare(song.words);
     await placeExactly();
     if (song !== mine || song.writing) return;
