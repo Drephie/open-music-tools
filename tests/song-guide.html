@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Song guide tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    h1 { font-size: 1.4rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; }
+    .pass { color: green; } .fail { color: #d22; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Song guide tests</h1>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>Check</th><th>Checked</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p>From every kind of chord to what the hands do in Chordigits and Choordination, the steps of a song, the beats left and the lines (<code>shared/song-guide-rules.js</code>). They also run from the terminal: <code>tools/run-song-guide-test.js</code>.</p>
+
+<script type="module">
+  import * as rules from '../shared/song-guide-rules.js';
+  import * as theory from '../shared/theory.js';
+  import * as chords from '../shared/chords.js';
+  import * as bars from '../shared/bars.js';
+  import * as words from '../shared/song-words.js';
+  import { checkGuide } from './song-guide-cases.js';
+
+  const rows = document.getElementById('rows');
+  let failed = 0, total = 0;
+  setTimeout(() => {
+    for (const row of checkGuide({ rules, theory, chords, bars, words })) {
+      total++;
+      if (row.failed) failed++;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${row.section}</td><td>${row.checked}</td><td class="${row.failed ? 'fail' : 'pass'}">${row.failed ? `FAIL (${row.failed})` : 'pass'}</td>`;
+      if (row.examples.length) {
+        const pre = document.createElement('pre');
+        pre.textContent = row.examples.join('\n');
+        tr.lastElementChild.append(pre);
+      }
+      rows.append(tr);
+    }
+    const summary = document.getElementById('summary');
+    summary.textContent = failed ? `FAIL: ${failed} of ${total} checks failed` : `PASS: all ${total} checks`;
+    summary.className = failed ? 'fail' : 'pass';
+  }, 50);
+</script>
+</body>
+</html>

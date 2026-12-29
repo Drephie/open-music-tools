@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Song guide player tests</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 16px; max-width: 900px; background: Canvas; color: CanvasText; }
+    #summary { font-size: 1.2rem; font-weight: 700; } .pass { color: green; } .fail { color: #d22; }
+    td { padding: 4px 8px; border-bottom: 1px solid GrayText; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <h1>Song guide player tests</h1>
+  <p id="summary">Press the button (it plays short beeps).</p>
+  <button id="go">Run</button>
+  <table><tbody id="rows"></tbody></table>
+  <p>A made-up song, a short low beep (instruments) and a higher one (voice) on every beat, goes through <code>shared/guide-player.js</code>; what leaves for the speakers is recorded and measured: are the clicks on the song's beats, at every speed, and is each part as loud as asked?</p>
+<script type="module">
+  import { createGuidePlayer, beatAfter } from '../shared/guide-player.js';
+
+  // What goes to the speakers, taken on the way there.
+  const TAP = `registerProcessor('tap', class extends AudioWorkletProcessor { process([i], [o]) { const x = i[0] || new Float32Array(128); this.port.postMessage({ at: currentFrame, x: x.slice() }); return true; } })`;
+  const url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })), taps = new WeakMap(), own = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, ...more) {
+    if (to instanceof AudioDestinationNode && this.context instanceof AudioContext) {
+      let tap = taps.get(this.context);
+      if (!tap) { const mix = new GainNode(this.context); tap = { mix, heard: [] }; taps.set(this.context, tap); own.call(mix, to); this.context.audioWorklet.addModule(url).then(() => { const n = new AudioWorkletNode(mix.context, 'tap'); n.port.onmessage = ({ data }) => tap.heard.push(data); own.call(mix, n); own.call(n, to); tap.ready = true; }); }
+      return own.call(this, tap.mix);
+    }
+    return own.call(this, to, ...more);
+  };
+  const wait = (s) => new Promise((r) => setTimeout(r, s * 1000)), GAP = 0.5, SECONDS = 12, RATE = 44100;
+  function beeps(freq) {
+    const b = new AudioBuffer({ numberOfChannels: 2, length: SECONDS * RATE, sampleRate: RATE });
+    for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); for (let k = 0; k * GAP < SECONDS; k++) for (let i = 0; i < 0.1 * RATE; i++) { const at = Math.round(k * GAP * RATE) + i; if (at < x.length) x[at] = 0.4 * Math.sin(2 * Math.PI * freq * i / RATE) * Math.min(1, i / 60, (0.1 * RATE - i) / 400); } }
+    return b;
+  }
+  const beats = Array.from({ length: SECONDS / GAP + 1 }, (_, i) => i * GAP), strong = beats.map((_, i) => i % 4 === 0);
+  const whole = () => [{ id: 'song', buffer: beeps(300) }], two = () => [{ id: 'band', buffer: beeps(300) }, { id: 'voice', buffer: beeps(2400), voice: true }];
+  // How strong a tone is, every 2 ms.
+  function level(x, rate, freq) {
+    const n = Math.round(rate * 0.012), hop = Math.round(rate * 0.002), out = [];
+    for (let s = 0; s + n < x.length; s += hop) { let re = 0, im = 0; for (let i = 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n), a = 2 * Math.PI * freq * i / rate; re += x[s + i] * w * Math.cos(a); im += x[s + i] * w * Math.sin(a); } out.push(4 * Math.hypot(re, im) / n); }
+    return { v: out, hop: hop / rate };
+  }
+  function onsets({ v, hop }, most = Math.max(...v)) { const out = []; if (most < 0.01) return out; for (let i = 1; i < v.length; i++) if (v[i] >= most * 0.4 && v[i - 1] < most * 0.4 && (!out.length || i * hop - out[out.length - 1] > 0.15)) out.push(i * hop); return out; }
+  async function hear(player, seconds) {
+    const { context } = player, tap = taps.get(context);
+    while (!tap.ready) await wait(0.02);
+    tap.heard.length = 0;
+    await wait(seconds);
+    const got = tap.heard.splice(0), x = new Float32Array(got.length * 128);
+    got.forEach((d, i) => x.set(d.x, i * 128));
+    return { x, rate: context.sampleRate, band: level(x, context.sampleRate, 300), voice: level(x, context.sampleRate, 2400), click: level(x, context.sampleRate, 1000), strong: level(x, context.sampleRate, 1500) };
+  }
+  const near = (list, to) => Math.min(...list.map((t) => Math.abs(t - to)));
+  const peak = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  const top = ({ v }) => Math.max(0, ...v);
+  const rows = document.getElementById('rows'), results = [];
+  const say = (what, ok, more = '') => { results.push(ok); rows.insertAdjacentHTML('beforeend', `<tr><td>${what}</td><td>${more}</td><td class="${ok ? 'pass' : 'fail'}">${ok ? 'pass' : 'FAIL'}</td></tr>`); };
+  const made = (parts, more = {}) => { const p = createGuidePlayer(more); p.setSong({ seconds: SECONDS, parts, beats, strong }); return p; };
+
+  const cases = [
+    ...[[1, whole], [0.75, whole], [0.5, two], [1, two]].map(([speed, parts]) => async () => {
+      const p = made(parts());
+      p.setSpeed(speed); p.setLevel('click', 0.6);
+      await p.play(0.75);
+      await wait(0.6);
+      const h = await hear(p, 3.4), song = onsets(h.band), clicks = [...onsets(h.click), ...onsets(h.strong)].sort((a, b) => a - b).filter((t, i, all) => !i || t - all[i - 1] > 0.05);
+      const gaps = song.slice(1).map((t, i) => t - song[i]), off = song.slice(1, -1).map((t) => near(clicks, t));
+      const what = `${parts().length === 2 ? 'Voice and instruments' : 'The song'} at ${speed * 100}%`;
+      say(`${what}: beats ${GAP / speed} s apart`, song.length >= 3 && gaps.every((g) => Math.abs(g - GAP / speed) < 0.03), gaps.map((g) => g.toFixed(3)).join(' '));
+      say(`${what}: a click on each`, off.length > 0 && Math.max(...off) < 0.02, off.map((o) => `${Math.round(o * 1000)} ms`).join(' '));
+      if (parts().length === 2) { const v = onsets(h.voice); say(`${what}: voice and instruments together`, v.length > 2 && v.slice(1, -1).every((t) => near(song, t) < 0.012), v.slice(1, -1).map((t) => `${Math.round(near(song, t) * 1000)} ms`).join(' ')); }
+      say(`${what}: nothing over 1`, h.x.every((v) => Math.abs(v) < 1), peak(h.x).toFixed(2));
+      p.close();
+    }),
+    async () => {
+      const p = made(two());
+      p.setLevel('click', 0); p.setLevel('band', 1); p.setLevel('voice', 1);
+      await p.play(0); await wait(0.4);
+      const all = await hear(p, 1.2);
+      p.setLevel('band', 0.5); p.setLevel('voice', 0); await wait(0.2);
+      const half = await hear(p, 1.2);
+      say('Instruments at 50%: a quarter of the sound', Math.abs(top(half.band) / top(all.band) - 0.25) < 0.05, (top(half.band) / top(all.band)).toFixed(3));
+      say('Voice at 0%: gone', top(half.voice) < 0.003, top(half.voice).toFixed(4));
+      p.setLevel('click', 1); p.setQuiet(true); await wait(0.3);
+      const t0 = p.time(), c0 = p.context.currentTime, none = await hear(p, 1.2), t1 = p.time(), c1 = p.context.currentTime;
+      say('Recording: nothing at all is heard', peak(none.x) < 0.0005, peak(none.x).toFixed(6));
+      say('and the time goes on', Math.abs((t1 - t0) - (c1 - c0)) < 0.06, (t1 - t0).toFixed(2));
+      p.setQuiet(false); await wait(0.2);
+      say('and it all comes back', top((await hear(p, 1)).band) > 0.05);
+      p.close();
+    },
+    async () => {
+      const p = made(whole());
+      p.setLevel('song', 0.5);
+      await p.play(2, { clicks: 4 });
+      const early = p.time(), h = await hear(p, 3.4), song = onsets(h.band), count = [...onsets(h.click), ...onsets(h.strong)].sort((a, b) => a - b);
+      say('A count-in of four clicks, then the song', song.length > 0 && count.filter((t) => t < song[0] - 0.1).length >= 3 && near(count, song[0]) < 0.02, `song at ${song[0]?.toFixed(2)} s, clicks at ${count.map((t) => t.toFixed(2)).join(' ')}`);
+      say('While counting, the time is before the start', early < 0.3, early.toFixed(2));
+      const at = p.pause(); await wait(0.3);
+      say('Pause: silence, and the place is kept', peak((await hear(p, 0.6)).x) < 0.001 && p.time() === at && !p.playing, at.toFixed(2));
+      await p.play(at); await wait(0.5);
+      const before = p.time();
+      await p.setParts(two()); await wait(0.4);
+      say('New parts while it plays: it goes on', p.playing && Math.abs(p.time() - before - 0.4) < 0.3, (p.time() - before).toFixed(2));
+      await p.setSpeed(0.5); await wait(0.5);
+      const a = p.time(); await wait(1); const b = p.time();
+      say('Half speed while it plays', Math.abs(b - a - 0.5) < 0.05, (b - a).toFixed(2));
+      p.close();
+    },
+    async () => {
+      let ended = 0;
+      const p = made(whole(), { onEnd: () => { ended++; } });
+      await p.play(SECONDS - 0.6); await wait(1.5);
+      say('The end is told once', ended === 1 && !p.playing && p.time() === SECONDS, `${ended}`);
+      await p.play(3); p.pause(); await wait(0.2); p.setSpeed(0.8);
+      const x = p.play(4); p.pause();
+      say('Stopped before it began', (await x) === false && !p.playing);
+      say('The first beat after a time', [beatAfter(beats, 0), beatAfter(beats, 0.1), beatAfter(beats, 0.5), beatAfter(beats, 99)].join() === `0,1,1,${beats.length}`);
+      p.close();
+    },
+  ];
+  document.getElementById('go').addEventListener('click', async () => {
+    rows.textContent = ''; results.length = 0;
+    document.getElementById('summary').textContent = 'Running…';
+    await Promise.all(cases.map((run) => run().catch((e) => say(`Error: ${e.message}`, false, e.stack))));
+    const failed = results.filter((ok) => !ok).length;
+    document.getElementById('summary').textContent = failed ? `FAIL: ${failed} of ${results.length} failed` : `PASS (${results.length} checks)`;
+    document.title = failed ? 'FAIL' : 'PASS';
+  });
+</script>
+</body>
+</html>
