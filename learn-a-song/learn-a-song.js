@@ -26,7 +26,7 @@ import { LANGUAGES, mergeStrings, createI18n } from '../shared/ui/i18n.js';
 import { HUB_STRINGS } from '../shared/ui/strings.js';
 import { setupCustomSelects } from '../shared/ui/select.js';
 import { createModalManager } from '../shared/ui/modal.js';
-import { prettyName, prettyChord, prettyChordHtml } from '../shared/ui/accidentals.js';
+import { prettyName, prettyChord, prettyChordHtml, accidentalHtml } from '../shared/ui/accidentals.js';
 import { THEMES, LANGUAGE_NAMES, PATREON_URL, DESIGNER_URL, REPO_URL, loadSettings, saveSettings, applyTheme, aboutAndHelp, closeOnBackdrop, createSupportPrompt, loadLook, saveLook, watchLook, hubNames, watchNames, songSlider, songDrop, showProblem, hideProblem, retellProblem, spaceIsFor, waitTitle } from '../shared/ui/page.js';
 import { registerHubWorker } from '../shared/offline.js';
 import { createSongWait } from '../shared/ui/song-wait.js';
@@ -79,6 +79,7 @@ function show(view) {
   $('yt-view').hidden = !yt.id || !(view === 'start' || (view === 'busy' && listener));
   $('yt-view').classList.toggle('listening', view === 'busy');
   $('mic-off').hidden = $('stop-early-btn').hidden = !listener;
+  placeBars();
   keepAwake(wantsAwake());
   if (view !== 'busy') waitTitle(null);
 }
@@ -186,6 +187,14 @@ function plan() {
   // The keys on screen: as far as this song's shapes go.
   const top = Math.max(HIGH, ...song.plan.filter(Boolean).map((s) => s.right[s.right.length - 1]));
   song.top = [1, 3, 6, 8, 10].includes(top % 12) ? top + 1 : top;
+  // On a phone only the keys this song needs, so they are wide: at least eight, middle C among them.
+  const right = song.plan.filter(Boolean).flatMap((s) => s.right), isBlack = (m) => [1, 3, 6, 8, 10].includes(m % 12);
+  let lo = Math.min(60, ...right), hi = Math.max(60, ...right);
+  if (isBlack(lo)) lo--;
+  if (isBlack(hi)) hi++;
+  const whites = () => { let n = 0; for (let m = lo; m <= hi; m++) if (!isBlack(m)) n++; return n; };
+  for (let up = true; whites() < 8; up = !up) { if (up) do hi++; while (isBlack(hi)); else do lo--; while (isBlack(lo)); }
+  song.few = [lo, hi];
 }
 const replan = () => {
   if (!song) return;
@@ -205,11 +214,23 @@ const htmlOf = (chord) => (chord.root === null ? '–' : prettyChordHtml(nameOf(
 const noteOf = (note, chord) => prettyName(noteName(pc(note), chord, keyOf(chord), solfege()));
 const white = (midi) => chordName({ root: pc(midi), type: 'maj', bass: null }, null, solfege()).root;
 const middleName = () => white(60);
-const long = (chord) => (plainOf(chord).length > 7 ? ' longest' : plainOf(chord).length > 5 ? ' long' : '');
+const long = (chord) => (plainOf(chord).length > 7 ? ' longest' : plainOf(chord).length > 5 ? ' long' : plainOf(chord).length > 3 ? ' mid' : '');
 const escaped = (s) => { const e = document.createElement('span'); e.textContent = s; return e.innerHTML; };
 
 // --- THE KEYS ---
 const wide = window.matchMedia('(min-width: 720px)');
+// A phone, upright or on its side: its own layout (learn-a-song.css, "The lesson on a phone").
+const phone = window.matchMedia('(max-width: 600px) and (orientation: portrait), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)');
+const sideways = window.matchMedia('(orientation: landscape)');
+const longKeyboard = () => wide.matches && !phone.matches;
+// There the song's name and Options stand in the top bar, in place of the tool's name; on its side the steps too.
+function placeBars() {
+  const on = phone.matches && !!song && !views.lesson.hidden, header = document.querySelector('.tool-header'), last = header.lastElementChild;
+  document.body.classList.toggle('on-phone', on);
+  const bar = document.querySelector('.song-bar'), put = (el, home, before) => { if (el.parentElement !== home) home.insertBefore(el, before); };
+  if (on) put(bar, header, last); else put(bar, views.lesson, views.lesson.firstElementChild);
+  if (on && sideways.matches) put($('steps'), header, last); else put($('steps'), views.lesson, views.lesson.querySelector('.lesson'));
+}
 const keyboards = {
   main: createKeyboard($('kb-main'), { lo: LOW, hi: HIGH, onPress: tapKey, middle: () => tf('middleAria', { middle: middleName() }) }),
   left: createKeyboard($('kb-left'), { lo: LEFT_LOW, hi: LEFT_LOW + 11, onPress: tapKey }),
@@ -217,13 +238,13 @@ const keyboards = {
 let drawn = '';
 // One long keyboard where there is room; on a phone each hand has its own.
 function setRanges() {
-  const both = settings.hands === 'both', together = both && wide.matches;
-  const want = `${together} ${both} ${song ? song.top : HIGH}`;
-  $('left-block').hidden = !both || together;
+  const both = settings.hands === 'both', together = both && longKeyboard(), few = phone.matches && song;
+  const want = `${together} ${both} ${few ? song.few : song ? song.top : HIGH}`;
+  $('left-block').hidden = !both || together || phone.matches;
   $('main-label').hidden = false;
   if (want === drawn) return;
   drawn = want;
-  keyboards.main.range(together ? LEFT_LOW : LOW, song ? song.top : HIGH);
+  if (few) keyboards.main.range(...song.few); else keyboards.main.range(together ? LEFT_LOW : LOW, song ? song.top : HIGH);
 }
 // chord, shape: null for a silence. other: the shape the hand comes from or goes to.
 let lit = null; // { chord, shape, other, heard, missing }
@@ -242,6 +263,13 @@ function showKeys(chord, shape, { other = null, heard = null, missing = [] } = {
   };
   keyboards.main.show(keys, names);
   keyboards.left.show(keys, names);
+  // On a phone the left hand's one note is a line of words: any octave will do.
+  const low = shape && shape.left !== null ? shape.left : null, line = $('left-line');
+  line.hidden = !phone.matches || settings.hands !== 'both';
+  line.disabled = low === null;
+  line.classList.toggle('heard', low !== null && !!(heard && heard[pc(low)])); line.classList.toggle('missing', low !== null && missing.includes(pc(low)));
+  const text = `<span class="hand-mark left" aria-hidden="true"></span><span>${escaped(t('leftHandName'))}: <strong>${low === null ? '–' : accidentalHtml(noteName(pc(low), chord, keyOf(chord), solfege()))}</strong></span>${low === null ? '' : `<small>${escaped(t('leftLower'))}</small>`}`;
+  if (line.drawn !== text) { line.drawn = text; line.innerHTML = text; }
 }
 
 // --- SOUND: the piano ---
@@ -258,6 +286,7 @@ async function piano(midis, { seconds = 1.8, after = 0, loud = 0.6 } = {}) {
 }
 // For a finger, browsers count the lift, not the touch, as the tap that allows sound.
 ['pointerup', 'touchend'].forEach((ev) => window.addEventListener(ev, () => { if (window.Tone && Tone.context.state !== 'running' && song) startAudio().catch(() => {}); }, true));
+$('left-line').addEventListener('click', () => { if (lit && lit.shape && lit.shape.left !== null) tapKey(lit.shape.left); });
 function tapKey(midi) { piano([midi], { seconds: 1.4 }); }
 
 let hearTimer = 0;
@@ -311,6 +340,21 @@ $('cards').addEventListener('click', (e) => {
   const c = song.played[i], from = step === 3 ? song.pieces[piece].start : 0;
   jumpTo(Math.max(from, c.start));
 });
+// A finger across the words: the next chord or change, or the next piece.
+{
+  let from = null, swiped = false;
+  const area = document.querySelector('.lesson');
+  area.addEventListener('pointerdown', (e) => { swiped = false; from = phone.matches && e.pointerType === 'touch' && !e.target.closest('.kb, .cards, .play-box, .learn-row, .custom-select') ? { x: e.clientX, y: e.clientY } : null; });
+  area.addEventListener('pointerup', (e) => {
+    if (!from) return;
+    const x = e.clientX - from.x, y = e.clientY - from.y;
+    from = null;
+    if (Math.abs(x) < 45 || Math.abs(x) < 2 * Math.abs(y)) return;
+    swiped = true;
+    if (step <= 2) { const to = at - Math.sign(x); if (to >= 0 && to < cardsNow().length) goTo(to); } else if (step === 3) setPiece(piece - Math.sign(x));
+  });
+  area.addEventListener('click', (e) => { if (swiped) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
+}
 // The next one still to learn, after this one.
 function gotIt() {
   const cards = cardsNow(), card = cards[at];
@@ -337,21 +381,24 @@ function showSay() {
     } else if (step === 2) text = t(song.cards[2].length ? 'leadChanges' : 'noChanges');
     else if (song.played[shown] && song.plan[shown] && song.plan[shown].skipped) text = lowNote(song.played[shown]);
   }
+  $('say').classList.toggle('lead', !saying);
   if ($('say').textContent !== text) $('say').textContent = text;
 }
 const lowNote = (chord) => tf('lowLeftOut', { note: noteOf(chord.bass, chord) });
 
 function render() {
   if (!song) return;
+  placeBars();
+  $('now-names').dataset.now = t('nowLabel');
   $('song-name').textContent = song.title || t('title');
   $('simple-note').hidden = !song.simple;
   document.querySelectorAll('.step').forEach((b) => { if (Number(b.dataset.step) === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   setRanges();
-  $('kb-main').setAttribute('aria-label', t(settings.hands === 'both' && wide.matches ? 'bothHandsAria' : 'rightHand'));
+  $('kb-main').setAttribute('aria-label', t(settings.hands === 'both' && longKeyboard() ? 'bothHandsAria' : 'rightHand'));
   $('kb-left').setAttribute('aria-label', t('leftHand'));
   $('main-label-text').textContent = t('rightHand');
-  $('main-label').classList.toggle('both', settings.hands === 'both' && wide.matches);
-  $('which-hand').hidden = !(settings.hands === 'both' && wide.matches);
+  $('main-label').classList.toggle('both', settings.hands === 'both' && longKeyboard());
+  $('which-hand').hidden = !(settings.hands === 'both' && longKeyboard());
   $('middle-hint').textContent = tf('middleHint', { middle: middleName() });
   document.querySelector('.hands').classList.toggle('no-names', !settings.keyNames);
   const learning = step <= 2;
@@ -460,7 +507,7 @@ function renderMoves(a, b) {
   const { stays, moves } = stepsBetween(a.shape, b.shape), parts = [];
   const names = [...new Set(stays.map((n) => noteOf(n, b.chord)))];
   if (names.length) parts.push(`<span class="stay">${escaped(tf(names.length > 1 ? 'stay' : 'oneStays', { notes: names.join(', ') }))}</span>`);
-  for (const [x, y] of moves) parts.push(`<span class="go">${(x ?? y) < 48 && settings.hands === 'both' ? `<span class="hand-mark left" role="img" aria-label="${t('leftHandShort')}"></span> ` : ''}${x === null ? escaped(tf('joins', { note: noteOf(y, b.chord) })) : y === null ? escaped(tf('lifts', { note: noteOf(x, a.chord) })) : `${noteOf(x, a.chord)} → ${noteOf(y, b.chord)}`}</span>`);
+  for (const [x, y] of moves) parts.push(`<span class="go">${(x ?? y) < LOW && settings.hands === 'both' ? `<span class="hand-mark left" role="img" aria-label="${t('leftHandShort')}"></span> ` : ''}${x === null ? escaped(tf('joins', { note: noteOf(y, b.chord) })) : y === null ? escaped(tf('lifts', { note: noteOf(x, a.chord) })) : `${noteOf(x, a.chord)} → ${noteOf(y, b.chord)}`}</span>`);
   $('also').innerHTML = parts.join('');
 }
 
@@ -644,7 +691,7 @@ function showNow() {
   if (key !== shownBeats) {
     shownBeats = key;
 const beats = next && tf(left === 1 ? 'beatsOne' : 'beatsMany', { n: left });
-    $('next-box').innerHTML = waiting ? `<strong>${t('countIn')}</strong>` : next ? `<span class="next-name">${tf('next', { chord: `<strong>${htmlOf(song.played[next.i])}</strong>` })}</span><span class="beats"><span class="beat-dots" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i${k < left ? ' class="on"' : ''}></i>`).join('')}</span><span class="beats-text">${beats}</span></span>` : step === 3 ? '' : t('lastChord');
+    $('next-box').innerHTML = waiting ? `<strong>${t('countIn')}</strong>` : next ? `<span class="next-name${long(song.played[next.i])}">${tf('next', { chord: `<strong>${htmlOf(song.played[next.i])}</strong>` })}</span><span class="beats"><span class="beat-dots" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i${k < left ? ' class="on"' : ''}></i>`).join('')}</span><span class="beats-text">${beats}</span></span>` : step === 3 ? '' : t('lastChord');
   }
   if (step === 4) {
     const s = $('pos-slider');
@@ -675,6 +722,7 @@ function showSpeed() {
   s.value = n;
   s.style.setProperty('--fill', `calc(13px + (100% - 26px) * ${(n - 40) / 60})`);
   $('speed-out').textContent = tf('percent', { n });
+  $('slower').disabled = n <= 40; $('faster').disabled = n >= 100;
   s.setAttribute('aria-valuetext', tf('percent', { n }));
 }
 function setSpeed(n) {
@@ -683,6 +731,7 @@ function setSpeed(n) {
   save(); showSpeed();
   if (playing) player.setSpeed(v / 100).catch((e) => { console.error(e); stopPlaying(); say(t('playFailed')); });
 }
+for (const [id, by] of [['slower', -5], ['faster', 5]]) $(id).addEventListener('click', () => setSpeed(Number($('speed-slider').value) + by));
 $('speed-slider').addEventListener('input', () => setSpeed(Number($('speed-slider').value)));
 
 // Keep the screen on while playing, listening or reading a song (where allowed).
@@ -698,6 +747,7 @@ const fileInput = $('file-input'), projectInput = $('project-input');
 $('choose-btn').addEventListener('click', () => { hideProblem($('start-error')); fileInput.click(); });
 $('open-project').addEventListener('click', () => projectInput.click());
 for (const input of [fileInput, projectInput]) input.addEventListener('change', () => { const f = input.files && input.files[0]; input.value = ''; openFile(f); });
+$('again-phone').addEventListener('click', () => { modals.hideAll(); $('again-btn').click(); });
 $('again-btn').addEventListener('click', () => {
   stopPlaying(); stopEar();
   clearTimeout(hearTimer);
@@ -850,7 +900,7 @@ watchLook((look) => {
   if (look.theme !== settings.theme) { settings.theme = themeSelect.value = look.theme; applyTheme(look.theme); wait.redraw(); setupCustomSelects(); }
   if (look.lang !== settings.lang) { settings.lang = langSelect.value = look.lang; applyLanguage(); }
 });
-wide.addEventListener('change', () => { if (song) render(); });
+for (const q of [wide, phone, sideways]) q.addEventListener('change', () => { if (song) render(); });
 
 const showHelp = () => {
   $('help-body').innerHTML = i18n.interp(tf('helpBody', { middle: middleName() }));

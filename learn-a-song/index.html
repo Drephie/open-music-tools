@@ -177,7 +177,7 @@
         <button class="step" data-step="1"><span class="step-n" aria-hidden="true">1</span><span data-i18n="stepChords">Chords</span></button>
         <button class="step" data-step="2"><span class="step-n" aria-hidden="true">2</span><span data-i18n="stepChanges">Changes</span></button>
         <button class="step" data-step="3"><span class="step-n" aria-hidden="true">3</span><span data-i18n="stepSlow">Slowly</span></button>
-        <button class="step" data-step="4"><span class="step-n" aria-hidden="true">4</span><span data-i18n="stepSong">With the song</span></button>
+        <button class="step" data-step="4"><span class="step-n" aria-hidden="true">4</span><span class="step-full" data-i18n="stepSong">With the song</span><span class="step-short" data-i18n="stepSongShort">Song</span></button>
       </nav>
       <section class="panel lesson">
         <p id="simple-note" class="note flat" data-i18n="simpleReading" hidden></p>
@@ -195,6 +195,7 @@
         <div class="hands">
           <p id="main-label" class="hand-label"><span class="hand-mark right" aria-hidden="true"></span><span id="main-label-text"></span></p>
           <div id="kb-main"></div>
+          <button id="left-line" class="left-line" hidden></button>
           <div id="left-block" class="left-block">
             <p class="hand-label"><span class="hand-mark left" aria-hidden="true"></span><span data-i18n="leftHand">Left hand, any octave</span></p>
             <div id="kb-left"></div>
@@ -202,7 +203,7 @@
           <p class="hands-hint"><span id="which-hand" class="which-hand" hidden><span class="hand-mark left" aria-hidden="true"></span><span data-i18n="leftHandName">Left hand</span><span class="hand-mark right" aria-hidden="true"></span><span data-i18n="rightHand">Right hand</span></span><span id="middle-hint"></span> <span class="fingers-which" data-i18n="fingersWhich">1 is the thumb, 5 the little finger.</span> <span data-i18n="fingersHint">The fingers are a suggestion.</span></p>
         </div>
         <div id="learn-row" class="learn-row">
-          <button id="hear-btn" class="btn" data-i18n="hear">Hear it</button>
+          <button id="hear-btn" class="btn" data-i18n-aria="hear" aria-label="Hear it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><span data-i18n="hear">Hear it</span></button>
           <button id="listen-btn" class="btn listen-btn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="listen-label" data-i18n="listen">Listen to me</span></button>
           <button id="got-btn" class="btn btn-primary" data-i18n="gotIt">Got it</button>
         </div>
@@ -216,10 +217,12 @@
             <input id="pos-slider" class="range" type="range" min="0" max="1" step="0.1" value="0" data-i18n-aria="positionAria" aria-label="Position in the song">
             <output id="pos-out" class="slide-out"></output>
           </div>
-          <div class="slide-row">
+          <div id="speed-row" class="slide-row">
+            <button id="slower" class="icon-btn" data-i18n-aria="slower" aria-label="Slower"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
             <label for="speed-slider" data-i18n="speed">Speed</label>
             <input id="speed-slider" class="range" type="range" min="40" max="100" step="5" value="60">
             <output id="speed-out" class="slide-out" for="speed-slider"></output>
+            <button id="faster" class="icon-btn" data-i18n-aria="faster" aria-label="Faster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
           </div>
           <button id="play-btn" class="btn btn-primary play-btn" aria-pressed="false">
             <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
@@ -269,6 +272,7 @@
       <input id="volume-slider" class="range" type="range" min="0" max="100" step="5" value="100">
       <output id="volume-out" class="slide-out" for="volume-slider"></output>
     </div>
+    <button id="again-phone" class="btn" data-i18n="anotherSong">Another song</button>
   </div>
 
   <div id="settings-modal" class="centered-modal has-dropdowns" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" style="display:none">

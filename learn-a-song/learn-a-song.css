@@ -168,6 +168,7 @@ body:is([data-theme="retro"], [data-theme="y2k"]) .beat-dots i { border-radius: 
 #kb-left { --kb-height: clamp(52px, 9dvh, 84px); width: 66%; }
 .left-block { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .hands.no-names .kb-name { visibility: hidden; }
+.left-line, #slower, #faster, .step-short { display: none; }
 .hands-hint { margin: 4px 0 0; font-size: var(--text-xs); line-height: 1.35; color: var(--color-text-inactive); }
 
 .learn-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
@@ -220,38 +221,6 @@ body[data-theme="bw"] :is(.card, .step, .mini, .pickable, .seg) { border-radius:
   .learn-row { grid-template-columns: 1fr 1fr 1.4fr; }
   #got-btn { grid-column: auto; min-height: 48px; }
 }
-/* One screen on an upright phone: everything has its height, and the keys take what is left. */
-@media (max-width: 600px) and (orientation: portrait) {
-  body:has(#lesson-view:not([hidden])) .page { gap: 6px; height: auto; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
-  #lesson-view, .lesson { flex: 1 0 auto; min-height: auto; }   /* too short for all of it (375x553): the page scrolls */
-  #lesson-view { gap: 6px; }
-  .lesson { gap: 6px; padding: 8px 12px 10px; }
-  .lesson > * { flex: none; }
-  .lesson > .hands { flex: 1 0 150px; min-height: 150px; max-height: 330px; gap: 3px; }
-  .learn-row, .play-box { margin-top: auto; }
-  #kb-main { flex: 2.3 1 0; height: auto; min-height: 84px; }
-  .left-block { flex: 1 1 0; min-height: 46px; margin-top: 3px; flex-direction: row-reverse; justify-content: flex-end; align-items: stretch; gap: 10px; }
-  .left-block[hidden] + .hands-hint { margin-top: 6px; }
-  .left-block .hand-label { flex: 1; align-self: center; }
-  #kb-left { height: auto; width: 61%; flex: none; }
-  .cards { margin: 0 -12px; padding: 2px 12px; }
-  .card { min-height: 40px; position: relative; } .card::after { content: ''; position: absolute; inset: -3px 0; }
-  .now { min-height: 48px; }
-  .learn-row { gap: 6px; } .learn-row .btn { min-height: 44px; } #got-btn, .play-btn { min-height: 48px; }
-  .play-box { gap: 4px; }
-  .step { font-size: calc(13 * var(--u)); } .step-n { display: none; }
-  .also { min-height: 36px; }
-  .shape-box { min-width: 126px; }
-  .also:has(.mini) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 0; margin: -4px 0; /* the row must not cut the buttons' touch areas */ } .mini { flex: none; padding: 0 10px; } .mini::after { inset: calc(-4px - var(--border-width)) 0; }
-  .say { min-height: 2.6em; display: flex; align-items: center; }
-  .say:empty { min-height: 0; }
-}
-@media (max-width: 600px) and (orientation: portrait) and (max-height: 760px) {
-  body:has(#lesson-view:not([hidden])) .tool-footer { display: none; }
-  .hands-hint { display: none; }
-  .song-name { font-size: var(--text-sm); }
-}
-
 /* ---- Liquid Glass (after shared/ui/glass.css; the other themes never change).
  * The keys are frosted glass and smoked glass; the ones to play are lit from inside, blue for the right hand and amber for the left. */
 body[data-theme="liquid"] .lesson { overflow: clip; }
@@ -304,33 +273,98 @@ body[data-theme="bw"] .hand-mark { outline: 1px solid var(--color-text); }   /* 
   .pick :is(.pick-icon, .pick-note) { display: none; }
   .pick { padding: var(--space-3) var(--space-4); gap: var(--space-2); }
 }
-/* The chord, the keys and the buttons on one screen. */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 999px) {
-  body:has(#lesson-view:not([hidden])) .page { gap: 4px; }
-  #lesson-view { max-width: var(--column); gap: 6px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
-  #lesson-view[hidden] { display: none; }
-  .lesson { grid-column: 1 / -1; padding: 6px 12px; gap: 4px 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
-  .lesson > .note, .lesson > .hands, .lesson > .learn-row, .lesson > .play-box { grid-column: 1 / -1; }
-  .cards { margin: 0; padding: 2px 0; }
-  .say { grid-column: 1 / -1; min-height: 1.3em; font-size: calc(13 * var(--u)); }
-  .also { grid-column: 1 / -1; order: 9; }
-  .now { min-height: 44px; }
-  .hands { flex-direction: row; flex-wrap: wrap; align-items: end; gap: 4px 12px; }
-  .hands > .hand-label, .hands-hint { display: none; }
-  #kb-main { flex: 2 1 0; min-width: 0; --kb-height: clamp(56px, calc(100dvh - 254px - 2 * var(--fy-top)), 130px); }
-  .left-block { flex: 1 1 0; min-width: 0; margin: 0; }
-  #kb-left { width: 100%; --kb-height: clamp(56px, calc(100dvh - 254px - 2 * var(--fy-top)), 64px); }
-  .learn-row { grid-template-columns: 1fr 1fr 1.4fr; } #got-btn { grid-column: auto; min-height: 44px; }
-  body:not([data-theme="liquid"]) #lesson-view .steps { grid-template-columns: repeat(4, auto); }   /* as wide as their words; in Liquid Glass all the same, for its lens */
-  .step { font-size: calc(13 * var(--u)); } .step-n { display: none; }
-  .song-name { font-size: var(--text-sm); }
-  .play-box:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.5fr); gap: 4px 16px; align-items: center; }
-  .play-box > .play-btn { grid-column: 1; grid-row: 1; min-height: 44px; }
+
+/* ---- The lesson on a phone (Drephie, 2026-12-29: made for it, not the computer's page squeezed).
+ * body.on-phone is set by placeBars() in learn-a-song.js, upright and on its side. One screen, no panel:
+ * the song and Options in the top bar, the chord big, one keyboard with only the keys this song needs, from
+ * edge to edge, the left hand as a line of words, and all there is to press at the bottom, under the thumb. */
+.on-phone .page { gap: 8px; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(var(--fy-bottom) + 8px + env(safe-area-inset-bottom)); }
+.on-phone :is(.tool-footer, .hands-hint, .hand-label, .step-n, .step-full, #again-btn, .shape-label, #hear-btn span, #speed-row :is(label, input)) { display: none; }
+.on-phone .step-short { display: inline; }
+.on-phone .tool-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.on-phone .tool-header { gap: 8px; }
+.on-phone .song-bar { position: relative; flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
+.on-phone .song-name { flex: none; max-width: 100%; font-size: var(--text-md); line-height: 1.2; -webkit-line-clamp: 1; overflow-wrap: anywhere; }
+.on-phone #options-btn.btn { position: static; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--color-text-inactive); font: 600 var(--text-sm)/1.25 var(--font-main); text-transform: none; letter-spacing: 0; transform: none; }
+.on-phone #options-btn.btn { display: inline-flex; align-items: center; gap: 4px; }
+.on-phone #options-btn.btn::before { all: unset; content: '▾'; order: 2; }
+.on-phone #options-btn::after { content: ''; position: absolute; inset: 0 -4px; border: 0; border-radius: 12px; background: none; }   /* the song's name opens them too */
+.on-phone #options-btn:active::after { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
+.on-phone #options-btn:focus-visible { outline: none; } .on-phone #options-btn:focus-visible::after { outline: 2px solid var(--color-right); }
+.on-phone .step { min-height: 44px; font-size: var(--text-sm); }
+.on-phone .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.on-phone #lesson-view { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; max-width: none; }
+.on-phone #lesson-view[hidden] { display: none; }
+body.on-phone .lesson.panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; touch-action: pan-y; }
+body.on-phone .lesson.panel::before { display: none; }
+.on-phone .lesson > * { flex: none; }
+.on-phone .lesson > .note { font-size: var(--text-sm); }
+.on-phone .cards { margin: 0 calc(-1 * var(--bar-side)); padding: 2px var(--bar-side); }
+.on-phone .now { min-height: 60px; }
+.on-phone .now-name:not(.pickable) { font-size: calc(54 * var(--u)); line-height: 1; } .on-phone .now-name.long:not(.pickable) { font-size: calc(36 * var(--u)); } .on-phone .now-name.longest:not(.pickable) { font-size: calc(24 * var(--u)); }
+.on-phone .now-names:has(.pickable) { flex: 1; justify-content: center; gap: 12px; }
+.on-phone .pickable { flex: 1 1 0; min-width: 0; min-height: 60px; padding: 0 6px; font-size: calc(32 * var(--u)); } .on-phone .pickable.long { font-size: calc(24 * var(--u)); } .on-phone .pickable.longest { font-size: calc(16 * var(--u)); }
+.on-phone .shape-box.control-group { flex: 0 1 168px; min-width: 126px; display: block; }
+.on-phone .say { min-height: 2.6em; display: flex; align-items: center; font-size: var(--text-sm); }
+.on-phone .also { min-height: 36px; font-size: var(--text-sm); }
+.on-phone .also:has(.mini) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 0; margin: -4px 0; }
+.on-phone .mini { flex: none; }
+.on-phone .also:not(:has(.mini, .go, .stay)) { display: none; }   /* only the shape's name: the keys show it */
+
+.on-phone .lesson > .hands { flex: 1 1 0; min-height: 140px; gap: 8px; }
+.on-phone #kb-main { flex: 1 1 0; height: auto; min-height: 88px; max-height: 48dvh; width: auto; margin-inline: calc(-1 * var(--bar-side)); }
+.on-phone .kb-key { font-size: 15px; } .on-phone .kb-key.white .kb-finger { width: 30px; height: 30px; font-size: 18px; } .on-phone .kb-key.black .kb-finger { width: 26px; height: 26px; font-size: 16px; } .on-phone .kb-key.black { font-size: 12px; }
+.on-phone .left-line:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 8px; white-space: nowrap; border: 2px solid color-mix(in srgb, var(--key-hand-left) 70%, transparent); border-radius: min(14px, var(--radius-control, 12px)); background: color-mix(in srgb, var(--key-hand-left) 14%, transparent); color: var(--color-text); font: 600 var(--text-sm)/1.2 var(--font-main); cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.left-line strong { font-size: var(--text-lg); } .left-line small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: calc(12.5 * var(--u)); letter-spacing: -0.01em; color: var(--color-text-inactive); }
+.left-line strong .acc { width: 0.4em; height: 0.64em; vertical-align: 0.3em; }
+.left-line .hand-mark { flex: none; width: 14px; height: 14px; border-radius: 3px; }
+.left-line.heard { border-style: solid; border-width: 3px; } .left-line.missing { border-style: dashed; }
+.left-line:active { transform: scale(0.98); }
+
+.on-phone .learn-row:not([hidden]) { display: grid; grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.on-phone .learn-row .btn { min-height: 56px; padding: 4px 8px; font-size: var(--text-md); line-height: 1.15; } .on-phone #got-btn { grid-column: auto; }
+.on-phone .learn-row #hear-btn svg { width: 26px; height: 26px; }
+/* Playing: now and next side by side, and the beats as four wide bars right over the keys. */
+.on-phone .lesson:has(.now.playing) .cards { display: none; }
+.on-phone .now.playing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 8px; min-height: 108px; align-items: end; }
+.on-phone .now.playing .now-names { flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end; }
+.on-phone .now.playing .now-names::before { content: attr(data-now); font: 600 var(--text-sm)/1.2 var(--font-main); color: var(--color-text-inactive); }
+.on-phone .next-box:not([hidden]) { display: contents; }
+.on-phone .next-box > strong { align-self: center; font-size: var(--text-lg); }
+.on-phone .next-name { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 var(--text-sm)/1.2 var(--font-main); color: var(--color-text-inactive); }
+.on-phone .next-name strong { font-size: calc(54 * var(--u)); line-height: 1; } .on-phone .next-name.long strong { font-size: calc(36 * var(--u)); } .on-phone .next-name.longest strong { font-size: calc(24 * var(--u)); }
+.on-phone :is(.now.playing .now-name.mid, .next-name.mid strong) { font-size: calc(42 * var(--u)); }
+.on-phone .beats { grid-column: 1 / -1; margin: 0; }
+.on-phone .beat-dots { width: 100%; gap: 8px; } .on-phone .beat-dots i { flex: 1; width: auto; height: 14px; border-radius: 7px; }
+.on-phone .lesson:has(.now.playing) .say:empty { display: none; }
+.on-phone .play-box:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.on-phone :is(#piece-row, #pos-row):not([hidden]) { grid-column: 1 / -1; }
+.on-phone #speed-row { gap: 0; } .on-phone #speed-row .icon-btn { display: grid; } .on-phone #speed-out { min-width: 4ch; padding: 0 4px; text-align: center; }
+.on-phone .play-btn { grid-column: 2; grid-row: 2; min-height: 56px; }
+
+/* A short one (an iPhone SE with Safari's bars): the keys get the room of what is said once. */
+@media (orientation: portrait) and (max-height: 620px) {
+  .on-phone .page, .on-phone #lesson-view, body.on-phone .lesson.panel, .on-phone .lesson > .hands { gap: 6px; }
+  .on-phone .step, .on-phone .card { min-height: 40px; } .on-phone .now { min-height: 52px; } .on-phone .pickable { min-height: 50px; }
+  .on-phone .lesson:has(.pickable) .say.lead { display: none; }
+  .on-phone .left-line:not([hidden]) { min-height: 38px; } .on-phone :is(.learn-row .btn, .play-btn) { min-height: 50px; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 679px) {
-  #lesson-view { grid-template-columns: auto minmax(0, 1fr); } .song-name { display: none; } .step { letter-spacing: -0.03em; padding: 2px; font-size: calc(12 * var(--u)); }
-  .song-bar .small-btn { padding: 0 10px; }
-  .play-box:not([hidden]) { gap: 4px 12px; }
-  .play-btn { padding-inline: 12px; font-size: var(--text-md); }
-  .slide-row { gap: 8px; } .slide-row label, .slide-out { font-size: var(--text-sm); }
+
+/* On its side: the words on the left, the keys on the right, the buttons in one row. */
+@media (orientation: landscape) {
+  .on-phone .page { gap: 6px; padding-top: calc(var(--fy-top) + 6px + env(safe-area-inset-top)); --bar-side: 12px; }
+  .on-phone .song-bar { flex: 0 1 26%; } .on-phone .tool-header .steps { flex: 1; } .on-phone .step { min-height: 40px; padding: 2px; }
+  body.on-phone .lesson.panel { display: grid; grid-template: "note hands" auto "cards hands" auto "now hands" minmax(0, 1fr) "say hands" auto "also hands" auto "do do" auto / minmax(0, 0.72fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+  .on-phone .lesson > .note { grid-area: note; } .on-phone .cards { grid-area: cards; margin: 0; padding: 2px 0; } .on-phone .now { grid-area: now; } .on-phone .say { grid-area: say; min-height: 2.4em; line-height: 1.2; } .on-phone .also { grid-area: also; }
+  .on-phone .lesson > .hands { grid-area: hands; height: 100%; min-height: 120px; gap: 6px; } .on-phone #kb-main { margin-inline: 0; }
+  .on-phone .left-line:not([hidden]) { min-height: 40px; padding-inline: 6px; letter-spacing: -0.02em; } .on-phone .left-line small { font-size: var(--text-xs); } .on-phone #piece-of { display: none; }
+  .on-phone :is(.learn-row, .play-box) { grid-area: do; } .on-phone .learn-row .btn, .on-phone .play-btn { min-height: 46px; }
+  .on-phone .play-box:not([hidden]) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.9fr); } .on-phone .play-btn { grid-area: 1 / 3; } .on-phone :is(#piece-row, #pos-row):not([hidden]) { grid-area: 1 / 2; } .on-phone #speed-row { grid-area: 1 / 1; }
+  .on-phone .now-name:not(.pickable), .on-phone .next-name strong { font-size: calc(46 * var(--u)); }
+  .on-phone :is(.now.playing .now-name.mid, .next-name.mid strong) { font-size: calc(30 * var(--u)); }
+  .on-phone :is(.now-name.long:not(.pickable), .next-name.long strong) { font-size: calc(21 * var(--u)); } .on-phone :is(.now-name.longest:not(.pickable), .next-name.longest strong) { font-size: calc(18 * var(--u)); }
+  .on-phone .pickable { min-height: 48px; font-size: calc(26 * var(--u)); } .on-phone .pickable.long { font-size: calc(18 * var(--u)); } .on-phone .pickable.longest { font-size: calc(13 * var(--u)); }
+  .on-phone .shape-box.control-group { flex-basis: 130px; min-width: 110px; }
 }
+#again-phone { display: none; } .on-phone #again-phone { display: block; order: -1; } .on-phone #options-modal .modal-header { order: -2; }

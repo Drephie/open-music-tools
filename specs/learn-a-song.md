@@ -66,7 +66,15 @@ Guitar, ukulele and other instruments. MIDI keyboards. Listening to you while th
 
 ## Layout
 
-**Phone, upright, 375 × 667, one screen, no scrolling:** header · the four steps · the chords of this step as a row of small buttons (learned ones ticked) · the chord's name, big, and its shape · the right hand's keys (11 white keys, about 31 px each) · the left hand's keys (one octave, smaller), with the words "2 octaves lower" · Hear it and Listen to me · **Got it**, full width. In steps 3 and 4 the bottom rows are the piece (or the place in the song), the speed and **Play**. A phone held sideways scrolls. Hands, Simple chords and Play the chords too are in Options.
+**A phone has its own layout** *(Drephie, 2026-12-29: "redesign it from the ground up so that it's made for mobile")*: one screen from 375 × 553 up, nothing scrolls, no panel. The computer's page is not squeezed into it.
+
+- **Top bar:** Home, the song's name with "Options ▾" under it (the whole name opens Options; "Another song" is in there), ? and Settings.
+- **The four steps** in one row, with one short word each.
+- **Chords and Changes:** the chords as a row of small buttons · the chord, big · **one keyboard from edge to edge with only the keys this song needs** (at least eight white ones, middle C among them), so each is about as wide as a finger · **the left hand as a line of words** ("Left hand: C, any octave"; a tap plays it, and it lights when heard) · at the bottom, for the thumb: Hear it, Listen to me, Got it.
+- **Slowly and With the song:** "Now" and "Next", equally big, side by side · four wide bars that count the beats, right over the keys · the bars of the song or the place in it · speed with − and +, and one big Play.
+- **A finger across the words** goes to the next or the one before.
+- **On its side:** words on the left, keys on the right, buttons in one row.
+
 **Computer and tablet:** one long keyboard with both hands in their real places; the chords on top, the controls below.
 **Computer keys:** Space hear or play/stop, Enter Got it, ← → previous/next, 1 to 4 the steps, M Listen to me, O open a song.
 
@@ -92,6 +100,8 @@ Nothing is uploaded, recorded or kept: the song stays on the device, and the mic
 ## How we check it
 
 **Claude:** a test page (also with `jsc`): every chord type on all 12 notes, every shape and both hands; names right for the key; every shape within reach of one hand (an octave) and on the screen's keys; the closest shape really is the closest at every change; Simple chords (three notes, one shape for each chord); slash chords; loops that start and end on the bar; the chord listener on made-up piano chords, wrong notes, noise and silence. Then the Chord Finder's own tests, every theme and en/es/it at 375 × 667, 390 × 664 and computer width, and keyboard only.
+
+`python3 tests/tools/learn-phone-test.py` (about a minute) measures the phone's lesson in every theme, language and size, upright and on its side: nothing scrolls, is cut or lies on something else.
 
 **Drephie, by ear and hand, on the phone beside a real piano:**
 1. The keys and fingers shown are comfortable to play, in both hands.
