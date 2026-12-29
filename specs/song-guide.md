@@ -27,7 +27,7 @@ You give Choordination or Chordigits a song. The screen then tells you, in time,
 - **The original song, if you want it** *(Drephie)*: on at 50% volume, with a slider for the **voice** and one for the **instruments**. Splitting them takes a while, so the whole song plays at 50% first and the two sliders appear when they are ready.
 - **Speed:** 100% at first, down to 50% at the same pitch.
 - **Wait for me:** a switch, off. The guide stops at each chord until you play it.
-- **A piece at a time:** the arrows go one line back or on; Repeat this line.
+- **A piece at a time:** the arrows go one line back or on, and that line is there to read at once, also while it counts in; **Back to the start** *(Drephie, 2026-12-29)*; Repeat this line.
 - One bar of clicks (or only the dots, with the click off) before you come in.
 
 **4. Recording.**
@@ -65,7 +65,7 @@ Pasting guitar tabs *(Drephie)*. Fixing a wrong chord here (Learn a Song gets th
 
 ## Layout
 
-**Computer:** the guide in a band at the top, over the tool's name (a video still shows the name): three chords: Now on the left, Next in the middle over the words, Then on the right, and under the words the controls: a line back, play, a line on, Repeat, Click, Song options, close. Volumes, speed, Wait for me and Words are in Song options. Record stays the tool's own button. **Phone, sideways:** the same, smaller: one line of words; Repeat and Click move to Song options. Choordination's wheels and touch pads move under the band, in a video too. The yellow outline shows the chord to get ready for.
+**Computer:** the guide in a band at the top, over the tool's name (a video still shows the name): three chords: Now on the left, Next in the middle over the words, Then on the right, and under the words the controls: Repeat, Click, Song options, back to the start, a line back, play (in the very middle), a line on, Record, Settings, close. Volumes, speed, Wait for me and Words are in Song options. **The band is centered and covers the tool's own buttons** *(Drephie, 2026-12-29: "it won't show in the video anyways, it should just cover whatever we want")*, so it has Record and Settings itself; the video still shows them. **It has one height, whatever the words:** a long line is written smaller, then on two rows, so nothing under it moves. While it counts in, the number stands in place of the chord of now. While recording, only the button that ends it is there. **Phone, sideways:** the same, smaller: one line of words; Repeat and Click move to Song options. Choordination's wheels and touch pads move under the band, in a video too. The yellow outline shows the chord to get ready for.
 
 ## Remembered
 

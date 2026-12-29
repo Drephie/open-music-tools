@@ -3167,11 +3167,13 @@
       return `<svg>${['left', 'right'].map((side) => outline(zones[side], at[layout[side]], (layout[side] === 'note' ? leftChordNames : currentModifiers).length)).join('')}</svg>`;
     },
     room() {
-      const first = [...topRightMenu.children].filter((el) => el.offsetWidth), left = topRightMenu.offsetLeft;
-      const right = first.length ? room.clientWidth - left - Math.min(...first.map((el) => el.offsetLeft)) + 10 : left;
       // As far down as the chord's name and notes, which are drawn on the picture.
-      return { left, top: topRightMenu.offsetTop, right, low: touchOnly() ? 0 : (bigStage() ? 214 : 126) * uiScale + chordDrop() };
+      return { side: Math.max(topRightMenu.offsetLeft, room.clientWidth - topRightMenu.offsetLeft - topRightMenu.offsetWidth), top: topRightMenu.offsetTop, low: touchOnly() ? 0 : (bigStage() ? 214 : 126) * uiScale + chordDrop() };
     },
+    covered: () => [topRightMenu],
+    get ownRecord() { return touchOnly(); },
+    record: (opener) => toggleRecording(opener), seconds: () => (recorder.on ? recorder.seconds : null),
+    settings: (opener) => openModal(controlsPanel, opener),
     played: () => (currentlyPlayingKeys.length ? soundingNotes : null),
     begin(plan) {
       if (!ownChoice) ownChoice = { key: modeSelector.value, modifiers: currentModifiers.slice() };

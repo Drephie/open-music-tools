@@ -13,8 +13,13 @@
  *     lang(), solfege()
  *     hands(step, t, tf) -> HTML   what to do for a chord
  *     aim(step) -> HTML of an <svg> as big as the stage that marks the next choice, or ''
- *     room() -> { left, top, right, low }   where the band may stand, in px from the stage's
- *                     edges; low: how far down it has to reach
+ *     room() -> { side, top, low }   where the band stands, in px from the stage's edges, as far
+ *                     from the left as from the right; low: how far down it has to reach
+ *     covered()       the tool's own buttons under the band: a video still shows them, but nobody
+ *                     can press them, so the band has these two:
+ *     record(opener), seconds()   start or stop a recording; how long it has run, or null
+ *     ownRecord       true where the tool's own record button is not under the band
+ *     settings(opener)   the tool's Settings
  *     played() -> the MIDI notes sounding, the lowest first, or null
  *     begin(plan), end()    the song's key and kinds of chord, and yours back
  *     setKey(key, held)     the song changes key. held: what is held now goes on as it is
@@ -68,6 +73,8 @@ const ALL_HEARD = 0.98;      // shares of pasted words that were heard (as in th
 const SETTINGS_KEY = 'song-guide.settings.v1';
 const ICON = {
   play: '<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>', pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
+  start: '<path d="M6 5v14"/><path d="M19 5.5 9.5 12l9.5 6.5z" fill="currentColor"/>', record: '<circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   prev: '<path d="M14.5 5.5 8 12l6.5 6.5"/>', next: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>', repeat: '<path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/>',
   click: '<path d="M8.5 3h7L19 21H5z"/><path d="M12 15l5-9"/>', options: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
 };
@@ -128,8 +135,8 @@ export function createSongGuide(tool) {
   layer.hidden = true;
   const card = (which) => `<div class="sg-card sg-${which}"><div class="sg-what"><p class="sg-label"><span data-sg="${which}"></span><svg class="sg-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.6l4 4 8-9"/></svg></p><p class="sg-chord"></p>${which === 'next' ? '<div class="sg-dots" role="img"><i></i><i></i><i></i><i></i></div>' : ''}</div><div class="sg-hands"></div></div>`;
   const button = (name, key, icon = name) => `<button type="button" class="sg-ctl sg-${name}" data-sg-aria="${key}">${svg(icon)}</button>`;
-  layer.innerHTML = `<div class="sg-aim" aria-hidden="true"></div><section class="sg-band" data-sg-aria="guideAria"><div class="sg-grid">${card('now')}${card('next')}${card('then')}<div class="sg-mid"><p class="sg-line"></p><p class="sg-after"></p><p class="sg-tell" role="status"></p></div>
-    <div class="sg-bar">${button('back', 'prevLine', 'prev')}${button('toggle', 'play', 'play')}${button('forth', 'nextLine', 'next')}${button('repeat', 'repeat')}${button('click', 'click')}${button('options', 'options')}${button('leave', 'leave', 'close')}</div><div class="sg-pulse" aria-hidden="true"></div></div></section>`;
+  layer.innerHTML = `<div class="sg-aim" aria-hidden="true"></div><section class="sg-band" data-sg-aria="guideAria"><div class="sg-grid">${card('now')}${card('next')}${card('then')}<div class="sg-mid"><p class="sg-line"></p><p class="sg-after"></p></div>
+    <div class="sg-bar"><div class="sg-side">${button('repeat', 'repeat')}${button('click', 'click')}${button('options', 'options')}${button('restart', 'toStart', 'start')}</div><div class="sg-main-ctl">${button('back', 'prevLine', 'prev')}${button('toggle', 'play', 'play')}${button('forth', 'nextLine', 'next')}</div><div class="sg-side">${button('record', 'record')}${button('gear', 'settings')}${button('leave', 'leave', 'close')}</div></div><div class="sg-pulse" aria-hidden="true"></div></div><p class="sg-tell" role="status"></p></section>`;
   tool.stage.append(layer);
   const d = (c) => dialog.querySelector(`.sg-${c}`), o = (c) => options.querySelector(`.sg-${c}`), l = (c) => layer.querySelector(`.sg-${c}`);
   const nowCard = l('now'), nextCard = l('next'), thenCard = l('then'), dots = [...l('dots').children];
@@ -357,7 +364,7 @@ export function createSongGuide(tool) {
     layer.hidden = true;
     cancelAnimationFrame(frame);
     tell('');
-    if (was) { document.body.classList.remove('song-guided'); tool.end(); }
+    if (was) { document.body.classList.remove('song-guided'); for (const el of tool.covered()) el.inert = false; tool.end(); }
   }
 
   d('choose').addEventListener('click', () => d('file').click());
@@ -415,6 +422,7 @@ export function createSongGuide(tool) {
   }
 
   // --- ON THE STAGE ---
+  let goal = null;   // where it is going while it counts in
   let frame = 0, frames = 0, shown = {}, from = 0, repeat = false, held = false, quiet = false, counting = null, starting = false;
   // done: the steps already played. held: the song waits for a chord. from: where the practice last began.
   const done = new Set();
@@ -424,18 +432,23 @@ export function createSongGuide(tool) {
     told = { text, working, until: working || !text ? 0 : performance.now() + 6000 };
     l('tell').textContent = text;
   }
-  // The tool's own buttons stay free beside it.
+  // In the middle, over the tool's own buttons (Drephie, 2026-12-29): it is never in the video. Its height never
+  // changes while a song plays, whatever the words, because the tool stands its wheels under it.
   function place() {
-    const { left, top, right, low = 0 } = tool.room(), key = [left, top, right, low].map(Math.round).join();
-    if (shown.place !== key) { shown.place = key; Object.entries({ left, top, right, low }).forEach(([k, v]) => layer.style.setProperty(`--sg-${k}`, `${Math.round(v)}px`)); }
+    const { side, top, low = 0 } = tool.room(), key = [side, top, low].map(Math.round).join();
+    if (shown.place !== key) { shown.place = key; Object.entries({ side, top, low }).forEach(([k, v]) => layer.style.setProperty(`--sg-${k}`, `${Math.round(v)}px`)); }
     const h = l('band').offsetTop + l('band').offsetHeight;
     if (shown.height !== h) { shown.height = h; tool.stage.style.setProperty('--sg-bottom', `${h}px`); }
+    const room = `${l('mid').clientWidth} ${l('mid').clientHeight}`;
+    if (shown.room !== room) { shown.room = room; fitWordsIn(); }
   }
   function begin() {
     tool.begin(song.plan);
     layer.hidden = false;
     document.body.classList.add('song-guided');
-    from = 0; repeat = false; keyNow = null;
+    from = 0; goal = null; repeat = false; keyNow = null;
+    l('record').hidden = !!tool.ownRecord;
+    for (const el of tool.covered()) el.inert = true;
     relabel();
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(tick);
@@ -448,19 +461,26 @@ export function createSongGuide(tool) {
   async function start(at, { count = true } = {}) {
     if (!song || starting) return;
     if (at >= song.seconds - 0.3) at = 0;
+    goal = at;
     held = false; starting = true;
     for (const i of [...done]) if (song.plan.steps[i].end > at + 0.05) done.delete(i);
     try { await player.play(at, { clicks: count ? song.chart.per : 0 }); } catch (e) { console.error(e); tell(t('failed')); } finally { starting = false; }
     showControls();
   }
-  function pause() { player.pause(); held = false; showControls(); }
-  function toggle() { if (quiet) return; if (player.playing || held) pause(); else { from = player.time() >= song.seconds - 0.3 ? 0 : player.time(); start(from); } }
+  // While it counts in, the song is already where it is going: its words are there to be read at once.
+  const where = () => { const time = player.time(); if (goal !== null && !starting && time >= goal - 0.02) goal = null; return Math.max(0, goal === null ? time : goal); };
+  function pause() { const at = where(), early = goal !== null; player.pause(); if (early) player.seek(at); goal = null; held = false; showControls(); }
+  function toggle() { if (quiet) return; if (player.playing || held) pause(); else { from = where() >= song.seconds - 0.3 ? 0 : where(); start(from); } }
+  function goTo(to) {
+    const on = player.playing || held;
+    held = false; from = to;
+    if (on) start(to); else { goal = null; player.seek(to); for (const k of [...done]) if (song.plan.steps[k].end > to) done.delete(k); }
+  }
   function jump(way) {
     if (quiet) return;
-    const now = Math.max(0, player.time()), i = pieceAt(song.pieces, now), inside = now - song.pieces[i].start > 1.5;
-    const to = song.pieces[Math.max(0, Math.min(song.pieces.length - 1, way < 0 && inside ? i : i + way))].start, on = player.playing || held;
-    held = false; from = to;
-    if (on) start(to); else { player.seek(to); for (const k of [...done]) if (song.plan.steps[k].end > to) done.delete(k); }
+    const now = where(), i = pieceAt(song.pieces, now + 0.01), inside = now - song.pieces[i].start > 1.5;
+    const to = song.pieces[Math.max(0, Math.min(song.pieces.length - 1, way < 0 && inside ? i : i + way))].start;
+    goTo(to);
   }
 
   function chordHtml(step) { return step.rest ? escaped(t('letGo')) : prettyChordHtml(nameOf(step)); }
@@ -485,14 +505,22 @@ export function createSongGuide(tool) {
       return `<span class="sg-w${w.text ? '' : ' sg-alone'}">${html}${escaped(w.text.slice(at)) || (w.text ? '' : '&nbsp;')}</span>`;
     }).join(' ');
   }
+  // The words' room never changes: a long line is written smaller, then on two rows in place of the line after it.
+  function fitWordsIn() {
+    const mid = l('mid'), line = l('line'), after = l('after');
+    for (const [size, both] of [[1, 1], [0.9, 1], [0.8, 1], [1, 0], [0.9, 0], [0.8, 0], [0.7, 0], [0.6, 0], [0.5, 0]]) {
+      mid.style.setProperty('--sg-fit', size); mid.classList.toggle('sg-only', !both);
+      if (line.offsetHeight + after.offsetHeight + 4 <= mid.clientHeight && line.scrollWidth <= mid.clientWidth + 1) return;
+    }
+  }
   function drawWords(time) {
-    const rows = settings.words ? song.rows : [], mid = l('mid');
+    const rows = settings.words ? song.rows : [];
     if (!rows.length) { if (shown.row !== 'none') { l('line').innerHTML = l('after').innerHTML = ''; shown.row = 'none'; } return; }
     const sung = rows.map((r, i) => i).filter((i) => !rows[i].heading);
     let k = 0;
     while (k + 1 < sung.length && time >= rows[sung[k + 1]].start - 0.25) k++;
     const id = `${sung[k]}`;
-    if (shown.row !== id) { shown.row = id; shown.word = null; l('line').innerHTML = lineHtml(rows[sung[k]]); l('after').innerHTML = lineHtml(rows[sung[k + 1]]); mid.scrollTop = 0; }
+    if (shown.row !== id) { shown.row = id; shown.word = null; l('line').innerHTML = lineHtml(rows[sung[k]]); l('after').innerHTML = lineHtml(rows[sung[k + 1]]); fitWordsIn(); }
     const [r, w] = wordAt(rows, time), word = r === sung[k] ? w : r > sung[k] ? 999 : -1;
     if (shown.word !== word) { shown.word = word; [...l('line').querySelectorAll('.sg-w')].forEach((el, i) => el.classList.toggle('sg-sung', i <= word)); }
   }
@@ -530,18 +558,19 @@ export function createSongGuide(tool) {
     nextCard.classList.toggle('sg-soon', playing && left > 0 && left <= 1);
     const lit = next ? Math.min(4, left) : 0;
     if (shown.lit !== lit) { shown.lit = lit; dots.forEach((el, k) => el.classList.toggle('sg-lit', k < lit)); l('dots').setAttribute('aria-label', tf('beatsAria', { n: left })); }
-    drawWords(Math.max(0, time));
-    // Counting in: 4 3 2 1 over the line.
+    drawWords(where());
+    // Counting in: 4 3 2 1 in place of the chord of now, never over the words.
     const n = playing && time < player.begins - 0.02 ? Math.min(song.chart.per, Math.ceil((player.begins - time) / song.beat - 0.05)) : 0;
-    if (shown.count !== n) { shown.count = n; l('mid').dataset.count = l('band').dataset.count = n || ''; }
+    if (shown.count !== n) { shown.count = n; l('mid').dataset.count = l('now').dataset.count = n || ''; }
+    showRecord();
     if (counting && time >= player.begins - song.beat) { counting(); counting = null; }
     if (quiet) drawPulse(time, playing);
     const target = next && !next.rest && (toGo < 4 * song.beat || !playing) ? next : now && !now.rest && !done.has(i) ? now : null;
     if (shown.target !== target || ++frames % 20 === 0) {   // 20: a window or a wheel that changed its size
       shown.target = target;
+      place();   // first: the wheels stand under the band, and the mark stands on the wheels
       const aim = target && tool.aim ? tool.aim(target) : '';
       if (shown.aim !== aim) { shown.aim = aim; l('aim').innerHTML = aim; }
-      place();
     }
   }
 
@@ -562,6 +591,15 @@ export function createSongGuide(tool) {
   }
 
   // --- THE CONTROLS ---
+  function showRecord() {
+    const s = tool.seconds(), text = s === null ? '' : formatTime(s);
+    if (shown.record === text) return;
+    const b = l('record');
+    shown.record = text;
+    b.innerHTML = `${svg(text ? 'stop' : 'record')}${text}`;
+    b.classList.toggle('sg-running', !!text);
+    b.dataset.sgAria = text ? 'stopRecord' : 'record'; b.title = t(b.dataset.sgAria); b.setAttribute('aria-label', b.title);
+  }
   function showLevels() {
     player.setLevel('click', settings.click ? 0.7 : 0);
     player.setLevel('song', settings.song ? settings.volume / 100 : 0);
@@ -606,7 +644,10 @@ export function createSongGuide(tool) {
   l('toggle').addEventListener('click', toggle);
   l('back').addEventListener('click', () => jump(-1));
   l('forth').addEventListener('click', () => jump(1));
-  function setRepeat() { if (!song) return; repeat = !repeat; if (repeat) from = song.pieces[pieceAt(song.pieces, Math.max(0, player.time()))].start; showControls(); }
+  l('restart').addEventListener('click', () => { if (!quiet) goTo(0); });
+  l('record').addEventListener('click', (e) => tool.record(e.currentTarget));
+  l('gear').addEventListener('click', (e) => { if (quiet) return; pause(); tool.settings(e.currentTarget); });
+  function setRepeat() { if (!song) return; repeat = !repeat; if (repeat) from = song.pieces[pieceAt(song.pieces, where() + 0.01)].start; showControls(); }
   l('repeat').addEventListener('click', setRepeat);
   l('click').addEventListener('click', () => { settings.click = !settings.click; save(); showLevels(); showControls(); });
   l('options').addEventListener('click', (e) => { pause(); showControls(); tool.openWindow(options, e.currentTarget); });
@@ -643,7 +684,7 @@ export function createSongGuide(tool) {
     stop() { if (busy) cancelWork(); if (song) pause(); },
     key(e) {
       if (!song || layer.hidden || e.repeat) return false;
-      if (e.code === 'KeyP') toggle(); else if (e.code === 'ArrowLeft') jump(-1); else if (e.code === 'ArrowRight') jump(1); else return false;
+      if (e.code === 'KeyP') toggle(); else if (e.code === 'ArrowLeft') jump(-1); else if (e.code === 'ArrowRight') jump(1); else if (e.code === 'Home') { if (!quiet) goTo(0); } else return false;
       return true;
     },
   };

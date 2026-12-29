@@ -9,11 +9,11 @@ import { makeFile } from '../vocal-splitter/files.js';
 const SECONDS = 48, RATE = 44100, TYPES = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10] };
 const BARS = [[0, ''], [7, ''], [9, 'm'], [5, ''], [0, ''], [7, '7'], [9, 'm'], [5, ''], [0, ''], [7, ''], [9, 'm'], [5, ''], [0, ''], [7, ''], [0, ''], [9, '7'], [2, ''], [9, ''], [11, 'm'], [7, ''], [2, ''], [9, ''], [2, ''], [2, '']];
 const LINES = ['Count the fingers on my hand', 'One for every note I play', 'Over hills and over sand', 'We will sing the night away', 'Turn around and lift it high', 'Now the song is in the sky'];
-export async function makeSong({ voice = false, words = true, type = { '': 'maj', m: 'min', 7: '7' } } = {}) {
+export async function makeSong({ voice = false, words = true, lines: said = LINES, type = { '': 'maj', m: 'min', 7: '7' } } = {}) {
   const song = new AudioBuffer({ numberOfChannels: 2, length: SECONDS * RATE, sampleRate: RATE }), sung = new AudioBuffer({ numberOfChannels: 2, length: SECONDS * RATE, sampleRate: RATE });
   const tone = (buffer, midi, from, to, level) => { const f = 440 * 2 ** ((midi - 69) / 12); for (let c = 0; c < 2; c++) { const x = buffer.getChannelData(c); for (let i = Math.round(from * RATE), end = Math.min(x.length, Math.round(to * RATE)); i < end; i++) { const t = i / RATE - from; x[i] += level * Math.sin(2 * Math.PI * f * t) * Math.min(1, t * 80, (to - from - t) * 20); } } };
   BARS.forEach(([root, kind], b) => TYPES[kind].forEach((n) => { for (let k = 0; k < 4; k++) tone(song, 48 + root + n, b * 2 + k / 2, b * 2 + k / 2 + 0.45, 0.09); }));
-  const lines = LINES.map((line, l) => { const w = line.split(' '), from = l * 8 + 0.5, each = 6 / w.length; return { words: w.map((text, i) => { const start = from + i * each; tone(sung, 67 + (i * 5) % 7, start, start + each * 0.9, 0.2); return { text, start, end: start + each * 0.9 }; }) }; });
+  const lines = said.map((line, l) => { const w = line.split(' '), from = l * 8 + 0.5, each = 6 / w.length; return { words: w.map((text, i) => { const start = from + i * each; tone(sung, 67 + (i * 5) % 7, start, start + each * 0.9, 0.2); return { text, start, end: start + each * 0.9 }; }) }; });
   for (let c = 0; c < 2; c++) { const x = song.getChannelData(c), v = sung.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += v[i]; }
   const wav = await makeFile([{ channels: [song.getChannelData(0), song.getChannelData(1)], gain: 1 }], { scale: 1, sampleRate: RATE, kind: 'wav' });
   const packed = voice ? await packVoice(sung) : null;

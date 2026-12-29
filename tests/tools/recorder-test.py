@@ -392,7 +392,7 @@ def guide():
     check('the song is ready', page.until("document.querySelector('.sg-go').offsetParent !== null", 40))
     press('go')
     # Bright pink, so a trace of it in the film can't be missed.
-    page.js("(() => { const s = document.createElement('style'); s.textContent = '.sg-band, .sg-band * { background: #ff00ff !important; } .sg-aim * { stroke: #ff00ff !important; fill: #ff00ff !important; }'; document.head.append(s); window.counts = []; new MutationObserver(() => { const n = document.querySelector('.sg-band').dataset.count; if (n) counts.push([n, document.getElementById('record-btn').classList.contains('recording')]); }).observe(document.querySelector('.sg-band'), { attributes: true }); return true; })()")
+    page.js("(() => { const s = document.createElement('style'); s.textContent = '.sg-band, .sg-band * { background: #ff00ff !important; } .sg-aim * { stroke: #ff00ff !important; fill: #ff00ff !important; }'; document.head.append(s); window.counts = []; new MutationObserver(() => { const n = document.querySelector('.sg-now').dataset.count; if (n) counts.push([n, document.getElementById('record-btn').classList.contains('recording')]); }).observe(document.querySelector('.sg-now'), { attributes: true }); return true; })()")
     time.sleep(0.5)
     check('it films', start(page))
     counts = page.js('counts')

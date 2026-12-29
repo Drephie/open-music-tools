@@ -662,8 +662,7 @@ function showRecording() {
   updateRecordButton();
   $('busy').hidden = !recorder.finishing;
 }
-recordBtn.addEventListener('click', async (e) => {
-  const opener = e.currentTarget;
+async function toggleRecording(opener) {
   if (recorder.on) {
     const take = await recorder.stop();
     if (take) saveTake({ t, file: take.file }); else micNotice.show('recording');
@@ -676,7 +675,8 @@ recordBtn.addEventListener('click', async (e) => {
   $('rec-video').hidden = !recorder.canFilm();
   if (guide) guide.askClick($('rec-audio'));
   modals.open(recModal, opener);
-});
+}
+recordBtn.addEventListener('click', (e) => toggleRecording(e.currentTarget));
 function setFilming(on) { if (filming !== on) { filming = on; layout(); picture.changed(); } }
 async function record(film) {
   modals.hideAll();
@@ -736,9 +736,12 @@ const songTool = {
     return marks([numbersEl.children[step.degree], other && document.querySelector(`#qualities [data-q="${other}"]`), step.color !== color && document.querySelector(`#colors [data-c="${step.color}"]`)]);
   },
   room() {
-    const actions = document.querySelector('.header-actions'), header = document.querySelector('.tool-header');
-    return { left: header.offsetLeft, top: header.offsetTop, right: stageW - actions.offsetLeft + 10 };
+    const header = document.querySelector('.tool-header');
+    return { side: Math.max(header.offsetLeft, stageW - header.offsetLeft - header.offsetWidth), top: header.offsetTop };
   },
+  covered: () => [document.querySelector('.tool-header')],
+  record: (opener) => toggleRecording(opener), seconds: () => (recorder.on ? recorder.seconds : null),
+  settings: (opener) => modals.open(settingsModal, opener),
   played: () => (sounding ? sounding.midiNotes : null),
   begin() { stop(); heldAs = null; },
   end() { stop(); songKey = heldAs = null; keyContext(); },

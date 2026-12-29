@@ -315,7 +315,7 @@ body.song-guided .key-group { display: none; }
 .sg-signs.cdg-signs i { width: 42px; }
 .sg-signs.cdg-signs i.colors { --sheet: calc(var(--at) / 8 * 100%) 0 / 900% 100% no-repeat; background-image: url(hands-colors.webp); -webkit-mask-image: url(hands-colors-shape.webp); mask-image: url(hands-colors-shape.webp); }
 body[data-theme="liquid"] .sg-signs.cdg-signs i.colors { background: url(hands-colors-glass.webp) var(--sheet); -webkit-mask: none; mask: none; }
-@container (max-height: 500px) { .sg-signs { gap: 2px; font-size: 11px; } .sg-signs > span { width: 49px; } .sg-signs b { font-size: 11px; } .sg-signs.cdg-signs i { width: 27px; } }
+@container (max-height: 500px) { .sg-signs { gap: 2px; font-size: 11px; } .sg-signs > span { width: 49px; } .sg-signs b { font-size: 11px; } body .sg-signs.cdg-signs i { width: 36px; } body .sg-next .sg-signs.cdg-signs i { width: 29px; } }
 /* A phone on its side: the Record window with its buttons in view, one beside the other. */
 @container (max-height: 500px) {
   #rec-modal { padding: 8px 16px; gap: 6px; flex-flow: row wrap; } #rec-modal > :not(.btn) { flex: 1 1 100%; } #rec-modal > .modal-header { top: -8px; margin-top: 0; padding-block: 4px; }
