@@ -79,8 +79,8 @@ html.window-open .glass-sky canvas { animation-play-state: paused; }
 
 /* ---- Glass: the body, and its bright edge. What is glass, on every page (:where keeps the footer
  * of the tools plain: their screens are short). .tool-list has its glass on phones only (hub/liquid.css). */
-body[data-theme="liquid"] :is(.tool-card, .hub-about-box, .hub-mission, :where(.hub-page) .tool-footer, .icon-btn, .panel, .answer) { position: relative; isolation: isolate; border-color: transparent; background: var(--frost); background-clip: border-box; background-origin: border-box; box-shadow: var(--depth); }
-body[data-theme="liquid"] :is(.tool-card, .hub-about-box, .hub-mission, :where(.hub-page) .tool-footer, .icon-btn, .panel, .answer, .tool-list)::before {
+body[data-theme="liquid"] :is(.tool-card, .hub-about-box, .hub-mission, .contact-box, :where(.hub-page) .tool-footer, .icon-btn, .panel, .answer) { position: relative; isolation: isolate; border-color: transparent; background: var(--frost); background-clip: border-box; background-origin: border-box; box-shadow: var(--depth); }
+body[data-theme="liquid"] :is(.tool-card, .hub-about-box, .hub-mission, :where(.hub-page) .tool-footer, .icon-btn, .panel, .answer, .contact-box, .tool-list)::before {
   content: ''; position: absolute; inset: calc(-1 * var(--glass-border, 1px)); z-index: -1; padding: 1.25px; border-radius: inherit; pointer-events: none; background: var(--edge);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);

@@ -44,6 +44,7 @@
   <link rel="modulepreload" href="shared/ui/page.js">
   <link rel="modulepreload" href="shared/offline.js">
   <link rel="modulepreload" href="hub/strings.js">
+  <link rel="modulepreload" href="mission/strings.js">
   <link rel="modulepreload" href="hub/liquid.js">
   <link rel="modulepreload" href="shared/ui/glass.js">
   <!-- /Modules -->
@@ -281,20 +282,42 @@
         </ul>
       </section>
 
+      <div class="hub-boxes">
       <section class="hub-mission" aria-labelledby="mission-heading">
         <h2 id="mission-heading" data-i18n="missionHeading">You make the music, we make the tools</h2>
         <p data-i18n="missionWhy"></p>
         <p data-i18n="missionFree"></p>
-        <a class="mission-more" href="mission/" data-i18n="missionMore">Read the mission</a>
+        <div class="mission-full" id="mission-full">
+          <div class="mission-full-inner">
+            <h3 data-i18n="mH">Music belongs to everyone who wants to make it</h3>
+            <p data-i18n="m1">Open Music Tools exists so that nobody has to stop because they can’t pay, don’t own an instrument, or never had a teacher.</p>
+            <p data-i18n="m2">A songwriter with words and no chords can find the chords. A singer can learn to hear a harmony and sing it. Someone who loves a song with one stream can learn to play it.</p>
+            <p data-i18n="m3">The goal is freedom: to see music, to perceive it, and to travel through it with the knowledge in your own head. Every tool is a step on that road. The more you learn, the more you create, and the more you create, the more you learn.</p>
+            <p data-i18n="m4">The creative part always stays human. The tools help, and people make the music.</p>
+            <p data-i18n="m5">Nobody knows what the coming years will look like, or who will be able to afford what. Tools that once took years to build can be made today for almost nothing. So this is the time to make them, make them beautifully, and keep them free, for everyone who will need them later.</p>
+            <p data-i18n="m6">The dream is a full music academy, free and open source, for anyone who thought they couldn’t learn music.</p>
+          </div>
+        </div>
+        <button type="button" class="btn mission-toggle" aria-expanded="false" aria-controls="mission-full"><span class="mission-open-word" data-i18n="missionMore">Read more about the mission</span><span class="mission-close-word" data-i18n="missionLess">Close</span></button>
       </section>
 
       <section class="hub-about" aria-labelledby="about-heading">
-        <details class="hub-about-box">
+        <div class="hub-about-box">
+        <details>
         <summary><h2 id="about-heading" class="hub-section-title" data-i18n="aboutHeading">About Open Music Tools</h2></summary>
         <div class="hub-about-body">
         <p data-i18n="aboutWhat">Free music tools that work in your browser, on phone and computer: a piano that names your chords, a music theory course, a course in singing harmony, an ear trainer, daily ear puzzles (Intervle and Falls Flat), a metronome, a vocal tuner, a tuner for guitar, bass, ukulele and violin, a pitch detector, singing exercises, a backing band (Jam Machine), a BPM and key finder for songs, a chord finder, a chord finder, a key and speed changer, a vocal splitter, a karaoke maker, piano lessons from the songs you like (Learn a Song), and two instruments you play with your hands in front of the camera: Choordination and Chordigits.</p>
         <p data-i18n="aboutWho">Made by Drephie, singer and vocal coach (<a href="https://www.tiktok.com/@itsnotdre" target="_blank" rel="noopener noreferrer">TikTok</a>, <a href="https://instagram.com/drephie" target="_blank" rel="noopener noreferrer">Instagram</a>). The tools help you learn music and make your own: no music is made for you by AI. The code is <a href="https://github.com/Drephie/open-music-tools" target="_blank" rel="noopener noreferrer">open source</a>.</p>
-        <h3 class="hub-section-title" data-i18n="faqHeading">Questions</h3>
+        </div>
+        </details>
+        </div>
+      </section>
+
+      <section class="hub-about" aria-labelledby="faq-heading">
+        <div class="hub-about-box">
+        <details>
+        <summary><h2 id="faq-heading" class="hub-section-title" data-i18n="faqHeading">Frequently asked questions</h2></summary>
+        <div class="hub-about-body">
         <dl class="hub-faq">
           <div>
             <dt data-i18n="faqFreeQ">Is it free?</dt>
@@ -339,6 +362,19 @@
         </dl>
         </div>
         </details>
+        </div>
+      </section>
+      </div>
+
+      <section class="hub-contact" aria-labelledby="contact-heading">
+        <h2 id="contact-heading" class="hub-section-title" data-i18n="contactHeading">Contact</h2>
+        <form class="contact-box" novalidate>
+          <label for="contact-text" data-i18n="contactLabel">Your message</label>
+          <textarea id="contact-text" rows="4" maxlength="4000" autocapitalize="sentences"></textarea>
+          <p class="contact-note" data-i18n="contactNote"></p>
+          <p class="contact-status" role="status"><span data-say="sending" data-i18n="contactSending" hidden>Sending…</span><span data-say="sent" data-i18n="contactSent" hidden>Sent. Thank you!</span><span data-say="fail" data-i18n="contactFail" hidden>It couldn’t be sent. Check your connection and try again.</span></p>
+          <button type="submit" class="btn btn-primary" data-i18n="contactSend">Send</button>
+        </form>
       </section>
     </main>
 

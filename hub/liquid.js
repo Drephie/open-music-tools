@@ -3,12 +3,14 @@
  *   startLiquid(main)  call it once; it works only while the theme is Liquid Glass.
  * It lights the edges of the cards near the pointer or finger, and puts in each card's
  * edge the pictures of the cards beside it: a card that is pointed at lights its
- * neighbours' edges up.
+ * neighbours' edges up. The boxes under the tools (mission, About, questions, contact)
+ * take the pointer's light too.
  */
 import { startGlass, isGlass, followPointer, shineOn } from '../shared/ui/glass.js';
 
 export function startLiquid(main) {
   const cards = [...main.querySelectorAll('a.tool-card')];
+  const panels = [...main.querySelectorAll('.hub-mission, .hub-about-box, .contact-box')];   // they take the light only
   const edges = new Map();   // card -> [[the neighbour whose edge shows it, that strip]]
   let boxes = [], ready = false;
 
@@ -64,6 +66,9 @@ export function startLiquid(main) {
     if (scrolled && at) mark(document.elementFromPoint(at.x, at.y)?.closest('a.tool-card') || null);
     scrolled = false;
     for (const { card, x, y, w, h } of boxes) shineOn(card.firstElementChild, at, { x: x - scrollX, y: y - scrollY, w, h });
+    // Measured each time: they move and grow as they open.
+    const places = panels.map((p) => p.getBoundingClientRect());
+    panels.forEach((p, i) => shineOn(p.firstElementChild, at, { x: places[i].left, y: places[i].top, w: places[i].width, h: places[i].height }));
   }
   function light(point, card) {
     if (!ready || !isGlass()) return;
@@ -76,7 +81,7 @@ export function startLiquid(main) {
 
   function begin() {
     ready = true;
-    for (const card of cards) {
+    for (const card of [...cards, ...panels]) {
       const span = document.createElement('span');
       span.className = 'glass-light';
       span.setAttribute('aria-hidden', 'true');
