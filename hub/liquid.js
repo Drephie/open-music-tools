@@ -12,14 +12,18 @@ export function startLiquid(main) {
   const cards = [...main.querySelectorAll('a.tool-card')];
   const panels = [...main.querySelectorAll('.hub-mission, .hub-about-box, .contact-box')];   // they take the light only
   const edges = new Map();   // card -> [[the neighbour whose edge shows it, that strip]]
-  let boxes = [], ready = false;
+  let boxes = [], ready = false, drawn = '';
 
   // Where the cards are on the page, and what each edge has beside it.
-  function place() {
+  function place(again) {
     if (!isGlass()) return;
     boxes = cards.map((card) => { const r = card.getBoundingClientRect(); return { card, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; });
-    edges.clear();
     const lists = matchMedia('(max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)').matches;
+    // Something under the cards opened or closed: the cards didn't move, so their edges stay (drawing them all takes long).
+    const now = JSON.stringify([lists, boxes]);
+    if (now === drawn && !again) return;
+    drawn = now;
+    edges.clear();
     for (const a of boxes) {
       const light = a.card.querySelector('.glass-light');
       light.replaceChildren();
@@ -95,7 +99,7 @@ export function startLiquid(main) {
     }, { passive: true });
     place();
     let wait = 0;
-    new ResizeObserver(() => { cancelAnimationFrame(wait); wait = requestAnimationFrame(place); }).observe(main);
+    new ResizeObserver(() => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => place()); }).observe(main);
   }
-  startGlass({ begin, changed: () => requestAnimationFrame(place) });
+  startGlass({ begin, changed: () => requestAnimationFrame(() => place(true)) });
 }

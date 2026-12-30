@@ -219,14 +219,13 @@ body[data-theme="liquid"] .soon .icon-glass + .tool-icon { display: none; }
 .hub-about-box summary:active:not(:focus-visible) { outline: 2px solid currentColor; outline-offset: -4px; }
 .hub-boxes { display: flex; flex-direction: column; gap: var(--space-4); }
 
-/* The mission opens inside its own box (Drephie, 2026-12-29): the box grows, then the words rise in. */
-.mission-full { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.6s; }
-.mission-full-inner { min-height: 0; overflow: hidden; }
-.mission-full-inner > * { opacity: 0; transform: translateY(14px); transition: opacity 0.25s ease-out, transform 0.25s ease-out; }
-.hub-mission.open .mission-full { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
-.hub-mission.open .mission-full-inner > * { opacity: 1; transform: none; transition: opacity 0.45s ease-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(0.12s + var(--i, 0) * 0.07s); }
-.mission-full-inner > :nth-child(2) { --i: 1; } .mission-full-inner > :nth-child(3) { --i: 2; } .mission-full-inner > :nth-child(4) { --i: 3; }
-.mission-full-inner > :nth-child(5) { --i: 4; } .mission-full-inner > :nth-child(6) { --i: 5; } .mission-full-inner > :nth-child(7) { --i: 6; }
+/* The mission opens inside its own box (Drephie, 2026-12-29). hub.js moves it (2026-12-30: smoothly, everything
+   that is drawn only slides): --rise is how far up the button still is, and .moving lasts while it moves. */
+.mission-full { height: 0; overflow: hidden; visibility: hidden; }
+.hub-mission.open .mission-full { height: auto; visibility: visible; }
+.hub-mission.moving { will-change: clip-path; }
+.hub-mission.moving .mission-toggle { transform: translateY(var(--rise, 0)); will-change: transform; }
+.hub-mission.moving .mission-full-inner { clip-path: inset(0 0 calc(-1 * var(--rise, 0px))); will-change: opacity, clip-path; }   /* no words under the button as it passes */
 .hub-mission .mission-full h3 { margin: var(--space-6) 0 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.25; font-weight: var(--title-weight); color: var(--color-title); text-wrap: balance; }
 .hub-mission .mission-full p { margin-top: var(--space-3); font-size: var(--text-md); font-weight: 500; line-height: 1.6; }
 .mission-toggle { margin-top: var(--space-4); }
@@ -345,7 +344,6 @@ body[data-theme="snap"] .tool-card:not(.soon) { --border-panel: transparent; box
 
 /* Reduce motion: cards light up without lifting. */
 @media (prefers-reduced-motion: reduce) {
-  .mission-full, .hub-mission.open .mission-full, .mission-full-inner > *, .hub-mission.open .mission-full-inner > * { transition: none; transform: none; }
   a.tool-card:hover, a.tool-card:active { transform: none; }
   .hub-about-box summary::after { transition: none; }
 }

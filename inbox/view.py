@@ -9,7 +9,7 @@ people's words: never saved in git or put online, and everything in it is
 written as plain text, never as HTML. To tick one off, change its "[ ]" to
 "[x]" in bug-reports.txt.
 """
-import html, re, subprocess, sys, textwrap, webbrowser
+import html, re, subprocess, sys, textwrap, time, webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,7 +32,7 @@ def card(e):
     return f'<article class="{"done" if e["done"] else ""}"><time>{html.escape(e["when"])}{" · done" if e["done"] else ""}</time><p>{html.escape(e["words"])}</p>{more}</article>'
 
 
-def page(found):
+def page(found, checked):
     found = sorted(found, key=lambda e: (e['done'], [-ord(c) for c in e['when']]))   # open first, newest first
     contact = [e for e in found if e['details'].startswith('Contact form')]
     bugs = [e for e in found if e not in contact]
@@ -48,14 +48,17 @@ article.done {{ opacity: 0.5; }}
 time {{ font-size: 13px; opacity: 0.7; }}
 p {{ margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }}
 pre {{ white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }}
-</style></head><body><main>{column("Messages", contact)}{column("Bug reports", bugs)}</main></body></html>
+header {{ max-width: 1100px; margin: 0 auto 8px; font-size: 14px; opacity: 0.8; }}
+</style></head><body><header>{html.escape(checked)} This page doesn’t update by itself: for newer messages, double-click Open Inbox again. A message can take a minute to arrive.</header><main>{column("Messages", contact)}{column("Bug reports", bugs)}</main></body></html>
 '''
 
 
 def main():
+    checked = time.strftime('Checked on %d %B at %H:%M.')
     if subprocess.run([sys.executable, str(ROOT / 'inbox/pull.py')]).returncode:
-        print('Showing what is already here.')
-    PAGE.write_text(page(list(entries(REPORTS.read_text() if REPORTS.exists() else ''))))
+        checked = 'The inbox could not be reached: this is what was already here.'
+        print(checked)
+    PAGE.write_text(page(list(entries(REPORTS.read_text() if REPORTS.exists() else '')), checked))
     webbrowser.open(PAGE.as_uri())
 
 

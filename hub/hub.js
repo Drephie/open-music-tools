@@ -123,10 +123,65 @@ watchLook((next) => {
 
 // --- THE MISSION OPENS IN ITS BOX ---
 const mission = document.querySelector('.hub-mission'), missionToggle = mission.querySelector('.mission-toggle');
+// The page is laid out once, at its full height. Then each frame only moves things that are
+// already drawn: the box is uncovered from its top, and everything under it travels along.
+// `at` goes from 0 (closed) to 1 (open) like a spring that doesn't bounce, so a second press
+// halfway turns it around smoothly.
+const missionWords = mission.querySelector('.mission-full-inner');
+let missionRun = null, missionAt = 0;
+const under = [];   // everything that comes after the mission on the page
+for (let el = mission; el !== document.body; el = el.parentElement) {
+  for (let next = el.nextElementSibling; next; next = next.nextElementSibling) if (!next.matches('script, [role="dialog"], .modal-backdrop')) under.push(next);
+}
+function drawMission(rise, radius) {   // rise: how many pixels are still covered
+  mission.style.clipPath = `inset(0 0 ${rise}px 0 round ${radius})`;
+  mission.style.setProperty('--rise', `${-rise}px`);
+  for (const el of under) el.style.transform = `translateY(${-rise}px)`;
+  missionWords.style.opacity = Math.max(0, Math.min(1, (missionAt - 0.2) / 0.6));
+}
+function endMission(open) {
+  missionRun = null;
+  missionAt = open ? 1 : 0;
+  mission.classList.toggle('open', open);
+  mission.classList.remove('moving');
+  mission.style.clipPath = missionWords.style.opacity = '';
+  mission.style.removeProperty('--rise');
+  for (const el of under) el.style.transform = el.style.willChange = '';
+}
 missionToggle.addEventListener('click', () => {
-  const open = mission.classList.toggle('open');
+  const open = missionToggle.getAttribute('aria-expanded') !== 'true';
   missionToggle.setAttribute('aria-expanded', String(open));
-  if (!open) mission.scrollIntoView({ block: 'nearest' });
+  const top = scrollY, moving = missionRun;
+  let tall = moving?.tall;
+  if (!moving) {
+    const before = mission.offsetHeight;
+    mission.classList.toggle('open');
+    tall = Math.abs(mission.offsetHeight - before);
+    mission.classList.add('open');
+  }
+  // Closing: the page ends up where the top of the box can be seen.
+  const start = mission.getBoundingClientRect().top + top, room = document.documentElement.scrollHeight - innerHeight - tall;
+  const goal = open ? top : Math.max(0, Math.min(top, start - 24, room));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { endMission(open); scrollTo(0, goal); return; }
+  const radius = getComputedStyle(mission).borderTopLeftRadius, to = open ? 1 : 0;
+  const from = missionAt - to, speed = moving?.speed || 0, SPRING = 11;
+  const run = missionRun = { tall, speed };
+  mission.classList.add('moving');
+  for (const el of under) el.style.willChange = 'transform';
+  drawMission((1 - missionAt) * tall, radius);
+  scrollTo(0, top);
+  let began = 0;
+  requestAnimationFrame(function step(now) {
+    if (missionRun !== run) return;
+    began ||= now;
+    const s = (now - began) / 1000, pull = speed + SPRING * from, left = (from + pull * s) * Math.exp(-SPRING * s);
+    missionAt = to + left;
+    run.speed = (pull - SPRING * (from + pull * s)) * Math.exp(-SPRING * s);
+    if (goal !== top) scrollTo(0, goal + (top - goal) * Math.max(0, Math.min(1, left / from)));
+    if (Math.abs(left) * tall < 0.5 && s > 0.1) { endMission(open); if (goal !== top) scrollTo(0, goal); return; }
+    drawMission((1 - missionAt) * tall, radius);
+    requestAnimationFrame(step);
+  });
 });
 
 // --- CONTACT: one message to Drephie, sent through the inbox of "Report a bug" ---
