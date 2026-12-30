@@ -6,8 +6,8 @@
 Brings in what is new (inbox/pull.py), then writes inbox.html at the top of the
 repo from bug-reports.txt and opens it. Like bug-reports.txt it holds other
 people's words: never saved in git or put online, and everything in it is
-written as plain text, never as HTML. To tick one off, change its "[ ]" to
-"[x]" in bug-reports.txt.
+written as plain text, never as HTML. To delete one that is dealt with, change
+its "[ ]" to "[x]" in bug-reports.txt and run this again.
 """
 import html, re, subprocess, sys, textwrap, time, webbrowser
 from pathlib import Path
