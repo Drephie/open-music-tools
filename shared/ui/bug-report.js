@@ -19,33 +19,30 @@
  * #controls-panel) before the page's module runs, so the page's own i18n
  * translates it (bug… in strings.js). What goes with a report stays in English.
  *
- * It keeps a trail of the last TRAIL_MAX taps, drags, keys, changed controls,
- * page visits and errors. The trail is in sessionStorage, for this tab only: it
- * follows you from page to page, survives a crash and reload, and is gone when
- * the tab is closed. So a page too broken to open its Settings can be reported
- * from the home page. What is typed in a text field is never noted, only that
- * something was typed.
+ * What goes with a report is only what is needed to find the mistake (Drephie, 2026-12-30; the
+ * promise is in legal/strings.js, pBug): the page and its version, the theme and language, the
+ * browser's name and version, the screen, the page's settings, the errors, and the last TRAIL_MAX
+ * taps, drags, keys and changed controls ON THIS PAGE. Controls go by their id and by the site's own
+ * words (data-i18n) only, so the name of someone's song never gets in; nor does the text on the
+ * screen, what is typed in a text field, or the time of day. The trail is in the page's memory:
+ * it is never saved on the device and is gone when the page is left. The words above Send
+ * (bugNote) say all this openly: change them, and the Privacy page, with anything added here.
  */
 (function () {
   var INBOX = 'https://bugs.openmusictools.workers.dev/';   // the Worker's address, ending in /
-  var KEY = 'open-music-tools.trail', TRAIL_MAX = 60;
-  var opened = Date.now(), trail = [], saving = 0;
-  try { trail = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch (e) { /* storage unavailable: this page only */ }
+  var TRAIL_MAX = 20, ERRORS_MAX = 10;
+  var PRIVACY = new URL('../../privacy/', document.currentScript.src).href;
+  var trail = [];
 
-  function save() {
-    saving = 0;
-    try { sessionStorage.setItem(KEY, JSON.stringify(trail)); } catch (e) { /* storage unavailable */ }
-  }
-  // Each entry: { t: time, p: page, x: text, n: times in a row, e: 1 for an error }
+  // Each entry: { t: time, x: text, n: times in a row, e: 1 for an error }
   function note(text, isError) {
-    var last = trail[trail.length - 1], page = location.pathname;
+    var last = trail[trail.length - 1];
     text = String(text).slice(0, 300);
-    if (last && last.x === text && last.p === page) { last.n = (last.n || 1) + 1; last.t = Date.now(); }
-    else trail.push({ t: Date.now(), p: page, x: text, e: isError ? 1 : 0 });
+    if (last && last.x === text) { last.n = (last.n || 1) + 1; last.t = Date.now(); return; }
+    trail.push({ t: Date.now(), x: text, e: isError ? 1 : 0 });
     // Errors that repeat endlessly don't push the actions out, nor the other way round.
     var same = trail.filter(function (a) { return !!a.e === !!isError; });
-    if (same.length > (isError ? 20 : TRAIL_MAX)) trail.splice(trail.indexOf(same[0]), 1);
-    if (isError) { clearTimeout(saving); save(); } else if (!saving) saving = setTimeout(save, 400);
+    if (same.length > (isError ? ERRORS_MAX : TRAIL_MAX)) trail.splice(trail.indexOf(same[0]), 1);
   }
 
   // ---- What is happening on the page
@@ -53,9 +50,14 @@
   var isText = function (el) { return el.matches('textarea, [contenteditable], input:not([type]), input[type="text"], input[type="search"], input[type="url"], input[type="number"], input[type="email"]'); };
   var own = function (el) { return !!(el && el.closest && el.closest('.bug-report')); };
   var tidy = function (s, max) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > max ? s.slice(0, max) + '…' : s; };
+  // The site's own words on a control; words that aren't ours (a song, a file) are left out.
+  function labelOf(el) {
+    if (el.hasAttribute('data-i18n-aria')) return el.getAttribute('aria-label');
+    var own = el.hasAttribute('data-i18n') ? el : el.querySelector('[data-i18n]');
+    return own ? own.textContent : '';
+  }
   function nameOf(el) {
-    var where = el.id ? '#' + el.id : el.classList && el.classList[0] ? '.' + el.classList[0] : '';
-    var label = el.getAttribute('aria-label') || (el.labels && el.labels[0] && el.labels[0].innerText) || (el.matches(CONTROLS) && !el.matches('input, select, textarea') && el.innerText) || '';
+    var where = el.id ? '#' + el.id : el.classList && el.classList[0] ? '.' + el.classList[0] : '', label = labelOf(el);
     return tidy(el.tagName.toLowerCase() + where + (label ? ' "' + tidy(label, 40) + '"' : ''), 90);
   }
   function describe(target) {
@@ -83,15 +85,14 @@
   function valueOf(el) {
     if (el.type === 'checkbox' || el.type === 'radio') return el.checked ? 'on' : 'off';
     if (el.type === 'file') return el.files.length + ' file(s)';
-    if (isText(el) && el.type !== 'number') return el.value ? '(text, ' + el.value.length + ' characters)' : '(empty)';
+    if (isText(el) && el.type !== 'number') return el.value ? '(text)' : '(empty)';
     if (el.tagName === 'SELECT') return tidy(el.selectedOptions[0] ? el.selectedOptions[0].textContent : '', 40);
     return el.value;
   }
   listen('change', function (e) { if (e.target.matches && !own(e.target)) note('set ' + nameOf(e.target) + ' to ' + valueOf(e.target)); });
   listen('online', function () { note('back online'); });
   listen('offline', function () { note('went offline'); });
-  document.addEventListener('visibilitychange', function () { note(document.hidden ? 'left the tab or locked the screen' : 'came back to the tab'); if (document.hidden) save(); });
-  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', function () { note(document.hidden ? 'left the tab or locked the screen' : 'came back to the tab'); });
   window.addEventListener('resize', function () {
     var turned = innerWidth > innerHeight ? 'sideways' : 'upright';
     if (turned !== way) note('screen now ' + turned + ' (' + innerWidth + ' × ' + innerHeight + ')');
@@ -102,7 +103,7 @@
   // ---- What went wrong
   listen('error', function (e) {
     var el = e.target;
-    if (el && el !== window && el.tagName) note('could not load ' + (el.src || el.href || nameOf(el)), true);
+    if (el && el !== window && el.tagName) note('could not load ' + (String(el.src || el.href || '').split(/[?#]/)[0].slice(0, 200) || nameOf(el)), true);
     else note('error: ' + e.message + ' (' + String(e.filename || '').replace(location.origin, '') + ':' + e.lineno + ':' + e.colno + ')', true);
   });
   listen('unhandledrejection', function (e) { note('error (promise): ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason), true); });
@@ -113,15 +114,17 @@
       return was.apply(console, arguments);
     };
   });
-  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  note('opened the page' + (nav && nav.type !== 'navigate' ? ' (' + nav.type.replace('_', ' ') + ')' : ''));
-
   // ---- The report
-  var pad = function (n) { return String(n).padStart(2, '0'); };
-  var clock = function (ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+  var ago = function (ms) { return Math.round((Date.now() - ms) / 1000) + ' s before'; };
   var lines = function (list) {
-    return list.map(function (a) { return clock(a.t) + '  ' + a.p + '  ' + a.x + (a.n > 1 ? ' (×' + a.n + ')' : ''); }).join('\n') || 'none';
+    return list.map(function (a) { return ago(a.t) + '  ' + a.x + (a.n > 1 ? ' (×' + a.n + ')' : ''); }).join('\n') || 'none';
   };
+  // "Chrome 143 on Mac", not the whole description a browser gives of itself.
+  function browser() {
+    var ua = navigator.userAgent, find = function (list) { for (var i = 0; i < list.length; i++) { var m = ua.match(list[i][1]); if (m) return list[i][0] + (m[1] ? ' ' + m[1].replace('_', '.') : ''); } return 'unknown'; };
+    return find([['Edge', /Edg\w*\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Samsung Internet', /SamsungBrowser\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+(?:\.\d+)?)/]])
+      + ' on ' + (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'iPad' : find([['iPhone', /iPhone OS (\d+(?:_\d+)?)/], ['iPad', /iPad/], ['Android', /Android (\d+)/], ['Windows', /Windows/], ['Mac', /Macintosh/], ['ChromeOS', /CrOS/], ['Linux', /Linux/]]));
+  }
   function permission(name) {
     try { return navigator.permissions.query({ name: name }).then(function (p) { return p.state; }, function () { return 'unknown'; }); } catch (e) { return Promise.resolve('unknown'); }
   }
@@ -129,24 +132,21 @@
     try { return caches.keys().then(function (k) { return k.filter(function (n) { return /^open-music-tools-v\d/.test(n); }).join(', ') || 'not saved for offline yet'; }, function () { return 'unknown'; }); } catch (e) { return Promise.resolve('unknown'); }
   }
   function gather() {
-    var d = new Date(), all = function (sel) { return [].slice.call(document.querySelectorAll(sel)).filter(function (el) { return !own(el); }); };
-    var controls = all('input, select, textarea').filter(function (el) { return el.id || el.labels && el.labels.length; }).map(function (el) { return (el.id || tidy(el.labels[0].innerText, 30)) + ' = ' + valueOf(el); });
+    var all = function (sel) { return [].slice.call(document.querySelectorAll(sel)).filter(function (el) { return !own(el); }); };
+    var controls = all('input[id], select[id], textarea[id]').map(function (el) { return el.id + ' = ' + valueOf(el); });
     var pressed = all('[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]').filter(function (el) { return el.offsetParent && el.getAttribute('role') !== 'option'; }).map(nameOf);
-    var screenText = tidy((document.querySelector('main') || document.body).innerText, 600);
     return Promise.all([version(), permission('microphone'), permission('camera')]).then(function (r) {
       return [
-        'Page: ' + document.title + ' | ' + location.origin + location.pathname,
-        'When: ' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + clock(d) + ', page open for ' + Math.round((d - opened) / 1000) + ' s',
+        'Page: ' + location.pathname,
         'Version: ' + r[0],
         'Look: ' + document.body.getAttribute('data-theme') + ', ' + document.documentElement.lang,
-        'Screen: ' + innerWidth + ' × ' + innerHeight + ' at ' + devicePixelRatio + 'x, ' + (navigator.maxTouchPoints ? 'touch' : 'no touch') + (matchMedia('(display-mode: standalone)').matches ? ', installed app' : ''),
-        'Browser: ' + navigator.userAgent,
-        'Online: ' + (navigator.onLine ? 'yes' : 'no') + ' | Microphone: ' + r[1] + ' | Camera: ' + r[2] + (window.Tone && window.Tone.context ? ' | Sound: ' + window.Tone.context.state : ''),
+        'Screen: ' + innerWidth + ' × ' + innerHeight + ', ' + (navigator.maxTouchPoints ? 'touch' : 'no touch') + (matchMedia('(display-mode: standalone)').matches ? ', installed app' : ''),
+        'Browser: ' + browser(),
+        'Online: ' + (navigator.onLine ? 'yes' : 'no') + ' | Allowed: microphone ' + r[1] + ', camera ' + r[2] + (window.Tone && window.Tone.context ? ' | Sound: ' + window.Tone.context.state : ''),
         '', 'Errors and warnings:', lines(trail.filter(function (a) { return a.e; })),
-        '', 'What I did, newest last:', lines(trail.filter(function (a) { return !a.e; })),
-        '', 'Controls: ' + (controls.slice(0, 80).join('; ') || 'none'),
+        '', 'What I did on this page, newest last:', lines(trail.filter(function (a) { return !a.e; })),
+        '', 'Settings: ' + (controls.slice(0, 80).join('; ') || 'none'),
         'Switched on: ' + (pressed.slice(0, 30).join('; ') || 'none'),
-        '', 'On screen: ' + screenText,
       ].join('\n');
     });
   }
@@ -260,6 +260,7 @@
     + '.bug-panel label { font-size: 16px; font-weight: 600; }'
     + '.bug-panel textarea { box-sizing: border-box; width: 100%; height: clamp(84px, 20dvh, 180px); resize: vertical; padding: 10px 12px; border: 1px solid var(--border-panel); border-radius: min(var(--radius-control), 14px); background: var(--bg-page); color: inherit; font: inherit; font-size: 16px; line-height: 1.45; text-align: left; overscroll-behavior: contain; user-select: text; -webkit-user-select: text; touch-action: auto; }'
     + '.bug-panel textarea:focus-visible, .bug-panel summary:focus-visible { outline: 2px solid var(--color-right); outline-offset: 2px; }'
+    + '.bug-privacy { color: inherit; font-weight: 700; text-underline-offset: 3px; }'
     + '.bug-panel summary { padding: 10px 0; font-size: 14px; cursor: pointer; }'
     + '.bug-panel details textarea { height: clamp(110px, 30dvh, 300px); margin-top: 8px; font: 13px/1.5 ui-monospace, Menlo, monospace; }'
     + '@media (min-width: 900px) { .bug-panel details textarea { height: clamp(110px, 18dvh, 300px); } }'   // Send stays in view
@@ -278,10 +279,11 @@
   var START = '<button type="button" data-i18n-aria="bugReport" aria-label="Report a bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 0 1 8 0M7 8h10v6a5 5 0 0 1-10 0zM12 8v11M3 12h4M17 12h4M4 5l3 3.5M20 5l-3 3.5M4 20l3.6-3.5M20 20l-3.6-3.5"/></svg></button>';
   var HTML = '<label for="bug-text" data-i18n="bugAsk">What went wrong?</label>'
     + '<textarea id="bug-text" tabindex="0" maxlength="4000" autocapitalize="sentences"></textarea>'
-    + '<p data-i18n="bugNote">Drephie reads every report. Please leave out names and contact details: there is no way to reply.</p>'
-    + '<details><summary tabindex="0" data-i18n="bugWith">See what goes with it</summary>'
-    + '<p data-i18n="bugWithNote">The page, your device, any errors and the last things you tapped. Delete anything you don’t want to share.</p>'
-    + '<textarea class="bug-details" tabindex="0" spellcheck="false" data-i18n-aria="bugWith" aria-label="See what goes with it"></textarea></details>'
+    + '<p data-i18n="bugNote">With your words we send the page you are on, your browser and screen size, this page’s settings, any errors, and the last 20 things you tapped, pressed or changed here. Never your sound, your pictures, your songs or other text you typed.</p>'
+    + '<details><summary tabindex="0" data-i18n="bugWith">See and change what is sent</summary>'
+    + '<p data-i18n="bugWithNote">This is all of it. Delete anything you don’t want to share, or everything.</p>'
+    + '<textarea class="bug-details" tabindex="0" spellcheck="false" data-i18n-aria="bugWith" aria-label="See and change what is sent"></textarea></details>'
+    + '<p><span data-i18n="bugAnon">Drephie can’t reply, so please leave out names and contact details.</span> <a class="bug-privacy" target="_blank" rel="noopener" data-i18n="privacyLink">Privacy</a></p>'
     + '<p class="bug-status" role="status"><span data-say="sending" data-i18n="bugSending" hidden>Sending…</span><span data-say="sent" data-i18n="bugSent" hidden>Sent. Thank you!</span><span data-say="fail" data-i18n="bugFail" hidden>It couldn’t be sent. Check your connection and try again, or copy it.</span><span data-say="copied" data-i18n="bugCopied" hidden>Copied</span></p>'
     + '<div class="bug-actions"><button type="button" class="btn settings-action-btn bug-back" data-i18n="bugBack">Back</button>'
     + '<button type="button" class="btn settings-action-btn bug-copy" data-i18n="bugCopy">Copy</button>'
@@ -302,6 +304,7 @@
     panel.className = 'bug-report bug-panel';
     panel.hidden = true;
     panel.innerHTML = HTML;
+    panel.querySelector('.bug-privacy').href = PRIVACY;
     modal.appendChild(panel);
     // The window's title says what is open: Settings, or Report a bug.
     var title = document.getElementById('settings-title'), names = null;
