@@ -31,7 +31,7 @@
 (function () {
   var INBOX = 'https://bugs.openmusictools.workers.dev/';   // the Worker's address, ending in /
   var TRAIL_MAX = 20, ERRORS_MAX = 10;
-  var PRIVACY = new URL('../../privacy/', document.currentScript.src).href;
+  var PRIVACY = new URL('../../' + (location.pathname.match(/\/((?:es|it)\/)/) || ['', ''])[1] + 'privacy/', document.currentScript.src).href;   // in the page's language
   var trail = [];
 
   // Each entry: { t: time, x: text, n: times in a row, e: 1 for an error }

@@ -138,7 +138,7 @@ const APP_SHELL = {
   'shared/ui/page.js': '5033022152',
   'shared/ui/xmas-lights.js': 'c9ff9165c9',
   'shared/ui/look-early.js': '7ca8844edb',
-  'shared/ui/bug-report.js': '6fe47e2a74',
+  'shared/ui/bug-report.js': '1df9b021b4',
   'shared/ui/flat-text.js': '54f4967bcf',
   'shared/ui/find-words.js': '1f166304b6',
   'shared/ui/find-words.css': '8e0a6185e6',
